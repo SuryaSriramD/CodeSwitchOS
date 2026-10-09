@@ -1,0 +1,29 @@
+{
+  "name": "capture-archive",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--features",
+    "fixture-dispatch",
+    "--test",
+    "capture_archive",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T16:21:33.835Z",
+  "finishedAt": "2026-10-09T16:25:43.277Z",
+  "durationMs": 249440,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "53d1dac6a175a48b1e993ea809650e155a43e81705e9d5e86b2df21e2aa41a31",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

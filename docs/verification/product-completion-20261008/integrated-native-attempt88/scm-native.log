@@ -1,0 +1,85 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "source_control::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.36s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 43 tests
+test source_control::tests::both_sides_exclude_prepared_worker_and_scm_but_disjoint_worker_does_not_block ... ok
+test source_control::tests::completion_tests::completion_cannot_upgrade_unknown_process_outcome_even_when_index_matches ... ok
+test source_control::tests::completion_tests::dropped_live_completion_cannot_be_reconstructed_from_matching_git_state ... ok
+test source_control::tests::completion_tests::failed_terminal_commit_retries_only_original_frozen_completion ... ok
+test source_control::tests::completion_tests::lost_terminal_ack_is_exact_read_even_after_another_owner_completed ... ok
+test source_control::tests::completion_tests::missing_or_rolled_back_head_cannot_settle_a_retained_completion ... ok
+test source_control::tests::completion_tests::missing_original_inventory_is_recovery_required_never_silently_reclassified ... ok
+test source_control::tests::completion_tests::original_completion_rejects_foreign_lookup_and_restarted_core ... ok
+test source_control::tests::completion_tests::prelaunch_failure_keeps_original_second_command_and_releases_only_its_owner ... ok
+test source_control::tests::completion_tests::retained_completion_cannot_write_after_original_project_deletion_fence ... ok
+test source_control::tests::content_read_tests::actual_status_and_diff_move_once_from_original_authenticated_read ... ok
+test source_control::tests::content_read_tests::deletion_refuses_content_but_original_receipt_recovery_remains_historical ... ok
+test source_control::tests::content_read_tests::queued_diff_rejects_deletion_and_active_generation_aba ... ok
+test source_control::tests::content_read_tests::queued_original_status_refuses_replaced_core_or_reopened_service ... ok
+test source_control::tests::current_project_alias_opaque_ids_diff_and_wire_contract ... ok
+test source_control::tests::durable_intent_and_exact_duplicate_never_issue_second_owner ... ok
+test source_control::tests::foreign_copy_lookup_cannot_reconcile_or_release_an_intent ... ok
+test source_control::tests::independent_store_race_can_reserve_only_one_scm_owner ... ok
+test source_control::tests::linked_worktrees_share_ownership_and_late_linked_alias_cannot_reserve ... ok
+test source_control::tests::lost_commit_response_and_restart_never_replay_commit ... ok
+test source_control::tests::metadata_catalogue_ignores_dirty_content_but_retains_agent_ownership_and_scope ... ok
+test source_control::tests::receipt_publication_tests::changed_core_or_forged_receipt_never_enters_publication_callback ... ok
+test source_control::tests::receipt_publication_tests::original_receipt_publication_is_historical_and_never_replays_work ... ok
+test source_control::tests::reconciliation_lifecycle_tests::deletion_after_original_findings_recovers_only_saved_reply_without_local_refresh ... ok
+test source_control::tests::reconciliation_lifecycle_tests::deletion_before_first_findings_refuses_without_changing_original_or_owner ... ok
+test source_control::tests::reconciliation_lifecycle_tests::missing_lifecycle_or_original_cannot_fall_back_to_saved_findings ... ok
+test source_control::tests::reconciliation_lifecycle_tests::old_core_cannot_recover_saved_findings_or_publish_after_revocation ... ok
+test source_control::tests::reconciliation_tests::reconciliation_does_not_turn_live_or_unstarted_operations_into_findings ... ok
+test source_control::tests::reconciliation_tests::reconciliation_findings_persist_without_replay_release_or_duplicate_events ... ok
+test source_control::tests::reconciliation_tests::reconciliation_rejects_wrong_revision_copy_and_project_without_persisting ... ok
+test source_control::tests::reconciliation_tests::reconciliation_retains_unavailable_scope_findings_without_replacing_owner ... ok
+test source_control::tests::reconciliation_tests::reconciliation_updated_findings_retain_original_action_and_request ... ok
+test source_control::tests::request_wire_uses_exact_flattened_scope_and_rejects_paths_as_authority ... ok
+test source_control::tests::restart_after_launch_intent_stays_unknown_and_blocks_new_writers ... ok
+test source_control::tests::restart_status_discovers_original_request_and_current_revision_lookup ... FAILED
+test source_control::tests::restart_unstarted_intent_is_provably_not_launched_and_old_work_is_fenced ... ok
+test source_control::tests::retained_work_tests::borrowed_core_failure_keeps_actual_work_spent_and_does_not_mint_replacement ... ok
+test source_control::tests::retained_work_tests::borrowed_original_success_cannot_execute_twice_or_follow_later_human_bytes ... ok
+test source_control::tests::retained_work_tests::lost_completion_does_not_reexecute_borrowed_work_with_matching_current_metadata ... ok
+test source_control::tests::same_core_owner_loss_is_unknown_after_started_without_replaying ... ok
+test source_control::tests::scope_and_state_are_rechecked_at_launch_before_mutation ... ok
+test source_control::tests::stale_click_has_durable_failed_receipt_and_no_reservation ... ok
+test source_control::tests::tampered_operation_projection_cannot_release_an_owner ... ok
+
+failures:
+
+---- source_control::tests::restart_status_discovers_original_request_and_current_revision_lookup stdout ----
+
+thread 'source_control::tests::restart_status_discovers_original_request_and_current_revision_lookup' (10981936) panicked at crates/orchestrator/src/source_control/tests.rs:593:67:
+called `Result::unwrap()` on an `Err` value: Permission("Git content access changed; refresh this read.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    source_control::tests::restart_status_discovers_original_request_and_current_revision_lookup
+
+test result: FAILED. 42 passed; 1 failed; 0 ignored; 0 measured; 2073 filtered out; finished in 112.44s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

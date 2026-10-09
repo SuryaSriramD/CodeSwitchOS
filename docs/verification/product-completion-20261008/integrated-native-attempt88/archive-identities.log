@@ -1,0 +1,51 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "ordinary_archive::migration::identities::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 24 tests
+test ordinary_archive::migration::identities::source_owner::tests::cached_identity_pass_reserves_originals_then_retained_orphans_without_fresh_authority ... ok
+test ordinary_archive::migration::identities::source_owner::tests::cached_identity_source_change_cannot_mark_last_identity_complete ... ok
+test ordinary_archive::migration::identities::source_owner::tests::cached_identity_step_rollback_and_lost_ack_preserve_one_claim_per_original ... ok
+test ordinary_archive::migration::identities::source_owner::tests::empty_journal_identity_cache_still_records_source_and_cross_store_owner_fails ... ok
+test ordinary_archive::migration::identities::step::tests::actual_cached_run_keeps_one_source_index_and_only_historical_occupied_identities ... ok
+test ordinary_archive::migration::identities::step::tests::cold_resume_authenticates_checkpoint_original_and_never_replays_finished_uuid ... ok
+test ordinary_archive::migration::identities::step::tests::damaged_original_checkpoint_or_q_is_not_resume_authority ... ok
+test ordinary_archive::migration::identities::step::tests::failed_or_unwound_original_never_reconstructs_a_replacement_publication ... ok
+test ordinary_archive::migration::identities::step::tests::foreign_store_instance_cannot_step_a_native_original ... ok
+test ordinary_archive::migration::identities::step::tests::lost_ack_recovers_original_before_private_source_loss_and_interrupts_the_remaining_pass ... ok
+test ordinary_archive::migration::identities::step::tests::original_step_receipt_recovers_after_lost_reply_then_can_advance_only_known_own_stamp ... ok
+test ordinary_archive::migration::identities::step::tests::unrelated_same_store_or_external_writes_interrupt_without_claiming_an_identity ... ok
+test ordinary_archive::migration::identities::tests::concurrent_identity_steps_preserve_one_original_claim_and_complete_checkpoint ... ok
+test ordinary_archive::migration::identities::tests::conflicting_reused_uuid_and_unknown_owner_block_identity_coverage ... ok
+test ordinary_archive::migration::identities::tests::empty_source_steps_advance_root_and_do_not_claim_any_request ... ok
+test ordinary_archive::migration::identities::tests::freeze_is_idempotent_reopens_and_grants_no_activation ... ok
+test ordinary_archive::migration::identities::tests::frozen_sources_must_not_advance_disappear_or_roll_back ... ok
+test ordinary_archive::migration::identities::tests::historical_claim_has_no_live_publication_path_even_when_identity_scan_is_complete ... ok
+test ordinary_archive::migration::identities::tests::identity_pass_visits_all_versions_then_orphans_without_reusing_generic_receipts ... ok
+test ordinary_archive::migration::identities::tests::identity_step_faults_roll_back_every_claim_and_checkpoint_and_lost_ack_stays_historical ... ok
+test ordinary_archive::migration::identities::tests::large_legacy_source_reserves_identity_without_copying_oversized_body ... ok
+test ordinary_archive::migration::identities::tests::observed_sources_reopen_exact_bytes_and_detect_later_original_fingerprint_changes ... ok
+test ordinary_archive::migration::identities::tests::partial_identity_source_cannot_change_and_missing_source_revisions_never_skip ... ok
+test ordinary_archive::migration::identities::tests::removed_identity_checkpoint_cannot_restart_when_claim_root_survives ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 736 filtered out; finished in 9.98s
+

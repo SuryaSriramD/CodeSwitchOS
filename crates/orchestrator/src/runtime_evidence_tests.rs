@@ -72,6 +72,7 @@ fn report() -> CodexRuntimeInspection {
             execution_eligible: false,
             detail: "Synthetic fixture observation".into(),
         },
+        continuity_isolation: None,
         inspection_digest: "c".repeat(64),
         execution_eligible: false,
         credential_precedence_verified: false,
@@ -309,4 +310,41 @@ fn concurrent_same_request_can_create_only_one_probe_ticket() {
         svc.prepare(&session, &req).unwrap(),
         InspectionPreparation::Existing(_)
     ));
+}
+
+#[test]
+fn absent_continuity_observation_preserves_original_report_bytes() {
+    let original = serde_json::to_vec(&report()).unwrap();
+    let fields: serde_json::Value = serde_json::from_slice(&original).unwrap();
+    assert!(fields.get("continuityIsolation").is_none());
+    let saved: SavedInspectionReport = serde_json::from_slice(&original).unwrap();
+    assert!(saved.continuity_isolation.is_none());
+    assert_eq!(serde_json::to_vec(&saved).unwrap(), original);
+}
+#[test]
+fn host_prerequisites_follow_original_inspection_receipt_without_enabling_execution() {
+    let (_dir, store, session) = fixture();
+    let svc = RuntimeEvidenceService::new(&store);
+    let req = request();
+    let mut observed = report();
+    observed.continuity_isolation =
+        Some(codeswitch_providers::ordinary_isolation_host::observe_continuity_isolation_host());
+    let original = serde_json::to_value(&observed).unwrap();
+    let done = ticket(&svc, &session, &req).finish(Some(observed)).unwrap();
+    let first = svc.commit(&session, &done).unwrap();
+    let retry = svc.commit(&session, &done).unwrap();
+    assert_eq!(
+        serde_json::to_value(&first).unwrap(),
+        serde_json::to_value(retry).unwrap()
+    );
+    assert!(!first.execution_eligible);
+    assert_eq!(
+        serde_json::to_value(first.report.unwrap()).unwrap(),
+        original
+    );
+    let historical = svc.get(&session, &req).unwrap().unwrap();
+    let host = historical.report.unwrap().continuity_isolation.unwrap();
+    assert!(host
+        .refusal_message()
+        .contains("No message was prepared or submitted"));
 }

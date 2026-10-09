@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "seed": 20261009,
+  "trialsPerDomain": 7,
+  "plan": [
+    {
+      "name": "claims",
+      "seed": 20261009,
+      "trials": 7,
+      "command": [
+        "/usr/bin/env",
+        "CODESWITCH_REQUEST_CLAIM_CRASH_SEED=20261009",
+        "CODESWITCH_REQUEST_CLAIM_CRASH_TRIALS=7",
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "request_claims::tests::campaign::seeded_request_claim_crash_campaign",
+        "--offline",
+        "--locked",
+        "--",
+        "--ignored",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ]
+    },
+    {
+      "name": "capture",
+      "seed": 20261009,
+      "trials": 7,
+      "command": [
+        "/usr/bin/env",
+        "CODESWITCH_CAPTURE_CAMPAIGN_SEED=20261009",
+        "CODESWITCH_CAPTURE_CAMPAIGN_TRIALS=7",
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--features",
+        "fixture-dispatch",
+        "--test",
+        "capture_archive",
+        "crash_campaign::seeded_capture_crash_campaign",
+        "--offline",
+        "--locked",
+        "--",
+        "--ignored",
+        "--exact",
+        "--nocapture",
+        "--test-threads=1"
+      ]
+    }
+  ],
+  "scope": "Request claims and native capture publication only. No aggregate number closes missing handoff, deletion, migration, remote-action or reviewer fault coverage."
+}

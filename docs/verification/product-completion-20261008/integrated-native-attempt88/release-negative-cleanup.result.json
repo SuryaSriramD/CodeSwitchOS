@@ -1,0 +1,27 @@
+{
+  "name": "release-negative-cleanup",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "release_update::installed_identity::commands::cleanup_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T16:06:25.209Z",
+  "finishedAt": "2026-10-09T16:06:28.073Z",
+  "durationMs": 2863,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "5584e6e6b941173009563f5d37bad7bc70f5f62b21adc6591f13523502cff839",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

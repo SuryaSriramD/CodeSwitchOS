@@ -1,0 +1,27 @@
+{
+  "name": "auxiliary-read",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::reads::auxiliary_read::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T16:06:30.115Z",
+  "finishedAt": "2026-10-09T16:06:37.554Z",
+  "durationMs": 7440,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "e6c225daa92069826980ac2bcba5798f034ffb6436488b7ea8e5ef49b5e84d98",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

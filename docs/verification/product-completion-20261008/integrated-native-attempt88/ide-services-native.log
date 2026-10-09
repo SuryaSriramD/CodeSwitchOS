@@ -1,0 +1,60 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "ide_workspace::services::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.42s
+Private runner staged: ca56d682b7b81ce3509279738fa4ac5d28434818c0e39f5eecb5721d9b6f7759
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.48s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 30 tests
+test ide_workspace::services::custody_tests::actual_four_service_handles_and_child_are_retained_after_outer_reply_loss ... ok
+test ide_workspace::services::custody_tests::actual_positive_slice_holds_store_fence_and_stop_still_signals_independently ... ok
+test ide_workspace::services::custody_tests::actual_pre_exec_error_keeps_original_writer_but_pre_attempt_refusal_can_complete ... ok
+test ide_workspace::services::custody_tests::actual_spawn_keeps_collection_gate_through_pre_exec_and_retains_stop_race_child ... ok
+test ide_workspace::services::custody_tests::collection_between_actual_handle_install_and_latch_release_refuses_callback ... ok
+test ide_workspace::services::custody_tests::collection_closes_positive_input_but_revoked_core_stop_keeps_original_child ... ok
+test ide_workspace::services::custody_tests::completed_call_stacks_shed_only_after_actual_join_with_monotonic_original_serial ... ok
+test ide_workspace::services::custody_tests::dropped_broker_retains_original_input_delivery_and_child_without_strong_cycle ... ok
+test ide_workspace::services::custody_tests::failed_original_spawn_is_spent_and_cannot_be_replaced_by_new_id ... ok
+test ide_workspace::services::custody_tests::original_start_queued_after_preparation_refuses_core_deletion_and_stop_before_spawn ... ok
+test ide_workspace::services::custody_tests::pending_dropped_reply_keeps_actual_handle_until_original_thread_returns ... ok
+test ide_workspace::services::custody_tests::poisoned_negative_registry_preserves_exact_stop_and_shutdown_closes_late_registration ... ok
+test ide_workspace::services::custody_tests::poisoned_writer_slot_refuses_before_native_reservation ... ok
+test ide_workspace::services::custody_tests::queued_input_rechecks_core_and_project_deletion_before_any_positive_byte ... ok
+test ide_workspace::services::custody_tests::stop_after_request_queued_before_input_lock_sends_zero_positive_bytes ... ok
+test ide_workspace::services::custody_tests::stop_signals_original_while_start_map_activity_and_child_are_locked ... ok
+test ide_workspace::services::owner::tests::externally_reaped_original_never_signals_any_numeric_group ... ok
+test ide_workspace::services::owner::tests::fallible_pipe_setup_keeps_exact_child_for_negative_cleanup ... ok
+test ide_workspace::services::owner::tests::negative_stop_signals_original_group_and_retains_the_reaped_child ... ok
+test ide_workspace::services::owner::tests::original_group_stop_cannot_settle_actual_escaped_descendant_or_tools_writer ... ok
+test ide_workspace::services::task_evidence::tests::duplicate_terminal_ack_failure_recovers_original_ack_with_empty_host_queue ... ok
+test ide_workspace::services::tests::actual_language_services_read_the_selected_managed_copy ... ok
+test ide_workspace::services::tests::native_named_task_persists_host_results_independently_from_renderer_polling ... ok
+test ide_workspace::services::tests::packaged_debug_service_resources_use_the_executables_bundle ... ok
+test ide_workspace::services::tests::packaged_missing_service_resources_do_not_fall_back_to_source ... ok
+test ide_workspace::services::tests::real_native_language_service_is_bound_and_cleans_up_its_process ... ok
+test ide_workspace::services::tests::renderer_cannot_submit_task_launch_or_private_control_payloads ... ok
+test ide_workspace::services::tests::tools_share_human_editor_access_but_unqualified_cleanup_retains_writer ... ok
+test ide_workspace::services::tests::unbundled_debug_service_resources_use_the_development_tree ... ok
+test ide_workspace::services::tests::unbundled_release_service_resources_use_the_native_resolver ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 1262 filtered out; finished in 10.14s
+

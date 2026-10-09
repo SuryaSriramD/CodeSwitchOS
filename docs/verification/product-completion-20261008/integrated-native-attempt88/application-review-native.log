@@ -1,0 +1,106 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "integration_candidate::application_review::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.57s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 77 tests
+test integration_candidate::application_review::codec::tests::review_codec_complete_candidate_metadata_shape_100k_paths_pages_and_row_bound ... ok
+test integration_candidate::application_review::codec::tests::review_codec_corrupt_descriptor_is_rejected_before_storage_read ... ok
+test integration_candidate::application_review::codec::tests::review_codec_current_candidate_bounds_do_not_admit_generic_snapshot_limits ... ok
+test integration_candidate::application_review::codec::tests::review_codec_duplicate_unordered_unsafe_and_overlimit_paths_reject_before_emit ... ok
+test integration_candidate::application_review::codec::tests::review_codec_empty_delta_has_no_xattr_chunks_and_authenticates_empty_stream ... ok
+test integration_candidate::application_review::codec::tests::review_codec_exact_binary_unicode_empty_add_delete_mode_roundtrip ... ok
+test integration_candidate::application_review::codec::tests::review_codec_missing_chunk_and_wrong_stream_or_manifest_hash_reject ... ok
+test integration_candidate::application_review::codec::tests::review_codec_noncanonical_xattr_names_lengths_and_summary_reject ... ok
+test integration_candidate::application_review::codec::tests::review_codec_original_check_interrupts_hash_encode_decode_and_emit_without_retry ... ok
+test integration_candidate::application_review::codec::tests::review_codec_page_hash_and_noncontiguous_directory_reject_even_with_new_stream_hash ... ok
+test integration_candidate::application_review::codec::tests::review_codec_path_and_xattr_logical_screen_is_not_chunk_local ... ok
+test integration_candidate::application_review::codec::tests::review_codec_range_substitution_is_not_accepted_as_original_metadata ... ok
+test integration_candidate::application_review::codec::tests::review_codec_real_encrypted_xattr_stream_crosses_chunk_and_image_boundaries ... ok
+test integration_candidate::application_review::codec::tests::review_codec_secret_across_planned_xattr_chunk_boundary_prevents_every_emit ... ok
+test integration_candidate::application_review::codec::tests::review_codec_sensitive_last_image_is_rejected_before_any_emit ... ok
+test integration_candidate::application_review::codec::tests::review_codec_trailing_page_bytes_and_invalid_option_tags_reject ... ok
+test integration_candidate::application_review::tests::application_tests::journal_added_file_same_bytes_on_replacement_inode_are_diverged_and_preserved ... ok
+test integration_candidate::application_review::tests::application_tests::journal_added_file_staging_is_recognized_after_restart_without_resuming_or_writing ... ok
+test integration_candidate::application_review::tests::application_tests::journal_before_claim_failure_is_atomic_and_same_owner_retries_original_transaction ... ok
+test integration_candidate::application_review::tests::application_tests::journal_classification_refuses_genuine_progress_after_its_filesystem_sample ... ok
+test integration_candidate::application_review::tests::application_tests::journal_core_replacement_blocks_unentered_claim_after_original_ack_recovery ... ok
+test integration_candidate::application_review::tests::application_tests::journal_entered_callback_uncertainty_persists_actual_observation_and_cannot_replay ... ok
+test integration_candidate::application_review::tests::application_tests::journal_fresh_reservation_requires_all_original_source_and_planned_bytes ... ok
+test integration_candidate::application_review::tests::application_tests::journal_lost_claim_ack_retries_once_without_replacing_or_replaying_token ... ok
+test integration_candidate::application_review::tests::application_tests::journal_lost_intent_ack_cannot_admit_sample_after_plan_stop_or_restore_owner ... ok
+test integration_candidate::application_review::tests::application_tests::journal_lost_namespace_observation_ack_after_stop_never_replays_entered_exchange ... ok
+test integration_candidate::application_review::tests::application_tests::journal_lost_reservation_ack_precedes_stop_and_missing_source_blob ... ok
+test integration_candidate::application_review::tests::application_tests::journal_origin_and_current_step_authentication_rejects_shaped_replacement ... ok
+test integration_candidate::application_review::tests::application_tests::journal_original_destination_drift_never_overwrites_user_edit ... ok
+test integration_candidate::application_review::tests::application_tests::journal_plan_revocation_after_staging_prevents_namespace_install ... ok
+test integration_candidate::application_review::tests::application_tests::journal_project_inventory_contains_direct_review_refs_but_global_writer_is_application_owned ... ok
+test integration_candidate::application_review::tests::application_tests::journal_read_only_inspection_reports_missing_data_without_restoring_effect_handles ... ok
+test integration_candidate::application_review::tests::application_tests::journal_real_parent_creation_and_displacement_retain_actual_before_content ... ok
+test integration_candidate::application_review::tests::application_tests::journal_real_replace_and_add_preserve_unrelated_index_head_and_retained_original ... ok
+test integration_candidate::application_review::tests::application_tests::journal_restart_after_actual_effect_has_history_only_and_retains_unknown_writer ... ok
+test integration_candidate::application_review::tests::application_tests::journal_stage_io_has_no_dispatch_lock_but_namespace_entry_retains_real_gate ... ok
+test integration_candidate::application_review::tests::application_tests::journal_stop_at_preentry_boundary_keeps_claim_unentered_and_unreleased ... ok
+test integration_candidate::application_review::tests::application_tests::journal_stop_before_new_claim_fences_writer_without_mutating_checkout ... ok
+test integration_candidate::application_review::tests::application_tests::journal_stop_transaction_retries_exact_identity_before_commit_and_after_lost_ack ... ok
+test integration_candidate::application_review::tests::application_tests::journal_tampered_older_step_is_explicit_while_head_and_later_receipts_remain ... ok
+test integration_candidate::application_review::tests::application_tests::journal_uncommitted_actual_observation_after_same_owner_stop_keeps_exact_facts_once ... ok
+test integration_candidate::application_review::tests::application_tests::journal_uncommitted_add_observation_cannot_be_inferred_from_matching_target ... ok
+test integration_candidate::application_review::tests::application_tests::journal_uncommitted_added_file_stage_observation_stays_unknown_until_exact_ack ... ok
+test integration_candidate::application_review::tests::application_tests::journal_uncommitted_observation_cannot_use_old_core_after_restart ... ok
+test integration_candidate::application_review::tests::application_tests::journal_uncommitted_observation_survives_plan_revocation_without_new_input_authority ... ok
+test integration_candidate::application_review::tests::application_tests::journal_valid_quote_heavy_path_has_bounded_real_claim_and_observation_records ... ok
+test integration_candidate::application_review::tests::application_tests::wire_tests::export_actual_private_application_run_core_wire_opt_in ... ok
+test integration_candidate::application_review::tests::history_tests::history_authenticates_original_source_and_does_not_assert_blob_availability ... ok
+test integration_candidate::application_review::tests::history_tests::history_bad_key_and_untrusted_request_do_not_hide_later_valid_review ... ok
+test integration_candidate::application_review::tests::history_tests::history_discovers_all_phases_without_original_requests_or_writes ... ok
+test integration_candidate::application_review::tests::history_tests::history_pages_have_fixed_high_key_but_are_not_a_snapshot ... ok
+test integration_candidate::application_review::tests::history_tests::history_rejects_cancelled_expired_foreign_and_unbounded_reads ... ok
+test integration_candidate::application_review::tests::history_tests::history_reports_missing_rolled_back_and_replaced_heads_as_issues ... ok
+test integration_candidate::application_review::tests::history_tests::history_restart_discovers_receipts_and_rejects_prior_cursor_and_session ... ok
+test integration_candidate::application_review::tests::history_tests::history_survives_navigation_and_plan_stop_but_cursors_cannot_cross_projects ... ok
+test integration_candidate::application_review::tests::saved_review_checkout_sample_failure_is_one_shot_without_blob_or_intent_rewrite ... ok
+test integration_candidate::application_review::tests::saved_review_commit_rejection_and_blob_retry_preserve_exact_sample ... ok
+test integration_candidate::application_review::tests::saved_review_existing_ack_precedes_cancelled_new_options_without_reobservation ... ok
+test integration_candidate::application_review::tests::saved_review_expected_references_are_durable_before_any_new_put ... ok
+test integration_candidate::application_review::tests::saved_review_final_ack_after_stop_and_new_reader_core_is_historical ... ok
+test integration_candidate::application_review::tests::saved_review_fresh_input_drift_blocks_sample_but_plan_stop_keeps_saved_history ... ok
+test integration_candidate::application_review::tests::saved_review_incomplete_restart_reports_missing_blobs_without_owner ... ok
+test integration_candidate::application_review::tests::saved_review_input_change_between_load_and_intent_prevents_sampling ... ok
+test integration_candidate::application_review::tests::saved_review_intent_failure_and_lost_ack_do_not_repeat_sampling ... ok
+test integration_candidate::application_review::tests::saved_review_lost_intent_ack_does_not_bypass_first_sample_admission ... ok
+test integration_candidate::application_review::tests::saved_review_lost_intent_ack_rechecks_core_and_navigation_before_sampling ... ok
+test integration_candidate::application_review::tests::saved_review_maximum_descriptor_inventory_commit_is_metadata_only ... ok
+test integration_candidate::application_review::tests::saved_review_newly_created_target_stays_unknown_and_pages_reject_wrong_offsets ... ok
+test integration_candidate::application_review::tests::saved_review_original_deadline_includes_decode_and_sample_retries ... ok
+test integration_candidate::application_review::tests::saved_review_plan_ack_after_stop_performs_no_blob_write ... ok
+test integration_candidate::application_review::tests::saved_review_ready_ack_is_history_even_if_payload_later_disappears ... ok
+test integration_candidate::application_review::tests::saved_review_ready_rechecks_all_persisted_chunks_after_earlier_puts ... ok
+test integration_candidate::application_review::tests::saved_review_ready_rechecks_reused_capture_and_candidate_blobs ... ok
+test integration_candidate::application_review::tests::saved_review_real_encrypted_roundtrip_classifies_without_application ... ok
+test integration_candidate::application_review::tests::saved_review_same_command_changed_payload_and_rolled_back_heads_are_rejected ... ok
+test integration_candidate::application_review::tests::saved_review_source_proof_loss_rejects_history_after_ready ... ok
+test integration_candidate::application_review::tests::saved_review_stopped_put_retains_expected_references_and_never_rearms ... ok
+
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 2039 filtered out; finished in 399.01s
+

@@ -58,6 +58,7 @@ fn setup(
             execution_eligible: false,
             detail: "Synthetic report".into(),
         },
+        continuity_isolation: None,
         inspection_digest: "a".repeat(64),
         execution_eligible: false,
         credential_precedence_verified: false,

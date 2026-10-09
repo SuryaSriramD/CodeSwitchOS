@@ -1,0 +1,14 @@
+{
+  "patch_sha256": "7995b7fd314d980b82f56b75ccc8fcf1f38b564758b1e7ff11c82a2536a54498",
+  "files": {
+    "apps/desktop/src-tauri/src/native_activity_runtime_inspection.rs": {
+      "before": "be512022743133c7976adf35059ece02f6b2edf4a7907bb23bef768ff7de40f6",
+      "after": "5736a472743da61081ed5a7778df6edecfeb7205349692e85d95498b41f9e1e1"
+    },
+    "apps/desktop/src-tauri/src/native_activity_runtime_inspection_tests.rs": {
+      "before": "c4ce52c93f5ce7559041281dcf11aa11a7e5f772dc39362e92c4b0b5d42c1b74",
+      "after": "68480468e502c26d83a20f8808cb22981da68878e181185d11a4dde50c629da6"
+    }
+  },
+  "validation": "source review pending; rustfmt only; no tests run"
+}

@@ -1,0 +1,79 @@
+{
+  "status": "ready, source-only; root and scoped peer reviews clear; all tests UNRUN",
+  "new_files": [
+    {
+      "path": "crates/providers/src/ordinary_isolation_host.rs",
+      "sha256": "9ba4490b516075246e8fc6f8edc38d5debd8fb94a61ca9bfa530973fa754487c"
+    },
+    {
+      "path": "crates/providers/src/ordinary_isolation_host.m",
+      "sha256": "36118ea3cb03f0b8ec944062bf55591d7b6c81dea9b525a555ded9fdd14ba06e"
+    },
+    {
+      "path": "crates/providers/src/ordinary_isolation_host_tests.rs",
+      "sha256": "9e9a2cf78b4fe0971a6e1aa96e6c7bb3abab9c1c8210fed106ca61d3bdb1b58e"
+    },
+    {
+      "path": "docs/security/continuity-isolation-host-observation.md",
+      "sha256": "05b924405f915c624efa789506ef392b3c364345719d553e2a96b5129489a0d5"
+    }
+  ],
+  "central_files": [
+    {
+      "path": "crates/providers/build.rs",
+      "base_sha256": "86e50ed9c75d556ee88a5bb8de77406ff39397e67d21a6df65d4903ce27b5822",
+      "edited_sha256": "3351aef3a0809b9b3013c567bafa3072e2e6337aaa06bcfc3743ac3a9d4e6ca8"
+    },
+    {
+      "path": "crates/providers/src/lib.rs",
+      "base_sha256": "89e7fe45c1ceffc6e94815ed0a45df72b04b11bf6e97ea9b4edac4bc147a6922",
+      "edited_sha256": "c8007490c1c0a00115f8940e640e91c5c346aee8c34a0437c101500ded089ccd"
+    },
+    {
+      "path": "crates/providers/src/runtime_inspection.rs",
+      "base_sha256": "e53df03908b5c976ed6020a874969a80ea0ac6d57ef62ce506aaf59962f41df2",
+      "edited_sha256": "066385e880489bf3afed1b60cd801940c4ed09125ab17976b6368d9c0f2a22d9"
+    },
+    {
+      "path": "crates/orchestrator/src/runtime_evidence.rs",
+      "base_sha256": "c38c0d7fc2c7128571ad16d3ba740d6adf7440323e7158f01995592ca7edecbe",
+      "edited_sha256": "2c9d3777d6b71ff5871a77318237304e848458649ead47af25f9f911038eb023"
+    },
+    {
+      "path": "crates/orchestrator/src/runtime_evidence_tests.rs",
+      "base_sha256": "165bd46b304b36db6e068c8c52934adb5e10576f2bac596d170c379ba2e685d8",
+      "edited_sha256": "6df60a692af4b246007978fe7e6e5fe1393dd8ca25a29751c549619d10df936e"
+    },
+    {
+      "path": "crates/orchestrator/src/managed_runtime_probe_tests.rs",
+      "base_sha256": "28c5f278051ac20351ccd817a0b4a3a579f11117954f55544f5f1eaff7e440a9",
+      "edited_sha256": "8bdb38666cc30bbe7f9810ce0876ecd0d13d092175000cd6bc255f7a9af927d7"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_service.rs",
+      "base_sha256": "36e7c19d868db1a773da4d9666caf95924c78161cbf8712389b5e26fdf0a896e",
+      "edited_sha256": "1f6eef2e714d5900193a837fa22b08528732fc6c89087c48eb3d3a56c6a2ad32"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_service_tests.rs",
+      "base_sha256": "a1ec486030c1439df54787c305402cf5f680481851bb50ec35db8fe3b3eba5ae",
+      "edited_sha256": "2b5323ba5894f4a6c8def5eb53102cd16abcfce754e803b8925994c31e52180b"
+    },
+    {
+      "path": "packages/shared/src/index.ts",
+      "base_sha256": "c5708b35a906734192c8ae979c070016d2ef608f803688446e67c52a434d4719",
+      "edited_sha256": "0650c5ced2bda719c02737117e6098c56d081e3597d6aca075ca65e18d7a9807"
+    },
+    {
+      "path": "apps/desktop/src/RuntimeInspection.tsx",
+      "base_sha256": "9b7b0f6a417c7d13f4c4003a80d26919ed2c9eeb2da15a4e1978116688c8ead6",
+      "edited_sha256": "7ab9a85aac91e5c662a082df50e8b29c4b0b661619b37c7dd47a4170c861d7ff"
+    },
+    {
+      "path": "apps/desktop/src/RuntimeInspection.test.tsx",
+      "base_sha256": "4598e2216b2735ee98d489baacfbe5676e53158401deb957f91a5f9a6b563a0e",
+      "edited_sha256": "889055c940cdde4ad9bb007837df57cd00b01ac7b504c6853a1d970dff824d2d"
+    }
+  ],
+  "patch_sha256": "b1ba4f12ed18dcb535aed355b6566727a3f68ef41615d72c2482a0bfb37dda2a"
+}

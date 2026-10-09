@@ -1,0 +1,105 @@
+--- a/crates/providers/src/ordinary_endpoint_fileport_fixture.c
++++ b/crates/providers/src/ordinary_endpoint_fileport_fixture.c
+@@ -178,7 +178,8 @@
+     if (info.si_pid != child || info.si_code != CLD_EXITED) return 89;
+     if (info.si_status >= 1 && info.si_status <= 6) return 80 + info.si_status;
+     if (info.si_status == 49) return 87;
+-    if (info.si_status == 50) return 88;
++    if (info.si_status == 50) return 88; /* Historical combined stage. */
++    if (info.si_status >= 53 && info.si_status <= 56) return info.si_status + 39;
+     return 90;
+ }
+ /* The fixture owns exactly one receive right and, only after successful
+@@ -234,14 +235,19 @@
+     if (!ok) release_registered(out);
+     return ok;
+ }
++/* Fixed distinctions only. The parent keeps its existing boolean contract;
++ * the child reports which identical operation failed, without a retry. */
++static int set_registered_stage(mach_port_t ports[MACH_PORTS_SLOTS_USED]) {
++    if (mach_ports_register(mach_task_self(), ports, MACH_PORTS_SLOTS_USED) != KERN_SUCCESS)
++        return 1;
++    mach_port_t observed[MACH_PORTS_SLOTS_USED] = {0};
++    if (!lookup_registered(observed)) return 2;
++    int same = memcmp(observed, ports, sizeof(observed)) == 0;
++    release_registered(observed);
++    return same ? 0 : 3;
++}
+ static int set_registered(mach_port_t ports[MACH_PORTS_SLOTS_USED]) {
+-    if (mach_ports_register(mach_task_self(), ports, MACH_PORTS_SLOTS_USED) != KERN_SUCCESS)
+-        return 0;
+-    mach_port_t observed[MACH_PORTS_SLOTS_USED] = {0};
+-    if (!lookup_registered(observed)) return 0;
+-    int ok = memcmp(observed, ports, sizeof(observed)) == 0;
+-    release_registered(observed);
+-    return ok;
++    return set_registered_stage(ports) == 0;
+ }
+ /* 0=helper death custody, 1=demonstrate capability, 2=malformed transfer refusal.
+  * Return codes identify fixed fixture stages only, never raw process/socket IDs. */
+@@ -280,9 +286,9 @@
+         if (!single_threaded() || !lookup_registered(inherited)) _exit(49);
+         mach_port_t parent = inherited[SERVICE_SLOT];
+         inherited[SERVICE_SLOT] = MACH_PORT_NULL;
+-        int restored = MACH_PORT_VALID(parent) && set_registered(inherited);
++        int restored = MACH_PORT_VALID(parent) ? set_registered_stage(inherited) : -1;
+         release_registered(inherited);
+-        if (!restored) _exit(50);
++        if (restored != 0) _exit(restored < 0 ? 53 : 53 + restored);
+         _exit(fileport_child(parent, mode == 2));
+     }
+     int restored = set_registered(saved);
+--- a/crates/providers/src/ordinary_endpoint_fileport_probe.c
++++ b/crates/providers/src/ordinary_endpoint_fileport_probe.c
+@@ -104,7 +104,7 @@
+                 break;
+             }
+             result = info.si_code == CLD_EXITED && info.si_status > 0 &&
+-                (info.si_status < 60 || (info.si_status >= 80 && info.si_status <= 91))
++                (info.si_status < 60 || (info.si_status >= 80 && info.si_status <= 95))
+                 ? info.si_status : 67;
+             break;
+         }
+--- a/crates/providers/src/ordinary_endpoint_fileport_probe.rs
++++ b/crates/providers/src/ordinary_endpoint_fileport_probe.rs
+@@ -77,11 +77,15 @@
+             89 => "receive timed out; original inner exit observation was not an exact normal exit",
+             90 => "receive timed out; original inner exit had an unexpected fixed status",
+             91 => "receive timed out; original inner wait observation failed",
++            92 => "receive timed out; inherited original service right was absent",
++            93 => "receive timed out; child registration syscall failed",
++            94 => "receive timed out; child registration readback failed",
++            95 => "receive timed out; child registration names differed",
+             _ => "other fixed probe stage",
+         }
+     }
+     fn diagnostic(result: i32) -> String {
+-        if !(100000..192000).contains(&result) {
++        if !(100000..196000).contains(&result) {
+             return stage_name(result).into();
+         }
+         let encoded = result - 100000;
+@@ -127,6 +131,23 @@
+     }
+ 
+     #[test]
++    fn inherited_child_stage_diagnostics_do_not_turn_timeout_into_success() {
++        for (code, expected) in [
++            (192041, "inherited original service right was absent"),
++            (193041, "child registration syscall failed"),
++            (194041, "child registration readback failed"),
++            (195041, "child registration names differed"),
++        ] {
++            let value = diagnostic(code);
++            assert!(value.starts_with("receive timed out; "));
++            assert!(value.contains(expected));
++            assert!(value.ends_with("group signal denied (EPERM); original reaped"));
++        }
++        // Old source's combined result remains historical, not relabelled.
++        assert!(diagnostic(188041).contains("original inner registration restoration failed"));
++    }
++
++    #[test]
+     fn helper_exit_keeps_original_port_reserved_without_desktop_descriptor() {
+         probe(0);
+     }

@@ -54,6 +54,9 @@ struct Item {
     directory: bool,
     hash: Option<String>,
 }
+#[path = "bundle_tree_creation.rs"]
+pub(super) mod creation;
+
 pub(super) struct PreparedTree {
     root: File,
     path: PathBuf,
@@ -99,51 +102,27 @@ pub(super) fn leaf(id: Uuid) -> String {
     format!("release-{id}.prepared")
 }
 impl PreparedTree {
+    pub(super) fn create_retained(
+        parent: &ArtifactStagingDirectory,
+        id: Uuid,
+        original: &mut Option<creation::TreeCreation>,
+        tree: &mut Option<Self>,
+    ) -> Result<()> {
+        if original.is_some() || tree.is_some() || id.is_nil() {
+            return Err(refusal("original release tree creation is already spent"));
+        }
+        *original = Some(creation::TreeCreation::reserve(parent, id)?);
+        original
+            .as_mut()
+            .expect("retained creation")
+            .create(parent, tree)
+    }
+    #[cfg(test)]
     pub fn create(parent: &ArtifactStagingDirectory, id: Uuid) -> Result<Self> {
-        parent.verify()?;
-        let leaf = name(&leaf(id))?;
-        if unsafe { libc::mkdirat(parent.descriptor().as_raw_fd(), leaf.as_ptr(), 0o700) } != 0 {
-            return Err(refusal(
-                "exclusive release preparation directory is unavailable",
-            ));
-        }
-        let fd = unsafe {
-            libc::openat(
-                parent.descriptor().as_raw_fd(),
-                leaf.as_ptr(),
-                libc::O_RDONLY | libc::O_DIRECTORY | libc::O_NOFOLLOW | libc::O_CLOEXEC,
-            )
-        };
-        if fd < 0 {
-            return Err(refusal(
-                "original new release directory could not be retained",
-            ));
-        }
-        let root = unsafe { File::from_raw_fd(fd) };
-        let m = root.metadata().map_err(persist)?;
-        if !owned(&m, true) {
-            return Err(refusal("new release directory ownership is invalid"));
-        }
-        root.sync_all().map_err(persist)?;
-        if unsafe { libc::fsync(parent.descriptor().as_raw_fd()) } != 0 {
-            return Err(refusal(
-                "original preparation parent synchronization is uncertain",
-            ));
-        }
-        let this = Self {
-            root,
-            path: parent.observation().path.join(self::leaf(id)),
-            identity: (m.dev(), m.ino()),
-            items: BTreeMap::new(),
-            aliases: BTreeSet::new(),
-            bytes: 0,
-            path_bytes: 0,
-            partial: None,
-            root_stamp: None,
-            parent_stamp: None,
-        };
-        this.verify_root(parent)?;
-        Ok(this)
+        let mut original = None;
+        let mut tree = None;
+        Self::create_retained(parent, id, &mut original, &mut tree)?;
+        tree.ok_or_else(|| refusal("original release tree absent"))
     }
     pub fn path(&self) -> &std::path::Path {
         &self.path

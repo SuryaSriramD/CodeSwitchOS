@@ -164,6 +164,42 @@ impl Original {
         self.ticket.scope_returned()
     }
 
+    /// Acknowledge this original SCM scope after exact receipt persistence.
+    /// A retained task may already have recorded thread return after an earlier
+    /// persistence failure. Neither branch settles its process or writer.
+    pub(crate) fn acknowledge_scm_return(&mut self) -> Result<()> {
+        if self.ticket.family != Family::Scm {
+            return Err(UNAVAILABLE.into());
+        }
+        let mut inner = self.ticket.owner.lock()?;
+        let key = (Family::Scm, self.ticket.original);
+        let entry = inner.entries.get(&key).ok_or(UNAVAILABLE)?;
+        if entry.generation != self.ticket.generation
+            || !entry.attempted
+            || !matches!(entry.state, State::Held | State::ReturnedRecoveryRequired)
+            || !inner
+                .resources
+                .get(&key)
+                .is_some_and(|r| Arc::ptr_eq(r, &self.resources))
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        if let Some(task) = inner.scm_tasks.get(&self.ticket.original) {
+            task.validate_returned_original(self, &inner)?;
+        } else if entry.state != State::Held {
+            // The older synchronous path can acknowledge only its own Held
+            // scope; returned-state acceptance requires the actual task owner.
+            return Err(UNAVAILABLE.into());
+        }
+        if entry.state == State::Held {
+            next(&mut inner)?;
+            inner.entries.get_mut(&key).ok_or(UNAVAILABLE)?.state = State::ReturnedRecoveryRequired;
+        }
+        drop(inner);
+        self.ticket.returned = true;
+        Ok(())
+    }
+
     /// Fixed synchronous adapters consume this claim before entering
     /// native IO. A returned value or a lost completion cannot call them again.
     /// This is accounting only; actual Core/lifecycle/IO guards remain required.

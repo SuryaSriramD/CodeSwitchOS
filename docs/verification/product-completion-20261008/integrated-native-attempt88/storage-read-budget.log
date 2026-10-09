@@ -1,0 +1,29 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "reads::budget_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 2 tests
+test ordinary_archive::reads::budget_tests::actual_sql_text_and_body_reads_spend_one_shared_budget ... ok
+test ordinary_archive::reads::budget_tests::repeated_actual_body_reads_charge_before_the_next_file_open ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 758 filtered out; finished in 5.90s
+

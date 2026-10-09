@@ -1,0 +1,178 @@
+{
+  "rootRevision": "833e1edc03bb66624732d7cb74fc4c62422f5d8f",
+  "inputs": {
+    "apps/desktop/src-tauri/src/direct_chat.rs": "034b77ef6e53afec83eb8736d266d938f5739c986b75bafe7dd86d3878fc88b3",
+    "apps/desktop/src-tauri/src/direct_chat_archive_service_tests.rs": "a1ec486030c1439df54787c305402cf5f680481851bb50ec35db8fe3b3eba5ae",
+    "crates/orchestrator/src/release_update/bundle.rs": "d1c1dd0455f954dbf5bc0de44c540eb3eda984a9890703739b97176f7856f98b",
+    "crates/orchestrator/src/release_update/bundle_fs.rs": "17408d5c8c551b4c399980883fffce3c95eed321be954f8130d22c7c35023c56",
+    "crates/orchestrator/src/release_update/bundle_tests.rs": "e53279b0c4512176b9ddd1c1d89b7a6455e849e9d3ec5597729d912a183d7f31",
+    "crates/orchestrator/src/release_update/preservation.rs": "4fb861d986cf74a820057cbfb384633292ecc0d7c833b728a174af2ebcd55c7f",
+    "crates/orchestrator/src/release_update/bundle_tree_creation.rs": null,
+    "crates/orchestrator/src/release_update/bundle_tree_creation_tests.rs": null,
+    "crates/orchestrator/src/release_update/bundle_tree_owner_tests.rs": null,
+    "docs/release-tree-creation-custody.md": null,
+    "crates/providers/build.rs": "86e50ed9c75d556ee88a5bb8de77406ff39397e67d21a6df65d4903ce27b5822",
+    "crates/providers/src/lib.rs": "89e7fe45c1ceffc6e94815ed0a45df72b04b11bf6e97ea9b4edac4bc147a6922",
+    "crates/providers/src/runtime_inspection.rs": "e53df03908b5c976ed6020a874969a80ea0ac6d57ef62ce506aaf59962f41df2",
+    "crates/orchestrator/src/runtime_evidence.rs": "c38c0d7fc2c7128571ad16d3ba740d6adf7440323e7158f01995592ca7edecbe",
+    "crates/orchestrator/src/runtime_evidence_tests.rs": "165bd46b304b36db6e068c8c52934adb5e10576f2bac596d170c379ba2e685d8",
+    "crates/orchestrator/src/managed_runtime_probe_tests.rs": "28c5f278051ac20351ccd817a0b4a3a579f11117954f55544f5f1eaff7e440a9",
+    "apps/desktop/src-tauri/src/direct_chat_archive_service.rs": "36e7c19d868db1a773da4d9666caf95924c78161cbf8712389b5e26fdf0a896e",
+    "packages/shared/src/index.ts": "c5708b35a906734192c8ae979c070016d2ef608f803688446e67c52a434d4719",
+    "apps/desktop/src/RuntimeInspection.tsx": "9b7b0f6a417c7d13f4c4003a80d26919ed2c9eeb2da15a4e1978116688c8ead6",
+    "apps/desktop/src/RuntimeInspection.test.tsx": "4598e2216b2735ee98d489baacfbe5676e53158401deb957f91a5f9a6b563a0e",
+    "crates/providers/src/ordinary_isolation_host.rs": null,
+    "crates/providers/src/ordinary_isolation_host.m": null,
+    "crates/providers/src/ordinary_isolation_host_tests.rs": null,
+    "docs/security/continuity-isolation-host-observation.md": null,
+    "crates/providers/src/ordinary_endpoint_fileport_fixture.c": "54d8470708b174645f4d991625639d3b231b0cfa113d44acdfad57b6e526c496",
+    "crates/providers/src/ordinary_endpoint_fileport_probe.c": "ebf3f7dd504d991e26e21f22ce1ada42a781c6315d99986f1f5d449b344e7464",
+    "crates/providers/src/ordinary_endpoint_fileport_probe.rs": "ce1a9411dd774d92e25b724d99b8238132c0af92d227ca8414a307f2606539ff",
+    "apps/desktop/src-tauri/src/native_activity_runtime_inspection.rs": "be512022743133c7976adf35059ece02f6b2edf4a7907bb23bef768ff7de40f6",
+    "apps/desktop/src-tauri/src/native_activity_runtime_inspection_tests.rs": "c4ce52c93f5ce7559041281dcf11aa11a7e5f772dc39362e92c4b0b5d42c1b74",
+    "apps/desktop/src-tauri/src/native_activity_workbench.rs": "32a1ad9648f22effe98d91bfc2df43a3f7325a0636fa4017afae9356b0f8de5a",
+    "apps/desktop/src-tauri/src/native_activity_scm_task.rs": "6358a5d83eb3be7064bb9f976fe60652800a3538af962949cd6c5abc0fce2edb",
+    "apps/desktop/src-tauri/src/native_activity_scm_task_tests.rs": "0a2ecb34ea373fcca28cd7c820df638dfd704c3f4bd70b1c2f1445687a1943bb",
+    "apps/desktop/src-tauri/src/source_control_owner.rs": "20bc7df9cbbc52be75c7b85268999476272f98aa69427b277ee0c8be5e787a37",
+    "crates/orchestrator/src/source_control.rs": "8c41603cc14effebc0aa9e6e9d3daaf01de72f087f08402ffc9f6cd1ed59c484",
+    "crates/orchestrator/src/source_control/content_reads.rs": "4482e6e6c219293e78282238e7f387fad3846ff08afd5bf42571f86db6daa460",
+    "crates/orchestrator/src/source_control/content_read_tests.rs": "3de3cd0906f864f52ef40c1960a1c83904115e0d0bba0ef761b89e5c68e7b8ff"
+  },
+  "outputs": {
+    "apps/desktop/src-tauri/src/direct_chat.rs": "58e9372b2ee8ee5a343b29a86906dbae0eafb69474d0060a020d5ab93579ba3a",
+    "apps/desktop/src-tauri/src/direct_chat_archive_service_tests.rs": "1e29dbbcc6bf561611550cd1bc0608970774c1ab45b0c9679b6bfb1c127219a6",
+    "crates/orchestrator/src/release_update/bundle.rs": "3b16a951db4a2f6eff7f85c2631732a721c6145ecda800bbe25f1179f884398b",
+    "crates/orchestrator/src/release_update/bundle_fs.rs": "4f69dda6fc48b71caa996de3fd955d18fa6ae93ef281e13bdad122642e7db8c6",
+    "crates/orchestrator/src/release_update/bundle_tests.rs": "c76ce1d40cc53e447ae63bb28a8a66a1121d94d04e3130dc2fe204943fd96d7d",
+    "crates/orchestrator/src/release_update/preservation.rs": "c307d41ac51566114b525bd3bcee742221fd80b0a6925d7bbe752b34ba179863",
+    "crates/orchestrator/src/release_update/bundle_tree_creation.rs": "e610b290414b28c5b3980dc60301aa7883e4efad5b8d89705198a60a39f14d8e",
+    "crates/orchestrator/src/release_update/bundle_tree_creation_tests.rs": "0dfe17a1b90f7a0ba9d27f79a8b11c6d177e01b30a29accbaf731e8d0520034c",
+    "crates/orchestrator/src/release_update/bundle_tree_owner_tests.rs": "92aea4ff779eec10e5179e75f572b40fb6ee492af8db17b0a4df79cd64cdc113",
+    "docs/release-tree-creation-custody.md": "e72ec13e7826edb9cbf03f63c566231763964082914b8ca9d5532c106a152d55",
+    "crates/providers/build.rs": "3351aef3a0809b9b3013c567bafa3072e2e6337aaa06bcfc3743ac3a9d4e6ca8",
+    "crates/providers/src/lib.rs": "c8007490c1c0a00115f8940e640e91c5c346aee8c34a0437c101500ded089ccd",
+    "crates/providers/src/runtime_inspection.rs": "066385e880489bf3afed1b60cd801940c4ed09125ab17976b6368d9c0f2a22d9",
+    "crates/orchestrator/src/runtime_evidence.rs": "2c9d3777d6b71ff5871a77318237304e848458649ead47af25f9f911038eb023",
+    "crates/orchestrator/src/runtime_evidence_tests.rs": "6df60a692af4b246007978fe7e6e5fe1393dd8ca25a29751c549619d10df936e",
+    "crates/orchestrator/src/managed_runtime_probe_tests.rs": "8bdb38666cc30bbe7f9810ce0876ecd0d13d092175000cd6bc255f7a9af927d7",
+    "apps/desktop/src-tauri/src/direct_chat_archive_service.rs": "1f6eef2e714d5900193a837fa22b08528732fc6c89087c48eb3d3a56c6a2ad32",
+    "packages/shared/src/index.ts": "0650c5ced2bda719c02737117e6098c56d081e3597d6aca075ca65e18d7a9807",
+    "apps/desktop/src/RuntimeInspection.tsx": "7ab9a85aac91e5c662a082df50e8b29c4b0b661619b37c7dd47a4170c861d7ff",
+    "apps/desktop/src/RuntimeInspection.test.tsx": "889055c940cdde4ad9bb007837df57cd00b01ac7b504c6853a1d970dff824d2d",
+    "crates/providers/src/ordinary_isolation_host.rs": "9ba4490b516075246e8fc6f8edc38d5debd8fb94a61ca9bfa530973fa754487c",
+    "crates/providers/src/ordinary_isolation_host.m": "36118ea3cb03f0b8ec944062bf55591d7b6c81dea9b525a555ded9fdd14ba06e",
+    "crates/providers/src/ordinary_isolation_host_tests.rs": "9e9a2cf78b4fe0971a6e1aa96e6c7bb3abab9c1c8210fed106ca61d3bdb1b58e",
+    "docs/security/continuity-isolation-host-observation.md": "05b924405f915c624efa789506ef392b3c364345719d553e2a96b5129489a0d5",
+    "crates/providers/src/ordinary_endpoint_fileport_fixture.c": "b4c56660dad58447b72bda77318ddec9b8a932ce064816c67b0b08ef5f849558",
+    "crates/providers/src/ordinary_endpoint_fileport_probe.c": "5671b73db617623fea6f57ff413b0352e99e941c48d22b1333fb3e77476deea3",
+    "crates/providers/src/ordinary_endpoint_fileport_probe.rs": "ea99e99b56d7eef443b90f1e0c3164ccab06b328b0eeed09f90b7b38cb95b99a",
+    "apps/desktop/src-tauri/src/native_activity_runtime_inspection.rs": "5736a472743da61081ed5a7778df6edecfeb7205349692e85d95498b41f9e1e1",
+    "apps/desktop/src-tauri/src/native_activity_runtime_inspection_tests.rs": "68480468e502c26d83a20f8808cb22981da68878e181185d11a4dde50c629da6",
+    "apps/desktop/src-tauri/src/native_activity_workbench.rs": "e1444d71be8182c248b5eb4e184e121b8e994388dde250746df40a43a0e5a999",
+    "apps/desktop/src-tauri/src/native_activity_scm_task.rs": "04bdfe8025aa3617e82650b38f9168f03168c2ce55c027b7f00c2a013dc3c02f",
+    "apps/desktop/src-tauri/src/native_activity_scm_task_tests.rs": "2fb4495fa806f15380a680c1d6633db951e47a8db364aba0ed8ffa7ee5e2d0ae",
+    "apps/desktop/src-tauri/src/source_control_owner.rs": "4f30020dc468698f3c7e25e52fa2247ded8e64c52ebcc98897c49799a08f20c3",
+    "crates/orchestrator/src/source_control.rs": "c76d0adf6e0df75452b8a8c1a8e27746b34f96b1b63b30af6b73846d6443ec70",
+    "crates/orchestrator/src/source_control/content_reads.rs": "9cfe3f407c32ec3b8dec4748db6adaade23e78b2e4122e8fdaa140425199f7f7",
+    "crates/orchestrator/src/source_control/content_read_tests.rs": "a800d27d721fc34f5bca7dea1ff6fb2ac74d3f21315eb98b23f9927590bcfe5e"
+  },
+  "patches": [
+    {
+      "name": "archive-startup-fixture88",
+      "path": "/private/tmp/archive-startup-fixture88-20261010",
+      "patchSha256": "569f2ea06ff1a63f64a3dfb07d202a1ce719e0c640b365934f93e2dd62fb3e63",
+      "manifestSha256": "a0894c94c856c403183ec37c4e379503a892b7d4c9ab696d8ff9efc8246b865f",
+      "modified": [
+        "apps/desktop/src-tauri/src/direct_chat.rs",
+        "apps/desktop/src-tauri/src/direct_chat_archive_service_tests.rs"
+      ],
+      "new": []
+    },
+    {
+      "name": "release-tree-custody",
+      "path": "/private/tmp/release-tree-custody-20261010",
+      "patchSha256": "a9cbb9029171dc5e1805fc9e4030e9951b3ddbc19e0652ae7d1cb11ef6934005",
+      "manifestSha256": "9ee5017653bf8e2186ef6360b002221a047661302726881dc23ea9eeaeb5dd16",
+      "modified": [
+        "crates/orchestrator/src/release_update/bundle.rs",
+        "crates/orchestrator/src/release_update/bundle_fs.rs",
+        "crates/orchestrator/src/release_update/bundle_tests.rs",
+        "crates/orchestrator/src/release_update/preservation.rs"
+      ],
+      "new": [
+        "crates/orchestrator/src/release_update/bundle_tree_creation.rs",
+        "crates/orchestrator/src/release_update/bundle_tree_creation_tests.rs",
+        "crates/orchestrator/src/release_update/bundle_tree_owner_tests.rs",
+        "docs/release-tree-creation-custody.md"
+      ]
+    },
+    {
+      "name": "ordinary-isolation-prerequisites",
+      "path": "/private/tmp/ordinary-isolation-prerequisites-20261010",
+      "patchSha256": "b1ba4f12ed18dcb535aed355b6566727a3f68ef41615d72c2482a0bfb37dda2a",
+      "manifestSha256": "9e6286e44582e81121aea53926a7c83f463148cd6cf4870eacfd261366fea9ef",
+      "modified": [
+        "crates/providers/build.rs",
+        "crates/providers/src/lib.rs",
+        "crates/providers/src/runtime_inspection.rs",
+        "crates/orchestrator/src/runtime_evidence.rs",
+        "crates/orchestrator/src/runtime_evidence_tests.rs",
+        "crates/orchestrator/src/managed_runtime_probe_tests.rs",
+        "apps/desktop/src-tauri/src/direct_chat_archive_service.rs",
+        "apps/desktop/src-tauri/src/direct_chat_archive_service_tests.rs",
+        "packages/shared/src/index.ts",
+        "apps/desktop/src/RuntimeInspection.tsx",
+        "apps/desktop/src/RuntimeInspection.test.tsx"
+      ],
+      "new": [
+        "crates/providers/src/ordinary_isolation_host.rs",
+        "crates/providers/src/ordinary_isolation_host.m",
+        "crates/providers/src/ordinary_isolation_host_tests.rs",
+        "docs/security/continuity-isolation-host-observation.md"
+      ]
+    },
+    {
+      "name": "fileport-child-stage88",
+      "path": "/private/tmp/fileport-child-stage88-20261010",
+      "patchSha256": "db883da9fd1b3dc1dbb263a4ad495fdace23e737f9754d9bf10ad4a908a03f3f",
+      "manifestSha256": "78f08edbc1ddb08b3c21cc9bd35e233eb9b5bd3743e8e15cbefe9502e5b5ce64",
+      "modified": [
+        "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+        "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+        "crates/providers/src/ordinary_endpoint_fileport_probe.rs"
+      ],
+      "new": []
+    },
+    {
+      "name": "runtime-inspection-tls88",
+      "path": "/private/tmp/runtime-inspection-tls88-20261010",
+      "patchSha256": "7995b7fd314d980b82f56b75ccc8fcf1f38b564758b1e7ff11c82a2536a54498",
+      "manifestSha256": "4a40e126e7a5bda0ef5c7ee4a441484b014bec3817ac0383bebb3df1d1ab1e7f",
+      "modified": [
+        "apps/desktop/src-tauri/src/native_activity_runtime_inspection.rs",
+        "apps/desktop/src-tauri/src/native_activity_runtime_inspection_tests.rs"
+      ],
+      "new": []
+    },
+    {
+      "name": "scm-recovery88",
+      "path": "/private/tmp/scm-recovery88-20261010",
+      "patchSha256": "b0f215f7518e940b0747e84fe9b0abcdec5cb8574986d3e2a94a01d2b962e537",
+      "manifestSha256": "bc3985362184d9e135ca350a3267ca29ea52193aa62535120f954d2db8753e43",
+      "modified": [
+        "apps/desktop/src-tauri/src/native_activity_workbench.rs",
+        "apps/desktop/src-tauri/src/native_activity_scm_task.rs",
+        "apps/desktop/src-tauri/src/native_activity_scm_task_tests.rs",
+        "apps/desktop/src-tauri/src/source_control_owner.rs",
+        "crates/orchestrator/src/source_control.rs",
+        "crates/orchestrator/src/source_control/content_reads.rs",
+        "crates/orchestrator/src/source_control/content_read_tests.rs"
+      ],
+      "new": []
+    }
+  ],
+  "conflicts": [],
+  "scope": "Temporary source composition; no root changes or tests.",
+  "manualResolutions": [],
+  "reviews": "Root and independent scoped peer reviews clear for all six packages. SCM resource shedding explicitly excluded after descendant-proof review found an unresolved process-ownership obligation."
+}

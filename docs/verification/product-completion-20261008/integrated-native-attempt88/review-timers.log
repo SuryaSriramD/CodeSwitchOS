@@ -1,0 +1,31 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-workspace",
+    "--lib",
+    "review_timers::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.62s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_workspace-230185ed4b7acd15)
+
+running 4 tests
+test review_timers::tests::bounded_original_timer_count_refuses_without_untracked_fallback ... ok
+test review_timers::tests::original_scope_retains_actual_handle_until_wake_and_outer_join ... ok
+test review_timers::tests::timeout_only_signals_exact_original_and_cannot_reenter_or_rearm ... ok
+test review_timers::tests::unwind_wakes_but_never_joins_under_original_inner_mutex ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 363 filtered out; finished in 0.02s
+

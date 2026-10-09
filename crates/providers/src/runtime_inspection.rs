@@ -96,6 +96,9 @@ pub struct CodexRuntimeInspection {
     pub execution_eligible: bool,
     pub credential_precedence_verified: bool,
     pub limitations: Vec<InspectionLimitation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub continuity_isolation:
+        Option<crate::ordinary_isolation_host::ContinuityIsolationObservation>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -191,6 +194,9 @@ fn inspect_native() -> Result<CodexRuntimeInspection, InspectionError> {
         inspection_digest: format!("{digest:x}"),
         execution_eligible: false,
         credential_precedence_verified: false,
+        continuity_isolation: Some(
+            crate::ordinary_isolation_host::observe_continuity_isolation_host(),
+        ),
         limitations: vec![
             InspectionLimitation::InstallationScopeOnly,
             InspectionLimitation::PartialConfiguration,

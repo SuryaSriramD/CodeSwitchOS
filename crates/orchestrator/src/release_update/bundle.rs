@@ -86,6 +86,7 @@ pub struct BundlePreparation<'a> {
     started: bool,
     deadline: Instant,
     tree: Option<PreparedTree>,
+    tree_creation: Option<crate::release_update::bundle_fs::creation::TreeCreation>,
     command: Option<bundle_commands::Check>,
     completed: u8,
     pending: Option<journal::Record>,
@@ -283,6 +284,7 @@ impl ArtifactStage<'_> {
             started: false,
             deadline: Instant::now() + Duration::from_secs(300),
             tree: None,
+            tree_creation: None,
             command: None,
             completed: 0,
             pending: None,
@@ -380,8 +382,15 @@ impl BundlePreparation<'_> {
             deadline: self.deadline,
             live_download: self.source.live_download(),
         };
-        self.tree =
-            Some(gate.run(|| PreparedTree::create(self.source.directory, self.request_id()))?);
+        let request = self.claim.intent.request_id;
+        gate.run(|| {
+            PreparedTree::create_retained(
+                self.source.directory,
+                request,
+                &mut self.tree_creation,
+                &mut self.tree,
+            )
+        })?;
         let tree = self
             .tree
             .as_mut()

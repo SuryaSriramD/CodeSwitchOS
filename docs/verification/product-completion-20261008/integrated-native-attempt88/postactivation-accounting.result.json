@@ -1,0 +1,27 @@
+{
+  "name": "postactivation-accounting",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "postactivation_accounting_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T15:57:18.837Z",
+  "finishedAt": "2026-10-09T15:57:20.249Z",
+  "durationMs": 1412,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "e249476449c1628063421dc67fd1725b986dfd7fb71ebbf1815bc7505ce63ab0",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

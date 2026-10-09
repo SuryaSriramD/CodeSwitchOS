@@ -77,11 +77,15 @@ mod tests {
             89 => "receive timed out; original inner exit observation was not an exact normal exit",
             90 => "receive timed out; original inner exit had an unexpected fixed status",
             91 => "receive timed out; original inner wait observation failed",
+            92 => "receive timed out; inherited original service right was absent",
+            93 => "receive timed out; child registration syscall failed",
+            94 => "receive timed out; child registration readback failed",
+            95 => "receive timed out; child registration names differed",
             _ => "other fixed probe stage",
         }
     }
     fn diagnostic(result: i32) -> String {
-        if !(100000..192000).contains(&result) {
+        if !(100000..196000).contains(&result) {
             return stage_name(result).into();
         }
         let encoded = result - 100000;
@@ -124,6 +128,23 @@ mod tests {
         assert_eq!(diagnostic(164033), "standalone outer deadline exceeded; cleanup: retained original observed; group signal failed; reap reported ECHILD");
         assert_eq!(diagnostic(187041), "receive timed out; original inner registration lookup/thread check failed; cleanup: retained original observed; group signal denied (EPERM); original reaped");
         assert_eq!(diagnostic(186051), "receive timed out; original inner Mach send failed; cleanup: retained original observed; group signal rejected (EINVAL); original reaped");
+    }
+
+    #[test]
+    fn inherited_child_stage_diagnostics_do_not_turn_timeout_into_success() {
+        for (code, expected) in [
+            (192041, "inherited original service right was absent"),
+            (193041, "child registration syscall failed"),
+            (194041, "child registration readback failed"),
+            (195041, "child registration names differed"),
+        ] {
+            let value = diagnostic(code);
+            assert!(value.starts_with("receive timed out; "));
+            assert!(value.contains(expected));
+            assert!(value.ends_with("group signal denied (EPERM); original reaped"));
+        }
+        // Old source's combined result remains historical, not relabelled.
+        assert!(diagnostic(188041).contains("original inner registration restoration failed"));
     }
 
     #[test]

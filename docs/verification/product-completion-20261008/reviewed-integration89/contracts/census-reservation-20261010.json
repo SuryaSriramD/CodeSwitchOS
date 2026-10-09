@@ -1,0 +1,22 @@
+{
+  "reservedAt": "2026-10-09T15:54:02.661125+00:00",
+  "baseRevision": "833e1ed",
+  "authority": "integration lead",
+  "contract": "/private/tmp/archive-paged-census-contract-20261010/CONTRACT.md",
+  "contractSha256": "854721487bafb4540269149a4aef613b9c61289de633281d37981f419c09c5a7",
+  "namespaces": [
+    "ordinary.archive.v1.census-run.<epoch UUID>.<run UUID>",
+    "ordinary.archive.v1.census-page.<epoch UUID>.<run UUID>.<page SHA-256>"
+  ],
+  "commandFamily": "archive-census:<run UUID>:<publication UUID>",
+  "schema": "Existing schema9 only; no table/index/event or new schema reservation",
+  "scope": "Frozen-source page producer consumed by actual retained domain backfill driver; partial coverage only",
+  "constraints": [
+    "Durable original run intent before publication",
+    "Exact original P/Q membership, never prefix exclusion",
+    "Explicit accounted classification or blockers for new pages",
+    "No CompleteHistoricalCoverage from source lane alone",
+    "Cold resume revalidates ranges before trusting cursor",
+    "No activation/authority or global cap removal"
+  ]
+}

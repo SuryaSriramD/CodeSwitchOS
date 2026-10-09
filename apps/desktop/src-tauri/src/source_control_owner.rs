@@ -107,13 +107,7 @@ impl LiveOwner {
             _ => return Err("Original Git completion allocation changed".into()),
         }
         let result = persist(completion)?;
-        if let Some(Entry::Completion {
-            activity: Some(activity),
-            ..
-        }) = owners.entries.remove(&self.id)
-        {
-            activity.returned()?;
-        }
+        acknowledge_completion(&mut owners, self.id)?;
         Ok(result)
     }
     pub(crate) fn complete_shared(
@@ -146,15 +140,24 @@ impl LiveOwner {
         };
         // Only Store work occurs here. Git/process execution never holds this lock.
         let result = persist(completion)?;
-        if let Some(Entry::Completion {
-            activity: Some(activity),
-            ..
-        }) = owners.entries.remove(&self.id)
-        {
-            activity.returned()?;
-        }
+        acknowledge_completion(&mut owners, self.id)?;
         Ok(result)
     }
+}
+// Keep the full original completion and activity until acknowledgement succeeds.
+// Persistence may already be durable when bookkeeping fails; that is recovery,
+// never permission to discard the owner or stage a new mutation.
+fn acknowledge_completion(owners: &mut Owners, id: Uuid) -> Result<(), String> {
+    match owners.entries.get_mut(&id) {
+        Some(Entry::Completion {
+            activity: Some(activity),
+            ..
+        }) => activity.acknowledge_scm_return()?,
+        Some(Entry::Completion { activity: None, .. }) | None => {}
+        Some(Entry::Running(_)) => return Err("Original Git completion changed".into()),
+    }
+    owners.entries.remove(&id);
+    Ok(())
 }
 /// Hold exclusion through no-owner settlement, or retry the retained completion.
 /// An error leaves the original observation present for a later exact poll.
@@ -169,13 +172,7 @@ pub(crate) fn inspect(
         Some(Entry::Running(_)) => Ok(false),
         Some(Entry::Completion { completion, .. }) => {
             persist(completion)?;
-            if let Some(Entry::Completion {
-                activity: Some(activity),
-                ..
-            }) = owners.entries.remove(&id)
-            {
-                activity.returned()?;
-            }
+            acknowledge_completion(&mut owners, id)?;
             Ok(true)
         }
         None => {

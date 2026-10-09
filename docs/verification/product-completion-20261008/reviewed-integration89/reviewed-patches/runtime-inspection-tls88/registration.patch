@@ -1,0 +1,67 @@
+--- a/apps/desktop/src-tauri/src/native_activity_runtime_inspection.rs
++++ b/apps/desktop/src-tauri/src/native_activity_runtime_inspection.rs
+@@ -448,6 +448,8 @@
+             next(&mut inner)?;
+             drop(inner);
+             drop(state);
++            #[cfg(test)]
++            tests::notify_join_unlocked();
+             let joined = handle.join().is_ok();
+             state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
+             inner = owner.lock()?;
+--- a/apps/desktop/src-tauri/src/native_activity_runtime_inspection_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_runtime_inspection_tests.rs
+@@ -450,6 +450,16 @@
+     }
+ }
+ thread_local! { static TEARDOWN: std::cell::RefCell<Option<Teardown>> = const { std::cell::RefCell::new(None) }; }
++thread_local! {
++    static JOIN_UNLOCKED: std::cell::RefCell<Option<mpsc::SyncSender<()>>> = const { std::cell::RefCell::new(None) };
++}
++pub(super) fn notify_join_unlocked() {
++    JOIN_UNLOCKED.with(|slot| {
++        if let Some(notify) = slot.borrow_mut().take() {
++            let _ = notify.send(());
++        }
++    });
++}
+ #[test]
+ fn original_thread_tls_teardown_never_joins_under_task_or_ledger_mutex() {
+     let f = Fixture::new();
+@@ -494,22 +504,24 @@
+     };
+     let collection = Arc::new(activity.collect().unwrap());
+     let observer = Arc::clone(&collection);
+-    let joining = std::thread::spawn(move || observer.observe_runtime_inspections());
+-    let unlocked_join = loop {
+-        if task.state.try_lock().is_ok_and(|state| state.joining) {
+-            break true;
+-        }
+-        if Instant::now() >= deadline {
+-            break false;
+-        }
+-        std::thread::yield_now();
+-    };
++    let (join_entered, join_ready) = mpsc::sync_channel(1);
++    let joining = std::thread::spawn(move || {
++        JOIN_UNLOCKED.with(|slot| *slot.borrow_mut() = Some(join_entered));
++        observer.observe_runtime_inspections()
++    });
++    // Do not contend with the observer's deliberate fail-closed try_lock.
++    // The signal is emitted only after both real guards drop, before join.
++    let signalled = join_ready
++        .recv_timeout(deadline.saturating_duration_since(Instant::now()))
++        .is_ok();
++    let unlocked_join = task.state.try_lock().is_ok_and(|state| state.joining);
+     let task_unlocked = task.state.try_lock().is_ok();
+     let ledger_unlocked = activity.inner.try_lock().is_ok();
+     let _ = release.send(());
+-    let observed = joining.join().unwrap().unwrap();
++    let observed = joining.join().unwrap();
+     drop(reply);
+-    assert!(finished && unlocked_join && task_unlocked && ledger_unlocked);
++    assert!(finished && signalled && unlocked_join && task_unlocked && ledger_unlocked);
++    let observed = observed.unwrap();
+     assert_eq!(observed.members[0].view.original_thread_joined, Some(true));
+     assert_eq!(
+         observed.members[0].view.state,

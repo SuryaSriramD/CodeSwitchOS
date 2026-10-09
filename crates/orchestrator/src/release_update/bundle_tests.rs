@@ -634,3 +634,6 @@ fn never_submitted_preparation_has_no_recoverable_claim_or_file_effect() {
         .is_none());
     assert!(!f.path.join(super::super::bundle_fs::leaf(id)).exists());
 }
+
+#[path = "bundle_tree_owner_tests.rs"]
+mod tree_owner_tests;

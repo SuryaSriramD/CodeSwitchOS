@@ -1,0 +1,101 @@
+{
+  "name": "claims",
+  "command": [
+    "/usr/bin/env",
+    "CODESWITCH_REQUEST_CLAIM_CRASH_SEED=20261009",
+    "CODESWITCH_REQUEST_CLAIM_CRASH_TRIALS=7",
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "request_claims::tests::campaign::seeded_request_claim_crash_campaign",
+    "--offline",
+    "--locked",
+    "--",
+    "--ignored",
+    "--exact",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T16:26:12.051Z",
+  "finishedAt": "2026-10-09T16:26:15.619Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "status": "passed",
+  "logSha256": "fbd6cdc57911b36691c6565ad95c1464a6eedf0f8c99fe12e64fe4a449eb2049",
+  "evidence": {
+    "trials": 7,
+    "distinctRequests": 7,
+    "coverage": {
+      "transaction_opened": 1,
+      "event_staged": 1,
+      "events_staged": 1,
+      "projection_staged": 1,
+      "before_commit": 1,
+      "committed": 1,
+      "ack_sent": 1
+    },
+    "originalFixtureDirectory": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-request-claims-20261009-11898a76-64b9-42da-aa91-da8e84d08b3a",
+    "retained": [
+      {
+        "path": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-request-claims-20261009-11898a76-64b9-42da-aa91-da8e84d08b3a/plan.json",
+        "saved": "plan.json",
+        "sha256": "6ec780c0323fb00b2123d49dc1797be639ab25bf582e8efde620f51868259e91",
+        "bytes": 375
+      },
+      {
+        "path": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-request-claims-20261009-11898a76-64b9-42da-aa91-da8e84d08b3a/summary.json",
+        "saved": "summary.json",
+        "sha256": "2ae67a491e27fbe78fded65b51c995004f553925905742fa882a32c0e49bf0cf",
+        "bytes": 2041
+      },
+      {
+        "path": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-request-claims-20261009-11898a76-64b9-42da-aa91-da8e84d08b3a/trial-0000.json",
+        "saved": "trial-0000.json",
+        "sha256": "f339c257fb7fd2d49a703d6568ff7e8ea7b803f1d15e37857c0f4dbad75da6d6",
+        "bytes": 231
+      },
+      {
+        "path": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-request-claims-20261009-11898a76-64b9-42da-aa91-da8e84d08b3a/trial-0001.json",
+        "saved": "trial-0001.json",
+        "sha256": "716eaf1a5c172977fe7395ba7d292dd05df431b4fc9b8e8ec6c30a87d3b0a529",
+        "bytes": 226
+      },
+      {
+        "path": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-request-claims-20261009-11898a76-64b9-42da-aa91-da8e84d08b3a/trial-0002.json",
+        "saved": "trial-0002.json",
+        "sha256": "fd06861c2ecef352be2e709d594a5fb32e391cce1fb1330df4f383a318380778",
+        "bytes": 222
+      },
+      {
+        "path": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-request-claims-20261009-11898a76-64b9-42da-aa91-da8e84d08b3a/trial-0003.json",
+        "saved": "trial-0003.json",
+        "sha256": "a3c25b1f2c8c4396a62dfc5f3d244fd9d1fd9dfbaad916128d88cad2cc42c351",
+        "bytes": 232
+      },
+      {
+        "path": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-request-claims-20261009-11898a76-64b9-42da-aa91-da8e84d08b3a/trial-0004.json",
+        "saved": "trial-0004.json",
+        "sha256": "2941d8fdead709fee8c2b13142129ce102c1aba9c7a05bd04db8de79c5d84133",
+        "bytes": 221
+      },
+      {
+        "path": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-request-claims-20261009-11898a76-64b9-42da-aa91-da8e84d08b3a/trial-0005.json",
+        "saved": "trial-0005.json",
+        "sha256": "b2967f5a861c81bac97ebd878ba493f5c9b5bc46fca819344a2162b3ddd0b46d",
+        "bytes": 227
+      },
+      {
+        "path": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-request-claims-20261009-11898a76-64b9-42da-aa91-da8e84d08b3a/trial-0006.json",
+        "saved": "trial-0006.json",
+        "sha256": "97ef889ecb35e4410031cfdab24794c3fda4b1560f3291f20c3d227af6f58ce9",
+        "bytes": 227
+      }
+    ],
+    "retention": "Synthetic databases, blobs, inputs and child logs remain in the original directory. Only plan/summary/trial receipts are copied here; preserve that directory for independent replay."
+  }
+}

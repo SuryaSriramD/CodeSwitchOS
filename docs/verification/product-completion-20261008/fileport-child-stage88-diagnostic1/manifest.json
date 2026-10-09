@@ -1,0 +1,22 @@
+{
+  "status": "ready, source-only; root and scoped peer reviews clear; all tests UNRUN",
+  "new_files": [],
+  "central_files": [
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "base_sha256": "54d8470708b174645f4d991625639d3b231b0cfa113d44acdfad57b6e526c496",
+      "edited_sha256": "b4c56660dad58447b72bda77318ddec9b8a932ce064816c67b0b08ef5f849558"
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+      "base_sha256": "ebf3f7dd504d991e26e21f22ce1ada42a781c6315d99986f1f5d449b344e7464",
+      "edited_sha256": "5671b73db617623fea6f57ff413b0352e99e941c48d22b1333fb3e77476deea3"
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+      "base_sha256": "ce1a9411dd774d92e25b724d99b8238132c0af92d227ca8414a307f2606539ff",
+      "edited_sha256": "ea99e99b56d7eef443b90f1e0c3164ccab06b328b0eeed09f90b7b38cb95b99a"
+    }
+  ],
+  "patch_sha256": "db883da9fd1b3dc1dbb263a4ad495fdace23e737f9754d9bf10ad4a908a03f3f"
+}

@@ -1,0 +1,40 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::turn_original::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 13s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 6 tests
+test ordinary_history::turn_original::tests::actual_large_sources_refuse_the_repeated_body_before_opening_it ... ok
+test ordinary_history::turn_original::tests::exact_scope_mismatch_unknown_turn_and_old_core_never_project ... ok
+test ordinary_history::turn_original::tests::exact_turn_resolves_protected_original_without_active_or_page_discovery ... ok
+test ordinary_history::turn_original::tests::original_receipt_loss_cannot_be_replaced_by_an_indexed_turn ... ok
+test ordinary_history::turn_original::tests::selector_body_independence_does_not_allow_bodyless_reply_projection ... ok
+test ordinary_history::turn_original::tests::source_loss_during_native_projection_discards_result ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 2110 filtered out; finished in 4.89s
+

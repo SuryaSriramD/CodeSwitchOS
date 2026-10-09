@@ -1,0 +1,28 @@
+{
+  "name": "storage-frozen-intent",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "frozen_content_intent_preserves_manifest_original_without_live_digest",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-09T15:57:30.518Z",
+  "finishedAt": "2026-10-09T15:57:32.073Z",
+  "durationMs": 1555,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "9ae5f9f07eaffcebc7a5142ba8684d1356eea5ddb2fffeee4aa9a9af8658c84c",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

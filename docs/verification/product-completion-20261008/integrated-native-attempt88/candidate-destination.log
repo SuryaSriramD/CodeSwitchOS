@@ -1,0 +1,53 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-workspace",
+    "--lib",
+    "candidate_destination::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_workspace-230185ed4b7acd15)
+
+running 26 tests
+test snapshot::candidate_destination::tests::actual_application_git_binding_retains_nested_deadline_and_refuses_untracked_overflow ... ok
+test snapshot::candidate_destination::tests::affected_staged_bytes_are_reported_without_reading_index_objects ... ok
+test snapshot::candidate_destination::tests::between_pass_content_and_index_drift_return_no_sample ... ok
+test snapshot::candidate_destination::tests::cancellation_before_start_during_read_and_before_return_never_returns_sample ... ok
+test snapshot::candidate_destination::tests::candidate_addition_colliding_with_unobserved_file_is_not_capture_absence ... ok
+test snapshot::candidate_destination::tests::conflict_stages_are_preserved_and_counted_without_fake_regular_stage_zero ... ok
+test snapshot::candidate_destination::tests::corrupt_or_mismatched_snapshot_merge_rejects_before_source_content ... ok
+test snapshot::candidate_destination::tests::directory_symlink_fifo_and_ancestor_obstructions_are_reported_without_following ... ok
+test snapshot::candidate_destination::tests::file_and_index_limits_are_enforced_before_oversized_reads ... ok
+test snapshot::candidate_destination::tests::later_working_and_mode_changes_report_exact_capture_drift ... ok
+test snapshot::candidate_destination::tests::missing_parent_is_absence_and_head_change_is_explicit ... ok
+test snapshot::candidate_destination::tests::observation_digest_binds_current_index_without_historical_index_claim ... ok
+test snapshot::candidate_destination::tests::original_deadline_and_requested_zero_budget_fail_closed ... ok
+test snapshot::candidate_destination::tests::oversized_snapshot_metadata_is_bounded_before_validation_or_source_reads ... ok
+test snapshot::candidate_destination::tests::packed_refs_are_bounded_and_need_no_object_database_reads ... ok
+test snapshot::candidate_destination::tests::real_checkout_add_modify_delete_mode_and_binary_preview_has_exact_fingerprints_and_no_writes ... ok
+test snapshot::candidate_destination::tests::redirected_git_directory_and_metadata_symlinks_are_not_followed ... ok
+test snapshot::candidate_destination::tests::root_replacement_rejects_before_any_affected_content_read ... ok
+test snapshot::candidate_destination::tests::selected_deletion_retains_captured_absence_separately_from_unknown_path ... ok
+test snapshot::candidate_destination::tests::selected_dirty_bytes_are_the_baseline_without_inventing_old_index_state ... ok
+test snapshot::candidate_destination::tests::snapshot_metadata_preflight_honors_original_cancellation ... ok
+test snapshot::candidate_destination::tests::unchanged_candidate_still_observes_current_head_and_index ... ok
+test snapshot::candidate_destination::tests::unrelated_dirty_untracked_and_staged_paths_are_preserved_and_not_worktree_read ... ok
+test snapshot::candidate_destination::tests::unselected_dirty_at_capture_is_visible_even_when_original_capture_drift_is_clean ... ok
+test snapshot::candidate_destination::tests::unsupported_index_symlink_gitlink_flags_versions_and_checksum_fail_closed ... ok
+test snapshot::candidate_destination::tests::unsupported_node_substitution_between_passes_returns_no_sample ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 341 filtered out; finished in 0.62s
+

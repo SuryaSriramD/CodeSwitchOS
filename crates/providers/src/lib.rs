@@ -7,6 +7,7 @@ pub mod connection;
 pub mod discovery;
 pub mod framing;
 pub mod history;
+pub mod ordinary_isolation_host;
 #[cfg(unix)]
 pub mod ordinary_runtime_owner;
 pub mod ordinary_startup;

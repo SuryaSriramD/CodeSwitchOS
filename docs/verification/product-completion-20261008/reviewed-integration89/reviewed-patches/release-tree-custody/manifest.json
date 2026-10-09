@@ -1,0 +1,45 @@
+{
+  "scope": "Original release tree mkdir/open/owner custody; no accepting installer",
+  "status": "source-only; root and data scoped production/all-eight-fixture review clear; all eight authored test functions UNRUN",
+  "shared": [
+    {
+      "path": "crates/orchestrator/src/release_update/bundle.rs",
+      "baseSha256": "d1c1dd0455f954dbf5bc0de44c540eb3eda984a9890703739b97176f7856f98b",
+      "editedSha256": "3b16a951db4a2f6eff7f85c2631732a721c6145ecda800bbe25f1179f884398b"
+    },
+    {
+      "path": "crates/orchestrator/src/release_update/bundle_fs.rs",
+      "baseSha256": "17408d5c8c551b4c399980883fffce3c95eed321be954f8130d22c7c35023c56",
+      "editedSha256": "4f69dda6fc48b71caa996de3fd955d18fa6ae93ef281e13bdad122642e7db8c6"
+    },
+    {
+      "path": "crates/orchestrator/src/release_update/bundle_tests.rs",
+      "baseSha256": "e53279b0c4512176b9ddd1c1d89b7a6455e849e9d3ec5597729d912a183d7f31",
+      "editedSha256": "c76ce1d40cc53e447ae63bb28a8a66a1121d94d04e3130dc2fe204943fd96d7d"
+    },
+    {
+      "path": "crates/orchestrator/src/release_update/preservation.rs",
+      "baseSha256": "4fb861d986cf74a820057cbfb384633292ecc0d7c833b728a174af2ebcd55c7f",
+      "editedSha256": "c307d41ac51566114b525bd3bcee742221fd80b0a6925d7bbe752b34ba179863"
+    }
+  ],
+  "new": [
+    {
+      "path": "crates/orchestrator/src/release_update/bundle_tree_creation.rs",
+      "sha256": "e610b290414b28c5b3980dc60301aa7883e4efad5b8d89705198a60a39f14d8e"
+    },
+    {
+      "path": "crates/orchestrator/src/release_update/bundle_tree_creation_tests.rs",
+      "sha256": "0dfe17a1b90f7a0ba9d27f79a8b11c6d177e01b30a29accbaf731e8d0520034c"
+    },
+    {
+      "path": "crates/orchestrator/src/release_update/bundle_tree_owner_tests.rs",
+      "sha256": "92aea4ff779eec10e5179e75f572b40fb6ee492af8db17b0a4df79cd64cdc113"
+    },
+    {
+      "path": "docs/release-tree-creation-custody.md",
+      "sha256": "e72ec13e7826edb9cbf03f63c566231763964082914b8ca9d5532c106a152d55"
+    }
+  ],
+  "patchSha256": "a9cbb9029171dc5e1805fc9e4030e9951b3ddbc19e0652ae7d1cb11ef6934005"
+}

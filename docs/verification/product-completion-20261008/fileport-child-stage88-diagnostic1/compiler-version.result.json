@@ -1,0 +1,11 @@
+{
+  "name": "compiler-version",
+  "command": [
+    "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+    "--version"
+  ],
+  "startedAt": "2026-10-09T16:27:21.485369+00:00",
+  "finishedAt": "2026-10-09T16:27:21.498656+00:00",
+  "exitCode": 0,
+  "logSha256": "4e8a77bcb032deb6591b0db384ff9808d01d9030f00e2d877394df88a12a2536"
+}

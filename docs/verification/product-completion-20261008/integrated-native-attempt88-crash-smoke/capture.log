@@ -1,0 +1,40 @@
+{
+  "command": [
+    "/usr/bin/env",
+    "CODESWITCH_CAPTURE_CAMPAIGN_SEED=20261009",
+    "CODESWITCH_CAPTURE_CAMPAIGN_TRIALS=7",
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--features",
+    "fixture-dispatch",
+    "--test",
+    "capture_archive",
+    "crash_campaign::seeded_capture_crash_campaign",
+    "--offline",
+    "--locked",
+    "--",
+    "--ignored",
+    "--exact",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running tests/capture_archive.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/capture_archive-dbd251427e5867da)
+
+running 1 test
+test crash_campaign::seeded_capture_crash_campaign ... Capture crash evidence: /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-capture-campaign-20261009-f40db788-88f6-47d3-a017-e167f4161f5e
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 41 filtered out; finished in 43.08s
+

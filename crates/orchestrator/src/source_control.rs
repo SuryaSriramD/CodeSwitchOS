@@ -119,16 +119,14 @@ impl CoordinatorService {
         {
             let record = load(&self.store, owner.id)?.ok_or_else(invalid)?;
             if record.view.repository_id == repository.id() {
-                let lookup = ScmOperationLookup {
-                    scope: ScmScope {
-                        repository_id: repository.id().to_owned(),
-                        ..request.clone()
-                    },
-                    request_id: owner.id,
-                };
-                let view = self
-                    .source_control_operation(session, &lookup)?
-                    .ok_or_else(invalid)?;
+                // Restart recovery is completed before the content Access is
+                // captured. This pass must never change its own revision.
+                if owner.unknown && record.stage != Stage::Finished {
+                    return Err(Error::Permission(
+                        "Git recovery changed; refresh this read.".into(),
+                    ));
+                }
+                let view = record.view;
                 if matches!(
                     view.phase,
                     ScmOperationPhase::Running | ScmOperationPhase::Unknown
@@ -522,6 +520,16 @@ impl CoordinatorService {
         session: &CoreSession,
         request: &ScmOperationLookup,
     ) -> Result<Option<ScmOperation>> {
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        self.source_control_operation_with_dispatch(&gate, session, request)
+    }
+    fn source_control_operation_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        session: &CoreSession,
+        request: &ScmOperationLookup,
+    ) -> Result<Option<ScmOperation>> {
+        self.store.validate_dispatch_guard(gate).map_err(persist)?;
         catalog::project(self, session, &request.scope)?;
         let Some(mut record) = load(&self.store, request.request_id)? else {
             return Ok(None);
@@ -536,7 +544,6 @@ impl CoordinatorService {
         let state = current(&self.store, session)?;
         let owner = state.scm_runs.get(&request.request_id);
         if record.stage != Stage::Finished && owner.is_some_and(|owner| owner.unknown) {
-            let gate = self.store.dispatch_guard().map_err(persist)?;
             record = load(&self.store, request.request_id)?.ok_or_else(invalid)?;
             if record.stage != Stage::Finished {
                 let unstarted = record.stage == Stage::Intent;
@@ -550,7 +557,7 @@ impl CoordinatorService {
                 record.view.message = if unstarted { "The original owner ended before Git launch. No Git command was replayed. Refresh before making a new request." } else { "The original Git owner ended without a verified completion. This repository remains reserved. Inspect local and remote state; do not repeat commit, pull, or push. Reconciliation is required." }.into();
                 record.view.finished_at = Some(now());
                 advance(&mut record)?;
-                commit(&self.store, &gate, &record, update, &[])?;
+                commit(&self.store, gate, &record, update, &[])?;
             }
         }
         catalog::project(self, session, &request.scope)?;

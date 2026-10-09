@@ -1,0 +1,41 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "ide_workspace::terminal_start::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: ca56d682b7b81ce3509279738fa4ac5d28434818c0e39f5eecb5721d9b6f7759
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 11 tests
+test ide_workspace::terminal_start::tests::actual_attempted_spawn_error_keeps_original_writer_and_cannot_be_replayed ... ok
+test ide_workspace::terminal_start::tests::cached_failed_start_proof_rejects_changed_receipt_and_core ... ok
+test ide_workspace::terminal_start::tests::cancellation_at_spawn_boundary_records_no_launch_and_late_stop_owns_actual_child ... ok
+test ide_workspace::terminal_start::tests::failed_control_handoff_retains_actual_child_and_recovers_cleanup_without_reexecution ... ok
+test ide_workspace::terminal_start::tests::later_registration_cannot_preempt_original_and_settled_owners_do_not_block_new_work ... ok
+test ide_workspace::terminal_start::tests::registered_original_stop_precedes_store_wait_and_duplicate_cannot_replace_owner ... ok
+test ide_workspace::terminal_start::tests::restart_missing_original_and_provisional_historical_cancel_never_launch_or_relabel ... ok
+test ide_workspace::terminal_start::tests::settlement_cache_saturation_and_conflict_preserve_original_owner_without_launch ... ok
+test ide_workspace::terminal_start::tests::shutdown_resumes_child_when_handoff_failure_is_published_after_initial_scan ... ok
+test ide_workspace::terminal_start::tests::shutdown_waits_for_original_after_spawn_commit_and_vetoes_unattempted_os_spawn ... ok
+test ide_workspace::terminal_start::tests::unresolved_start_owners_are_bounded_and_never_evicted_to_admit_new_work ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 1281 filtered out; finished in 1.76s
+

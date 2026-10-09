@@ -1,0 +1,37 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::evaluation_read::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.44s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.47s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 8 tests
+test ordinary_history::evaluation_read::tests::exact_current_access_is_rechecked_after_native_projection ... ok
+test ordinary_history::evaluation_read::tests::exact_original_status_remains_read_only_on_repeated_inspection ... ok
+test ordinary_history::evaluation_read::tests::exact_read_retains_request_identity_independently_of_body_and_discovery ... ok
+test ordinary_history::evaluation_read::tests::exact_source_loss_after_projection_discards_the_entire_result ... ok
+test ordinary_history::evaluation_read::tests::old_core_foreign_project_and_closed_lifecycle_refuse_before_projection ... ok
+test ordinary_history::evaluation_read::tests::repeated_actual_metadata_reads_share_one_sticky_budget_with_original_bodies ... ok
+test ordinary_history::evaluation_read::tests::repeated_source_body_charge_precedes_missing_file_even_after_sql_reads ... ok
+test ordinary_history::evaluation_read::tests::unknown_request_never_enters_projection_or_returns_unused_authority ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 2108 filtered out; finished in 17.49s
+

@@ -1,0 +1,314 @@
+--- a/crates/providers/build.rs
++++ b/crates/providers/build.rs
+@@ -1,8 +1,17 @@
+ fn main() {
++    println!("cargo:rerun-if-changed=src/ordinary_isolation_host.m");
+     println!("cargo:rerun-if-changed=src/ordinary_local_peer.c");
+     println!("cargo:rerun-if-changed=src/ordinary_endpoint_fileport_probe.c");
+     println!("cargo:rerun-if-changed=src/ordinary_endpoint_fileport_fixture.c");
+     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
++        cc::Build::new()
++            .file("src/ordinary_isolation_host.m")
++            .flag("-fobjc-exceptions")
++            .warnings(true)
++            .compile("codeswitch_continuity_isolation_host");
++        println!("cargo:rustc-link-lib=framework=Foundation");
++        println!("cargo:rustc-link-lib=framework=Security");
++        println!("cargo:rustc-link-lib=framework=Virtualization");
+         cc::Build::new()
+             .file("src/ordinary_local_peer.c")
+             .file("src/ordinary_endpoint_fileport_probe.c")
+--- a/crates/providers/src/lib.rs
++++ b/crates/providers/src/lib.rs
+@@ -7,6 +7,7 @@
+ pub mod discovery;
+ pub mod framing;
+ pub mod history;
++pub mod ordinary_isolation_host;
+ #[cfg(unix)]
+ pub mod ordinary_runtime_owner;
+ pub mod ordinary_startup;
+--- a/crates/providers/src/runtime_inspection.rs
++++ b/crates/providers/src/runtime_inspection.rs
+@@ -96,6 +96,9 @@
+     pub execution_eligible: bool,
+     pub credential_precedence_verified: bool,
+     pub limitations: Vec<InspectionLimitation>,
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub continuity_isolation:
++        Option<crate::ordinary_isolation_host::ContinuityIsolationObservation>,
+ }
+ 
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+@@ -191,6 +194,9 @@
+         inspection_digest: format!("{digest:x}"),
+         execution_eligible: false,
+         credential_precedence_verified: false,
++        continuity_isolation: Some(
++            crate::ordinary_isolation_host::observe_continuity_isolation_host(),
++        ),
+         limitations: vec![
+             InspectionLimitation::InstallationScopeOnly,
+             InspectionLimitation::PartialConfiguration,
+--- a/crates/orchestrator/src/runtime_evidence.rs
++++ b/crates/orchestrator/src/runtime_evidence.rs
+@@ -65,6 +65,9 @@
+     pub execution_eligible: bool,
+     pub credential_precedence_verified: bool,
+     pub limitations: Vec<InspectionLimitation>,
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub continuity_isolation:
++        Option<codeswitch_providers::ordinary_isolation_host::ContinuityIsolationObservation>,
+ }
+ #[derive(Debug, Clone, Serialize, Deserialize)]
+ #[serde(rename_all = "camelCase", deny_unknown_fields)]
+@@ -460,6 +463,10 @@
+             || !report.executable.path.is_absolute()
+             || !sha(&report.inspection_digest)
+             || !sha(&report.executable.sha256)
++            || report
++                .continuity_isolation
++                .as_ref()
++                .is_some_and(|value| !value.is_consistent())
+             || report.limitations.is_empty()
+             || chrono::DateTime::parse_from_rfc3339(&report.observed_at).is_err()
+             || serde_json::to_vec(report).map_err(persistence)?.len() > 32768
+--- a/crates/orchestrator/src/runtime_evidence_tests.rs
++++ b/crates/orchestrator/src/runtime_evidence_tests.rs
+@@ -72,6 +72,7 @@
+             execution_eligible: false,
+             detail: "Synthetic fixture observation".into(),
+         },
++        continuity_isolation: None,
+         inspection_digest: "c".repeat(64),
+         execution_eligible: false,
+         credential_precedence_verified: false,
+@@ -310,3 +311,40 @@
+         InspectionPreparation::Existing(_)
+     ));
+ }
++
++#[test]
++fn absent_continuity_observation_preserves_original_report_bytes() {
++    let original = serde_json::to_vec(&report()).unwrap();
++    let fields: serde_json::Value = serde_json::from_slice(&original).unwrap();
++    assert!(fields.get("continuityIsolation").is_none());
++    let saved: SavedInspectionReport = serde_json::from_slice(&original).unwrap();
++    assert!(saved.continuity_isolation.is_none());
++    assert_eq!(serde_json::to_vec(&saved).unwrap(), original);
++}
++#[test]
++fn host_prerequisites_follow_original_inspection_receipt_without_enabling_execution() {
++    let (_dir, store, session) = fixture();
++    let svc = RuntimeEvidenceService::new(&store);
++    let req = request();
++    let mut observed = report();
++    observed.continuity_isolation =
++        Some(codeswitch_providers::ordinary_isolation_host::observe_continuity_isolation_host());
++    let original = serde_json::to_value(&observed).unwrap();
++    let done = ticket(&svc, &session, &req).finish(Some(observed)).unwrap();
++    let first = svc.commit(&session, &done).unwrap();
++    let retry = svc.commit(&session, &done).unwrap();
++    assert_eq!(
++        serde_json::to_value(&first).unwrap(),
++        serde_json::to_value(retry).unwrap()
++    );
++    assert!(!first.execution_eligible);
++    assert_eq!(
++        serde_json::to_value(first.report.unwrap()).unwrap(),
++        original
++    );
++    let historical = svc.get(&session, &req).unwrap().unwrap();
++    let host = historical.report.unwrap().continuity_isolation.unwrap();
++    assert!(host
++        .refusal_message()
++        .contains("No message was prepared or submitted"));
++}
+--- a/crates/orchestrator/src/managed_runtime_probe_tests.rs
++++ b/crates/orchestrator/src/managed_runtime_probe_tests.rs
+@@ -58,6 +58,7 @@
+             execution_eligible: false,
+             detail: "Synthetic report".into(),
+         },
++        continuity_isolation: None,
+         inspection_digest: "a".repeat(64),
+         execution_eligible: false,
+         credential_precedence_verified: false,
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_service.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_service.rs
+@@ -6,7 +6,6 @@
+ use codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode;
+ 
+ const SOURCE: &str = "The original conversation service belongs to another storage source or native connection. Its retained work requires recovery.";
+-const QUALIFICATION: &str = "Archived sending is unavailable until the original native provider startup is qualified. No message was prepared or submitted.";
+ 
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub(in crate::direct_chat) enum StorageSource {
+@@ -145,7 +144,13 @@
+         // No saved profile/account/configuration row or renderer DTO can supply
+         // RetainedConversationProfile + NativeGuardedLaunch. Do not mint an
+         // apparent submit-ready handle until their genuine producer is wired.
+-        Err(QUALIFICATION.into())
++        // Fresh current-process host facts explain this refusal; saved inspection
++        // reports can never qualify a provider or enable ordinary preparation.
++        Err(
++            codeswitch_providers::ordinary_isolation_host::observe_continuity_isolation_host()
++                .refusal_message()
++                .into(),
++        )
+     }
+ }
+ fn mode(backend: &Backend) -> Result<OrdinaryHistoryMode> {
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_service_tests.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_service_tests.rs
+@@ -120,10 +120,9 @@
+     let broker = DirectChatBroker::with_activity(NativeActivity::new());
+     let before = counts(&f);
+     for _ in 0..3 {
+-        assert!(broker
+-            .prepare_from_source(&runtime, input(&f))
+-            .unwrap_err()
+-            .contains("No message was prepared or submitted"));
++        let refusal = broker.prepare_from_source(&runtime, input(&f)).unwrap_err();
++        assert!(refusal.contains("No message was prepared or submitted"));
++        assert!(refusal.starts_with("Continuity sending is unavailable"));
+         assert_eq!(broker.prepared.lock().unwrap().retained_count(), 0);
+     }
+     let chat = broker.service.lock().unwrap().clone().unwrap();
+--- a/packages/shared/src/index.ts
++++ b/packages/shared/src/index.ts
+@@ -220,6 +220,15 @@
+ export type InspectionLimitation = "installationScopeOnly" | "partialConfiguration" | "measuredFileOnly"
+   | "accountIdentityIncomplete" | "credentialPrecedenceUnverified" | "chargeExposureUnknown"
+   | "containmentUnverified" | "lifecycleUnverified";
++/** Historical current-app host facts only; no guest/provider/account qualification. */
++export interface ContinuityIsolationObservation {
++  scope: "currentProcess";
++  platform: "macos" | "unsupported";
++  virtualization: "supported" | "unsupported" | "apiUnavailable" | "unknown";
++  entitlement: "present" | "absent" | "disabled" | "invalidType" | "unknown";
++  provisioning: "nativeGuestOwnerUnavailable";
++  execution: "unavailable";
++}
+ /** Installation observations cannot enroll a profile or authorize execution. */
+ export interface CodexRuntimeInspection {
+   provider: Provider;
+@@ -234,6 +243,7 @@
+   executionEligible: boolean;
+   credentialPrecedenceVerified: boolean;
+   limitations: InspectionLimitation[];
++  continuityIsolation?: ContinuityIsolationObservation;
+ }
+ 
+ export interface InspectCodexRuntimeRequest { commandId: string; }
+--- a/apps/desktop/src/RuntimeInspection.tsx
++++ b/apps/desktop/src/RuntimeInspection.tsx
+@@ -1,6 +1,6 @@
+ import { useEffect, useState, useSyncExternalStore } from "react";
+ import type {
+-  CodexRuntimeInspection, CoordinatorApi, InspectCodexRuntimeRequest,
++  CodexRuntimeInspection, ContinuityIsolationObservation, CoordinatorApi, InspectCodexRuntimeRequest,
+   RuntimeInspectionHistoryPage, RuntimeInspectionRecord,
+ } from "@codeswitchos/shared";
+ 
+@@ -29,6 +29,17 @@
+ }
+ function notify(cache: Cache) { cache.version += 1; cache.listeners.forEach(listener => listener()); }
+ function unresolved(attempt: Attempt) { return attempt.uncertain || !attempt.record || attempt.record.state === "pending"; }
++function validIsolation(value: unknown): value is ContinuityIsolationObservation {
++  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
++  const fields = value as Record<string, unknown>;
++  return Object.keys(fields).length === 6
++    && fields.scope === "currentProcess"
++    && ["macos", "unsupported"].includes(fields.platform as string)
++    && ["supported", "unsupported", "apiUnavailable", "unknown"].includes(fields.virtualization as string)
++    && ["present", "absent", "disabled", "invalidType", "unknown"].includes(fields.entitlement as string)
++    && fields.provisioning === "nativeGuestOwnerUnavailable" && fields.execution === "unavailable"
++    && (fields.platform === "macos" || (fields.virtualization === "apiUnavailable" && fields.entitlement === "unknown"));
++}
+ function validate(record: RuntimeInspectionRecord) {
+   const report = record.report;
+   if (record.executionEligible !== false || !Number.isSafeInteger(record.sequence) || record.sequence < 1
+@@ -36,6 +47,7 @@
+     || !["pending", "completed", "failed", "interrupted"].includes(record.state)
+     || (record.state === "completed") !== (report !== null)
+     || (report && (report.provider !== "codex" || report.inspectionCwd !== "/" || report.executionEligible
++      || (report.continuityIsolation !== undefined && !validIsolation(report.continuityIsolation))
+       || report.credentialPrecedenceVerified || report.connection.executionEligible || report.connection.credentialPrecedenceVerified))) {
+     throw new Error("Incompatible inspection record");
+   }
+@@ -58,6 +70,21 @@
+   failed: "The inspection failed. No successful report was recorded for this request.",
+   interrupted: "The inspection was interrupted in an earlier core. It will not restart automatically.",
+ };
++
++const supportNames = { supported: "Supported (observed)", unsupported: "Unsupported (observed)", apiUnavailable: "Unavailable on this platform", unknown: "Unknown" };
++const entitlementNames = { present: "Present for this app process (observed)", absent: "Absent", disabled: "Disabled", invalidType: "Unrecognized entitlement value", unknown: "Could not be verified" };
++function ContinuityHost({ observation }: { observation: ContinuityIsolationObservation | undefined }) {
++  if (!observation) return <p className="fine-print">Continuity isolation was not observed in this saved report.</p>;
++  return <section aria-label="Continuity isolation prerequisites">
++    <p><strong>Continuity sending remains unavailable</strong></p>
++    <dl className="account-facts">
++      <div><dt>Host virtualization</dt><dd>{supportNames[observation.virtualization]}</dd></div>
++      <div><dt>App virtualization permission</dt><dd>{entitlementNames[observation.entitlement]}</dd></div>
++      <div><dt>Isolated runtime</dt><dd>An isolated runtime is not available.</dd></div>
++    </dl>
++    <p className="fine-print">Host support and app permissions do not qualify a provider, account or isolated connection. Native tool chat has separate limits; this observation does not change them.</p>
++  </section>;
++}
+ 
+ function Report({ report }: { report: CodexRuntimeInspection }) {
+   return <>
+@@ -75,6 +102,7 @@
+       <div><dt>Hook configuration</dt><dd>{presence(report.configuration.hooksConfigurationPresent)}</dd></div>
+       <div><dt>Credential environment overrides</dt><dd>{report.environment.credentialOverridesPresent ? "Present; values are not shown" : "None in the inspected environment"}</dd></div>
+     </dl>
++    <ContinuityHost observation={report.continuityIsolation} />
+     <details><summary>Measured executable and observation identity</summary>
+       <p><code>{report.executable.path}</code></p>
+       <p>Executable SHA-256: <code>{report.executable.sha256}</code></p>
+--- a/apps/desktop/src/RuntimeInspection.test.tsx
++++ b/apps/desktop/src/RuntimeInspection.test.tsx
+@@ -261,3 +261,42 @@
+     expect(within(screen.getByRole("article", { name: "Inspection request" })).getByText(/The inspection failed/)).toBeInTheDocument();
+   });
+ });
++
++
++describe("continuity isolation host observations", () => {
++  const host = { scope: "currentProcess", platform: "macos", virtualization: "supported",
++    entitlement: "present", provisioning: "nativeGuestOwnerUnavailable", execution: "unavailable" } as const;
++  it("shows affirmative host facts with unavailable continuity and no qualification action", async () => {
++    const api = native();
++    api.getRuntimeInspectionHistory.mockResolvedValue(page([record("host", { report: { ...observation, continuityIsolation: host } })]));
++    render(<RuntimeInspection api={api} browser={false} />);
++    const section = await screen.findByRole("region", { name: "Continuity isolation prerequisites" });
++    expect(within(section).getByText("Supported (observed)")).toBeInTheDocument();
++    expect(within(section).getByText("Present for this app process (observed)")).toBeInTheDocument();
++    expect(within(section).getByText("Continuity sending remains unavailable")).toBeInTheDocument();
++    expect(within(section).getByText("An isolated runtime is not available.")).toBeInTheDocument();
++    expect(within(section).getByText(/Native tool chat has separate limits/)).toBeInTheDocument();
++    expect(screen.queryByRole("button", { name: /Enable|Enroll|Launch|Download|Provision/ })).not.toBeInTheDocument();
++    expect(api.inspectCodexRuntime).not.toHaveBeenCalled();
++    expect(api.connectProvider).not.toHaveBeenCalled();
++  });
++  it("keeps absent historical host facts unknown without probing", async () => {
++    const api = native(); api.getRuntimeInspectionHistory.mockResolvedValue(page([record()]));
++    render(<RuntimeInspection api={api} browser={false} />);
++    await screen.findByText("Continuity isolation was not observed in this saved report.");
++    expect(screen.queryByRole("region", { name: "Continuity isolation prerequisites" })).not.toBeInTheDocument();
++    expect(api.inspectCodexRuntime).not.toHaveBeenCalled();
++  });
++  it.each([null, { ...host, execution: "eligible" }, { ...host, provisioning: "provisioned" },
++    { ...host, entitlement: true }, { ...host, virtualization: ["supported"] }, { ...host, scope: "provider" }, { ...host, token: "untrusted" },
++    { ...host, platform: "unsupported" }])("refuses malformed or falsely accepting host reports %j", async changed => {
++    const api = native();
++    api.getRuntimeInspectionHistory.mockResolvedValue(page([record("invalid-host", {
++      report: { ...observation, continuityIsolation: changed } as unknown as CodexRuntimeInspection,
++    })]));
++    render(<RuntimeInspection api={api} browser={false} />);
++    await screen.findByText(/Saved inspection history could not be verified/);
++    expect(screen.queryByRole("article")).not.toBeInTheDocument();
++    expect(api.inspectCodexRuntime).not.toHaveBeenCalled();
++  });
++});

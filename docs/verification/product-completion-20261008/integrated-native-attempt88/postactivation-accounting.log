@@ -1,0 +1,30 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "postactivation_accounting_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 3 tests
+test ordinary_archive::migration::bodies::blockers::tests::activation_tests::postactivation_accounting_tests::accounting_reconstruction_requires_exact_frozen_manifest_and_selected_source ... ok
+test ordinary_archive::migration::bodies::blockers::tests::activation_tests::postactivation_accounting_tests::activated_historical_quarantine_control_census_is_read_only_and_does_not_reopen_producer ... ok
+test ordinary_archive::migration::bodies::blockers::tests::activation_tests::postactivation_accounting_tests::postactivation_accounting_rejects_changed_or_missing_original_source_without_writes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 757 filtered out; finished in 1.10s
+

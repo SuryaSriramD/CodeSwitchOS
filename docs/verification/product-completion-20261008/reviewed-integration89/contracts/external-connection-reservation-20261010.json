@@ -1,0 +1,24 @@
+{
+  "reservedAt": "2026-10-09T16:01:02.122585+00:00",
+  "authority": "integration lead",
+  "baseRevision": "833e1ed",
+  "namespaces": [
+    "external.connection.v1.<connection UUID>",
+    "project.external.grant.v1.<project UUID>.<connection UUID>",
+    "external.catalog.v1.<connection UUID>.<catalog digest>",
+    "project.external.action.v1.<project UUID>.<action UUID>"
+  ],
+  "schema": "Existing schema9 additive projection/command/inventory only; no table/index/event migration reserved",
+  "constraints": [
+    "Distinct from providerconnection registry",
+    "Exact project/repository/copy and credential/account generation grants",
+    "Opaque credentialreferences only; no rawsecrets inIPC/log/export",
+    "Durable native originalactionintent beforetransportattempt",
+    "Exactoriginalstatus/cancel; unknownattemptneverautomaticallyretry",
+    "Catalogimmutablepersession; linkedsegmentonchange",
+    "16live/8outstanding areresourcelimits; no terminalhistorycap",
+    "Remote publicationrequiresseparateexactapproval",
+    "Activationfollowssatisfiedlocalbeta",
+    "rmcp3.5.0 Rust1.88 selected; dependency/featuredelta needsseparateverification"
+  ]
+}

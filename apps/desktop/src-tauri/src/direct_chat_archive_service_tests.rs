@@ -61,11 +61,64 @@ fn opened(f: &Fixture, broker: &DirectChatBroker) -> Arc<ChatService> {
         .unwrap()
 }
 
+struct LegacyReadFault;
+impl LegacyReadFault {
+    fn arm() -> Self {
+        crate::direct_chat::LEGACY_STARTUP_READ_FAULT.with(|fault| {
+            assert!(fault.replace(Some(0)).is_none());
+        });
+        Self
+    }
+    fn calls(&self) -> usize {
+        crate::direct_chat::LEGACY_STARTUP_READ_FAULT.with(|fault| fault.get().unwrap())
+    }
+    fn reset_count(&self) {
+        crate::direct_chat::LEGACY_STARTUP_READ_FAULT.with(|fault| fault.set(Some(0)));
+    }
+}
+impl Drop for LegacyReadFault {
+    fn drop(&mut self) {
+        crate::direct_chat::LEGACY_STARTUP_READ_FAULT.with(|fault| fault.set(None));
+    }
+}
 #[test]
-fn actual_archive_startup_never_reads_or_repairs_invalid_legacy_journal() {
+fn actual_archive_startup_never_reads_or_repairs_unavailable_legacy_journal() {
+    let f = Fixture::new();
+    let fault = LegacyReadFault::arm();
+    // Exercise the actual legacy reader helper: the fault really is armed.
+    // Source/activation integrity remains untouched and is still authenticated
+    // by every archive open. This does not claim damaged sources are accepted.
+    assert_eq!(
+        crate::direct_chat::read_legacy_startup_journal(&backend(&f)).unwrap_err(),
+        "Fixture legacy startup reader is unavailable"
+    );
+    assert_eq!(fault.calls(), 1);
+    fault.reset_count();
+    let before = counts(&f);
+    let broker = DirectChatBroker::with_activity(NativeActivity::new());
+    let chat = opened(&f, &broker);
+    assert!(matches!(chat.storage_source, StorageSource::Archive(_)));
+    assert!(chat.inner.lock().unwrap().journal.conversations.is_empty());
+    assert!(chat.archive_runtime.lock().unwrap().is_some());
+    assert_eq!(counts(&f), before);
+    let same = broker
+        .open_archive_backend(backend(&f), || panic!("same original must be reused"))
+        .unwrap();
+    assert!(Arc::ptr_eq(&same, &chat));
+    assert!(Arc::ptr_eq(
+        &same.pending_publications,
+        &chat.pending_publications
+    ));
+    assert_eq!(fault.calls(), 0);
+    assert_eq!(counts(&f), before);
+}
+#[test]
+fn unanchored_legacy_head_refuses_archive_startup_without_repair_or_cache_replacement() {
     let f = Fixture::new();
     let key = "desktop.direct-chat-journal.v1";
     let malformed = json!({"conversations":"invalid legacy content"});
+    let broker = DirectChatBroker::with_activity(NativeActivity::new());
+    let chat = opened(&f, &broker);
     let pristine = counts(&f);
     assert!(matches!(
         f.store
@@ -74,8 +127,8 @@ fn actual_archive_startup_never_reads_or_repairs_invalid_legacy_journal() {
     ));
     assert!(f.store.load_projection(key).unwrap().is_none());
     assert_eq!(counts(&f), pristine);
-    // Deliberate visible-head corruption in this keyed disposable fixture.
-    // No command, inventory, protected original or activation row is changed.
+    // The visible head contradicts the authenticated frozen range. Preserve the
+    // negative corruption control; do not turn this into an accepted archive.
     let c = db(&f);
     assert_eq!(
         c.execute(
@@ -86,32 +139,27 @@ fn actual_archive_startup_never_reads_or_repairs_invalid_legacy_journal() {
         1
     );
     drop(c);
-    assert_eq!(counts(&f), (pristine.0, pristine.1, pristine.2 + 1));
-    let before = counts(&f);
-    let broker = DirectChatBroker::with_activity(NativeActivity::new());
-    let chat = opened(&f, &broker);
-    assert!(matches!(chat.storage_source, StorageSource::Archive(_)));
-    assert!(chat.inner.lock().unwrap().journal.conversations.is_empty());
-    assert!(chat.archive_runtime.lock().unwrap().is_some());
+    let before = (pristine.0, pristine.1, pristine.2 + 1);
+    assert_eq!(counts(&f), before);
+    let fault = LegacyReadFault::arm();
+    assert!(broker
+        .open_archive_backend(backend(&f), || panic!("no source replacement"))
+        .is_err());
+    assert!(Arc::ptr_eq(
+        broker.service.lock().unwrap().as_ref().unwrap(),
+        &chat
+    ));
+    let fresh = DirectChatBroker::with_activity(NativeActivity::new());
+    assert!(fresh
+        .open_archive_backend(backend(&f), || panic!("no legacy fallback"))
+        .is_err());
+    assert!(fresh.service.lock().unwrap().is_none());
+    assert_eq!(fault.calls(), 0);
     assert_eq!(counts(&f), before);
     assert_eq!(
-        f.chat
-            .backend
-            .service
-            .read_direct_chat_journal(&f.chat.backend.session)
-            .unwrap()
-            .unwrap()
-            .1["conversations"],
-        "invalid legacy content"
+        f.store.load_projection(key).unwrap().unwrap().value,
+        malformed
     );
-    let same = broker
-        .open_archive_backend(backend(&f), || panic!("same original must be reused"))
-        .unwrap();
-    assert!(Arc::ptr_eq(&same, &chat));
-    assert!(Arc::ptr_eq(
-        &same.pending_publications,
-        &chat.pending_publications
-    ));
 }
 #[test]
 fn actual_normal_prepare_refuses_before_mint_and_legacy_provider_inspection() {
@@ -120,10 +168,9 @@ fn actual_normal_prepare_refuses_before_mint_and_legacy_provider_inspection() {
     let broker = DirectChatBroker::with_activity(NativeActivity::new());
     let before = counts(&f);
     for _ in 0..3 {
-        assert!(broker
-            .prepare_from_source(&runtime, input(&f))
-            .unwrap_err()
-            .contains("No message was prepared or submitted"));
+        let refusal = broker.prepare_from_source(&runtime, input(&f)).unwrap_err();
+        assert!(refusal.contains("No message was prepared or submitted"));
+        assert!(refusal.starts_with("Continuity sending is unavailable"));
         assert_eq!(broker.prepared.lock().unwrap().retained_count(), 0);
     }
     let chat = broker.service.lock().unwrap().clone().unwrap();

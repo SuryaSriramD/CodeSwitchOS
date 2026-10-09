@@ -1,0 +1,461 @@
+--- a/apps/desktop/src-tauri/src/native_activity_workbench.rs
++++ b/apps/desktop/src-tauri/src/native_activity_workbench.rs
+@@ -164,6 +164,42 @@
+         self.ticket.scope_returned()
+     }
+ 
++    /// Acknowledge this original SCM scope after exact receipt persistence.
++    /// A retained task may already have recorded thread return after an earlier
++    /// persistence failure. Neither branch settles its process or writer.
++    pub(crate) fn acknowledge_scm_return(&mut self) -> Result<()> {
++        if self.ticket.family != Family::Scm {
++            return Err(UNAVAILABLE.into());
++        }
++        let mut inner = self.ticket.owner.lock()?;
++        let key = (Family::Scm, self.ticket.original);
++        let entry = inner.entries.get(&key).ok_or(UNAVAILABLE)?;
++        if entry.generation != self.ticket.generation
++            || !entry.attempted
++            || !matches!(entry.state, State::Held | State::ReturnedRecoveryRequired)
++            || !inner
++                .resources
++                .get(&key)
++                .is_some_and(|r| Arc::ptr_eq(r, &self.resources))
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        if let Some(task) = inner.scm_tasks.get(&self.ticket.original) {
++            task.validate_returned_original(self, &inner)?;
++        } else if entry.state != State::Held {
++            // The older synchronous path can acknowledge only its own Held
++            // scope; returned-state acceptance requires the actual task owner.
++            return Err(UNAVAILABLE.into());
++        }
++        if entry.state == State::Held {
++            next(&mut inner)?;
++            inner.entries.get_mut(&key).ok_or(UNAVAILABLE)?.state = State::ReturnedRecoveryRequired;
++        }
++        drop(inner);
++        self.ticket.returned = true;
++        Ok(())
++    }
++
+     /// Fixed synchronous adapters consume this claim before entering
+     /// native IO. A returned value or a lost completion cannot call them again.
+     /// This is accounting only; actual Core/lifecycle/IO guards remain required.
+--- a/apps/desktop/src-tauri/src/native_activity_scm_task.rs
++++ b/apps/desktop/src-tauri/src/native_activity_scm_task.rs
+@@ -167,6 +167,24 @@
+         }
+         Ok(())
+     }
++    pub(super) fn validate_returned_original(
++        &self,
++        original: &workbench::Original,
++        inner: &Inner,
++    ) -> Result<()> {
++        self.exact(inner)?;
++        if original.id() != self.original
++            || !Arc::ptr_eq(original.resources(), &self.resources)
++            || !original.matches_request(
++                Family::Scm,
++                self.request.scope.expected_project_id,
++                &self.request,
++            )?
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        Ok(())
++    }
+     fn spawn(self: &Arc<Self>) -> Result<Reply> {
+         self.spawn_with(|run| {
+             std::thread::Builder::new()
+--- a/apps/desktop/src-tauri/src/native_activity_scm_task_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_scm_task_tests.rs
+@@ -329,7 +329,15 @@
+     std::fs::write(f.root.path().join("original.txt"), "later human bytes\n").unwrap();
+     sql.execute_batch("DROP TRIGGER reject_original_scm_result")
+         .unwrap();
++    assert_eq!(
++        task.observe(false).unwrap().state,
++        State::ReturnedRecoveryRequired
++    );
+     let saved = task.inspect(&f.lookup()).unwrap().unwrap();
++    assert_eq!(
++        task.observe(false).unwrap().state,
++        State::ReturnedRecoveryRequired
++    );
+     assert_eq!(
+         saved.phase,
+         codeswitch_orchestrator::source_control::ScmOperationPhase::Succeeded
+@@ -475,3 +483,85 @@
+     assert!(finished && unlocked && state_free && ledger_free);
+     assert_eq!(observed.members[0].view.joined, Some(true));
+ }
++
++#[test]
++fn failed_completion_bookkeeping_never_discards_original_registry_or_resources() {
++    for fault in ["lost", "missing", "poison"] {
++        let f = Fixture::new();
++        let task = f.task();
++        let runtime = f.sources.runtime();
++        let database = runtime
++            .lock()
++            .unwrap()
++            .application_directory
++            .join("state.db");
++        let sql = rusqlite::Connection::open(database).unwrap();
++        sql.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
++            .unwrap();
++        sql.execute_batch(&format!("CREATE TRIGGER reject_original_scm_result BEFORE INSERT ON commands WHEN NEW.command_id = 'scm:{}:3' BEGIN SELECT RAISE(ABORT, 'fixture original result refusal'); END;", f.request.request_id)).unwrap();
++        drop(task.spawn().unwrap());
++        wait_return(&task);
++        let completion = Arc::clone(task.native.lock().unwrap().completion.as_ref().unwrap());
++        sql.execute_batch("DROP TRIGGER reject_original_scm_result")
++            .unwrap();
++        let removed = if fault == "missing" {
++            f.activity
++                .lock()
++                .unwrap()
++                .resources
++                .remove(&(Family::Scm, task.original))
++        } else {
++            None
++        };
++        if fault == "lost" {
++            f.activity
++                .lock()
++                .unwrap()
++                .entries
++                .get_mut(&(Family::Scm, task.original))
++                .unwrap()
++                .state = State::LostRecoveryRequired;
++        } else if fault == "poison" {
++            let activity = Arc::clone(&f.activity);
++            assert!(std::thread::spawn(move || {
++                let _guard = activity.inner.lock().unwrap();
++                panic!("fixture ledger poison");
++            })
++            .join()
++            .is_err());
++        }
++        assert!(task.inspect(&f.lookup()).is_err());
++        assert!(owners::contains(&f.registry, f.request.request_id));
++        assert!(Arc::ptr_eq(
++            &owners::resources(&f.registry, f.request.request_id).unwrap(),
++            &task.resources
++        ));
++        assert!(Arc::ptr_eq(
++            &completion,
++            task.native.lock().unwrap().completion.as_ref().unwrap()
++        ));
++        assert_eq!(f.indexed().unwrap(), b"original Git input\n");
++        assert!(task.spawn().is_err());
++        if fault == "lost" {
++            // The receipt was actually saved before acknowledgement refused.
++            // Exact durable recovery must not erase the unresolved activity.
++            let saved = f
++                .sources
++                .service
++                .source_control_operation(&f.sources.session, &f.lookup())
++                .unwrap()
++                .unwrap();
++            assert_eq!(
++                saved.phase,
++                codeswitch_orchestrator::source_control::ScmOperationPhase::Succeeded
++            );
++            assert!(task.inspect(&f.lookup()).is_err());
++            assert!(owners::contains(&f.registry, f.request.request_id));
++            assert_eq!(
++                task.observe(false).unwrap().state,
++                State::LostRecoveryRequired
++            );
++        }
++        drop(removed);
++    }
++}
+--- a/apps/desktop/src-tauri/src/source_control_owner.rs
++++ b/apps/desktop/src-tauri/src/source_control_owner.rs
+@@ -107,13 +107,7 @@
+             _ => return Err("Original Git completion allocation changed".into()),
+         }
+         let result = persist(completion)?;
+-        if let Some(Entry::Completion {
+-            activity: Some(activity),
+-            ..
+-        }) = owners.entries.remove(&self.id)
+-        {
+-            activity.returned()?;
+-        }
++        acknowledge_completion(&mut owners, self.id)?;
+         Ok(result)
+     }
+     pub(crate) fn complete_shared(
+@@ -146,15 +140,24 @@
+         };
+         // Only Store work occurs here. Git/process execution never holds this lock.
+         let result = persist(completion)?;
+-        if let Some(Entry::Completion {
++        acknowledge_completion(&mut owners, self.id)?;
++        Ok(result)
++    }
++}
++// Keep the full original completion and activity until acknowledgement succeeds.
++// Persistence may already be durable when bookkeeping fails; that is recovery,
++// never permission to discard the owner or stage a new mutation.
++fn acknowledge_completion(owners: &mut Owners, id: Uuid) -> Result<(), String> {
++    match owners.entries.get_mut(&id) {
++        Some(Entry::Completion {
+             activity: Some(activity),
+             ..
+-        }) = owners.entries.remove(&self.id)
+-        {
+-            activity.returned()?;
+-        }
+-        Ok(result)
+-    }
++        }) => activity.acknowledge_scm_return()?,
++        Some(Entry::Completion { activity: None, .. }) | None => {}
++        Some(Entry::Running(_)) => return Err("Original Git completion changed".into()),
++    }
++    owners.entries.remove(&id);
++    Ok(())
+ }
+ /// Hold exclusion through no-owner settlement, or retry the retained completion.
+ /// An error leaves the original observation present for a later exact poll.
+@@ -169,13 +172,7 @@
+         Some(Entry::Running(_)) => Ok(false),
+         Some(Entry::Completion { completion, .. }) => {
+             persist(completion)?;
+-            if let Some(Entry::Completion {
+-                activity: Some(activity),
+-                ..
+-            }) = owners.entries.remove(&id)
+-            {
+-                activity.returned()?;
+-            }
++            acknowledge_completion(&mut owners, id)?;
+             Ok(true)
+         }
+         None => {
+--- a/crates/orchestrator/src/source_control.rs
++++ b/crates/orchestrator/src/source_control.rs
+@@ -119,16 +119,14 @@
+         {
+             let record = load(&self.store, owner.id)?.ok_or_else(invalid)?;
+             if record.view.repository_id == repository.id() {
+-                let lookup = ScmOperationLookup {
+-                    scope: ScmScope {
+-                        repository_id: repository.id().to_owned(),
+-                        ..request.clone()
+-                    },
+-                    request_id: owner.id,
+-                };
+-                let view = self
+-                    .source_control_operation(session, &lookup)?
+-                    .ok_or_else(invalid)?;
++                // Restart recovery is completed before the content Access is
++                // captured. This pass must never change its own revision.
++                if owner.unknown && record.stage != Stage::Finished {
++                    return Err(Error::Permission(
++                        "Git recovery changed; refresh this read.".into(),
++                    ));
++                }
++                let view = record.view;
+                 if matches!(
+                     view.phase,
+                     ScmOperationPhase::Running | ScmOperationPhase::Unknown
+@@ -522,6 +520,16 @@
+         session: &CoreSession,
+         request: &ScmOperationLookup,
+     ) -> Result<Option<ScmOperation>> {
++        let gate = self.store.dispatch_guard().map_err(persist)?;
++        self.source_control_operation_with_dispatch(&gate, session, request)
++    }
++    fn source_control_operation_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        session: &CoreSession,
++        request: &ScmOperationLookup,
++    ) -> Result<Option<ScmOperation>> {
++        self.store.validate_dispatch_guard(gate).map_err(persist)?;
+         catalog::project(self, session, &request.scope)?;
+         let Some(mut record) = load(&self.store, request.request_id)? else {
+             return Ok(None);
+@@ -536,7 +544,6 @@
+         let state = current(&self.store, session)?;
+         let owner = state.scm_runs.get(&request.request_id);
+         if record.stage != Stage::Finished && owner.is_some_and(|owner| owner.unknown) {
+-            let gate = self.store.dispatch_guard().map_err(persist)?;
+             record = load(&self.store, request.request_id)?.ok_or_else(invalid)?;
+             if record.stage != Stage::Finished {
+                 let unstarted = record.stage == Stage::Intent;
+@@ -550,7 +557,7 @@
+                 record.view.message = if unstarted { "The original owner ended before Git launch. No Git command was replayed. Refresh before making a new request." } else { "The original Git owner ended without a verified completion. This repository remains reserved. Inspect local and remote state; do not repeat commit, pull, or push. Reconciliation is required." }.into();
+                 record.view.finished_at = Some(now());
+                 advance(&mut record)?;
+-                commit(&self.store, &gate, &record, update, &[])?;
++                commit(&self.store, gate, &record, update, &[])?;
+             }
+         }
+         catalog::project(self, session, &request.scope)?;
+--- a/crates/orchestrator/src/source_control/content_reads.rs
++++ b/crates/orchestrator/src/source_control/content_reads.rs
+@@ -135,10 +135,54 @@
+         session: &CoreSession,
+         scope: &ScmScope,
+     ) -> Result<ScmStatusRead> {
++        self.recover_status_originals(session, scope)?;
+         let access = Access::capture(self, session, scope)?;
+         let value = self.source_control_status_content(session, scope)?;
+         access.revalidate(self, session)?;
+         Ok(ScmStatusRead { access, value })
++    }
++    /// Existing historical recovery is a distinct pre-content step. Resolve
++    /// the selected repository under current access, then hold dispatch through
++    /// the final Core/catalog/lifecycle check and exact original recovery.
++    /// Only after those owned writes finish does the read capture its snapshot.
++    fn recover_status_originals(&self, session: &CoreSession, scope: &ScmScope) -> Result<()> {
++        let access = Access::capture(self, session, scope)?;
++        // Ordinary status without restarted originals needs no extra Git pass.
++        if !current(&self.store, session)?
++            .scm_runs
++            .values()
++            .any(|owner| {
++                !owner.finished && owner.unknown && owner.project_id == scope.expected_project_id
++            })
++        {
++            return Ok(());
++        }
++        let project = catalog::project(self, session, scope)?;
++        let engine = GitEngine::discover().map_err(git_error)?;
++        let (repository, _) = catalog::resolve(self, session, &engine, &project, scope)?;
++        let gate = self.store.dispatch_guard().map_err(persist)?;
++        access.revalidate_with_dispatch(self, &gate, session)?;
++        let execution = current(&self.store, session)?;
++        for owner in execution.scm_runs.values().filter(|owner| {
++            !owner.finished && owner.unknown && owner.project_id == scope.expected_project_id
++        }) {
++            let record = load(&self.store, owner.id)?.ok_or_else(invalid)?;
++            if record.view.repository_id == repository.id() {
++                self.source_control_operation_with_dispatch(
++                    &gate,
++                    session,
++                    &ScmOperationLookup {
++                        scope: ScmScope {
++                            repository_id: repository.id().to_owned(),
++                            ..scope.clone()
++                        },
++                        request_id: owner.id,
++                    },
++                )?
++                .ok_or_else(invalid)?;
++            }
++        }
++        Ok(())
+     }
+     pub fn observe_source_control_diff(
+         &self,
+--- a/crates/orchestrator/src/source_control/content_read_tests.rs
++++ b/crates/orchestrator/src/source_control/content_read_tests.rs
+@@ -111,3 +111,100 @@
+         original
+     );
+ }
++
++#[test]
++fn restart_recovery_precedes_snapshot_and_later_revocation_still_withholds_content() {
++    let f = Fixture::new();
++    let request = f.request(ScmAction::Stage {
++        paths: vec!["a.txt".into()],
++    });
++    let prepared = f
++        .service
++        .prepare_source_control_operation(&f.session, &request)
++        .unwrap();
++    drop(
++        f.service
++            .claim_source_control(&f.session, prepared.work.as_ref().unwrap())
++            .unwrap(),
++    );
++    let next = f.service.begin_execution_lifecycle().unwrap();
++    let before = current(&f.service.store, &next).unwrap().revision;
++    let read = f
++        .service
++        .observe_source_control_status(&next, &f.scope)
++        .unwrap();
++    let recovered = current(&f.service.store, &next).unwrap().revision;
++    assert!(
++        recovered > before,
++        "actual original recovery journals before read capture"
++    );
++    let status = read.deliver(&f.service, &next).unwrap();
++    let pending = status.pending_operation.unwrap();
++    assert_eq!(
++        serde_json::to_vec(&pending.request).unwrap(),
++        serde_json::to_vec(&request).unwrap()
++    );
++    assert_eq!(pending.operation.phase, ScmOperationPhase::Unknown);
++    assert!(!status.writable);
++    assert_eq!(
++        current(&f.service.store, &next).unwrap().revision,
++        recovered
++    );
++    let later = f
++        .service
++        .observe_source_control_status(&next, &f.scope)
++        .unwrap();
++    assert_eq!(
++        current(&f.service.store, &next).unwrap().revision,
++        recovered
++    );
++    lifecycle(&f, 0, "deleting");
++    let published = std::cell::Cell::new(false);
++    assert!(later
++        .publish(&f.service, &next, |_| published.set(true))
++        .is_err());
++    assert!(!published.get());
++    assert_eq!(
++        f.service
++            .source_control_operation(&next, &f.lookup(&request))
++            .unwrap()
++            .unwrap(),
++        pending.operation
++    );
++    assert_eq!(std::fs::read(f.root.join("a.txt")).unwrap(), b"changed\n");
++}
++
++#[test]
++fn inactive_lifecycle_blocks_status_recovery_before_original_journal_changes() {
++    let f = Fixture::new();
++    let request = f.request(ScmAction::Stage {
++        paths: vec!["a.txt".into()],
++    });
++    let prepared = f
++        .service
++        .prepare_source_control_operation(&f.session, &request)
++        .unwrap();
++    drop(
++        f.service
++            .claim_source_control(&f.session, prepared.work.as_ref().unwrap())
++            .unwrap(),
++    );
++    let next = f.service.begin_execution_lifecycle().unwrap();
++    let before = load(&f.service.store, request.request_id).unwrap().unwrap();
++    let execution = current(&f.service.store, &next).unwrap().revision;
++    lifecycle(&f, 0, "deleting");
++    assert!(matches!(
++        f.service.observe_source_control_status(&next, &f.scope),
++        Err(Error::Permission(_))
++    ));
++    let after = load(&f.service.store, request.request_id).unwrap().unwrap();
++    assert_eq!(
++        serde_json::to_vec(&before).unwrap(),
++        serde_json::to_vec(&after).unwrap()
++    );
++    assert_eq!(
++        current(&f.service.store, &next).unwrap().revision,
++        execution
++    );
++    assert_eq!(after.stage, Stage::Started);
++}

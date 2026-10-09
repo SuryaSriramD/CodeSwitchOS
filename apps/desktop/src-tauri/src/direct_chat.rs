@@ -446,6 +446,30 @@ fn event(turn: &mut Turn, kind: DemoEventKind, text: &str) {
         text: safe(text.as_bytes(), MAX_EVENT_TEXT),
     });
 }
+// Keep the actual legacy startup content read separate from archive source
+// authentication. A valid archive never invokes this legacy reader.
+fn read_legacy_startup_journal(backend: &Backend) -> Result<Option<(u64, serde_json::Value)>> {
+    #[cfg(test)]
+    LEGACY_STARTUP_READ_FAULT.with(|fault| {
+        if let Some(calls) = fault.get() {
+            fault.set(Some(calls + 1));
+            Err("Fixture legacy startup reader is unavailable".to_owned())
+        } else {
+            Ok(())
+        }
+    })?;
+    backend
+        .service
+        .read_direct_chat_journal(&backend.session)
+        .map_err(|e| e.to_string())
+}
+#[cfg(test)]
+thread_local! {
+    // Test-only refusal at the real legacy content-read boundary. It neither
+    // changes mode validation nor replaces an archive source/receipt.
+    static LEGACY_STARTUP_READ_FAULT: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
+}
+
 impl ChatService {
     #[cfg(test)]
     fn open(backend: Backend, tools: Tools, lifecycle: Arc<Lifecycle>) -> Result<Self> {
@@ -477,10 +501,7 @@ impl ChatService {
         // This broker reuses its original admission identity after failure.
         let (pending_publications, publication_owner) =
             archive_codec::pending::PendingPublications::tracked(&backend, activity, original)?;
-        let saved = backend
-            .service
-            .read_direct_chat_journal(&backend.session)
-            .map_err(|e| e.to_string())?;
+        let saved = read_legacy_startup_journal(&backend)?;
         let (revision, mut journal) = match saved {
             Some((revision, value)) => (
                 revision,

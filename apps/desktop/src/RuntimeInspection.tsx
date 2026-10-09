@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type {
-  CodexRuntimeInspection, CoordinatorApi, InspectCodexRuntimeRequest,
+  CodexRuntimeInspection, ContinuityIsolationObservation, CoordinatorApi, InspectCodexRuntimeRequest,
   RuntimeInspectionHistoryPage, RuntimeInspectionRecord,
 } from "@codeswitchos/shared";
 
@@ -29,6 +29,17 @@ function retained(api: Api) {
 }
 function notify(cache: Cache) { cache.version += 1; cache.listeners.forEach(listener => listener()); }
 function unresolved(attempt: Attempt) { return attempt.uncertain || !attempt.record || attempt.record.state === "pending"; }
+function validIsolation(value: unknown): value is ContinuityIsolationObservation {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const fields = value as Record<string, unknown>;
+  return Object.keys(fields).length === 6
+    && fields.scope === "currentProcess"
+    && ["macos", "unsupported"].includes(fields.platform as string)
+    && ["supported", "unsupported", "apiUnavailable", "unknown"].includes(fields.virtualization as string)
+    && ["present", "absent", "disabled", "invalidType", "unknown"].includes(fields.entitlement as string)
+    && fields.provisioning === "nativeGuestOwnerUnavailable" && fields.execution === "unavailable"
+    && (fields.platform === "macos" || (fields.virtualization === "apiUnavailable" && fields.entitlement === "unknown"));
+}
 function validate(record: RuntimeInspectionRecord) {
   const report = record.report;
   if (record.executionEligible !== false || !Number.isSafeInteger(record.sequence) || record.sequence < 1
@@ -36,6 +47,7 @@ function validate(record: RuntimeInspectionRecord) {
     || !["pending", "completed", "failed", "interrupted"].includes(record.state)
     || (record.state === "completed") !== (report !== null)
     || (report && (report.provider !== "codex" || report.inspectionCwd !== "/" || report.executionEligible
+      || (report.continuityIsolation !== undefined && !validIsolation(report.continuityIsolation))
       || report.credentialPrecedenceVerified || report.connection.executionEligible || report.connection.credentialPrecedenceVerified))) {
     throw new Error("Incompatible inspection record");
   }
@@ -59,6 +71,21 @@ const stateText: Record<RuntimeInspectionRecord["state"], string> = {
   interrupted: "The inspection was interrupted in an earlier core. It will not restart automatically.",
 };
 
+const supportNames = { supported: "Supported (observed)", unsupported: "Unsupported (observed)", apiUnavailable: "Unavailable on this platform", unknown: "Unknown" };
+const entitlementNames = { present: "Present for this app process (observed)", absent: "Absent", disabled: "Disabled", invalidType: "Unrecognized entitlement value", unknown: "Could not be verified" };
+function ContinuityHost({ observation }: { observation: ContinuityIsolationObservation | undefined }) {
+  if (!observation) return <p className="fine-print">Continuity isolation was not observed in this saved report.</p>;
+  return <section aria-label="Continuity isolation prerequisites">
+    <p><strong>Continuity sending remains unavailable</strong></p>
+    <dl className="account-facts">
+      <div><dt>Host virtualization</dt><dd>{supportNames[observation.virtualization]}</dd></div>
+      <div><dt>App virtualization permission</dt><dd>{entitlementNames[observation.entitlement]}</dd></div>
+      <div><dt>Isolated runtime</dt><dd>An isolated runtime is not available.</dd></div>
+    </dl>
+    <p className="fine-print">Host support and app permissions do not qualify a provider, account or isolated connection. Native tool chat has separate limits; this observation does not change them.</p>
+  </section>;
+}
+
 function Report({ report }: { report: CodexRuntimeInspection }) {
   return <>
     <p><strong>Observed configuration · execution remains unavailable</strong></p>
@@ -75,6 +102,7 @@ function Report({ report }: { report: CodexRuntimeInspection }) {
       <div><dt>Hook configuration</dt><dd>{presence(report.configuration.hooksConfigurationPresent)}</dd></div>
       <div><dt>Credential environment overrides</dt><dd>{report.environment.credentialOverridesPresent ? "Present; values are not shown" : "None in the inspected environment"}</dd></div>
     </dl>
+    <ContinuityHost observation={report.continuityIsolation} />
     <details><summary>Measured executable and observation identity</summary>
       <p><code>{report.executable.path}</code></p>
       <p>Executable SHA-256: <code>{report.executable.sha256}</code></p>

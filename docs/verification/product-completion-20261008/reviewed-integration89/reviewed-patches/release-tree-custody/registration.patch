@@ -1,0 +1,164 @@
+--- a/crates/orchestrator/src/release_update/bundle.rs
++++ b/crates/orchestrator/src/release_update/bundle.rs
+@@ -86,6 +86,7 @@
+     started: bool,
+     deadline: Instant,
+     tree: Option<PreparedTree>,
++    tree_creation: Option<crate::release_update::bundle_fs::creation::TreeCreation>,
+     command: Option<bundle_commands::Check>,
+     completed: u8,
+     pending: Option<journal::Record>,
+@@ -283,6 +284,7 @@
+             started: false,
+             deadline: Instant::now() + Duration::from_secs(300),
+             tree: None,
++            tree_creation: None,
+             command: None,
+             completed: 0,
+             pending: None,
+@@ -380,8 +382,15 @@
+             deadline: self.deadline,
+             live_download: self.source.live_download(),
+         };
+-        self.tree =
+-            Some(gate.run(|| PreparedTree::create(self.source.directory, self.request_id()))?);
++        let request = self.claim.intent.request_id;
++        gate.run(|| {
++            PreparedTree::create_retained(
++                self.source.directory,
++                request,
++                &mut self.tree_creation,
++                &mut self.tree,
++            )
++        })?;
+         let tree = self
+             .tree
+             .as_mut()
+--- a/crates/orchestrator/src/release_update/bundle_fs.rs
++++ b/crates/orchestrator/src/release_update/bundle_fs.rs
+@@ -54,6 +54,9 @@
+     directory: bool,
+     hash: Option<String>,
+ }
++#[path = "bundle_tree_creation.rs"]
++pub(super) mod creation;
++
+ pub(super) struct PreparedTree {
+     root: File,
+     path: PathBuf,
+@@ -99,51 +102,27 @@
+     format!("release-{id}.prepared")
+ }
+ impl PreparedTree {
++    pub(super) fn create_retained(
++        parent: &ArtifactStagingDirectory,
++        id: Uuid,
++        original: &mut Option<creation::TreeCreation>,
++        tree: &mut Option<Self>,
++    ) -> Result<()> {
++        if original.is_some() || tree.is_some() || id.is_nil() {
++            return Err(refusal("original release tree creation is already spent"));
++        }
++        *original = Some(creation::TreeCreation::reserve(parent, id)?);
++        original
++            .as_mut()
++            .expect("retained creation")
++            .create(parent, tree)
++    }
++    #[cfg(test)]
+     pub fn create(parent: &ArtifactStagingDirectory, id: Uuid) -> Result<Self> {
+-        parent.verify()?;
+-        let leaf = name(&leaf(id))?;
+-        if unsafe { libc::mkdirat(parent.descriptor().as_raw_fd(), leaf.as_ptr(), 0o700) } != 0 {
+-            return Err(refusal(
+-                "exclusive release preparation directory is unavailable",
+-            ));
+-        }
+-        let fd = unsafe {
+-            libc::openat(
+-                parent.descriptor().as_raw_fd(),
+-                leaf.as_ptr(),
+-                libc::O_RDONLY | libc::O_DIRECTORY | libc::O_NOFOLLOW | libc::O_CLOEXEC,
+-            )
+-        };
+-        if fd < 0 {
+-            return Err(refusal(
+-                "original new release directory could not be retained",
+-            ));
+-        }
+-        let root = unsafe { File::from_raw_fd(fd) };
+-        let m = root.metadata().map_err(persist)?;
+-        if !owned(&m, true) {
+-            return Err(refusal("new release directory ownership is invalid"));
+-        }
+-        root.sync_all().map_err(persist)?;
+-        if unsafe { libc::fsync(parent.descriptor().as_raw_fd()) } != 0 {
+-            return Err(refusal(
+-                "original preparation parent synchronization is uncertain",
+-            ));
+-        }
+-        let this = Self {
+-            root,
+-            path: parent.observation().path.join(self::leaf(id)),
+-            identity: (m.dev(), m.ino()),
+-            items: BTreeMap::new(),
+-            aliases: BTreeSet::new(),
+-            bytes: 0,
+-            path_bytes: 0,
+-            partial: None,
+-            root_stamp: None,
+-            parent_stamp: None,
+-        };
+-        this.verify_root(parent)?;
+-        Ok(this)
++        let mut original = None;
++        let mut tree = None;
++        Self::create_retained(parent, id, &mut original, &mut tree)?;
++        tree.ok_or_else(|| refusal("original release tree absent"))
+     }
+     pub fn path(&self) -> &std::path::Path {
+         &self.path
+--- a/crates/orchestrator/src/release_update/bundle_tests.rs
++++ b/crates/orchestrator/src/release_update/bundle_tests.rs
+@@ -634,3 +634,6 @@
+         .is_none());
+     assert!(!f.path.join(super::super::bundle_fs::leaf(id)).exists());
+ }
++
++#[path = "bundle_tree_owner_tests.rs"]
++mod tree_owner_tests;
+--- a/crates/orchestrator/src/release_update/preservation.rs
++++ b/crates/orchestrator/src/release_update/preservation.rs
+@@ -73,6 +73,7 @@
+     started: bool,
+     deadline: Instant,
+     tree: Option<PreparedTree>,
++    tree_creation: Option<crate::release_update::bundle_fs::creation::TreeCreation>,
+     command: Option<bundle_commands::Check>,
+     completed: u8,
+     pending: Option<log::Record>,
+@@ -325,6 +326,7 @@
+             started: false,
+             deadline: Instant::now() + Duration::from_secs(600),
+             tree: None,
++            tree_creation: None,
+             command: None,
+             completed: 0,
+             pending: None,
+@@ -454,7 +456,15 @@
+             self.completed = step + 1;
+         }
+         self.source.verify(&gate)?;
+-        self.tree = Some(gate.run(|| PreparedTree::create(&self.destination, self.request_id()))?);
++        let request = self.claim.intent.request_id;
++        gate.run(|| {
++            PreparedTree::create_retained(
++                &self.destination,
++                request,
++                &mut self.tree_creation,
++                &mut self.tree,
++            )
++        })?;
+         let tree = self
+             .tree
+             .as_mut()

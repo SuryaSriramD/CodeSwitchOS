@@ -73,6 +73,7 @@ pub struct PreviousBundlePreservation<'p, 's> {
     started: bool,
     deadline: Instant,
     tree: Option<PreparedTree>,
+    tree_creation: Option<crate::release_update::bundle_fs::creation::TreeCreation>,
     command: Option<bundle_commands::Check>,
     completed: u8,
     pending: Option<log::Record>,
@@ -325,6 +326,7 @@ impl<'s> BundlePreparation<'s> {
             started: false,
             deadline: Instant::now() + Duration::from_secs(600),
             tree: None,
+            tree_creation: None,
             command: None,
             completed: 0,
             pending: None,
@@ -454,7 +456,15 @@ impl<'p, 's> PreviousBundlePreservation<'p, 's> {
             self.completed = step + 1;
         }
         self.source.verify(&gate)?;
-        self.tree = Some(gate.run(|| PreparedTree::create(&self.destination, self.request_id()))?);
+        let request = self.claim.intent.request_id;
+        gate.run(|| {
+            PreparedTree::create_retained(
+                &self.destination,
+                request,
+                &mut self.tree_creation,
+                &mut self.tree,
+            )
+        })?;
         let tree = self
             .tree
             .as_mut()

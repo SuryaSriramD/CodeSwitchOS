@@ -1,0 +1,17 @@
+{
+  "name": "launcher-compile",
+  "command": [
+    "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+    "-std=c11",
+    "-Wall",
+    "-Wextra",
+    "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-fileport-stage88-yys3xs2q/diagnostic.c",
+    "/private/tmp/fileport-child-stage88-20261010/edited/crates/providers/src/ordinary_endpoint_fileport_probe.c",
+    "-o",
+    "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-fileport-stage88-yys3xs2q/launcher"
+  ],
+  "startedAt": "2026-10-09T16:27:21.699073+00:00",
+  "finishedAt": "2026-10-09T16:27:21.749727+00:00",
+  "exitCode": 0,
+  "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

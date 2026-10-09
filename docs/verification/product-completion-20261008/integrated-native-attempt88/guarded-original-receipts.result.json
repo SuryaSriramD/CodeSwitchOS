@@ -1,0 +1,27 @@
+{
+  "name": "guarded-original-receipts",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "commit_engine::execution_receipts::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T15:55:48.669Z",
+  "finishedAt": "2026-10-09T15:56:44.477Z",
+  "durationMs": 55807,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "1bd1a1a6c51c9f3b1f27572aa363ca38ba01751e416609fc6d022fdec7063634",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

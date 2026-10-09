@@ -1,0 +1,27 @@
+{
+  "name": "storage-blocker-controls",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "blocker_control_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T15:56:46.656Z",
+  "finishedAt": "2026-10-09T15:57:18.835Z",
+  "durationMs": 32178,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "8efd8863b5edf79cbafaef7aeb03cd4c069b4abb94065aa173e6faa9f3b9a3a4",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

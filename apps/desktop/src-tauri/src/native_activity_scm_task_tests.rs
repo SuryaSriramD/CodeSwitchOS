@@ -329,7 +329,15 @@ fn failed_actual_persistence_keeps_same_completion_and_retry_never_restages() {
     std::fs::write(f.root.path().join("original.txt"), "later human bytes\n").unwrap();
     sql.execute_batch("DROP TRIGGER reject_original_scm_result")
         .unwrap();
+    assert_eq!(
+        task.observe(false).unwrap().state,
+        State::ReturnedRecoveryRequired
+    );
     let saved = task.inspect(&f.lookup()).unwrap().unwrap();
+    assert_eq!(
+        task.observe(false).unwrap().state,
+        State::ReturnedRecoveryRequired
+    );
     assert_eq!(
         saved.phase,
         codeswitch_orchestrator::source_control::ScmOperationPhase::Succeeded
@@ -474,4 +482,86 @@ fn original_os_join_releases_task_and_activity_locks_during_actual_tls_teardown(
     drop(reply);
     assert!(finished && unlocked && state_free && ledger_free);
     assert_eq!(observed.members[0].view.joined, Some(true));
+}
+
+#[test]
+fn failed_completion_bookkeeping_never_discards_original_registry_or_resources() {
+    for fault in ["lost", "missing", "poison"] {
+        let f = Fixture::new();
+        let task = f.task();
+        let runtime = f.sources.runtime();
+        let database = runtime
+            .lock()
+            .unwrap()
+            .application_directory
+            .join("state.db");
+        let sql = rusqlite::Connection::open(database).unwrap();
+        sql.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
+            .unwrap();
+        sql.execute_batch(&format!("CREATE TRIGGER reject_original_scm_result BEFORE INSERT ON commands WHEN NEW.command_id = 'scm:{}:3' BEGIN SELECT RAISE(ABORT, 'fixture original result refusal'); END;", f.request.request_id)).unwrap();
+        drop(task.spawn().unwrap());
+        wait_return(&task);
+        let completion = Arc::clone(task.native.lock().unwrap().completion.as_ref().unwrap());
+        sql.execute_batch("DROP TRIGGER reject_original_scm_result")
+            .unwrap();
+        let removed = if fault == "missing" {
+            f.activity
+                .lock()
+                .unwrap()
+                .resources
+                .remove(&(Family::Scm, task.original))
+        } else {
+            None
+        };
+        if fault == "lost" {
+            f.activity
+                .lock()
+                .unwrap()
+                .entries
+                .get_mut(&(Family::Scm, task.original))
+                .unwrap()
+                .state = State::LostRecoveryRequired;
+        } else if fault == "poison" {
+            let activity = Arc::clone(&f.activity);
+            assert!(std::thread::spawn(move || {
+                let _guard = activity.inner.lock().unwrap();
+                panic!("fixture ledger poison");
+            })
+            .join()
+            .is_err());
+        }
+        assert!(task.inspect(&f.lookup()).is_err());
+        assert!(owners::contains(&f.registry, f.request.request_id));
+        assert!(Arc::ptr_eq(
+            &owners::resources(&f.registry, f.request.request_id).unwrap(),
+            &task.resources
+        ));
+        assert!(Arc::ptr_eq(
+            &completion,
+            task.native.lock().unwrap().completion.as_ref().unwrap()
+        ));
+        assert_eq!(f.indexed().unwrap(), b"original Git input\n");
+        assert!(task.spawn().is_err());
+        if fault == "lost" {
+            // The receipt was actually saved before acknowledgement refused.
+            // Exact durable recovery must not erase the unresolved activity.
+            let saved = f
+                .sources
+                .service
+                .source_control_operation(&f.sources.session, &f.lookup())
+                .unwrap()
+                .unwrap();
+            assert_eq!(
+                saved.phase,
+                codeswitch_orchestrator::source_control::ScmOperationPhase::Succeeded
+            );
+            assert!(task.inspect(&f.lookup()).is_err());
+            assert!(owners::contains(&f.registry, f.request.request_id));
+            assert_eq!(
+                task.observe(false).unwrap().state,
+                State::LostRecoveryRequired
+            );
+        }
+        drop(removed);
+    }
 }

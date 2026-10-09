@@ -65,6 +65,9 @@ pub struct SavedInspectionReport {
     pub execution_eligible: bool,
     pub credential_precedence_verified: bool,
     pub limitations: Vec<InspectionLimitation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub continuity_isolation:
+        Option<codeswitch_providers::ordinary_isolation_host::ContinuityIsolationObservation>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -460,6 +463,10 @@ fn validate_record(r: &RuntimeInspectionRecord) -> Result<()> {
             || !report.executable.path.is_absolute()
             || !sha(&report.inspection_digest)
             || !sha(&report.executable.sha256)
+            || report
+                .continuity_isolation
+                .as_ref()
+                .is_some_and(|value| !value.is_consistent())
             || report.limitations.is_empty()
             || chrono::DateTime::parse_from_rfc3339(&report.observed_at).is_err()
             || serde_json::to_vec(report).map_err(persistence)?.len() > 32768

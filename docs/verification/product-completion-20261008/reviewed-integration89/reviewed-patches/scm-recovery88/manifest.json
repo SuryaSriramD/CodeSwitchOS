@@ -1,0 +1,42 @@
+{
+  "status": "ready, source-only; native/data and desktop/release peer reviews clear; all fixtures UNRUN",
+  "new_files": [],
+  "central_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_workbench.rs",
+      "base_sha256": "32a1ad9648f22effe98d91bfc2df43a3f7325a0636fa4017afae9356b0f8de5a",
+      "edited_sha256": "e1444d71be8182c248b5eb4e184e121b8e994388dde250746df40a43a0e5a999"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_task.rs",
+      "base_sha256": "6358a5d83eb3be7064bb9f976fe60652800a3538af962949cd6c5abc0fce2edb",
+      "edited_sha256": "04bdfe8025aa3617e82650b38f9168f03168c2ce55c027b7f00c2a013dc3c02f"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_task_tests.rs",
+      "base_sha256": "0a2ecb34ea373fcca28cd7c820df638dfd704c3f4bd70b1c2f1445687a1943bb",
+      "edited_sha256": "2fb4495fa806f15380a680c1d6633db951e47a8db364aba0ed8ffa7ee5e2d0ae"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/source_control_owner.rs",
+      "base_sha256": "20bc7df9cbbc52be75c7b85268999476272f98aa69427b277ee0c8be5e787a37",
+      "edited_sha256": "4f30020dc468698f3c7e25e52fa2247ded8e64c52ebcc98897c49799a08f20c3"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control.rs",
+      "base_sha256": "8c41603cc14effebc0aa9e6e9d3daaf01de72f087f08402ffc9f6cd1ed59c484",
+      "edited_sha256": "c76d0adf6e0df75452b8a8c1a8e27746b34f96b1b63b30af6b73846d6443ec70"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control/content_reads.rs",
+      "base_sha256": "4482e6e6c219293e78282238e7f387fad3846ff08afd5bf42571f86db6daa460",
+      "edited_sha256": "9cfe3f407c32ec3b8dec4748db6adaade23e78b2e4122e8fdaa140425199f7f7"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control/content_read_tests.rs",
+      "base_sha256": "3de3cd0906f864f52ef40c1960a1c83904115e0d0bba0ef761b89e5c68e7b8ff",
+      "edited_sha256": "a800d27d721fc34f5bca7dea1ff6fb2ac74d3f21315eb98b23f9927590bcfe5e"
+    }
+  ],
+  "patch_sha256": "b0f215f7518e940b0747e84fe9b0abcdec5cb8574986d3e2a94a01d2b962e537"
+}

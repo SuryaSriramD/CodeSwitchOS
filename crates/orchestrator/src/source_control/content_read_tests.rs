@@ -111,3 +111,100 @@ fn deletion_refuses_content_but_original_receipt_recovery_remains_historical() {
         original
     );
 }
+
+#[test]
+fn restart_recovery_precedes_snapshot_and_later_revocation_still_withholds_content() {
+    let f = Fixture::new();
+    let request = f.request(ScmAction::Stage {
+        paths: vec!["a.txt".into()],
+    });
+    let prepared = f
+        .service
+        .prepare_source_control_operation(&f.session, &request)
+        .unwrap();
+    drop(
+        f.service
+            .claim_source_control(&f.session, prepared.work.as_ref().unwrap())
+            .unwrap(),
+    );
+    let next = f.service.begin_execution_lifecycle().unwrap();
+    let before = current(&f.service.store, &next).unwrap().revision;
+    let read = f
+        .service
+        .observe_source_control_status(&next, &f.scope)
+        .unwrap();
+    let recovered = current(&f.service.store, &next).unwrap().revision;
+    assert!(
+        recovered > before,
+        "actual original recovery journals before read capture"
+    );
+    let status = read.deliver(&f.service, &next).unwrap();
+    let pending = status.pending_operation.unwrap();
+    assert_eq!(
+        serde_json::to_vec(&pending.request).unwrap(),
+        serde_json::to_vec(&request).unwrap()
+    );
+    assert_eq!(pending.operation.phase, ScmOperationPhase::Unknown);
+    assert!(!status.writable);
+    assert_eq!(
+        current(&f.service.store, &next).unwrap().revision,
+        recovered
+    );
+    let later = f
+        .service
+        .observe_source_control_status(&next, &f.scope)
+        .unwrap();
+    assert_eq!(
+        current(&f.service.store, &next).unwrap().revision,
+        recovered
+    );
+    lifecycle(&f, 0, "deleting");
+    let published = std::cell::Cell::new(false);
+    assert!(later
+        .publish(&f.service, &next, |_| published.set(true))
+        .is_err());
+    assert!(!published.get());
+    assert_eq!(
+        f.service
+            .source_control_operation(&next, &f.lookup(&request))
+            .unwrap()
+            .unwrap(),
+        pending.operation
+    );
+    assert_eq!(std::fs::read(f.root.join("a.txt")).unwrap(), b"changed\n");
+}
+
+#[test]
+fn inactive_lifecycle_blocks_status_recovery_before_original_journal_changes() {
+    let f = Fixture::new();
+    let request = f.request(ScmAction::Stage {
+        paths: vec!["a.txt".into()],
+    });
+    let prepared = f
+        .service
+        .prepare_source_control_operation(&f.session, &request)
+        .unwrap();
+    drop(
+        f.service
+            .claim_source_control(&f.session, prepared.work.as_ref().unwrap())
+            .unwrap(),
+    );
+    let next = f.service.begin_execution_lifecycle().unwrap();
+    let before = load(&f.service.store, request.request_id).unwrap().unwrap();
+    let execution = current(&f.service.store, &next).unwrap().revision;
+    lifecycle(&f, 0, "deleting");
+    assert!(matches!(
+        f.service.observe_source_control_status(&next, &f.scope),
+        Err(Error::Permission(_))
+    ));
+    let after = load(&f.service.store, request.request_id).unwrap().unwrap();
+    assert_eq!(
+        serde_json::to_vec(&before).unwrap(),
+        serde_json::to_vec(&after).unwrap()
+    );
+    assert_eq!(
+        current(&f.service.store, &next).unwrap().revision,
+        execution
+    );
+    assert_eq!(after.stage, Stage::Started);
+}

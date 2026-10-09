@@ -220,6 +220,15 @@ export interface InspectionEnvironment {
 export type InspectionLimitation = "installationScopeOnly" | "partialConfiguration" | "measuredFileOnly"
   | "accountIdentityIncomplete" | "credentialPrecedenceUnverified" | "chargeExposureUnknown"
   | "containmentUnverified" | "lifecycleUnverified";
+/** Historical current-app host facts only; no guest/provider/account qualification. */
+export interface ContinuityIsolationObservation {
+  scope: "currentProcess";
+  platform: "macos" | "unsupported";
+  virtualization: "supported" | "unsupported" | "apiUnavailable" | "unknown";
+  entitlement: "present" | "absent" | "disabled" | "invalidType" | "unknown";
+  provisioning: "nativeGuestOwnerUnavailable";
+  execution: "unavailable";
+}
 /** Installation observations cannot enroll a profile or authorize execution. */
 export interface CodexRuntimeInspection {
   provider: Provider;
@@ -234,6 +243,7 @@ export interface CodexRuntimeInspection {
   executionEligible: boolean;
   credentialPrecedenceVerified: boolean;
   limitations: InspectionLimitation[];
+  continuityIsolation?: ContinuityIsolationObservation;
 }
 
 export interface InspectCodexRuntimeRequest { commandId: string; }

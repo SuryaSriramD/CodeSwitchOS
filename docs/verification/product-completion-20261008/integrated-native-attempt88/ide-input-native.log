@@ -1,0 +1,32 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "execution::direct_chat::ide_input::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 3 tests
+test execution::direct_chat::ide_input::tests::actual_human_writer_allocation_and_held_state_are_required_for_tools_input ... ok
+test execution::direct_chat::ide_input::tests::bounded_input_uses_retained_physical_identity_without_git_launch ... ok
+test execution::direct_chat::ide_input::tests::lifecycle_replacement_and_current_core_revocation_refuse_original_input ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2113 filtered out; finished in 0.94s
+

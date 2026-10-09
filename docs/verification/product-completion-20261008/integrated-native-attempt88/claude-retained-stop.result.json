@@ -1,0 +1,27 @@
+{
+  "name": "claude-retained-stop",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "claude_original_stop_before_spawn_and_after_core_revocation_retains_fresh_and_writer",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T15:59:01.920Z",
+  "finishedAt": "2026-10-09T15:59:04.184Z",
+  "durationMs": 2263,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "a4f23dcf07453edcefbe543c07efc2c273b60806429fca3e884e8178e52a9a0e",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

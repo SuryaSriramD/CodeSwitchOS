@@ -1,8 +1,17 @@
 fn main() {
+    println!("cargo:rerun-if-changed=src/ordinary_isolation_host.m");
     println!("cargo:rerun-if-changed=src/ordinary_local_peer.c");
     println!("cargo:rerun-if-changed=src/ordinary_endpoint_fileport_probe.c");
     println!("cargo:rerun-if-changed=src/ordinary_endpoint_fileport_fixture.c");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        cc::Build::new()
+            .file("src/ordinary_isolation_host.m")
+            .flag("-fobjc-exceptions")
+            .warnings(true)
+            .compile("codeswitch_continuity_isolation_host");
+        println!("cargo:rustc-link-lib=framework=Foundation");
+        println!("cargo:rustc-link-lib=framework=Security");
+        println!("cargo:rustc-link-lib=framework=Virtualization");
         cc::Build::new()
             .file("src/ordinary_local_peer.c")
             .file("src/ordinary_endpoint_fileport_probe.c")

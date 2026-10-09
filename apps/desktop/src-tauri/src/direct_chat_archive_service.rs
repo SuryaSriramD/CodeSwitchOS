@@ -6,7 +6,6 @@ use super::*;
 use codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode;
 
 const SOURCE: &str = "The original conversation service belongs to another storage source or native connection. Its retained work requires recovery.";
-const QUALIFICATION: &str = "Archived sending is unavailable until the original native provider startup is qualified. No message was prepared or submitted.";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(in crate::direct_chat) enum StorageSource {
@@ -145,7 +144,13 @@ impl ChatService {
         // No saved profile/account/configuration row or renderer DTO can supply
         // RetainedConversationProfile + NativeGuardedLaunch. Do not mint an
         // apparent submit-ready handle until their genuine producer is wired.
-        Err(QUALIFICATION.into())
+        // Fresh current-process host facts explain this refusal; saved inspection
+        // reports can never qualify a provider or enable ordinary preparation.
+        Err(
+            codeswitch_providers::ordinary_isolation_host::observe_continuity_isolation_host()
+                .refusal_message()
+                .into(),
+        )
     }
 }
 fn mode(backend: &Backend) -> Result<OrdinaryHistoryMode> {

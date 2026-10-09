@@ -1,0 +1,27 @@
+{
+  "command": [
+    "node",
+    "scripts/crash-campaign.mjs",
+    "--output",
+    "docs/verification/product-completion-20261008/integrated-native-attempt88-crash-smoke",
+    "--seed",
+    "20261009",
+    "--trials",
+    "7"
+  ],
+  "startedAt": "2026-10-09T16:25:43.317Z",
+  "host": {
+    "loadAverage": [
+      4.08935546875,
+      5.07958984375,
+      5.61865234375
+    ],
+    "freeMemoryBytes": 6450790400
+  },
+  "diagnosticEnvironment": {
+    "CODESWITCH_INTEGRATION_AUTH_TIMING": null,
+    "CODESWITCH_REQUEST_CLAIM_CRASH_TRIALS": null,
+    "CODESWITCH_REQUEST_CLAIM_CRASH_SEED": null
+  },
+  "launch": "caffeinate -i; temporary idle sleep inhibition only"
+}

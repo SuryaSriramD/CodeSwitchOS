@@ -178,7 +178,8 @@ static int timeout_child_stage(pid_t child) {
     if (info.si_pid != child || info.si_code != CLD_EXITED) return 89;
     if (info.si_status >= 1 && info.si_status <= 6) return 80 + info.si_status;
     if (info.si_status == 49) return 87;
-    if (info.si_status == 50) return 88;
+    if (info.si_status == 50) return 88; /* Historical combined stage. */
+    if (info.si_status >= 53 && info.si_status <= 56) return info.si_status + 39;
     return 90;
 }
 /* The fixture owns exactly one receive right and, only after successful
@@ -234,14 +235,19 @@ static int lookup_registered(mach_port_t out[MACH_PORTS_SLOTS_USED]) {
     if (!ok) release_registered(out);
     return ok;
 }
-static int set_registered(mach_port_t ports[MACH_PORTS_SLOTS_USED]) {
+/* Fixed distinctions only. The parent keeps its existing boolean contract;
+ * the child reports which identical operation failed, without a retry. */
+static int set_registered_stage(mach_port_t ports[MACH_PORTS_SLOTS_USED]) {
     if (mach_ports_register(mach_task_self(), ports, MACH_PORTS_SLOTS_USED) != KERN_SUCCESS)
-        return 0;
+        return 1;
     mach_port_t observed[MACH_PORTS_SLOTS_USED] = {0};
-    if (!lookup_registered(observed)) return 0;
-    int ok = memcmp(observed, ports, sizeof(observed)) == 0;
+    if (!lookup_registered(observed)) return 2;
+    int same = memcmp(observed, ports, sizeof(observed)) == 0;
     release_registered(observed);
-    return ok;
+    return same ? 0 : 3;
+}
+static int set_registered(mach_port_t ports[MACH_PORTS_SLOTS_USED]) {
+    return set_registered_stage(ports) == 0;
 }
 /* 0=helper death custody, 1=demonstrate capability, 2=malformed transfer refusal.
  * Return codes identify fixed fixture stages only, never raw process/socket IDs. */
@@ -280,9 +286,9 @@ static int fileport_parent(int mode) {
         if (!single_threaded() || !lookup_registered(inherited)) _exit(49);
         mach_port_t parent = inherited[SERVICE_SLOT];
         inherited[SERVICE_SLOT] = MACH_PORT_NULL;
-        int restored = MACH_PORT_VALID(parent) && set_registered(inherited);
+        int restored = MACH_PORT_VALID(parent) ? set_registered_stage(inherited) : -1;
         release_registered(inherited);
-        if (!restored) _exit(50);
+        if (restored != 0) _exit(restored < 0 ? 53 : 53 + restored);
         _exit(fileport_child(parent, mode == 2));
     }
     int restored = set_registered(saved);

@@ -261,3 +261,42 @@ describe("durable runtime inspection", () => {
     expect(within(screen.getByRole("article", { name: "Inspection request" })).getByText(/The inspection failed/)).toBeInTheDocument();
   });
 });
+
+
+describe("continuity isolation host observations", () => {
+  const host = { scope: "currentProcess", platform: "macos", virtualization: "supported",
+    entitlement: "present", provisioning: "nativeGuestOwnerUnavailable", execution: "unavailable" } as const;
+  it("shows affirmative host facts with unavailable continuity and no qualification action", async () => {
+    const api = native();
+    api.getRuntimeInspectionHistory.mockResolvedValue(page([record("host", { report: { ...observation, continuityIsolation: host } })]));
+    render(<RuntimeInspection api={api} browser={false} />);
+    const section = await screen.findByRole("region", { name: "Continuity isolation prerequisites" });
+    expect(within(section).getByText("Supported (observed)")).toBeInTheDocument();
+    expect(within(section).getByText("Present for this app process (observed)")).toBeInTheDocument();
+    expect(within(section).getByText("Continuity sending remains unavailable")).toBeInTheDocument();
+    expect(within(section).getByText("An isolated runtime is not available.")).toBeInTheDocument();
+    expect(within(section).getByText(/Native tool chat has separate limits/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Enable|Enroll|Launch|Download|Provision/ })).not.toBeInTheDocument();
+    expect(api.inspectCodexRuntime).not.toHaveBeenCalled();
+    expect(api.connectProvider).not.toHaveBeenCalled();
+  });
+  it("keeps absent historical host facts unknown without probing", async () => {
+    const api = native(); api.getRuntimeInspectionHistory.mockResolvedValue(page([record()]));
+    render(<RuntimeInspection api={api} browser={false} />);
+    await screen.findByText("Continuity isolation was not observed in this saved report.");
+    expect(screen.queryByRole("region", { name: "Continuity isolation prerequisites" })).not.toBeInTheDocument();
+    expect(api.inspectCodexRuntime).not.toHaveBeenCalled();
+  });
+  it.each([null, { ...host, execution: "eligible" }, { ...host, provisioning: "provisioned" },
+    { ...host, entitlement: true }, { ...host, virtualization: ["supported"] }, { ...host, scope: "provider" }, { ...host, token: "untrusted" },
+    { ...host, platform: "unsupported" }])("refuses malformed or falsely accepting host reports %j", async changed => {
+    const api = native();
+    api.getRuntimeInspectionHistory.mockResolvedValue(page([record("invalid-host", {
+      report: { ...observation, continuityIsolation: changed } as unknown as CodexRuntimeInspection,
+    })]));
+    render(<RuntimeInspection api={api} browser={false} />);
+    await screen.findByText(/Saved inspection history could not be verified/);
+    expect(screen.queryByRole("article")).not.toBeInTheDocument();
+    expect(api.inspectCodexRuntime).not.toHaveBeenCalled();
+  });
+});

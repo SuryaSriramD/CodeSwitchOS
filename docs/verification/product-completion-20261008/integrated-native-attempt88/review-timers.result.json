@@ -1,0 +1,27 @@
+{
+  "name": "review-timers",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-workspace",
+    "--lib",
+    "review_timers::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T16:21:16.129Z",
+  "finishedAt": "2026-10-09T16:21:19.461Z",
+  "durationMs": 3332,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "2fbaae95900792325228dbda1431ca4968312c68ae8fe97dc344525f68fa685f",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

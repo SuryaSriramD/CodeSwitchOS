@@ -1,0 +1,117 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "integration_candidates::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: ca56d682b7b81ce3509279738fa4ac5d28434818c0e39f5eecb5721d9b6f7759
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 87 tests
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_abandoned_await_keeps_original_worker_permits_and_lock ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_authenticates_saved_review_even_when_journal_absent ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_exact_read_retry_keeps_original_pins_and_stop ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_full_history_comparison_detects_same_counter_changes ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_maps_actual_core_wire_without_restoring_authority ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_maximum_escaped_step_pages_fit_twenty_mib ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_original_history_pin_and_core_generation_are_required ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_preserves_actual_mode_domain_and_execute_toggles ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_preserves_decimal_u64_identities ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_preserves_synthetic_independent_observation_slot ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_rejects_unknown_or_conflicting_step_schema ... ok
+test integration_candidates::application_reviews::runs::tests::application_run_desktop_requires_every_nullable_claim_and_observation_field ... ok
+test integration_candidates::application_reviews::tests::custody_joined::actual_candidate_publication_sheds_only_joined_heavy_resources_not_original_identity ... ok
+test integration_candidates::application_reviews::tests::custody_joined::actual_saved_review_joins_all_original_timers_and_keeps_occupied_request_after_shedding ... ok
+test integration_candidates::application_reviews::tests::custody_joined::saved_phase_with_damaged_original_receipt_cannot_shed_or_restart ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::actual_open_classify_and_journal_reads_join_before_shedding_and_cannot_remint_after_cache_loss ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::collection_refuses_before_runtime_and_original_callback ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::deletion_after_actual_read_before_initial_reply_never_delivers_cached_content ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::delivery_tests::actual_delivery_poll_never_enters_runtime_or_store_and_published_reply_is_one_use ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::delivery_tests::actual_delivery_waker_replacement_and_drop_reenter_only_after_slot_release ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::delivery_tests::actual_failed_worker_joins_remain_charged_after_the_reply_is_consumed ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::delivery_tests::actual_wake_reenters_store_runtime_and_reply_drop_outside_native_guards ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::delivery_tests::bounded_delivery_handles_join_consumed_predecessors_without_lifetime_cap ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::delivery_tests::dropped_delivery_keeps_sampling_identity_and_foreign_broker_cannot_supply_a_cache ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::delivery_tests::failed_original_delivery_scheduling_stays_occupied_and_stop_still_signals ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::delivery_tests::opposing_activity_then_store_gate_refuses_publication_without_waiting_on_activity ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::delivery_tests::poisoned_activity_after_read_finishes_reply_with_error_and_retains_original ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::delivery_tests::queued_response_refuses_core_lifecycle_and_runtime_drift_without_new_sampling ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::lost_reply_and_stop_reach_same_original_with_broker_and_runtime_locked ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::same_gate_final_lifecycle_authentication_discards_already_cloned_cache ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::shed_private_read_cache_needs_current_lifecycle_and_stop_stays_negative ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::shed_private_read_cache_rejects_replaced_original_resources_and_current_core ... ok
+test integration_candidates::application_reviews::tests::read_custody_joined::source_replacement_after_cache_clone_discards_output_without_restarting_read ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_cached_classification_is_frozen_and_new_id_observes_again ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_deadline_and_request_bounds_never_rearm ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_deadline_atomic_before_stop_reply_confirms_sticky_stop_once ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_decimal_identity_mapping_preserves_full_u64 ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_history_shutdown_between_preflight_and_registration_rejects_original_read ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_inspection_reports_actual_missing_blob_without_resume ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_lost_prepare_reply_retains_exact_single_original_sample ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_page_limit_covers_worst_case_escaped_metadata_shape ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_read_identity_and_stop_do_not_wait_for_data_lock ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_real_blob_failure_retry_preserves_original_sample ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_real_encrypted_prepare_reopen_classify_and_wire_roundtrip ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_restart_history_and_cursor_are_data_only_and_core_bound ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_shutdown_atomic_before_read_stop_reply_confirms_sticky_stop_once ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_stop_before_runtime_capture_is_independent_and_idempotent ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_stopped_incomplete_history_never_restores_owner ... ok
+test integration_candidates::application_reviews::tests::saved_review_desktop_worker_reservations_survive_until_actual_work_drops ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_abandoned_await_keeps_permit_app_lock_through_panic ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_absent_lookup_cannot_settle_new_same_command ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_active_lookup_is_local_and_rejects_changed_request ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_actual_core_wire_and_native_journey_export ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_actual_save_ack_recovery_order_and_supersession ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_bounds_reject_unsafe_numbers_and_preserve_opaque_strings ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_context_authenticates_original_candidate_even_without_selection ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_context_changes_detect_catalog_and_saved_head_drift ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_exact_old_receipt_survives_disabled_catalog ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_retired_read_identity_budget_refuses_without_eviction ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_retired_read_recovers_only_finished_original_identity ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_shutdown_after_entry_allows_original_atomic_ack ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_shutdown_before_entry_keeps_authenticated_absence ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_strict_request_identity_and_pin_bounds ... ok
+test integration_candidates::check_selection::tests::check_selection_desktop_terminal_lookup_cannot_settle_completed_retry ... ok
+test integration_candidates::tests::abandoned_destination_await_keeps_actual_worker_reservations_until_exit ... ok
+test integration_candidates::tests::actual_core_request_roundtrips_through_native_ipc_without_relabeling ... ok
+test integration_candidates::tests::actual_destination_wire_requests_bind_native_pages_to_the_original_candidate ... ok
+test integration_candidates::tests::completed_owner_can_never_be_restarted_by_retry ... ok
+test integration_candidates::tests::destination_cannot_displace_original_creation_or_another_in_progress_read ... ok
+test integration_candidates::tests::destination_ipc_never_accepts_a_renderer_path_or_duplicate_identity ... ok
+test integration_candidates::tests::destination_page_requires_candidate_merge_and_observation_identity ... ok
+test integration_candidates::tests::destination_shutdown_reaches_the_original_in_progress_observation ... ok
+test integration_candidates::tests::destination_stop_after_terminal_read_does_not_create_a_sample ... ok
+test integration_candidates::tests::destination_stop_bypasses_read_and_sample_locks_and_uses_exact_original_token ... ok
+test integration_candidates::tests::destination_stop_is_registered_before_background_work_can_begin ... ok
+test integration_candidates::tests::duplicate_inspection_identity_fields_are_rejected ... ok
+test integration_candidates::tests::flat_inspection_request_accepts_only_exact_identity_and_page_fields ... ok
+test integration_candidates::tests::inspection_cannot_displace_an_unresolved_creation ... ok
+test integration_candidates::tests::inspection_is_single_flight_and_shutdown_cancels_construction_token ... ok
+test integration_candidates::tests::metadata_counting_rejects_oversized_and_escaped_input_without_payload_buffer ... ok
+test integration_candidates::tests::native_saved_summary_keeps_actual_core_receipt_and_remains_inert ... ok
+test integration_candidates::tests::original_request_is_retained_under_originating_project ... ok
+test integration_candidates::tests::read_lane_releases_after_error_without_buffering_requests ... ok
+test integration_candidates::tests::retry_requires_the_exact_retained_request_and_one_pending_ack ... ok
+test integration_candidates::tests::shutdown_stops_all_original_tokens_and_does_not_clear_retained_summaries ... ok
+test integration_candidates::tests::stop_reaches_original_token_even_when_retry_mailbox_is_full ... ok
+test integration_candidates::tests::stop_then_finish_is_terminal_without_claiming_saved_result ... ok
+
+test result: ok. 87 passed; 0 failed; 0 ignored; 0 measured; 1205 filtered out; finished in 242.91s
+

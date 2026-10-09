@@ -1,0 +1,11 @@
+{
+  "name": "three-original-modes",
+  "command": [
+    "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-fileport-stage88-yys3xs2q/launcher",
+    "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-fileport-stage88-yys3xs2q/fixture"
+  ],
+  "startedAt": "2026-10-09T16:27:21.752200+00:00",
+  "finishedAt": "2026-10-09T16:27:31.534345+00:00",
+  "exitCode": 1,
+  "logSha256": "7e4bcb59ee491b8bea2510388a7c759a04d0c932b133b7a272e5d18ed29f20b2"
+}

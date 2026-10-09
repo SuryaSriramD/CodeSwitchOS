@@ -135,10 +135,54 @@ impl CoordinatorService {
         session: &CoreSession,
         scope: &ScmScope,
     ) -> Result<ScmStatusRead> {
+        self.recover_status_originals(session, scope)?;
         let access = Access::capture(self, session, scope)?;
         let value = self.source_control_status_content(session, scope)?;
         access.revalidate(self, session)?;
         Ok(ScmStatusRead { access, value })
+    }
+    /// Existing historical recovery is a distinct pre-content step. Resolve
+    /// the selected repository under current access, then hold dispatch through
+    /// the final Core/catalog/lifecycle check and exact original recovery.
+    /// Only after those owned writes finish does the read capture its snapshot.
+    fn recover_status_originals(&self, session: &CoreSession, scope: &ScmScope) -> Result<()> {
+        let access = Access::capture(self, session, scope)?;
+        // Ordinary status without restarted originals needs no extra Git pass.
+        if !current(&self.store, session)?
+            .scm_runs
+            .values()
+            .any(|owner| {
+                !owner.finished && owner.unknown && owner.project_id == scope.expected_project_id
+            })
+        {
+            return Ok(());
+        }
+        let project = catalog::project(self, session, scope)?;
+        let engine = GitEngine::discover().map_err(git_error)?;
+        let (repository, _) = catalog::resolve(self, session, &engine, &project, scope)?;
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        access.revalidate_with_dispatch(self, &gate, session)?;
+        let execution = current(&self.store, session)?;
+        for owner in execution.scm_runs.values().filter(|owner| {
+            !owner.finished && owner.unknown && owner.project_id == scope.expected_project_id
+        }) {
+            let record = load(&self.store, owner.id)?.ok_or_else(invalid)?;
+            if record.view.repository_id == repository.id() {
+                self.source_control_operation_with_dispatch(
+                    &gate,
+                    session,
+                    &ScmOperationLookup {
+                        scope: ScmScope {
+                            repository_id: repository.id().to_owned(),
+                            ..scope.clone()
+                        },
+                        request_id: owner.id,
+                    },
+                )?
+                .ok_or_else(invalid)?;
+            }
+        }
+        Ok(())
     }
     pub fn observe_source_control_diff(
         &self,

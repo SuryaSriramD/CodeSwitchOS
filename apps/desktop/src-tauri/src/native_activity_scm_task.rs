@@ -167,6 +167,24 @@ impl Task {
         }
         Ok(())
     }
+    pub(super) fn validate_returned_original(
+        &self,
+        original: &workbench::Original,
+        inner: &Inner,
+    ) -> Result<()> {
+        self.exact(inner)?;
+        if original.id() != self.original
+            || !Arc::ptr_eq(original.resources(), &self.resources)
+            || !original.matches_request(
+                Family::Scm,
+                self.request.scope.expected_project_id,
+                &self.request,
+            )?
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(())
+    }
     fn spawn(self: &Arc<Self>) -> Result<Reply> {
         self.spawn_with(|run| {
             std::thread::Builder::new()

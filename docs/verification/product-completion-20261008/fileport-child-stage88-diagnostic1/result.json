@@ -1,0 +1,93 @@
+{
+  "status": "failed",
+  "scope": "Standalone diagnostic build using reviewed child-stage-only patch and original fixed three modes; not Rust candidate qualification or accepting containment",
+  "rootRevision": "833e1edc03bb66624732d7cb74fc4c62422f5d8f",
+  "source": {
+    "status": "ready, source-only; root and scoped peer reviews clear; all tests UNRUN",
+    "new_files": [],
+    "central_files": [
+      {
+        "path": "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+        "base_sha256": "54d8470708b174645f4d991625639d3b231b0cfa113d44acdfad57b6e526c496",
+        "edited_sha256": "b4c56660dad58447b72bda77318ddec9b8a932ce064816c67b0b08ef5f849558"
+      },
+      {
+        "path": "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+        "base_sha256": "ebf3f7dd504d991e26e21f22ce1ada42a781c6315d99986f1f5d449b344e7464",
+        "edited_sha256": "5671b73db617623fea6f57ff413b0352e99e941c48d22b1333fb3e77476deea3"
+      },
+      {
+        "path": "crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+        "base_sha256": "ce1a9411dd774d92e25b724d99b8238132c0af92d227ca8414a307f2606539ff",
+        "edited_sha256": "ea99e99b56d7eef443b90f1e0c3164ccab06b328b0eeed09f90b7b38cb95b99a"
+      }
+    ],
+    "patch_sha256": "db883da9fd1b3dc1dbb263a4ad495fdace23e737f9754d9bf10ad4a908a03f3f"
+  },
+  "workDirectory": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-fileport-stage88-yys3xs2q",
+  "binarySha256": {
+    "fixture": "275960d746d650bd2821d3ba95895029e13a6803f093e0ee4af0444121db56d6",
+    "launcher": "97237c2147e1d88e891facfdea190b8423387f04105f61108771e8b245ef677d"
+  },
+  "wrapperSha256": "1d03b19d92e44d4353c62239f560d85425b37fec5729a7a1e54191d1b6fb7b09",
+  "outcomes": [
+    {
+      "name": "compiler-version",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "--version"
+      ],
+      "startedAt": "2026-10-09T16:27:21.485369+00:00",
+      "finishedAt": "2026-10-09T16:27:21.498656+00:00",
+      "exitCode": 0,
+      "logSha256": "4e8a77bcb032deb6591b0db384ff9808d01d9030f00e2d877394df88a12a2536"
+    },
+    {
+      "name": "fixture-compile",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "/private/tmp/fileport-child-stage88-20261010/edited/crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+        "-lproc",
+        "-lbsm",
+        "-o",
+        "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-fileport-stage88-yys3xs2q/fixture"
+      ],
+      "startedAt": "2026-10-09T16:27:21.500995+00:00",
+      "finishedAt": "2026-10-09T16:27:21.696830+00:00",
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "launcher-compile",
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-fileport-stage88-yys3xs2q/diagnostic.c",
+        "/private/tmp/fileport-child-stage88-20261010/edited/crates/providers/src/ordinary_endpoint_fileport_probe.c",
+        "-o",
+        "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-fileport-stage88-yys3xs2q/launcher"
+      ],
+      "startedAt": "2026-10-09T16:27:21.699073+00:00",
+      "finishedAt": "2026-10-09T16:27:21.749727+00:00",
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "three-original-modes",
+      "command": [
+        "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-fileport-stage88-yys3xs2q/launcher",
+        "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-fileport-stage88-yys3xs2q/fixture"
+      ],
+      "startedAt": "2026-10-09T16:27:21.752200+00:00",
+      "finishedAt": "2026-10-09T16:27:31.534345+00:00",
+      "exitCode": 1,
+      "logSha256": "7e4bcb59ee491b8bea2510388a7c759a04d0c932b133b7a272e5d18ed29f20b2"
+    }
+  ],
+  "sourceStable": true
+}
