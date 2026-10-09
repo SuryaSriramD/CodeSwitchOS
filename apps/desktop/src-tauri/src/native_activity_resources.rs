@@ -98,6 +98,11 @@ impl Resources {
     pub(crate) fn application_lock(&self) -> &ApplicationLockLease {
         &self._application_lock
     }
+    pub(super) fn same_native_sources(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.service, &other.service)
+            && Arc::ptr_eq(&self.session, &other.session)
+            && Arc::ptr_eq(&self._blobs, &other._blobs)
+    }
     pub(super) fn bind_ticket(&self, ticket: &mut Ticket, scope: Scope) -> Result<Arc<Self>> {
         ticket.bind_original(
             &self.service,

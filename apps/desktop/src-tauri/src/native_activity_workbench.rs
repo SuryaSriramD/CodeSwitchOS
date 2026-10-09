@@ -17,6 +17,8 @@ pub(crate) struct Original {
     ticket: Ticket,
     resources: Arc<Resources>,
     scope: Scope,
+    synchronous_started: bool,
+    parent_resources: Option<Arc<Resources>>,
 }
 /// Shared only among the original terminal's native startup/IO/metadata owners.
 /// Keeping this holder alive keeps the original ticket; return is not settlement.
@@ -95,15 +97,19 @@ impl Pending {
             ticket: self.ticket,
             resources,
             scope: self.scope,
+            synchronous_started: false,
+            parent_resources: None,
         })
     }
-    pub(crate) fn bind_retained(mut self, original: &Resources) -> Result<Original> {
+    pub(crate) fn bind_retained(mut self, original: &Arc<Resources>) -> Result<Original> {
         let resources = original.bind_ticket(&mut self.ticket, self.scope.clone())?;
         self.ticket.begin()?;
         Ok(Original {
             ticket: self.ticket,
             resources,
             scope: self.scope,
+            synchronous_started: false,
+            parent_resources: Some(Arc::clone(original)),
         })
     }
     pub(crate) fn retain(self) -> Arc<Retained> {
@@ -127,6 +133,119 @@ impl Original {
     }
     pub(crate) fn returned(self) -> Result<()> {
         self.ticket.scope_returned()
+    }
+
+    /// The two fixed synchronous adapters consume this claim before entering
+    /// native IO. A returned value or a lost completion cannot call them again.
+    /// This is accounting only; actual Core/lifecycle/IO guards remain required.
+    pub(crate) fn claim_synchronous(
+        &mut self,
+        family: Family,
+        project: Uuid,
+        request: &impl serde::Serialize,
+    ) -> Result<()> {
+        if self.synchronous_started
+            || !matches!(family, Family::FileSave | Family::TerminalInput)
+            || !self.matches_request(family, project, request)?
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        let mut inner = self.ticket.owner.lock()?;
+        if !self.ticket.exact(&mut inner)?.attempted
+            || !inner
+                .resources
+                .get(&(family, self.id()))
+                .is_some_and(|value| Arc::ptr_eq(value, &self.resources))
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        next(&mut inner)?;
+        self.synchronous_started = true;
+        Ok(())
+    }
+
+    pub(crate) fn settle_editor(
+        mut self,
+        proof: crate::ide_workspace::NativeEditorCompletion,
+    ) -> Result<()> {
+        if !self.synchronous_started || !proof.matches(self.id(), &self.resources) {
+            return Err(UNAVAILABLE.into());
+        }
+        let owner = Arc::clone(&self.ticket.owner);
+        let mut inner = owner.lock()?;
+        self.retire_synchronous(&mut inner, Family::FileSave)
+    }
+
+    pub(crate) fn settle_terminal_control(
+        mut self,
+        proof: crate::ide_workspace::NativeTerminalControlCompletion,
+    ) -> Result<()> {
+        if !self.synchronous_started || !proof.matches(self.id(), &self.resources) {
+            return Err(UNAVAILABLE.into());
+        }
+        // Retained -> ledger is also bind_runtime's order. Never acquire the
+        // terminal holder or its IO mutex while holding the ledger mutex.
+        let retained = proof.retained()?;
+        let state = retained.0.lock().map_err(|_| UNAVAILABLE)?;
+        let RetainedState::Original(parent) = &*state else {
+            return Err(UNAVAILABLE.into());
+        };
+        let owner = Arc::clone(&self.ticket.owner);
+        let mut inner = owner.lock()?;
+        self.require_terminal_parent(parent, &mut inner)?;
+        self.retire_synchronous(&mut inner, Family::TerminalInput)
+    }
+
+    pub(crate) fn validate_terminal_parent(&self, retained: &Retained) -> Result<()> {
+        let state = retained.0.lock().map_err(|_| UNAVAILABLE)?;
+        let RetainedState::Original(parent) = &*state else {
+            return Err(UNAVAILABLE.into());
+        };
+        let mut inner = self.ticket.owner.lock()?;
+        self.require_terminal_parent(parent, &mut inner)
+    }
+
+    fn require_terminal_parent(&self, parent: &Original, inner: &mut Inner) -> Result<()> {
+        if parent.ticket.family != Family::Terminal
+            || self.ticket.family != Family::TerminalInput
+            || !Arc::ptr_eq(&parent.ticket.owner, &self.ticket.owner)
+            || !self
+                .parent_resources
+                .as_ref()
+                .is_some_and(|resources| Arc::ptr_eq(resources, &parent.resources))
+            || !parent.resources.same_native_sources(&self.resources)
+            || !matches!((&parent.scope, &self.scope),
+                (Scope::Workbench { project: a, .. }, Scope::Workbench { project: b, .. }) if a == b)
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        if !self.ticket.exact(inner)?.attempted
+            || !parent.ticket.exact(inner)?.attempted
+            || !inner
+                .resources
+                .get(&(Family::Terminal, parent.id()))
+                .is_some_and(|value| Arc::ptr_eq(value, &parent.resources))
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(())
+    }
+
+    fn retire_synchronous(&mut self, inner: &mut Inner, family: Family) -> Result<()> {
+        if self.ticket.family != family
+            || !self.ticket.exact(inner)?.attempted
+            || !inner
+                .resources
+                .get(&(family, self.id()))
+                .is_some_and(|value| Arc::ptr_eq(value, &self.resources))
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        next(inner)?;
+        inner.entries.remove(&(family, self.id()));
+        inner.resources.remove(&(family, self.id()));
+        self.ticket.returned = true;
+        Ok(())
     }
 
     /// Only the synchronous native Explorer adapter can issue this sealed proof.
