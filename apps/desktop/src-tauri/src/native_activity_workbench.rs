@@ -135,7 +135,7 @@ impl Original {
         self.ticket.scope_returned()
     }
 
-    /// The two fixed synchronous adapters consume this claim before entering
+    /// Fixed synchronous adapters consume this claim before entering
     /// native IO. A returned value or a lost completion cannot call them again.
     /// This is accounting only; actual Core/lifecycle/IO guards remain required.
     pub(crate) fn claim_synchronous(
@@ -145,7 +145,10 @@ impl Original {
         request: &impl serde::Serialize,
     ) -> Result<()> {
         if self.synchronous_started
-            || !matches!(family, Family::FileSave | Family::TerminalInput)
+            || !matches!(
+                family,
+                Family::FileSave | Family::TerminalInput | Family::ScmRecovery
+            )
             || !self.matches_request(family, project, request)?
         {
             return Err(UNAVAILABLE.into());
@@ -174,6 +177,20 @@ impl Original {
         let owner = Arc::clone(&self.ticket.owner);
         let mut inner = owner.lock()?;
         self.retire_synchronous(&mut inner, Family::FileSave)
+    }
+
+    /// Retire this fixed synchronous original-status poll only. A Git operation,
+    /// its descendants, writer leases and any earlier activity remain untouched.
+    pub(crate) fn settle_scm_recovery(
+        mut self,
+        proof: crate::source_control::NativeScmRecoveryCompletion,
+    ) -> Result<()> {
+        if !self.synchronous_started || !proof.matches(self.id(), &self.resources) {
+            return Err(UNAVAILABLE.into());
+        }
+        let owner = Arc::clone(&self.ticket.owner);
+        let mut inner = owner.lock()?;
+        self.retire_synchronous(&mut inner, Family::ScmRecovery)
     }
 
     pub(crate) fn settle_terminal_control(
