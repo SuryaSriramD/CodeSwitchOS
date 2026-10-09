@@ -38,6 +38,9 @@ pub use local_peer::OriginalLocalPeer;
 
 #[path = "ordinary_claude_bootstrap.rs"]
 mod claude;
+#[path = "ordinary_claude_input.rs"]
+mod claude_input;
+pub use claude_input::{claude_user_message, exact_claude_input_replay, ClaudeTurnInput};
 #[path = "ordinary_codex_bootstrap.rs"]
 mod codex;
 #[path = "ordinary_codex_thread.rs"]
@@ -67,6 +70,7 @@ trait MetadataProtocol: Send {
     }
 }
 struct InitialFrameParts {
+    provider: crate::ProviderKind,
     bytes: Vec<u8>,
     native_session: String,
 }
@@ -103,6 +107,7 @@ pub struct OrdinaryRuntimeOwner {
     runtime: Option<MeasuredExecutable>,
     launch_digest: Option<String>,
     metadata_environment: bool,
+    claude_launch: Option<claude_input::ClaudeLaunch>,
     guarded: Option<GuardedOrdinaryLaunch>,
     first_input: FirstInput,
     root: std::path::PathBuf,
@@ -155,6 +160,7 @@ impl OrdinaryRuntimeOwner {
             runtime: Some(measurement.clone()),
             launch_digest: Some(launch_digest),
             metadata_environment: clean_metadata_environment(spec),
+            claude_launch: claude_input::capture_launch(spec),
             guarded: None,
             first_input: FirstInput::default(),
             root: spec.cwd.clone(),
@@ -181,6 +187,7 @@ impl OrdinaryRuntimeOwner {
             runtime: Some(launch.runtime().clone()),
             launch_digest: Some(launch.launch_digest().into()),
             metadata_environment: true,
+            claude_launch: None,
             guarded: Some(launch.retain()),
             first_input: FirstInput::default(),
             root: launch.specification().cwd.clone(),
@@ -206,6 +213,7 @@ impl OrdinaryRuntimeOwner {
             runtime: None,
             launch_digest: None,
             metadata_environment: false,
+            claude_launch: None,
             guarded: None,
             first_input: FirstInput::default(),
             root: spec.cwd.clone(),
