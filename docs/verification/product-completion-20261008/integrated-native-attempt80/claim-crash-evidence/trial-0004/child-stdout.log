@@ -1,0 +1,16 @@
+
+running 1 test
+test request_claims::tests::campaign::request_claim_crash_child ... CODESWITCH_CLAIM_CRASH_V1 {"kind":"boundary","point":"transaction_opened"}
+CODESWITCH_CLAIM_CRASH_V1 {"kind":"boundary","point":"event_staged"}
+CODESWITCH_CLAIM_CRASH_V1 {"kind":"boundary","point":"event_staged"}
+CODESWITCH_CLAIM_CRASH_V1 {"kind":"boundary","point":"events_staged"}
+CODESWITCH_CLAIM_CRASH_V1 {"kind":"boundary","point":"projection_staged"}
+CODESWITCH_CLAIM_CRASH_V1 {"kind":"boundary","point":"projection_staged"}
+CODESWITCH_CLAIM_CRASH_V1 {"kind":"boundary","point":"events_staged"}
+CODESWITCH_CLAIM_CRASH_V1 {"kind":"boundary","point":"projection_staged"}
+CODESWITCH_CLAIM_CRASH_V1 {"kind":"boundary","point":"events_staged"}
+CODESWITCH_CLAIM_CRASH_V1 {"kind":"boundary","point":"projection_staged"}
+CODESWITCH_CLAIM_CRASH_V1 {"kind":"boundary","point":"before_commit"}
+CODESWITCH_CLAIM_CRASH_V1 {"kind":"boundary","point":"committed"}
+CODESWITCH_CLAIM_CRASH_V1 {"kind":"ack","request":"56353b3d-6837-4ec4-8f16-70184fd17137","revision":3}
+CODESWITCH_CLAIM_CRASH_V1 {"kind":"boundary","point":"ack_sent"}

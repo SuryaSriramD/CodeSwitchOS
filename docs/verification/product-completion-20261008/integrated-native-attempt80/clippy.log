@@ -1,0 +1,28 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.41s
+Private runner staged: f7c1bc29c2378b0b5bb731c7fcf13f9c2f30f1417b6097a9f214cd8afc23da15
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 10s

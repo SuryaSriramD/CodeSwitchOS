@@ -1,0 +1,48 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "learning_evaluation::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 19 tests
+test learning_evaluation::tests::changed_candidate_and_unknown_admission_cannot_relaunch ... ok
+test learning_evaluation::tests::check_materialization::active_generation_change_cannot_rebind_original_check_materialization ... ok
+test learning_evaluation::tests::check_materialization::actual_learning_checks_use_original_retained_copy_and_cannot_begin_twice ... ok
+test learning_evaluation::tests::check_materialization::deletion_after_check_intent_prevents_parent_and_copy_effects ... ok
+test learning_evaluation::tests::check_materialization::replacement_core_cannot_materialize_the_previous_check_owner ... ok
+test learning_evaluation::tests::lifecycle::evaluation_output_generation_binding_still_refuses_changed_active_generation ... ok
+test learning_evaluation::tests::lifecycle::every_evaluation_ledger_write_obeys_deleting_and_deleted_fences ... ok
+test learning_evaluation::tests::lifecycle::future_context_refuses_core_replacement_but_an_unchanged_active_read_succeeds ... ok
+test learning_evaluation::tests::lifecycle::future_context_refuses_deletion_before_read_and_any_lifecycle_change_during_read ... ok
+test learning_evaluation::tests::missing_model_or_candidate_failure_never_claims_a_successful_comparison ... ok
+test learning_evaluation::tests::output_publication::changed_grant_identity_cannot_publish_or_claim_output_bytes ... ok
+test learning_evaluation::tests::output_publication::deletion_or_new_generation_after_publication_cannot_attach_output_to_legacy_ledger ... ok
+test learning_evaluation::tests::output_publication::fresh_output_records_are_attributed_but_legacy_ledger_and_shared_resources_stay_conservative ... ok
+test learning_evaluation::tests::output_publication::historical_outputs_survive_comparison_promotion_rollback_and_core_restart_as_reads_only ... ok
+test learning_evaluation::tests::output_publication::immutable_record_overwrite_and_foreign_ledger_output_are_refused ... ok
+test learning_evaluation::tests::output_publication::legacy_outputs_remain_unmapped_and_existing_ack_does_not_invent_publication_records ... ok
+test learning_evaluation::tests::output_publication::publication_crash_boundaries_retain_truthful_bytes_and_never_recapture_pending_work ... ok
+test learning_evaluation::tests::output_publication::published_bytes_missing_or_changed_are_observations_not_recovery_authority ... ok
+test learning_evaluation::tests::paired_evaluation_is_frozen_and_exact_promotion_and_rollback_are_explicit ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 2049 filtered out; finished in 346.54s
+

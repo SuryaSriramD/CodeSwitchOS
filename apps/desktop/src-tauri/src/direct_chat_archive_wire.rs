@@ -308,3 +308,40 @@ pub(in crate::direct_chat) fn native_stop_requested(
         ..Status::default()
     })
 }
+
+/// Exact historical reply acknowledgment. Unobserved active/latest/page state
+/// remains unknown; a saved answer never grants another provider transmission.
+pub(super) fn recovered_reply(
+    identity: &RequestIdentity,
+    provider: ChatProvider,
+    turn: Turn,
+) -> Result<Status> {
+    identity.validate().map_err(|_| INVALID)?;
+    checked(
+        turn.id == identity.turn_id.to_string()
+            && turn.command_id == identity.request_id.to_string(),
+    )?;
+    let status = Status {
+        provider,
+        capabilities: provider::Capabilities::for_provider(provider),
+        error: Some("The original reply is recorded in saved history. No provider reply was sent; live ownership requires recovery.".into()),
+        view_state: Some(ConversationViewState::Archived(Box::new(ArchivedOperationView {
+            version: 2,
+            project_id: identity.project_id.to_string(),
+            conversation_id: identity.conversation_id.to_string(),
+            provider: Some(provider),
+            active: ActiveView::RecoveryRequired { reason: Recovery::Unavailable },
+            original_control: None,
+            latest: LatestView::RecoveryRequired { reason: Recovery::Unavailable },
+            requested: Some(ExactView {
+                command_id: identity.request_id.to_string(),
+                turn_id: Some(identity.turn_id.to_string()),
+                content: ExactContent::Available { turn: Box::new(turn) },
+            }),
+            history: HistoryView::RecoveryRequired { reason: Recovery::Unavailable },
+        }))),
+        ..Status::default()
+    };
+    checked(serde_json::to_vec(&status).map_err(|_| INVALID)?.len() <= MAX_BODY_BYTES)?;
+    Ok(status)
+}

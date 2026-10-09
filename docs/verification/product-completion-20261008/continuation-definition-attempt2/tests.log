@@ -1,0 +1,11 @@
+✔ fixed suite is counterbalanced with explicit partial work and four conflict runs (3.818042ms)
+✔ every trusted fixture starts with passing completed work and failing unfinished work; its reference satisfies unchanged checks (7135.57475ms)
+✔ prepared outputs are distinct, private, unfinished and contain no reference implementation (64.451834ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7357.248583

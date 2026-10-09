@@ -11,6 +11,10 @@ pub use pages::*;
 pub(super) mod append;
 pub use append::ArchiveAppendBaseline;
 
+#[path = "ordinary_archive_turn_identity.rs"]
+mod turn_identity;
+pub use turn_identity::ArchiveTurnIdentity;
+
 #[derive(Debug)]
 pub enum ArchiveRecordRead<T> {
     Present(T),
@@ -262,8 +266,13 @@ fn page_limit(limit: usize) -> Result<()> {
 }
 
 fn authenticated_body(blobs: &BlobStore, reference: &BlobRef) -> Result<Vec<u8>> {
+    crate::evidence_read_budget::archive_body(reference)?;
     blobs.get(reference).map_err(|error| match error {
         Error::InvalidInput => Error::IntegrityFailed,
         other => other,
     })
 }
+
+#[cfg(test)]
+#[path = "ordinary_archive_read_budget_tests.rs"]
+mod budget_tests;

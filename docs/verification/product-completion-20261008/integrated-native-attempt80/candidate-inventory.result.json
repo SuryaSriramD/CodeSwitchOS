@@ -1,0 +1,27 @@
+{
+  "name": "candidate-inventory",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "clean_publication_maps_eight_rows_and_six_exact_blob_edges",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T12:58:50.687Z",
+  "finishedAt": "2026-10-09T12:58:56.245Z",
+  "durationMs": 5557,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "1f43dd93212a8c80d6cbc8ca8447640306784a429421d47ffafe597f6fd584f4",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

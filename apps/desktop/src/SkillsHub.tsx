@@ -1,3 +1,4 @@
+import { SkillSaveHistory } from "./SkillSaveHistory";
 import { SkillDirectoryImport, useSkillDirectoryBusy } from "./SkillDirectoryImport";
 import { LearningProposals } from "./LearningProposals";
 import { useEffect, useReducer, useRef, useState } from "react";
@@ -781,6 +782,7 @@ export function SkillsHub({
           {owner.saved.view.receipt.contentHash}. Export excludes approvals, authentication and compatibility claims.
         </p>
       )}
+      <SkillSaveHistory api={api} projectId={projectId} projectRevision={projectRevision} />
       <LearningProposals api={api} projectId={projectId} projectRevision={projectRevision} projectName={projectName} />
     </section>
   );

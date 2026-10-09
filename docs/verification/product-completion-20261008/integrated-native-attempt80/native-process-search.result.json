@@ -1,0 +1,27 @@
+{
+  "name": "native-process-search",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "native_process_evidence_query::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T12:27:14.109Z",
+  "finishedAt": "2026-10-09T12:27:17.567Z",
+  "durationMs": 3458,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "caf20a5d84b87803cee6ef84075f24f2123b10962b097e5b97466221c6e67162",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

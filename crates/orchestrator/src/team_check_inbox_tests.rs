@@ -503,10 +503,10 @@ fn changed_supervisor_preserves_exact_historical_ack_but_blocks_new_old_plan_rou
     }
 }
 
-// Malformed historical locators are discovery-only corruption fixtures. The
-// current public writer must reject them; bypass it only in this disposable DB
-// to retain the original fair-scan and unavailable-observation assertions.
-fn insert_malformed_legacy_locator(f: &Fixture, suffix: &str) {
+// Verify malformed-key refusal before injecting any raw legacy commands. A raw
+// command after the authenticated receipt tail deliberately makes later public
+// writes fail integrity validation before reaching the malformed-key predicate.
+fn assert_malformed_locator_refused(f: &Fixture, suffix: &str) {
     let key = format!("{}{suffix}", team_inbox::checks::BATCH_PREFIX);
     let command_id = Uuid::new_v4().to_string();
     let value = serde_json::json!({"locatorOnly":true});
@@ -515,6 +515,14 @@ fn insert_malformed_legacy_locator(f: &Fixture, suffix: &str) {
         Err(codeswitch_storage::Error::InvalidInput)
     ));
     assert!(f.service.store.load_projection(&key).unwrap().is_none());
+}
+
+// Discovery-only historical corruption, confined to this disposable DB. The
+// public-writer assertions above are run before the first original is damaged.
+fn insert_malformed_legacy_locator(f: &Fixture, suffix: &str) {
+    let key = format!("{}{suffix}", team_inbox::checks::BATCH_PREFIX);
+    let command_id = Uuid::new_v4().to_string();
+    let value = serde_json::json!({"locatorOnly":true});
     let db = rusqlite::Connection::open(&f.database).unwrap();
     db.pragma_update(
         None,
@@ -553,6 +561,9 @@ fn insert_malformed_legacy_locator(f: &Fixture, suffix: &str) {
 #[test]
 fn one_slot_immutable_key_discovery_is_fair_and_defers_new_lower_keys_to_next_pass() {
     let f = Fixture::new();
+    for suffix in ["b-invalid", "d-invalid", "a-invalid"] {
+        assert_malformed_locator_refused(&f, suffix);
+    }
     insert_malformed_legacy_locator(&f, "b-invalid");
     insert_malformed_legacy_locator(&f, "d-invalid");
     let mut scan = TeamInboxScan::default();
@@ -602,6 +613,7 @@ fn replaced_check_head_is_visible_unavailable_and_does_not_starve_another_key() 
         0
     )
     .is_err());
+    assert_malformed_locator_refused(&f, "z-invalid");
     insert_malformed_legacy_locator(&f, "z-invalid");
     let mut scan = TeamInboxScan::default();
     let failed = pump(&f, &mut scan);

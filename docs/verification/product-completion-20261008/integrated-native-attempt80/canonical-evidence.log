@@ -1,0 +1,35 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "chat_evidence_query::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.54s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 6 tests
+test chat_evidence_query::tests::bounded_search_keeps_scope_provenance_and_exact_full_event ... ok
+test chat_evidence_query::tests::exact_reads_validate_every_reference_and_lifecycle_even_for_empty_search ... ok
+test chat_evidence_query::tests::scope_tests::actual_navigation_removal_refuses_retained_chat_search_and_exact_read ... ok
+test chat_evidence_query::tests::scope_tests::final_scope_fence_rejects_navigation_or_lifecycle_change_after_original_read ... ok
+test chat_evidence_query::tests::scope_tests::restored_catalog_access_rereads_original_and_old_core_never_survives ... ok
+test chat_evidence_query::tests::serialized_wire_fixture_preserves_persisted_variant_field_names ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 2062 filtered out; finished in 1.20s
+

@@ -1,0 +1,27 @@
+{
+  "name": "runtime-inspection",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "runtime_inspection::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T13:27:52.964Z",
+  "finishedAt": "2026-10-09T13:28:14.993Z",
+  "durationMs": 22028,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "0548242bd1a99beb4bb84349e85116626f3af8603f2f516cec652dc1bc9fd7f0",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

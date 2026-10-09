@@ -1,0 +1,15 @@
+{
+  "status": "failed",
+  "command": [
+    "node",
+    "--test",
+    "/private/tmp/continuation-benchmark-fixtures-20261010/edited/scripts/continuation-benchmark.test.mjs"
+  ],
+  "startedAt": "2026-10-09T13:30:10.640085+00:00",
+  "finishedAt": "2026-10-09T13:30:11.200825+00:00",
+  "durationMs": 560,
+  "exitCode": 1,
+  "sourceStable": true,
+  "logSha256": "4dcccd93fb0fada1f5e62a02fa582fa56f65016be2c5b9dfb49eec5fc7516a92",
+  "qualification": "Fixture definitions and preparation only. Actual twenty-task continuation benchmark remains not run."
+}

@@ -1,0 +1,3 @@
+
+running 1 test
+test request_claims::tests::campaign::request_claim_crash_child ... CODESWITCH_CLAIM_CRASH_V1 {"kind":"boundary","point":"transaction_opened"}

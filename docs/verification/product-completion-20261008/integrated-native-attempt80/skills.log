@@ -1,0 +1,117 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "skills::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.46s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 88 tests
+test skills::directory::tests::directory_checks_component_aliases_without_normalizing_physical_names ... ok
+test skills::directory::tests::directory_complete_tree_encrypted_reopen_export_reimport_preserves_bytes_modes_classes ... ok
+test skills::directory::tests::directory_detects_before_open_fifo_substitution_without_reading_it ... ok
+test skills::directory::tests::directory_detects_final_namespace_empty_directory_and_root_replacement ... ok
+test skills::directory::tests::directory_detects_same_file_change_during_read_and_earlier_file_late_drift ... ok
+test skills::directory::tests::directory_digest_binds_exact_paths_modes_bytes_but_not_advisory_classes ... ok
+test skills::directory::tests::directory_enforces_file_total_and_entry_count_bounds_without_omission ... ok
+test skills::directory::tests::directory_mount_identity_ignores_only_padding_after_required_nul ... ok
+test skills::directory::tests::directory_rejects_empty_fileless_depth_and_path_limit_trees ... ok
+test skills::directory::tests::directory_rejects_invalid_names_and_screens_complete_raw_files_and_paths ... ok
+test skills::directory::tests::directory_rejects_root_and_ancestor_symlinks_and_noncanonical_roots ... ok
+test skills::directory::tests::directory_rejects_symlinks_hardlinks_fifo_socket_and_special_modes ... ok
+test skills::directory::tests::directory_rejects_visible_extended_attributes_including_resource_fork ... ok
+test skills::directory::tests::directory_retained_capture_uses_original_bytes_after_edit_and_source_removal ... ok
+test skills::directory::tests::directory_review_requires_exact_classes_and_existing_strict_portable_validation ... ok
+test skills::directory::tests::directory_scope_validation_fences_original_session_and_selected_project ... ok
+test skills::directory::tests::directory_xattr_names_allow_only_exact_os_provenance_and_reject_malformed_lists ... ok
+test skills::export_access::durable::tests::actual_fixed_intent_precedes_writer_and_terminal_drops_body ... ok
+test skills::export_access::durable::tests::callback_panic_records_uncertainty_and_cannot_repeat ... ok
+test skills::export_access::durable::tests::cancelled_original_is_zero_effect_terminal_and_not_reusable ... ok
+test skills::export_access::durable::tests::damaged_original_q_footprint_head_or_schema_refuses_before_writer ... ok
+test skills::export_access::durable::tests::every_lost_ack_preserves_original_and_never_reexecutes_writer ... ok
+test skills::export_access::durable::tests::lost_final_reply_recovers_without_body_and_after_deletion ... ok
+test skills::export_access::durable::tests::native_concurrent_duplicates_only_one_original_can_claim_chooser ... ok
+test skills::export_access::durable::tests::protected_q_survivor_cannot_become_a_known_own_intent_after_original_loss ... ok
+test skills::export_access::durable::tests::restarted_service_reads_prepared_original_without_adopting_it ... ok
+test skills::export_access::durable::tests::same_uuid_with_different_scope_or_reference_is_not_a_second_original ... ok
+test skills::export_access::durable::tests::source_core_and_lifecycle_drift_refuse_before_any_file_callback ... ok
+test skills::tests::access::admitted_conversation_writer_is_not_permission_for_deleted_skill_content ... ok
+test skills::tests::access::deleting_deleted_and_damaged_lifecycle_refuse_all_fresh_skill_reads ... ok
+test skills::tests::access::deletion_after_metadata_preview_refuses_body_and_export_result ... ok
+test skills::tests::access::exact_consumer_keeps_original_resources_and_propagates_single_write_failure ... ok
+test skills::tests::access::exact_read_only_consumer_preserves_export_bytes_and_registry_revision ... ok
+test skills::tests::access::missing_original_bundle_after_chooser_refuses_native_writer ... ok
+test skills::tests::access::original_acks_and_explicit_disable_survive_deletion_but_enable_does_not ... ok
+test skills::tests::access::saved_preview_cannot_write_after_deletion_new_generation_or_core_restart ... ok
+test skills::tests::approve_then_inspect_keeps_semantic_digest_and_updates_freshness ... ok
+test skills::tests::blob_intent::deletion_or_new_active_generation_invalidates_original_preview_before_intent ... ok
+test skills::tests::blob_intent::failed_final_sql_retains_original_blob_and_same_intent_for_exact_retry ... ok
+test skills::tests::blob_intent::final_original_ack_survives_deleted_lifecycle_blob_and_expected_head_loss ... ok
+test skills::tests::blob_intent::lost_expected_intent_reply_keeps_ownership_without_bytes_or_registry ... ok
+test skills::tests::blob_intent::missing_original_head_or_body_never_authorizes_a_blob_or_replacement ... ok
+test skills::tests::blob_intent::missing_q_footprint_or_original_event_schema_refuses_before_first_blob ... ok
+test skills::tests::blob_intent::original_intent_guards_remain_historical_after_native_execution_bookkeeping ... ok
+test skills::tests::blob_intent::pending_intent_does_not_override_later_deletion_or_damaged_lifecycle ... ok
+test skills::tests::blob_intent::repreview_or_changed_request_cannot_replace_original_expected_source ... ok
+test skills::tests::blob_intent::unfinished_and_completed_owners_share_one_exact_bundle_across_projects ... ok
+test skills::tests::bounded_versions_reject_without_eviction_and_disable_remains_possible ... ok
+test skills::tests::bounds_reject_oversized_transport_files_paths_and_sidecar ... ok
+test skills::tests::byte_work_releases_gate_and_scope_change_rejects_preview_and_export ... ok
+test skills::tests::bytes_modes_sidecar_and_opaque_metadata_all_change_identity ... ok
+test skills::tests::colon_and_component_whitespace_roundtrip_with_portability_unknown ... ok
+test skills::tests::complete_bundle_preserves_binary_modes_provider_metadata_and_unicode ... ok
+test skills::tests::conversation_skill_dependencies_require_individual_approval_and_scripts_reject ... ok
+test skills::tests::conversation_skill_requires_exact_approval_and_preserves_original_project ... ok
+test skills::tests::corrupt_blob_rejects_export_without_fallback_but_does_not_claim_native_inspection ... ok
+test skills::tests::dependency_resolution_is_exact_and_transitive_native_facts_are_unverified ... ok
+test skills::tests::duplicate_keys_and_unknown_schema_reject_before_persistence ... ok
+test skills::tests::exact_lost_ack_recovers_original_without_preview_or_republishing ... ok
+test skills::tests::export_reimport_preserves_identity_without_approval_or_test_state ... ok
+test skills::tests::failed_sql_can_retry_same_retained_preview_and_never_reconstruct ... ok
+test skills::tests::invalid_mode_base64_and_entrypoints_reject ... ok
+test skills::tests::inventory::changed_replay_request_cannot_relabel_saved_ownership ... ok
+test skills::tests::inventory::disabling_and_rolling_back_retains_both_bundle_versions_and_immutable_references ... ok
+test skills::tests::inventory::failure_before_final_commit_keeps_expected_ownership_without_registry_receipt ... ok
+test skills::tests::inventory::identical_imports_in_two_projects_are_shared_with_exact_owner_ids ... ok
+test skills::tests::inventory::import_attributes_exact_registry_command_event_and_complete_bundle_blob ... ok
+test skills::tests::inventory::legacy_retry_preserves_unmapped_original_receipt_and_new_scope_maps_only_new_records ... ok
+test skills::tests::inventory::lost_ack_and_actual_reopen_recover_original_ownership_without_another_write ... ok
+test skills::tests::no_mutation_lifetime_cap_and_stale_approval_inspection_rejects ... ok
+test skills::tests::original_import_receipt_cannot_be_relabelled_or_replaced_by_later_duplicate ... ok
+test skills::tests::original_preview_is_invalid_after_core_restart_saved_receipt_is_inert ... ok
+test skills::tests::original_project_receipt_survives_navigation_but_mutation_does_not ... ok
+test skills::tests::original_scope_receipt_is_required_after_unrelated_import_and_relabel_rejects ... ok
+test skills::tests::overlay_is_separate_exact_immutable_dependency_and_does_not_mutate_base ... ok
+test skills::tests::pagination_requires_exact_revision_and_current_selection ... ok
+test skills::tests::paths_reject_lexical_exact_ascii_aliases_and_file_parents ... ok
+test skills::tests::preview_is_nonmutating_and_missing_preview_cannot_import ... ok
+test skills::tests::pure_graph_cycle_and_depth_bounds_report_explicit_blockers ... ok
+test skills::tests::pure_graph_nodes_edges_and_wrong_label_alias_are_bounded ... ok
+test skills::tests::raw_secret_patterns_are_screened_before_base64_storage ... ok
+test skills::tests::reopen_preserves_original_facts_but_not_current_core_authority ... ok
+test skills::tests::rollback_deleted_head_or_later_orphan_event_fail_closed ... ok
+test skills::tests::same_name_version_different_hash_remain_separate_and_duplicate_bytes_keep_origin ... ok
+test skills::tests::scope_approval_disable_and_version_rollback_are_explicit_inert_intent ... ok
+test skills::tests::scope_change_after_content_preparation_leaves_no_blob_receipt_or_automatic_retry ... ok
+test skills::tests::scope_lost_ack_is_exact_and_does_not_repeat_generation ... ok
+test skills::tests::unicode_normalization_forms_remain_distinct_exact_inert_bytes ... ok
+
+test result: ok. 88 passed; 0 failed; 0 ignored; 0 measured; 1980 filtered out; finished in 66.08s
+

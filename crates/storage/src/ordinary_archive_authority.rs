@@ -173,5 +173,6 @@ fn bounded_text(row: &rusqlite::Row<'_>, column: usize, limit: usize) -> rusqlit
     if text.len() > limit {
         return Err(rusqlite::Error::InvalidQuery);
     }
+    crate::evidence_read_budget::charge(text.len())?;
     Ok(text.to_owned())
 }

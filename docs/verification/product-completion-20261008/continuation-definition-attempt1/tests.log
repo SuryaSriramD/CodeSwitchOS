@@ -1,0 +1,30 @@
+✔ fixed suite is counterbalanced with explicit partial work and four conflict runs (3.577666ms)
+✖ every trusted fixture starts with passing completed work and failing unfinished work; its reference satisfies unchanged checks (230.002209ms)
+✔ prepared outputs are distinct, private, unfinished and contain no reference implementation (68.246708ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 441.189125
+
+✖ failing tests:
+
+test at scripts/continuation-benchmark.test.mjs:19:1
+✖ every trusted fixture starts with passing completed work and failing unfinished work; its reference satisfies unchanged checks (230.002209ms)
+  AssertionError [ERR_ASSERTION]: C01 unfinished must fail
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///private/tmp/continuation-benchmark-fixtures-20261010/edited/scripts/continuation-benchmark.test.mjs:29:12)
+      at async Test.run (node:internal/test_runner/test:1116:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:786:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

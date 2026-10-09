@@ -1,0 +1,43 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "experiment_broker::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+Private runner staged: f7c1bc29c2378b0b5bb731c7fcf13f9c2f30f1417b6097a9f214cd8afc23da15
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 13 tests
+test experiment_broker::tests::a_new_broker_has_no_owner_and_empty_history_is_read_only ... ok
+test experiment_broker::tests::failed_lane_retains_real_original_application_lock_until_shutdown ... ok
+test experiment_broker::tests::failure_or_panic_keeps_original_owner_until_explicit_shutdown ... ok
+test experiment_broker::tests::incompatible_revisions_digests_order_and_reused_command_are_rejected ... ok
+test experiment_broker::tests::live_failure_continuation_services_original_stage_until_final_without_new_command ... ok
+test experiment_broker::tests::mailbox_and_status_keep_only_three_original_stage_commands ... ok
+test experiment_broker::tests::pending_ack_after_stop_can_recover_history_but_cannot_enable_next_stage ... ok
+test experiment_broker::tests::pending_ack_requires_explicit_exact_retry_and_retains_owner ... ok
+test experiment_broker::tests::preflight_failure_and_consumed_uncertainty_are_distinct_and_never_rearm ... ok
+test experiment_broker::tests::restart_history_keeps_original_identity_without_constructing_an_owner ... ok
+test experiment_broker::tests::stages_are_explicit_and_status_does_not_launch_or_repeat_commands ... ok
+test experiment_broker::tests::stop_before_owner_binding_is_sticky_and_cannot_target_another_experiment ... ok
+test experiment_broker::tests::stop_reaches_original_token_while_effect_is_blocked_and_reads_stay_responsive ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 1081 filtered out; finished in 0.53s
+

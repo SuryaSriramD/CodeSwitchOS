@@ -1,0 +1,69 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "skills_hub::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+Private runner staged: f7c1bc29c2378b0b5bb731c7fcf13f9c2f30f1417b6097a9f214cd8afc23da15
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 39 tests
+test skills_hub::directory::tests::actual_directory_wire_import_export_and_portable_reimport_preserve_identity ... ok
+test skills_hub::directory::tests::cancelled_choice_preserves_original_capture_and_prepared_preview ... ok
+test skills_hub::directory::tests::directory_choice_and_preview_retain_exact_files_without_reopening_source ... ok
+test skills_hub::directory::tests::directory_preview_rejects_changed_capture_project_and_core_bindings ... ok
+test skills_hub::directory::tests::directory_request_rejects_paths_unknown_fields_and_oversized_declarations ... ok
+test skills_hub::directory::tests::every_original_file_needs_one_class_and_declarations_change_bundle_identity ... ok
+test skills_hub::directory::tests::missing_or_replaced_directory_handle_cannot_supply_a_preview ... ok
+test skills_hub::directory::tests::navigation_before_capture_and_after_capture_rejects_old_selection ... ok
+test skills_hub::directory::tests::unresolved_original_import_blocks_directory_replacement_until_receipt_recovery ... ok
+test skills_hub::save::access_tests::chooser_owner_keeps_both_original_leases_when_runtime_owners_disappear ... ok
+test skills_hub::save::access_tests::deletion_or_generation_change_during_chooser_refuses_actual_save_without_new_file ... ok
+test skills_hub::save::access_tests::scope_or_original_source_drift_during_chooser_does_not_save_stale_bytes ... ok
+test skills_hub::save::access_tests::unchanged_original_uses_existing_exclusive_writer_with_exact_bytes ... ok
+test skills_hub::save::original::tests::actual_post_write_failure_keeps_original_file_descriptors_and_never_rewrites ... ok
+test skills_hub::save::original::tests::actual_registry_chooser_completion_uses_exact_bytes_and_one_exclusive_file ... ok
+test skills_hub::save::original::tests::another_service_or_blob_allocation_cannot_inspect_or_prune_the_live_original ... ok
+test skills_hub::save::original::tests::concurrent_duplicate_requests_have_one_actual_chooser_owner ... ok
+test skills_hub::save::original::tests::definite_read_only_preparation_error_does_not_consume_active_owner_capacity ... ok
+test skills_hub::save::original::tests::dropped_chooser_keeps_original_resources_and_duplicate_never_reopens ... ok
+test skills_hub::save::original::tests::eight_uncertain_originals_bound_before_new_intent_but_completed_records_have_no_lifetime_cap ... ok
+test skills_hub::save::original::tests::existing_file_is_not_overwritten_and_uncertain_owner_is_not_evicted ... ok
+test skills_hub::save::original::tests::lifecycle_core_or_source_drift_after_intent_refuses_file_creation ... ok
+test skills_hub::save::original::tests::lost_output_response_recovers_receipt_after_body_deletion_without_rewrite ... ok
+test skills_hub::save::original::tests::new_registry_or_service_cannot_adopt_a_durable_prepared_original ... ok
+test skills_hub::save::original::tests::poisoned_actual_owner_keeps_receipt_and_custody_without_replacement ... ok
+test skills_hub::tests::absent_preview_only_reaches_saved_ack_path ... ok
+test skills_hub::tests::acknowledged_import_releases_only_its_original_preview ... ok
+test skills_hub::tests::bounded_native_requests_reject_extra_payload ... ok
+test skills_hub::tests::exact_complete_export_uses_shared_exclusive_mode_and_readback ... ok
+test skills_hub::tests::metadata_serialization_stops_at_cap_without_retaining_a_second_payload ... ok
+test skills_hub::tests::native_save_lane_is_independent_but_single_flight ... ok
+test skills_hub::tests::null_receipt_does_not_accept_mismatched_original_identity ... ok
+test skills_hub::tests::one_unused_preview_can_be_replaced_without_reconstructing_it ... ok
+test skills_hub::tests::only_exact_terminal_original_outcome_allows_preview_replacement ... ok
+test skills_hub::tests::original_command_cannot_change_revision_hash_scope_or_id ... ok
+test skills_hub::tests::original_lane_survives_dropped_waiter_until_worker_finishes ... ok
+test skills_hub::tests::real_registry_wire_fixture_preserves_all_classes_and_inspection_semantics ... ok
+test skills_hub::tests::receipt_lookup_rejects_relabelled_saved_mutation ... ok
+test skills_hub::tests::unresolved_import_cannot_be_evicted_by_new_preview ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 1055 filtered out; finished in 6.45s
+

@@ -1,0 +1,38 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "startup::release_cohort::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.93s
+Private runner staged: f7c1bc29c2378b0b5bb731c7fcf13f9c2f30f1417b6097a9f214cd8afc23da15
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.34s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 8 tests
+test startup::release_cohort::tests::absent_after_uncertain_attempt_cannot_reroll_or_retry ... ok
+test startup::release_cohort::tests::lost_commit_reply_reads_exact_original_without_another_write ... ok
+test startup::release_cohort::tests::original_preopen_base_enrolls_once_and_retains_exact_request ... ok
+test startup::release_cohort::tests::panic_after_commit_retains_original_uuid_and_poison_never_reenrolls ... ok
+test startup::release_cohort::tests::preexisting_empty_database_leaf_never_counts_as_current_open_creation ... ok
+test startup::release_cohort::tests::reopened_unenrolled_base_cannot_enroll_but_existing_original_is_historical ... ok
+test startup::release_cohort::tests::selected_lease_or_retained_restore_marker_refuses_even_existing_enrollment ... ok
+test startup::release_cohort::tests::stopped_startup_and_foreign_lock_never_consume_a_fresh_enrollment ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 1086 filtered out; finished in 0.44s
+

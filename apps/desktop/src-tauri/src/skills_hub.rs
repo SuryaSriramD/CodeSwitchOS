@@ -83,7 +83,7 @@ impl Cache {
         }
     }
 }
-#[derive(Default)]
+#[cfg_attr(test, derive(Default))]
 pub(crate) struct SkillsBroker {
     pub(crate) learning: Arc<crate::learning_hub::LearningBroker>,
     busy: Arc<AtomicBool>,
@@ -92,6 +92,22 @@ pub(crate) struct SkillsBroker {
     cache: Mutex<Cache>,
     directory: Mutex<Option<directory::Selection>>,
 }
+impl SkillsBroker {
+    pub(crate) fn with_activity(activity: &Arc<crate::native_activity::NativeActivity>) -> Self {
+        Self {
+            learning: Arc::default(),
+            busy: Arc::default(),
+            save_busy: Arc::default(),
+            saves: Arc::new(save::original::Registry::with_activity(activity)),
+            cache: Mutex::default(),
+            directory: Mutex::default(),
+        }
+    }
+}
+pub(crate) use save::original::{
+    Entry as SkillSaveEntry, EntryView as SkillSaveEntryView, RunningOriginal as RunningSkillSave,
+    View as SkillSaveView,
+};
 struct Permit(Arc<AtomicBool>);
 impl Permit {
     fn acquire(busy: &Arc<AtomicBool>) -> Result<Self, String> {
@@ -356,3 +372,26 @@ pub async fn inspect_skill_bundle_save(
 #[cfg(test)]
 #[path = "skills_hub_tests.rs"]
 mod tests;
+
+#[tauri::command]
+pub async fn get_skill_save_history(
+    state: State<'_, DesktopState>,
+    request: SkillSaveHistoryRequest,
+) -> Result<SkillSaveHistoryPage, String> {
+    bounded(&request)?;
+    run(state, move |h, _| {
+        core(h.service.skill_save_history(&h.session, &request))
+    })
+    .await
+}
+#[tauri::command]
+pub async fn inspect_skill_save_history(
+    state: State<'_, DesktopState>,
+    request: SkillSaveRequest,
+) -> Result<Option<SkillSaveStatus>, String> {
+    bounded(&request)?;
+    run(state, move |h, _| {
+        core(h.service.inspect_skill_save_history(&h.session, &request))
+    })
+    .await
+}

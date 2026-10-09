@@ -30,12 +30,18 @@ impl Fixture {
             .unwrap();
         let project = state.project.unwrap().id.parse().unwrap();
         let blobs = Arc::new(BlobStore::open(dir.path().join("blobs"), &[81; 32]).unwrap());
+        let application_lock = Arc::new(
+            crate::application_lock::ApplicationLockLease::LegacyFixture(
+                std::fs::File::create(dir.path().join("legacy-fixture-lock")).unwrap(),
+            ),
+        );
         Self {
             _dir: dir,
             context: Context {
                 service,
                 session,
                 blobs,
+                _application_lock: application_lock,
             },
             project,
         }

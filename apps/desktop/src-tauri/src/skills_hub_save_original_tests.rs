@@ -482,3 +482,6 @@ fn definite_read_only_preparation_error_does_not_consume_active_owner_capacity()
         .unwrap()
         .is_none());
 }
+
+#[path = "skills_hub_save_activity_tests.rs"]
+mod activity_tests;

@@ -1,0 +1,207 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.40s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 159 tests
+test ordinary_history::append::send_origin::census::tests::bodyless_original_or_event_survivor_cannot_become_an_empty_census ... ok
+test ordinary_history::append::send_origin::census::tests::fifth_stage_is_retained_startup_observation_never_acceptance_or_settlement ... ok
+test ordinary_history::append::send_origin::census::tests::four_exact_stages_are_retained_observations_never_settlement_or_fresh ... ok
+test ordinary_history::append::send_origin::census::tests::historical_four_stage_serialization_keeps_exact_absent_field_bytes ... ok
+test ordinary_history::append::send_origin::census::tests::immutable_original_cannot_change_between_native_stage_receipts ... ok
+test ordinary_history::append::send_origin::census::tests::late_retained_original_invalidates_exact_snapshot_including_initial_empty_read ... ok
+test ordinary_history::append::send_origin::census::tests::newer_current_core_refuses_prior_snapshot_but_never_releases_old_original ... ok
+test ordinary_history::append::send_origin::census::tests::orphan_typed_event_without_original_parent_remains_global_recovery ... ok
+test ordinary_history::append::send_origin::census::tests::scoped_identity_working_copy_and_inventory_mismatches_remain_unknown ... ok
+test ordinary_history::append::send_origin::census::tests::startup_binding_is_required_only_at_five_and_malformed_binding_stays_recovery ... ok
+test ordinary_history::append::send_origin::census::tests::two_requests_cannot_claim_the_same_native_run_even_across_projects ... ok
+test ordinary_history::append::send_origin::startup::tests::account_disconnect_or_signed_policy_change_blocks_first_actual_byte ... ok
+test ordinary_history::append::send_origin::startup::tests::actual_original_process_receives_one_shared_claimed_frame_and_keeps_writer_held ... ok
+test ordinary_history::append::send_origin::startup::tests::changed_exact_launch_or_original_service_refuses_before_startup_effects ... ok
+test ordinary_history::append::send_origin::startup::tests::claude::claude_changed_bound_session_is_rejected_before_durable_startup_or_spawn ... ok
+test ordinary_history::append::send_origin::startup::tests::claude::claude_exact_account_refusal_retains_stage5_fresh_process_and_original_owners ... ok
+test ordinary_history::append::send_origin::startup::tests::claude::claude_original_stop_before_spawn_and_after_core_revocation_retains_fresh_and_writer ... ok
+test ordinary_history::append::send_origin::startup::tests::claude::claude_pid_or_credential_route_drift_fails_without_consuming_fresh_or_relaunching ... ok
+test ordinary_history::append::send_origin::startup::tests::fresh_claim_requires_exact_retained_original_request_root_revision ... ok
+test ordinary_history::append::send_origin::startup::tests::lost_claimed_transmission_never_reconstructs_it_from_original_admission ... ok
+test ordinary_history::append::send_origin::startup::tests::lost_durable_startup_reply_does_not_repeat_scheduler_or_spawn ... ok
+test ordinary_history::append::send_origin::startup::tests::lost_partial_write_reply_preserves_both_original_cursors_and_never_repeats_prefix ... ok
+test ordinary_history::append::send_origin::startup::tests::original_stop_before_spawn_or_after_core_revocation_cannot_restart_or_release ... ok
+test ordinary_history::append::send_origin::startup::tests::oversized_codex_home_is_rejected_by_pure_preparation_before_startup_effects ... ok
+test ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute ... ok
+test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_foreign_local_client_cannot_start_dns_or_retry ... ok
+test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_foreign_process_and_control_cannot_adopt_original_transmission ... ok
+test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_lost_activation_reply_cannot_rearm_or_replace_original ... ok
+test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_original_stop_or_disconnect_refuses_before_accept ... ok
+test ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame ... ok
+test ordinary_history::append::send_origin::startup::tests::unknown_charge_requires_original_approval_before_fresh_or_input_is_consumed ... ok
+test ordinary_history::append::send_origin::tests::blob_intent_tests::lost_expected_intent_reply_keeps_actual_send_writer_run_and_recovery_only ... ok
+test ordinary_history::append::send_origin::tests::blob_intent_tests::lost_final_inner_ack_recovers_history_without_recreating_fresh_or_blob_put ... ok
+test ordinary_history::append::send_origin::tests::blob_intent_tests::send_success_owns_expected_refs_and_exact_retry_does_not_publish_a_second_intent ... ok
+test ordinary_history::append::send_origin::tests::cancelled_published_owner_keeps_original_fresh_and_allows_history_only_observation ... ok
+test ordinary_history::append::send_origin::tests::detached_actual_handle_cannot_substitute_for_exact_retained_callback_owner ... ok
+test ordinary_history::append::send_origin::tests::exact_native_stages_retain_fresh_before_outer_reply_and_never_publish_twice ... ok
+test ordinary_history::append::send_origin::tests::exact_stop_after_reservation_survives_core_revocation_and_preserves_held_writer ... ok
+test ordinary_history::append::send_origin::tests::failed_preclaim_publication_cannot_be_retried_as_fresh_and_retains_owners ... ok
+test ordinary_history::append::send_origin::tests::foreign_service_core_or_activation_cannot_advance_an_original_start ... ok
+test ordinary_history::append::send_origin::tests::lost_inner_first_publication_reply_cannot_recreate_fresh_from_occupied_receipt ... ok
+test ordinary_history::append::send_origin::tests::lost_reservation_reply_keeps_durable_original_and_never_reserves_again ... ok
+test ordinary_history::append::send_origin::tests::missing_original_event_or_receipt_fences_the_held_owner_without_release ... ok
+test ordinary_history::append::send_origin::tests::original_callback_observation_is_bookkeeping_only_and_survives_requested_stop ... ok
+test ordinary_history::append::send_origin::tests::original_stop_before_first_stage_has_no_effect_and_never_resets ... ok
+test ordinary_history::append::send_origin::tests::revoked_core_cannot_publish_retained_original_observation ... ok
+test ordinary_history::append::send_origin::tests::uncertain_native_bookkeeping_never_repeats_on_child_receipt_retry ... ok
+test ordinary_history::append::tests::aggregate_body_limit_and_exhausted_ordinals_fail_before_publication ... ok
+test ordinary_history::append::tests::held_owner_or_unclosed_content_prevents_another_append ... ok
+test ordinary_history::append::tests::mixed_or_missing_original_source_records_cannot_form_an_append ... ok
+test ordinary_history::append::tests::new_message_and_turn_beyond_former_lifetime_limit_have_exact_guards ... ok
+test ordinary_history::append::tests::omission_duplicate_scope_body_and_owner_substitution_are_refused ... ok
+test ordinary_history::append::tests::prepared_append_cannot_be_used_with_another_service_holding_the_same_key ... ok
+test ordinary_history::append::tests::prior_first_request_provider_redaction_and_ordinal_cannot_be_replaced ... ok
+test ordinary_history::append::tests::stale_header_latest_active_or_lifecycle_is_not_rebased ... ok
+test ordinary_history::append::tests::unrelated_global_claim_progress_does_not_change_scoped_baseline ... ok
+test ordinary_history::checkpoint::export_tests::invalid_selection_or_native_projection_never_creates_an_export ... ok
+test ordinary_history::checkpoint::export_tests::missing_or_changed_frozen_page_prevents_save_without_reprojecting_sources ... ok
+test ordinary_history::checkpoint::export_tests::original_save_retry_precedes_deletion_but_new_save_and_source_reads_refuse ... ok
+test ordinary_history::checkpoint::export_tests::original_source_loss_and_core_revoke_cannot_publish_partial_selection ... ok
+test ordinary_history::checkpoint::export_tests::selected_preview_and_save_retain_frozen_pages_after_source_body_loss ... ok
+test ordinary_history::checkpoint::export_tests::selection_tests::absent_source_expectations_preserve_exact_old_selector_bytes ... ok
+test ordinary_history::checkpoint::export_tests::selection_tests::active_source_expectations_cannot_substitute_domain_hash_epoch_or_lifecycle ... ok
+test ordinary_history::checkpoint::export_tests::selection_tests::exact_searched_sources_survive_original_retry_and_save_after_source_loss ... ok
+test ordinary_history::checkpoint::export_tests::selection_tests::genuine_header_advance_refuses_old_selection_before_projection_or_publication ... ok
+test ordinary_history::checkpoint::export_tests::selection_tests::malformed_or_overflowing_source_counters_refuse_without_source_callback ... ok
+test ordinary_history::checkpoint::search::tests::catalog_title_filter_precedes_exact_projection_and_next_page_is_bounded ... ok
+test ordinary_history::checkpoint::search::tests::exact_missing_handoff_is_counted_without_header_only_projection ... ok
+test ordinary_history::checkpoint::search::tests::later_projection_cannot_expose_an_earlier_checkpoint_whose_body_disappeared ... ok
+test ordinary_history::checkpoint::search::tests::no_checkpoint_in_authenticated_header_is_not_a_domain_absence_or_complete_scan ... ok
+test ordinary_history::checkpoint::search::tests::oversized_projection_refuses_entire_search_output ... ok
+test ordinary_history::checkpoint::search::tests::unavailable_activation_scope_core_and_overlarge_limit_never_invoke_callbacks ... ok
+test ordinary_history::checkpoint::tests::actual_header_and_exact_handoff_are_joined_without_active_or_latest_reads ... ok
+test ordinary_history::checkpoint::tests::legacy_frozen_foreign_scope_and_revoked_core_never_invoke_content_callbacks ... ok
+test ordinary_history::checkpoint::tests::missing_handoff_never_projects_a_header_only_substitute ... ok
+test ordinary_history::checkpoint::tests::source_body_loss_during_projection_discards_the_already_built_result ... ok
+test ordinary_history::checkpoint::tests::source_budget_refuses_overflow_without_partial_projection ... ok
+test ordinary_history::domains::backfill::tests::current_core_revocation_refuses_historical_retry_before_storage ... ok
+test ordinary_history::domains::backfill::tests::driver_tests::native_driver_rechecks_current_core_before_every_step ... ok
+test ordinary_history::domains::backfill::tests::driver_tests::native_driver_records_failed_actual_validator_as_blocked_not_witnessed ... ok
+test ordinary_history::domains::backfill::tests::driver_tests::native_driver_uses_original_resources_and_completed_fixed_witnesses_on_resume ... ok
+test ordinary_history::domains::backfill::tests::exact_arc_owners_are_required_even_for_an_original_duplicate ... ok
+test ordinary_history::domains::backfill::tests::genuine_native_prepare_publish_retry_preserves_writer_and_original_source ... ok
+test ordinary_history::domains::tests::blob_intent_tests::both_existing_domain_producers_retain_before_put_and_join_only_exact_update ... ok
+test ordinary_history::domains::tests::blob_intent_tests::damaged_domain_intent_footprint_or_schema_never_reaches_blob_put ... ok
+test ordinary_history::domains::tests::blob_intent_tests::domain_final_lost_ack_recovers_without_current_private_intent_or_domain_body ... ok
+test ordinary_history::domains::tests::blob_intent_tests::partial_domain_put_keeps_expected_owner_and_stale_target_cannot_rebase ... FAILED
+test ordinary_history::domains::tests::body_budget_and_non_object_payloads_refuse_before_preparing_recipe ... ok
+test ordinary_history::domains::tests::changed_domain_baseline_refuses_original_uncommitted_recipe ... ok
+test ordinary_history::domains::tests::finished_native_run_can_save_observation_without_clearing_active_identity ... ok
+test ordinary_history::domains::tests::later_authenticated_registry_cannot_rewrite_original_native_copy ... ok
+test ordinary_history::domains::tests::missing_existing_domain_never_runs_builder_or_creates_another_original ... ok
+test ordinary_history::domains::tests::mutable_native_registry_tamper_cannot_supply_a_run_association ... ok
+test ordinary_history::domains::tests::original_domain_retry_recovers_receipt_after_current_content_loss ... ok
+test ordinary_history::domains::tests::original_native_handle_and_live_core_are_required_even_for_receipt_retry ... ok
+test ordinary_history::domains::tests::proposal_child_originals_are_immutable_and_acceptance_is_monotone ... ok
+test ordinary_history::domains::tests::proposal_locator_preserves_whole_opaque_native_suffix_and_scope ... ok
+test ordinary_history::domains::tests::settlement_copy_and_run_cannot_be_substituted ... ok
+test ordinary_history::identity::tests::historical_lookup_never_returns_unused_or_a_fresh_capability ... ok
+test ordinary_history::identity::tests::metadata_lookup_checks_current_core_project_and_exact_request ... ok
+test ordinary_history::mutation::tests::aggregate_body_budget_is_checked_before_hashing_or_blob_writes ... ok
+test ordinary_history::mutation::tests::closed_original_bytes_and_monotonic_watermark_cannot_be_rewritten ... ok
+test ordinary_history::mutation::tests::closing_content_preserves_held_owner_and_supports_turns_above_legacy_cap ... ok
+test ordinary_history::mutation::tests::content_cannot_clear_replace_or_invent_an_active_owner ... ok
+test ordinary_history::mutation::tests::duplicate_and_foreign_records_or_wrong_body_references_are_refused ... ok
+test ordinary_history::mutation::tests::header_only_update_retains_omitted_original_turn_and_active_guards ... ok
+test ordinary_history::mutation::tests::mixed_source_epochs_lifecycle_revisions_and_original_identity_are_refused ... ok
+test ordinary_history::mutation::tests::prepared_update_rejects_another_same_key_blob_store_before_any_effect ... ok
+test ordinary_history::mutation::tests::stale_omitted_active_or_original_turn_is_detected_by_full_baseline_comparison ... ok
+test ordinary_history::publication_tests::blob_intent_tests::committed_lost_reply_recovers_only_existing_after_expected_head_and_body_loss ... ok
+test ordinary_history::publication_tests::blob_intent_tests::concurrent_native_originals_share_blobs_without_sharing_intent_or_claim ... ok
+test ordinary_history::publication_tests::blob_intent_tests::damaged_original_q_footprint_or_event_schema_refuses_before_first_put ... ok
+test ordinary_history::publication_tests::blob_intent_tests::deletion_or_restarted_core_after_intent_never_puts_or_replaces_original ... ok
+test ordinary_history::publication_tests::blob_intent_tests::event_only_or_primary_only_intent_survivor_is_never_absent_from_census ... ok
+test ordinary_history::publication_tests::blob_intent_tests::existing_append_with_unchanged_catalog_accounts_the_actual_four_child_publication ... ok
+test ordinary_history::publication_tests::blob_intent_tests::globally_occupied_original_uuid_cannot_become_fresh_after_intent ... ok
+test ordinary_history::publication_tests::blob_intent_tests::identical_expected_hash_across_projects_is_shared_before_any_body_exists ... FAILED
+test ordinary_history::publication_tests::blob_intent_tests::original_intent_precedes_both_body_puts_and_unmatched_intent_blocks_accounting ... ok
+test ordinary_history::publication_tests::blob_intent_tests::partial_and_complete_body_put_loss_preserve_exact_expected_references ... ok
+test ordinary_history::publication_tests::mutation_blob_intent_tests::concurrent_original_conversations_share_hash_but_keep_distinct_expected_owners ... ok
+test ordinary_history::publication_tests::mutation_blob_intent_tests::content_intent_precedes_put_and_exact_success_joins_census_without_releasing_active ... ok
+test ordinary_history::publication_tests::mutation_blob_intent_tests::damaged_intent_original_q_footprint_schema_or_head_refuses_before_put ... ok
+test ordinary_history::publication_tests::mutation_blob_intent_tests::deletion_or_core_restart_after_intent_never_puts_or_recreates_recipe ... ok
+test ordinary_history::publication_tests::mutation_blob_intent_tests::event_only_or_primary_only_intent_never_becomes_unrelated_absence ... ok
+test ordinary_history::publication_tests::mutation_blob_intent_tests::lost_final_ack_recovers_original_before_intent_or_current_body_reads ... ok
+test ordinary_history::publication_tests::mutation_blob_intent_tests::pending_loser_cannot_rebase_after_other_original_update ... ok
+test ordinary_history::publication_tests::mutation_blob_intent_tests::turn_and_unchanged_active_update_retains_both_bodies_before_partial_put ... ok
+test ordinary_history::publication_tests::native_append_retry_recovers_only_the_original_claim_and_keeps_ownership ... ok
+test ordinary_history::publication_tests::newer_content_and_replaced_native_lifecycle_refuse_stale_preparations ... ok
+test ordinary_history::publication_tests::original_update_retry_does_not_advance_records_or_clear_the_active_owner ... ok
+test ordinary_history::publication_tests::unrelated_original_claim_progress_does_not_invalidate_another_native_new_conversation ... ok
+test ordinary_history::reads::fold::tests::canonical_byte_and_turn_budgets_refuse_without_partial_success ... ok
+test ordinary_history::reads::fold::tests::changed_final_header_epoch_lifecycle_redaction_or_body_discards_result ... ok
+test ordinary_history::reads::fold::tests::closed_latest_is_not_folded_twice_and_empty_history_is_exact ... ok
+test ordinary_history::reads::fold::tests::complete_fold_includes_unclosed_latest_then_all_closed_turns ... ok
+test ordinary_history::reads::fold::tests::elapsed_deadline_is_checked_before_any_callback ... ok
+test ordinary_history::reads::fold::tests::latest_body_revision_and_epoch_are_bound_to_exact_header_and_page ... ok
+test ordinary_history::reads::fold::tests::mismatched_first_identity_duplicate_request_and_cross_scope_refuse ... ok
+test ordinary_history::reads::fold::tests::missing_or_reordered_ordinal_never_returns_partial_accumulator ... ok
+test ordinary_history::reads::fold::tests::multiple_unclosed_turns_and_oversized_limits_refuse_before_callbacks ... ok
+test ordinary_history::reads::fold::tests::page_failure_after_one_reduction_never_exposes_partial_success ... ok
+test ordinary_history::reads::fold::tests::wrong_page_watermark_cursor_completion_and_repeated_cursor_refuse ... ok
+test ordinary_history::reads::tests::active_exact_read_mismatch_never_substitutes_another_original ... ok
+test ordinary_history::reads::tests::actual_published_working_domain_and_complete_fold_read_exact_bodies ... ok
+test ordinary_history::reads::tests::deleting_project_refuses_domain_working_and_complete_fold ... ok
+test ordinary_history::reads::tests::exact_original_view_is_independent_of_missing_active_and_latest_discovery ... ok
+test ordinary_history::reads::tests::exact_original_view_refuses_unavailable_original_or_foreign_scope ... ok
+test ordinary_history::reads::tests::format_only_activation_or_retained_activation_downgrade_is_not_a_mode ... ok
+test ordinary_history::reads::tests::lost_header_does_not_erase_actual_active_identity_or_exact_active_body ... ok
+test ordinary_history::reads::tests::mode_distinguishes_authenticated_legacy_frozen_and_activated ... ok
+test ordinary_history::reads::tests::oversized_active_body_preserves_independent_active_identity ... ok
+test ordinary_history::reads::tests::retained_freeze_cannot_become_legacy_after_mutable_head_loss ... ok
+test ordinary_history::reads::tests::unactivated_domain_working_and_complete_fold_remain_recovery_only ... ok
+test ordinary_history::reads::tests::unauthorized_project_and_old_core_are_refused_before_reading ... ok
+test ordinary_history::tests::arbitrary_project_scope_is_rejected_before_archive_unavailability ... ok
+test ordinary_history::tests::duplicate_projects_and_unbounded_pages_fail_before_reading ... ok
+test ordinary_history::tests::durable_deletion_fence_blocks_catalog_and_all_body_reads ... ok
+test ordinary_history::tests::old_core_cannot_read_after_restart_even_when_project_remains_saved ... ok
+test ordinary_history::tests::unactivated_history_and_exact_request_never_become_empty_or_fresh ... ok
+
+failures:
+
+---- ordinary_history::domains::tests::blob_intent_tests::partial_domain_put_keeps_expected_owner_and_stale_target_cannot_rebase stdout ----
+
+thread 'ordinary_history::domains::tests::blob_intent_tests::partial_domain_put_keeps_expected_owner_and_stale_target_cannot_rebase' (10325457) panicked at crates/orchestrator/src/ordinary_history_domain_blob_intent_tests.rs:172:62:
+called `Result::unwrap()` on an `Err` value: InvalidInput("The internal history update differs from its original native records.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- ordinary_history::publication_tests::blob_intent_tests::identical_expected_hash_across_projects_is_shared_before_any_body_exists stdout ----
+
+thread 'ordinary_history::publication_tests::blob_intent_tests::identical_expected_hash_across_projects_is_shared_before_any_body_exists' (10326293) panicked at crates/orchestrator/src/ordinary_history_append_blob_intent_tests.rs:383:10:
+called `Result::unwrap()` on an `Err` value: InvalidState("A project is already open; use Projects to switch directories")
+
+
+failures:
+    ordinary_history::domains::tests::blob_intent_tests::partial_domain_put_keeps_expected_owner_and_stale_target_cannot_rebase
+    ordinary_history::publication_tests::blob_intent_tests::identical_expected_hash_across_projects_is_shared_before_any_body_exists
+
+test result: FAILED. 157 passed; 2 failed; 0 ignored; 0 measured; 1909 filtered out; finished in 207.22s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

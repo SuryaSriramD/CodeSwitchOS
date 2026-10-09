@@ -32,12 +32,21 @@ pub(crate) mod runtime_inspection;
 #[path = "native_activity_experiment_task.rs"]
 pub(crate) mod experiment_task;
 
+#[path = "native_activity_chat_export.rs"]
+pub(crate) mod chat_export;
+
+#[path = "native_activity_project_capture.rs"]
+pub(crate) mod project_capture;
+
 const LIMIT: usize = 4096;
 const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
 type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Family {
+    ChatExport,
+    ProjectCapture,
+    ManagedProbe,
     Experiment,
     RuntimeInspection,
     ReleaseIdentity,
@@ -59,6 +68,7 @@ pub(crate) enum Family {
     ScmRecovery,
     ArchiveBackfill,
     ArchivePublications,
+    SkillsSave,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -80,6 +90,13 @@ pub(crate) struct Entry {
 }
 
 struct Inner {
+    export_tasks: BTreeMap<Uuid, Arc<chat_export::Task>>,
+    export_controls: BTreeMap<Uuid, chat_export::Control>,
+    capture_active: Option<Uuid>,
+    capture_keys: BTreeMap<String, Uuid>,
+    project_captures: BTreeMap<Uuid, Arc<project_capture::Task>>,
+    skills_saves: BTreeMap<Uuid, Arc<skills_save::Task>>,
+    managed_probes: BTreeMap<Uuid, Arc<managed_probe::Task>>,
     experiment_tasks: BTreeMap<Uuid, Arc<experiment_task::Task>>,
     runtime_inspections: BTreeMap<Uuid, Arc<runtime_inspection::Task>>,
     workspace_tasks: BTreeMap<Uuid, Arc<workspace_task::Task>>,
@@ -127,7 +144,14 @@ impl NativeActivity {
     pub(crate) fn new() -> Arc<Self> {
         Arc::new(Self {
             inner: Mutex::new(Inner {
+                export_tasks: BTreeMap::new(),
+                export_controls: BTreeMap::new(),
+                capture_active: None,
+                capture_keys: BTreeMap::new(),
+                project_captures: BTreeMap::new(),
+                skills_saves: BTreeMap::new(),
                 experiment_tasks: BTreeMap::new(),
+                managed_probes: BTreeMap::new(),
                 runtime_inspections: BTreeMap::new(),
                 workspace_tasks: BTreeMap::new(),
                 generation: 0,
@@ -150,6 +174,13 @@ impl NativeActivity {
             || inner.capture.is_some()
             || inner.entries.len() >= LIMIT
             || inner.entries.contains_key(&(family, original))
+            || (family == Family::SkillsSave
+                && inner
+                    .entries
+                    .keys()
+                    .filter(|(f, _)| *f == Family::SkillsSave)
+                    .count()
+                    >= skills_save::LIVE)
         {
             return Err(UNAVAILABLE.into());
         }
@@ -207,12 +238,21 @@ impl Ticket {
         let mut inner = self.owner.lock()?;
         if (matches!(
             self.family,
-            Family::WorkspacePreparation | Family::RuntimeInspection | Family::Experiment
+            Family::ChatExport
+                | Family::ProjectCapture
+                | Family::ManagedProbe
+                | Family::WorkspacePreparation
+                | Family::RuntimeInspection
+                | Family::Experiment
+                | Family::SkillsSave
         ) && inner.capture.is_some())
             || self.exact(&mut inner)?.attempted
             || (matches!(
                 self.family,
-                Family::Experiment
+                Family::ChatExport
+                    | Family::ProjectCapture
+                    | Family::ManagedProbe
+                    | Family::Experiment
                     | Family::RuntimeInspection
                     | Family::ReleaseIdentity
                     | Family::ReleaseDownload
@@ -230,6 +270,7 @@ impl Ticket {
                     | Family::ScmRecovery
                     | Family::ArchiveBackfill
                     | Family::ArchivePublications
+                    | Family::SkillsSave
             ) && !inner.resources.contains_key(&(self.family, self.original)))
         {
             return Err(UNAVAILABLE.into());
@@ -415,3 +456,9 @@ mod tests;
 
 #[path = "native_activity_release_download.rs"]
 pub(crate) mod release_download;
+
+#[path = "native_activity_managed_probe.rs"]
+pub(crate) mod managed_probe;
+
+#[path = "native_activity_skills_save.rs"]
+pub(crate) mod skills_save;

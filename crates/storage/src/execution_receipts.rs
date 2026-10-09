@@ -1110,3 +1110,11 @@ pub use capture::{
 #[cfg(test)]
 #[path = "execution_receipts_tests.rs"]
 mod tests;
+
+#[path = "execution_receipts_guarded_budget.rs"]
+mod guarded_budget;
+pub(crate) use guarded_budget::{authenticate_guarded_witness_charged, charge_inventoried_fixed};
+
+#[path = "execution_receipts_archive_controls.rs"]
+mod archive_controls;
+pub(crate) use archive_controls::retained_archive_blocker_pages;

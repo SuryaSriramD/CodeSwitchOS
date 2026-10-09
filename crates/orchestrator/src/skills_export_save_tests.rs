@@ -454,3 +454,6 @@ fn protected_q_survivor_cannot_become_a_known_own_intent_after_original_loss() {
         Ok(SkillSavePreparation::Historical(_)) => panic!("lost original was reported intact"),
     }
 }
+
+#[path = "skills_export_history_tests.rs"]
+mod history_tests;

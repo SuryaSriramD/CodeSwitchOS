@@ -795,7 +795,13 @@ fn current_root(c: &Connection, key: &[u8; 32]) -> Result<Option<AuthenticatedRo
         .query_row(
             "SELECT revision,commit_digest FROM request_claim_head WHERE singleton=1",
             [],
-            |r| Ok((r.get::<_, u64>(0)?, r.get::<_, Option<String>>(1)?)),
+            |r| {
+                let digest = match r.get_ref(1)? {
+                    rusqlite::types::ValueRef::Null => None,
+                    _ => Some(crate::evidence_read_budget::text(r, 1)?),
+                };
+                Ok((r.get::<_, u64>(0)?, digest))
+            },
         )
         .optional()?
         .ok_or(Error::IntegrityFailed)?;
@@ -1161,6 +1167,7 @@ fn bounded_text(row: &rusqlite::Row<'_>, column: usize, limit: usize) -> rusqlit
     if text.len() > limit {
         return Err(rusqlite::Error::InvalidQuery);
     }
+    crate::evidence_read_budget::charge(text.len())?;
     Ok(text.into())
 }
 pub(super) fn verify_schema(c: &Connection) -> Result<()> {

@@ -1,0 +1,44 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "experiment_controls::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+Private runner staged: f7c1bc29c2378b0b5bb731c7fcf13f9c2f30f1417b6097a9f214cd8afc23da15
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 14 tests
+test experiment_controls::tests::all_requests_reject_extra_missing_and_duplicate_fields ... ok
+test experiment_controls::tests::blocking_adapter_calls_once_off_thread_and_redacts_private_errors ... ok
+test experiment_controls::tests::digests_have_no_normalization_or_unbounded_accepted_text ... ok
+test experiment_controls::tests::empty_and_reserved_history_preserve_actual_original_identities_only ... ok
+test experiment_controls::tests::enum_wire_names_are_exact_and_exhaustive ... ok
+test experiment_controls::tests::evidence_rejects_unsafe_numbers_ids_paths_and_oversized_receipt_text ... ok
+test experiment_controls::tests::history_rejects_partial_identities_or_evidence_without_reservation ... ok
+test experiment_controls::tests::identical_retries_preserve_all_supplied_ids_revisions_and_hashes ... ok
+test experiment_controls::tests::invalid_live_metadata_never_leaks_or_reports_execution_authority ... ok
+test experiment_controls::tests::live_view_whitelists_bounded_fields_and_preserves_explicit_nulls ... ok
+test experiment_controls::tests::slot_revision_caps_match_each_independent_journal ... ok
+test experiment_controls::tests::stage_revisions_require_exact_expected_values ... ok
+test experiment_controls::tests::status_and_stop_use_inert_broker_without_runtime_or_owner_creation ... ok
+test experiment_controls::tests::uuid_wire_accepts_only_canonical_nonnil_strings ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 1080 filtered out; finished in 0.00s
+

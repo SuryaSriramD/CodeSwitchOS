@@ -427,6 +427,11 @@ pub(super) fn capture(
     let mut budget = Budget::new();
     let frozen = migration::domain_accounting_sources::capture(c, key, &mut |n| budget.charge(n))?;
     budget.bind(&frozen)?;
+    let (blocker_controls, blocker_control_digest) =
+        migration::bodies::capture_blocker_controls(c, key, &frozen.freeze, &mut |n| {
+            budget.charge(n)
+        })?;
+    budget.bind(&blocker_control_digest)?;
     let (claim_root, identities) =
         request_claims::domain_census::occupied_domain_identities(c, key, &mut |n| {
             budget.charge(n)
@@ -1043,7 +1048,8 @@ pub(super) fn capture(
                     | "ordinary.archive.v1.migration-identities"
                     | "ordinary.archive.v1.migration-bodies"
                     | "ordinary.archive.v1.activation"
-            ) || source_keys.contains(&name);
+            ) || source_keys.contains(&name)
+                || blocker_controls.contains(&name);
             if known_control {
                 let proof = inventory::authenticated_latest_projection_in(c, &name)?
                     .ok_or(Error::IntegrityFailed)?;

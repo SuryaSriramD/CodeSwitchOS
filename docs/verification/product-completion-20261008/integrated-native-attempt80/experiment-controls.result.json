@@ -1,0 +1,27 @@
+{
+  "name": "experiment-controls",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "experiment_controls::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T13:28:16.532Z",
+  "finishedAt": "2026-10-09T13:28:17.474Z",
+  "durationMs": 941,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "8a52a93a4e6ff7658c74edc2b72433bb3071ff1a71a27a5ec4e4c13abbf35766",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

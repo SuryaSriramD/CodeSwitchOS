@@ -1,0 +1,28 @@
+{
+  "name": "source-mutation-diagnostic",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "source_mutation_by_real_child_is_not_eligible_check_evidence",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-09T12:12:18.903Z",
+  "finishedAt": "2026-10-09T12:15:08.952Z",
+  "durationMs": 170048,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "cb0387ec1964313ddb444024ad963d53f8296be63a58bea9be2d474e0ff30f5e",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

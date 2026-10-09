@@ -1,0 +1,9 @@
+{
+  "appliedAt": "2026-10-09T13:36:27.643964+00:00",
+  "baseRevision": "205f2930a342d26f012fc28be609ec6e1dc24fab",
+  "files": 102,
+  "patches": 13,
+  "exactInputsVerified": true,
+  "exactOutputsVerified": true,
+  "qualification": "Reviewed source composition only. Full application and focused native qualification pending. IDE, candidate-worker and archive-service drafts excluded."
+}

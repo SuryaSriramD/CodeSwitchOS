@@ -193,6 +193,8 @@ export function apiFixture() {
     ),
     getSkillReceipt: vi.fn().mockResolvedValue(null),
     saveSkillBundle: vi.fn(async (request: SkillSaveRequest) => saveView(request)),
+    getSkillSaveHistory: vi.fn(async (request: import("@codeswitchos/shared").SkillSaveHistoryRequest): Promise<import("@codeswitchos/shared").SkillSaveHistoryPage> => ({projectId:request.projectId,throughSequence:"0",nextCursor:null,entries:[],complete:false,executionAvailable:false})),
+    inspectSkillSaveHistory: vi.fn(async (_request: SkillSaveRequest): Promise<import("@codeswitchos/shared").SkillSaveReceipt | null> => null),
     inspectSkillBundleSave: vi.fn(async (request: SkillSaveRequest): Promise<SkillSaveView> => ({ request, receipt: null, activity: "none" })),
   };
 }

@@ -1,0 +1,57 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-providers",
+    "--lib",
+    "endpoint_fileport_probe::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.86s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_providers-9c59a650770eb83f)
+
+running 4 tests
+test ordinary_runtime_owner::endpoint_fileport_probe::tests::child_entry ... ok
+test ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor ... 
+thread 'ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor' (10296201) panicked at crates/providers/src/ordinary_endpoint_fileport_probe.rs:49:9:
+assertion `left == right` failed: fixed fileport probe failed at receive exceeds bound with a different declared inline size; no containment qualification
+  left: 45
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test ordinary_runtime_owner::endpoint_fileport_probe::tests::malformed_original_transfer_cannot_supply_custody ... 
+thread 'ordinary_runtime_owner::endpoint_fileport_probe::tests::malformed_original_transfer_cannot_supply_custody' (10296204) panicked at crates/providers/src/ordinary_endpoint_fileport_probe.rs:49:9:
+assertion `left == right` failed: fixed fileport probe failed at receive exceeds bound with a different declared inline size; no containment qualification
+  left: 45
+ right: 0
+FAILED
+test ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody ... 
+thread 'ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody' (10296206) panicked at crates/providers/src/ordinary_endpoint_fileport_probe.rs:49:9:
+assertion `left == right` failed: fixed fileport probe failed at receive exceeds bound with a different declared inline size; no containment qualification
+  left: 45
+ right: 0
+FAILED
+
+failures:
+
+failures:
+    ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor
+    ordinary_runtime_owner::endpoint_fileport_probe::tests::malformed_original_transfer_cannot_supply_custody
+    ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 126 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p codeswitch-providers --lib`

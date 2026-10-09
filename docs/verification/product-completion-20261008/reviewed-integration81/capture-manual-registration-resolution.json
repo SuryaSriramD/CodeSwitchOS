@@ -1,0 +1,42 @@
+{
+  "apps/desktop/src-tauri/src/native_activity.rs": [
+    [
+      "pub(crate) mod experiment_task;\n",
+      "pub(crate) mod experiment_task;\n\n#[path = \"native_activity_project_capture.rs\"]\npub(crate) mod project_capture;\n"
+    ],
+    [
+      "pub(crate) enum Family {\n",
+      "pub(crate) enum Family {\n    ProjectCapture,\n"
+    ],
+    [
+      "struct Inner {\n",
+      "struct Inner {\n    capture_active: Option<Uuid>,\n    capture_keys: BTreeMap<String, Uuid>,\n    project_captures: BTreeMap<Uuid, Arc<project_capture::Task>>,\n"
+    ],
+    [
+      "inner: Mutex::new(Inner {\n",
+      "inner: Mutex::new(Inner {\n                capture_active: None,\n                capture_keys: BTreeMap::new(),\n                project_captures: BTreeMap::new(),\n"
+    ],
+    [
+      "\n            Family::ManagedProbe\n",
+      "\n            Family::ProjectCapture\n                | Family::ManagedProbe\n"
+    ],
+    [
+      "\n                Family::ManagedProbe\n",
+      "\n                Family::ProjectCapture\n                    | Family::ManagedProbe\n"
+    ]
+  ],
+  "apps/desktop/src-tauri/src/native_activity_resources.rs": [
+    [
+      "pub(crate) enum Scope {\n",
+      "pub(crate) enum Scope {\n    ProjectCapture {\n        project: Uuid,\n        original: Uuid,\n    },\n"
+    ],
+    [
+      "        match (self, family) {\n",
+      "        match (self, family) {\n            (Self::ProjectCapture { project, original }, Family::ProjectCapture) => {\n                !project.is_nil() && !original.is_nil()\n            }\n"
+    ],
+    [
+      "impl Resources {\n",
+      "impl Resources {\n    pub(super) fn capture_matches(&self, project: Uuid, original: Uuid) -> bool {\n        self._scope == Scope::ProjectCapture { project, original }\n    }\n"
+    ]
+  ]
+}

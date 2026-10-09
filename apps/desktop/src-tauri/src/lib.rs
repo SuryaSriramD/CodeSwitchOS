@@ -330,19 +330,14 @@ async fn capture_project_baseline(
     state: State<'_, DesktopState>,
     request: CaptureProjectBaselineRequest,
 ) -> Result<DesktopBaselineView, String> {
-    let runtime = state.startup.runtime()?;
-    let job = ProjectCaptureJob::prepare(Arc::clone(&runtime), request)?;
-    // The job owns the capture gate and runtime/application lock until the
-    // blocking work ends, even if the renderer abandons its response future.
-    let baseline = tauri::async_runtime::spawn_blocking(move || job.run())
-        .await
-        .map_err(|_| {
-            "Project snapshot was interrupted. Refresh its saved selection before retrying."
-                .to_string()
-        })??;
+    let baseline =
+        native_activity::project_capture::capture(&state.native_activity, request, || {
+            state.startup.runtime()
+        })
+        .await?;
     Ok(DesktopBaselineView {
         baseline,
-        capture_status: ProjectCaptureJob::status(&runtime)?,
+        capture_status: project_capture::ProjectCaptureJob::status(&state.startup.runtime()?)?,
     })
 }
 
@@ -1174,7 +1169,7 @@ pub fn run() {
                 offline_backup,
                 history: Arc::new(project_history::HistoryBroker::default()),
                 provider_history: Arc::new(provider_history::ProviderHistoryBroker::default()),
-                skills: Arc::new(skills_hub::SkillsBroker::default()),
+                skills: Arc::new(skills_hub::SkillsBroker::with_activity(&native_activity)),
                 candidates: Arc::new(integration_candidates::CandidateBroker::default()),
                 experiment: experiment_broker::DesktopExperimentBroker::new(),
                 managed_probes: Arc::new(managed_runtime_probe::ManagedRuntimeProbeBroker::default()),
@@ -1349,6 +1344,8 @@ pub fn run() {
             skills_hub::get_skill_receipt,
             skills_hub::save_skill_bundle,
             skills_hub::inspect_skill_bundle_save,
+            skills_hub::get_skill_save_history,
+            skills_hub::inspect_skill_save_history,
             provider_history::discover_provider_history,
             provider_history::preview_provider_history,
             project_history::preview_project_history,

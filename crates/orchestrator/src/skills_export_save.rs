@@ -1,7 +1,12 @@
 //! Live original Skills output owner. Journal observations never reconstruct it.
 use super::*;
+#[path = "skills_export_history.rs"]
+mod history;
 #[path = "skills_export_journal.rs"]
 mod journal;
+pub use history::{
+    SkillSaveHistoryCursor, SkillSaveHistoryEntry, SkillSaveHistoryPage, SkillSaveHistoryRequest,
+};
 use journal::{Intent, Record, Stage};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

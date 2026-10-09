@@ -153,32 +153,112 @@ pub(super) struct FinalManifest {
     pub bytes: Vec<u8>,
     pub seal: ArchiveExportSaveSeal,
 }
-impl BundleWriter {
-    pub fn create(destination: Destination, fence: &mut Fence<'_>) -> Result<Self> {
-        Self::create_with_hook(destination, fence, |_| Ok(()))
+/// Original destination/FD survives every fallible step after exclusive
+/// creation. Failure never permits this slot to create another file.
+#[derive(Default)]
+pub(super) enum RetainedOutput {
+    #[default]
+    Empty,
+    Creating {
+        destination: Destination,
+        file: Option<File>,
+        claimed: bool,
+        attempted: bool,
+    },
+    Ready(Box<BundleWriter>),
+}
+impl RetainedOutput {
+    pub fn retain_destination(&mut self, destination: Destination) -> Result<()> {
+        if !matches!(self, Self::Empty) {
+            return Err("The original export destination is already retained.".into());
+        }
+        *self = Self::Creating {
+            destination,
+            file: None,
+            claimed: false,
+            attempted: false,
+        };
+        Ok(())
     }
+    pub fn destination(&self) -> Result<&Destination> {
+        match self {
+            Self::Creating { destination, .. } => Ok(destination),
+            _ => Err("The original chosen export destination is unavailable.".into()),
+        }
+    }
+    #[cfg(test)]
+    pub fn create(&mut self, destination: Destination, fence: &mut Fence<'_>) -> Result<()> {
+        self.create_with_hook(destination, fence, |_| Ok(()))
+    }
+    pub fn create_selected(&mut self, fence: &mut Fence<'_>) -> Result<()> {
+        self.create_selected_with_hook(fence, |_| Ok(()))
+    }
+    #[cfg(test)]
     fn create_with_hook(
+        &mut self,
         destination: Destination,
         fence: &mut Fence<'_>,
         after_create: impl FnOnce(&File) -> Result<()>,
-    ) -> Result<Self> {
-        let mut file = None;
+    ) -> Result<()> {
+        self.retain_destination(destination)?;
+        self.create_selected_with_hook(fence, after_create)
+    }
+    fn create_selected_with_hook(
+        &mut self,
+        fence: &mut Fence<'_>,
+        after_create: impl FnOnce(&File) -> Result<()>,
+    ) -> Result<()> {
+        let Self::Creating { claimed, .. } = self else {
+            return Err("The original export destination is unavailable.".into());
+        };
+        if *claimed {
+            return Err("The original export creation is already spent.".into());
+        }
+        *claimed = true;
         let mut after_create = Some(after_create);
         fence(&mut || {
+            let Self::Creating {
+                destination,
+                file,
+                attempted,
+                ..
+            } = self
+            else {
+                return Err("The original output owner changed.".into());
+            };
             destination.verify()?;
-            // O_EXCL returns the newly created object's FD in the same syscall.
-            // Unlike mkdirat + openat, a replacement cannot become our writer.
-            let original = new_file(&destination.parent, &destination.name)?;
+            if *attempted {
+                return Err("The original export creation was already attempted.".into());
+            }
+            *attempted = true;
+            *file = Some(new_file(&destination.parent, &destination.name)?);
+            // Store original FD before test hook, sync, metadata or validation.
+            // Panic and every later error leave it in the retained caller slot.
             after_create
                 .take()
-                .ok_or("The output creation was already attempted.")?(&original)?;
-            file = Some(original);
+                .ok_or("The original export creation was repeated.")?(
+                file.as_ref()
+                    .ok_or("The original export FD is unavailable.")?,
+            )?;
             destination.parent.sync_all().map_err(io_error)?;
             Ok(())
         })?;
-        let file = file.ok_or("The export file was not opened.")?;
-        let meta = file.metadata().map_err(io_error)?;
-        let writer = Self {
+        let meta = match self {
+            Self::Creating {
+                file: Some(file), ..
+            } => file.metadata().map_err(io_error)?,
+            _ => return Err("The export file was not opened.".into()),
+        };
+        let original = std::mem::take(self);
+        let Self::Creating {
+            destination,
+            file: Some(file),
+            ..
+        } = original
+        else {
+            unreachable!("retained original checked above");
+        };
+        *self = Self::Ready(Box::new(BundleWriter {
             destination,
             file,
             file_dev: meta.dev(),
@@ -192,9 +272,47 @@ impl BundleWriter {
             final_attempted: false,
             checkpoint_count: 0,
             checkpoint_bytes: 0,
-        };
-        writer.verify_file()?;
-        Ok(writer)
+        }));
+        self.writer()?.verify_file()?;
+        Ok(())
+    }
+    pub fn writer(&mut self) -> Result<&mut BundleWriter> {
+        match self {
+            Self::Ready(writer) => Ok(writer),
+            _ => Err("The original export writer is unavailable.".into()),
+        }
+    }
+    pub fn progress(&self) -> ArchiveExportWriteProgress {
+        match self {
+            Self::Ready(writer) => writer.progress(),
+            _ => ArchiveExportWriteProgress::default(),
+        }
+    }
+    pub fn observation(&self) -> (bool, bool, u64) {
+        match self {
+            Self::Empty => (false, false, 0),
+            Self::Creating { file, .. } => (true, file.is_some(), 0),
+            Self::Ready(writer) => (true, true, writer.progress().written_bytes),
+        }
+    }
+}
+impl BundleWriter {
+    #[cfg(test)]
+    pub fn create(destination: Destination, fence: &mut Fence<'_>) -> Result<Self> {
+        Self::create_with_hook(destination, fence, |_| Ok(()))
+    }
+    #[cfg(test)]
+    fn create_with_hook(
+        destination: Destination,
+        fence: &mut Fence<'_>,
+        after_create: impl FnOnce(&File) -> Result<()>,
+    ) -> Result<Self> {
+        let mut retained = RetainedOutput::default();
+        retained.create_with_hook(destination, fence, after_create)?;
+        match retained {
+            RetainedOutput::Ready(writer) => Ok(*writer),
+            _ => Err("The original export writer is unavailable.".into()),
+        }
     }
     pub fn progress(&self) -> ArchiveExportWriteProgress {
         self.stats
@@ -1277,3 +1395,7 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "writer_retained_tests.rs"]
+mod retained_tests;

@@ -1,0 +1,58 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "release_update_broker::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.83s
+Private runner staged: f7c1bc29c2378b0b5bb731c7fcf13f9c2f30f1417b6097a9f214cd8afc23da15
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 07s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 25 tests
+test release_update_broker::download::preparation::tests::actual_worker_panic_cannot_leave_preparation_displayed_as_running_or_fresh ... ok
+test release_update_broker::download::preparation::tests::lost_enqueue_is_spent_even_after_a_channel_becomes_available ... ok
+test release_update_broker::download::preparation::tests::preparation_failure_preserves_frozen_transfer_and_foreign_observation_never_verifies ... ok
+test release_update_broker::download::preparation::tests::preparation_request_before_native_download_and_foreign_id_cannot_extract_runtime ... ok
+test release_update_broker::download::preparation::tests::repeated_prepare_click_only_enqueues_one_original_and_keeps_download_receipt ... ok
+test release_update_broker::download::preparation::tests::wrong_receipt_or_negative_stop_never_enqueues_a_preparation ... ok
+test release_update_broker::download::tests::collection_blocks_download_before_poisoned_runtime_and_does_not_remint_after_reopen ... ok
+test release_update_broker::download::tests::dropped_controller_keeps_original_download_and_has_no_ledger_resource_cycle ... ok
+test release_update_broker::download::tests::foreign_resource_snapshot_cannot_bind_original_identity_to_a_new_download ... ok
+test release_update_broker::download::tests::missing_verification_spends_one_original_download_without_runtime_or_activity ... ok
+test release_update_broker::download::tests::refused_actual_worker_joins_once_but_keeps_original_resources_and_no_transport_receipt ... ok
+test release_update_broker::download::tests::stop_is_original_only_and_remains_immediate_during_runtime_extraction ... ok
+test release_update_broker::download::tests::terminal_display_without_original_thread_cannot_restart_or_claim_join ... ok
+test release_update_broker::planning::tests::actually_joined_unprovisioned_verification_still_cannot_plan_or_reenroll ... ok
+test release_update_broker::planning::tests::readonly_plan_before_begin_does_not_register_or_start_an_owner ... ok
+test release_update_broker::planning::tests::saved_verification_phase_cannot_replace_the_original_thread_or_verifier ... ok
+test release_update_broker::planning::tests::stop_after_join_retains_original_and_never_mints_a_new_planning_owner ... ok
+test release_update_broker::tests::actual_worker_panic_is_joined_but_poison_keeps_original_slot_and_no_positive_view ... ok
+test release_update_broker::tests::collection_refuses_before_accessing_poisoned_runtime_and_lost_start_cannot_remint ... ok
+test release_update_broker::tests::default_publisher_refusal_joins_original_thread_but_never_retires_or_restarts_scope ... ok
+test release_update_broker::tests::dropped_controller_keeps_same_native_slot_in_ledger_and_another_uuid_cannot_bypass ... ok
+test release_update_broker::tests::original_stop_is_available_before_worker_setup_and_never_changes_request_identity ... ok
+test release_update_broker::tests::setup_native_uuid_and_foreign_stop_do_not_create_activity_or_authority ... ok
+test release_update_broker::tests::stop_acknowledges_while_original_begin_waits_on_locked_runtime ... ok
+test release_update_broker::tests::terminal_metadata_without_original_thread_never_substitutes_for_join_or_restarts ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 1069 filtered out; finished in 0.69s
+

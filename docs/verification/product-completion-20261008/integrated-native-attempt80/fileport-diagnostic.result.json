@@ -1,0 +1,28 @@
+{
+  "name": "fileport-diagnostic",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-providers",
+    "--lib",
+    "endpoint_fileport_probe::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-09T12:12:13.712Z",
+  "finishedAt": "2026-10-09T12:12:18.898Z",
+  "durationMs": 5186,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "b51f8857c6017f6bc657381c0dea4161dbdd0201755cc1f904392df79c101ed2",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

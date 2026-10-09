@@ -5,8 +5,9 @@ use std::sync::Arc;
 #[path = "skills_export_save.rs"]
 mod durable;
 pub use durable::{
-    OriginalSkillSave, SkillSaveFileResult, SkillSavePreparation, SkillSaveRequest, SkillSaveStage,
-    SkillSaveStatus,
+    OriginalSkillSave, SkillSaveFileResult, SkillSaveHistoryCursor, SkillSaveHistoryEntry,
+    SkillSaveHistoryPage, SkillSaveHistoryRequest, SkillSavePreparation, SkillSaveRequest,
+    SkillSaveStage, SkillSaveStatus,
 };
 
 pub struct PreparedSkillExport {

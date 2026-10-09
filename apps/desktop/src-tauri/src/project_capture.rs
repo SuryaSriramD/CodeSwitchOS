@@ -21,7 +21,9 @@ pub(crate) struct ProjectCaptureJob {
     state: Arc<Mutex<CaptureState>>,
     publication: Option<PublishedCapture>,
     // Retains cross-process application ownership as well as the same Store.
-    _runtime: Arc<Mutex<DesktopRuntime>>,
+    _runtime: Option<Arc<Mutex<DesktopRuntime>>>,
+    _resources: Option<Arc<crate::native_activity::resources::Resources>>,
+    may_prepare: bool,
     _slot: CaptureSlot,
 }
 
@@ -71,6 +73,18 @@ impl Drop for CaptureSlot {
 }
 
 impl CaptureState {
+    #[cfg(test)]
+    pub(crate) fn clear_publication_for_test(&mut self) {
+        if let Some(pending) = &mut self.pending {
+            pending.publication = None;
+        }
+    }
+    #[cfg(test)]
+    pub(crate) fn has_publication_for_test(&self) -> bool {
+        self.pending
+            .as_ref()
+            .is_some_and(|p| p.publication.is_some())
+    }
     /// Bounded SQLCipher metadata only. Startup calls this after beginning the fresh core;
     /// authenticating the listed blobs waits for an explicit background retry.
     pub(crate) fn restore(
@@ -93,6 +107,7 @@ impl CaptureState {
 }
 
 impl ProjectCaptureJob {
+    #[cfg(test)]
     pub fn prepare(
         runtime: Arc<Mutex<DesktopRuntime>>,
         request: CaptureProjectBaselineRequest,
@@ -128,9 +143,77 @@ impl ProjectCaptureJob {
             request,
             state,
             publication,
-            _runtime: runtime,
+            _runtime: Some(runtime),
+            _resources: None,
+            may_prepare: true,
             _slot: slot,
         })
+    }
+
+    // Only the native original task supplies these retained source owners. A
+    // retry consumes the existing PublishedCapture from this exact state, or
+    // reads a completed original ACK; it can never traverse/capture again.
+    pub(crate) fn prepare_native(
+        resources: Arc<crate::native_activity::resources::Resources>,
+        state: Arc<Mutex<CaptureState>>,
+        busy: &Arc<AtomicBool>,
+        request: CaptureProjectBaselineRequest,
+    ) -> Result<Self, String> {
+        Self::from_original(resources, state, busy, request, true)
+    }
+    pub(crate) fn retry_native(
+        resources: Arc<crate::native_activity::resources::Resources>,
+        state: Arc<Mutex<CaptureState>>,
+        busy: &Arc<AtomicBool>,
+        request: CaptureProjectBaselineRequest,
+    ) -> Result<Self, String> {
+        Self::from_original(resources, state, busy, request, false)
+    }
+    fn from_original(
+        resources: Arc<crate::native_activity::resources::Resources>,
+        state: Arc<Mutex<CaptureState>>,
+        busy: &Arc<AtomicBool>,
+        request: CaptureProjectBaselineRequest,
+        may_prepare: bool,
+    ) -> Result<Self, String> {
+        let slot = CaptureSlot::acquire(busy)?;
+        let publication = {
+            let mut capture = state.lock().map_err(|_| recovery_error())?;
+            if capture
+                .pending
+                .as_ref()
+                .is_some_and(|p| p.request != request)
+                || capture.running.is_some()
+            {
+                return Err(recovery_error());
+            }
+            capture.running = Some(request.clone());
+            capture.pending.take().and_then(|p| p.publication)
+        };
+        Ok(Self {
+            service: Arc::clone(resources.service()),
+            session: Arc::clone(resources.session()),
+            blobs: Arc::clone(resources.blobs()),
+            request,
+            state,
+            publication,
+            _runtime: None,
+            _resources: Some(resources),
+            may_prepare,
+            _slot: slot,
+        })
+    }
+    #[cfg(test)]
+    pub(crate) fn run_test(
+        self,
+        commit: impl FnOnce(
+            &CoordinatorService,
+            &CoreSession,
+            &PublishedCapture,
+            &CaptureProjectBaselineRequest,
+        ) -> codeswitch_orchestrator::Result<ProjectBaselineView>,
+    ) -> Result<ProjectBaselineView, String> {
+        self.run_with(commit)
     }
 
     pub fn run(self) -> Result<ProjectBaselineView, String> {
@@ -155,6 +238,9 @@ impl ProjectCaptureJob {
                 .map_err(|error| safe_error(&error.to_string()))?
             {
                 return Ok(view);
+            }
+            if !self.may_prepare {
+                return Err("The original snapshot outcome is unavailable. No source was captured again; recover the original request.".into());
             }
             self.publication = Some(
                 self.service

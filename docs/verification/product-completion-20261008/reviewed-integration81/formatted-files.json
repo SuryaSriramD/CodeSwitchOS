@@ -1,0 +1,10 @@
+{
+  "apps/desktop/src-tauri/src/lib.rs": {
+    "before": "b2da17baf07635f58732e6db8448de23f9f4299531329b5e40d55d27c925ce95",
+    "after": "411db60a2c82aa0a33f07caa1f1d7c24a1f5f5ab05cec534581776bcbc729fa6"
+  },
+  "apps/desktop/src-tauri/src/native_activity_runtime_inspection.rs": {
+    "before": "b7d3a5958a4ee0cfad2cba52dd8cf0d1a184cd40542c61f6d1195aff940d50c6",
+    "after": "be512022743133c7976adf35059ece02f6b2edf4a7907bb23bef768ff7de40f6"
+  }
+}

@@ -25,5 +25,7 @@ export function createSkillsHubApi(invoke: Invoke | null): SkillsHubApi & SkillD
     getSkillReceipt: (r) => call("get_skill_receipt", r),
     saveSkillBundle: (r) => call("save_skill_bundle", r),
     inspectSkillBundleSave: (r) => call("inspect_skill_bundle_save", r),
+    getSkillSaveHistory: (r) => call("get_skill_save_history", r),
+    inspectSkillSaveHistory: (r) => call("inspect_skill_save_history", r),
   };
 }

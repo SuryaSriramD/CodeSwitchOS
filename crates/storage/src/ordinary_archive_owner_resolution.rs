@@ -590,3 +590,7 @@ impl Store {
         Ok(value)
     }
 }
+
+#[path = "ordinary_archive_blocker_controls.rs"]
+mod control_census;
+pub(in crate::ordinary_archive) use control_census::capture_blocker_controls;

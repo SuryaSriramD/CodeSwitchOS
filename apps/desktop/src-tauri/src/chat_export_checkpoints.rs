@@ -7,30 +7,20 @@ pub(crate) async fn preview_checkpoint_export(
     state: State<'_, DesktopState>,
     request: ArchiveExportCheckpointRequest,
 ) -> Result<ArchiveExportOperation> {
-    let c = context(&state)?;
-    let broker = state.chat_exports.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        let prepared = broker.prepare(&c, || prepare(&c, &request))?;
-        if let Some((work, owner)) = prepared.worker {
-            tauri::async_runtime::spawn_blocking(move || {
-                let _owner = owner;
-                if let Err(reason) = run_preview(&c, &work) {
-                    let _ = c.service.finish_chat_export_work(
-                        &c.session,
-                        &work,
-                        ArchiveExportEnd::Failed(reason),
-                        false,
-                        ArchiveExportWriteProgress::default(),
-                    );
-                }
-            });
-        }
-        Ok(prepared.operation)
-    })
+    crate::native_activity::chat_export::begin(
+        &state.native_activity,
+        state.chat_exports.clone(),
+        activity::Request::Checkpoints(request),
+        || state.startup.runtime(),
+        None,
+    )
     .await
-    .map_err(joined)?
 }
-fn prepare(c: &Context, request: &ArchiveExportCheckpointRequest) -> Result<ArchiveExportPrepared> {
+
+pub(super) fn prepare(
+    c: &Context,
+    request: &ArchiveExportCheckpointRequest,
+) -> Result<ArchiveExportPrepared> {
     c.service
         .prepare_checkpoint_export_preview(
             &c.session,

@@ -158,6 +158,8 @@ pub(super) struct Pages<'a> {
     epoch: Uuid,
     manifest: String,
     staged: BTreeMap<String, Page>,
+    // Census-only exact reader. Production mutations keep their existing path.
+    reader: Option<&'a dyn Fn(&str, &str) -> Result<Value>>,
 }
 impl<'a> Pages<'a> {
     pub(super) fn new(c: &'a Connection, epoch: Uuid, manifest: &str) -> Self {
@@ -166,7 +168,18 @@ impl<'a> Pages<'a> {
             epoch,
             manifest: manifest.into(),
             staged: BTreeMap::new(),
+            reader: None,
         }
+    }
+    pub(super) fn with_reader(
+        c: &'a Connection,
+        epoch: Uuid,
+        manifest: &str,
+        reader: &'a dyn Fn(&str, &str) -> Result<Value>,
+    ) -> Self {
+        let mut pages = Self::new(c, epoch, manifest);
+        pages.reader = Some(reader);
+        pages
     }
     fn read(&self, reference: &NodeRef, tree: TreeKind) -> Result<Page> {
         reference.validate()?;
@@ -174,26 +187,31 @@ impl<'a> Pages<'a> {
             page.clone()
         } else {
             let id = page_command(&reference.digest);
-            let proof = inventory::authenticated_command_projection_in(
-                self.c,
-                &page_key(&reference.digest),
-                &id,
-            )?
-            .ok_or(Error::IntegrityFailed)?;
-            if proof.result.revision != 1
-                || proof.ownership != application().ownership
-                || !inventory::metadata_only_attribution_in(
+            let value = if let Some(reader) = self.reader {
+                reader(&page_key(&reference.digest), &id)?
+            } else {
+                let proof = inventory::authenticated_command_projection_in(
                     self.c,
-                    InventoryRecordKind::Command,
+                    &page_key(&reference.digest),
                     &id,
                 )?
-            {
-                return Err(Error::IntegrityFailed);
-            }
-            if serde_json::to_vec(&proof.projection)?.len() > PAGE_BYTES {
-                return Err(Error::InvalidInput);
-            }
-            serde_json::from_value(proof.projection)?
+                .ok_or(Error::IntegrityFailed)?;
+                if proof.result.revision != 1
+                    || proof.ownership != application().ownership
+                    || !inventory::metadata_only_attribution_in(
+                        self.c,
+                        InventoryRecordKind::Command,
+                        &id,
+                    )?
+                {
+                    return Err(Error::IntegrityFailed);
+                }
+                if serde_json::to_vec(&proof.projection)?.len() > PAGE_BYTES {
+                    return Err(Error::InvalidInput);
+                }
+                proof.projection
+            };
+            serde_json::from_value(value)?
         };
         if page.epoch != self.epoch
             || page.manifest != self.manifest

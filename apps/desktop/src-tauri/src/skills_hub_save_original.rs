@@ -7,7 +7,7 @@ use codeswitch_orchestrator::skills::{
 use serde::Serialize;
 use std::{
     collections::BTreeMap,
-    sync::{Arc, Mutex},
+    sync::{Arc, Mutex, Weak},
 };
 use uuid::Uuid;
 const LIVE: usize = 8;
@@ -29,7 +29,7 @@ pub(crate) struct View {
     pub receipt: Option<SkillSaveStatus>,
     pub activity: Activity,
 }
-struct Entry {
+pub(crate) struct Entry {
     held: Held,
     request: SkillSaveRequest,
     original: Option<Box<OriginalSkillSave>>,
@@ -40,9 +40,21 @@ struct Reserved {
     entry: Arc<Mutex<Entry>>,
     bytes: usize,
 }
-#[derive(Default)]
 pub(crate) struct Registry {
+    activity: Weak<crate::native_activity::NativeActivity>,
+    #[cfg(test)]
+    untracked_fixture: bool,
     entries: Mutex<BTreeMap<(Uuid, Uuid), Reserved>>,
+}
+#[cfg(test)]
+impl Default for Registry {
+    fn default() -> Self {
+        Self {
+            activity: Weak::new(),
+            entries: Mutex::default(),
+            untracked_fixture: true,
+        }
+    }
 }
 pub(crate) enum Begin {
     Observe(Box<View>),
@@ -53,6 +65,7 @@ pub(crate) struct RunningOriginal {
     registry: Arc<Registry>,
     request: SkillSaveRequest,
     permit: Option<Permit>,
+    task: Option<Weak<crate::native_activity::skills_save::Task>>,
 }
 impl Drop for RunningOriginal {
     fn drop(&mut self) {
@@ -62,6 +75,9 @@ impl Drop for RunningOriginal {
             if entry.activity != Activity::None {
                 entry.activity = Activity::RecoveryRequired;
             }
+        }
+        if let Some(task) = self.task.as_ref().and_then(Weak::upgrade) {
+            task.lost();
         }
     }
 }
@@ -74,6 +90,24 @@ fn terminal(receipt: &Option<SkillSaveStatus>) -> bool {
         .is_some_and(|r| matches!(r.stage, SkillSaveStage::Saved | SkillSaveStage::Cancelled))
 }
 impl Registry {
+    pub(crate) fn with_activity(activity: &Arc<crate::native_activity::NativeActivity>) -> Self {
+        Self {
+            activity: Arc::downgrade(activity),
+            entries: Mutex::default(),
+            #[cfg(test)]
+            untracked_fixture: false,
+        }
+    }
+    fn retain_slot(&self) -> bool {
+        #[cfg(test)]
+        {
+            !self.untracked_fixture
+        }
+        #[cfg(not(test))]
+        {
+            true
+        }
+    }
     fn find(&self, request: &SkillSaveRequest) -> Result<Option<Arc<Mutex<Entry>>>, String> {
         let entries = self.entries.lock().map_err(|_| FAILED)?;
         Ok(entries
@@ -122,7 +156,11 @@ impl Registry {
                 Err(_) => activity = Activity::RecoveryRequired,
             }
         }
-        if activity == Activity::None && entry.is_some() && terminal(&receipt) {
+        if activity == Activity::None
+            && entry.is_some()
+            && terminal(&receipt)
+            && !self.retain_slot()
+        {
             self.entries
                 .lock()
                 .map_err(|_| FAILED)?
@@ -184,14 +222,28 @@ impl Registry {
                 },
             );
         }
-        let running = RunningOriginal {
+        let mut running = RunningOriginal {
             entry: Arc::clone(&entry),
             registry: Arc::clone(self),
             request: request.clone(),
             permit: Some(permit),
+            task: None,
         };
+        if let Some(activity) = self.activity.upgrade() {
+            running.task = Some(Arc::downgrade(
+                &crate::native_activity::skills_save::retain(&activity, &entry, request)?,
+            ));
+        } else {
+            #[cfg(not(test))]
+            return Err(FAILED.into());
+            #[cfg(test)]
+            if !self.untracked_fixture {
+                return Err(FAILED.into());
+            }
+        }
         {
             let mut entry = entry.lock().map_err(|_| FAILED)?;
+            running.before_effect(true)?;
             match core(entry.held.service.prepare_skill_save(
                 &entry.held.session,
                 request,
@@ -201,10 +253,12 @@ impl Registry {
                     // No original was created by this invocation. Keep only
                     // historical metadata, never a reconstructed live slot.
                     entry.activity = Activity::None;
-                    self.entries
-                        .lock()
-                        .map_err(|_| FAILED)?
-                        .remove(&identity(request));
+                    if !self.retain_slot() {
+                        self.entries
+                            .lock()
+                            .map_err(|_| FAILED)?
+                            .remove(&identity(request));
+                    }
                     drop(entry);
                     drop(running);
                     return Ok(Begin::Observe(Box::new(self.inspect(held, request)?)));
@@ -215,10 +269,12 @@ impl Registry {
                     // installing an original proves no intent or chooser ran.
                     // Panic/unwind is deliberately not handled by this branch.
                     entry.activity = Activity::None;
-                    self.entries
-                        .lock()
-                        .map_err(|_| FAILED)?
-                        .remove(&identity(request));
+                    if !self.retain_slot() {
+                        self.entries
+                            .lock()
+                            .map_err(|_| FAILED)?
+                            .remove(&identity(request));
+                    }
                     return Err(error);
                 }
             }
@@ -233,6 +289,9 @@ impl Registry {
                 .get_mut(&identity(request))
                 .ok_or(FAILED)?
                 .bytes = bytes;
+            if let Some(task) = running.task.as_ref().and_then(Weak::upgrade) {
+                task.record_retained_bytes(bytes)?;
+            }
             // Original actual resources are already in the retained entry. A
             // panic or lost intent ACK below cannot lose or remint the owner.
             core(entry.original.as_mut().ok_or(FAILED)?.retain_intent())?;
@@ -245,7 +304,25 @@ impl Registry {
     }
 }
 impl RunningOriginal {
-    fn finish(
+    fn before_effect(&self, new: bool) -> Result<(), String> {
+        if let Some(task) = &self.task {
+            task.upgrade().ok_or(FAILED)?.before_effect(new)?;
+        }
+        Ok(())
+    }
+    pub(crate) fn matches_task(
+        &self,
+        task: &crate::native_activity::skills_save::Task,
+        entry: &Arc<Mutex<Entry>>,
+    ) -> bool {
+        Arc::ptr_eq(&self.entry, entry)
+            && self
+                .task
+                .as_ref()
+                .and_then(Weak::upgrade)
+                .is_some_and(|held| std::ptr::eq(held.as_ref(), task))
+    }
+    pub(crate) fn finish(
         &mut self,
         destination: Result<Option<std::path::PathBuf>, String>,
     ) -> Result<View, String> {
@@ -253,6 +330,7 @@ impl RunningOriginal {
         if entry.request != self.request || entry.activity != Activity::Chooser {
             return Err(FAILED.into());
         }
+        self.before_effect(false)?;
         let receipt = match destination {
             Ok(None) => core(
                 entry
@@ -302,6 +380,9 @@ impl RunningOriginal {
         };
         let activity = entry.activity;
         let bytes = entry.original.as_ref().map_or(0, |o| o.retained_bytes());
+        if let Some(task) = self.task.as_ref().and_then(Weak::upgrade) {
+            task.record_retained_bytes(bytes)?;
+        }
         drop(entry);
         if let Some(reserved) = self
             .registry
@@ -312,7 +393,7 @@ impl RunningOriginal {
         {
             reserved.bytes = bytes;
         }
-        if activity == Activity::None {
+        if activity == Activity::None && !self.registry.retain_slot() {
             self.registry
                 .entries
                 .lock()
@@ -325,15 +406,11 @@ impl RunningOriginal {
             activity,
         })
     }
-    pub(crate) async fn choose(mut self, app: tauri::AppHandle) -> Result<View, String> {
-        let permit = self.permit.take().ok_or(FAILED)?;
-        crate::native_export_save::save_with_original(
-            app,
-            "Save complete skill bundle",
-            "skill.codeswitchos.json".into(),
-            permit,
-            move |destination| self.finish(destination),
-        )
+    pub(crate) async fn choose(self, app: tauri::AppHandle) -> Result<View, String> {
+        let task = self.task.as_ref().and_then(Weak::upgrade).ok_or(FAILED)?;
+        task.spawn(self, move || {
+            crate::native_export_save::choose_skill_destination(app)
+        })?
         .await
     }
 }
@@ -341,3 +418,43 @@ impl RunningOriginal {
 #[cfg(test)]
 #[path = "skills_hub_save_original_tests.rs"]
 mod tests;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct EntryView {
+    pub activity: Activity,
+    pub original_retained: bool,
+    pub target_retained: bool,
+    pub written_bytes: usize,
+}
+impl Entry {
+    pub(crate) fn bind(
+        &self,
+        ticket: &mut crate::native_activity::Ticket,
+    ) -> Result<Arc<crate::native_activity::resources::Resources>, String> {
+        ticket.bind_original(
+            &self.held.service,
+            &self.held.session,
+            &self.held.blobs,
+            &self.held._app_lock,
+            crate::native_activity::resources::Scope::skills_save(&self.request)?,
+        )
+    }
+    pub(crate) fn matches(
+        &self,
+        resources: &crate::native_activity::resources::Resources,
+        request: &SkillSaveRequest,
+    ) -> bool {
+        self.request == *request
+            && Arc::ptr_eq(resources.service(), &self.held.service)
+            && Arc::ptr_eq(resources.session(), &self.held.session)
+            && resources.matches_skill_blobs(&self.held.blobs)
+    }
+    pub(crate) fn view(&self) -> EntryView {
+        EntryView {
+            activity: self.activity,
+            original_retained: self.original.is_some(),
+            target_retained: self.target.is_some(),
+            written_bytes: self.target.as_ref().map_or(0, |t| t.written_bytes()),
+        }
+    }
+}

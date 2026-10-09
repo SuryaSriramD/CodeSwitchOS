@@ -1,0 +1,27 @@
+{
+  "name": "check-inbox",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "check_inbox::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T12:54:04.164Z",
+  "finishedAt": "2026-10-09T12:58:50.682Z",
+  "durationMs": 286517,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "9009a567e68eb7e1a2515625f96afc2f5414c65ca0f83e0f6bd4b52da6fe90b7",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

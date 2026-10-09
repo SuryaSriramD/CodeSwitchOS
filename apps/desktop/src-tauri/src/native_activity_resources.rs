@@ -8,12 +8,30 @@ use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scope {
+    ChatExport {
+        project: Uuid,
+        original: Uuid,
+    },
+    ProjectCapture {
+        project: Uuid,
+        original: Uuid,
+    },
+    ManagedProbe {
+        command: Uuid,
+        probe: Uuid,
+        job: Uuid,
+        revision: u64,
+    },
     Experiment {
         command: Uuid,
         experiment: Uuid,
     },
     RuntimeInspection {
         command: Uuid,
+    },
+    SkillsSave {
+        project: Uuid,
+        request_digest: String,
     },
     Startup,
     ReleaseIdentity,
@@ -46,6 +64,14 @@ pub(crate) enum Scope {
     },
 }
 impl Scope {
+    pub(crate) fn skills_save(
+        request: &codeswitch_orchestrator::skills::SkillSaveRequest,
+    ) -> Result<Self> {
+        Ok(Self::SkillsSave {
+            project: request.scope.expected_project_id,
+            request_digest: digest(request)?,
+        })
+    }
     pub(crate) fn workspace(
         request: &codeswitch_orchestrator::workspace_jobs::PrepareAssignmentWorkspaceRequest,
     ) -> Result<Self> {
@@ -73,6 +99,21 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (Self::ChatExport { project, original }, Family::ChatExport) => {
+                !project.is_nil() && !original.is_nil()
+            }
+            (Self::ProjectCapture { project, original }, Family::ProjectCapture) => {
+                !project.is_nil() && !original.is_nil()
+            }
+            (
+                Self::ManagedProbe {
+                    command,
+                    probe,
+                    job,
+                    revision,
+                },
+                Family::ManagedProbe,
+            ) => !command.is_nil() && !probe.is_nil() && !job.is_nil() && *revision > 0,
             (
                 Self::Experiment {
                     command,
@@ -87,6 +128,13 @@ impl Scope {
                     request_digest,
                 },
                 Family::WorkspacePreparation,
+            ) => !project.is_nil() && request_digest.len() == 64,
+            (
+                Self::SkillsSave {
+                    project,
+                    request_digest,
+                },
+                Family::SkillsSave,
             ) => !project.is_nil() && request_digest.len() == 64,
             (Self::ReleaseIdentity, Family::ReleaseIdentity) => true,
             (Self::ReleaseDownload, Family::ReleaseDownload) => true,
@@ -157,6 +205,24 @@ pub(crate) struct Resources {
         std::sync::OnceLock<Arc<Mutex<crate::direct_chat::ArchivePendingPublications>>>,
 }
 impl Resources {
+    pub(super) fn capture_matches(&self, project: Uuid, original: Uuid) -> bool {
+        self._scope == Scope::ProjectCapture { project, original }
+    }
+    pub(crate) fn matches_skill_blobs(&self, blobs: &Arc<BlobStore>) -> bool {
+        matches!(self._scope, Scope::SkillsSave { .. }) && Arc::ptr_eq(&self._blobs, blobs)
+    }
+    pub(super) fn managed_probe_matches(
+        &self,
+        request: &codeswitch_orchestrator::managed_runtime_probe::StartManagedRuntimeProbeRequest,
+    ) -> bool {
+        self._scope
+            == Scope::ManagedProbe {
+                command: request.command_id,
+                probe: request.probe_id,
+                job: request.job_id,
+                revision: request.expected_job_revision,
+            }
+    }
     pub(super) fn experiment_matches(&self, command: Uuid, experiment: Uuid) -> bool {
         self._scope
             == Scope::Experiment {
@@ -204,7 +270,7 @@ impl Resources {
     pub(crate) fn session(&self) -> &Arc<CoreSession> {
         &self.session
     }
-    pub(super) fn blobs(&self) -> &Arc<BlobStore> {
+    pub(crate) fn blobs(&self) -> &Arc<BlobStore> {
         &self._blobs
     }
     pub(crate) fn application_lock(&self) -> &ApplicationLockLease {

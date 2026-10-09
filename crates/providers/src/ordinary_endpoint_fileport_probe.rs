@@ -2,31 +2,16 @@
 //! qualifier, helper purpose, inherited provider capability or settlement proof.
 #[cfg(test)]
 mod tests {
-    use std::{ffi::CString, os::unix::ffi::OsStrExt};
+    use std::ffi::CString;
 
     extern "C" {
-        fn codeswitch_fileport_probe_child(malformed: i32) -> i32;
         fn codeswitch_fileport_probe_parent(executable: *const std::ffi::c_char, mode: i32) -> i32;
     }
 
-    #[test]
-    fn child_entry() {
-        if std::env::var_os("CODESWITCH_ENDPOINT_FILEPORT_FIXTURE").as_deref()
-            != Some(std::ffi::OsStr::new("child"))
-        {
-            return;
-        }
-        let malformed = std::env::var_os("CODESWITCH_ENDPOINT_FILEPORT_MALFORMED").as_deref()
-            == Some(std::ffi::OsStr::new("1"));
-        assert_eq!(
-            unsafe { codeswitch_fileport_probe_child(i32::from(malformed)) },
-            0
-        );
-    }
-
     fn probe(mode: i32) {
-        let executable = std::env::current_exe().unwrap();
-        let executable = CString::new(executable.as_os_str().as_bytes()).unwrap();
+        // Build-owned standalone C fixture, not the Rust test binary. Normal
+        // bootstrap remains intact and no app/Rust registered table changes.
+        let executable = CString::new(env!("CODESWITCH_FILEPORT_PROBE_FIXTURE")).unwrap();
         let result = unsafe { codeswitch_fileport_probe_parent(executable.as_ptr(), mode) };
         let stage = match result {
             31 => "receive timed out",
@@ -44,6 +29,19 @@ mod tests {
             43 => "audit sender is not the original child",
             44 => "receive exceeds bound despite exact declared inline size",
             45 => "receive exceeds bound with a different declared inline size",
+            46 => "registered-port snapshot unavailable",
+            47 => "standalone fixture is threaded or service slot is occupied",
+            48 => "temporary fixture registration failed",
+            49 => "child inherited registration unavailable",
+            50 => "child registration restoration failed",
+            51 => "fork or parent registration restoration failed",
+            52 => "standalone mode is invalid",
+            60..=63 => "standalone SDK launch failed",
+            64 => "standalone outer deadline exceeded",
+            65 => "standalone original wait ownership failed",
+            66 => "standalone original reap failed",
+            67 => "standalone exited unexpectedly",
+            68 => "standalone original group cleanup failed",
             _ => "other fixed probe stage",
         };
         assert_eq!(

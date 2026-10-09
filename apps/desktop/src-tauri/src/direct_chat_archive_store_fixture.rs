@@ -35,6 +35,9 @@ pub(super) struct Fixture {
 }
 impl Fixture {
     pub(super) fn new() -> Self {
+        Self::with_provider_requests(vec![])
+    }
+    fn with_provider_requests(requests: Vec<PendingRequest>) -> Self {
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path().join("project");
         std::fs::create_dir(&root).unwrap();
@@ -100,7 +103,7 @@ impl Fixture {
             }],
             usage: None,
             error: None,
-            requests: vec![],
+            requests,
             message_events: [(ITEM.into(), 1)].into(),
             parallel_enabled: false,
             working_copy_id: Some("original".into()),
@@ -144,6 +147,7 @@ impl Fixture {
         // independent native ownership pointer.
         let mut queued = turn.clone();
         queued.phase = Phase::Queued;
+        queued.requests.clear();
         queued.events.clear();
         queued.message_events.clear();
         let queued_blob = blobs
@@ -693,3 +697,6 @@ mod evaluation_controls_joined_tests;
 
 #[path = "direct_chat_checkpoint_search_joined_tests.rs"]
 mod checkpoint_search_tests;
+
+#[path = "direct_chat_archive_submit_recovery_tests.rs"]
+mod submit_recovery_tests;

@@ -1,0 +1,399 @@
+{
+  "scope": "seven seeded actual request-claim SIGKILL trials only",
+  "seed": 20261009,
+  "originalFixtureDirectory": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-request-claims-20261009-e46c72e5-4afc-4d12-bfa7-f7bcb71feaa2",
+  "sourceCommit": "205f293",
+  "entries": [
+    {
+      "path": "plan.json",
+      "bytes": 375,
+      "sha256": "6ec780c0323fb00b2123d49dc1797be639ab25bf582e8efde620f51868259e91",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "summary.json",
+      "bytes": 2041,
+      "sha256": "2ae67a491e27fbe78fded65b51c995004f553925905742fa882a32c0e49bf0cf",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0000/.codeswitch-dispatch/cbd8aee71dd76e612acddf49923bb1ff1d7f3ffac4115554c36a3e50f85db55e.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": false
+    },
+    {
+      "path": "trial-0000/boundaries.json",
+      "bytes": 89,
+      "sha256": "338129ea0eabb1f61aeb19b37c3b757ab312b0c6f7c124b4b524594b89d4649b",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0000/child-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0000/child-stdout.log",
+      "bytes": 441,
+      "sha256": "87d7768160710b6181e64f42703ed0f830c8627a1e75f01554ff8ae1c09e1ac9",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0000/claims.db",
+      "bytes": 516096,
+      "sha256": "e614588c5f2ce781cf6db66a1373a6dda3892c18cc545046287245ac9834612c",
+      "copiedToEvidence": false
+    },
+    {
+      "path": "trial-0000/input.json",
+      "bytes": 341,
+      "sha256": "14a354bb109d9d487a76bc8411e7c06d2811e1fffca7ba152754b3f3c64107b5",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0000/prior.json",
+      "bytes": 684,
+      "sha256": "6e0216a34ca12a583b759f3e05b5e46115c7b1187f7bf70d306391f2a6b00178",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0000/received-acks.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0000.json",
+      "bytes": 231,
+      "sha256": "f339c257fb7fd2d49a703d6568ff7e8ea7b803f1d15e37857c0f4dbad75da6d6",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0001/.codeswitch-dispatch/a145d021c8452c6b6cbdb2dfccfade1a3fba4ca1967a42404d71f60e918a4bff.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": false
+    },
+    {
+      "path": "trial-0001/boundaries.json",
+      "bytes": 38,
+      "sha256": "0d7f3619430af736568fd18a4fcb1fa425fc29ba533caa07effaa65549de6733",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0001/child-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0001/child-stdout.log",
+      "bytes": 228,
+      "sha256": "9774c562b16b7d1bf4a9c7a8373cb66c7ea73b34c80121832dc6b1c4ebc02693",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0001/claims.db",
+      "bytes": 516096,
+      "sha256": "4954871864046c97e566a2df8ad9f1d10bf4f32584292280d54ce3c3461fc29a",
+      "copiedToEvidence": false
+    },
+    {
+      "path": "trial-0001/input.json",
+      "bytes": 341,
+      "sha256": "56b0b801e660d28fef281ef9f33ef8fd2074830e7a82cfeb3093e4be163f2d31",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0001/prior.json",
+      "bytes": 684,
+      "sha256": "b9384236c993dc27a45ce476adf8958fe96c1ddcd9f4bd489f3dc3385368f792",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0001/received-acks.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0001.json",
+      "bytes": 226,
+      "sha256": "716eaf1a5c172977fe7395ba7d292dd05df431b4fc9b8e8ec6c30a87d3b0a529",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0002/.codeswitch-dispatch/31d4fd8aa513fe944dbdd21fbe24557a6bbc060acd29fc199488de15c6aecdfe.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": false
+    },
+    {
+      "path": "trial-0002/boundaries.json",
+      "bytes": 209,
+      "sha256": "7f77f20026bae9a741ef6db6e8ce773d31ac6def582de3fd42568be82cb829c1",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0002/child-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0002/child-stdout.log",
+      "bytes": 939,
+      "sha256": "d4463edd21f746359de13a72862da7f33cc776edb5bcdd861a2f548be62f4190",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0002/claims.db",
+      "bytes": 622592,
+      "sha256": "2960067fb595a2164dfcefbc69700afc4ee6ea59a25a510c3b5f803d42a1bf82",
+      "copiedToEvidence": false
+    },
+    {
+      "path": "trial-0002/input.json",
+      "bytes": 341,
+      "sha256": "8d9271828c5566c2914165128e690a2795273caf3e405ed3dbf665550ede3c7a",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0002/prior.json",
+      "bytes": 1025,
+      "sha256": "aa878d55bb25a9e8032574204410a410b04bd8ee25c0a1ed849bc1903a65da93",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0002/received-acks.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0002.json",
+      "bytes": 222,
+      "sha256": "fd06861c2ecef352be2e709d594a5fb32e391cce1fb1330df4f383a318380778",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0003/.codeswitch-dispatch/29ffb01f43e579417fdf02726137e9eb6fdaf14b5f9b487083f90aa6d7fa631f.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": false
+    },
+    {
+      "path": "trial-0003/boundaries.json",
+      "bytes": 23,
+      "sha256": "9d1785275ad51652f1e7064c6dfeb3de5435c616af447a925a2b746a548e384f",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0003/child-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0003/child-stdout.log",
+      "bytes": 159,
+      "sha256": "f5070101722c5d735d05ed79042a47c1869202e780563487b2aadf148ef47672",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0003/claims.db",
+      "bytes": 618496,
+      "sha256": "1c6f2d3da09e49a07fda70122736be0b03e090c8280dd0887a0fb21ae68fb589",
+      "copiedToEvidence": false
+    },
+    {
+      "path": "trial-0003/input.json",
+      "bytes": 341,
+      "sha256": "b52674091fc0241e630d2a89c61eefc2fcb326e436257a32366368e93def0e2a",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0003/prior.json",
+      "bytes": 1025,
+      "sha256": "9d1cc886f73682f0e0a9dfc06ca55e2450f9835ec7c5ccdfe9757e5c4ea4b06b",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0003/received-acks.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0003.json",
+      "bytes": 232,
+      "sha256": "a3c25b1f2c8c4396a62dfc5f3d244fd9d1fd9dfbaad916128d88cad2cc42c351",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0004/.codeswitch-dispatch/1e57ed288c820ddd19a705ba9e67181abdce9151c69fefda4eadc36694ee0f3a.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": false
+    },
+    {
+      "path": "trial-0004/boundaries.json",
+      "bytes": 220,
+      "sha256": "253ce207318111bee2b6191143b7b196e771f04268f56cddef9365a0c108f927",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0004/child-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0004/child-stdout.log",
+      "bytes": 1107,
+      "sha256": "d035f820b2b87286ce28da0b5a4852d4105cc2fc367a9b3baaa1d0136b43d15c",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0004/claims.db",
+      "bytes": 417792,
+      "sha256": "fe6b16e1869072b332fa3e1bf97aa1c72d0085b55680df172e99674077314fef",
+      "copiedToEvidence": false
+    },
+    {
+      "path": "trial-0004/input.json",
+      "bytes": 341,
+      "sha256": "9c08a8ec963450ea7ff99cc641b9f7dd39c40efef801b5613746a2621468fb94",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0004/prior.json",
+      "bytes": 343,
+      "sha256": "af9515d5584728600fb2fb75baf4a0f98b39e2fc437cbc617beec62363acda16",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0004/received-acks.jsonl",
+      "bytes": 77,
+      "sha256": "b6caf20e586be73ad29ab55a8c8c3414e9d27884af4a935ca876993d2a8d8ade",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0004.json",
+      "bytes": 221,
+      "sha256": "2941d8fdead709fee8c2b13142129ce102c1aba9c7a05bd04db8de79c5d84133",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0005/.codeswitch-dispatch/3dcede166405a5a9c5ab047a93d22c369835fa2cae2212946d2ce0d312de7fde.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": false
+    },
+    {
+      "path": "trial-0005/boundaries.json",
+      "bytes": 69,
+      "sha256": "a9f9b4cf4bb18140a431723ee3cabaad303b6badacd51447b009599e37dadf4d",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0005/child-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0005/child-stdout.log",
+      "bytes": 367,
+      "sha256": "f8782007d7f7e586ad83b338312e99e76c9592ca4d0f510d2f5542cb31bab760",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0005/claims.db",
+      "bytes": 618496,
+      "sha256": "0ed76924850a74d5d037f05a61a3a25c2dab7dc984064aa025e2d841c1f3c7fd",
+      "copiedToEvidence": false
+    },
+    {
+      "path": "trial-0005/input.json",
+      "bytes": 341,
+      "sha256": "dbc6bba3d650b1582d05cf69531df81aee5269f8198102a3ff6785da7ff68f4e",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0005/prior.json",
+      "bytes": 1025,
+      "sha256": "2944e50a25ef5e88f8c3aab600aec570145d04319af9b3f600ca3da96a942aac",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0005/received-acks.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0005.json",
+      "bytes": 227,
+      "sha256": "b2967f5a861c81bac97ebd878ba493f5c9b5bc46fca819344a2162b3ddd0b46d",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0006/.codeswitch-dispatch/b1d44a6c046e9b5ee564bcdf4904e4489bf21e9ac392bdcc6e8fdb57bfa9615e.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": false
+    },
+    {
+      "path": "trial-0006/boundaries.json",
+      "bytes": 197,
+      "sha256": "4e226c18359bdb968ae6b47e78913de1104ceddc706f506ffb3e54ba72a320f4",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0006/child-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0006/child-stdout.log",
+      "bytes": 873,
+      "sha256": "f4634d7e5697aa29ba0da9b80d535a286bc6dbb33165ff664ce54fe5163bb6f3",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0006/claims.db",
+      "bytes": 516096,
+      "sha256": "d1b553f624afd7026509390611c7f2423079485f952b81a60ed9105c637c706d",
+      "copiedToEvidence": false
+    },
+    {
+      "path": "trial-0006/input.json",
+      "bytes": 341,
+      "sha256": "b0e8c790c2d308b4cb7f40d37d6ce509af576797bdaabdc7cb6178b4254d4d91",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0006/prior.json",
+      "bytes": 684,
+      "sha256": "f0388df98597945283419185f3b9777ff39e408344bb78842f5f9a8a789671a9",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0006/received-acks.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "copiedToEvidence": true
+    },
+    {
+      "path": "trial-0006.json",
+      "bytes": 227,
+      "sha256": "97ef889ecb35e4410031cfdab24794c3fda4b1560f3291f20c3d227af6f58ce9",
+      "copiedToEvidence": true
+    }
+  ],
+  "databaseRetention": "Original synthetic databases remain in their temporary fixture directory; only their digests are copied here. This is not a product backup or cross-domain campaign qualification."
+}

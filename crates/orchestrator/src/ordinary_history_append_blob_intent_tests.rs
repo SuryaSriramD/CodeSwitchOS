@@ -369,23 +369,25 @@ fn identical_expected_hash_across_projects_is_shared_before_any_body_exists() {
     let f = Fixture::new();
     let root = f._directory.path().join("other-project");
     std::fs::create_dir(&root).unwrap();
-    let other: Uuid = f
+    use crate::service::projects::{OpenProjectRequest, ProjectOpenOperation};
+    let catalog = f.service.project_catalog(&f.session).unwrap();
+    let other = f
         .service
-        .execute(crate::Command {
-            command_id: Uuid::new_v4().to_string(),
-            expected_revision: f.service.snapshot().unwrap().revision,
-            actor: crate::Actor::User,
-            operation: crate::Operation::CreateProject {
-                name: "Other expected owner".into(),
-                root_path: root.to_string_lossy().into(),
+        .open_project(
+            &f.session,
+            &OpenProjectRequest {
+                command_id: Uuid::new_v4().to_string(),
+                expected_project_id: catalog.selected_project_id,
+                expected_project_revision: catalog.project_revision,
+                expected_catalog_revision: catalog.revision,
+                operation: ProjectOpenOperation::Register {
+                    name: "Other expected owner".into(),
+                    root_path: root.to_string_lossy().into(),
+                },
             },
-        })
+        )
         .unwrap()
-        .project
-        .unwrap()
-        .id
-        .parse()
-        .unwrap();
+        .project_id;
     let mut first = f.prepare();
     let mut second = f.prepare_for(other);
     interrupted(&f, &mut first, Point::IntentRetained);

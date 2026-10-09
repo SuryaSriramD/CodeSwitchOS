@@ -22,6 +22,7 @@ fn broker() -> (
     broker.entries.lock().unwrap().insert(
         request.probe_id,
         Entry {
+            task: None,
             view: ManagedRuntimeProbeView {
                 request: request.clone(),
                 control_revision: 1,
@@ -404,7 +405,7 @@ fn runtime_fixture() -> (tempfile::TempDir, Arc<Mutex<DesktopRuntime>>) {
     (directory, Arc::new(Mutex::new(runtime)))
 }
 #[test]
-fn observed_preparing_failure_requires_fresh_absence_read_before_explicit_same_id_retry() {
+fn pre_intent_failure_stays_read_only_and_new_core_still_refuses_history() {
     let (_directory, runtime) = runtime_fixture();
     let (broker, request) = broker();
     broker.update(
@@ -414,113 +415,39 @@ fn observed_preparing_failure_requires_fresh_absence_read_before_explicit_same_i
         false,
         None,
     );
-    let preparing = broker
-        .get(runtime.clone(), request.job_id)
-        .unwrap()
-        .unwrap();
-    assert!(preparing.live && !preparing.retryable_before_intent);
+    assert!(
+        broker
+            .get(Arc::clone(&runtime), request.job_id)
+            .unwrap()
+            .unwrap()
+            .live
+    );
     drop(QueuedProbe {
-        broker: broker.clone(),
+        broker: Arc::clone(&broker),
         probe_id: request.probe_id,
         finished: false,
     });
-    // Cached state alone never authorizes the special retry presentation.
-    assert!(
-        !broker
-            .view(request.probe_id)
-            .unwrap()
-            .retryable_before_intent
-    );
     let failed = broker
-        .get(runtime.clone(), request.job_id)
+        .get(Arc::clone(&runtime), request.job_id)
         .unwrap()
         .unwrap();
-    assert!(!failed.live && failed.history.is_none() && failed.retryable_before_intent);
+    assert!(!failed.live && failed.history.is_none() && !failed.retryable_before_intent);
     assert_eq!(failed.request, request);
-    // An explicit retry re-enters preparation and reruns current Ready guards;
-    // this empty executor must fail that guard, rather than return cached success.
-    assert!(broker
-        .start(
-            runtime.clone(),
-            &WorkspaceExecutor::new(),
+    let activity = crate::native_activity::NativeActivity::new();
+    let workspaces = WorkspaceExecutor::with_activity(&activity);
+    let same = broker
+        .start_retained(
+            &activity,
+            &workspaces,
+            || panic!("duplicate extracted runtime"),
             request.clone(),
-            PathBuf::from("/unused-helper")
         )
-        .is_err());
-    let retried = broker.view(request.probe_id).unwrap();
-    assert!(retried.control_revision > failed.control_revision);
-    assert!(!retried.live && retried.history.is_none());
+        .unwrap();
+    assert_eq!(same.control_revision, failed.control_revision);
     let (service, session) = inputs(&runtime).unwrap();
     assert!(service
         .managed_runtime_probe_absent(&session, &request)
         .unwrap());
     service.begin_execution_lifecycle().unwrap();
     assert!(broker.get(runtime, request.job_id).is_err());
-}
-#[test]
-fn same_id_retry_reservation_has_one_winner_and_never_reopens_uncertain_lanes() {
-    let (broker, request) = broker();
-    broker.update(
-        request.probe_id,
-        ManagedProbePhase::Interrupted,
-        false,
-        false,
-        None,
-    );
-    let revision = broker.view(request.probe_id).unwrap().control_revision;
-    let barrier = Arc::new(std::sync::Barrier::new(3));
-    let mut handles = vec![];
-    for _ in 0..2 {
-        let broker = broker.clone();
-        let barrier = barrier.clone();
-        let id = request.probe_id;
-        handles.push(thread::spawn(move || {
-            barrier.wait();
-            let mut entries = broker.entries.lock().unwrap();
-            reopen_before_intent(entries.get_mut(&id).unwrap(), Some(revision), true)
-        }));
-    }
-    barrier.wait();
-    assert_eq!(
-        handles
-            .into_iter()
-            .map(|h| usize::from(h.join().unwrap()))
-            .sum::<usize>(),
-        1
-    );
-    assert!(broker.view(request.probe_id).unwrap().live);
-}
-#[test]
-fn retry_rejects_history_stop_pending_commit_stale_revision_and_missing_absence_proof() {
-    for case in 0..10 {
-        let (broker, request) = broker();
-        broker.update(
-            request.probe_id,
-            ManagedProbePhase::Interrupted,
-            false,
-            false,
-            None,
-        );
-        let mut entries = broker.entries.lock().unwrap();
-        let entry = entries.get_mut(&request.probe_id).unwrap();
-        let mut revision = entry.view.control_revision;
-        let mut absent = true;
-        match case {
-            0 => absent = false,
-            1 => revision += 1,
-            2 => entry.view.history = Some(history(&request)),
-            3 => entry.stop_pending = true,
-            4 => entry.owner_pending = true,
-            5 => entry.stop.store(true, Ordering::Release),
-            6 => entry.view.stop_requested = true,
-            7 => entry.view.phase = ManagedProbePhase::Ended,
-            8 => entry.helper = Some(VolumeCancellation::default()),
-            _ => entry.view.persistence_pending = true,
-        }
-        assert!(
-            !reopen_before_intent(entry, Some(revision), absent),
-            "case {case}"
-        );
-        assert!(!entry.view.live);
-    }
 }

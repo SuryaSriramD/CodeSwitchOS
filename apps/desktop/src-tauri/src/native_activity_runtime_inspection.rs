@@ -498,7 +498,10 @@ impl Drop for Reply {
             .waiter = None;
     }
 }
-fn same_leases(original: &ApplicationLockLease, current: &ApplicationLockLease) -> Result<()> {
+pub(super) fn same_leases(
+    original: &ApplicationLockLease,
+    current: &ApplicationLockLease,
+) -> Result<()> {
     match (original, current) {
         (
             ApplicationLockLease::Retained {

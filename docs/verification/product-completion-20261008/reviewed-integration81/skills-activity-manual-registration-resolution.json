@@ -1,0 +1,26 @@
+{
+  "apps/desktop/src-tauri/src/native_activity.rs": [
+    [
+      "struct Inner {\n",
+      "struct Inner {\n    skills_saves: BTreeMap<Uuid, Arc<skills_save::Task>>,\n"
+    ],
+    [
+      "inner: Mutex::new(Inner {\n",
+      "inner: Mutex::new(Inner {\n                skills_saves: BTreeMap::new(),\n"
+    ],
+    [
+      "                | Family::Experiment\n        ) && inner.capture.is_some()",
+      "                | Family::Experiment\n                | Family::SkillsSave\n        ) && inner.capture.is_some()"
+    ],
+    [
+      "pub(crate) mod managed_probe;\n",
+      "pub(crate) mod managed_probe;\n\n#[path = \"native_activity_skills_save.rs\"]\npub(crate) mod skills_save;\n"
+    ]
+  ],
+  "apps/desktop/src-tauri/src/native_activity_resources.rs": [
+    [
+      "impl Resources {\n",
+      "impl Resources {\n    pub(crate) fn matches_skill_blobs(&self, blobs: &Arc<BlobStore>) -> bool {\n        matches!(self._scope, Scope::SkillsSave { .. }) && Arc::ptr_eq(&self._blobs, blobs)\n    }\n"
+    ]
+  ]
+}

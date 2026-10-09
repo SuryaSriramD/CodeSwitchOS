@@ -208,6 +208,13 @@ export interface SkillDirectoryApi {
   chooseSkillDirectory(request: SkillDirectoryChooseRequest): Promise<SkillDirectorySelection | null>;
   previewSkillDirectory(request: SkillDirectoryPreviewRequest): Promise<SkillPreview>;
 }
+export interface SkillSaveHistoryCursor { projectId: string; afterSequence: string; throughSequence: string }
+export interface SkillSaveHistoryRequest { projectId: string; cursor: SkillSaveHistoryCursor | null }
+export interface SkillSaveHistoryEntry { eventSequence: string; receipt: SkillSaveReceipt | null; unavailable: boolean }
+export interface SkillSaveHistoryPage {
+  projectId: string; throughSequence: string; nextCursor: SkillSaveHistoryCursor | null;
+  entries: SkillSaveHistoryEntry[]; complete: false; executionAvailable: false;
+}
 export interface SkillsHubApi extends LearningApi, Partial<SkillDirectoryApi> {
   previewSkillBundle(request: SkillPreviewRequest): Promise<SkillPreview>;
   importSkillBundle(request: SkillImportRequest): Promise<SkillReceipt>;
@@ -217,4 +224,6 @@ export interface SkillsHubApi extends LearningApi, Partial<SkillDirectoryApi> {
   getSkillReceipt(request: SkillReceiptRequest): Promise<SkillReceipt | null>;
   saveSkillBundle(request: SkillSaveRequest): Promise<SkillSaveView>;
   inspectSkillBundleSave(request: SkillSaveRequest): Promise<SkillSaveView>;
+  getSkillSaveHistory(request: SkillSaveHistoryRequest): Promise<SkillSaveHistoryPage>;
+  inspectSkillSaveHistory(request: SkillSaveRequest): Promise<SkillSaveReceipt | null>;
 }

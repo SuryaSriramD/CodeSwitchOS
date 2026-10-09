@@ -1,0 +1,27 @@
+{
+  "name": "checkpoint-search-joined",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "checkpoint_search_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T13:28:27.946Z",
+  "finishedAt": "2026-10-09T13:28:34.844Z",
+  "durationMs": 6898,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "fae7efc15650e5b0bc7b9ff02ccd77cb028d9b22b1311add6359f9c0518e7143",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

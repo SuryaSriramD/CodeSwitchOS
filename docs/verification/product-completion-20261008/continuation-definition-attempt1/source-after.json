@@ -1,0 +1,9 @@
+{
+  "sourceDirectory": "/private/tmp/continuation-benchmark-fixtures-20261010/edited",
+  "files": {
+    "scripts/continuation-benchmark-cases.mjs": "c484e859fb8a64478c406ffae5ab70d510f612f2acc9a76ce17f5415fc691ca1",
+    "scripts/continuation-benchmark.mjs": "429a2bd3a755df1e34fa081d7c271306defb9ac4b1d31b5828d6ee29993e7580",
+    "scripts/continuation-benchmark.test.mjs": "a092bf509eac4b06caaaf5bff76ed9da734b135ce4d1584b09e60d5dd05e94fe",
+    "docs/continuation-benchmark.md": "3de03e1de09ad1dd7c49ea47ee0e7e51af9739636eb36dc09a0b9c44d863944c"
+  }
+}

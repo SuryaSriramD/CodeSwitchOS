@@ -467,6 +467,7 @@ impl Store {
         if turn.identity != metadata.identity {
             return Err(Error::IntegrityFailed);
         }
+        crate::evidence_read_budget::archive_body(&turn.body)?;
         let bytes = match blobs.get(&turn.body) {
             Ok(bytes) => bytes,
             Err(Error::Io(error)) if error.kind() == std::io::ErrorKind::NotFound => {

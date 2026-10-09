@@ -1,0 +1,27 @@
+{
+  "name": "checkpoint-exports",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "chat_export::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T13:28:34.847Z",
+  "finishedAt": "2026-10-09T13:28:40.866Z",
+  "durationMs": 6018,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "4b7ca0b62fa668c0795eb4eb1e875ba6f95b3e1ef54ba3a1b853dfd695d4fa03",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

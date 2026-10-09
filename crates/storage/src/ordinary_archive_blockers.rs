@@ -656,3 +656,5 @@ impl Store {
 #[cfg(test)]
 #[path = "ordinary_archive_blockers_tests.rs"]
 mod tests;
+
+pub(in crate::ordinary_archive) use resolution::capture_blocker_controls;

@@ -1,7 +1,13 @@
 //! One explicit probe task on an already-retained fresh workspace owner.
 //! UI navigation owns neither the closure nor the native process.
 use crate::{
-    workspace_executor::WorkspaceOwnerPhase, DesktopRuntime, DesktopState, WorkspaceExecutor,
+    native_activity::{
+        managed_probe::{Run, Task},
+        resources::Scope,
+        Family, NativeActivity,
+    },
+    workspace_executor::WorkspaceOwnerPhase,
+    DesktopRuntime, DesktopState, WorkspaceExecutor,
 };
 use codeswitch_orchestrator::{
     execution::CoreSession,
@@ -19,7 +25,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{
         atomic::{AtomicBool, Ordering},
-        Arc, Mutex,
+        Arc, Mutex, Weak,
     },
     thread,
     time::Duration,
@@ -62,6 +68,7 @@ pub(crate) struct ManagedProbeReadRequest {
     job_id: Uuid,
 }
 struct Entry {
+    task: Option<Weak<Task>>,
     view: ManagedRuntimeProbeView,
     stop: Arc<AtomicBool>,
     helper: Option<VolumeCancellation>,
@@ -119,12 +126,91 @@ fn inputs(
     Ok((Arc::clone(&r.service), Arc::clone(&r.execution_session)))
 }
 impl ManagedRuntimeProbeBroker {
-    pub fn start(
+    pub(crate) fn existing(
+        &self,
+        request: &StartManagedRuntimeProbeRequest,
+    ) -> Result<Option<ManagedRuntimeProbeView>, String> {
+        let entries = self.entries.lock().map_err(|_| UNAVAILABLE)?;
+        if let Some(entry) = entries.get(&request.probe_id) {
+            if entry.view.request != *request {
+                return Err(UNAVAILABLE.into());
+            }
+            return Ok(Some(entry.view.clone()));
+        }
+        if entries.values().any(|e| {
+            e.view.request.command_id == request.command_id
+                || e.view.request.job_id == request.job_id
+        }) {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(None)
+    }
+    fn reserve(
+        &self,
+        request: &StartManagedRuntimeProbeRequest,
+    ) -> Result<Arc<AtomicBool>, String> {
+        let mut entries = self.entries.lock().map_err(|_| UNAVAILABLE)?;
+        if self.shutdown.load(Ordering::Acquire)
+            || entries.len() >= MAX_OWNERS
+            || entries.values().any(|e| {
+                e.view.request.probe_id == request.probe_id
+                    || e.view.request.command_id == request.command_id
+                    || e.view.request.job_id == request.job_id
+            })
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        let stop = Arc::new(AtomicBool::new(false));
+        entries.insert(
+            request.probe_id,
+            Entry {
+                task: None,
+                view: ManagedRuntimeProbeView {
+                    request: request.clone(),
+                    control_revision: 1,
+                    phase: ManagedProbePhase::Preparing,
+                    live: true,
+                    stop_requested: false,
+                    persistence_pending: false,
+                    history: None,
+                    issue: None,
+                    execution_available: false,
+                    retryable_before_intent: false,
+                },
+                stop: Arc::clone(&stop),
+                helper: None,
+                stops: BTreeMap::new(),
+                stop_pending: false,
+                owner_pending: false,
+            },
+        );
+        Ok(stop)
+    }
+    #[cfg(test)]
+    pub(crate) fn fixture_reserve(
+        &self,
+        request: &StartManagedRuntimeProbeRequest,
+    ) -> Arc<AtomicBool> {
+        self.reserve(request).unwrap()
+    }
+    pub(crate) fn bind_task(&self, task: &Arc<Task>) -> Result<(), String> {
+        let mut entries = self.entries.lock().map_err(|_| UNAVAILABLE)?;
+        let entry = entries.get_mut(&task.request.probe_id).ok_or(UNAVAILABLE)?;
+        if entry.task.is_some()
+            || entry.view.request != task.request
+            || !Arc::ptr_eq(&entry.stop, &task.stop)
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        entry.task = Some(Arc::downgrade(task));
+        Ok(())
+    }
+    pub(crate) fn start_retained(
         self: &Arc<Self>,
-        runtime: Arc<Mutex<DesktopRuntime>>,
-        workspaces: &WorkspaceExecutor,
+        activity: &Arc<NativeActivity>,
+        workspaces: &Arc<WorkspaceExecutor>,
+        runtime: impl FnOnce() -> Result<Arc<Mutex<DesktopRuntime>>, String>,
         request: StartManagedRuntimeProbeRequest,
-        helper: PathBuf,
     ) -> Result<ManagedRuntimeProbeView, String> {
         if [request.command_id, request.probe_id, request.job_id]
             .iter()
@@ -133,65 +219,46 @@ impl ManagedRuntimeProbeBroker {
         {
             return Err(UNAVAILABLE.into());
         }
-        let (service, session) = inputs(&runtime)?;
-        if self.shutdown.load(Ordering::Acquire) {
-            return Err(UNAVAILABLE.into());
+        if let Some(view) = self.existing(&request)? {
+            return Ok(view);
         }
-        let retry_revision = self
-            .entries
-            .lock()
-            .map_err(|_| UNAVAILABLE)?
-            .get(&request.probe_id)
-            .filter(|entry| entry.view.request == request && retryable_entry(entry))
-            .map(|entry| entry.view.control_revision);
-        let absent = if retry_revision.is_some() {
-            service
-                .managed_runtime_probe_absent(&session, &request)
-                .map_err(|_| UNAVAILABLE)?
-        } else {
-            false
-        };
-        {
-            let mut entries = self.entries.lock().map_err(|_| UNAVAILABLE)?;
-            if let Some(entry) = entries.get_mut(&request.probe_id) {
-                if entry.view.request != request {
-                    return Err(UNAVAILABLE.into());
-                }
-                if !reopen_before_intent(entry, retry_revision, absent) {
-                    return Ok(entry.view.clone());
-                }
-            } else {
-                if entries.len() >= MAX_OWNERS
-                    || entries
-                        .values()
-                        .any(|e| e.view.request.job_id == request.job_id)
-                {
-                    return Err(UNAVAILABLE.into());
-                }
-                entries.insert(
-                    request.probe_id,
-                    Entry {
-                        view: ManagedRuntimeProbeView {
-                            request: request.clone(),
-                            control_revision: 1,
-                            phase: ManagedProbePhase::Preparing,
-                            live: true,
-                            stop_requested: false,
-                            persistence_pending: false,
-                            history: None,
-                            issue: None,
-                            execution_available: false,
-                            retryable_before_intent: false,
-                        },
-                        stop: Arc::new(AtomicBool::new(false)),
-                        helper: None,
-                        stops: BTreeMap::new(),
-                        stop_pending: false,
-                        owner_pending: false,
-                    },
-                );
-            }
+        let mut ticket = activity.admit(Family::ManagedProbe, request.command_id)?;
+        let stop = self.reserve(&request)?;
+        let result = (|| {
+            let runtime = runtime()?;
+            let resources = ticket.bind_runtime(
+                &runtime,
+                Scope::ManagedProbe {
+                    command: request.command_id,
+                    probe: request.probe_id,
+                    job: request.job_id,
+                    revision: request.expected_job_revision,
+                },
+            )?;
+            ticket.begin()?;
+            let admission =
+                ticket.managed_probe(&resources, &runtime, self, workspaces, &request, &stop)?;
+            admission.bind()?;
+            admission.spawn(|original| original.broker.start_original(original).map(|_| ()))
+        })();
+        if result.is_err() {
+            stop.store(true, Ordering::Release);
+            self.update(
+                request.probe_id,
+                ManagedProbePhase::Interrupted,
+                false,
+                false,
+                None,
+            );
         }
+        self.view(request.probe_id)
+    }
+    fn start_original(self: &Arc<Self>, original: &Run) -> Result<ManagedRuntimeProbeView, String> {
+        original.validate_current()?;
+        let request = original.request.clone();
+        let service = Arc::clone(original.resources.service());
+        let session = Arc::clone(original.resources.session());
+        let workspaces = &original.workspaces;
         let mut ticket = QueuedProbe {
             broker: Arc::clone(self),
             probe_id: request.probe_id,
@@ -225,6 +292,14 @@ impl ManagedRuntimeProbeBroker {
         }) {
             return Err(UNAVAILABLE.into());
         }
+        // Exact completed/pending historical receipt lookup above never opens
+        // installation files or measures a new helper. Only this new original
+        // may reach the fixed native resolver.
+        original.validate_current()?;
+        let helper = packaged_helper(
+            &std::env::current_exe().map_err(|_| UNAVAILABLE)?,
+            tauri::is_dev(),
+        )?;
         let prepared = service
             .prepare_managed_runtime_probe(&session, &request, &helper, env!("CARGO_PKG_VERSION"))
             .map_err(|_| UNAVAILABLE)?;
@@ -263,10 +338,14 @@ impl ManagedRuntimeProbeBroker {
             .ok_or(UNAVAILABLE)?
             .stop
             .clone();
+        let queued_original = original.claim_queue()?;
         workspaces.submit_controlled(
             &job.to_string(),
             Box::new(move |workspace, turn, helper_cancel| {
                 let mut ticket = ticket;
+                let queued_original = queued_original
+                    .enter()
+                    .map_err(codeswitch_orchestrator::Error::Permission)?;
                 if let Ok(mut entries) = ticket.broker.entries.lock() {
                     if let Some(entry) = entries.get_mut(&id) {
                         entry.helper = Some(helper_cancel.clone());
@@ -296,6 +375,7 @@ impl ManagedRuntimeProbeBroker {
                 drop(owner);
                 ticket.broker.update(id, phase, false, pending, None);
                 ticket.finished = true;
+                queued_original.returned();
                 // Native startup is not an observational lifecycle operation. Even
                 // completed typed facts leave the workspace's mutation fence active.
                 Err(codeswitch_orchestrator::Error::Permission(
@@ -380,35 +460,13 @@ impl ManagedRuntimeProbeBroker {
         let history = service
             .managed_runtime_probe_history(&session, job)
             .map_err(|_| UNAVAILABLE)?;
-        let candidate = self
-            .entries
-            .lock()
-            .map_err(|_| UNAVAILABLE)?
-            .values()
-            .find(|entry| entry.view.request.job_id == job && retryable_entry(entry))
-            .map(|entry| (entry.view.request.clone(), entry.view.control_revision));
-        let absent = if history.is_none() {
-            if let Some((request, _)) = &candidate {
-                service
-                    .managed_runtime_probe_absent(&session, request)
-                    .map_err(|_| UNAVAILABLE)?
-            } else {
-                false
-            }
-        } else {
-            false
-        };
         let entries = self.entries.lock().map_err(|_| UNAVAILABLE)?;
         if let Some(entry) = entries.values().find(|e| e.view.request.job_id == job) {
             let mut view = entry.view.clone();
             if let Some(saved) = history {
                 merge_history(&mut view, saved)?;
             }
-            view.retryable_before_intent = absent
-                && retryable_entry(entry)
-                && candidate.as_ref().is_some_and(|(request, revision)| {
-                    request == &view.request && *revision == entry.view.control_revision
-                });
+            view.retryable_before_intent = false;
             return Ok(Some(view));
         }
         Ok(history.map(|history| ManagedRuntimeProbeView {
@@ -426,7 +484,6 @@ impl ManagedRuntimeProbeBroker {
     }
     pub fn stop(
         &self,
-        runtime: Arc<Mutex<DesktopRuntime>>,
         request: StopManagedRuntimeProbeRequest,
     ) -> Result<ManagedRuntimeProbeView, String> {
         if [request.command_id, request.job_id, request.probe_id]
@@ -453,6 +510,8 @@ impl ManagedRuntimeProbeBroker {
                 }
                 entry.stops.insert(request.command_id, request.clone());
                 entry.stop_pending = true;
+                entry.view.persistence_pending = true;
+                entry.view.issue = Some(UNCERTAIN.into());
                 entry.stop.store(true, Ordering::Release);
                 if let Some(helper) = &entry.helper {
                     helper.cancel();
@@ -466,34 +525,9 @@ impl ManagedRuntimeProbeBroker {
                 return Err(UNAVAILABLE.into());
             }
         }
-        let (service, session) = inputs(&runtime)?;
-        match service.stop_managed_runtime_probe(&session, &request) {
-            Ok(history) => {
-                if let Ok(mut entries) = self.entries.lock() {
-                    if let Some(entry) = entries.get_mut(&request.probe_id) {
-                        if merge_history(&mut entry.view, history).is_err() {
-                            return Err(UNAVAILABLE.into());
-                        }
-                        entry.stop_pending = false;
-                        entry.view.persistence_pending = entry.owner_pending;
-                    }
-                }
-            }
-            Err(_) => {
-                if let Ok(mut entries) = self.entries.lock() {
-                    if let Some(entry) = entries.get_mut(&request.probe_id) {
-                        entry.view.persistence_pending = true;
-                        entry.view.issue = Some(UNCERTAIN.into());
-                        return Ok(entry.view.clone());
-                    }
-                }
-                return Err(UNAVAILABLE.into());
-            }
-        }
-        self.get(runtime, request.job_id)?
-            .ok_or_else(|| UNAVAILABLE.into())
+        self.view(request.probe_id)
     }
-    fn view(&self, id: Uuid) -> Result<ManagedRuntimeProbeView, String> {
+    pub(crate) fn view(&self, id: Uuid) -> Result<ManagedRuntimeProbeView, String> {
         self.entries
             .lock()
             .map_err(|_| UNAVAILABLE)?
@@ -501,7 +535,7 @@ impl ManagedRuntimeProbeBroker {
             .map(|e| e.view.clone())
             .ok_or_else(|| UNAVAILABLE.into())
     }
-    fn update(
+    pub(crate) fn update(
         &self,
         id: Uuid,
         phase: ManagedProbePhase,
@@ -568,30 +602,6 @@ impl ManagedRuntimeProbeBroker {
             }
         }
     }
-}
-
-fn retryable_entry(entry: &Entry) -> bool {
-    !entry.view.live
-        && entry.view.phase == ManagedProbePhase::Interrupted
-        && entry.view.history.is_none()
-        && !entry.view.persistence_pending
-        && !entry.view.stop_requested
-        && !entry.stop.load(Ordering::Acquire)
-        && entry.stops.is_empty()
-        && !entry.stop_pending
-        && !entry.owner_pending
-        && entry.helper.is_none()
-}
-fn reopen_before_intent(entry: &mut Entry, revision: Option<u64>, absent: bool) -> bool {
-    if !absent || revision != Some(entry.view.control_revision) || !retryable_entry(entry) {
-        return false;
-    }
-    entry.view.control_revision = entry.view.control_revision.saturating_add(1);
-    entry.view.phase = ManagedProbePhase::Preparing;
-    entry.view.live = true;
-    entry.view.retryable_before_intent = false;
-    entry.view.issue = None;
-    true
 }
 
 /// Authorization and observation are separate durable receipts. Merge each
@@ -675,27 +685,14 @@ pub(crate) async fn start_managed_runtime_probe(
     state: State<'_, DesktopState>,
     request: StartManagedRuntimeProbeRequest,
 ) -> Result<ManagedRuntimeProbeView, String> {
-    let runtime = state.startup.runtime()?;
-    let broker = Arc::clone(&state.managed_probes);
-    let workspaces = Arc::clone(&state.workspaces);
-    tauri::async_runtime::spawn_blocking(move || {
-        if let Some(view) = broker.get(Arc::clone(&runtime), request.job_id)? {
-            if view.request != request {
-                return Err(UNAVAILABLE.into());
-            }
-            if !view.retryable_before_intent {
-                return Ok(view);
-            }
-        }
-        let helper = packaged_helper(
-            &std::env::current_exe().map_err(|_| UNAVAILABLE)?,
-            tauri::is_dev(),
-        )?;
-        broker.start(runtime, &workspaces, request, helper)
-    })
-    .await
-    .map_err(|_| UNCERTAIN.to_string())?
+    state.managed_probes.start_retained(
+        &state.native_activity,
+        &state.workspaces,
+        || state.startup.runtime(),
+        request,
+    )
 }
+
 #[tauri::command]
 pub(crate) async fn get_managed_runtime_probe(
     state: State<'_, DesktopState>,
@@ -712,11 +709,7 @@ pub(crate) async fn stop_managed_runtime_probe(
     state: State<'_, DesktopState>,
     request: StopManagedRuntimeProbeRequest,
 ) -> Result<ManagedRuntimeProbeView, String> {
-    let runtime = state.startup.runtime()?;
-    let broker = Arc::clone(&state.managed_probes);
-    tauri::async_runtime::spawn_blocking(move || broker.stop(runtime, request))
-        .await
-        .map_err(|_| UNCERTAIN.to_string())?
+    state.managed_probes.stop(request)
 }
 
 #[cfg(test)]

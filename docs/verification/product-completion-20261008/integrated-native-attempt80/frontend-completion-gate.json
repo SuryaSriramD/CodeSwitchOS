@@ -1,0 +1,7 @@
+{
+  "waitStarted": "2026-10-09T12:12:13.657Z",
+  "finishedAt": "2026-10-09T12:12:13.707Z",
+  "frontendResult": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/docs/verification/product-completion-20261008/skills-evidence-frontend-attempt15/result.json",
+  "status": "passed",
+  "reason": "Do not overlap native deadline diagnostics with UI qualification"
+}

@@ -1,0 +1,32 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "checkpoint_search_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+Private runner staged: f7c1bc29c2378b0b5bb731c7fcf13f9c2f30f1417b6097a9f214cd8afc23da15
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 2 tests
+test direct_chat::archive_codec::store_fixture::checkpoint_search_tests::actual_catalog_and_codec_search_reads_exact_checkpoint_without_legacy_inner_or_owner_discovery ... ok
+test direct_chat::archive_codec::store_fixture::checkpoint_search_tests::actual_original_reference_refuses_later_source_revision_body_loss_and_revoked_access ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1092 filtered out; finished in 4.98s
+

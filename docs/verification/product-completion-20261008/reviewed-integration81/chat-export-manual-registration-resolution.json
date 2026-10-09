@@ -1,0 +1,38 @@
+{
+  "apps/desktop/src-tauri/src/native_activity.rs": [
+    [
+      "pub(crate) mod experiment_task;\n",
+      "pub(crate) mod experiment_task;\n\n#[path = \"native_activity_chat_export.rs\"]\npub(crate) mod chat_export;\n"
+    ],
+    [
+      "pub(crate) enum Family {\n",
+      "pub(crate) enum Family {\n    ChatExport,\n"
+    ],
+    [
+      "struct Inner {\n",
+      "struct Inner {\n    export_tasks: BTreeMap<Uuid, Arc<chat_export::Task>>,\n    export_controls: BTreeMap<Uuid, chat_export::Control>,\n"
+    ],
+    [
+      "inner: Mutex::new(Inner {\n",
+      "inner: Mutex::new(Inner {\n                export_tasks: BTreeMap::new(),\n                export_controls: BTreeMap::new(),\n"
+    ],
+    [
+      "\n            Family::ProjectCapture\n",
+      "\n            Family::ChatExport\n                | Family::ProjectCapture\n"
+    ],
+    [
+      "\n                Family::ProjectCapture\n",
+      "\n                Family::ChatExport\n                    | Family::ProjectCapture\n"
+    ]
+  ],
+  "apps/desktop/src-tauri/src/native_activity_resources.rs": [
+    [
+      "pub(crate) enum Scope {\n",
+      "pub(crate) enum Scope {\n    ChatExport {\n        project: Uuid,\n        original: Uuid,\n    },\n"
+    ],
+    [
+      "        match (self, family) {\n",
+      "        match (self, family) {\n            (Self::ChatExport { project, original }, Family::ChatExport) => {\n                !project.is_nil() && !original.is_nil()\n            }\n"
+    ]
+  ]
+}

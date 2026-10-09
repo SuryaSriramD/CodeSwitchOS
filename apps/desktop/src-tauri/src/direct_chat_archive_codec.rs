@@ -53,6 +53,8 @@ pub(super) mod runtime;
 pub(super) mod send;
 #[path = "direct_chat_archive_status.rs"]
 pub(super) mod status;
+#[path = "direct_chat_archive_submit_recovery.rs"]
+pub(super) mod submit_recovery;
 #[cfg(test)]
 #[path = "direct_chat_archive_codec_tests.rs"]
 mod tests;

@@ -197,20 +197,10 @@ impl NativeRunner {
     /// WNOWAIT preserves its numeric identity; external reaping refuses rather
     /// than adopting any subsequently recycled process. No signaling authority.
     pub(crate) fn verify_unreaped_running(&mut self) -> io::Result<()> {
-        if self.reaped {
-            return Err(io::Error::other("Original child is no longer running"));
-        }
-        match peek_exit(self.child.id()) {
-            Ok(None) => Ok(()),
-            Ok(Some(_)) => Err(io::Error::other("Original child is no longer running")),
-            Err(error) => {
-                if error.raw_os_error() == Some(libc::ECHILD) {
-                    // Match poll(): a foreign reaper invalidates later numeric
-                    // signaling, including Drop cleanup.
-                    self.reaped = true;
-                }
-                Err(error)
-            }
+        if self.original_exit()?.is_none() {
+            Ok(())
+        } else {
+            Err(io::Error::other("Original child is no longer running"))
         }
     }
 
@@ -316,15 +306,7 @@ impl NativeRunner {
 
     pub fn poll(&mut self) -> io::Result<Option<ExitStatus>> {
         self.drain()?;
-        match peek_exit(self.child.id()) {
-            Err(error) if error.raw_os_error() == Some(libc::ECHILD) => {
-                // An external SIGCHLD reaper violated runner ownership. Never
-                // signal this numeric PID again because it may have recycled.
-                self.reaped = true;
-                Err(error)
-            }
-            result => result,
-        }
+        self.original_exit()
     }
 
     /// Wait up to the deadline. Timeout kills this process group and returns an
@@ -353,7 +335,7 @@ impl NativeRunner {
         grace: Duration,
         mut sink: Option<&mut dyn FnMut(OutputChunk) -> io::Result<()>>,
     ) -> io::Result<()> {
-        signal_group(self.child.id(), libc::SIGTERM)?;
+        self.signal_original_group(libc::SIGTERM)?;
         let deadline = Instant::now() + grace;
         loop {
             if Instant::now() >= deadline {
@@ -402,9 +384,18 @@ impl NativeRunner {
         mut self,
         cancelled: bool,
         timed_out: bool,
+        sink: Option<&mut dyn FnMut(OutputChunk) -> io::Result<()>>,
+    ) -> io::Result<ProcessOutcome> {
+        self.finish_retained(cancelled, timed_out, sink)
+    }
+
+    fn finish_retained(
+        &mut self,
+        cancelled: bool,
+        timed_out: bool,
         mut sink: Option<&mut dyn FnMut(OutputChunk) -> io::Result<()>>,
     ) -> io::Result<ProcessOutcome> {
-        signal_group(self.child.id(), libc::SIGKILL)?;
+        self.signal_original_group(libc::SIGKILL)?;
         let status = self.child.wait()?;
         self.reaped = true;
         let deadline = Instant::now() + Duration::from_millis(250);
@@ -466,11 +457,7 @@ impl NativeRunner {
 
 impl Drop for NativeRunner {
     fn drop(&mut self) {
-        if !self.reaped {
-            let _ = signal_group(self.child.id(), libc::SIGKILL);
-            let _ = self.child.kill();
-            let _ = self.child.wait();
-        }
+        self.cleanup_original_on_drop();
     }
 }
 
@@ -506,6 +493,8 @@ fn peek_exit(id: u32) -> io::Result<Option<ExitStatus>> {
 }
 
 fn signal_group(id: u32, signal: i32) -> io::Result<()> {
+    #[cfg(test)]
+    original_cleanup::record_signal_attempt();
     // Each child becomes a new process-group leader atomically at spawn. The
     // negative PID addresses only that group's members, never the caller's group.
     let result = unsafe { libc::kill(-(id as i32), signal) };
@@ -943,3 +932,12 @@ os._exit(0)
 #[path = "runner_retained_observation.rs"]
 mod retained_observation;
 pub use retained_observation::{RetainedExitObservation, RetainedProcessObservation};
+
+#[path = "runner_original_cleanup.rs"]
+mod original_cleanup;
+
+#[cfg(test)]
+pub(crate) use original_cleanup::SignalAttempts;
+
+#[path = "runner_retained_cleanup.rs"]
+mod retained_cleanup;

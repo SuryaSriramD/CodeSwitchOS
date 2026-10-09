@@ -1,0 +1,48 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "runtime_inspection::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+Private runner staged: f7c1bc29c2378b0b5bb731c7fcf13f9c2f30f1417b6097a9f214cd8afc23da15
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 18 tests
+test native_activity::runtime_inspection::tests::callback_panic_and_ordinary_return_keep_recovery_even_after_actual_join ... ok
+test native_activity::runtime_inspection::tests::collection_closing_after_spawn_keeps_original_handle_but_never_releases_start ... ok
+test native_activity::runtime_inspection::tests::complete_original_task_retention_is_bounded_and_overflow_remains_unknown ... ok
+test native_activity::runtime_inspection::tests::completed_result_cannot_be_recovered_under_replaced_service_or_new_core ... ok
+test native_activity::runtime_inspection::tests::dropped_ipc_reply_retains_actual_task_resources_and_exact_result_without_reprobe ... ok
+test native_activity::runtime_inspection::tests::foreign_runtime_container_and_selected_lease_loss_are_not_current_binding ... ok
+test native_activity::runtime_inspection::tests::historical_pending_and_completed_records_never_recreate_a_native_probe ... ok
+test native_activity::runtime_inspection::tests::original_native_resources_do_not_cycle_through_thread_or_reply ... ok
+test native_activity::runtime_inspection::tests::original_thread_tls_teardown_never_joins_under_task_or_ledger_mutex ... ok
+test native_activity::runtime_inspection::tests::registration_failure_before_runtime_extraction_is_sticky_and_never_reminted ... ok
+test native_activity::runtime_inspection::tests::replacement_service_core_blob_or_base_refuses_before_original_worker_start ... ok
+test native_activity::runtime_inspection::tests::start_failure_and_closed_registration_keep_original_unavailable ... ok
+test native_activity::runtime_inspection::tests::wrong_nil_reused_or_foreign_broker_identity_cannot_substitute_an_original ... ok
+test runtime_inspection::tests::busy_probe_leaves_history_readable_and_rejects_new_probe_before_intent ... ok
+test runtime_inspection::tests::duplicate_and_panicked_probe_restore_history_without_reprobe ... ok
+test runtime_inspection::tests::failed_commit_retains_exact_result_for_retry_without_probe ... ok
+test runtime_inspection::tests::no_probe_recovery_commits_only_the_original_retained_completion ... ok
+test runtime_inspection::tests::original_recovery_is_no_probe_and_retains_missing_or_pending_identity ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 1076 filtered out; finished in 21.14s
+

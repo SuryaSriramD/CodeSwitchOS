@@ -1,0 +1,53 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "check_inbox::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.39s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 10 tests
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::actual_command_outcomes_reach_supervisor_selector_and_normalized_wire_without_validation ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::changed_supervisor_preserves_exact_historical_ack_but_blocks_new_old_plan_route ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::competing_encrypted_connections_keep_one_route_and_trigger_membership ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::exact_observed_source_survives_finished_head_and_new_core_without_owner_restore ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::fabricated_core_summary_and_foreign_recipient_cannot_supply_check_authority ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::one_slot_immutable_key_discovery_is_fair_and_defers_new_lower_keys_to_next_pass ... FAILED
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::pending_batch_is_revisited_and_idle_restart_has_no_duplicate_route_or_scan_write ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::post_observation_catalog_revocation_does_not_rewrite_sampled_original_flags ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::replaced_check_head_is_visible_unavailable_and_does_not_starve_another_key ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::route_before_commit_and_lost_ack_recover_one_original_position_after_reopen ... ok
+
+failures:
+
+---- worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::one_slot_immutable_key_discovery_is_fair_and_defers_new_lower_keys_to_next_pass stdout ----
+
+thread 'worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::one_slot_immutable_key_discovery_is_fair_and_defers_new_lower_keys_to_next_pass' (10431425) panicked at crates/orchestrator/src/worker_artifact/../team_check_inbox_tests.rs:513:5:
+assertion failed: matches!(f.service.store.commit(&key, 0, &command_id, &value, &[]),
+    Err(codeswitch_storage::Error::InvalidInput))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::one_slot_immutable_key_discovery_is_fair_and_defers_new_lower_keys_to_next_pass
+
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 2058 filtered out; finished in 284.70s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

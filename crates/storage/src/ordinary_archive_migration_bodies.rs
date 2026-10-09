@@ -794,3 +794,5 @@ impl Store {
 #[cfg(test)]
 #[path = "ordinary_archive_migration_bodies_tests.rs"]
 mod tests;
+
+pub(in crate::ordinary_archive) use blockers::capture_blocker_controls;

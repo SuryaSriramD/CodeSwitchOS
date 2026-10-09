@@ -242,12 +242,35 @@ fn frozen_content_intent_preserves_manifest_original_without_live_digest() {
         )
         .unwrap();
     assert!(!receipt.receipt.duplicate);
-    assert!(f
+    let census = f
         .store
         .observe_archive_domain_origins(&gate, &blobs)
-        .unwrap()
-        .blockers()
-        .is_empty());
+        .unwrap();
+    // Bounded fixture-only evidence: keep the complete readiness assertion, and
+    // identify protected control-family omissions without logging content.
+    let control_keys = {
+        let c = f.store.lock().unwrap();
+        let mut query = c.prepare("SELECT projection_key FROM projections WHERE projection_key >= 'ordinary.archive.v1.' AND projection_key < 'ordinary.archive.v1/' ORDER BY projection_key LIMIT 65").unwrap();
+        let keys = query
+            .query_map([], |row| row.get::<_, String>(0))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        keys.into_iter()
+            .filter(|key| {
+                census.blockers().iter().any(|blocker| {
+                    matches!(blocker,
+                ArchiveDomainAccountingBlocker::UnsupportedArchiveRecord { key_digest }
+                    if *key_digest == hex::encode(Sha256::digest(key.as_bytes())))
+                })
+            })
+            .take(16)
+            .collect::<Vec<_>>()
+    };
+    assert!(census.blockers().is_empty(),
+        "frozen census blockers (first 16 of {}): {:?}; unsupported fixture keys (at most 16): {:?}",
+        census.blockers().len(), census.blockers().iter().take(16).collect::<Vec<_>>(), control_keys);
+
     let after = request_claims::original_request_projection_in(
         &f.store.lock().unwrap(),
         &APP_KEY,

@@ -1,0 +1,42 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "native_process_evidence_query::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 13 tests
+test native_process_evidence_query::tests::attributed_intent_requires_immutable_descriptor_self_consistency ... ok
+test native_process_evidence_query::tests::attributed_observation_requires_original_event_and_allowed_native_source ... ok
+test native_process_evidence_query::tests::authenticated_original_command_requires_ownership_receipt_and_singleton_range ... ok
+test native_process_evidence_query::tests::bounded_search_and_exact_read_preserve_redacted_original_metadata ... ok
+test native_process_evidence_query::tests::current_lifecycle_and_core_fences_apply_to_exact_reads_and_empty_queries ... ok
+test native_process_evidence_query::tests::exact_read_rejects_every_forged_reference_field_and_invalid_bounds ... ok
+test native_process_evidence_query::tests::historical_exact_reference_survives_new_observations_and_restart_without_authority ... ok
+test native_process_evidence_query::tests::matching_candidates_without_original_proof_fail_closed_including_extra_row ... ok
+test native_process_evidence_query::tests::observation_preview_is_bounded_redacted_and_distinct_from_output_evidence ... ok
+test native_process_evidence_query::tests::run_role_project_and_attribution_filters_exclude_decoys_before_ranking ... ok
+test native_process_evidence_query::tests::scope_tests::active_lifecycle_revision_and_new_core_refuse_stale_read_fences ... ok
+test native_process_evidence_query::tests::scope_tests::navigation_away_preserves_registered_history_but_remove_restore_invalidates_old_access ... ok
+test native_process_evidence_query::tests::scope_tests::removed_project_retains_original_ack_but_refuses_every_public_content_reader ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 2055 filtered out; finished in 2.65s
+

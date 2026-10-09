@@ -266,3 +266,41 @@ pub(super) fn commit(store: &Store, dispatch: &DispatchGuard<'_>, record: &Recor
 }
 #[cfg(test)]
 thread_local! { pub(super) static LOST_REVISION: std::cell::Cell<u64> = const { std::cell::Cell::new(0) }; }
+
+/// Event rows are navigation hints only. Authenticate their exact original
+/// range/identity plus every retained stage before exposing a request locator.
+pub(super) fn read_event(
+    store: &Store,
+    dispatch: &DispatchGuard<'_>,
+    project: Uuid,
+    candidate: &codeswitch_storage::EventRecord,
+) -> Result<(u64, Record)> {
+    if candidate.project_id != project.to_string()
+        || candidate.kind != "projectSkillsExportV1"
+        || serde_json::to_vec(&candidate.payload)
+            .map_err(persist)?
+            .len()
+            > 64 * 1024
+    {
+        return Err(invalid());
+    }
+    let record: Record = serde_json::from_value(candidate.payload.clone()).map_err(persist)?;
+    validate(&record)?;
+    if record.intent.request.scope.expected_project_id != project {
+        return Err(invalid());
+    }
+    let request = &record.intent.request;
+    let latest = read(store, dispatch, request)?.ok_or_else(invalid)?;
+    let original = store
+        .load_command_evidence(&key(request), &command(request, record.revision))
+        .map_err(persist)?
+        .ok_or_else(invalid)?;
+    if original.projection != candidate.payload
+        || original.result.revision != record.revision
+        || original.events.len() != 1
+        || original.events[0] != *candidate
+    {
+        return Err(invalid());
+    }
+    Ok((record.revision, latest))
+}

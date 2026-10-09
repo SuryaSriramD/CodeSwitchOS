@@ -512,7 +512,8 @@ fn original_stop_before_spawn_or_after_core_revocation_cannot_restart_or_release
         assert!(f.advance().is_err() && f.admit().is_err() && f.write().is_err());
         assert_eq!(f.owner.journal_revision, revision);
         let startup = f.owner.startup.as_ref().unwrap();
-        assert!(startup.process.is_none() && startup.shutdown_attempted);
+        assert_eq!(startup.process.is_some(), spawned);
+        assert!(startup.shutdown_attempted);
         assert_eq!(startup.shutdown.is_some(), spawned);
         assert!(f.owner.fresh.is_some() && f.owner.writer.is_some() && f.owner.run.is_some());
     }
@@ -781,3 +782,6 @@ fn fresh_claim_requires_exact_retained_original_request_root_revision() {
 mod claude;
 #[path = "ordinary_history_send_responses_tests.rs"]
 mod responses_tests;
+
+#[path = "ordinary_history_send_retained_cleanup_tests.rs"]
+mod retained_cleanup_tests;

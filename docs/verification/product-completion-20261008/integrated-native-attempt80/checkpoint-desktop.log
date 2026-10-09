@@ -1,0 +1,39 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "checkpoint_evidence::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+Private runner staged: f7c1bc29c2378b0b5bb731c7fcf13f9c2f30f1417b6097a9f214cd8afc23da15
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 9 tests
+test direct_chat::continuation::checkpoint_evidence::tests::absent_legacy_fields_remain_header_only_interpretation_not_original_defaults ... ok
+test direct_chat::continuation::checkpoint_evidence::tests::changed_content_scope_epoch_and_lifecycle_refuse_without_fallback ... ok
+test direct_chat::continuation::checkpoint_evidence::tests::exact_v2_preview_uses_actual_dtos_and_exports_only_selected_historical_content ... ok
+test direct_chat::continuation::checkpoint_evidence::tests::future_schema_content_and_output_budgets_are_explicit_refusals ... ok
+test direct_chat::continuation::checkpoint_evidence::tests::saved_verified_flag_does_not_make_foreign_target_copy_or_create_command_match ... ok
+test direct_chat::continuation::checkpoint_evidence::tests::search_tests::invalid_checkpoint_never_becomes_search_hit_or_legacy_substitute ... ok
+test direct_chat::continuation::checkpoint_evidence::tests::search_tests::no_checkpoint_is_only_an_authenticated_header_interpretation ... ok
+test direct_chat::continuation::checkpoint_evidence::tests::search_tests::search_reference_cannot_select_changed_original_header_handoff_or_lifecycle ... ok
+test direct_chat::continuation::checkpoint_evidence::tests::search_tests::searched_exact_dto_has_original_source_reference_without_body_or_authority ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 1085 filtered out; finished in 0.36s
+

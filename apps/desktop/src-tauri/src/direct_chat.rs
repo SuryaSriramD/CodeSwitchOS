@@ -2387,11 +2387,16 @@ pub async fn reply_direct_chat_request(
 ) -> Result<Status> {
     let runtime = state.startup.runtime()?;
     let broker = Arc::clone(broker.inner());
-    tauri::async_runtime::spawn_blocking(move || broker.open(&runtime)?.reply(request))
-        .await
-        .map_err(|_| {
-            "The reply was interrupted. Refresh the original request before trying again."
-        })?
+    tauri::async_runtime::spawn_blocking(move || {
+        let backend = Backend::from_runtime(&runtime)?;
+        let mut status = archive_codec::submit_recovery::reply(&backend, &request, || {
+            broker.open(&runtime)?.reply(request.clone())
+        })?;
+        archive_codec::wire::annotate_controls(&mut status, &broker.lifecycle.archive_controls)?;
+        Ok(status)
+    })
+    .await
+    .map_err(|_| "The reply was interrupted. Refresh the original request before trying again.")?
 }
 #[tauri::command]
 pub async fn get_direct_chat_status(
@@ -2467,8 +2472,21 @@ pub async fn send_direct_chat_message(
     let runtime = state.startup.runtime()?;
     let broker = Arc::clone(broker.inner());
     tauri::async_runtime::spawn_blocking(move || {
-        let service = broker.open(&runtime)?;
-        service.submit_prepared_message(&broker.prepared, request)
+        let backend = Backend::from_runtime(&runtime)?;
+        let mut status = archive_codec::submit_recovery::send(&backend, &request, || {
+            let service = broker.open(&runtime)?;
+            // Keep the original request at this boundary; an archive receipt
+            // cannot consume or reconstruct a legacy preparation.
+            service.submit_prepared_message(
+                &broker.prepared,
+                preparation::SubmitRequest {
+                    intent_id: request.intent_id.clone(),
+                    input: request.input.clone(),
+                },
+            )
+        })?;
+        archive_codec::wire::annotate_controls(&mut status, &broker.lifecycle.archive_controls)?;
+        Ok(status)
     })
     .await
     .map_err(|_| {

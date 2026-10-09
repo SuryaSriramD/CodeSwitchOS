@@ -169,7 +169,9 @@ fn partial_domain_put_keeps_expected_owner_and_stale_target_cannot_rebase() {
     assert!(f.publish(&p).is_err());
     assert_eq!(f.blobs.get(&reference(&p.body)).unwrap(), p.body);
     owned(&f, &p, 3);
-    let winner = f.prepare(|v| v["phase"] = json!("failed")).unwrap();
+    // The competing publication must be a valid native proposal transition.
+    assert!(f.prepare(|v| v["phase"] = json!("failed")).is_err());
+    let winner = f.prepare(|v| v["phase"] = json!("recorded")).unwrap();
     f.publish(&winner).unwrap();
     let before = count(&f);
     assert!(f.publish(&p).is_err());

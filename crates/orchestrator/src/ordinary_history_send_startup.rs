@@ -908,13 +908,16 @@ impl CoordinatorService {
         }
         startup.shutdown_attempted = true;
         startup.progress = OrdinaryStartupProgress::RecoveryRequired;
-        let Some(mut process) = startup.process.take() else {
+        // Keep the exact process owner after either a cleanup observation or
+        // an I/O failure. A failed attempt cannot become Drop-driven custody
+        // loss, a replacement process, or inferred writer settlement.
+        let Some(process) = startup.process.as_mut() else {
             return Ok(());
         };
         process.close_stdin();
         let mut bytes = 0usize;
         let chunks = &mut startup.shutdown_chunks;
-        startup.shutdown = Some(process.stop_with_stream(
+        startup.shutdown = Some(process.stop_retained_with_stream(
             std::time::Duration::from_millis(100),
             &mut |chunk| {
                 bytes = bytes.checked_add(chunk.bytes.len()).ok_or_else(|| {

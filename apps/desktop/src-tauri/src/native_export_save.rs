@@ -273,50 +273,31 @@ mod retained;
 #[cfg(unix)]
 pub(crate) use retained::RetainedExportFile;
 
-/// Domain-aware chooser completion. The original owner is retained by the
-/// caller before scheduling. Cancellation and chooser errors reach the same
-/// one-use callback; neither silently drops a pending durable original.
+/// The actual Skills worker already has a retained JoinHandle before this
+/// callback queues a native chooser. Its receiver and original permit remain
+/// on that worker even if the IPC receiver disappears.
 #[cfg(target_os = "macos")]
-pub(crate) async fn save_with_original<T, F, R>(
+pub(crate) fn choose_skill_destination(
     app: tauri::AppHandle,
-    title: &'static str,
-    name: String,
-    permit: T,
-    finish: F,
-) -> Result<R, String>
-where
-    T: Send + 'static,
-    F: FnOnce(Result<Option<std::path::PathBuf>, String>) -> Result<R, String> + Send + 'static,
-    R: Send + 'static,
-{
+) -> Result<Option<std::path::PathBuf>, String> {
     let (sender, receiver) = std::sync::mpsc::sync_channel(1);
-    // A scheduling failure leaves the domain's retained original untouched.
     app.run_on_main_thread(move || {
-        let _ = sender.send(choose_destination(title, &name));
+        let _ = sender.send(choose_destination(
+            "Save complete skill bundle",
+            "skill.codeswitchos.json",
+        ));
     })
     .map_err(|_| "The original save dialog could not be opened.")?;
-    tauri::async_runtime::spawn_blocking(move || {
-        let _permit = permit;
-        let destination = receiver
-            .recv()
-            .unwrap_or_else(|_| Err("The original save dialog was interrupted.".into()));
-        finish(destination)
-    })
-    .await
-    .map_err(|_| "The original save was interrupted. Check its saved outcome.".to_string())?
+    // The managed application owns the activity ledger. Do not keep that
+    // backlink on the retained worker while the main-thread dialog is open.
+    drop(app);
+    receiver
+        .recv()
+        .unwrap_or_else(|_| Err("The original save dialog was interrupted.".into()))
 }
 #[cfg(not(target_os = "macos"))]
-pub(crate) async fn save_with_original<T, F, R>(
+pub(crate) fn choose_skill_destination(
     _app: tauri::AppHandle,
-    _title: &'static str,
-    _name: String,
-    _permit: T,
-    _finish: F,
-) -> Result<R, String>
-where
-    T: Send + 'static,
-    F: FnOnce(Result<Option<std::path::PathBuf>, String>) -> Result<R, String> + Send + 'static,
-    R: Send + 'static,
-{
+) -> Result<Option<std::path::PathBuf>, String> {
     Err("Native save is unavailable on this platform.".into())
 }

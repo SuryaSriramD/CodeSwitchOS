@@ -38,6 +38,12 @@ impl Budget {
             self.interrupted.store(true, Ordering::Relaxed);
             return false;
         }
+        self.charge_total(bytes)
+    }
+    fn charge_total(&self, bytes: usize) -> bool {
+        if self.expired() {
+            return false;
+        }
         if self
             .bytes
             .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |prior| {
@@ -207,6 +213,29 @@ pub(super) fn charge(bytes: usize) -> rusqlite::Result<()> {
         Err(rusqlite::Error::InvalidQuery)
     }
 }
+/// Archive body reads share the exact SQL scope's aggregate counter. Charge
+/// the authenticated reference's full ciphertext length before opening or
+/// allocating. BlobStore itself verifies that exact length before its read.
+/// Unlike one SQL row, an archive body can exceed 1 MiB; the 32 MiB aggregate
+/// and deadline still apply. Outside a native scope this is a no-op.
+pub(super) fn archive_body(reference: &BlobRef) -> Result<()> {
+    ACTIVE.with(|active| {
+        let active = active.borrow();
+        let Some(scope) = active.as_ref() else {
+            return Ok(());
+        };
+        let size = usize::try_from(reference.size)
+            .ok()
+            .and_then(|n| n.checked_add(36))
+            .ok_or(Error::InvalidInput)?;
+        if scope.budget.charge_total(size) {
+            Ok(())
+        } else {
+            Err(Error::InvalidInput)
+        }
+    })
+}
+
 /// Borrow, check, then allocate. Outside an exact scope preserve the previous
 /// rusqlite conversion behavior without installing limits or charging reads.
 pub(super) fn text(row: &rusqlite::Row<'_>, column: usize) -> rusqlite::Result<String> {
