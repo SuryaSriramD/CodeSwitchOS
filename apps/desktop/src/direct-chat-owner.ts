@@ -50,6 +50,17 @@ export const directChatOperationBlocked = (value: DirectChatStatus | null | unde
     : !!directChatActiveTurn(value);
 };
 export const directChatConversationId = (value: DirectChatStatus | null | undefined) => value?.viewState?.conversationId ?? value?.conversation?.id;
+// The original unversioned conversation contract omitted provider and decoded
+// as Codex. Never infer a provider from the current picker or use this fallback
+// for a versioned observation, missing conversation, or conflicting identities.
+function originalStopProvider(value: DirectChatStatus | null | undefined): ChatProvider | undefined {
+  if (!value || (value.viewState && value.viewState.provider === undefined)) return undefined;
+  const providers = [value.viewState?.provider, value.conversation?.provider, value.provider]
+    .filter(provider => provider !== undefined);
+  if (providers.length === 0) return value.viewState === undefined && value.conversation ? "codex" : undefined;
+  const provider = providers[0];
+  return (provider === "codex" || provider === "claude") && providers.every(item => item === provider) ? provider : undefined;
+}
 export const directChatStopTarget = (value: DirectChatStatus | null | undefined) => {
   const view = value?.viewState;
   if (view?.version === 2) return view.active.state === "held" && view.originalControl?.canRequestStop === true
@@ -280,7 +291,7 @@ class DirectChatOwner {
       && this.acknowledgedStop?.commandId === legacyActive?.commandId
       && this.acknowledgedStop?.turnId === legacyActive?.id
       && retained.conversationId === directChatConversationId(value)
-      && retained.provider === (value.viewState?.provider ?? conversation?.provider ?? value.provider)) {
+      && retained.provider === originalStopProvider(value)) {
       // A stale active legacy reply cannot hide an already acknowledged native
       // signal. Preserve its exact requested-only observation, not a recreated
       // archive/history record. Original receipt validation above still applies.
@@ -416,7 +427,7 @@ class DirectChatOwner {
     const turn = directChatActiveTurn(this.state.value);
     const view = this.state.value?.viewState;
     const commandId = view?.version === 2 ? view.originalControl?.commandId : turn?.commandId;
-    const provider = view?.provider ?? this.state.value?.conversation?.provider ?? this.state.value?.provider;
+    const provider = originalStopProvider(this.state.value);
     if (!target || !commandId || !provider || this.state.stopPending || directChatStopRequested(this.state.value)) return;
     ++this.generation;
     // Original cancellation is independent of a pending positive reply, account
@@ -426,7 +437,7 @@ class DirectChatOwner {
       const reply = await this.api.stop({ projectId: this.scope.projectId, ...target });
       validateViewState(reply);
       const received = reply.viewState;
-      const replyProvider = received?.provider ?? reply.conversation?.provider ?? reply.provider;
+      const replyProvider = originalStopProvider(reply);
       if (replyProvider !== provider) throw Error("The original Stop provider changed.");
       if (received?.version === 2) {
         const acknowledgement = received.originalControl;
@@ -452,7 +463,7 @@ class DirectChatOwner {
         ? currentView.active.request.turnId : directChatActiveTurn(current)?.id;
       if (directChatConversationId(current) === target.conversationId
         && currentCommand === commandId && currentTurn === target.turnId
-        && (currentView?.provider ?? current?.conversation?.provider ?? current?.provider) === provider) this.accept(reply);
+        && originalStopProvider(current) === provider) this.accept(reply);
     } catch { this.update({ error: "The Stop reply was interrupted. Retry Stop or refresh the original operation; its ownership remains held." }); }
     finally { this.update({ stopPending: false }); }
   }
