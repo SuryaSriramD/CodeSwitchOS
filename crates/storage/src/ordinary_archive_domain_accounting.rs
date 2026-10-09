@@ -503,6 +503,7 @@ pub(super) fn capture(
         }
         if name.starts_with(&format!("{NAMESPACE}domain-origin."))
             || name.starts_with(&format!("{NAMESPACE}domain-source."))
+            || auxiliary::fixed_family(&name)
         {
             fixed_keys.insert(name);
         }
@@ -761,14 +762,6 @@ pub(super) fn capture(
                     domain_id: domain.id,
                 });
             }
-        } else {
-            blockers.push(
-                ArchiveDomainAccountingBlocker::AuxiliaryCommandAccountingRequired {
-                    project_id: domain.project_id,
-                    kind: domain.kind,
-                    domain_id: domain.id,
-                },
-            );
         }
         let (current_publication, current_publication_digest, current_parent_is_request) =
             child_parents
@@ -805,6 +798,30 @@ pub(super) fn capture(
             current_domain_digest: domain_digest(&last.projection)?,
             versions: domain_versions,
         });
+    }
+    auxiliary::account(
+        c,
+        key,
+        frozen.freeze.manifest.epoch,
+        &frozen.freeze.manifest.digest()?,
+        &mut records,
+        &originals.keys().copied().collect(),
+        &mut accounted_fixed,
+    )?;
+    for entry in &records {
+        if matches!(
+            entry.record.kind,
+            ArchiveDomainKind::Handoff | ArchiveDomainKind::FailoverPolicy
+        ) && !entry.origin_present
+        {
+            blockers.push(
+                ArchiveDomainAccountingBlocker::AuxiliaryCommandAccountingRequired {
+                    project_id: entry.record.project_id,
+                    kind: entry.record.kind,
+                    domain_id: entry.record.id,
+                },
+            );
+        }
     }
     if fixed_keys != accounted_fixed {
         return Err(Error::IntegrityFailed);
@@ -879,7 +896,8 @@ pub(super) fn capture(
             return Err(Error::IntegrityFailed);
         }
         if (name.starts_with(&format!("{NAMESPACE}domain-origin."))
-            || name.starts_with(&format!("{NAMESPACE}domain-source.")))
+            || name.starts_with(&format!("{NAMESPACE}domain-source."))
+            || auxiliary::fixed_family(&name))
             && !accounted_fixed.contains(&name)
         {
             return Err(Error::IntegrityFailed);
