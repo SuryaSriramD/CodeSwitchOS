@@ -36,6 +36,18 @@ impl Fixture {
         Self::with_prompt(exposure, fault, "Exact immutable fixture prompt")
     }
     fn with_prompt(exposure: ChargeExposure, fault: &str, prompt: &str) -> Self {
+        Self::with_provider(exposure, fault, prompt, ProviderKind::Codex)
+    }
+    fn with_provider(
+        exposure: ChargeExposure,
+        fault: &str,
+        prompt: &str,
+        provider: ProviderKind,
+    ) -> Self {
+        let (archive_provider, version) = match provider {
+            ProviderKind::Codex => (ArchiveProvider::Codex, "0.153.4"),
+            ProviderKind::Claude => (ArchiveProvider::Claude, "2.1.283"),
+        };
         let mut source = crate::ordinary_history::reads::tests::Fixture::new();
         source.service.runtime_policy_trust = crate::runtime_policy::tests::TRUST;
         source
@@ -83,7 +95,7 @@ impl Fixture {
                                     body: body_ref(&header),
                                     catalog: CatalogMetadata {
                                         title: "Startup fixture".into(),
-                                        provider: ArchiveProvider::Codex,
+                                        provider: archive_provider,
                                         updated_at: 1,
                                         phase: Some(ArchivePhase::Queued),
                                         needs_attention: false,
@@ -135,9 +147,9 @@ impl Fixture {
             );
         }
         let observation = ConnectionObservation {
-            provider: ProviderKind::Codex,
+            provider,
             installed: true,
-            version: Some("0.153.4".into()),
+            version: Some(version.into()),
             authentication: AuthenticationState::Authenticated,
             auth_mode: ConnectionAuthMode::Subscription,
             account_fingerprint: Some("a".repeat(64)),
@@ -155,9 +167,9 @@ impl Fixture {
                     expected_revision: 0,
                     actor: Actor::User,
                     operation: ConnectionOperation::Connect {
-                        provider: ProviderKind::Codex,
+                        provider,
                         expected_fingerprint: observation.account_fingerprint.clone().unwrap(),
-                        expected_runtime_version: "0.153.4".into(),
+                        expected_runtime_version: version.into(),
                     },
                 },
                 Some(&observation),
@@ -168,7 +180,34 @@ impl Fixture {
             &json!({"requiresOpenaiAuth":true,"account":{"type":"chatgpt","email":"fixture@example.test","planType":"pro"}}),
             &json!({"config":{"forced_login_method":"chatgpt","model_provider":"openai","model_providers":{}}}),
         ).unwrap();
-        let spec = specification(&copy.root, fault);
+        // Synthetic qualification below is deliberately insufficient for
+        // Claude: actual bootstrap cannot provide exact organization identity.
+        let (account, credentials) = if provider == ProviderKind::Claude {
+            ("b".repeat(64), "c".repeat(64))
+        } else {
+            (account, credentials)
+        };
+        let (spec, input) = if provider == ProviderKind::Claude {
+            let input = ClaudeTurnInput::new(
+                prompt.into(),
+                Some("fixture-model".into()),
+                Some("low".into()),
+            )
+            .unwrap();
+            let mut spec = claude::specification(&copy.root, fault);
+            input.bind_launch(&mut spec).unwrap();
+            (spec, StartupInput::Claude(Box::new(input)))
+        } else {
+            (
+                specification(&copy.root, fault),
+                StartupInput::Codex(Box::new(CodexTurnInput {
+                    prompt: prompt.into(),
+                    model: Some("fixture-model".into()),
+                    effort: Some("low".into()),
+                    coordinator_tools: json!([]),
+                })),
+            )
+        };
         let measured =
             codeswitch_providers::qualification::measure_launch_files(&spec.program, &spec.program)
                 .unwrap();
@@ -233,21 +272,14 @@ impl Fixture {
                 }),
             )
             .unwrap();
-        let prepared = service
-            .prepare_ordinary_history_startup(
-                &session,
-                &owner,
-                retained,
-                spec,
-                copy.root,
-                CodexTurnInput {
-                    prompt: prompt.into(),
-                    model: Some("fixture-model".into()),
-                    effort: Some("low".into()),
-                    coordinator_tools: json!([]),
-                },
-            )
-            .unwrap();
+        let prepared = match input {
+            StartupInput::Codex(input) => service.prepare_ordinary_history_startup(
+                &session, &owner, retained, spec, copy.root, *input,
+            ),
+            StartupInput::Claude(input) => service
+                .prepare_claude_ordinary_history_startup(&session, &owner, retained, spec, *input),
+        }
+        .unwrap();
         service
             .retain_ordinary_history_startup(&mut owner, prepared)
             .unwrap();
@@ -744,3 +776,5 @@ fn fresh_claim_requires_exact_retained_original_request_root_revision() {
 
 #[path = "ordinary_history_send_responses_tests.rs"]
 mod responses_tests;
+#[path = "ordinary_history_send_claude_tests.rs"]
+mod claude;

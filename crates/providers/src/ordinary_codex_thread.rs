@@ -128,6 +128,7 @@ impl MetadataProtocol for CodexThread {
             return Err(invalid("Initial provider frame exceeds its bound"));
         }
         self.frame = Some(InitialFrameParts {
+            provider: crate::ProviderKind::Codex,
             bytes,
             native_session: id.into(),
         });

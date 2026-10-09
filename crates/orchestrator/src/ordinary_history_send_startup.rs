@@ -9,8 +9,8 @@ use crate::admission::conversation::{
 };
 use codeswitch_providers::{
     ordinary_runtime_owner::{
-        BootstrapObservation, CodexTurnInput, NativeInitialFrame, OrdinaryRuntimeIdentity,
-        OrdinaryRuntimeOwner,
+        BootstrapObservation, ClaudeTurnInput, CodexTurnInput, NativeInitialFrame,
+        OrdinaryRuntimeIdentity, OrdinaryRuntimeOwner,
     },
     runner::{CommandSpec, OutputChunk, ProcessOutcome},
     ProviderKind,
@@ -56,9 +56,42 @@ pub struct PreparedOrdinaryStartup {
     spec: CommandSpec,
     guarded: Option<Box<NativeGuardedLaunch>>,
     codex_home: PathBuf,
-    input: Option<CodexTurnInput>,
+    input: Option<StartupInput>,
     request: ConversationSubmission,
     bytes: usize,
+}
+// Content selection only; provider identity and actual profile remain separately
+// checked against this original Send before durable stage5 or process creation.
+enum StartupInput {
+    Codex(Box<CodexTurnInput>),
+    Claude(Box<ClaudeTurnInput>),
+}
+impl StartupInput {
+    fn provider(&self) -> ProviderKind {
+        match self {
+            Self::Codex(_) => ProviderKind::Codex,
+            Self::Claude(_) => ProviderKind::Claude,
+        }
+    }
+    fn prompt(&self) -> &str {
+        match self {
+            Self::Codex(v) => &v.prompt,
+            Self::Claude(v) => v.prompt(),
+        }
+    }
+    fn retained_bytes(&self) -> std::io::Result<usize> {
+        match self {
+            Self::Codex(v) => v.retained_bytes(),
+            Self::Claude(v) => v.retained_bytes(),
+        }
+    }
+    fn settings(&self) -> serde_json::Value {
+        match self {
+            // Preserve the original Codex settings commitment byte-for-byte.
+            Self::Codex(v) => serde_json::json!([v.model, v.effort, v.coordinator_tools]),
+            Self::Claude(v) => v.settings(),
+        }
+    }
 }
 impl PreparedOrdinaryStartup {
     pub fn retained_bytes(&self) -> usize {
@@ -92,7 +125,39 @@ impl CoordinatorService {
         codex_home: PathBuf,
         input: CodexTurnInput,
     ) -> Result<PreparedOrdinaryStartup> {
-        self.prepare_startup_recipe(session, owner, profile, spec, codex_home, input, None)
+        self.prepare_startup_recipe(
+            session,
+            owner,
+            profile,
+            spec,
+            codex_home,
+            StartupInput::Codex(Box::new(input)),
+            None,
+        )
+    }
+    /// Retains Claude's exact native new-session input under the same stage5,
+    /// original writer/run/Fresh and spending path. This is NOT an accepting
+    /// qualifier: current same-process metadata lacks exact organization ID,
+    /// so advance refuses before any user frame/admission/Fresh consumption.
+    pub fn prepare_claude_ordinary_history_startup(
+        self: &Arc<Self>,
+        session: &CoreSession,
+        owner: &NativeOrdinarySend,
+        profile: RetainedConversationProfile,
+        spec: CommandSpec,
+        input: ClaudeTurnInput,
+    ) -> Result<PreparedOrdinaryStartup> {
+        input.validate_launch(&spec).map_err(persist)?;
+        let root = spec.cwd.clone();
+        self.prepare_startup_recipe(
+            session,
+            owner,
+            profile,
+            spec,
+            root,
+            StartupInput::Claude(Box::new(input)),
+            None,
+        )
     }
     /// The same original Send owns this native fixed recipe; no different run,
     /// admission path, persisted-profile reconstruction or activation is added.
@@ -113,7 +178,7 @@ impl CoordinatorService {
             profile,
             spec,
             home,
-            input,
+            StartupInput::Codex(Box::new(input)),
             Some(Box::new(guarded)),
         )
     }
@@ -125,7 +190,7 @@ impl CoordinatorService {
         profile: RetainedConversationProfile,
         spec: CommandSpec,
         codex_home: PathBuf,
-        input: CodexTurnInput,
+        input: StartupInput,
         guarded: Option<Box<NativeGuardedLaunch>>,
     ) -> Result<PreparedOrdinaryStartup> {
         ensure(
@@ -134,11 +199,12 @@ impl CoordinatorService {
                 && owner.disposition == OrdinarySendDisposition::FreshRetained
                 && owner.fresh.is_some(),
         )?;
-        // The initial implemented protocol has exact Codex same-process account
-        // correlation. Claude's initialize response does not expose orgId.
+        let expected_provider = match input.provider() {
+            ProviderKind::Codex => ArchiveProvider::Codex,
+            ProviderKind::Claude => ArchiveProvider::Claude,
+        };
         ensure(
-            profile.provider() == ProviderKind::Codex
-                && owner.original.provider == ArchiveProvider::Codex,
+            profile.provider() == input.provider() && owner.original.provider == expected_provider,
         )?;
         let network_bytes = guarded.as_ref().map_or(0, |g| g.network_bytes());
         let bytes = input
@@ -153,7 +219,7 @@ impl CoordinatorService {
             .and_then(|n| n.checked_add(2 * 1024 * 1024))
             .ok_or_else(|| invalid("Original startup exceeds its pending budget."))?;
         ensure(
-            input.prompt.len() <= 128 * 1024
+            input.prompt().len() <= 128 * 1024
                 && bytes <= (3 * 1024 * 1024usize).saturating_add(network_bytes)
                 && codex_home.is_absolute()
                 && codex_home.as_os_str().len() <= 32 * 1024
@@ -174,16 +240,9 @@ impl CoordinatorService {
             purpose: ConversationPurpose::DirectedTurn,
             conversation_id: owner.identity().conversation_id,
             lifecycle_generation: lifecycle.generation,
-            context_digest: body_ref(input.prompt.as_bytes()).hash,
-            settings_digest: body_ref(
-                &serde_json::to_vec(&serde_json::json!([
-                    input.model,
-                    input.effort,
-                    input.coordinator_tools
-                ]))
-                .map_err(persist)?,
-            )
-            .hash,
+            context_digest: body_ref(input.prompt().as_bytes()).hash,
+            settings_digest: body_ref(&serde_json::to_vec(&input.settings()).map_err(persist)?)
+                .hash,
             acknowledgment_id: None,
         };
         let owners = original_owners(owner)?;
@@ -366,7 +425,7 @@ impl CoordinatorService {
                 .expect("retained")
                 .begin_metadata(
                     startup.process_identity.as_ref().expect("retained"),
-                    ProviderKind::Codex,
+                    startup.prepared.profile.provider(),
                     &startup.prepared.codex_home,
                 )
                 .map_err(persist)?;
@@ -402,8 +461,9 @@ impl CoordinatorService {
         }
         if prior == OrdinaryStartupProgress::Metadata {
             match process.bootstrap_observation() {
+                Some(BootstrapObservation::ClaudeExactAccountUnavailable { .. }) => return Err(invalid("Claude's original process does not report its exact organization ID; account, credential and containment qualification remain unavailable. No user input was sent.")),
                 Some(BootstrapObservation::Codex { native_account, credential_digest })
-                    if native_account == startup.prepared.profile.account() && credential_digest == startup.prepared.profile.credentials() => {},
+                    if startup.prepared.profile.provider() == ProviderKind::Codex && native_account == startup.prepared.profile.account() && credential_digest == startup.prepared.profile.credentials() => {},
                 _ => return Err(invalid("The original process account/configuration cannot satisfy its retained qualification.")),
             }
             owner.control.require_not_cancelled()?;
@@ -412,10 +472,19 @@ impl CoordinatorService {
                 .input
                 .take()
                 .ok_or_else(|| invalid("Original native input was lost."))?;
-            process
-                .begin_codex_thread(identity, input)
-                .map_err(persist)?;
-            startup.progress = OrdinaryStartupProgress::NewSession;
+            match input {
+                StartupInput::Codex(input) => {
+                    process
+                        .begin_codex_thread(identity, *input)
+                        .map_err(persist)?;
+                    startup.progress = OrdinaryStartupProgress::NewSession;
+                }
+                StartupInput::Claude(_) => {
+                    // No accepting Claude observation exists. Do not promote a
+                    // digest, launch flag or external auth probe into one.
+                    return Err(invalid("Exact original Claude acceptance is unavailable."));
+                }
+            }
         } else {
             ensure(prior == OrdinaryStartupProgress::NewSession)?;
             startup.initial_frame = Some(process.take_initial_frame(identity).map_err(persist)?);

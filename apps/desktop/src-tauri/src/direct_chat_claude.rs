@@ -51,33 +51,14 @@ fn exact_input_replay(
     prompt: &str,
     fully_written: bool,
 ) -> Result<bool> {
-    if value["uuid"] != input_id {
-        return Ok(false);
-    }
-    if !fully_written {
-        return Err("Claude acknowledged input before its frame was fully written".into());
-    }
-    if value["session_id"] != session_id {
-        return Err("Claude input acknowledgment has a different or missing session".into());
-    }
-    if value["type"] != "user"
-        || value["message"]["role"] != "user"
-        || value["isReplay"] != true
-        || !value["parent_tool_use_id"].is_null()
-    {
-        return Err("Claude input acknowledgment does not match its original message".into());
-    }
-    let exact = match &value["message"]["content"] {
-        Value::String(text) => text == prompt,
-        Value::Array(blocks) if blocks.len() == 1 && blocks[0].is_object() => {
-            blocks[0]["type"] == "text" && blocks[0]["text"].as_str() == Some(prompt)
-        }
-        _ => false,
-    };
-    if !exact {
-        return Err("Claude acknowledged different input".into());
-    }
-    Ok(true)
+    codeswitch_providers::ordinary_runtime_owner::exact_claude_input_replay(
+        value,
+        input_id,
+        session_id,
+        prompt,
+        fully_written,
+    )
+    .map_err(|error| error.to_string())
 }
 
 /// Pinned Claude Code 2.1.283 queued-command metadata. Even a terminal state
@@ -741,7 +722,7 @@ pub(crate) fn run_claude_profile(
                             )? {
                                 ClaudeControlReply::Initialized => {
                                     initialized = true;
-                                    queue.push_back(frame(json!({"type":"user","session_id":id,"uuid":input_id,"message":{"role":"user","content":prompt}}),true,None));
+                                    queue.push_back(frame(codeswitch_providers::ordinary_runtime_owner::claude_user_message(&id, &input_id, prompt),true,None));
                                 }
                                 ClaudeControlReply::Interrupted | ClaudeControlReply::Replayed => {}
                             }
