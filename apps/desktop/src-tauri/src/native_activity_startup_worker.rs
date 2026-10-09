@@ -10,6 +10,7 @@ struct TaskState {
     handle: Option<JoinHandle<()>>,
     attached: bool,
     joined: Option<bool>,
+    joining: bool,
     returned: Option<bool>,
     resources: Option<Arc<Resources>>,
 }
@@ -67,6 +68,7 @@ impl NativeActivity {
                 handle: None,
                 attached: false,
                 joined: None,
+                joining: false,
                 returned: None,
                 resources: None,
             }),
@@ -184,9 +186,20 @@ impl Task {
                 next(&mut inner)?;
             }
             let handle = state.handle.take().ok_or(UNAVAILABLE)?;
-            // is_finished is an observation of this actual retained handle,
-            // never StartupPhase/returned metadata. No running task is joined.
-            state.joined = Some(handle.join().is_ok());
+            state.joining = true;
+            // Actual thread teardown may still run after is_finished. Never
+            // retain a task mutex across OS join or TLS destructors.
+            drop(state);
+            let joined = handle.join().is_ok();
+            state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
+            let mut inner = owner.lock()?;
+            self.exact(&inner)?;
+            if !state.joining || state.joined.is_some() || state.handle.is_some() {
+                return Err(UNAVAILABLE.into());
+            }
+            next(&mut inner)?;
+            state.joining = false;
+            state.joined = Some(joined);
         }
         let inner = owner.lock()?;
         self.exact(&inner)?;
