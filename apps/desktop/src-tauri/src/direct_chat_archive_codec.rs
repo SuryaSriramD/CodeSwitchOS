@@ -631,3 +631,6 @@ pub(super) mod domain_backfill;
 pub(super) mod auxiliary;
 #[path = "direct_chat_archive_continuation.rs"]
 pub(super) mod handoff;
+
+#[path = "direct_chat_archive_auxiliary_origins.rs"]
+pub(super) mod auxiliary_origins;

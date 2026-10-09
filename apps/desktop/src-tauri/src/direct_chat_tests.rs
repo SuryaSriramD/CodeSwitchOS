@@ -1177,9 +1177,17 @@ fn proposals_launch_once_and_parent_stop_cancels_only_its_helpers() {
         stopped.turns[0].error
     );
     for helper in helpers {
+        let stopped_helper = f.wait(&helper.conversation_id);
         assert_eq!(
-            f.wait(&helper.conversation_id).turns[0].phase,
-            Phase::Stopped
+            stopped_helper.turns[0].phase,
+            Phase::Stopped,
+            "original helper {} native status error: {:?}; methods: {:?}",
+            helper.run_id,
+            stopped_helper.turns[0].error,
+            stopped_helper
+                .working_copy_root
+                .as_ref()
+                .and_then(|root| fs::read_to_string(root.join("methods")).ok()),
         );
     }
     assert!(f

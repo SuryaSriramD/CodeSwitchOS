@@ -1,4 +1,7 @@
-import type { LearningBlob, LearningCandidate, LearningCandidateRef, LearningContent, LearningDataQuery, LearningDraft, LearningEvidence, LearningEvidenceRequest, LearningInspection, LearningListPage, LearningPreview, LearningProcedure, LearningReadIdentity, LearningReadResult, LearningReadToken, LearningReadView, LearningReceipt, LearningScope, LearningStageLookup, LearningStageView, LearningVersionPage, StageLearningRequest, SkillScope } from "@codeswitchos/shared";
+import { validateFileEvidenceReference } from "./file-evidence-validation";
+import { validateNativeCheckEvidenceReference } from "./native-check-evidence-validation";
+import { validateNativeProcessEvidenceReference } from "./native-process-evidence-validation";
+import type { LearningNativePin, LearningNativeObservation, LearningBlob, LearningCandidate, LearningCandidateRef, LearningContent, LearningDataQuery, LearningDraft, LearningEvidence, LearningEvidenceRequest, LearningInspection, LearningListPage, LearningPreview, LearningProcedure, LearningReadIdentity, LearningReadResult, LearningReadToken, LearningReadView, LearningReceipt, LearningScope, LearningStageLookup, LearningStageView, LearningVersionPage, StageLearningRequest, SkillScope } from "@codeswitchos/shared";
 import { same, stable, skillRef, validateSkillPage, validateSkillPreview } from "./skills-hub-validation";
 import { skillSha256 } from "./skills-hub-file";
 import { validateHistoryPage, validateHistoryRead, validateHistoryPin } from "./project-history-validation";
@@ -118,10 +121,36 @@ function source(v: unknown, project: string, kind: "history" | "skill") {
         commandId, eventId: uuid(o.eventId), eventSequence: num(o.eventSequence, Number.MAX_SAFE_INTEGER, 1), revision: num(o.revision, Number.MAX_SAFE_INTEGER, 1)
     };
 }
+export function learningNativePin(v: unknown): LearningNativePin {
+    const kind = (v as { kind?: unknown })?.kind;
+    if (kind === "ordinaryChat") {
+        const o = obj(v, "kind conversationId commandId eventId");
+        return { kind, conversationId: uuid(o.conversationId), commandId: uuid(o.commandId), eventId: uuid(o.eventId) };
+    }
+    const o = obj(v, "kind reference");
+    if (kind === "file") return { kind, reference: validateFileEvidenceReference(o.reference) };
+    if (kind === "check") return { kind, reference: validateNativeCheckEvidenceReference(o.reference) };
+    if (kind === "process") return { kind, reference: validateNativeProcessEvidenceReference(o.reference) };
+    return fail();
+}
+function nativeObservation(v: unknown, project: string): LearningNativeObservation {
+    const o = obj(v, "format projectId lifecycleGeneration pin context contextDigest omissions executionAvailable");
+    requireValue(o.format === 1 && uuid(o.projectId) === project && o.executionAvailable === false);
+    const pin = learningNativePin(o.pin);
+    requireValue(pin.kind === "ordinaryChat" || pin.reference.projectId === project);
+    const context = text(o.context, 16 * 1024);
+    const decoded: unknown = JSON.parse(context);
+    requireValue(decoded !== null && typeof decoded === "object" && !Array.isArray(decoded) && (decoded as { executionAvailable?: unknown }).executionAvailable === false);
+    return { format: 1, projectId: project, lifecycleGeneration: num(o.lifecycleGeneration), pin, context, contextDigest: hash(o.contextDigest), omissions: arr(o.omissions, 8, v => text(v, 2048)), executionAvailable: false };
+}
 export function evidenceRequest(v: unknown): LearningEvidenceRequest {
     const kind = (v as {
         kind?: unknown;
     })?.kind;
+    if (kind === "nativeObservation") {
+        const o = obj(v, "kind pin");
+        return { kind, pin: learningNativePin(o.pin) };
+    }
     if (kind === "importedHistorySection") {
         const o = obj(v, "kind pin");
         validateHistoryPin(o.pin as Parameters<typeof validateHistoryPin>[0]);
@@ -141,12 +170,17 @@ export function evidenceRequest(v: unknown): LearningEvidenceRequest {
     return fail();
 }
 export function learningEvidencePin(e: LearningEvidence): LearningEvidenceRequest {
+    if (e.kind === "nativeObservation") return { kind: e.kind, pin: e.observation.pin };
     return e.kind === "skillVersion" ? { kind: e.kind, reference: e.reference } : { kind: e.kind, pin: e.pin };
 }
 function evidence(v: unknown, project: string): LearningEvidence {
     const kind = (v as {
         kind?: unknown;
     })?.kind;
+    if (kind === "nativeObservation") {
+        const o = obj(v, "kind observation");
+        return { kind, observation: nativeObservation(o.observation, project) };
+    }
     if (kind === "skillVersion") {
         const o = obj(v, "kind reference blob import_source");
         return {
@@ -200,6 +234,9 @@ function candidate(v: unknown): LearningCandidate {
 }
 async function authenticateCandidate(c: LearningCandidate, r: LearningCandidateRef, b: LearningBlob) {
     requireValue(c.projectId === r.projectId && c.proposalId === r.proposalId && c.version === r.version);
+    for (const e of c.evidence) {
+        if (e.kind === "nativeObservation") requireValue(await skillSha256(e.observation.context) === e.observation.contextDigest);
+    }
     const json = JSON.stringify(c);
     requireValue(bytes(json) === b.size && await skillSha256(json) === b.hash && await skillSha256(`CodeSwitchOS/learning-candidate/v1\0${json}`) === r.candidateDigest);
 }

@@ -33,12 +33,25 @@ fn every_evaluation_ledger_write_obeys_deleting_and_deleted_fences() {
     let f = Fixture::new();
     let mut ledger = Ledger::default();
     save(&f.service, &f.session, f.project, &mut ledger).unwrap();
+    // This is deliberately a legacy uninventoried ledger. Authenticate its
+    // original command bytes without inventing project ownership for it.
+    let original = f
+        .service
+        .store
+        .latest_command_id(&key(f.project))
+        .unwrap()
+        .unwrap();
     let prior = f
         .service
         .store
-        .authenticated_latest_projection(&key(f.project))
+        .load_command_evidence(&key(f.project), &original)
         .unwrap()
         .unwrap();
+    assert!(f
+        .service
+        .store
+        .authenticated_latest_projection(&key(f.project))
+        .is_err());
     for state in [
         ProjectLifecycleState::Deleting,
         ProjectLifecycleState::Deleted,
@@ -46,14 +59,29 @@ fn every_evaluation_ledger_write_obeys_deleting_and_deleted_fences() {
         fence(&f, state);
         assert!(save(&f.service, &f.session, f.project, &mut ledger).is_err());
         assert_eq!(ledger.revision, prior.result.revision);
+        assert_eq!(
+            f.service
+                .store
+                .latest_command_id(&key(f.project))
+                .unwrap()
+                .as_deref(),
+            Some(original.as_str())
+        );
         let after = f
             .service
             .store
-            .authenticated_latest_projection(&key(f.project))
+            .load_command_evidence(&key(f.project), &original)
             .unwrap()
             .unwrap();
-        assert_eq!(after.projection, prior.projection);
-        assert_eq!(after.result, prior.result);
+        assert_eq!(after, prior);
+        let projection = f
+            .service
+            .store
+            .load_projection(&key(f.project))
+            .unwrap()
+            .unwrap();
+        assert_eq!(projection.value, prior.projection);
+        assert_eq!(projection.revision, prior.result.revision);
         // Original history remains available; no second mutation is fabricated.
         assert_eq!(
             load(&f.service, &f.session, f.project).unwrap().revision,

@@ -15,9 +15,10 @@ pub(super) use authority::bound_head_in;
 #[path = "ordinary_archive_domain_origins.rs"]
 mod domain_origins;
 pub use domain_origins::{
-    ArchiveDomainAccountingBlocker, ArchiveDomainAccountingRecord, ArchiveDomainAccountingVersion,
-    ArchiveDomainBackfillPhase, ArchiveDomainBackfillProgress, ArchiveDomainBackfillRun,
-    ArchiveDomainBackfillStep, ArchiveDomainCreateIntent, ArchiveDomainOriginBackfillIntent,
+    ArchiveAuxiliaryOriginIntent, ArchiveAuxiliaryOriginReceipt, ArchiveDomainAccountingBlocker,
+    ArchiveDomainAccountingRecord, ArchiveDomainAccountingVersion, ArchiveDomainBackfillPhase,
+    ArchiveDomainBackfillProgress, ArchiveDomainBackfillRun, ArchiveDomainBackfillStep,
+    ArchiveDomainCreateIntent, ArchiveDomainOriginBackfillIntent,
     ArchiveDomainOriginBackfillReceipt, ArchiveDomainOriginCensus, ArchiveDomainOriginScope,
     ArchiveRequestDomain,
 };

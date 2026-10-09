@@ -18,9 +18,10 @@ mod identity;
 #[path = "ordinary_history_domains.rs"]
 mod domains;
 pub use domains::{
-    DomainOriginNativeRun, OrdinaryHistoryDomainBackfillRun, OrdinaryHistoryDomainBackfillSource,
-    OrdinaryHistoryDomainBackfillValidator, OrdinaryHistoryDomainUpdateSource,
-    OrdinaryHistoryRequestDomain, PreparedOrdinaryHistoryDomainBackfill,
+    DomainOriginNativeRun, OrdinaryHistoryAuxiliaryValidator, OrdinaryHistoryDomainBackfillRun,
+    OrdinaryHistoryDomainBackfillSource, OrdinaryHistoryDomainBackfillValidator,
+    OrdinaryHistoryDomainUpdateSource, OrdinaryHistoryRequestDomain,
+    PreparedOrdinaryHistoryAuxiliaryBackfill, PreparedOrdinaryHistoryDomainBackfill,
     PreparedOrdinaryHistoryDomainUpdate,
 };
 

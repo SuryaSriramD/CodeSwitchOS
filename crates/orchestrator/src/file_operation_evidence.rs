@@ -247,29 +247,12 @@ impl CoordinatorService {
         request: &FileEvidenceReadRequest,
     ) -> Result<FileEvidenceReadResult> {
         let selected = &request.reference;
-        require(selected.original_command_id.len() <= 200)?;
-        let (_, project, original, revision) = parse_locator(&selected.original_command_id)?;
-        require(
-            selected.format == 1
-                && selected.project_id == project
-                && selected.request_id == original
-                && selected.revision == revision
-                && !selected.event_id.is_nil()
-                && selected.event_sequence > 0
-                && selected.source_digest.len() == 64
-                && selected
-                    .source_digest
-                    .bytes()
-                    .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c)),
-        )?;
+        let project = validate_selected(selected)?;
         let gate = self.store.dispatch_guard().map_err(persist)?;
         let budget = self.store.evidence_read_budget(&gate).map_err(persist)?;
         let lifecycle = scope(self, session, selected.project_id)?;
-        let candidate=self.store.read_native_file_candidate(&project.to_string(),&selected.event_id.to_string(),&selected.original_command_id).map_err(persist)?
-            .ok_or_else(||invalid("The selected file observation is unavailable. No later observation was substituted."))?;
-        let original = authenticate(self, project, &candidate)?;
-        let observation = observation(original, candidate)?;
-        require(observation.reference == *selected && scope(self, session, project)? == lifecycle)?;
+        let observation = exact_observation_under_dispatch(self, selected)?;
+        require(scope(self, session, project)? == lifecycle)?;
         budget.check().map_err(persist)?;
         Ok(FileEvidenceReadResult {
             project_id: project,
@@ -279,4 +262,35 @@ impl CoordinatorService {
             execution_available: false,
         })
     }
+}
+
+fn validate_selected(selected: &FileEvidenceRef) -> Result<Uuid> {
+    require(selected.original_command_id.len() <= 200)?;
+    let (_, project, original, revision) = parse_locator(&selected.original_command_id)?;
+    require(
+        selected.format == 1
+            && selected.project_id == project
+            && selected.request_id == original
+            && selected.revision == revision
+            && !selected.event_id.is_nil()
+            && selected.event_sequence > 0
+            && selected.source_digest.len() == 64
+            && selected
+                .source_digest
+                .bytes()
+                .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c)),
+    )?;
+    Ok(project)
+}
+/// Internal exact reader; caller holds its current project/Core dispatch gate.
+pub(crate) fn exact_observation_under_dispatch(
+    service: &CoordinatorService,
+    selected: &FileEvidenceRef,
+) -> Result<FileEvidenceObservation> {
+    let project = validate_selected(selected)?;
+    let candidate = service.store.read_native_file_candidate(&project.to_string(), &selected.event_id.to_string(), &selected.original_command_id).map_err(persist)?.ok_or_else(|| invalid("The selected file observation is unavailable. No later observation was substituted."))?;
+    let original = authenticate(service, project, &candidate)?;
+    let observation = observation(original, candidate)?;
+    require(observation.reference == *selected)?;
+    Ok(observation)
 }

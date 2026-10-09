@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import type { AppSnapshot, FileEvidenceApi, FileEvidenceObservation, FileEvidencePhase, FileEvidenceReadResult, FileEvidenceSearchResult } from "@codeswitchos/shared";
+import type { FileEvidenceApi, FileEvidenceObservation, FileEvidencePhase, FileEvidenceReadResult, FileEvidenceSearchResult } from "@codeswitchos/shared";
 import { historyOwner } from "./project-history-owner";
 import { fileEvidenceKey, validFileEvidenceQuery, validateFileEvidenceRead, validateFileEvidenceSearch } from "./file-evidence-validation";
 type Api = Partial<FileEvidenceApi> & { transport: string };
 const labels = { prepared: "Intent recorded", running: "Operation started", completed: "Completion recorded", rejected: "Rejected", unknown: "Outcome unknown" };
 const actions = { createFile: "Create file", createDirectory: "Create folder", rename: "Rename", trash: "Move to Trash" };
-export function FileEvidence({ api, snapshot }: { api: Api; snapshot: AppSnapshot }) {
+export function FileEvidence({ api, snapshot, onSelect }: { api: Api; snapshot: { revision: number; project: { id: string } | null }; onSelect?: (value: FileEvidenceReadResult) => void }) {
   const projectId = snapshot.project?.id;
   if (!projectId || !api.searchFileEvidence || !api.readFileEvidence) return null;
-  return <Content key={`${historyOwner(api).id}:${api.transport}:${projectId}:${snapshot.revision}`} api={api} projectId={projectId} />;
+  return <Content key={`${historyOwner(api).id}:${api.transport}:${projectId}:${snapshot.revision}`} api={api} projectId={projectId} onSelect={onSelect} />;
 }
-function Content({ api, projectId }: { api: Api; projectId: string }) {
+function Content({ api, projectId, onSelect }: { api: Api; projectId: string; onSelect?: (value: FileEvidenceReadResult) => void }) {
   const [query, setQuery] = useState(""), [phase, setPhase] = useState<FileEvidencePhase | "">("");
   const [search, setSearch] = useState<FileEvidenceSearchResult | null>(null), [exact, setExact] = useState<FileEvidenceReadResult | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(false);
@@ -57,6 +57,7 @@ function Content({ api, projectId }: { api: Api; projectId: string }) {
       <button type="button" className="button secondary" disabled={busy} onClick={() => void read(hit)}>Open saved file record</button>
     </li>)}</ul></>}
     {exact && <section aria-label="Exact saved file evidence">
+      {onSelect && <button type="button" className="button secondary" disabled={busy} onClick={() => onSelect(exact)}>Use this file evidence</button>}
       <h3>{actions[exact.observation.action]}: {exact.observation.path}</h3><p>{labels[exact.observation.phase]}. Working copy: {exact.observation.workingCopyId}.</p>
       {exact.observation.destination !== null && <p>Destination: <code>{exact.observation.destination}</code></p>}
       {exact.observation.detail !== null && <pre>{exact.observation.detail}</pre>}

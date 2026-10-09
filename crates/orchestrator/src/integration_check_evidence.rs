@@ -319,21 +319,11 @@ impl CoordinatorService {
         let gate = self.store.dispatch_guard().map_err(persist)?;
         let budget = self.store.evidence_read_budget(&gate).map_err(persist)?;
         let lifecycle = scope(self, session, selected.project_id)?;
-        let row = self
-            .store
-            .read_native_check_candidate(
-                &selected.project_id.to_string(),
-                &selected.batch_id.to_string(),
-                &selected.event_id.to_string(),
-            )
-            .map_err(persist)?
-            .ok_or_else(unavailable)?;
-        let record = authenticate(self, selected.project_id, &row)?;
-        require(reference(selected.project_id, &record, &row)? == *selected)?;
+        let result = exact_observation_under_dispatch(self, selected, lifecycle)?;
         require(scope(self, session, selected.project_id)? == lifecycle)?;
         within(start)?;
         budget.check().map_err(persist)?;
-        portable_observation(selected.project_id, lifecycle, row, record)
+        Ok(result)
     }
 }
 
@@ -365,4 +355,25 @@ fn portable_observation(
             omissions: vec!["This evidence view includes retained output references, not output bodies. It does not reconstruct missing command output.".into()],
             execution_available: false,
         })
+}
+
+/// Internal exact reader; caller holds its current project/Core dispatch gate.
+pub(crate) fn exact_observation_under_dispatch(
+    service: &CoordinatorService,
+    selected: &NativeCheckEvidenceRef,
+    generation: u64,
+) -> Result<NativeCheckEvidenceReadResult> {
+    valid(selected)?;
+    let row = service
+        .store
+        .read_native_check_candidate(
+            &selected.project_id.to_string(),
+            &selected.batch_id.to_string(),
+            &selected.event_id.to_string(),
+        )
+        .map_err(persist)?
+        .ok_or_else(unavailable)?;
+    let record = authenticate(service, selected.project_id, &row)?;
+    require(reference(selected.project_id, &record, &row)? == *selected)?;
+    portable_observation(selected.project_id, generation, row, record)
 }

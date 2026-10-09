@@ -415,3 +415,6 @@ mod inventory_tests;
 
 #[path = "direct_chat_reservation_paging_tests.rs"]
 mod reservation_paging_tests;
+
+#[path = "direct_chat_human_group_tests.rs"]
+mod human_group_tests;

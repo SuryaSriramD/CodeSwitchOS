@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { AppSnapshot, NativeProcessEvidenceApi, NativeProcessEvidenceReadResult, NativeProcessEvidenceRole, NativeProcessEvidenceSearchHit, NativeProcessEvidenceSearchResult } from "@codeswitchos/shared";
+import type { NativeProcessEvidenceApi, NativeProcessEvidenceReadResult, NativeProcessEvidenceRole, NativeProcessEvidenceSearchHit, NativeProcessEvidenceSearchResult } from "@codeswitchos/shared";
 import { historyOwner } from "./project-history-owner";
 import { nativeProcessEvidenceKey, validNativeProcessQuery, validateNativeProcessRead, validateNativeProcessSearch } from "./native-process-evidence-validation";
 
@@ -9,13 +9,13 @@ const sourceLabels = { nativeLauncher: "Native launcher", nativeWaitid: "Native 
 const roleLabels = { intent: "Launch intent", observation: "Process observation" };
 
 /** This view owns only bounded historical reads. Native records never become replay controls. */
-export function NativeProcessEvidence({ api, snapshot }: { api: Api; snapshot: AppSnapshot }) {
+export function NativeProcessEvidence({ api, snapshot, onSelect }: { api: Api; snapshot: { revision: number; project: { id: string } | null }; onSelect?: (value: NativeProcessEvidenceReadResult) => void }) {
   const projectId = snapshot.project?.id;
   if (!projectId || !api.searchNativeProcessEvidence || !api.readNativeProcessEvidenceBatch) return null;
-  return <ProcessEvidenceContent key={`${historyOwner(api).id}:${api.transport}:${projectId}:${snapshot.revision}`} api={api} projectId={projectId} />;
+  return <ProcessEvidenceContent key={`${historyOwner(api).id}:${api.transport}:${projectId}:${snapshot.revision}`} api={api} projectId={projectId} onSelect={onSelect} />;
 }
 
-function ProcessEvidenceContent({ api, projectId }: { api: Api; projectId: string }) {
+function ProcessEvidenceContent({ api, projectId, onSelect }: { api: Api; projectId: string; onSelect?: (value: NativeProcessEvidenceReadResult) => void }) {
   const [query, setQuery] = useState("");
   const [role, setRole] = useState<NativeProcessEvidenceRole | "">("");
   const [search, setSearch] = useState<NativeProcessEvidenceSearchResult | null>(null);
@@ -72,7 +72,7 @@ function ProcessEvidenceContent({ api, projectId }: { api: Api; projectId: strin
       {hit.previewTruncated && <p>Preview shortened. Open the saved record for its retained details.</p>}
       <button className="button secondary" type="button" disabled={busy} onClick={() => void read(hit)}>Open saved process record</button>
     </li>)}</ul></>}
-    {exact && <ExactRecord value={exact} />}
+    {exact && <><ExactRecord value={exact} />{onSelect && <button type="button" className="button secondary" disabled={busy} onClick={() => onSelect(exact)}>Use this process evidence</button>}</>}
   </section>;
 }
 

@@ -873,3 +873,7 @@ pub use backfill::{
     ArchiveDomainBackfillStep, ArchiveDomainOriginBackfillIntent,
     ArchiveDomainOriginBackfillReceipt,
 };
+
+#[path = "ordinary_archive_auxiliary_origins.rs"]
+mod auxiliary;
+pub use auxiliary::{ArchiveAuxiliaryOriginIntent, ArchiveAuxiliaryOriginReceipt};

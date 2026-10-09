@@ -200,6 +200,25 @@ pub(crate) fn recover(
 /// Resolve only Git's local pointer files; never invoke an observer under a DB gate.
 /// This also fences linked worktrees created after the SCM catalog was observed.
 pub(crate) fn check_git_alias(state: &ExecutionSnapshot, scope: &PhysicalScope) -> Result<()> {
+    check_git_alias_inner(state, scope, None)
+}
+/// A native view of the same authenticated human group may share its own Git
+/// metadata. Every other owner and every newly discovered alias still fences.
+pub(crate) fn check_git_alias_with_human_group(
+    state: &ExecutionSnapshot,
+    scope: &PhysicalScope,
+    group: &super::direct_chat::HumanWorkspaceGroup<'_>,
+) -> Result<()> {
+    check_git_alias_inner(state, scope, Some(group))
+}
+fn check_git_alias_inner(
+    state: &ExecutionSnapshot,
+    scope: &PhysicalScope,
+    human: Option<&super::direct_chat::HumanWorkspaceGroup<'_>>,
+) -> Result<()> {
+    if let Some(group) = human {
+        group.validate_snapshot(state)?;
+    }
     if !state.scm_runs.values().any(|r| !r.finished)
         && !state.direct_chat_runs.values().any(|r| !r.finished)
     {
@@ -236,7 +255,7 @@ pub(crate) fn check_git_alias(state: &ExecutionSnapshot, scope: &PhysicalScope) 
         .chain(state.direct_chat_runs.values().flat_map(|r| &r.leases))
         .filter(|l| l.state != LeaseState::Released)
     {
-        if common.overlaps(&lease.scope) {
+        if common.overlaps(&lease.scope) && !human.is_some_and(|group| group.allows(lease)) {
             return Err(invalid());
         }
     }

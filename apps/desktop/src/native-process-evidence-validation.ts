@@ -111,3 +111,5 @@ export function validateNativeProcessRead(value: unknown, expected: NativeProces
   const batch: NativeProcessBatch = { format: 1, receipt: { ...receiptRef, duplicate: false, executionAvailable: false }, intent: b.intent === null ? null : intent(b.intent, ref), observation: b.observation === null ? null : observation(b.observation, ref) };
   return { projectId: ref.projectId, lifecycleGeneration, reference: ref, role: expected.role, batch, outputOmitted: true, descendantUnverified: true, executionAvailable: false };
 }
+
+export { reference as validateNativeProcessEvidenceReference };

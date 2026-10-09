@@ -1,4 +1,7 @@
 /** Proposed data only: nothing here is evaluation, approval or active context. */
+import type { FileEvidenceRef } from "./file-evidence";
+import type { NativeCheckEvidenceRef } from "./native-check-evidence";
+import type { NativeProcessEvidenceRef } from "./native-process-evidence";
 import type { HistoryListRequest, HistoryPage, HistoryPin, HistoryReadRequest, HistoryReadView, HistorySource } from "./project-history";
 import type { SkillListRequest, SkillPreview, SkillRegistryPage, SkillScope, SkillSource, SkillVersionRef } from "./skills-hub";
 export interface LearningBlob {
@@ -38,7 +41,25 @@ export type LearningContent = {
     reference: SkillVersionRef;
     procedure: LearningProcedure;
 };
+export type LearningNativePin =
+    | { kind: "ordinaryChat"; conversationId: string; commandId: string; eventId: string }
+    | { kind: "file"; reference: FileEvidenceRef }
+    | { kind: "check"; reference: NativeCheckEvidenceRef }
+    | { kind: "process"; reference: NativeProcessEvidenceRef };
+export interface LearningNativeObservation {
+    format: 1;
+    projectId: string;
+    lifecycleGeneration: number;
+    pin: LearningNativePin;
+    context: string;
+    contextDigest: string;
+    omissions: string[];
+    executionAvailable: false;
+}
 export type LearningEvidenceRequest = {
+    kind: "nativeObservation";
+    pin: LearningNativePin;
+} | {
     kind: "importedHistorySection";
     pin: HistoryPin;
 } | {
@@ -47,6 +68,9 @@ export type LearningEvidenceRequest = {
 };
 /** Preserve core enum field spellings; these are original source references. */
 export type LearningEvidence = {
+    kind: "nativeObservation";
+    observation: LearningNativeObservation;
+} | {
     kind: "importedHistorySection";
     pin: HistoryPin;
     blob: LearningBlob;

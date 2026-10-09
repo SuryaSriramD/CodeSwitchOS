@@ -1,0 +1,44 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "source_control::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.54s
+Private runner staged: 8e2e3a8130c5d845183aa87cfc5a3d35d7090d936d5a5c4b7a0781734076ce3a
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.59s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-19e4cf815ebcfe5c)
+
+running 14 tests
+test source_control::owner_tests::activity_tests::actual_git_completion_retains_same_activity_across_lost_persistence_reply ... ok
+test source_control::owner_tests::activity_tests::lost_native_git_observation_never_loses_its_activity_resources_or_replays ... ok
+test source_control::owner_tests::full_registry_preserves_every_original_and_rejects_new_work_durably ... ok
+test source_control::owner_tests::missing_native_token_keeps_matching_git_state_uncertain ... ok
+test source_control::owner_tests::original_poll_recovers_retained_completion_after_failed_store_reply ... ok
+test source_control::owner_tests::registry_retains_lost_ack_and_removes_only_exact_saved_completion ... ok
+test source_control::recovery_completion::tests::genuine_poll_completion_cannot_retire_a_different_original ... ok
+test source_control::recovery_completion::tests::live_unstarted_owner_survives_a_finished_exact_poll ... ok
+test source_control::recovery_completion::tests::lost_completion_ack_recovers_exact_receipt_but_keeps_original_process_activity ... ok
+test source_control::recovery_completion::tests::matching_git_state_keeps_unknown_original_reserved_after_poll_retirement ... ok
+test source_control::recovery_completion::tests::missing_original_stale_scope_or_core_cannot_issue_a_poll_completion ... ok
+test source_control::recovery_completion::tests::repeated_exact_recovery_retires_only_poll_and_never_replays_original_git ... ok
+test source_control::recovery_completion::tests::saved_dto_and_lost_poll_proof_cannot_repeat_original_poll ... ok
+test source_control::tests::detached_git_owner_retains_application_lock_and_exact_request_after_reply ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 900 filtered out; finished in 27.48s
+

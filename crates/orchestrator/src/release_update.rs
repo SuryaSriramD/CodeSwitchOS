@@ -77,6 +77,8 @@ fn now() -> u64 {
 }
 
 #[cfg(test)]
+mod candidate_handoff_tests;
+#[cfg(test)]
 mod download_tests;
 #[cfg(test)]
 mod staging_tests;

@@ -1,0 +1,15 @@
+# Explicit native evidence in user-authored proposals
+
+The proposal editor can select exact existing conversation, native Explorer, native check and native process records after opening their authenticated records. Existing imported history and saved Skill sources remain supported. Mounting, searching and selection never run a provider, check or process. Native preparation rechecks original project access and records; the UI reference is not evidence authority.
+
+Each `nativeObservation` retains an original typed reference, project and lifecycle generation, a complete normalized JSON observation (at most 16 KiB), its SHA-256 digest, and explicit omissions. This context is inside the proposal's authenticated metadata blob and shares that proposal's physical ownership. It does not claim ownership of original source blobs. No excerpt is silently substituted for an oversized observation. Existing candidate metadata still bounds the entire proposal to 256 KiB and 16 sources.
+
+The original Core/project dispatch gate and aggregate evidence-read budget protect exact source reads. Preparation, the pre-content-write check and the final guarded commit compare the source again, alongside the preview's lifecycle generation/revision. Missing/corrupt source material cannot be replaced with the embedded historical context to stage a new proposal. Inspection labels unavailable source material separately; an original committed acknowledgement can still recover without replaying a source action. Original source deletion and lifecycle fences refuse fresh preparation/staging.
+
+Conversation reports retain their provider-claim labels. File evidence does not include file contents or establish a current writer fence. Native check results preserve synthetic-runtime and descendant/workspace validation flags; output references do not invent missing output bodies. Process intent does not prove launch, leader exit does not prove descendant settlement, and no shell transcript is reconstructed.
+
+The additive request/metadata variant has its own format 1. Older readers reject unknown variants; no schema activation, grant restoration, automatic reviewer, promotion, active-memory selection or future-turn injection is added. Checkpoint evidence remains a separate unfinished adapter. These are user-authored staged proposals only.
+
+## Validation scope
+
+Authored regressions join genuine encrypted chat/file/process records to preparation, staging, inspection and duplicate recovery; damage original events before staging; reject foreign and oversized sources; retain unavailable-source labels; and authenticate context bytes. A separate native-check fixture joins a real fixed local check (explicit synthetic runtime/mount) without reexecution. UI regressions require exact reads, clear selection on project/revision changes, and verify the explicit prepared reference and independent context digest. New cases require execution on the integrated candidate before qualification; source review is not installed acceptance.

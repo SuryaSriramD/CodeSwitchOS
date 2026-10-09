@@ -3,6 +3,10 @@ import type { LearningCandidate, LearningCandidateRef, LearningDataQuery, Learni
 import { learningOwner, type LearningApiOwner, type LearningProject } from "./learning-owner";
 import { evidenceRequest, learningEvidencePin, sameLearning, validateLearningDraft } from "./learning-validation";
 import { readSkillFile, skillSha256 } from "./skills-hub-file";
+import { ChatArchive } from "./ChatArchive";
+import { FileEvidence } from "./FileEvidence";
+import { NativeCheckEvidence } from "./NativeCheckEvidence";
+import { NativeProcessEvidence } from "./NativeProcessEvidence";
 import "./LearningProposals.css";
 import {LearningEvaluation} from "./features/learning/LearningEvaluation";
 type Kind = "memoryAdd" | "skillCreate" | "skillPatch";
@@ -33,6 +37,7 @@ function newForm(project: LearningProject, prior?: LearningInspection): Form {
     };
 }
 function labelEvidence(e: LearningEvidenceRequest) {
+    if (e.kind === "nativeObservation") return `Recorded ${e.pin.kind === "ordinaryChat" ? "conversation" : e.pin.kind} evidence`;
     return e.kind === "skillVersion" ? `Skill ${e.reference.namespace}/${e.reference.name} · ${e.reference.version}` : `Imported history · section ${e.pin.sectionIndex + 1}`;
 }
 export function LearningProposals({ api, projectId, projectRevision, projectName }: {
@@ -267,6 +272,14 @@ export function LearningProposals({ api, projectId, projectRevision, projectName
         <p>Choose 1–16 exact references. Imported history is User-provided historical text, not a verified model or check result.</p>
         <button disabled={!canRead} onClick={() => loadSources("sourcesHistory")}>Load history evidence</button>
         <button disabled={!canRead} onClick={() => loadSources("sourcesSkills")}>Load skill evidence</button>
+        {editable && <details key={form.formId}><summary>Choose recorded project evidence</summary>
+          <p>Open an original record before selecting it. Preparation rechecks its source and access; unavailable or oversized observations cannot be included.</p>
+          <ChatArchive api={api} snapshot={{ revision: projectRevision, project: { id: form.project.id } }} onSelect={value => addEvidence({ kind: "nativeObservation", pin: { kind: "ordinaryChat", conversationId: value.event.identity.conversationId, commandId: value.event.commandId, eventId: value.event.eventId } })} />
+          <FileEvidence api={api} snapshot={{ revision: projectRevision, project: { id: form.project.id } }} onSelect={value => addEvidence({ kind: "nativeObservation", pin: { kind: "file", reference: value.observation.reference } })} />
+          <NativeCheckEvidence api={api} snapshot={{ revision: projectRevision, project: { id: form.project.id } }} onSelect={value => addEvidence({ kind: "nativeObservation", pin: { kind: "check", reference: value.reference } })} />
+          <NativeProcessEvidence api={api} snapshot={{ revision: projectRevision, project: { id: form.project.id } }} onSelect={value => addEvidence({ kind: "nativeObservation", pin: { kind: "process", reference: value.reference } })} />
+        </details>}
+
         <ul>
             {form.evidence.map((e, i) => <li key={i}>
             {labelEvidence(e)}

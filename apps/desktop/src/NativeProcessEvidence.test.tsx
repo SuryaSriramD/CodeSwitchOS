@@ -119,3 +119,18 @@ describe("native process evidence Context controls", () => {
     expect(api.searchNativeProcessEvidence).not.toHaveBeenCalled();
   });
 });
+
+it("selects only a verified exact process record and discards it on revision change", async () => {
+  const api = apiFixture(), onSelect = vi.fn();
+  const view = render(<NativeProcessEvidence api={api} snapshot={snapshot()} onSelect={onSelect} />);
+  expect(screen.queryByRole("button", { name: "Use this process evidence" })).not.toBeInTheDocument();
+  await find();
+  expect(screen.queryByRole("button", { name: "Use this process evidence" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Open saved process record" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Use this process evidence" }));
+  expect(onSelect).toHaveBeenCalledExactlyOnceWith(exact());
+  const next = snapshot(); next.revision++;
+  view.rerender(<NativeProcessEvidence api={api} snapshot={next} onSelect={onSelect} />);
+  expect(screen.queryByRole("button", { name: "Use this process evidence" })).not.toBeInTheDocument();
+  expect(onSelect).toHaveBeenCalledTimes(1);
+});

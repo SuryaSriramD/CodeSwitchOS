@@ -717,7 +717,7 @@ fn learning_missing_evidence_blob_does_not_relabel_intact_candidate() {
     let f = Fixture::new();
     let p = f.prepare(&f.draft());
     let r = f.stage(&p);
-    f.remove_blob(evidence::blob(&p.view.candidate.evidence[0]));
+    f.remove_blob(evidence::blob(&p.view.candidate.evidence[0]).unwrap());
     let i = f.inspect(&r.request.reference);
     assert_eq!(i.candidate_bytes, LearningAvailability::Intact);
     assert!(i.candidate.is_some());
@@ -905,7 +905,7 @@ fn learning_inventory_keeps_all_versions_original_evidence_and_exact_sizes() {
     for blob in [
         &a.metadata,
         &b.metadata,
-        evidence::blob(&p.view.candidate.evidence[0]),
+        evidence::blob(&p.view.candidate.evidence[0]).unwrap(),
     ] {
         let resource = inv
             .resources
@@ -1158,7 +1158,7 @@ fn learning_missing_original_evidence_prevents_preparation() {
         let _g = f.service.store.dispatch_guard().unwrap();
         evidence::resolve(&f.service, f.project, &d.evidence[0]).unwrap()
     };
-    f.remove_blob(evidence::blob(&source.view()));
+    f.remove_blob(evidence::blob(&source.view()).unwrap());
     assert!(f
         .service
         .learning()
@@ -1323,3 +1323,6 @@ mod export_tests;
 
 #[path = "learning_lifecycle_tests.rs"]
 mod lifecycle;
+
+#[path = "learning_native_evidence_tests.rs"]
+mod native_evidence;

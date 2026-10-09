@@ -24,7 +24,9 @@ export function draft(): LearningDraft {
 }
 export function candidate(d = draft(), t = token()): LearningCandidate {
     return {
-        projectId: d.scope.expectedProjectId, proposalId: d.proposalId, version: d.expectedVersion + 1, previous: d.previous, title: d.title, rationale: d.rationale, confidenceBasisPoints: d.confidenceBasisPoints, risk: d.risk, content: d.content, evidence: d.evidence.map(e => e.kind === "skillVersion" ? {
+        projectId: d.scope.expectedProjectId, proposalId: d.proposalId, version: d.expectedVersion + 1, previous: d.previous, title: d.title, rationale: d.rationale, confidenceBasisPoints: d.confidenceBasisPoints, risk: d.risk, content: d.content, evidence: d.evidence.map(e => e.kind === "nativeObservation" ? {
+            kind: e.kind, observation: { format: 1, projectId: d.scope.expectedProjectId, lifecycleGeneration: 0, pin: e.pin, context: '{"syntheticFixture":true,"executionAvailable":false}', contextDigest: sha('{"syntheticFixture":true,"executionAvailable":false}'), omissions: ["Synthetic UI fixture, no native authority."], executionAvailable: false }
+        } : e.kind === "skillVersion" ? {
             kind: e.kind, reference: e.reference, blob: { hash: sha("saved skill"), size: 11 }, import_source: {
                 commandId: `skill-registry:${project.id}:${id(9)}`, eventId: id(10), eventSequence: 9, revision: 1
             }

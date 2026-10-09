@@ -64,3 +64,5 @@ export function validateNativeCheckRead(value: unknown, expected: NativeCheckEvi
   requireEvidence(v.executionAvailable === false && v.projectId === ref.projectId && nativeCheckEvidenceKey(ref) === nativeCheckEvidenceKey(expected.reference) && integer(v.lifecycleGeneration) === lifecycleGeneration && v.title === expected.title && v.recordedAt === expected.recordedAt && v.syntheticRuntime === expected.syntheticRuntime && observed.outcome === expected.outcome);
   return { projectId: ref.projectId, lifecycleGeneration, reference: ref, recordedAt: date(v.recordedAt), title: text(v.title, 120, 1), purpose: text(v.purpose, 2000), program: text(v.program, 512, 1), arguments: array(v.arguments, 64).map(v => text(v, 1024)), relativeCwd: text(v.relativeCwd, 512, 1), checkId: uuid(v.checkId), definitionRevision: integer(v.definitionRevision, 1), definitionDigest: digest(v.definitionDigest), runtimeId: uuid(v.runtimeId), runtimeDigest: digest(v.runtimeDigest), syntheticRuntime: bool(v.syntheticRuntime), result: observed, omissions: omissions(v.omissions), executionAvailable: false };
 }
+
+export { reference as validateNativeCheckEvidenceReference };

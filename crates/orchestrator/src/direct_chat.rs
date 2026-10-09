@@ -10,6 +10,10 @@ const JOURNAL: &str = "desktop.direct-chat-journal.v1";
 const MAX_RUNS: usize = 4096;
 const MAX_JOURNAL: usize = 16 * 1024 * 1024;
 
+#[path = "direct_chat_human_group.rs"]
+mod human_group;
+pub(crate) use human_group::HumanWorkspaceGroup;
+
 #[path = "direct_chat_history_ownership.rs"]
 pub mod history_ownership;
 
@@ -153,24 +157,15 @@ impl CoordinatorService {
         self.verify_working_copy(session, binding)?;
         let state = ExecutionAuthority::new(&self.store).snapshot()?;
         validate_session(&state, session)?;
+        let human = HumanWorkspaceGroup::observe(&state, session, binding.project_id, &scopes)?;
         for scope in &scopes {
             scope.verify()?;
-            scm::check_git_alias(&state, scope)?;
+            scm::check_git_alias_with_human_group(&state, scope, &human)?;
             crate::workspace_lifecycle::writer_guard(&self.store, scope)?;
             for held in state.unreleased_writer_leases() {
                 held.scope.verify()?;
                 if scope.overlaps(&held.scope) {
-                    if state.direct_chat_runs.values().any(|run| {
-                        run.human_workspace
-                            && !run.native_file_operation
-                            && run.project_id == binding.project_id
-                            && !run.finished
-                            && !run.unknown
-                            && run.leases.iter().any(|lease| {
-                                lease.generation == held.generation
-                                    && lease.admitted_core_generation == session.generation()
-                            })
-                    }) {
+                    if human.allows(held) {
                         continue;
                     }
                     return Err(Error::Permission(
@@ -355,9 +350,16 @@ impl CoordinatorService {
                 expected_revision: catalog.revision,
             },
         ];
+        let human = human_workspace
+            .then(|| HumanWorkspaceGroup::observe(&next, session, project_id, &scopes))
+            .transpose()?;
         for scope in &scopes {
             scope.verify()?;
-            scm::check_git_alias(&next, scope)?;
+            if let Some(group) = &human {
+                scm::check_git_alias_with_human_group(&next, scope, group)?;
+            } else {
+                scm::check_git_alias(&next, scope)?;
+            }
             let lifecycle = crate::workspace_lifecycle::writer_guard(&self.store, scope)?;
             if let Some(old) = guards.iter().find(|g| g.key == lifecycle.key) {
                 if old.expected_revision != lifecycle.expected_revision {
@@ -369,19 +371,7 @@ impl CoordinatorService {
             for held in next.unreleased_writer_leases() {
                 held.scope.verify()?;
                 if scope.overlaps(&held.scope) {
-                    if human_workspace
-                        && next.direct_chat_runs.values().any(|run| {
-                            run.human_workspace
-                                && !run.native_file_operation
-                                && run.project_id == project_id
-                                && !run.finished
-                                && !run.unknown
-                                && run.leases.iter().any(|lease| {
-                                    lease.generation == held.generation
-                                        && lease.admitted_core_generation == session.generation()
-                                })
-                        })
-                    {
+                    if human.as_ref().is_some_and(|group| group.allows(held)) {
                         continue;
                     }
                     return Err(Error::Permission("Another task or Git operation is using this project. Wait for it to finish before sending a message.".into()));

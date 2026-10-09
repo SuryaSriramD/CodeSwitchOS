@@ -4,10 +4,14 @@ use crate::{project_history, skills};
 pub(super) enum Retained {
     History(Box<project_history::learning::Source>),
     Skill(Box<skills::learning::Source>),
+    Native(Box<native::LearningNativeObservation>),
 }
 impl Retained {
     pub fn view(&self) -> LearningEvidence {
         match self {
+            Self::Native(s) => LearningEvidence::NativeObservation {
+                observation: (**s).clone(),
+            },
             Self::History(s) => LearningEvidence::ImportedHistorySection {
                 pin: s.pin.clone(),
                 blob: s.blob.clone(),
@@ -26,6 +30,7 @@ impl Retained {
     }
     pub fn authenticate_bytes(&self, blobs: &BlobStore) -> Result<()> {
         match self {
+            Self::Native(s) => native::validate(s),
             Self::History(s) => project_history::learning::authenticate_bytes(s, blobs),
             Self::Skill(s) => skills::learning::authenticate_bytes(s, blobs),
         }
@@ -35,6 +40,7 @@ impl Retained {
             && match (self, current) {
                 (Self::History(a), Self::History(b)) => a.head_source == b.head_source,
                 (Self::Skill(a), Self::Skill(b)) => a.head_source == b.head_source,
+                (Self::Native(a), Self::Native(b)) => a == b,
                 _ => false,
             }
     }
@@ -45,6 +51,9 @@ pub(super) fn resolve(
     request: &LearningEvidenceRequest,
 ) -> Result<Retained> {
     match request {
+        LearningEvidenceRequest::NativeObservation { pin } => Ok(Retained::Native(Box::new(
+            native::resolve(service, project, pin)?,
+        ))),
         LearningEvidenceRequest::ImportedHistorySection { pin } => Ok(Retained::History(Box::new(
             project_history::learning::source(service, project, pin)?,
         ))),
@@ -55,6 +64,11 @@ pub(super) fn resolve(
 }
 pub(super) fn request(e: &LearningEvidence) -> LearningEvidenceRequest {
     match e {
+        LearningEvidence::NativeObservation { observation } => {
+            LearningEvidenceRequest::NativeObservation {
+                pin: observation.pin.clone(),
+            }
+        }
         LearningEvidence::ImportedHistorySection { pin, .. } => {
             LearningEvidenceRequest::ImportedHistorySection { pin: pin.clone() }
         }
@@ -63,14 +77,18 @@ pub(super) fn request(e: &LearningEvidence) -> LearningEvidenceRequest {
         },
     }
 }
-pub(super) fn blob(e: &LearningEvidence) -> &BlobRef {
+pub(super) fn blob(e: &LearningEvidence) -> Option<&BlobRef> {
     match e {
         LearningEvidence::ImportedHistorySection { blob, .. }
-        | LearningEvidence::SkillVersion { blob, .. } => blob,
+        | LearningEvidence::SkillVersion { blob, .. } => Some(blob),
+        // Native normalized evidence is embedded in the authenticated candidate
+        // metadata, so it creates no independent/shared source blob reference.
+        LearningEvidence::NativeObservation { .. } => None,
     }
 }
 pub(super) fn validate_request(r: &LearningEvidenceRequest) -> Result<()> {
     match r {
+        LearningEvidenceRequest::NativeObservation { pin } => native::validate_pin(pin),
         LearningEvidenceRequest::ImportedHistorySection { pin } => {
             if pin.conversation_id.is_nil()
                 || !digest(&pin.raw_hash)
@@ -88,8 +106,11 @@ pub(super) fn validate_request(r: &LearningEvidenceRequest) -> Result<()> {
 }
 pub(super) fn validate(e: &LearningEvidence) -> Result<()> {
     validate_request(&request(e))?;
-    valid_blob(blob(e), skills::learning::MAX_BYTES)?;
+    if let Some(blob) = blob(e) {
+        valid_blob(blob, skills::learning::MAX_BYTES)?;
+    }
     match e {
+        LearningEvidence::NativeObservation { observation } => native::validate(observation)?,
         LearningEvidence::ImportedHistorySection {
             pin,
             blob,

@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import type { AppSnapshot, ChatArchiveApi, ChatArchiveBackfillProgress, ChatArchivePage, ChatArchivePageRequest, ChatEvidenceEvent, ChatEvidenceKind, ChatEvidenceReadResult, ChatEvidenceSearchRequest, ChatEvidenceSearchResult, Provider } from "@codeswitchos/shared";
+import type { ChatArchiveApi, ChatArchiveBackfillProgress, ChatArchivePage, ChatArchivePageRequest, ChatEvidenceEvent, ChatEvidenceKind, ChatEvidenceReadResult, ChatEvidenceSearchRequest, ChatEvidenceSearchResult, Provider } from "@codeswitchos/shared";
 import { historyOwner } from "./project-history-owner";
 import { chatEvidenceKinds, chatEvidenceText, validateChatArchivePage, validateChatBackfill, validateChatEvidenceRead, validateChatEvidenceSearch } from "./chat-archive-validation";
 
 type Api = Partial<ChatArchiveApi> & { transport: string };
 const labels: Record<ChatEvidenceKind, string> = { userMessage: "User message", assistantMessage: "Assistant message", providerObservation: "Provider observation", providerCommandResult: "Provider command result", fileObservation: "File observation", turnStatus: "Turn status", checkpointReference: "Checkpoint reference", historicalSnapshot: "Recovered snapshot" };
-export function ChatArchive({ api, snapshot }: { api: Api; snapshot: AppSnapshot }) {
+export function ChatArchive({ api, snapshot, onSelect }: { api: Api; snapshot: { revision: number; project: { id: string } | null }; onSelect?: (value: ChatEvidenceReadResult) => void }) {
   const projectId = snapshot.project?.id;
   if (!projectId || !api.searchChatEvidence || !api.readChatEvidenceEvent) return null;
-  return <ArchiveContent key={`${historyOwner(api).id}:${projectId}:${snapshot.revision}`} api={api} projectId={projectId} />;
+  return <ArchiveContent key={`${historyOwner(api).id}:${projectId}:${snapshot.revision}`} api={api} projectId={projectId} onSelect={onSelect} />;
 }
 
-function ArchiveContent({ api, projectId }: { api: Api; projectId: string }) {
+function ArchiveContent({ api, projectId, onSelect }: { api: Api; projectId: string; onSelect?: (value: ChatEvidenceReadResult) => void }) {
   const [query, setQuery] = useState("");
   const [provider, setProvider] = useState<Provider | "">("");
   const [kind, setKind] = useState<ChatEvidenceKind | "">("");
@@ -104,7 +104,7 @@ function ArchiveContent({ api, projectId }: { api: Api; projectId: string }) {
     {search && <><p>{search.result.matches.length} matching observations{search.result.hasMore ? "; more matches exist. Refine the search or open a conversation’s pages." : "."}</p>
       <ul>{search.result.matches.map(hit => <li key={hit.eventId}><p>{hit.identity.provider} · {labels[hit.kind]} · {hit.recordedAt}</p><pre>{hit.preview}</pre>{hit.previewTruncated && <p>Preview shortened. Open the exact observation for retained text.</p>}<button className="button secondary" disabled={busy} onClick={() => void read(hit.identity.conversationId, hit.commandId, hit.eventId)}>Open saved observation</button></li>)}</ul>
     </>}
-    {exact && <section aria-label="Exact saved chat evidence">{evidence(exact.event)}<button className="button secondary" disabled={busy || !api.readDirectChatArchivePage} onClick={() => void conversation()}>Read this conversation from the beginning</button></section>}
+    {exact && <section aria-label="Exact saved chat evidence">{evidence(exact.event)}{onSelect && <button type="button" className="button secondary" disabled={busy} onClick={() => onSelect(exact)}>Use this conversation evidence</button>}<button className="button secondary" disabled={busy || !api.readDirectChatArchivePage} onClick={() => void conversation()}>Read this conversation from the beginning</button></section>}
     {page && <section aria-label="Saved conversation page"><h3>Conversation archive</h3><p>Through saved revision {page.result.throughRevision ?? 0}. New observations are excluded until you read from the beginning again.</p>{page.result.batches.flatMap(batch => batch.events).map(evidence)}{page.result.hasMore && <button className="button secondary" disabled={busy} onClick={() => void conversation(true)}>Next saved page</button>}</section>}
     <details><summary>Recover earlier chat history</summary><p>Convert retained snapshots from earlier app versions into searchable evidence across saved projects. Missing or truncated original content stays marked as unavailable. Recovery does not resume a provider.</p>
       <button className="button secondary" disabled={busy || !native || !api.getDirectChatArchiveBackfill} onClick={() => void recovery(false)}>Read history recovery status</button>

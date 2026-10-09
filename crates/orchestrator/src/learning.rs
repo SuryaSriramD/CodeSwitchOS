@@ -19,6 +19,9 @@ mod types;
 pub use types::*;
 #[path = "learning_evidence.rs"]
 mod evidence;
+#[path = "learning_native_evidence.rs"]
+mod native;
+pub use native::{LearningNativeObservation, LearningNativePin};
 #[path = "learning_export.rs"]
 pub(crate) mod export;
 #[path = "learning_ledger.rs"]
@@ -60,6 +63,13 @@ impl LearningProposals<'_> {
         validate_draft(draft)?;
         let (resolved, baseline, prior, lifecycle) = {
             let _gate = self.service.store.dispatch_guard().map_err(persist)?;
+            let read_budget = draft
+                .evidence
+                .iter()
+                .any(|e| matches!(e, LearningEvidenceRequest::NativeObservation { .. }))
+                .then(|| self.service.store.evidence_read_budget(&_gate))
+                .transpose()
+                .map_err(persist)?;
             selected(self.service, session, &draft.scope)?;
             let lifecycle = crate::project_lifecycle::active_project_fence(
                 &self.service.store,
@@ -90,6 +100,9 @@ impl LearningProposals<'_> {
                 )?),
                 _ => None,
             };
+            if let Some(budget) = read_budget {
+                budget.check().map_err(persist)?;
+            }
             (resolved, baseline, prior, lifecycle)
         };
         for e in resolved.iter().chain(baseline.iter()) {
@@ -175,7 +188,7 @@ impl LearningProposals<'_> {
         if current.as_ref().map(|s| &s.source) != prior.as_ref().map(|s| &s.source) {
             return Err(invalid());
         }
-        recheck_sources(self.service, &prepared)?;
+        recheck_sources(self.service, &prepared, &_gate)?;
         Ok(prepared)
     }
     /// Exact durable ACK recovery precedes fresh-admission checks and never needs a preview.
@@ -224,7 +237,7 @@ impl LearningProposals<'_> {
         {
             let _gate = store.dispatch_guard().map_err(persist)?;
             selected(self.service, session, &request.scope)?;
-            recheck_sources(self.service, p)?;
+            recheck_sources(self.service, p, &_gate)?;
         }
         for e in p.evidence.iter().chain(p.baseline.iter()) {
             e.authenticate_bytes(blobs)?;
@@ -245,7 +258,7 @@ impl LearningProposals<'_> {
             let _gate = store.dispatch_guard().map_err(persist)?;
             selected(self.service, session, &request.scope)?;
             recheck_lifecycle(self.service, p)?;
-            recheck_sources(self.service, p)?;
+            recheck_sources(self.service, p, &_gate)?;
             if let Some(b) = &p.bundle {
                 if Some(blobs.put(b).map_err(persist)?) != head.proposed_bundle {
                     return Err(invalid());
@@ -277,7 +290,7 @@ impl LearningProposals<'_> {
             request.expected_version,
             p.view.candidate.previous.as_ref(),
         )?;
-        recheck_sources(self.service, p)?;
+        recheck_sources(self.service, p, &gate)?;
         ledger::commit(store, &gate, &head, &guards)
     }
     pub fn receipt(
@@ -411,17 +424,32 @@ impl LearningProposals<'_> {
         let source = {
             let _gate = self.service.store.dispatch_guard().map_err(persist)?;
             registered(self.service, session, project)?;
-            evidence::resolve(self.service, project, &evidence::request(e))
+            let read_budget = matches!(e, LearningEvidence::NativeObservation { .. })
+                .then(|| self.service.store.evidence_read_budget(&_gate))
+                .transpose()
+                .map_err(persist)?;
+            let resolved = evidence::resolve(self.service, project, &evidence::request(e))
                 .ok()
-                .filter(|s| s.view() == *e)
+                .filter(|s| s.view() == *e);
+            if let Some(budget) = read_budget {
+                budget.check().map_err(persist)?;
+            }
+            resolved
         };
         let bytes_ok = source
             .as_ref()
             .is_some_and(|s| s.authenticate_bytes(blobs).is_ok());
         let _gate = self.service.store.dispatch_guard().map_err(persist)?;
         registered(self.service, session, project)?;
+        let read_budget = matches!(e, LearningEvidence::NativeObservation { .. })
+            .then(|| self.service.store.evidence_read_budget(&_gate))
+            .transpose()
+            .map_err(persist)?;
         let same = evidence::resolve(self.service, project, &evidence::request(e))
             .is_ok_and(|s| s.view() == *e);
+        if let Some(budget) = read_budget {
+            budget.check().map_err(persist)?;
+        }
         Ok(LearningEvidenceAvailability {
             evidence: e.clone(),
             availability: if bytes_ok && same {
@@ -614,7 +642,18 @@ fn recheck_lifecycle(service: &CoordinatorService, p: &PreparedLearningProposal)
     }
     Ok(())
 }
-fn recheck_sources(service: &CoordinatorService, p: &PreparedLearningProposal) -> Result<()> {
+fn recheck_sources(
+    service: &CoordinatorService,
+    p: &PreparedLearningProposal,
+    gate: &codeswitch_storage::DispatchGuard<'_>,
+) -> Result<()> {
+    let read_budget = p
+        .evidence
+        .iter()
+        .any(|e| matches!(e, evidence::Retained::Native(_)))
+        .then(|| service.store.evidence_read_budget(gate))
+        .transpose()
+        .map_err(persist)?;
     for s in p.evidence.iter().chain(p.baseline.iter()) {
         let current = evidence::resolve(
             service,
@@ -624,6 +663,9 @@ fn recheck_sources(service: &CoordinatorService, p: &PreparedLearningProposal) -
         if !s.still_current(&current) {
             return Err(invalid());
         }
+    }
+    if let Some(budget) = read_budget {
+        budget.check().map_err(persist)?;
     }
     Ok(())
 }
@@ -815,6 +857,10 @@ fn validate_candidate(c: &LearningCandidate) -> Result<()> {
     let mut seen = BTreeSet::new();
     for e in &c.evidence {
         evidence::validate(e)?;
+        if matches!(e, LearningEvidence::NativeObservation { observation } if observation.project_id != c.project_id)
+        {
+            return Err(invalid());
+        }
         if !seen.insert(bounded_json(&evidence::request(e), 2048)?) {
             return Err(invalid());
         }

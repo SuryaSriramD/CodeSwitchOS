@@ -1,3 +1,4 @@
+use super::native::{LearningNativeObservation, LearningNativePin};
 use crate::{
     project_history::{HistoryPin, HistorySource},
     skills::{SkillSource, SkillVersionRef},
@@ -73,10 +74,14 @@ pub enum LearningContent {
 pub enum LearningEvidenceRequest {
     ImportedHistorySection { pin: HistoryPin },
     SkillVersion { reference: SkillVersionRef },
+    NativeObservation { pin: LearningNativePin },
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
 pub enum LearningEvidence {
+    NativeObservation {
+        observation: LearningNativeObservation,
+    },
     ImportedHistorySection {
         pin: HistoryPin,
         blob: BlobRef,

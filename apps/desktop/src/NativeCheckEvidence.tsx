@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { AppSnapshot, NativeCheckEvidenceApi, NativeCheckEvidenceReadResult, NativeCheckOutcome, NativeCheckEvidenceSearchHit, NativeCheckEvidenceSearchResult } from "@codeswitchos/shared";
+import type { NativeCheckEvidenceApi, NativeCheckEvidenceReadResult, NativeCheckOutcome, NativeCheckEvidenceSearchHit, NativeCheckEvidenceSearchResult } from "@codeswitchos/shared";
 import { historyOwner } from "./project-history-owner";
 import { nativeCheckEvidenceKey, validNativeCheckQuery, validateNativeCheckRead, validateNativeCheckSearch } from "./native-check-evidence-validation";
 
@@ -8,13 +8,13 @@ const unavailable = "Saved check evidence could not be verified. Search again to
 const outcomeLabels = { exitZero: "Exit code zero", exitNonzero: "Nonzero exit code", interrupted: "Interrupted", unknown: "Outcome unknown" };
 
 /** This view owns only bounded historical reads. Native records never become replay controls. */
-export function NativeCheckEvidence({ api, snapshot }: { api: Api; snapshot: AppSnapshot }) {
+export function NativeCheckEvidence({ api, snapshot, onSelect }: { api: Api; snapshot: { revision: number; project: { id: string } | null }; onSelect?: (value: NativeCheckEvidenceReadResult) => void }) {
   const projectId = snapshot.project?.id;
   if (!projectId || !api.searchNativeCheckEvidence || !api.readNativeCheckEvidence) return null;
-  return <CheckEvidenceContent key={`${historyOwner(api).id}:${api.transport}:${projectId}:${snapshot.revision}`} api={api} projectId={projectId} />;
+  return <CheckEvidenceContent key={`${historyOwner(api).id}:${api.transport}:${projectId}:${snapshot.revision}`} api={api} projectId={projectId} onSelect={onSelect} />;
 }
 
-function CheckEvidenceContent({ api, projectId }: { api: Api; projectId: string }) {
+function CheckEvidenceContent({ api, projectId, onSelect }: { api: Api; projectId: string; onSelect?: (value: NativeCheckEvidenceReadResult) => void }) {
   const [query, setQuery] = useState("");
   const [outcome, setOutcome] = useState<NativeCheckOutcome | "">("");
   const [search, setSearch] = useState<NativeCheckEvidenceSearchResult | null>(null);
@@ -71,7 +71,7 @@ function CheckEvidenceContent({ api, projectId }: { api: Api; projectId: string 
       {hit.previewTruncated && <p>Preview shortened. Open the saved record for its retained details.</p>}
       <button className="button secondary" type="button" disabled={busy} onClick={() => void read(hit)}>Open saved check record</button>
     </li>)}</ul></>}
-    {exact && <ExactRecord value={exact} />}
+    {exact && <><ExactRecord value={exact} />{onSelect && <button type="button" className="button secondary" disabled={busy} onClick={() => onSelect(exact)}>Use this check evidence</button>}</>}
   </section>;
 }
 

@@ -51,3 +51,18 @@ describe("saved file evidence", () => {
     const button = screen.getByRole("button", { name: "Open saved file record" }); act(() => { fireEvent.click(button); fireEvent.click(button); }); expect(api.readFileEvidence).toHaveBeenCalledTimes(1); await act(async () => read.resolve(exact()));
   });
 });
+
+it("selects only a verified exact file record and discards it on revision change", async () => {
+  const api = apiFixture(), onSelect = vi.fn();
+  const view = render(<FileEvidence api={api} snapshot={snapshot()} onSelect={onSelect} />);
+  expect(screen.queryByRole("button", { name: "Use this file evidence" })).not.toBeInTheDocument();
+  await find();
+  expect(screen.queryByRole("button", { name: "Use this file evidence" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Open saved file record" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Use this file evidence" }));
+  expect(onSelect).toHaveBeenCalledExactlyOnceWith(exact());
+  const next = snapshot(); next.revision++;
+  view.rerender(<FileEvidence api={api} snapshot={next} onSelect={onSelect} />);
+  expect(screen.queryByRole("button", { name: "Use this file evidence" })).not.toBeInTheDocument();
+  expect(onSelect).toHaveBeenCalledTimes(1);
+});

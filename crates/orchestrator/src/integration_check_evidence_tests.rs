@@ -363,3 +363,83 @@ fn native_check_export_retains_observation_provenance_and_explicit_output_omissi
         assert_eq!(stored(f, request).revision, 4);
     });
 }
+
+#[test]
+fn original_native_check_can_be_selected_for_a_user_proposal_without_reexecution() {
+    use crate::learning::*;
+    with_observation(|f, request, finished| {
+        let selected = selected(f);
+        let project = query(f).project_id;
+        let revision = f
+            .service
+            .project_catalog(&f.session)
+            .unwrap()
+            .project_revision;
+        let draft = LearningDraft {
+            scope: LearningScope {
+                expected_project_id: project,
+                expected_project_revision: revision,
+            },
+            proposal_id: Uuid::new_v4(),
+            expected_version: 0,
+            previous: None,
+            title: "Retain original check observation".into(),
+            rationale: "Explicit evidence for later evaluation.".into(),
+            confidence_basis_points: 2000,
+            risk: LearningRisk::Low,
+            content: LearningContent::MemoryAdd {
+                text: "Review the original observed check before choosing the next step.".into(),
+            },
+            evidence: vec![LearningEvidenceRequest::NativeObservation {
+                pin: LearningNativePin::Check {
+                    reference: selected.reference.clone(),
+                },
+            }],
+        };
+        let prepared = f
+            .service
+            .learning()
+            .prepare_user(&f.session, &draft, None, &f.blobs)
+            .unwrap();
+        let preview = prepared.view();
+        let LearningEvidence::NativeObservation { observation } = &preview.candidate.evidence[0]
+        else {
+            panic!("wrong evidence")
+        };
+        let context: serde_json::Value = serde_json::from_str(&observation.context).unwrap();
+        assert_eq!(
+            context["result"]["actionId"],
+            finished.results[0].action_id.to_string()
+        );
+        assert_eq!(context["result"]["exitCode"], 0);
+        assert_eq!(context["syntheticRuntime"], true);
+        assert_eq!(context["result"]["candidateValidated"], false);
+        assert!(!observation.execution_available);
+        let staged = f
+            .service
+            .learning()
+            .stage_user(
+                &f.session,
+                &StageLearningRequest {
+                    command_id: Uuid::new_v4(),
+                    scope: draft.scope,
+                    preview_id: preview.preview_id,
+                    reference: preview.reference,
+                    expected_version: 0,
+                },
+                Some(&prepared),
+                &f.blobs,
+            )
+            .unwrap();
+        let inspected = f
+            .service
+            .learning()
+            .inspect(&f.session, &staged.request.reference, &f.blobs)
+            .unwrap();
+        assert_eq!(
+            inspected.evidence[0].availability,
+            LearningAvailability::Intact
+        );
+        assert_eq!(stored(f, request).revision, 4);
+    });
+}

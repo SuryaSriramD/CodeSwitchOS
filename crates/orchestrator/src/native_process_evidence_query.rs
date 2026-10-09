@@ -174,22 +174,7 @@ impl CoordinatorService {
         let _gate = self.store.dispatch_guard().map_err(persist)?;
         working_copy::check_session(self, session)?;
         let lifecycle = active_project_fence(&self.store, reference.project_id)?;
-        let (batch, _) =
-            authenticated_query_batch(&self.store, reference.project_id, reference.command_id)?
-                .ok_or_else(|| invalid("Original process evidence is unavailable."))?;
-        if reference_of(&batch.receipt) != *reference {
-            return Err(invalid("Original process evidence reference changed."));
-        }
-        Ok(NativeProcessEvidenceReadResult {
-            project_id: reference.project_id,
-            lifecycle_generation: lifecycle.generation,
-            reference: reference.clone(),
-            role: role_of(&batch)?,
-            batch,
-            output_omitted: true,
-            descendant_unverified: true,
-            execution_available: false,
-        })
+        exact_observation_under_dispatch(self, reference, lifecycle.generation)
     }
 }
 fn reference_of(receipt: &NativeProcessReceipt) -> NativeProcessEvidenceRef {
@@ -284,3 +269,28 @@ fn persist(error: impl std::fmt::Display) -> Error {
 #[cfg(test)]
 #[path = "native_process_evidence_query_tests.rs"]
 mod tests;
+
+/// Internal exact reader; caller holds its current project/Core dispatch gate.
+pub(crate) fn exact_observation_under_dispatch(
+    service: &CoordinatorService,
+    reference: &NativeProcessEvidenceRef,
+    generation: u64,
+) -> Result<NativeProcessEvidenceReadResult> {
+    validate_reference(reference)?;
+    let (batch, _) =
+        authenticated_query_batch(&service.store, reference.project_id, reference.command_id)?
+            .ok_or_else(|| invalid("Original process evidence is unavailable."))?;
+    if reference_of(&batch.receipt) != *reference {
+        return Err(invalid("Original process evidence reference changed."));
+    }
+    Ok(NativeProcessEvidenceReadResult {
+        project_id: reference.project_id,
+        lifecycle_generation: generation,
+        reference: reference.clone(),
+        role: role_of(&batch)?,
+        batch,
+        output_omitted: true,
+        descendant_unverified: true,
+        execution_available: false,
+    })
+}

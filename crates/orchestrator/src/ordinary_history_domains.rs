@@ -480,3 +480,9 @@ pub use backfill::{
     DomainOriginNativeRun, OrdinaryHistoryDomainBackfillRun, OrdinaryHistoryDomainBackfillSource,
     OrdinaryHistoryDomainBackfillValidator, PreparedOrdinaryHistoryDomainBackfill,
 };
+
+#[path = "ordinary_history_auxiliary_origins.rs"]
+mod auxiliary_origins;
+pub use auxiliary_origins::{
+    OrdinaryHistoryAuxiliaryValidator, PreparedOrdinaryHistoryAuxiliaryBackfill,
+};

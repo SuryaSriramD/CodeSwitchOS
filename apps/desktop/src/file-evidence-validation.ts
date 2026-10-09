@@ -55,3 +55,5 @@ export function validateFileEvidenceRead(value: unknown, expected: FileEvidenceO
   requireEvidence(v.projectId === expected.reference.projectId && v.executionAvailable === false && integer(v.lifecycleGeneration) === lifecycleGeneration && fileEvidenceKey(found.reference) === fileEvidenceKey(expected.reference) && JSON.stringify(found) === JSON.stringify(expected));
   return { projectId: expected.reference.projectId, lifecycleGeneration, observation: found, omissions: omissions(v.omissions), executionAvailable: false };
 }
+
+export { reference as validateFileEvidenceReference };

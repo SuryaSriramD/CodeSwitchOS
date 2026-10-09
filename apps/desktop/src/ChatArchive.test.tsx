@@ -64,3 +64,18 @@ describe("saved conversation evidence controls", () => {
     fireEvent.click(screen.getByRole("button", { name: "Recover next history batch" })); await screen.findByText(/Recovery complete/); expect(api.advanceDirectChatArchiveBackfill).toHaveBeenCalledWith({ limit: 32 });
   });
 });
+
+it("selects only a verified exact conversation record and discards it on revision change", async () => {
+  const api = apiFixture(), onSelect = vi.fn();
+  const view = render(<ChatArchive api={api} snapshot={snapshot()} onSelect={onSelect} />);
+  expect(screen.queryByRole("button", { name: "Use this conversation evidence" })).not.toBeInTheDocument();
+  await find();
+  expect(screen.queryByRole("button", { name: "Use this conversation evidence" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Open saved observation" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Use this conversation evidence" }));
+  expect(onSelect).toHaveBeenCalledExactlyOnceWith(exact());
+  const next = snapshot(); next.revision++;
+  view.rerender(<ChatArchive api={api} snapshot={next} onSelect={onSelect} />);
+  expect(screen.queryByRole("button", { name: "Use this conversation evidence" })).not.toBeInTheDocument();
+  expect(onSelect).toHaveBeenCalledTimes(1);
+});

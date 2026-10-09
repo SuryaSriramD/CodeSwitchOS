@@ -1,0 +1,63 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+Private runner staged: 8e2e3a8130c5d845183aa87cfc5a3d35d7090d936d5a5c4b7a0781734076ce3a
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-19e4cf815ebcfe5c)
+
+running 28 tests
+test direct_chat::auth::native_activity_boundary_tests::closed_app_epoch_refuses_sign_in_before_original_or_process_creation ... ok
+test direct_chat::codex_auth::native_activity_boundary_tests::closed_app_epoch_refuses_sign_in_before_original_or_process_creation ... ok
+test native_activity::resources::tests::binding_rejects_wrong_family_and_invalidates_prior_collection ... ok
+test native_activity::resources::tests::closed_setup_epoch_refuses_real_recovery_and_inbox_admission_before_threads ... ok
+test native_activity::resources::tests::exact_original_binding_cannot_be_rebound_even_before_effect ... ok
+test native_activity::resources::tests::lost_handoff_retains_original_resources_and_both_locks ... ok
+test native_activity::resources::tests::request_binding_is_bounded_and_changes_with_original_request_revision ... ok
+test native_activity::resources::tests::resource_custody_revalidation_checks_original_pointer_not_only_generation ... ok
+test native_activity::resources::tests::return_keeps_custody_while_pre_effect_refusal_removes_only_its_original ... ok
+test native_activity::tests::abandoned_collection_never_implicitly_reopens ... ok
+test native_activity::tests::closing_admission_keeps_already_admitted_scope_visible_and_invalidates_snapshot ... ok
+test native_activity::tests::empty_ledger_never_reports_complete_live_or_resource_coverage ... ok
+test native_activity::tests::foreign_instance_or_later_capture_cannot_validate_original_observation ... ok
+test native_activity::tests::only_live_pre_effect_refusal_can_remove_a_ticket ... ok
+test native_activity::tests::original_scope_cannot_begin_twice_or_erase_first_attempt ... ok
+test native_activity::tests::original_ticket_is_held_before_first_attempt_and_duplicate_cannot_adopt ... ok
+test native_activity::tests::overflow_and_poison_refuse_instead_of_clearing_originals ... ok
+test native_activity::tests::resource_families_cannot_begin_from_unbound_ids ... ok
+test native_activity::tests::retained_unknowns_are_bounded_without_eviction ... ok
+test native_activity::tests::scope_return_and_lost_reply_never_release_original_effect ... ok
+test native_activity::workbench::tests::admission_precedes_runtime_and_lost_queue_cannot_remint_original ... ok
+test native_activity::workbench::tests::exact_native_resources_and_input_are_retained_when_outer_reply_is_lost ... ok
+test native_activity::workbench::tests::shared_terminal_original_cannot_bind_twice_or_be_recreated_after_drop ... ok
+test native_activity::workbench::tests::terminal_input_gets_its_own_scope_before_original_resource_borrow ... ok
+test native_activity::workbench::tests::unsupported_nil_or_oversized_input_never_inserts_an_activity ... ok
+test startup::native_activity_tests::closed_native_epoch_refuses_startup_before_initializer_or_phase_change ... ok
+test startup::native_activity_tests::original_startup_ticket_survives_lost_reply_and_blocks_capture_until_return ... ok
+test supervisor_dispatch::tests::lost_supervisor_outer_handoff_retains_native_activity ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 886 filtered out; finished in 0.20s
+

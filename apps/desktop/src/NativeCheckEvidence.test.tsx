@@ -118,3 +118,18 @@ describe("native check evidence Context controls", () => {
     expect(api.searchNativeCheckEvidence).not.toHaveBeenCalled();
   });
 });
+
+it("selects only a verified exact check record and discards it on revision change", async () => {
+  const api = apiFixture(), onSelect = vi.fn();
+  const view = render(<NativeCheckEvidence api={api} snapshot={snapshot()} onSelect={onSelect} />);
+  expect(screen.queryByRole("button", { name: "Use this check evidence" })).not.toBeInTheDocument();
+  await find();
+  expect(screen.queryByRole("button", { name: "Use this check evidence" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Open saved check record" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Use this check evidence" }));
+  expect(onSelect).toHaveBeenCalledExactlyOnceWith(exact());
+  const next = snapshot(); next.revision++;
+  view.rerender(<NativeCheckEvidence api={api} snapshot={next} onSelect={onSelect} />);
+  expect(screen.queryByRole("button", { name: "Use this check evidence" })).not.toBeInTheDocument();
+  expect(onSelect).toHaveBeenCalledTimes(1);
+});

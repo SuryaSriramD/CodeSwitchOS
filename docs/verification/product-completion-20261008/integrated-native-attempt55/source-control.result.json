@@ -1,0 +1,27 @@
+{
+  "name": "source-control",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "source_control::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T06:37:08.473Z",
+  "finishedAt": "2026-10-09T06:37:37.788Z",
+  "durationMs": 29314,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "1563b64b2ff7b5d4ca4785921a470988a26d7e33834098745cd474c788ea5df7",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

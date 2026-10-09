@@ -216,8 +216,8 @@ pub(super) fn resources(candidate: &LearningCandidate, metadata: &BlobRef) -> Re
     let mut all = BTreeMap::new();
     for b in std::iter::once(metadata)
         .chain(candidate.proposed_bundle.iter())
-        .chain(candidate.evidence.iter().map(evidence::blob))
-        .chain(candidate.baseline.iter().map(evidence::blob))
+        .chain(candidate.evidence.iter().filter_map(evidence::blob))
+        .chain(candidate.baseline.iter().filter_map(evidence::blob))
     {
         if all
             .insert(b.hash.clone(), b.clone())
