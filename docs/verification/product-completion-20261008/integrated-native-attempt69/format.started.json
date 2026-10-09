@@ -1,0 +1,13 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "startedAt": "2026-10-09T08:46:17.975Z",
+  "launch": "caffeinate -i; temporary idle sleep inhibition only"
+}

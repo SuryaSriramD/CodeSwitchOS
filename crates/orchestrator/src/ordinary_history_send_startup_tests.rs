@@ -713,6 +713,9 @@ fn oversized_codex_home_is_rejected_by_pure_preparation_before_startup_effects()
     // Dismantle only the not-yet-started test recipe to exercise the public pure
     // preparation boundary again with its same actual retained qualification.
     let prior = f.owner.startup.take().unwrap().prepared;
+    let StartupInput::Codex(input) = prior.input.unwrap() else {
+        panic!("fixture must retain its original Codex input");
+    };
     let oversized = PathBuf::from(format!("/{}", "x".repeat(32 * 1024)));
     assert!(f
         .service
@@ -722,7 +725,7 @@ fn oversized_codex_home_is_rejected_by_pure_preparation_before_startup_effects()
             prior.profile,
             prior.spec,
             oversized,
-            prior.input.unwrap()
+            *input
         )
         .is_err());
     assert!(f.owner.startup.is_none() && f.owner.fresh.is_some());

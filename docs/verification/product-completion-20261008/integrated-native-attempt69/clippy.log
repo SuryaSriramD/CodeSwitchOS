@@ -1,0 +1,44 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s
+Private runner staged: 19fb6c14c8bf793a8edc573c8b09ff9ea250a5fe7d3df763860e7dff8e0e59ab
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error[E0308]: mismatched types
+   --> crates/orchestrator/src/ordinary_history_send_startup_tests.rs:725:13
+    |
+719 |         .prepare_ordinary_history_startup(
+    |          -------------------------------- arguments to this method are incorrect
+...
+725 |             prior.input.unwrap()
+    |             ^^^^^^^^^^^^^^^^^^^^ expected `CodexTurnInput`, found `StartupInput`
+    |
+note: method defined here
+   --> crates/orchestrator/src/ordinary_history_send_startup.rs:119:12
+    |
+119 |     pub fn prepare_ordinary_history_startup(
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+126 |         input: CodexTurnInput,
+    |         ---------------------
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `codeswitch-orchestrator` (lib test) due to 1 previous error
