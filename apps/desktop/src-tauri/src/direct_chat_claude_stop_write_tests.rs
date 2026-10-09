@@ -62,10 +62,11 @@ fn claude_stop_during_raw_mcp_observation_does_not_dispatch_project_tool() {
         None,
         &stop,
         |effect| {
-            if matches!(&effect, Effect::ProtocolObservation { value, .. }
+            if matches!(&effect, Effect::ProtocolObservation { source_event_id, value }
                 if value["type"] == "control_request"
                     && value["request"]["subtype"] == "mcp_message"
-                    && value["request"]["message"]["method"] == "tools/call")
+                    && value["request"]["message"]["method"] == "tools/call"
+                    && source_event_id.as_deref() == value["request_id"].as_str())
             {
                 observed_call += 1;
                 stop.store(true, Ordering::Release);
@@ -88,5 +89,51 @@ fn claude_stop_during_raw_mcp_observation_does_not_dispatch_project_tool() {
     assert_eq!(
         outcome.error.as_deref(),
         Some("Claude did not acknowledge the original interruption. Its outcome requires review.")
+    );
+}
+
+#[test]
+fn claude_raw_mcp_retention_failure_prevents_project_dispatch() {
+    let fixture = Fixture::new("mcp");
+    let stop = AtomicBool::new(false);
+    let mut observed_call = 0;
+    let mut dispatched = 0;
+    let outcome = run_claude(
+        &fixture.tools,
+        &fixture.root,
+        "Original project request retention failure",
+        None,
+        &stop,
+        |effect| {
+            if let Effect::ProtocolObservation {
+                source_event_id,
+                value,
+            } = effect
+            {
+                if value["type"] == "control_request"
+                    && value["request"]["subtype"] == "mcp_message"
+                    && value["request"]["message"]["method"] == "tools/call"
+                {
+                    assert_eq!(source_event_id.as_deref(), value["request_id"].as_str());
+                    observed_call += 1;
+                    return Err("Original MCP evidence could not be retained".into());
+                }
+            }
+            Ok(())
+        },
+        || Ok(vec![]),
+        |_, _| {
+            dispatched += 1;
+            Ok(json!({"accepted":true}))
+        },
+    )
+    .unwrap();
+    assert_eq!(observed_call, 1);
+    assert_eq!(dispatched, 0);
+    assert!(outcome.submitted);
+    assert!(!outcome.stopped && !outcome.settled && !outcome.completed);
+    assert_eq!(
+        outcome.error.as_deref(),
+        Some("Original MCP evidence could not be retained")
     );
 }
