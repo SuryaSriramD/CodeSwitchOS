@@ -588,7 +588,9 @@ fn public_context_ready_saved_and_page_match_golden_wire_format() {
         lifecycle_generation: 7,
         operation_kind: ArchiveExportKind::Preview,
         checkpoints: None,
-        state: ArchiveExportPhase::Ready { seal: seal.clone() },
+        state: ArchiveExportPhase::Ready {
+            seal: Box::new(seal.clone()),
+        },
         watermark: 42,
         progress: ArchiveExportProgress {
             checkpoints: None,

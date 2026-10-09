@@ -745,7 +745,7 @@ mod tests {
                     },
                 )
                 .unwrap();
-            (save.work.unwrap(), seal)
+            (save.work.unwrap(), *seal)
         }
     }
     use std::{collections::BTreeMap, io::Read};

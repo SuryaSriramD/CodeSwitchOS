@@ -333,7 +333,7 @@ impl CoordinatorService {
             checkpoints: seal.checkpoints.clone(),
             coverage: seal.domain_coverage.clone(),
             omissions: seal.omissions.clone(),
-            selection: Some(seal.clone()),
+            selection: Some(seal.as_ref().clone()),
             file_name: None,
             destination: None,
             final_seal_intent: None,
@@ -597,7 +597,7 @@ pub(super) fn load(service: &CoordinatorService, id: Uuid) -> Result<Option<Reco
     }
     let expected_format = portable_format(record.format)?;
     for seal in record.selection.iter().chain(match &record.state {
-        ArchiveExportPhase::Ready { seal } => Some(seal),
+        ArchiveExportPhase::Ready { seal } => Some(seal.as_ref()),
         _ => None,
     }) {
         validate_seal(seal)?;

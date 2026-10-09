@@ -91,7 +91,7 @@ pub struct ArchiveExportSaveSeal {
 #[serde(tag = "phase", rename_all = "camelCase", deny_unknown_fields)]
 pub enum ArchiveExportPhase {
     Preparing,
-    Ready { seal: ArchiveExportPreviewSeal },
+    Ready { seal: Box<ArchiveExportPreviewSeal> },
     ChoosingDestination,
     Writing,
     CancelRequested,

@@ -241,7 +241,9 @@ impl CoordinatorService {
                 omissions: record.omissions.clone(),
             };
             seal.preview_digest = digest(&seal)?;
-            record.state = ArchiveExportPhase::Ready { seal };
+            record.state = ArchiveExportPhase::Ready {
+                seal: Box::new(seal),
+            };
             let command = format!(
                 "chat-export-ready:{}:{}",
                 record.operation_id,

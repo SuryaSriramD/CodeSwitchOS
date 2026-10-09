@@ -168,14 +168,10 @@ impl OriginalSkillSave {
     /// service/Store allocations are not duplicated by this owner's Arc handles.
     pub fn retained_bytes(&self) -> usize {
         let source = self.prepared.as_ref().map_or(0, |p| {
-            p.view()
-                .content
-                .len()
-                .checked_add(
-                    serde_json::to_vec(&(&p.captured.record, &p.captured.source))
-                        .map_or(usize::MAX, |v| v.len()),
-                )
-                .unwrap_or(usize::MAX)
+            p.view().content.len().saturating_add(
+                serde_json::to_vec(&(&p.captured.record, &p.captured.source))
+                    .map_or(usize::MAX, |v| v.len()),
+            )
         });
         source
             .checked_add(

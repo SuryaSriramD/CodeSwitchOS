@@ -22,7 +22,6 @@ import {
   approved,
   content,
   deferred,
-  flags,
   id,
   inspection,
   page,
@@ -318,7 +317,6 @@ describe("Skills Hub persisted registry journey", () => {
       total: 2,
       items: [
         summary,
-  saveView,
         {
           ...summary,
           reference: newer,
