@@ -32,6 +32,9 @@ impl SkillRegistry<'_> {
         let _gate = store.dispatch_guard().map_err(persist)?;
         let project = self.service.project_activity_writer(session, writer)?;
         registered(self.service, session, project)?;
+        // Content delivery is a fresh read. The original admitted writer is not
+        // permission to read after project deletion begins.
+        crate::project_lifecycle::active_project_fence(store, project)?;
         let saved = read_head(store, project)?.ok_or_else(invalid)?;
         let target = SkillTarget {
             provider,

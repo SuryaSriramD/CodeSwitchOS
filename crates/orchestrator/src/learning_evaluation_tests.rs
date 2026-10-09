@@ -489,3 +489,6 @@ mod output_publication;
 
 #[path = "learning_evaluation_lifecycle_tests.rs"]
 mod lifecycle;
+
+#[path = "learning_evaluation_check_materialization_tests.rs"]
+pub(super) mod check_materialization;

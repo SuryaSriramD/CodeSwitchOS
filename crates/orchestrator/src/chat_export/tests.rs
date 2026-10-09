@@ -568,6 +568,7 @@ fn public_context_ready_saved_and_page_match_golden_wire_format() {
         recovered_historical_events: 0,
     };
     let mut seal = ArchiveExportPreviewSeal {
+        checkpoints: None,
         format: state::FORMAT.into(),
         project_id,
         lifecycle_generation: 7,
@@ -586,9 +587,11 @@ fn public_context_ready_saved_and_page_match_golden_wire_format() {
         project_id,
         lifecycle_generation: 7,
         operation_kind: ArchiveExportKind::Preview,
+        checkpoints: None,
         state: ArchiveExportPhase::Ready { seal: seal.clone() },
         watermark: 42,
         progress: ArchiveExportProgress {
+            checkpoints: None,
             revision: 4,
             after_sequence: 42,
             totals,

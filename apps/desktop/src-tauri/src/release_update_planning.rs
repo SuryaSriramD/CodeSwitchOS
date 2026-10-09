@@ -70,13 +70,20 @@ impl RetainedIdentity {
                 PlanningStage::Unavailable,
             ));
         };
-        let mut verification = self.verification.lock().map_err(|_| UNAVAILABLE)?;
-        let Some(original) = verification.original.as_mut() else {
+        let original = self
+            .verification
+            .lock()
+            .map_err(|_| UNAVAILABLE)?
+            .original
+            .as_ref()
+            .cloned();
+        let Some(original) = original else {
             return Ok(PlanningStatus::new(
                 self.request,
                 PlanningStage::Unavailable,
             ));
         };
+        let mut original = original.try_lock().map_err(|_| UNAVAILABLE)?;
         let Ok(plan) = original.plan_for_current_base(base) else {
             return Ok(PlanningStatus::new(
                 self.request,

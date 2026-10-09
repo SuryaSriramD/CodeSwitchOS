@@ -1,21 +1,29 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { AppSnapshot, ChatExportApi, ChatExportContext, ChatExportInspectRequest, ChatExportOperation, ChatExportPage } from "@codeswitchos/shared";
+import type { AppSnapshot, ChatExportApi, ChatExportCheckpointSelector, ChatExportContext, ChatExportInspectRequest, ChatExportOperation, ChatExportPage } from "@codeswitchos/shared";
 import { chatExportOwner } from "./chat-export-owner";
 import { historyOwner } from "./project-history-owner";
-import { acceptExportUpdate, exportOperationSettled, validateChatExportContext, validateChatExportOperation, validateChatExportPage } from "./chat-export-validation";
+import { acceptExportUpdate, exportOperationSettled, sameCheckpointSelection, validateChatExportContext, validateChatExportOperation, validateChatExportPage } from "./chat-export-validation";
 
 type Api = Partial<ChatExportApi> & { transport: string };
 export function ChatArchiveExport({ api, snapshot }: { api: Api; snapshot: AppSnapshot }) {
   if (!snapshot.project || !api.getChatExportContext) return null;
   return <ExportContent key={`${historyOwner(api).id}:${snapshot.project.id}`} api={api} projectId={snapshot.project.id} snapshotRevision={snapshot.revision} />;
 }
-function ExportContent({ api, projectId, snapshotRevision }: { api: Api; projectId: string; snapshotRevision: number }) {
+export function CheckpointArchiveExport({ api, projectId, snapshotRevision, checkpoint, enabled, observationGeneration }: {
+  api: Api; projectId: string; snapshotRevision: number; checkpoint: ChatExportCheckpointSelector | null; enabled: boolean; observationGeneration: number;
+}) {
+  return <ExportContent key={`${historyOwner(api).id}:${projectId}`} api={api} projectId={projectId} snapshotRevision={snapshotRevision}
+    selectedCheckpoint={{ checkpoint, enabled, observationGeneration }} />;
+}
+function ExportContent({ api, projectId, snapshotRevision, selectedCheckpoint }: { api: Api; projectId: string; snapshotRevision: number;
+  selectedCheckpoint?: { checkpoint: ChatExportCheckpointSelector | null; enabled: boolean; observationGeneration: number } }) {
   const { selected, unresolved, observed, approved, cancelAttempt } = chatExportOwner(api, projectId);
   const [context, setContext] = useState<ChatExportContext | null>(null), [operation, setOperation] = useState<ChatExportOperation | null>(null);
   const [page, setPage] = useState<ChatExportPage | null>(null), [unknown, setUnknown] = useState<ChatExportInspectRequest | null>(() => selected.current ? { projectId, operationId: selected.current } : null);
   const [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null), [cancelPending, setCancelPending] = useState(!!cancelAttempt.current && !!unresolved.current);
   const active = useRef(true), pending = useRef(false), inspecting = useRef<object | null>(null), epoch = useRef(0);
   const accessEpoch = useRef(0), lastSnapshotRevision = useRef(snapshotRevision);
+  const sourceKey = JSON.stringify(selectedCheckpoint ?? null), priorSource = useRef(sourceKey);
   const submission = useRef<string | null>(null), native = api.transport === "native";
   useEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
   const current = (access: number) => active.current && accessEpoch.current === access;
@@ -33,10 +41,17 @@ function ExportContent({ api, projectId, snapshotRevision }: { api: Api; project
     // Request IDs, revision floors and unconfirmed Stop attempts survive a
     // same-project snapshot change. Only a fresh native read restores content.
   }, [snapshotRevision]);
+  useLayoutEffect(() => {
+    if (priorSource.current === sourceKey) return;
+    priorSource.current = sourceKey;
+    invalidateDisplay(); epoch.current++; submission.current = null; pending.current = false; setBusy(false);
+    // The original pending export lives in the shared API/project owner, not
+    // this selected Context row. Inspection remains available after navigation.
+  }, [sourceKey]);
   const message = (cause: unknown) => cause instanceof Error ? cause.message : "The export could not be confirmed. Inspect the original operation.";
   function retained(next: ChatExportOperation) {
     const seal = approved.current.get(next.operationId);
-    if (seal && (next.operationKind !== "save" || next.lifecycleGeneration !== seal.lifecycleGeneration || next.watermark !== seal.throughSequence || next.phase === "saved" && next.seal.previewDigest !== seal.previewDigest)) throw new Error("This export receipt does not match the preview you approved. Inspect the original operation.");
+    if (seal && (next.operationKind !== "save" || next.lifecycleGeneration !== seal.lifecycleGeneration || next.watermark !== seal.throughSequence || !sameCheckpointSelection(next.checkpoints, seal.checkpoints) || next.phase === "saved" && next.seal.previewDigest !== seal.previewDigest)) throw new Error("This export receipt does not match the preview you approved. Inspect the original operation.");
     if (!acceptExportUpdate(observed.current.get(next.operationId) ?? null, next)) return;
     observed.current.set(next.operationId, next); setOperation(next); setUnknown(null);
     const attempt = cancelAttempt.current;
@@ -61,14 +76,18 @@ function ExportContent({ api, projectId, snapshotRevision }: { api: Api; project
     const identity = { projectId, operationId: requestId }; setUnknown(identity); return { requestId, identity };
   }
   async function preview() {
-    if (!api.getChatExportContext || !api.previewChatExport) return;
+    if (!api.getChatExportContext || (selectedCheckpoint ? !selectedCheckpoint.enabled || !selectedCheckpoint.checkpoint || !api.previewCheckpointExport : !api.previewChatExport)) return;
     await action(async () => {
       const access = accessEpoch.current;
       const value = validateChatExportContext(await api.getChatExportContext!({ projectId }), projectId);
       if (!current(access)) return; setContext(value);
       if (!value.available) throw new Error("This project is not currently available for export.");
       const { requestId, identity } = begin();
-      const next = validateChatExportOperation(await api.previewChatExport!({ projectId, requestId, expectedRevision: 0, expectedLifecycleGeneration: value.lifecycleGeneration }), identity);
+      const request = { projectId, requestId, expectedRevision: 0 as const, expectedLifecycleGeneration: value.lifecycleGeneration };
+      const selected = selectedCheckpoint?.checkpoint;
+      const next = validateChatExportOperation(await (selected
+        ? api.previewCheckpointExport!({ ...request, checkpoints: [selected] }) : api.previewChatExport!(request)), identity);
+      if (selected && (next.checkpoints?.count !== 1 || next.checkpoints.selectors[0].conversationId !== selected.conversationId || next.checkpoints.selectors[0].checkpointCommandId !== selected.checkpointCommandId || next.checkpoints.selectors[0].expectedDigest !== selected.expectedDigest)) throw new Error("The export preview does not match the selected checkpoint.");
       if (live(requestId, access)) retained(next);
     });
   }
@@ -129,7 +148,8 @@ function ExportContent({ api, projectId, snapshotRevision }: { api: Api; project
     <p>Create one uncompressed tar archive containing JSONL history, retained raw evidence and an omission manifest. Review its coverage before choosing a destination.</p>
     <p>The archive is unencrypted and may contain private conversation content after credential redaction. Copies and backups remain separate from later project deletion.</p>
     {!native && <p>Exports require the native desktop app.</p>}
-    <button className="button secondary" disabled={!native || busy || !!unknown || !!running || !api.previewChatExport} onClick={() => void preview()}>Preview project export</button>
+    {selectedCheckpoint && <p>Include this one selected checkpoint, together with supported event evidence. The native limit is 16 selected checkpoints and 1 MiB of normalized checkpoint evidence. Other checkpoints and active learned memory are omitted.</p>}
+    <button className="button secondary" disabled={!native || busy || !!unknown || !!running || (selectedCheckpoint ? !selectedCheckpoint.enabled || !selectedCheckpoint.checkpoint || !api.previewCheckpointExport : !api.previewChatExport)} onClick={() => void preview()}>{selectedCheckpoint ? "Preview export with selected checkpoint" : "Preview project export"}</button>
     <button className="button secondary" disabled={!native || busy || !api.listChatExportOperations} onClick={() => void list()}>Find previous export operations</button>
     {busy && <p role="status">Reading the original export operation…</p>}{error && <p role="alert">{error}</p>}
     {unknown && <p>The original request is {unknown.operationId}. Its outcome is not confirmed; inspection does not start another export.</p>}
@@ -138,6 +158,7 @@ function ExportContent({ api, projectId, snapshotRevision }: { api: Api; project
       <p>Operation {operation.operationId}: {operation.phase}</p><p>{operation.progress.totals.events} observations read; {operation.progress.writtenBytes} archive bytes written.</p>
       {running && <button className="button secondary" disabled={operation.phase === "cancelRequested" || !api.cancelChatExport} onClick={() => void cancel()}>{cancelPending ? "Retry unconfirmed Stop" : "Stop export"}</button>}
       {operation.phase === "cancelRequested" && <p>Waiting for the original export to acknowledge Stop. A native file dialog may still need to be cancelled.</p>}
+      {operation.checkpoints && <p>{operation.progress.checkpoints?.afterIndex ?? 0} of {operation.checkpoints.count} explicitly selected checkpoints read ({operation.checkpoints.normalizedBytes} normalized bytes). This original selection is independent of the currently displayed conversation.</p>}
       {operation.phase === "ready" && <>
         <p>{operation.seal.totals.events} observations through event {operation.seal.throughSequence}; {operation.seal.totals.capturedRawReferences} retained raw references. Newer evidence is excluded.</p>
         <ul>{operation.seal.domainCoverage.map((item, index) => <li key={index}>{item.domain}: {item.status}. {item.reason}</li>)}</ul><ul>{operation.seal.omissions.map((item, index) => <li key={index}>{item}</li>)}</ul>

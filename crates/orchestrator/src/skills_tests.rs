@@ -2,6 +2,10 @@ use super::*;
 use crate::service::projects::{OpenProjectRequest, ProjectOpenOperation};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use std::cell::{Cell, RefCell};
+#[path = "skills_access_tests.rs"]
+pub(super) mod access;
+#[path = "skills_blob_intent_tests.rs"]
+mod blob_intent;
 #[path = "skills_inventory_tests.rs"]
 mod inventory;
 thread_local! {
@@ -1225,7 +1229,7 @@ fn byte_work_releases_gate_and_scope_change_rejects_preview_and_export() {
     assert!(AFTER_SWITCH.get().is_none());
 }
 #[test]
-fn scope_change_after_blob_staging_leaves_no_receipt_or_automatic_retry() {
+fn scope_change_after_content_preparation_leaves_no_blob_receipt_or_automatic_retry() {
     let f = Fixture::new();
     let other = f.register("blob-other");
     f.select(f.project);
@@ -1243,7 +1247,7 @@ fn scope_change_after_blob_staging_leaves_no_receipt_or_automatic_retry() {
         .commit_import(&f.session, &req, Some(&p), &f.blobs)
         .is_err());
     assert!(AFTER_SWITCH.get().is_none());
-    assert!(path.exists());
+    assert!(!path.exists());
     assert!(f
         .service
         .skills()
@@ -1257,7 +1261,7 @@ fn scope_change_after_blob_staging_leaves_no_receipt_or_automatic_retry() {
         .skills()
         .commit_import(&f.session, &req, Some(&p), &f.blobs)
         .is_err());
-    assert!(path.exists());
+    assert!(!path.exists());
 }
 #[test]
 fn original_scope_receipt_is_required_after_unrelated_import_and_relabel_rejects() {

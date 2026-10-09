@@ -26,6 +26,7 @@ pub struct ArchiveExportRow {
 }
 pub struct ArchiveExportChunk {
     pub rows: Vec<ArchiveExportRow>,
+    pub checkpoints: Vec<super::checkpoints::ArchiveExportCheckpointRow>,
     pub final_chunk: bool,
     operation_id: Uuid,
     owner_id: Uuid,
@@ -59,6 +60,11 @@ impl CoordinatorService {
         {
             return Err(invalid("The export scan is not active."));
         }
+        if record.format == 4 && progress.view.after_sequence == record.through_sequence {
+            let chunk = selected_chunk(self, &gate, record, progress)?;
+            budget.check().map_err(persist)?;
+            return Ok(chunk);
+        }
         let page = if record.format == 1 {
             self.store.project_events_page(
                 &record.project_id.to_string(),
@@ -67,7 +73,7 @@ impl CoordinatorService {
                 record.through_sequence,
                 ROW_LIMIT,
             )
-        } else if record.format == 3 {
+        } else if record.format >= 3 {
             self.store.project_evidence_events_page_v3(
                 &record.project_id.to_string(),
                 progress.view.after_sequence,
@@ -153,13 +159,14 @@ impl CoordinatorService {
             rows.push(exported);
         }
         next.view.after_sequence = page.next_sequence;
-        next.complete = !page.has_more;
-        if next.complete {
+        next.complete = !page.has_more && record.checkpoints.is_none();
+        if !page.has_more {
             next.view.after_sequence = record.through_sequence;
         }
         budget.check().map_err(persist)?;
         Ok(ArchiveExportChunk {
             rows,
+            checkpoints: vec![],
             final_chunk: next.complete,
             operation_id: record.operation_id,
             owner_id: record.owner.id,
@@ -186,6 +193,19 @@ impl CoordinatorService {
             return Err(invalid(
                 "The original export chunk changed or was already acknowledged.",
             ));
+        }
+        super::checkpoints::validate_progress(&record, &chunk.next.view)?;
+        if chunk.next.complete
+            && record.checkpoints.as_ref().is_some_and(|s| {
+                chunk
+                    .next
+                    .view
+                    .checkpoints
+                    .as_ref()
+                    .is_none_or(|p| p.after_index != s.count)
+            })
+        {
+            return Err(invalid("Selected checkpoint scan is incomplete."));
         }
         if record.kind == ArchiveExportKind::Preview {
             if written.written_bytes != 0
@@ -216,6 +236,7 @@ impl CoordinatorService {
                 totals: chunk.next.view.totals.clone(),
                 evidence_digest: chunk.next.view.evidence_digest.clone(),
                 preview_digest: String::new(),
+                checkpoints: record.checkpoints.clone(),
                 domain_coverage: record.coverage.clone(),
                 omissions: record.omissions.clone(),
             };
@@ -259,4 +280,53 @@ fn add(value: u64, amount: u64) -> Result<u64> {
     value
         .checked_add(amount)
         .ok_or_else(|| invalid("Export counters exhausted."))
+}
+
+fn selected_chunk(
+    service: &CoordinatorService,
+    gate: &codeswitch_storage::DispatchGuard<'_>,
+    record: Record,
+    previous: Progress,
+) -> Result<ArchiveExportChunk> {
+    let selection = record
+        .checkpoints
+        .as_ref()
+        .ok_or_else(|| invalid("Selected sources are missing."))?;
+    let mut next = previous.clone();
+    next.view.revision = next
+        .view
+        .revision
+        .checked_add(1)
+        .ok_or_else(|| invalid("Export progress exhausted."))?;
+    let progress = next
+        .view
+        .checkpoints
+        .as_mut()
+        .ok_or_else(|| invalid("Selected source progress is missing."))?;
+    let rows = super::checkpoints::rows(service, gate, &record)?;
+    let selected = rows
+        .into_iter()
+        .skip(progress.after_index as usize)
+        .take(ROW_LIMIT)
+        .collect::<Vec<_>>();
+    if selected.is_empty() {
+        return Err(invalid(
+            "The original selected checkpoint scan is already complete.",
+        ));
+    }
+    for row in &selected {
+        super::checkpoints::advance_row(progress, row)?;
+    }
+    next.complete = progress.after_index == selection.count;
+    super::checkpoints::validate_progress(&record, &next.view)?;
+    Ok(ArchiveExportChunk {
+        rows: vec![],
+        checkpoints: selected,
+        final_chunk: next.complete,
+        operation_id: record.operation_id,
+        owner_id: record.owner.id,
+        control_revision: record.revision,
+        previous_progress: previous.view.revision,
+        next,
+    })
 }

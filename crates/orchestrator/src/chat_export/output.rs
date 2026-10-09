@@ -150,6 +150,15 @@ impl CoordinatorService {
             || !progress.complete
             || progress.view.totals != selection.totals
             || progress.view.evidence_digest != selection.evidence_digest
+            || match (&selection.checkpoints, &progress.view.checkpoints) {
+                (Some(expected), Some(actual)) => {
+                    actual.after_index != expected.count
+                        || actual.normalized_bytes != expected.normalized_bytes
+                        || actual.digest != expected.digest
+                }
+                (None, None) => false,
+                _ => true,
+            }
             || seal.preview_digest != selection.preview_digest
             || record.file_name.as_deref() != Some(&seal.file_name)
             || !valid_hash(&seal.manifest_sha256)

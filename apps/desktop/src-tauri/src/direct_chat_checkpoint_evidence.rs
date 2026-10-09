@@ -1,6 +1,8 @@
 //! Exact selected checkpoint evidence. This is a child of continuation so its
 //! validator uses the actual private HandoffRecord, never a parallel schema.
 use super::*;
+#[path = "direct_chat_checkpoint_export.rs"]
+pub(crate) mod export;
 use codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode;
 use codeswitch_storage::ordinary_archive::{
     ArchiveConversationView, ArchiveDomainView, ArchiveRecordRead,

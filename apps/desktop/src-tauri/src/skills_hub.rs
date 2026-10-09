@@ -346,31 +346,17 @@ pub async fn save_skill_bundle(
 ) -> Result<save::SkillSaveView, String> {
     bounded(&request.reference)?;
     let permit = Permit::acquire(&state.skills.save_busy)?;
-    let (scope, revision, export) = run(state, move |h, _| {
-        core(h.service.skills().list(
-            &h.session,
+    let (scope, revision, original) = run(state, move |h, _| {
+        let original = save::RetainedSkillSave::prepare(
+            h,
             &request.scope,
-            Some(request.expected_registry_revision),
-            0,
-            1,
-        ))?;
-        let export = core(h.service.skills().export(
-            &h.session,
-            &request.scope,
+            request.expected_registry_revision,
             &request.reference,
-            &h.blobs,
-        ))?;
-        core(h.service.skills().list(
-            &h.session,
-            &request.scope,
-            Some(request.expected_registry_revision),
-            0,
-            1,
-        ))?;
-        Ok((request.scope, request.expected_registry_revision, export))
+        )?;
+        Ok((request.scope, request.expected_registry_revision, original))
     })
     .await?;
-    save::save(app, scope, revision, export, permit).await
+    save::save(app, scope, revision, original, permit).await
 }
 #[cfg(test)]
 #[path = "skills_hub_tests.rs"]

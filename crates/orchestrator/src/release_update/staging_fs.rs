@@ -291,8 +291,10 @@ impl ArtifactFile {
         expected_bytes: u64,
         deadline: Instant,
         stop: &AtomicBool,
+        mut authorize: impl FnMut() -> Result<()>,
     ) -> Result<(StagedFileObservation, String)> {
         within(deadline, stop)?;
+        authorize()?;
         self.file.sync_all().map_err(persist)?;
         #[cfg(test)]
         if FAULT.get() == 2 {
@@ -303,12 +305,14 @@ impl ArtifactFile {
         if before.len() != expected_bytes {
             return Err(refusal("staged artifact size is incomplete"));
         }
+        authorize()?;
         self.file.seek(SeekFrom::Start(0)).map_err(persist)?;
         let mut hash = Sha256::new();
         let mut bytes = 0u64;
         let mut chunk = [0; CHUNK_BYTES];
         loop {
             within(deadline, stop)?;
+            authorize()?;
             let count = match self.file.read(&mut chunk) {
                 Ok(count) => count,
                 Err(error) if error.kind() == std::io::ErrorKind::Interrupted => continue,
@@ -337,6 +341,7 @@ impl ArtifactFile {
                 "artifact changed during original-descriptor verification",
             ));
         }
+        authorize()?;
         directory.directory.sync_all().map_err(persist)?;
         within(deadline, stop)?;
         self.verify(directory)?;

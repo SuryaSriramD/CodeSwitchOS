@@ -20,6 +20,7 @@ pub(super) fn portable_format(version: u32) -> Result<&'static str> {
         1 => Ok(FORMAT),
         2 => Ok(PROJECT_FORMAT_V2),
         3 => Ok(PROJECT_FORMAT),
+        4 => Ok(super::checkpoints::SELECTED_FORMAT),
         _ => Err(invalid("Unsupported export version.")),
     }
 }
@@ -43,6 +44,8 @@ pub(super) struct Record {
     pub kind: ArchiveExportKind,
     pub state: ArchiveExportPhase,
     pub through_sequence: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub checkpoints: Option<super::checkpoints::ArchiveExportCheckpointSelection>,
     pub coverage: Vec<ArchiveExportCoverage>,
     pub omissions: Vec<String>,
     pub selection: Option<ArchiveExportPreviewSeal>,
@@ -248,6 +251,7 @@ impl CoordinatorService {
             kind: ArchiveExportKind::Preview,
             state: ArchiveExportPhase::Preparing,
             through_sequence: through,
+            checkpoints: None,
             coverage,
             omissions,
             selection: None,
@@ -306,6 +310,11 @@ impl CoordinatorService {
         {
             return Err(invalid("The completed preview proof is inconsistent."));
         }
+        if preview.format == 4 {
+            let budget = self.store.evidence_read_budget(&gate).map_err(persist)?;
+            super::checkpoints::rows(self, &gate, &preview)?;
+            budget.check().map_err(persist)?;
+        }
         let record = Record {
             format: preview.format,
             operation_id: request.request_id,
@@ -321,6 +330,7 @@ impl CoordinatorService {
             kind: ArchiveExportKind::Save,
             state: ArchiveExportPhase::ChoosingDestination,
             through_sequence: seal.through_sequence,
+            checkpoints: seal.checkpoints.clone(),
             coverage: seal.domain_coverage.clone(),
             omissions: seal.omissions.clone(),
             selection: Some(seal.clone()),
@@ -545,7 +555,7 @@ pub(super) fn load(service: &CoordinatorService, id: Uuid) -> Result<Option<Reco
         revision: latest.result.revision,
     };
     let record: Record = serde_json::from_value(head.value).map_err(persist)?;
-    if ![1, 2, 3].contains(&record.format)
+    if ![1, 2, 3, 4].contains(&record.format)
         || record.operation_id != id
         || record.revision != head.revision
         || record.project_id.is_nil()
@@ -572,6 +582,7 @@ pub(super) fn load(service: &CoordinatorService, id: Uuid) -> Result<Option<Reco
         || first.lifecycle_generation != record.lifecycle_generation
         || digest(&first.owner)? != digest(&record.owner)?
         || first.kind != record.kind
+        || first.checkpoints != record.checkpoints
         || first.through_sequence != record.through_sequence
         || first.coverage != record.coverage
         || first.omissions != record.omissions
@@ -579,13 +590,18 @@ pub(super) fn load(service: &CoordinatorService, id: Uuid) -> Result<Option<Reco
     {
         return Err(invalid("The original export selection changed."));
     }
+    match (&record.checkpoints, record.format) {
+        (Some(selection), 4) => super::checkpoints::validate_selection(selection)?,
+        (None, 1..=3) => {}
+        _ => return Err(invalid("The original selected checkpoint format changed.")),
+    }
     let expected_format = portable_format(record.format)?;
     for seal in record.selection.iter().chain(match &record.state {
         ArchiveExportPhase::Ready { seal } => Some(seal),
         _ => None,
     }) {
         validate_seal(seal)?;
-        if seal.format != expected_format {
+        if seal.format != expected_format || seal.checkpoints != record.checkpoints {
             return Err(invalid("The original export format changed."));
         }
     }
@@ -618,6 +634,20 @@ pub(super) fn load_progress(service: &CoordinatorService, record: &Record) -> Re
         || !valid_hash(&progress.view.evidence_digest)
     {
         return Err(invalid("Export progress is inconsistent."));
+    }
+    super::checkpoints::validate_progress(record, &progress.view)?;
+    if progress.complete
+        && record.checkpoints.as_ref().is_some_and(|s| {
+            progress
+                .view
+                .checkpoints
+                .as_ref()
+                .is_none_or(|p| p.after_index != s.count)
+        })
+    {
+        return Err(invalid(
+            "Original selected checkpoint completion is inconsistent.",
+        ));
     }
     if in_progress(&record.state) {
         let maintenance = format!(
@@ -657,6 +687,11 @@ pub(super) fn load_progress(service: &CoordinatorService, record: &Record) -> Re
                     || progress.view.written_bytes != 0
                     || progress.view.part_count != 0
                     || progress.view.retained_blob_files != 0
+                    || progress.view.checkpoints
+                        != record
+                            .checkpoints
+                            .as_ref()
+                            .map(|_| super::checkpoints::initial_progress())
                 {
                     return Err(invalid("Original initial export progress changed."));
                 }
@@ -682,6 +717,16 @@ pub(super) fn create(
     lifecycle: ProjectionGuard,
     record: Record,
 ) -> Result<ArchiveExportPrepared> {
+    create_with_pages(service, gate, core, lifecycle, record, vec![])
+}
+pub(super) fn create_with_pages(
+    service: &CoordinatorService,
+    gate: &DispatchGuard<'_>,
+    core: u64,
+    lifecycle: ProjectionGuard,
+    record: Record,
+    mut pages: Vec<ProjectionUpdate>,
+) -> Result<ArchiveExportPrepared> {
     let progress = Progress {
         format: 1,
         operation_id: record.operation_id,
@@ -690,6 +735,10 @@ pub(super) fn create(
         view: ArchiveExportProgress {
             revision: 1,
             after_sequence: 0,
+            checkpoints: record
+                .checkpoints
+                .as_ref()
+                .map(|_| super::checkpoints::initial_progress()),
             totals: ArchiveExportTotals::default(),
             evidence_digest: initial_digest(&record)?,
             written_bytes: 0,
@@ -706,6 +755,25 @@ pub(super) fn create(
         listing_key(record.project_id, record.operation_id),
         InventoryAttribution::project(record.project_id.to_string()),
     );
+    for page in &pages {
+        if page.expected_revision != 0
+            || inventory
+                .companions
+                .insert(
+                    page.key.clone(),
+                    InventoryAttribution::project(record.project_id.to_string()),
+                )
+                .is_some()
+        {
+            return Err(invalid("Selected checkpoint page identities changed."));
+        }
+    }
+    pages.extend([ProjectionUpdate {
+        key: progress_key(record.operation_id), expected_revision: 0, value: json!(progress),
+    }, ProjectionUpdate {
+        key: listing_key(record.project_id, record.operation_id), expected_revision: 0,
+        value: json!({"format":1,"projectId":record.project_id,"operationId":record.operation_id,"creationDigest":record.creation_digest}),
+    }]);
     service
         .store
         .commit_with_inventory_with_dispatch(
@@ -715,14 +783,7 @@ pub(super) fn create(
             &create_command(record.operation_id),
             &json!(record),
             &[],
-            &[ProjectionUpdate {
-                key: progress_key(record.operation_id),
-                expected_revision: 0,
-                value: json!(progress),
-            },ProjectionUpdate {
-                key:listing_key(record.project_id,record.operation_id),expected_revision:0,
-                value:json!({"format":1,"projectId":record.project_id,"operationId":record.operation_id,"creationDigest":record.creation_digest}),
-            }],
+            &pages,
             &[
                 ProjectionGuard {
                     key: crate::execution::KEY.into(),
@@ -745,7 +806,7 @@ pub(super) fn create(
         work: Some(work),
     })
 }
-fn duplicate(
+pub(super) fn duplicate(
     service: &CoordinatorService,
     session: &CoreSession,
     record: Record,
@@ -768,6 +829,7 @@ pub(super) fn view(record: &Record, progress: ArchiveExportProgress) -> ArchiveE
         project_id: record.project_id,
         lifecycle_generation: record.lifecycle_generation,
         operation_kind: record.kind,
+        checkpoints: record.checkpoints.clone(),
         state: record.state.clone(),
         watermark: record.through_sequence,
         progress,
@@ -807,17 +869,35 @@ pub(super) fn update_control(
     Ok(())
 }
 pub(super) fn initial_digest(record: &Record) -> Result<String> {
+    if record.format == 4 {
+        return digest(
+            &json!({"format":portable_format(record.format)?,"projectId":record.project_id,"lifecycleGeneration":record.lifecycle_generation,"throughSequence":record.through_sequence,"domainCoverage":record.coverage,"omissions":record.omissions,"checkpoints":record.checkpoints}),
+        );
+    }
     digest(
         &json!({"format":portable_format(record.format)?,"projectId":record.project_id,"lifecycleGeneration":record.lifecycle_generation,"throughSequence":record.through_sequence,"domainCoverage":record.coverage,"omissions":record.omissions}),
     )
 }
 pub(super) fn validate_seal(seal: &ArchiveExportPreviewSeal) -> Result<()> {
-    if ![FORMAT, PROJECT_FORMAT_V2, PROJECT_FORMAT].contains(&seal.format.as_str())
+    if ![
+        FORMAT,
+        PROJECT_FORMAT_V2,
+        PROJECT_FORMAT,
+        super::checkpoints::SELECTED_FORMAT,
+    ]
+    .contains(&seal.format.as_str())
         || seal.project_id.is_nil()
         || !valid_hash(&seal.evidence_digest)
         || !valid_hash(&seal.preview_digest)
     {
         return Err(invalid("The completed preview seal is invalid."));
+    }
+    match (&seal.checkpoints, seal.format.as_str()) {
+        (Some(selection), super::checkpoints::SELECTED_FORMAT) => {
+            super::checkpoints::validate_selection(selection)?
+        }
+        (None, FORMAT | PROJECT_FORMAT_V2 | PROJECT_FORMAT) => {}
+        _ => return Err(invalid("The selected checkpoint seal changed format.")),
     }
     let mut unsigned = seal.clone();
     unsigned.preview_digest.clear();
@@ -826,7 +906,7 @@ pub(super) fn validate_seal(seal: &ArchiveExportPreviewSeal) -> Result<()> {
     }
     Ok(())
 }
-fn coverage() -> (Vec<ArchiveExportCoverage>, Vec<String>) {
+pub(super) fn coverage() -> (Vec<ArchiveExportCoverage>, Vec<String>) {
     (vec![
         ArchiveExportCoverage { domain:"ordinaryCanonicalHistory".into(), status:"selected".into(), reason:"Authenticated canonical ordinary-chat events through the fixed event boundary, including recovered journal snapshots.".into() },
         ArchiveExportCoverage { domain:"nativeFileOperation".into(), status:"selected".into(), reason:"Original native Explorer intent, start and result observations with authenticated project ownership.".into() },
@@ -841,7 +921,7 @@ fn coverage() -> (Vec<ArchiveExportCoverage>, Vec<String>) {
         "This bundle grants no execution authority. Separately saved exports and backups remain outside project erasure.".into(),
     ])
 }
-fn validate_create(id: Uuid, revision: u64, project: Uuid) -> Result<()> {
+pub(super) fn validate_create(id: Uuid, revision: u64, project: Uuid) -> Result<()> {
     if id.is_nil() || project.is_nil() || revision != 0 {
         Err(invalid(
             "A new export requires an exact request ID, project and revision zero.",
@@ -865,7 +945,7 @@ pub(super) fn key(id: Uuid) -> String {
 pub(super) fn progress_key(id: Uuid) -> String {
     format!("ordinary-chat.export-progress.v1:{id}")
 }
-fn create_command(id: Uuid) -> String {
+pub(super) fn create_command(id: Uuid) -> String {
     format!("chat-export-create:{id}")
 }
 pub(super) fn digest(value: &impl Serialize) -> Result<String> {

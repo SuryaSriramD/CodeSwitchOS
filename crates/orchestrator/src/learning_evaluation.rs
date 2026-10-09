@@ -12,9 +12,7 @@ use crate::{
 };
 use codeswitch_storage::{BlobRef, BlobStore, ProjectionGuard};
 use codeswitch_workspace::{
-    agent_copy::{capture_baseline, provision_copy},
-    source_control::GitEngine,
-    SnapshotLimits,
+    agent_copy::capture_baseline, source_control::GitEngine, SnapshotLimits,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};

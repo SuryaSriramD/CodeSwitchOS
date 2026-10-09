@@ -12,6 +12,9 @@ use codeswitch_storage::{
 use std::collections::BTreeSet;
 use uuid::Uuid;
 
+#[path = "ordinary_history_checkpoint.rs"]
+mod checkpoint;
+
 #[path = "ordinary_history_identity.rs"]
 mod identity;
 

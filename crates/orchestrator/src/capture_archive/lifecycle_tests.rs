@@ -346,8 +346,20 @@ fn legacy_missing_binding_bytes_are_preserved_but_cannot_resume_publication() {
         )
         .unwrap();
     assert!(archive.prepare(&legacy.session, &legacy.request).is_err());
-    assert_eq!(legacy.journal_value(), value);
+    assert_eq!(
+        legacy
+            .service
+            .store
+            .load_command_projection(&journal::key(id), &format!("capture-journal:{id}:intent"))
+            .unwrap(),
+        Some(value)
+    );
+    let interrupted = legacy.journal_value();
+    assert_eq!(interrupted["phase"]["state"], "interrupted");
+    assert!(interrupted.get("lifecycle").is_none());
     assert_eq!(legacy.blob_count(), 0);
+    assert!(archive.prepare(&legacy.session, &legacy.request).is_err());
+    assert_eq!(legacy.journal_value(), interrupted);
 }
 
 #[test]

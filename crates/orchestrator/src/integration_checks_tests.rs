@@ -508,8 +508,37 @@ fn source_mutation_by_real_child_is_not_eligible_check_evidence() {
     let r = finish_integration(&mut prepared);
     let request = check_request(&r, vec![pin]);
     let mut checks = prepared.begin_checks_user(&request, &runtime).unwrap();
-    let record = drive(&mut checks);
-    assert_eq!(record.results[0].exit_code, Some(0));
+    let timing = crate::integration_checks::hooks::timing::begin();
+    let record = if let Some(timing) = timing {
+        let driven = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| drive(&mut checks)));
+        let measured = timing.finish();
+        let progress = checks.progress();
+        eprintln!(
+            "source mutation check diagnostic: {}",
+            serde_json::json!({
+                "schemaVersion":1,
+                "sourceTest":"source_mutation_by_real_child_is_not_eligible_check_evidence",
+                "timing":measured,
+                "ownerRecord":progress.record,
+                "persistencePending":progress.persistence_pending,
+                "processRetained":progress.process_retained,
+                "ownerLive":progress.owner_live,
+                "fixturePanicked":driven.is_err(),
+            })
+        );
+        match driven {
+            Ok(record) => record,
+            Err(panic) => std::panic::resume_unwind(panic),
+        }
+    } else {
+        drive(&mut checks)
+    };
+    assert_eq!(
+        record.results[0].exit_code,
+        Some(0),
+        "actual original check result: {:?}",
+        record.results[0]
+    );
     assert!(!record.results[0].tree_unchanged);
     assert!(!record.results[0].candidate_validated);
     assert_eq!(fs::read(child(&r).join("app.txt")).unwrap(), b"changed");

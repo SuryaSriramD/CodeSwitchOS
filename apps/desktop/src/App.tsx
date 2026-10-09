@@ -837,7 +837,7 @@ export function App({ api, initialView = "conversation", startupMode: requestedS
                     <IdeWorkbench workspace={ideWorkspace} visible={view === "conversation" && layout.editorLayout !== "chat"} />
                   </div>}
                   conversation={<DirectConversation
-                    api={chatApi} project={snapshot.project} conversationId={directConversationId} active={view === "conversation" && layout.editorLayout !== "code"}
+                    api={chatApi} exportApi={api} snapshotRevision={snapshot.revision} project={snapshot.project} conversationId={directConversationId} active={view === "conversation" && layout.editorLayout !== "code"}
                     preferredWorkingCopyId={reviewCopy?.projectId === snapshot.project.id ? reviewCopy.copyId
                       : ideWorkspace.workingCopy?.projectId === snapshot.project.id ? ideWorkspace.workingCopy.workingCopyId : undefined}
                     onConversationCreated={acceptCreatedConversation} onCatalog={acceptDirectCatalog}

@@ -550,3 +550,6 @@ fn revoked_core_cannot_publish_retained_original_observation() {
         .is_err());
     assert!(owner.fresh.is_some() && owner.writer.is_some());
 }
+
+#[path = "ordinary_history_send_blob_intent_tests.rs"]
+mod blob_intent_tests;

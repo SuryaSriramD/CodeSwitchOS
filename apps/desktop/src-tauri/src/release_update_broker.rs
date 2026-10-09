@@ -1,5 +1,5 @@
-//! Current installed identity only. No rollout enrollment, manifest acceptance,
-//! download, backup, replacement, launch or serialized-owner constructor.
+//! Original installed identity and its retained candidate-download child.
+//! No enrollment, manifest acceptance, backup, replacement or launch authority.
 use crate::{
     application_lock::ApplicationLockLease,
     native_activity::{release_update::Original, NativeActivity},
@@ -17,6 +17,12 @@ use std::{
     time::Duration,
 };
 use uuid::Uuid;
+
+#[path = "release_update_planning.rs"]
+pub(crate) mod planning;
+
+#[path = "release_update_download.rs"]
+pub(crate) mod download;
 
 type Result<T> = std::result::Result<T, String>;
 const UNAVAILABLE: &str =
@@ -68,7 +74,7 @@ struct ThreadState {
 #[derive(Default)]
 struct VerificationState {
     attempted: bool,
-    original: Option<InstalledIdentityVerifier<'static>>,
+    original: Option<Arc<Mutex<InstalledIdentityVerifier<'static>>>>,
 }
 /// Retained independently by the activity Resources before the worker exists.
 /// Exact service/Core/blob/paired lease owners have no backlink to this slot.
@@ -177,7 +183,7 @@ impl RetainedIdentity {
             // A readiness reason is display only; the actual constructor still
             // uses fixed production trust and refuses before app inspection.
             let publisher = InstalledIdentityVerifier::production_publisher_provisioned();
-            state.original = Some(
+            state.original = Some(Arc::new(Mutex::new(
                 InstalledIdentityVerifier::prepare_owned(
                     Arc::clone(&self.service),
                     &self.core,
@@ -191,9 +197,14 @@ impl RetainedIdentity {
                         Stage::PublisherUnprovisioned
                     }
                 })?,
-            );
+            )));
         }
-        let original = state.original.as_mut().ok_or(Stage::RecoveryRequired)?;
+        let mut original = state
+            .original
+            .as_ref()
+            .ok_or(Stage::RecoveryRequired)?
+            .lock()
+            .map_err(|_| Stage::RecoveryRequired)?;
         if !original.step().map_err(|_| Stage::RecoveryRequired)? {
             return Ok(None);
         }
@@ -222,7 +233,11 @@ impl RetainedIdentity {
         // Poison is allowed only for original negative cancellation. It never
         // reopens verification, reports success or releases any activity owner.
         if let Some(original) = &mut state.original {
-            original.stop();
+            match original.try_lock() {
+                Ok(mut original) => original.stop(),
+                Err(TryLockError::Poisoned(error)) => error.into_inner().stop(),
+                Err(TryLockError::WouldBlock) => {}
+            }
         }
     }
     fn inspect(&self) -> Result<Status> {
@@ -281,12 +296,18 @@ pub(crate) struct ReleaseUpdateBroker {
     activity: Arc<NativeActivity>,
     stop: ArtifactStageStop,
     state: Mutex<BrokerState>,
+    download_request: Uuid,
+    download_stop: ArtifactStageStop,
+    download: Mutex<download::DownloadState>,
 }
 impl ReleaseUpdateBroker {
     /// Native app setup mints this UUID once. Renderer input cannot select it.
     pub(crate) fn new(activity: Arc<NativeActivity>) -> Self {
         Self {
             request: Uuid::new_v4(),
+            download_request: Uuid::new_v4(),
+            download_stop: ArtifactStageStop::default(),
+            download: Mutex::new(download::DownloadState::default()),
             activity,
             stop: ArtifactStageStop::default(),
             state: Mutex::new(BrokerState {
@@ -350,6 +371,8 @@ impl ReleaseUpdateBroker {
 }
 impl Drop for ReleaseUpdateBroker {
     fn drop(&mut self) {
+        self.download_stop.cancel();
+        self.request_download_cleanup();
         self.stop.cancel();
         let state = self
             .state

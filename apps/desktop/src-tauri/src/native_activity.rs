@@ -33,6 +33,7 @@ type Result<T> = std::result::Result<T, String>;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Family {
     ReleaseIdentity,
+    ReleaseDownload,
     Startup,
     ClaudeLogin,
     CodexLogin,
@@ -197,6 +198,7 @@ impl Ticket {
             || (matches!(
                 self.family,
                 Family::ReleaseIdentity
+                    | Family::ReleaseDownload
                     | Family::Recovery
                     | Family::Inbox
                     | Family::Worker
@@ -221,6 +223,23 @@ impl Ticket {
                 .get(&(self.family, self.original))
                 .is_some_and(|resources| {
                     resources.release_identity.get().is_some_and(|slot| {
+                        slot.request_id() == self.original
+                            && slot.matches_sources(
+                                resources.service(),
+                                resources.session(),
+                                resources.blobs(),
+                            )
+                    })
+                })
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        if self.family == Family::ReleaseDownload
+            && !inner
+                .resources
+                .get(&(self.family, self.original))
+                .is_some_and(|resources| {
+                    resources.release_download.get().is_some_and(|slot| {
                         slot.request_id() == self.original
                             && slot.matches_sources(
                                 resources.service(),
@@ -376,3 +395,6 @@ fn next(inner: &mut Inner) -> Result<u64> {
 #[cfg(test)]
 #[path = "native_activity_tests.rs"]
 mod tests;
+
+#[path = "native_activity_release_download.rs"]
+pub(crate) mod release_download;

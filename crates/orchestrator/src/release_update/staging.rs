@@ -144,6 +144,7 @@ pub(super) struct VerifiedArtifactSource<'a> {
     pub file: &'a mut ArtifactFile,
     pub original: Record,
     pub stop: ArtifactStageStop,
+    live_download: Option<&'a super::installed_identity::download_owned::DownloadEffectBinding<'a>>,
 }
 fn revalidate_original(
     service: &ReleaseUpdateService<'_>,
@@ -177,6 +178,9 @@ impl VerifiedArtifactSource<'_> {
         dispatch: &DispatchGuard<'_>,
         deadline: Instant,
     ) -> Result<()> {
+        if let Some(binding) = self.live_download {
+            binding.check(service.store, dispatch, false)?;
+        }
         let expected = self
             .original
             .receipt
@@ -205,6 +209,7 @@ pub struct ArtifactStage<'a> {
     acknowledged: u64,
     last_chunk: Option<ArtifactStageChunkReceipt>,
     pending_terminal: Option<Record>,
+    live_download: Option<&'a super::installed_identity::download_owned::DownloadEffectBinding<'a>>,
     deadline: Instant,
     stop: ArtifactStageStop,
 }
@@ -302,6 +307,7 @@ impl<'a> ReleaseUpdateService<'a> {
             acknowledged: 0,
             last_chunk: None,
             pending_terminal: None,
+            live_download: None,
             deadline: Instant::now() + Duration::from_secs(300),
             stop: ArtifactStageStop::default(),
         })
@@ -341,7 +347,34 @@ impl<'a> ReleaseUpdateService<'a> {
         )
     }
 }
-impl ArtifactStage<'_> {
+impl<'a> ArtifactStage<'a> {
+    pub(super) fn bind_original_owner(
+        &mut self,
+        binding: &'a super::installed_identity::download_owned::DownloadEffectBinding<'a>,
+        stop: ArtifactStageStop,
+    ) -> Result<()> {
+        if self.persistence_attempted || self.reserved || self.live_download.is_some() {
+            return Err(refusal("original live download binding already consumed"));
+        }
+        let dispatch = self
+            .service
+            .store
+            .dispatch_guard()
+            .map_err(super::persist)?;
+        binding.check(self.service.store, &dispatch, false)?;
+        if stop.is_cancelled() {
+            return Err(refusal("original download is stopped"));
+        }
+        self.live_download = Some(binding);
+        self.stop = stop;
+        Ok(())
+    }
+    fn check_live_download(&self, dispatch: &DispatchGuard<'_>, full: bool) -> Result<()> {
+        if let Some(binding) = self.live_download {
+            binding.check(self.service.store, dispatch, full)?;
+        }
+        Ok(())
+    }
     /// Rechecks a completed live staging owner under the caller's exact Store
     /// guard. Does not resume, download, create, write or settle anything.
     pub fn revalidate_with_dispatch(&self, dispatch: &DispatchGuard<'_>) -> Result<()> {
@@ -351,6 +384,7 @@ impl ArtifactStage<'_> {
             .ok_or_else(|| refusal("original verified staging result absent"))?;
         let deadline = Instant::now() + Duration::from_secs(300);
         revalidate_original(&self.service, original, &self.stop, dispatch, deadline)?;
+        self.check_live_download(dispatch, false)?;
         let expected = original
             .receipt
             .file
@@ -389,6 +423,7 @@ impl ArtifactStage<'_> {
             return Err(refusal("original verified artifact is no longer available"));
         }
         storage::current_for_staging(&self.service, &original.intent.manifest)?;
+        self.check_live_download(&_gate, false)?;
         self.directory.verify()?;
         Ok((
             VerifiedArtifactSource {
@@ -399,6 +434,7 @@ impl ArtifactStage<'_> {
                     .ok_or_else(|| refusal("original artifact descriptor is absent"))?,
                 original: original.clone(),
                 stop: self.stop.clone(),
+                live_download: self.live_download,
             },
             ReleaseUpdateService::with_native_trust(
                 self.service.store,
@@ -472,7 +508,10 @@ impl ArtifactStage<'_> {
             .ok_or_else(|| refusal("original download binding is missing"))?
             .current_core(self.service.store)?;
         storage::current_for_staging(&self.service, &self.claim.intent.manifest)?;
-        effect()
+        self.check_live_download(&_gate, false)?;
+        let value = effect()?;
+        self.check_live_download(&_gate, false)?;
+        Ok(value)
     }
     pub(super) fn download_manifest_digest(&self) -> &str {
         &self.claim.intent.manifest.digest
@@ -520,6 +559,7 @@ impl ArtifactStage<'_> {
         if let Some(download) = &self.claim.intent.download {
             download.current_core(self.service.store)?;
         }
+        self.check_live_download(&gate, false)?;
         self.persistence_attempted = true; // Before the first persistence attempt.
         journal::commit(self.service.store, &gate, &self.claim)?;
         stage_fault(1)?;
@@ -597,11 +637,15 @@ impl ArtifactStage<'_> {
                 self.request_id(),
                 self.deadline,
                 &self.stop.0,
-                || storage::current_for_staging(&self.service, &self.claim.intent.manifest),
+                || {
+                    storage::current_for_staging(&self.service, &self.claim.intent.manifest)?;
+                    self.check_live_download(&_gate, false)
+                },
             )?);
         }
         let service = &self.service;
         let manifest = &self.claim.intent.manifest;
+        let live = self.live_download;
         self.file
             .as_mut()
             .ok_or_else(|| refusal("original artifact descriptor is absent"))?
@@ -611,7 +655,13 @@ impl ArtifactStage<'_> {
                 self.acknowledged,
                 self.deadline,
                 &self.stop.0,
-                || storage::current_for_staging(service, manifest),
+                || {
+                    storage::current_for_staging(service, manifest)?;
+                    if let Some(live) = live {
+                        live.check(service.store, &_gate, false)?;
+                    }
+                    Ok(())
+                },
             )
     }
     /// Finishes physical staging only. It neither settles a future transport
@@ -624,7 +674,16 @@ impl ArtifactStage<'_> {
                 ));
             }
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                self.file
+                let service = &self.service;
+                let live = self.live_download;
+                let dispatch = live
+                    .map(|_| service.store.dispatch_guard().map_err(super::persist))
+                    .transpose()?;
+                if let (Some(live), Some(dispatch)) = (live, dispatch.as_ref()) {
+                    live.check(service.store, dispatch, true)?;
+                }
+                let result = self
+                    .file
                     .as_mut()
                     .ok_or_else(|| refusal("original staged artifact is absent"))?
                     .finish(
@@ -632,7 +691,17 @@ impl ArtifactStage<'_> {
                         self.claim.intent.artifact.size_bytes,
                         self.deadline,
                         &self.stop.0,
-                    )
+                        || {
+                            if let (Some(live), Some(dispatch)) = (live, dispatch.as_ref()) {
+                                live.check(service.store, dispatch, false)?;
+                            }
+                            Ok(())
+                        },
+                    )?;
+                if let (Some(live), Some(dispatch)) = (live, dispatch.as_ref()) {
+                    live.check(service.store, dispatch, true)?;
+                }
+                Ok::<_, crate::Error>(result)
             }));
             match result {
                 Ok(Ok((file, hash))) => {

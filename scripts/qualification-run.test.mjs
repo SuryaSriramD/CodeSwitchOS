@@ -29,10 +29,78 @@ test('only known, distinct suites are selected; serial native includes desktop a
   const [{ command }] = selectSuites(['native']);
   assert.ok(command.includes('--workspace'));
   assert.ok(command.includes('--no-fail-fast'));
+  assert.ok(command.includes('--locked'));
   assert.ok(command.includes('--test-threads=1'));
   assert.ok(!command.includes('--exclude'));
   command[0] = 'modified';
   assert.equal(selectSuites(['native'])[0].command[0], 'node');
+});
+
+test('minimum-compiler compilation is an explicit locked suite with no inferred test pass', () => {
+  const [suite] = selectSuites(['msrv']);
+  assert.deepEqual(suite.command, ['node', 'scripts/native.mjs', 'cargo', '+1.88.0', 'check', '--workspace', '--all-targets', '--locked']);
+  assert.match(suite.scope, /no runtime test/);
+});
+
+const nativeSummary = (passed, failed = 0, ignored = 0, state = failed ? 'FAILED' : 'ok') =>
+  `test result: ${state}. ${passed} passed; ${failed} failed; ${ignored} ignored; 0 measured; 17 filtered out; finished in 0.01s\n`;
+
+test('native selection requires completed passing cases; empty, missing and ignored-only output fail', async t => {
+  for (const output of ['', 'running 1 test\ntest unfinished ... ', nativeSummary(0), nativeSummary(0, 0, 4)]) {
+    const options = await fixture(t);
+    options.execute = async (_command, { logPath }) => {
+      await writeFile(logPath, output, { flag: 'wx' });
+      return { exitCode: 0, signal: null, interrupted: false };
+    };
+    const result = await runQualification({ ...options, suites: ['baseline-canary'] });
+    assert.equal(result.status, 'failed');
+    const [check] = await read(join(options.root, options.output, 'checks.json'));
+    assert.equal(check.status, 'failed');
+    assert.equal(check.nativeResults.valid, false);
+    assert.match(check.reason, /nonempty passing test selection/);
+  }
+});
+
+test('mixed Rust targets retain all passed and ignored counts without treating empty targets as acceptance', async t => {
+  const options = await fixture(t);
+  options.execute = async (_command, { logPath }) => {
+    await writeFile(logPath, nativeSummary(0) + nativeSummary(9, 0, 2) + nativeSummary(4, 0, 1));
+    return { exitCode: 0, signal: null, interrupted: false };
+  };
+  const result = await runQualification({ ...options, suites: ['native'] });
+  assert.equal(result.status, 'passed');
+  const [check] = await read(join(options.root, options.output, 'checks.json'));
+  assert.deepEqual(check.nativeResults, { summaries: 3, passed: 13, failed: 0, ignored: 3, failedSummaries: 0, valid: true });
+});
+
+test('failed native summaries or unsafe counts cannot pass even when the child claims success', async t => {
+  for (const output of [nativeSummary(3, 1), nativeSummary(3, 0, 0, 'FAILED'), nativeSummary('9007199254740992')]) {
+    const options = await fixture(t);
+    options.execute = async (_command, { logPath }) => {
+      await writeFile(logPath, output);
+      return { exitCode: 0, signal: null, interrupted: false };
+    };
+    const result = await runQualification({ ...options, suites: ['baseline-integration'] });
+    assert.equal(result.status, 'failed');
+  }
+});
+
+test('a genuine passing native summary never overrides process failure or interruption', async t => {
+  for (const outcome of [
+    { exitCode: 1, signal: null, interrupted: false },
+    { exitCode: 0, signal: null, interrupted: true },
+  ]) {
+    const options = await fixture(t);
+    options.execute = async (_command, { logPath }) => {
+      await writeFile(logPath, nativeSummary(4));
+      return outcome;
+    };
+    const result = await runQualification({ ...options, suites: ['native'] });
+    assert.equal(result.status, 'failed');
+    const [check] = await read(join(options.root, options.output, 'checks.json'));
+    assert.equal(check.nativeResults.valid, true);
+    assert.equal(check.status, 'failed');
+  }
 });
 
 test('records all independent results, hashes logs, and refuses to overwrite a prior attempt', async t => {

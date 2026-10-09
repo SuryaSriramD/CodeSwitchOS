@@ -1054,6 +1054,9 @@ fn open_service(
         startup.recovery_package(&backup.package)?;
     }
     startup.stage(StartupStage::Recovering)?;
+    // Original current-open/base custody only; unavailable rollout remains a
+    // historical observation and cannot prevent ordinary app startup.
+    startup.retain_release_cohort(&store, &application_lock);
     let service = CoordinatorService::new_for_application(store, directory.join("workspaces"))
         .map_err(|error| format!("Application working-copy binding could not open: {error}"))?;
     // BlobStore derives a distinct key; neither key leaves the core. Open it
@@ -1193,7 +1196,12 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             release_update_broker::begin_release_identity_verification,
             release_update_broker::get_release_identity_verification,
+            release_update_broker::planning::get_release_update_plan,
             release_update_broker::stop_release_identity_verification,
+            release_update_broker::download::begin_release_candidate_download,
+            release_update_broker::download::get_release_candidate_download,
+            release_update_broker::download::stop_release_candidate_download,
+            release_update_broker::download::recover_release_candidate_download,
             support_bundle::preview_support_bundle,
             support_bundle::inspect_support_bundle,
             support_bundle::save_support_bundle,
@@ -1375,6 +1383,7 @@ pub fn run() {
             extensions::choose_local_extension,
             direct_chat::preview_direct_chat_continuation,
             direct_chat::read_direct_chat_continuation_receipt,
+            direct_chat::checkpoint_evidence::read_direct_chat_checkpoint_evidence,
             direct_chat::create_direct_chat_continuation,
             direct_chat::verify_direct_chat_continuation,
             direct_chat::cancel_direct_chat_continuation,
@@ -1383,6 +1392,7 @@ pub fn run() {
             chat_export::get_chat_export_context,
             chat_export::list_chat_export_operations,
             chat_export::preview_chat_export,
+            chat_export::checkpoints::preview_checkpoint_export,
             chat_export::save_chat_export,
             chat_export::inspect_chat_export,
             chat_export::cancel_chat_export,

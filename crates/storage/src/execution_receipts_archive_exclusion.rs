@@ -11,7 +11,7 @@ fn archive_key(key: &str) -> bool {
 /// Charge private evidence before its JSON is parsed. All selectors are exact
 /// internally derived keys; current-row attribution must point to the same
 /// immutable original before any recursive inventory proof is read.
-fn charge_private(
+pub(super) fn charge_private(
     c: &Connection,
     name: &str,
     command: &str,

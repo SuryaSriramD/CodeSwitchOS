@@ -206,7 +206,9 @@ fn choose_destination(title: &str, name: &str) -> Result<Option<std::path::PathB
     Ok(Some(std::path::PathBuf::from(path.to_string())))
 }
 
-#[cfg(target_os = "macos")]
+/// Preserve the existing chooser and writer for callers with no additional
+/// native source owner. Domain callers can retain their exact owner in the
+/// one-use writer callback below without deriving access from a rendered DTO.
 pub(crate) async fn save_bytes<T: Send + 'static>(
     app: tauri::AppHandle,
     title: &'static str,
@@ -215,6 +217,23 @@ pub(crate) async fn save_bytes<T: Send + 'static>(
     content_hash: String,
     permit: T,
 ) -> Result<Option<String>, String> {
+    save_with_writer(app, title, name, permit, move |path| {
+        write_new_file(path, &content, &content_hash)
+    })
+    .await
+}
+#[cfg(target_os = "macos")]
+pub(crate) async fn save_with_writer<T, F>(
+    app: tauri::AppHandle,
+    title: &'static str,
+    name: String,
+    permit: T,
+    writer: F,
+) -> Result<Option<String>, String>
+where
+    T: Send + 'static,
+    F: FnOnce(&std::path::Path) -> Result<String, String> + Send + 'static,
+{
     let (sender, receiver) = std::sync::mpsc::sync_channel(1);
     app.run_on_main_thread(move || {
         let _ = sender.send(choose_destination(title, &name));
@@ -225,9 +244,7 @@ pub(crate) async fn save_bytes<T: Send + 'static>(
         let destination = receiver
             .recv()
             .map_err(|_| "The save dialog was interrupted. Nothing was saved.")??;
-        destination
-            .map(|path| write_new_file(&path, &content, &content_hash))
-            .transpose()
+        destination.map(|path| writer(&path)).transpose()
     })
     .await
     .map_err(|_| {
@@ -236,13 +253,16 @@ pub(crate) async fn save_bytes<T: Send + 'static>(
     })?
 }
 #[cfg(not(target_os = "macos"))]
-pub(crate) async fn save_bytes<T: Send + 'static>(
+pub(crate) async fn save_with_writer<T, F>(
     _app: tauri::AppHandle,
     _title: &'static str,
     _name: String,
-    _content: String,
-    _content_hash: String,
     _permit: T,
-) -> Result<Option<String>, String> {
+    _writer: F,
+) -> Result<Option<String>, String>
+where
+    T: Send + 'static,
+    F: FnOnce(&std::path::Path) -> Result<String, String> + Send + 'static,
+{
     Err("Native export saving currently requires macOS.".into())
 }

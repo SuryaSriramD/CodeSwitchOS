@@ -2515,6 +2515,7 @@ mod tests;
 
 #[path = "direct_chat_continuation.rs"]
 mod continuation;
+pub(crate) use continuation::checkpoint_evidence;
 #[tauri::command]
 pub async fn read_direct_chat_continuation_receipt(
     state: State<'_, DesktopState>,

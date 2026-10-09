@@ -15,11 +15,12 @@ export const qualificationSuites = Object.freeze({
   'ide-services': { command: ['pnpm', 'test:ide-services'], scope: 'Packaged language, task and debugger service fixtures' },
   'editor-browser': { command: ['pnpm', 'test:editor-browser'], scope: 'Source browser extension fixtures; installed Tauri assets are separate' },
   build: { command: ['pnpm', 'build'], scope: 'Desktop frontend production build; no signed application is produced' },
-  native: { command: native('test', '--workspace', '--no-fail-fast', '--', '--test-threads=1'), scope: 'Serial Rust workspace tests, including desktop; ignored live tests remain unqualified' },
-  clippy: { command: native('clippy', '--workspace', '--all-targets', '--', '-D', 'warnings'), scope: 'Strict Rust workspace lint checks' },
+  native: { command: native('test', '--workspace', '--no-fail-fast', '--locked', '--', '--test-threads=1'), scope: 'Serial Rust workspace tests, including desktop; ignored live tests remain unqualified' },
+  clippy: { command: native('clippy', '--workspace', '--all-targets', '--locked', '--', '-D', 'warnings'), scope: 'Strict Rust workspace lint checks' },
+  msrv: { command: native('+1.88.0', 'check', '--workspace', '--all-targets', '--locked'), scope: 'Actual declared minimum Rust 1.88.0 workspace/all-target compilation; no runtime test or installed qualification' },
   format: { command: native('fmt', '--all', '--', '--check'), scope: 'Read-only Rust formatting verification' },
-  'baseline-canary': { command: native('test', '-p', 'codeswitch-orchestrator', 'restricted_canary', '--', '--test-threads=1'), scope: 'Unchanged restricted-canary regression cohort; synthetic qualification only' },
-  'baseline-integration': { command: native('test', '-p', 'codeswitch-orchestrator', 'integration_workspace::checks', '--', '--test-threads=1'), scope: 'Unchanged integration check ownership and deadline regressions' },
+  'baseline-canary': { command: native('test', '-p', 'codeswitch-orchestrator', 'restricted_canary', '--locked', '--', '--test-threads=1'), scope: 'Unchanged restricted-canary regression cohort; synthetic qualification only' },
+  'baseline-integration': { command: native('test', '-p', 'codeswitch-orchestrator', 'integration_workspace::checks', '--locked', '--', '--test-threads=1'), scope: 'Unchanged integration check ownership and deadline regressions' },
 });
 const defaultSuites = ['packaging', 'typecheck', 'frontend', 'ide-services', 'editor-browser', 'build', 'format', 'clippy', 'native'];
 const json = value => `${JSON.stringify(value, null, 2)}\n`;
@@ -32,6 +33,24 @@ export function selectSuites(names = defaultSuites) {
     throw new Error('Select distinct known qualification suites.');
   }
   return names.map(name => ({ name, ...qualificationSuites[name], command: [...qualificationSuites[name].command] }));
+}
+
+// A successful Cargo exit with an empty filter is not test acceptance. Keep
+// ignored counts visible, including for mixed targets containing zero tests.
+function nativeTestResults(command, bytes) {
+  if (command[0] !== 'node' || command[1] !== 'scripts/native.mjs' || command[2] !== 'cargo' || command[3] !== 'test') return undefined;
+  const totals = { summaries: 0, passed: 0, failed: 0, ignored: 0, failedSummaries: 0 };
+  const pattern = /^test result: (ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored; \d+ measured; \d+ filtered out; finished in [^\r\n]+$/gm;
+  for (const match of bytes.toString('utf8').matchAll(pattern)) {
+    totals.summaries++;
+    if (match[1] === 'FAILED') totals.failedSummaries++;
+    for (const [at, key] of [[2, 'passed'], [3, 'failed'], [4, 'ignored']]) {
+      const count = Number(match[at]);
+      if (!Number.isSafeInteger(count) || !Number.isSafeInteger(totals[key] + count)) return { ...totals, valid: false };
+      totals[key] += count;
+    }
+  }
+  return { ...totals, valid: totals.summaries > 0 && totals.passed > 0 && totals.failed === 0 && totals.failedSummaries === 0 };
 }
 
 // No shell, automatic retries, provider login, installation or publication.
@@ -107,6 +126,15 @@ export async function runQualification({ root = rootDefault, output, suites, sig
         evidence: [{ path: evidencePath(root, logPath), sha256: createHash('sha256').update(bytes).digest('hex') }],
       };
       if (check.status === 'failed') check.reason = interrupted ? 'Interrupted; child descendants are not certified settled.' : outcome.spawnError ? `Process startup failed (${outcome.spawnError}).` : 'Command did not exit successfully; inspect the retained log.';
+      const nativeResults = nativeTestResults(suite.command, bytes);
+      if (nativeResults) {
+        check.nativeResults = nativeResults;
+        if (check.status === 'passed' && !nativeResults.valid) {
+          check.status = 'failed';
+          check.reason = 'Native output did not establish a completed nonempty passing test selection; inspect retained summaries and ignored cases.';
+        }
+      }
+
       try { unchanged(before, await snapshot(root)); }
       catch (error) { sourceStable = false; sourceError = error.message; }
     }

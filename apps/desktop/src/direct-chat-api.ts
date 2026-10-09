@@ -1,3 +1,4 @@
+import type { CheckpointEvidenceRequest, CheckpointEvidenceObservation } from "./continuation-checkpoint-evidence";
 import type { SkillVersionRef } from "@codeswitchos/shared";
 import { invoke } from "@tauri-apps/api/core";
 import type { DirectQuestionEvidenceGroup, DirectQuestionPage, DirectQuestionPageRequest, DirectQuestionReadRequest } from "./direct-async-question-api";
@@ -72,7 +73,7 @@ export interface DirectChatConversation extends DirectChatSummary {
   projectId: string; turns: DirectChatTurn[];
   workingCopy?: { projectId: string; workingCopyId: string; rootGeneration: string } | null;
   workingCopyRoot?: string | null;
-  checkpoint?:{sourceConversationId:string;sourceProvider:ChatProvider;targetProvider:ChatProvider;digest:string;omittedTurns:number}|null;
+  checkpoint?:{commandId?:string;sourceConversationId:string;sourceProvider:ChatProvider;targetProvider:ChatProvider;digest:string;omittedTurns:number}|null;
 }
 export interface DirectChatStatus {
   /** Native operation observations remain independent of loaded transcript pages. */
@@ -116,6 +117,7 @@ export interface DirectChatApi {
   catalogue?(request: { projectIds?: string[]; conversationId?: string; query?: string; cursor?: string; limit?: number }): Promise<ChatCataloguePage>;
   stop(request: { projectId: string; conversationId: string; turnId: string }): Promise<DirectChatStatus>;
   skills?(request:{projectId:string;provider:ChatProvider}):Promise<{reference:SkillVersionRef;unavailableReason:string|null}[]>;
+  readCheckpointEvidence?(request:CheckpointEvidenceRequest):Promise<CheckpointEvidenceObservation>;
   previewContinuation?(request:{projectId:string;conversationId:string;targetProvider:ChatProvider}):Promise<ContinuationPreview>;
   continuationReceipt?(request:{projectId:string;conversationId:string;targetProvider:ChatProvider}):Promise<ContinuationPreview | null>;
   createContinuation?(request:ContinuationRequest):Promise<DirectChatStatus>;
@@ -155,6 +157,7 @@ export function createDirectChatApi(native: boolean): DirectChatApi {
     send: ({ intentId, ...input }) => invoke<DirectChatStatus>("send_direct_chat_message", { request: { intentId, input } }),
     stop: request => invoke<DirectChatStatus>("stop_direct_chat_turn", { request }),
     skills:request=>invoke("get_direct_chat_skills",{request}),
+    readCheckpointEvidence:request=>invoke<CheckpointEvidenceObservation>("read_direct_chat_checkpoint_evidence",{request}),
     previewContinuation:request=>invoke<ContinuationPreview>("preview_direct_chat_continuation",{request}),
     continuationReceipt:request=>invoke<ContinuationPreview | null>("read_direct_chat_continuation_receipt",{request}),
     createContinuation:request=>invoke<DirectChatStatus>("create_direct_chat_continuation",{request}),

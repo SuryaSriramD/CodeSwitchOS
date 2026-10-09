@@ -391,6 +391,21 @@ impl CaptureArchiveService<'_> {
             return Ok(());
         }
         self.authenticate_journal(&current)?;
+        let mut guards = vec![self.core_guard(session)?];
+        if current.lifecycle.is_none() {
+            // Original attribution is unchanged. This separate negative history write
+            // needs current authenticated project/lifecycle revisions, but does not
+            // attach a lifecycle to the old recipe or open its source/archive bytes.
+            let (_, project_guard) = crate::service::projects::authenticated_current_project(
+                self.store,
+                current.request.expected_project_id,
+            )?;
+            let lifecycle = crate::project_lifecycle::project_lifecycle_snapshot(
+                self.store,
+                current.request.expected_project_id,
+            )?;
+            guards.extend([project_guard, lifecycle.projection_guard]);
+        }
         let mut next = current.clone();
         next.revision += 1;
         next.phase = CaptureJournalPhase::Interrupted(match &current.phase {
@@ -412,7 +427,7 @@ impl CaptureArchiveService<'_> {
                 &serde_json::to_value(&next).map_err(persistence)?,
                 &[],
                 &updates,
-                &[self.core_guard(session)?],
+                &guards,
                 &inventory,
             )
             .map_err(commit_error)?;
@@ -472,6 +487,9 @@ impl CaptureArchiveService<'_> {
     }
 }
 
+pub(super) fn unbound_lifecycle() -> Error {
+    Error::InvalidState("This unfinished capture has no original lifecycle evidence. Its retained archive references remain recovery evidence; a new capture requires a new request.".into())
+}
 pub(super) fn interrupted() -> Error {
     Error::InvalidState("The interrupted capture could not preserve a complete archive. Start a new capture; the original command will not reread source files.".into())
 }

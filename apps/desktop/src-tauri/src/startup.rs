@@ -3,6 +3,9 @@ use serde::Serialize;
 use std::sync::{Arc, Mutex};
 use uuid::Uuid;
 
+#[path = "release_cohort_startup.rs"]
+mod release_cohort;
+
 const STATE_UNAVAILABLE: &str = "Application state is unavailable; reopen the app to recover";
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -45,6 +48,7 @@ pub(crate) enum StartupStage {
 pub(crate) struct StartupControl {
     progress: Arc<Mutex<StartupProgress>>,
     stop: codeswitch_storage::BackupStop,
+    release_cohort: Arc<Mutex<release_cohort::Observation>>,
     worker: Option<crate::native_activity::startup_worker::Link>,
 }
 
@@ -84,6 +88,7 @@ impl StartupControl {
                 recovery_package: None,
             })),
             stop: codeswitch_storage::BackupStop::new(),
+            release_cohort: Arc::new(Mutex::new(release_cohort::Observation::default())),
             worker: None,
         }
     }

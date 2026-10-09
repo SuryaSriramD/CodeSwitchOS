@@ -1,6 +1,8 @@
 //! Asynchronous evidence-only export owners. IPC selects exact durable requests,
 //! never filesystem paths, provider grants, or a restored output capability.
 use crate::DesktopState;
+#[path = "chat_export_checkpoints.rs"]
+pub(crate) mod checkpoints;
 use codeswitch_orchestrator::{
     chat_export::*, execution::CoreSession, service::CoordinatorService,
 };

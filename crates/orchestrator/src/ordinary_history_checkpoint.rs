@@ -190,3 +190,7 @@ impl CoordinatorService {
 #[cfg(test)]
 #[path = "ordinary_history_checkpoint_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "ordinary_history_checkpoint_export_tests.rs"]
+mod export_tests;

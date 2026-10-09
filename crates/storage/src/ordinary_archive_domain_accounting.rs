@@ -30,6 +30,10 @@ pub enum ArchiveDomainAccountingBlocker {
         kind: ArchiveDomainKind,
         domain_id: Uuid,
     },
+    UnpublishedAppendBlobIntent {
+        project_id: Uuid,
+        request_id: Uuid,
+    },
     ProjectLifecycleUnavailable {
         project_id: Uuid,
     },
@@ -439,6 +443,9 @@ pub(super) fn capture(
     let mut children = BTreeMap::new();
     let mut request_commands = BTreeSet::new();
     let mut fixed_keys = BTreeSet::new();
+    let mut blob_intents = BTreeMap::new();
+    let mut expected_blob_events = BTreeSet::new();
+    let mut completed_blob_intents = BTreeSet::new();
     for command in names(c, &mut budget)? {
         let name: Option<String> = c
             .query_row(
@@ -498,6 +505,17 @@ pub(super) fn capture(
             proof.result,
             proof.ownership
         ]))?;
+        if blob_intent::family(&name) {
+            let (record, result) =
+                blob_intent::read_in(c, key, &name, &command)?.ok_or(Error::IntegrityFailed)?;
+            if record.epoch != frozen.freeze.manifest.epoch
+                || !expected_blob_events
+                    .insert(result.first_sequence.ok_or(Error::IntegrityFailed)?)
+                || blob_intents.insert(name.clone(), record).is_some()
+            {
+                return Err(Error::IntegrityFailed);
+            }
+        }
         if name.starts_with(&format!("{NAMESPACE}request.")) {
             let record: ProtectedRequestRecord = serde_json::from_value(proof.projection.clone())?;
             if originals.get(&record.identity.request_id) != Some(&record) {
@@ -585,6 +603,16 @@ pub(super) fn capture(
             return Err(Error::IntegrityFailed);
         }
         expected_events.insert(first);
+        let intent_key = blob_intent::key(parent.project, id);
+        if let Some(intent) = blob_intents.get(&intent_key) {
+            let original = originals.get(&id).ok_or(Error::IntegrityFailed)?;
+            if !parent.key.starts_with(&format!("{NAMESPACE}request."))
+                || !blob_intent::matches_publication(intent, original, &binding)?
+                || !completed_blob_intents.insert(intent_key)
+            {
+                return Err(Error::IntegrityFailed);
+            }
+        }
         for (ordinal, record) in binding.records.into_iter().enumerate() {
             let (name, proof) = children
                 .get(&record.command_id)
@@ -637,6 +665,31 @@ pub(super) fn capture(
     }
     if expected_children != children.keys().cloned().collect() {
         return Err(Error::IntegrityFailed);
+    }
+    // Fixed-kind discovery also catches an event-only survivor after its
+    // original command/inventory disappeared. It can never become empty input.
+    let mut blob_query = c.prepare("SELECT sequence FROM events INDEXED BY events_kind_sequence WHERE kind=?1 ORDER BY sequence LIMIT ?2")?;
+    let blob_events = blob_query
+        .query_map(params![blob_intent::EVENT, ROWS as u64 + 1], |row| {
+            row.get::<_, u64>(0)
+        })?
+        .collect::<rusqlite::Result<BTreeSet<_>>>()?;
+    if blob_events.len() > ROWS {
+        return Err(Error::InvalidInput);
+    }
+    budget.bind(&blob_events)?;
+    if blob_events != expected_blob_events {
+        return Err(Error::IntegrityFailed);
+    }
+    for (name, intent) in &blob_intents {
+        if !completed_blob_intents.contains(name) {
+            blockers.push(
+                ArchiveDomainAccountingBlocker::UnpublishedAppendBlobIntent {
+                    project_id: intent.identity.project_id,
+                    request_id: intent.identity.request_id,
+                },
+            );
+        }
     }
     let mut q=c.prepare("SELECT sequence FROM events INDEXED BY events_kind_sequence WHERE kind=?1 ORDER BY sequence LIMIT ?2")?;
     let events = q
@@ -921,7 +974,8 @@ pub(super) fn capture(
         let classified = content
             || name.starts_with(&format!("{NAMESPACE}request."))
             || parent_keys.contains(&name)
-            || accounted_fixed.contains(&name);
+            || accounted_fixed.contains(&name)
+            || blob_intents.contains_key(&name);
         if !classified {
             let known_control = matches!(
                 name.as_str(),

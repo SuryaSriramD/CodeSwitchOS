@@ -7,6 +7,9 @@ use codeswitch_workspace::source_control::{GitEngine, ScmLayer};
 use codeswitch_workspace::{agent_copy::capture_baseline, Snapshot, SnapshotLimits};
 use sha2::{Digest, Sha256};
 
+#[path = "direct_chat_checkpoint_evidence.rs"]
+pub(crate) mod checkpoint_evidence;
+
 const MAX_HANDOFFS: usize = 32;
 const MAX_RECEIPTS: usize = 128;
 fn limits() -> SnapshotLimits {

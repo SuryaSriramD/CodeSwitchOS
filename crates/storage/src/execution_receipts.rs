@@ -10,6 +10,8 @@ mod archive_exclusion;
 mod baseline;
 #[path = "execution_receipts_footprint.rs"]
 mod footprint;
+#[path = "execution_receipts_original_companion.rs"]
+pub(crate) mod original_companion;
 pub(crate) use archive_exclusion::authenticated_archive_exclusion;
 
 pub const EXECUTION_CONTINUITY_FORMAT: u32 = 1;

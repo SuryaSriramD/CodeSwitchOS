@@ -83,7 +83,7 @@ impl CoordinatorService {
         parent: &Path,
         parent_file: &File,
         lifecycle: &ActiveProjectFence,
-    ) -> Result<ResolvedWorkingCopy> {
+    ) -> Result<(ResolvedWorkingCopy, String)> {
         let id = Uuid::new_v4();
         let materializer = RetainedAgentCopy::from_held_parent(parent, parent_file.as_fd(), id)
             .map_err(persist)?;
@@ -236,10 +236,13 @@ impl CoordinatorService {
             })?;
         held.ready_witness = Some(ready_witness);
         held.ready_confirmed = true;
-        Ok(ResolvedWorkingCopy {
-            binding,
-            root: destination,
-        })
+        Ok((
+            ResolvedWorkingCopy {
+                binding,
+                root: destination,
+            },
+            fresh.repository().baseline_commit.clone(),
+        ))
     }
 }
 

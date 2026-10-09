@@ -10,9 +10,20 @@ const totalKeys = ["events", "normalizedBytes", "capturedRawReferences", "refere
 function strings(value: unknown) { requireValue(Array.isArray(value) && value.length <= 128 && value.every(item => text(item))); }
 function coverage(value: ChatExportCoverage[]) { requireValue(Array.isArray(value) && value.length <= 64); for (const item of value) { object(item); requireValue(text(item.domain, 256) && text(item.status, 128) && text(item.reason)); } }
 function totals(value: ChatExportTotals) { object(value); for (const key of totalKeys) requireValue(integer(value[key])); requireValue(value.recoveredHistoricalEvents <= value.events); }
+function checkpoints(value: NonNullable<ChatExportOperation["checkpoints"]>) {
+  object(value); requireValue(uuid(value.previewOperationId) && value.codec === "codeswitchos.continuation-checkpoint.evidence.v1"
+    && integer(value.count) && value.count >= 1 && value.count <= 16 && value.maxSelected === 16 && value.maxNormalizedBytes === 1048576
+    && integer(value.normalizedBytes) && value.normalizedBytes > 0 && value.normalizedBytes <= 1048576 && hash(value.digest)
+    && Array.isArray(value.selectors) && value.selectors.length === value.count);
+  const seen = new Set<string>();
+  for (const item of value.selectors) { object(item); requireValue(uuid(item.conversationId) && uuid(item.checkpointCommandId) && hash(item.expectedDigest) && !seen.has(item.conversationId)); seen.add(item.conversationId); }
+}
 function preview(value: ChatExportPreviewSeal, operation: ChatExportOperation) {
   object(value); totals(value.totals); coverage(value.domainCoverage); strings(value.omissions);
-  requireValue(["codeswitchos.ordinary-history.v1", "codeswitchos.project-evidence.v2", "codeswitchos.project-evidence.v3"].includes(value.format) && value.projectId === operation.projectId && value.lifecycleGeneration === operation.lifecycleGeneration && value.throughSequence === operation.watermark && hash(value.evidenceDigest) && hash(value.previewDigest));
+  requireValue(["codeswitchos.ordinary-history.v1", "codeswitchos.project-evidence.v2", "codeswitchos.project-evidence.v3", "codeswitchos.project-evidence.v4"].includes(value.format) && value.projectId === operation.projectId && value.lifecycleGeneration === operation.lifecycleGeneration && value.throughSequence === operation.watermark && hash(value.evidenceDigest) && hash(value.previewDigest));
+  requireValue(canonical(value.checkpoints) === canonical(operation.checkpoints));
+  requireValue((value.format === "codeswitchos.project-evidence.v4") === (value.checkpoints !== undefined));
+  if (value.checkpoints) requireValue(operation.progress.checkpoints?.afterIndex === value.checkpoints.count && operation.progress.checkpoints.normalizedBytes === value.checkpoints.normalizedBytes && operation.progress.checkpoints.digest === value.checkpoints.digest);
   requireValue(operation.progress.afterSequence === operation.watermark && value.evidenceDigest === operation.progress.evidenceDigest && totalKeys.every(key => value.totals[key] === operation.progress.totals[key]));
   requireValue(value.domainCoverage.length === operation.domainCoverage.length && value.domainCoverage.every((item, index) => item.domain === operation.domainCoverage[index].domain && item.status === operation.domainCoverage[index].status && item.reason === operation.domainCoverage[index].reason));
   requireValue(value.omissions.length === operation.omissions.length && value.omissions.every((item, index) => item === operation.omissions[index]));
@@ -25,6 +36,14 @@ export function validateChatExportOperation(value: ChatExportOperation, request:
   requireValue((value.operationKind === "preview" || value.operationKind === "save") && (value.fileName === null || basename(value.fileName)));
   for (const item of [value.progress.revision, value.progress.afterSequence, value.progress.writtenBytes, value.progress.partCount, value.progress.retainedBlobFiles]) requireValue(integer(item));
   requireValue(value.progress.revision > 0 && value.progress.afterSequence <= value.watermark && hash(value.progress.evidenceDigest));
+  if (value.checkpoints !== undefined) {
+    checkpoints(value.checkpoints); const progress = value.progress.checkpoints; object(progress);
+    requireValue(integer(progress.afterIndex) && progress.afterIndex <= value.checkpoints.count && integer(progress.normalizedBytes)
+      && progress.normalizedBytes <= value.checkpoints.normalizedBytes && hash(progress.digest));
+    if (value.operationKind === "preview") requireValue(value.checkpoints.previewOperationId === value.operationId);
+    if (progress.afterIndex === value.checkpoints.count) requireValue(progress.digest === value.checkpoints.digest && progress.normalizedBytes === value.checkpoints.normalizedBytes);
+    if (value.phase === "saved") requireValue(progress.afterIndex === value.checkpoints.count);
+  } else requireValue(value.progress.checkpoints === undefined);
   switch (value.phase) {
     case "preparing": case "cancelRequested": break;
     case "choosingDestination": case "writing": requireValue(value.operationKind === "save"); break;
@@ -56,8 +75,10 @@ function canonical(value: unknown): string {
 }
 export function acceptExportUpdate(previous: ChatExportOperation | null, next: ChatExportOperation) {
   if (!previous || previous.operationId !== next.operationId) return true;
+  requireValue(canonical(previous.checkpoints) === canonical(next.checkpoints));
   requireValue(previous.projectId === next.projectId && previous.lifecycleGeneration === next.lifecycleGeneration && previous.operationKind === next.operationKind && previous.watermark === next.watermark);
   if (next.controlRevision < previous.controlRevision || next.progress.revision < previous.progress.revision) return false;
+  if (previous.progress.checkpoints && next.progress.checkpoints) requireValue(next.progress.checkpoints.afterIndex >= previous.progress.checkpoints.afterIndex && next.progress.checkpoints.normalizedBytes >= previous.progress.checkpoints.normalizedBytes);
   requireValue(canonical(previous.domainCoverage) === canonical(next.domainCoverage) && canonical(previous.omissions) === canonical(next.omissions));
   if (previous.progress.revision === next.progress.revision) requireValue(canonical(previous.progress) === canonical(next.progress));
   if (exportOperationSettled(previous) && previous.phase !== next.phase) return false;
@@ -75,3 +96,5 @@ export function acceptExportUpdate(previous: ChatExportOperation | null, next: C
   }
   return true;
 }
+
+export function sameCheckpointSelection(left: ChatExportOperation["checkpoints"], right: ChatExportOperation["checkpoints"]) { return canonical(left) === canonical(right); }

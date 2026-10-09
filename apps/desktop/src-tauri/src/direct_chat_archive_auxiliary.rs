@@ -84,7 +84,7 @@ pub(in crate::direct_chat) fn read(
     )?;
     Ok(body)
 }
-fn decode_exact(
+pub(in crate::direct_chat) fn decode_exact(
     project: Uuid,
     selector: &Selector<'_>,
     value: &ArchiveDomainView,

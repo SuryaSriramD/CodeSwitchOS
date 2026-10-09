@@ -22,6 +22,8 @@ pub use domain_origins::{
     ArchiveDomainOriginBackfillReceipt, ArchiveDomainOriginCensus, ArchiveDomainOriginScope,
     ArchiveRequestDomain,
 };
+#[path = "ordinary_archive_blob_intent.rs"]
+mod blob_intent;
 #[path = "ordinary_archive_settlement.rs"]
 mod settlement;
 pub use settlement::ArchiveWriterSettlementIntent;

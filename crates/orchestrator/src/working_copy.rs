@@ -19,6 +19,8 @@ use std::{
 };
 use uuid::Uuid;
 
+#[path = "working_copy_check_materialization.rs"]
+mod check_materialization;
 #[path = "working_copy_materialization.rs"]
 pub(crate) mod materialization;
 
@@ -307,14 +309,17 @@ impl CoordinatorService {
         let immutable = Arc::new(baseline.clone());
         let mut result = Vec::new();
         for _ in 0..count {
-            result.push(self.materialize_original_agent_copy(
-                session,
-                original,
-                Arc::clone(&immutable),
-                &parent,
-                &parent_file,
-                &lifecycle,
-            )?);
+            result.push(
+                self.materialize_original_agent_copy(
+                    session,
+                    original,
+                    Arc::clone(&immutable),
+                    &parent,
+                    &parent_file,
+                    &lifecycle,
+                )?
+                .0,
+            );
         }
         Ok(result)
     }
@@ -456,13 +461,28 @@ fn store_baseline(
     project_id: Uuid,
     baseline: &AgentBaseline,
 ) -> Result<()> {
+    store_baseline_with_original_lifecycle(service, session, project_id, baseline, None)
+}
+fn store_baseline_with_original_lifecycle(
+    service: &CoordinatorService,
+    session: &CoreSession,
+    project_id: Uuid,
+    baseline: &AgentBaseline,
+    original: Option<&crate::project_lifecycle::ActiveProjectFence>,
+) -> Result<()> {
     let key = format!(
         "project.agent-baseline.v1.{project_id}.{}",
         baseline.snapshot().id()
     );
     let initial_gate = service.store.dispatch_guard().map_err(persist)?;
     check_session(service, session)?;
-    let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project_id)?;
+    let lifecycle = match original {
+        Some(original) => {
+            require_baseline_lifecycle(service, project_id, original)?;
+            original.clone()
+        }
+        None => crate::project_lifecycle::active_project_fence(&service.store, project_id)?,
+    };
     if service
         .store
         .load_projection(&key)

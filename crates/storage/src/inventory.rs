@@ -1218,6 +1218,10 @@ pub use scan::{
     InventoryScanTotals,
 };
 
+#[path = "inventory_original_companion.rs"]
+mod original_companion;
+pub use original_companion::AuthenticatedOriginalCompanion;
+
 #[path = "inventory_anchored.rs"]
 mod anchored;
 pub(crate) use anchored::validate_anchored_projection_in;

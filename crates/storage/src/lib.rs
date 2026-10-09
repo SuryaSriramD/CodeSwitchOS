@@ -57,12 +57,13 @@ pub use execution_workspace_heads::{WorkspaceHeadEvidence, WorkspaceHeadObservat
 pub use guarded_commit_witness::GuardedCommitWitness;
 pub use inventory::{
     AuthenticatedAnchoredProjection, AuthenticatedCommandProjection, AuthenticatedLatestProjection,
-    CapturedNativeCommand, CapturedNativeEvent, CommitInventory, DirectChatWriterEvidence,
-    DirectChatWriterKeyObservation, InventoryAttribution, InventoryDisposition, InventoryOwnership,
-    InventoryPage, InventoryRecordKind, InventoryRecordSummary, InventoryResource,
-    InventoryResourceKind, InventoryResourceReference, InventoryResourceSummary, InventoryScan,
-    InventoryScanPhase, InventoryScanTotals, NativeCommandEvidence, NativeLatestEvidence,
-    ProjectDeletionInventory, ScmOperationEvidence, ScmOperationKeyObservation,
+    AuthenticatedOriginalCompanion, CapturedNativeCommand, CapturedNativeEvent, CommitInventory,
+    DirectChatWriterEvidence, DirectChatWriterKeyObservation, InventoryAttribution,
+    InventoryDisposition, InventoryOwnership, InventoryPage, InventoryRecordKind,
+    InventoryRecordSummary, InventoryResource, InventoryResourceKind, InventoryResourceReference,
+    InventoryResourceSummary, InventoryScan, InventoryScanPhase, InventoryScanTotals,
+    NativeCommandEvidence, NativeLatestEvidence, ProjectDeletionInventory, ScmOperationEvidence,
+    ScmOperationKeyObservation,
 };
 pub use inventory::{
     CapturedReservationCommand, NativeReservationFamily, NativeReservationKeyObservation,

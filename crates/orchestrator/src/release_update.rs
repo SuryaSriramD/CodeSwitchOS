@@ -91,3 +91,5 @@ mod installed_image;
 pub use installed_identity::{
     InstalledIdentityVerifier, InstalledReleaseObservation, VerifiedInstalledRelease,
 };
+
+pub use installed_identity::download_owned::OriginalReleaseDownload;

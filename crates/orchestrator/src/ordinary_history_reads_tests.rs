@@ -452,7 +452,7 @@ fn oversized_active_body_preserves_independent_active_identity() {
 }
 
 impl Fixture {
-    fn live_conversation(&self) -> (RequestIdentity, Uuid) {
+    pub(in crate::ordinary_history) fn live_conversation(&self) -> (RequestIdentity, Uuid) {
         use codeswitch_storage::{
             ordinary_archive::{
                 ArchiveDomainRecord, ArchiveProvider, ArchiveRecordChange, CatalogMetadata,

@@ -9,6 +9,11 @@ impl CoordinatorService {
         arm: EvaluationArm,
         parent: &Path,
     ) -> Result<PreparedLearningChecks> {
+        let lifecycle = {
+            let _dispatch = self.store.dispatch_guard().map_err(fail)?;
+            working_copy::check_session(self, session)?;
+            crate::project_lifecycle::active_project_fence(&self.store, project)?
+        };
         let mut ledger = load(self, session, project)?;
         let r = record_mut(&mut ledger, id)?;
         latest(self, session, &r.view.candidate)?;
@@ -68,19 +73,19 @@ impl CoordinatorService {
                 definition: c.definition.clone(),
             })
             .collect();
-        save(self, session, project, &mut ledger)?;
+        save_with_output_fence(
+            self,
+            session,
+            project,
+            &mut ledger,
+            Some(lifecycle.generation),
+        )?;
         let outcome = (|| {
-            std::fs::create_dir_all(parent).map_err(fail)?;
-            let parent = parent.canonicalize().map_err(fail)?;
-            self.verify_managed_root(&parent)?;
-            if parent.starts_with(baseline.snapshot().source_root()) {
-                return Err(invalid("Checks must run outside the provider output copy."));
-            }
-            let destination = parent.join(format!("learning-check-{}", Uuid::new_v4()));
-            let fresh = provision_copy(&baseline, &destination).map_err(fail)?;
-            let baseline_commit = fresh.repository().baseline_commit.clone();
-            let copy =
-                self.register_integration_working_copy(session, &original, &baseline, fresh)?;
+            #[cfg(test)]
+            super::tests::check_materialization::before_materialization(self, project)?;
+            let (copy, baseline_commit) = self.materialize_evaluation_check_copy(
+                session, &original, &binding, &baseline, parent, &lifecycle,
+            )?;
             let writer =
                 self.reserve_working_copy_writer(session, &copy.binding, Uuid::new_v4())?;
             Ok(PreparedLearningChecks {
@@ -98,7 +103,13 @@ impl CoordinatorService {
             let r = record_mut(&mut ledger, id)?;
             r.view.phase = "recoveryRequired".into();
             r.view.message=format!("Check preparation was interrupted: {error}. Inspect retained state before further action.");
-            let _ = save(self, session, project, &mut ledger);
+            let _ = save_with_output_fence(
+                self,
+                session,
+                project,
+                &mut ledger,
+                Some(lifecycle.generation),
+            );
         }
         outcome
     }

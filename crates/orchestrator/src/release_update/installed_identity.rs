@@ -29,6 +29,8 @@ use uuid::Uuid;
 
 #[path = "installed_identity_commands.rs"]
 mod commands;
+#[path = "download_owned.rs"]
+pub(super) mod download_owned;
 #[path = "installed_identity_planning.rs"]
 mod planning;
 

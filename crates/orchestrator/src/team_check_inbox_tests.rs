@@ -503,25 +503,58 @@ fn changed_supervisor_preserves_exact_historical_ack_but_blocks_new_old_plan_rou
     }
 }
 
+// Malformed historical locators are discovery-only corruption fixtures. The
+// current public writer must reject them; bypass it only in this disposable DB
+// to retain the original fair-scan and unavailable-observation assertions.
+fn insert_malformed_legacy_locator(f: &Fixture, suffix: &str) {
+    let key = format!("{}{suffix}", team_inbox::checks::BATCH_PREFIX);
+    let command_id = Uuid::new_v4().to_string();
+    let value = serde_json::json!({"locatorOnly":true});
+    assert!(matches!(
+        f.service.store.commit(&key, 0, &command_id, &value, &[]),
+        Err(codeswitch_storage::Error::InvalidInput)
+    ));
+    assert!(f.service.store.load_projection(&key).unwrap().is_none());
+    let db = rusqlite::Connection::open(&f.database).unwrap();
+    db.pragma_update(
+        None,
+        "key",
+        format!(
+            "x'{}'",
+            KEY.iter()
+                .map(|byte| format!("{byte:02x}"))
+                .collect::<String>()
+        ),
+    )
+    .unwrap();
+    db.execute(
+        "INSERT INTO projections(projection_key, revision, value_json) VALUES (?1, 1, ?2)",
+        rusqlite::params![key, value.to_string()],
+    )
+    .unwrap();
+    db.execute(
+        "INSERT INTO commands(command_id, projection_key, request_hash, result_json, projection_json, recorded_at) VALUES (?1, ?2, ?3, ?4, ?5, '2026-10-09T00:00:00Z')",
+        rusqlite::params![
+            command_id,
+            key,
+            "0".repeat(64),
+            serde_json::to_string(&codeswitch_storage::CommitResult {
+                revision: 1,
+                first_sequence: None,
+                last_sequence: None,
+                duplicate: false,
+            }).unwrap(),
+            value.to_string()
+        ],
+    )
+    .unwrap();
+}
+
 #[test]
 fn one_slot_immutable_key_discovery_is_fair_and_defers_new_lower_keys_to_next_pass() {
     let f = Fixture::new();
-    let prefix = team_inbox::checks::BATCH_PREFIX;
-    let write = |suffix: &str| {
-        let key = format!("{prefix}{suffix}");
-        f.service
-            .store
-            .commit(
-                &key,
-                0,
-                &Uuid::new_v4().to_string(),
-                &serde_json::json!({"locatorOnly":true}),
-                &[],
-            )
-            .unwrap();
-    };
-    write("b-invalid");
-    write("d-invalid");
+    insert_malformed_legacy_locator(&f, "b-invalid");
+    insert_malformed_legacy_locator(&f, "d-invalid");
     let mut scan = TeamInboxScan::default();
     let first = pump(&f, &mut scan);
     assert_eq!(first.check_discovery.scanned_keys, 1);
@@ -530,7 +563,7 @@ fn one_slot_immutable_key_discovery_is_fair_and_defers_new_lower_keys_to_next_pa
         first.check_discovery.issue,
         Some(CheckDiscoveryIssue::InvalidBatchKey)
     );
-    write("a-invalid");
+    insert_malformed_legacy_locator(&f, "a-invalid");
     let second = pump(&f, &mut scan);
     assert_eq!(second.check_discovery.pass, first.check_discovery.pass);
     assert!(second.check_discovery.completed_pass);
@@ -569,17 +602,7 @@ fn replaced_check_head_is_visible_unavailable_and_does_not_starve_another_key() 
         0
     )
     .is_err());
-    let another = format!("{}z-invalid", team_inbox::checks::BATCH_PREFIX);
-    f.service
-        .store
-        .commit(
-            &another,
-            0,
-            &Uuid::new_v4().to_string(),
-            &serde_json::json!({}),
-            &[],
-        )
-        .unwrap();
+    insert_malformed_legacy_locator(&f, "z-invalid");
     let mut scan = TeamInboxScan::default();
     let failed = pump(&f, &mut scan);
     assert_eq!(

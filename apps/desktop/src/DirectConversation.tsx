@@ -1,3 +1,5 @@
+import type { ChatExportApi } from "@codeswitchos/shared";
+import { CheckpointArchiveExport } from "./ChatArchiveExport";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, useState, type FormEvent } from "react";
 import { ArrowUp, ChevronDown, FileCode2, Folder, Laptop, MessageSquare, MoreHorizontal, RefreshCw, Square, Terminal } from "lucide-react";
 import type { ChatModelCatalog, ChatProvider, DirectChatApi, DirectChatPhase, DirectChatSummary, DirectChatTurn, DirectRequest, DirectRequestReply } from "./direct-chat-api";
@@ -7,6 +9,7 @@ import { ConversationMarkdown } from "./ConversationMarkdown";
 import { useDirectHistory } from "./direct-chat-history";
 import { ConversationSkills } from "./ConversationSkills";
 import { ConversationContinuation } from "./ConversationContinuation";
+import { ContinuationCheckpointEvidence } from "./ContinuationCheckpointEvidence";
 import { ConversationFailover } from "./ConversationFailover";
 import { ModelPicker } from "./ModelPicker";
 import { ClaudeSignIn } from "./ClaudeSignIn";
@@ -18,6 +21,8 @@ import { questionEvidenceKey, useDirectQuestionHistory } from "./use-direct-ques
 
 interface Props {
   api: DirectChatApi;
+  exportApi?: Partial<ChatExportApi> & { transport: string };
+  snapshotRevision?: number;
   project: { id: string; name: string; rootPath?: string } | null;
   conversationId: string | null;
   active?: boolean;
@@ -107,7 +112,7 @@ function Turn({ turn, provider, busy, repliesDisabled, onReply, onChanges, onOpe
   </section>;
 }
 
-export function DirectConversation({ api, project, conversationId, active = true, onConversationCreated, onCatalog, onChooseProject, onChanges, beforeSend, beforeHandoff, writeBlockReason, preferredWorkingCopyId, onChooseWorkingCopy, onOpenFile }: Props) {
+export function DirectConversation({ api, exportApi, snapshotRevision = 0, project, conversationId, active = true, onConversationCreated, onCatalog, onChooseProject, onChanges, beforeSend, beforeHandoff, writeBlockReason, preferredWorkingCopyId, onChooseWorkingCopy, onOpenFile }: Props) {
   const owner = useMemo(() => directChatOwner(api, { projectId: project?.id ?? "", conversationId }), [api, project?.id, conversationId]);
   const currentOwner = useRef({ owner, active, preferredWorkingCopyId });
   currentOwner.current = { owner, active, preferredWorkingCopyId };
@@ -286,7 +291,16 @@ export function DirectConversation({ api, project, conversationId, active = true
     <div className={`dc-transcript ${empty ? "dc-transcript-empty" : ""}`} ref={transcript} aria-label="Conversation history"
       onScroll={() => { const node = transcript.current; if (node) { followBottom.current = node.scrollHeight - node.scrollTop - node.clientHeight < 80; owner.viewState = { scrollTop: node.scrollTop, followBottom: followBottom.current }; } }}>
       
-      {conversation?.checkpoint&&<p className="dc-checkpoint-note">Continued from {conversation.checkpoint.sourceProvider==="claude"?"Claude Code":"Codex"} using a reviewed reference checkpoint.</p>}
+      {conversation?.checkpoint&&<><p className="dc-checkpoint-note">Continued from {conversation.checkpoint.sourceProvider==="claude"?"Claude Code":"Codex"} using a saved reference checkpoint.</p>
+        <ContinuationCheckpointEvidence api={api} observationGeneration={historyObservation.generation}
+          enabled={active && historyObservation.valid && value?.viewState?.version === 2 && value.viewState.history.state === "available"}
+          request={conversation.checkpoint.commandId && project?.id === conversation.projectId ? {projectId:project.id,conversationId:conversation.id,
+            checkpointCommandId:conversation.checkpoint.commandId,expectedDigest:conversation.checkpoint.digest} : null} /></>}
+      {exportApi && project && <CheckpointArchiveExport api={exportApi} projectId={project.id} snapshotRevision={snapshotRevision}
+        observationGeneration={historyObservation.generation}
+        enabled={active && historyObservation.valid && value?.viewState?.version === 2 && value.viewState.history.state === "available"}
+        checkpoint={conversation?.checkpoint?.commandId && conversation.projectId === project.id ? { conversationId: conversation.id,
+          checkpointCommandId: conversation.checkpoint.commandId, expectedDigest: conversation.checkpoint.digest } : null} />}
       {empty ? <div className="dc-welcome"><MessageSquare size={36} strokeWidth={1.25} aria-hidden />
         <h1>{project ? <>What should we work on in <button className="dc-project-title" onClick={onChooseProject}>{project.name}</button>?</> : "What should we build?"}</h1>
         <p>Ask a question, fix a bug, or build something new.</p>

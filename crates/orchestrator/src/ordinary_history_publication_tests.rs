@@ -38,9 +38,12 @@ impl Fixture {
         }
     }
     fn prepare(&self) -> PreparedOrdinaryHistoryAppend {
+        self.prepare_for(self.project)
+    }
+    fn prepare_for(&self, project: Uuid) -> PreparedOrdinaryHistoryAppend {
         let native = self
             .service
-            .mint_ordinary_history_request(&self.session, self.project, None)
+            .mint_ordinary_history_request(&self.session, project, None)
             .unwrap();
         self.service
             .prepare_ordinary_history_append(
@@ -271,3 +274,6 @@ fn newer_content_and_replaced_native_lifecycle_refuse_stale_preparations() {
         .publish_ordinary_history_update(&replacement, &f.blobs, &winner)
         .is_err());
 }
+
+#[path = "ordinary_history_append_blob_intent_tests.rs"]
+mod blob_intent_tests;

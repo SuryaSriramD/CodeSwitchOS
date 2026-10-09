@@ -10,6 +10,7 @@ use sha2::{Digest, Sha256};
 pub(crate) enum Scope {
     Startup,
     ReleaseIdentity,
+    ReleaseDownload,
     ArchivePublications,
     WorkspacePreparation {
         project: Uuid,
@@ -73,6 +74,7 @@ impl Scope {
                 Family::WorkspacePreparation,
             ) => !project.is_nil() && request_digest.len() == 64,
             (Self::ReleaseIdentity, Family::ReleaseIdentity) => true,
+            (Self::ReleaseDownload, Family::ReleaseDownload) => true,
             (Self::ArchivePublications, Family::ArchivePublications) => true,
             (Self::Recovery, Family::Recovery) | (Self::Inbox, Family::Inbox) => true,
             (
@@ -126,6 +128,8 @@ impl Scope {
 /// Strong original owners retained both by the actual producer and the ledger.
 /// There is no Clone/Serde/from-path constructor or public raw lock handle.
 pub(crate) struct Resources {
+    pub(super) release_download:
+        std::sync::OnceLock<Arc<crate::release_update_broker::download::RetainedDownload>>,
     pub(super) release_identity:
         std::sync::OnceLock<Arc<crate::release_update_broker::RetainedIdentity>>,
     service: Arc<CoordinatorService>,
@@ -158,6 +162,7 @@ impl Resources {
     ) -> Result<Arc<Self>> {
         Ok(Arc::new(Self {
             release_identity: std::sync::OnceLock::new(),
+            release_download: std::sync::OnceLock::new(),
             service: Arc::clone(service),
             session: Arc::clone(session),
             _blobs: Arc::clone(blobs),
@@ -233,6 +238,7 @@ impl Ticket {
         }
         let resources = Arc::new(Resources {
             release_identity: std::sync::OnceLock::new(),
+            release_download: std::sync::OnceLock::new(),
             service: Arc::clone(service),
             session: Arc::clone(session),
             _blobs: Arc::clone(blobs),

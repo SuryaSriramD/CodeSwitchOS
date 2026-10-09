@@ -62,7 +62,17 @@ impl<'a> ReleaseUpdateService<'a> {
         })
     }
 }
-impl ReleaseDownload<'_> {
+impl<'a> ReleaseDownload<'a> {
+    pub(super) fn bind_original_owner(
+        &mut self,
+        binding: &'a super::installed_identity::download_owned::DownloadEffectBinding<'a>,
+        stop: ArtifactStageStop,
+    ) -> Result<()> {
+        if self.started {
+            return Err(refusal("original transport already started"));
+        }
+        self.stage.bind_original_owner(binding, stop)
+    }
     pub fn request_id(&self) -> Uuid {
         self.stage.request_id()
     }

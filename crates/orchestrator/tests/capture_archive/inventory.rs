@@ -549,7 +549,76 @@ fn exact_legacy_publication_retry_remains_unmapped_and_does_not_reselect_or_rere
     legacy_publication(&f, &request);
     let before = inventory(&f);
     assert!(blobs(&before).is_empty());
-    assert!(before.records.iter().all(|r| r.ownership.is_none()));
+    let s = store(&f);
+    let original = s
+        .load_command_evidence(
+            &format!("workspace.capture.v1.{}", id(&request)),
+            &request.command_id,
+        )
+        .unwrap()
+        .unwrap();
+    assert_eq!(original.events.len(), 1);
+    let mut legacy_rows = vec![
+        (InventoryRecordKind::Command, request.command_id.clone()),
+        (
+            InventoryRecordKind::Projection,
+            format!("workspace.capture.v1.{}", id(&request)),
+        ),
+        (
+            InventoryRecordKind::Projection,
+            format!("workspace.baseline-selection.v1.{}", f.project),
+        ),
+    ];
+    legacy_rows.extend(
+        original
+            .events
+            .iter()
+            .map(|e| (InventoryRecordKind::Event, e.sequence.to_string())),
+    );
+    for (kind, id) in legacy_rows {
+        let row = before
+            .records
+            .iter()
+            .find(|r| r.kind == kind && r.id == id)
+            .unwrap();
+        assert_eq!(row.disposition, InventoryDisposition::Unmapped);
+        assert!(row.ownership.is_none());
+    }
+    // The old public API still has no original project inventory. Schema 9's
+    // independently generated protected receipts/private footprints are owned.
+    let suffix = format!("{:x}", Sha256::digest(request.command_id.as_bytes()));
+    for (kind, id) in [
+        (
+            InventoryRecordKind::Command,
+            format!("execution-continuity:receipt:v1:{suffix}"),
+        ),
+        (
+            InventoryRecordKind::Projection,
+            "execution.continuity.head.v1".into(),
+        ),
+        (
+            InventoryRecordKind::Command,
+            format!("execution-continuity:footprint:v1:{suffix}"),
+        ),
+        (
+            InventoryRecordKind::Projection,
+            format!("execution.continuity.footprint.v1.{suffix}"),
+        ),
+    ] {
+        let row = before
+            .records
+            .iter()
+            .find(|r| r.kind == kind && r.id == id)
+            .unwrap();
+        assert_eq!(row.disposition, InventoryDisposition::Application);
+        assert_eq!(
+            row.ownership.as_ref(),
+            Some(&codeswitch_storage::InventoryOwnership {
+                application: true,
+                projects: vec![],
+            })
+        );
+    }
     fs::remove_dir_all(&f.root).unwrap();
     let publication = f
         .service
@@ -625,40 +694,108 @@ fn legacy_intent(f: &Fixture, request: &CaptureRequest, staged: bool) {
 }
 
 #[test]
-fn legacy_staged_recovery_attributes_only_new_final_commit_with_exact_archive_bytes() {
+fn legacy_staged_archive_is_retained_but_missing_original_lifecycle_refuses_publication() {
     let f = Fixture::new();
     let request = f.request("legacy-stage", 0);
     legacy_intent(&f, &request, true);
+    let s = store(&f);
+    let original_intent = s
+        .load_command_projection(&journal(&request), &phase(&request, "intent"))
+        .unwrap();
+    let original_stage = s
+        .load_command_projection(&journal(&request), &phase(&request, "stage"))
+        .unwrap();
+    let staged: CaptureRecord = serde_json::from_value(
+        original_stage.as_ref().unwrap()["phase"]["publication"]["capture"].clone(),
+    )
+    .unwrap();
+    let physical: Vec<_> = staged
+        .chunks
+        .iter()
+        .enumerate()
+        .map(|(i, _)| fs::read(f.blob_path(&staged, i)).unwrap())
+        .collect();
     fs::remove_dir_all(&f.root).unwrap();
-    let publication = f
+    let result = f.service.capture_archives().prepare(&f.session, &request);
+    assert!(
+        matches!(result, Err(codeswitch_orchestrator::Error::InvalidState(ref message)) if message.contains("no original lifecycle evidence"))
+    );
+    assert!(f
+        .service
+        .capture_archives()
+        .recover_receipt(&f.session, &request)
+        .unwrap()
+        .is_none());
+    assert!(f
+        .service
+        .capture_archives()
+        .selection(f.project)
+        .unwrap()
+        .is_none());
+    assert!(f
+        .service
+        .capture_archives()
+        .record(id(&request))
+        .unwrap()
+        .is_none());
+    assert!(f
+        .service
+        .capture_archives()
+        .pending_requests(&f.session)
+        .unwrap()
+        .is_empty());
+    let view = inventory(&f);
+    for name in [phase(&request, "intent"), phase(&request, "stage")] {
+        let row = view
+            .records
+            .iter()
+            .find(|r| r.kind == InventoryRecordKind::Command && r.id == name)
+            .unwrap();
+        assert_eq!(row.disposition, InventoryDisposition::Unmapped);
+        assert!(row.ownership.is_none());
+    }
+    owned(
+        &view,
+        InventoryRecordKind::Command,
+        &phase(&request, "interrupt"),
+    );
+    assert_eq!(
+        s.load_command_projection(&journal(&request), &phase(&request, "intent"))
+            .unwrap(),
+        original_intent
+    );
+    assert_eq!(
+        s.load_command_projection(&journal(&request), &phase(&request, "stage"))
+            .unwrap(),
+        original_stage
+    );
+    let interrupted = s
+        .load_projection(&journal(&request))
+        .unwrap()
+        .unwrap()
+        .value;
+    assert_eq!(interrupted["phase"]["state"], "interrupted");
+    assert!(interrupted.get("lifecycle").is_none());
+    assert_eq!(
+        interrupted["phase"]["publication"],
+        original_stage.as_ref().unwrap()["phase"]["publication"]
+    );
+    for (i, chunk) in staged.chunks.iter().enumerate() {
+        let resource = view
+            .resources
+            .iter()
+            .find(|r| r.resource.identity == chunk.hash)
+            .unwrap();
+        assert_eq!(resource.reference_count, 2);
+        assert!(!resource.physical_state_verified);
+        assert_eq!(fs::read(f.blob_path(&staged, i)).unwrap(), physical[i]);
+    }
+    assert!(f
         .service
         .capture_archives()
         .prepare(&f.session, &request)
-        .unwrap()
-        .publish(&f.blobs)
-        .unwrap();
-    let receipt = f
-        .service
-        .capture_archives()
-        .commit(&f.session, &publication)
-        .unwrap();
-    assert!(!receipt.duplicate);
-    let view = inventory(&f);
-    for name in [phase(&request, "intent"), phase(&request, "stage")] {
-        assert_eq!(
-            view.records
-                .iter()
-                .find(|r| r.kind == InventoryRecordKind::Command && r.id == name)
-                .unwrap()
-                .disposition,
-            InventoryDisposition::Unmapped
-        );
-    }
-    owned(&view, InventoryRecordKind::Command, &request.command_id);
-    assert_eq!(
-        bytes(&receipt.capture.open(&f.blobs).unwrap(), "file.txt"),
-        b"original baseline\n"
-    );
+        .is_err());
+    assert_eq!(view, inventory(&f));
 }
 
 #[test]
@@ -711,13 +848,31 @@ fn missing_legacy_staged_blob_retains_references_in_new_interruption_without_bac
     let capture: CaptureRecord =
         serde_json::from_value(saved["phase"]["publication"]["capture"].clone()).unwrap();
     fs::remove_file(f.blob_path(&capture, 0)).unwrap();
+    let original_stage = s
+        .load_command_projection(&journal(&request), &phase(&request, "stage"))
+        .unwrap();
+    let result = f.service.capture_archives().prepare(&f.session, &request);
+    assert!(
+        matches!(result, Err(codeswitch_orchestrator::Error::InvalidState(ref message)) if message.contains("no original lifecycle evidence"))
+    );
+    assert!(!f.blob_path(&capture, 0).exists());
     assert!(f
         .service
         .capture_archives()
-        .prepare(&f.session, &request)
+        .recover_receipt(&f.session, &request)
         .unwrap()
-        .publish(&f.blobs)
-        .is_err());
+        .is_none());
+    assert!(f
+        .service
+        .capture_archives()
+        .selection(f.project)
+        .unwrap()
+        .is_none());
+    assert_eq!(
+        s.load_command_projection(&journal(&request), &phase(&request, "stage"))
+            .unwrap(),
+        original_stage
+    );
     let view = inventory(&f);
     owned(
         &view,
@@ -818,4 +973,116 @@ fn selected_capture_with_no_original_publication_event_cannot_seed_new_owned_int
             .duplicate
     );
     assert_eq!(before, inventory(&f));
+}
+
+#[test]
+fn unbound_legacy_negative_recovery_preserves_deletion_and_refuses_unknown_lifecycle() {
+    for state in ["deleting", "deleted", "damaged"] {
+        let f = Fixture::new();
+        let request = f.request("legacy-negative-lifecycle", 0);
+        legacy_intent(&f, &request, true);
+        let s = store(&f);
+        let key = codeswitch_orchestrator::project_lifecycle::project_lifecycle_key(f.project);
+        let value =
+            json!({"schema_version":1,"project_id":f.project,"generation":1,"state":"deleted"});
+        let mut value = value;
+        if state == "deleting" {
+            value["state"] = json!("deleting");
+        }
+        s.commit_with_inventory(
+            &key,
+            0,
+            "original-lifecycle",
+            &value,
+            &[],
+            &[],
+            &[],
+            &codeswitch_storage::CommitInventory::project(&f.project.to_string(), 0),
+        )
+        .unwrap();
+        let original = s
+            .load_command_projection(&journal(&request), &phase(&request, "stage"))
+            .unwrap();
+        let before_source = fs::read(f.root.join("file.txt")).unwrap();
+        if state == "damaged" {
+            let raw = rusqlite::Connection::open(&f.database).unwrap();
+            raw.pragma_update(None, "key", format!("x'{}'", "49".repeat(32)))
+                .unwrap();
+            raw.pragma_update(None, "foreign_keys", false).unwrap();
+            assert_eq!(
+                raw.execute("DELETE FROM projections WHERE projection_key=?1", [&key])
+                    .unwrap(),
+                1
+            );
+        }
+        let before = inventory(&f);
+        assert!(f
+            .service
+            .capture_archives()
+            .prepare(&f.session, &request)
+            .is_err());
+        assert_eq!(
+            s.load_command_projection(&journal(&request), &phase(&request, "stage"))
+                .unwrap(),
+            original
+        );
+        assert!(f
+            .service
+            .capture_archives()
+            .selection(f.project)
+            .unwrap()
+            .is_none());
+        assert!(f
+            .service
+            .capture_archives()
+            .recover_receipt(&f.session, &request)
+            .unwrap()
+            .is_none());
+        assert_eq!(fs::read(f.root.join("file.txt")).unwrap(), before_source);
+        if state == "damaged" {
+            assert_eq!(inventory(&f), before);
+            assert_eq!(
+                s.load_projection(&journal(&request))
+                    .unwrap()
+                    .unwrap()
+                    .value["phase"]["state"],
+                "publishing"
+            );
+            assert!(s
+                .load_command_projection(&journal(&request), &phase(&request, "interrupt"))
+                .unwrap()
+                .is_none());
+        } else {
+            let view = inventory(&f);
+            owned(
+                &view,
+                InventoryRecordKind::Command,
+                &phase(&request, "interrupt"),
+            );
+            assert_eq!(s.load_projection(&key).unwrap().unwrap().value, value);
+            let interrupted = s
+                .load_projection(&journal(&request))
+                .unwrap()
+                .unwrap()
+                .value;
+            assert_eq!(interrupted["phase"]["state"], "interrupted");
+            assert!(interrupted.get("lifecycle").is_none());
+            assert_eq!(
+                interrupted["phase"]["publication"],
+                original.as_ref().unwrap()["phase"]["publication"]
+            );
+            assert!(f
+                .service
+                .capture_archives()
+                .pending_requests(&f.session)
+                .unwrap()
+                .is_empty());
+            assert!(f
+                .service
+                .capture_archives()
+                .prepare(&f.session, &request)
+                .is_err());
+            assert_eq!(inventory(&f), view);
+        }
+    }
 }

@@ -4,9 +4,17 @@ export interface ChatExportTotals {
   referencedRawBytes: number; omittedRaw: number; unavailableRaw: number; recoveredHistoricalEvents: number;
 }
 export interface ChatExportCoverage { domain: string; status: string; reason: string }
+export interface ChatExportCheckpointSelector { conversationId: string; checkpointCommandId: string; expectedDigest: string }
+export interface ChatExportCheckpointSelection {
+  previewOperationId: string; codec: "codeswitchos.continuation-checkpoint.evidence.v1";
+  count: number; selectors: ChatExportCheckpointSelector[]; normalizedBytes: number; digest: string;
+  maxSelected: 16; maxNormalizedBytes: 1048576;
+}
+export interface ChatExportCheckpointProgress { afterIndex: number; normalizedBytes: number; digest: string }
 export interface ChatExportPreviewSeal {
   format: string; projectId: string; lifecycleGeneration: number; throughSequence: number;
   totals: ChatExportTotals; evidenceDigest: string; previewDigest: string;
+  checkpoints?: ChatExportCheckpointSelection;
   domainCoverage: ChatExportCoverage[]; omissions: string[];
 }
 export interface ChatExportSaveSeal {
@@ -14,6 +22,7 @@ export interface ChatExportSaveSeal {
   retainedBlobFiles: number; writtenBytes: number; fileName: string;
 }
 export interface ChatExportProgress {
+  checkpoints?: ChatExportCheckpointProgress;
   revision: number; afterSequence: number; totals: ChatExportTotals; evidenceDigest: string;
   writtenBytes: number; partCount: number; retainedBlobFiles: number;
 }
@@ -25,6 +34,7 @@ export type ChatExportPhase =
   | { phase: "failed" | "interrupted"; reason: string; partial: boolean };
 export type ChatExportOperation = ChatExportPhase & {
   operationId: string; controlRevision: number; projectId: string; lifecycleGeneration: number;
+  checkpoints?: ChatExportCheckpointSelection;
   operationKind: "preview" | "save"; watermark: number; progress: ChatExportProgress;
   domainCoverage: ChatExportCoverage[]; omissions: string[]; fileName: string | null; executionAvailable: false;
 };
@@ -33,6 +43,7 @@ export interface ChatExportContext {
   domainCoverage: ChatExportCoverage[]; omissions: string[]; executionAvailable: false;
 }
 export interface ChatExportPreviewRequest { requestId: string; expectedRevision: 0; projectId: string; expectedLifecycleGeneration: number }
+export interface ChatExportCheckpointRequest extends ChatExportPreviewRequest { checkpoints: ChatExportCheckpointSelector[] }
 export interface ChatExportSaveRequest extends ChatExportPreviewRequest { previewOperationId: string; expectedPreviewRevision: number; previewDigest: string }
 export interface ChatExportInspectRequest { projectId: string; operationId: string }
 export interface ChatExportCancelRequest extends ChatExportInspectRequest { requestId: string; expectedRevision: number }
@@ -44,6 +55,7 @@ export interface ChatExportPage {
 export interface ChatExportApi {
   getChatExportContext(request: { projectId: string }): Promise<ChatExportContext>;
   listChatExportOperations(request: ChatExportListRequest): Promise<ChatExportPage>;
+  previewCheckpointExport?(request: ChatExportCheckpointRequest): Promise<ChatExportOperation>;
   previewChatExport(request: ChatExportPreviewRequest): Promise<ChatExportOperation>;
   saveChatExport(request: ChatExportSaveRequest): Promise<ChatExportOperation>;
   inspectChatExport(request: ChatExportInspectRequest): Promise<ChatExportOperation | null>;

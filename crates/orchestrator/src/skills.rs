@@ -23,6 +23,11 @@ mod directory;
 #[path = "skills_inspection.rs"]
 mod inspection;
 pub use conversation::ConversationSkill;
+#[path = "skills_blob_intent.rs"]
+mod blob_intent;
+#[path = "skills_export_access.rs"]
+mod export_access;
+pub use export_access::PreparedSkillExport;
 #[path = "skills_ledger.rs"]
 mod ledger;
 #[cfg(unix)]
@@ -39,6 +44,7 @@ pub struct PreparedSkillImport {
     decoded: bundle::DecodedBundle,
     core_instance: Uuid,
     core_generation: u64,
+    lifecycle: crate::project_lifecycle::ActiveProjectFence,
 }
 impl PreparedSkillImport {
     pub fn view(&self) -> SkillPreview {
@@ -111,7 +117,7 @@ impl SkillRegistry<'_> {
     /// Recheck an original retained chooser/capture scope without creating authority.
     pub fn validate_scope(&self, session: &CoreSession, scope: &SkillScope) -> Result<()> {
         let _gate = self.service.store.dispatch_guard().map_err(persist)?;
-        selected(self.service, session, scope)?;
+        active_selected(self.service, session, scope)?;
         Ok(())
     }
 
@@ -121,10 +127,10 @@ impl SkillRegistry<'_> {
         scope: &SkillScope,
         portable: &[u8],
     ) -> Result<PreparedSkillImport> {
-        {
+        let lifecycle = {
             let _gate = self.service.store.dispatch_guard().map_err(persist)?;
-            selected(self.service, session, scope)?;
-        }
+            active_selected(self.service, session, scope)?.1
+        };
         let decoded = bundle::decode(portable)?;
         let view = SkillPreview {
             project_id: scope.expected_project_id,
@@ -142,12 +148,14 @@ impl SkillRegistry<'_> {
         #[cfg(test)]
         tests::after_byte_work(self.service, session)?;
         let _gate = self.service.store.dispatch_guard().map_err(persist)?;
-        selected(self.service, session, scope)?;
+        let (_, current) = active_selected(self.service, session, scope)?;
+        same_lifecycle(&lifecycle, &current)?;
         Ok(PreparedSkillImport {
             view,
             decoded,
             core_instance: session.instance(),
             core_generation: session.generation(),
+            lifecycle,
         })
     }
     /// Missing preview can only acknowledge an exact immutable saved command.
@@ -162,16 +170,20 @@ impl SkillRegistry<'_> {
         validate_mutation(&m)?;
         let store = &self.service.store;
         // Authenticate command/scope before inspecting an optional retained preview.
-        let (prior, retained_source) = {
+        let (prior, retained_source, lifecycle) = {
             let _gate = store.dispatch_guard().map_err(persist)?;
             selected(self.service, session, &request.scope)?;
             let prior = read_head(store, request.scope.expected_project_id)?;
             if let Some(r) = duplicate(store, prior.as_ref(), &m)? {
                 return Ok(r);
             }
+            let lifecycle = crate::project_lifecycle::active_project_fence(
+                store,
+                request.scope.expected_project_id,
+            )?;
             check_revision(prior.as_ref(), m.expected())?;
             let source = prior.as_ref().map(|s| s.source.clone());
-            (prior, source)
+            (prior, source, lifecycle)
         };
         let p = preview.ok_or_else(|| {
             Error::InvalidState(
@@ -188,6 +200,7 @@ impl SkillRegistry<'_> {
         {
             return Err(invalid());
         }
+        same_lifecycle(&p.lifecycle, &lifecycle)?;
         let mut h = next_head(prior, m.clone(), session)?;
         let hash = &request.reference.bundle_hash;
         let expected_blob = BlobRef {
@@ -223,12 +236,8 @@ impl SkillRegistry<'_> {
             );
         }
         validate_head(&h)?;
-        // Content work uses only the original immutable preview outside the global
-        // gate. Lost eligibility may leave an unreachable encrypted blob, never a
-        // new receipt or replacement input.
-        if blobs.put(&p.decoded.canonical).map_err(persist)? != expected_blob {
-            return Err(invalid());
-        }
+        // Only bounded in-memory preparation occurs outside the gate. Recheck the
+        // actual source scope before retaining expected ownership or publishing bytes.
         #[cfg(test)]
         tests::after_byte_work(self.service, session)?;
         let gate = store.dispatch_guard().map_err(persist)?;
@@ -241,6 +250,29 @@ impl SkillRegistry<'_> {
         if current.as_ref().map(|s| &s.source) != retained_source.as_ref() {
             return Err(invalid());
         }
+        let current_lifecycle = crate::project_lifecycle::active_project_fence(
+            store,
+            request.scope.expected_project_id,
+        )?;
+        same_lifecycle(&lifecycle, &current_lifecycle)?;
+        let mut guards = guards;
+        guards.push(current_lifecycle.projection_guard.clone());
+        blob_intent::retain(
+            self.service,
+            session,
+            &gate,
+            &h,
+            &expected_blob,
+            &current_lifecycle,
+            &guards,
+        )?;
+        if p.decoded.canonical.len() > bundle::PORTABLE_MAX
+            || blobs.put(&p.decoded.canonical).map_err(persist)? != expected_blob
+        {
+            return Err(invalid());
+        }
+        // Dispatch remains held from current scope/lifecycle through every put
+        // and this exact final SQL publication. A failed save leaves references.
         commit(store, &gate, &h, &guards)
     }
     /// Records User intent for an exact project/provider/role/version. It does not
@@ -254,7 +286,7 @@ impl SkillRegistry<'_> {
         validate_mutation(&m)?;
         let store = &self.service.store;
         let gate = store.dispatch_guard().map_err(persist)?;
-        let guards = selected(self.service, session, &request.scope)?;
+        let mut guards = selected(self.service, session, &request.scope)?;
         let prior = read_head(store, request.scope.expected_project_id)?;
         if let Some(r) = duplicate(store, prior.as_ref(), &m)? {
             return Ok(r);
@@ -269,6 +301,11 @@ impl SkillRegistry<'_> {
             approval_receipt(store, &saved.head, a)?;
         }
         if request.desired_enabled {
+            let lifecycle = crate::project_lifecycle::active_project_fence(
+                store,
+                request.scope.expected_project_id,
+            )?;
+            guards.push(lifecycle.projection_guard);
             let report =
                 inspection::inspect(store, &saved.head, &request.reference, &request.target)?;
             if report.inspection_digest != request.inspection_digest {
@@ -315,7 +352,7 @@ impl SkillRegistry<'_> {
     ) -> Result<SkillInspection> {
         let store = &self.service.store;
         let _gate = store.dispatch_guard().map_err(persist)?;
-        selected(self.service, session, scope)?;
+        active_selected(self.service, session, scope)?;
         let h = read_head(store, scope.expected_project_id)?.ok_or_else(invalid)?;
         inspection::inspect(store, &h.head, reference, target)
     }
@@ -329,7 +366,7 @@ impl SkillRegistry<'_> {
     ) -> Result<SkillSelectionPin> {
         let store = &self.service.store;
         let _gate = store.dispatch_guard().map_err(persist)?;
-        selected(self.service, session, scope)?;
+        active_selected(self.service, session, scope)?;
         let s = read_head(store, scope.expected_project_id)?.ok_or_else(invalid)?;
         let r = exact(&s.head, reference)?;
         let a = s
@@ -392,7 +429,7 @@ impl SkillRegistry<'_> {
         }
         let store = &self.service.store;
         let _gate = store.dispatch_guard().map_err(persist)?;
-        selected(self.service, session, scope)?;
+        active_selected(self.service, session, scope)?;
         let saved = read_head(store, scope.expected_project_id)?;
         let revision = saved.as_ref().map_or(0, |s| s.head.revision);
         if expected_registry_revision.is_some_and(|r| r != revision)
@@ -455,49 +492,7 @@ impl SkillRegistry<'_> {
         reference: &SkillVersionRef,
         blobs: &BlobStore,
     ) -> Result<SkillExport> {
-        let store = &self.service.store;
-        let (r, source) = {
-            let _gate = store.dispatch_guard().map_err(persist)?;
-            selected(self.service, session, scope)?;
-            let s = read_head(store, scope.expected_project_id)?.ok_or_else(invalid)?;
-            let r = exact(&s.head, reference)?;
-            version_receipt(store, &s.head, r)?;
-            (r.clone(), s.source)
-        };
-        let raw = blobs.get(&r.blob).map_err(persist)?;
-        let d = bundle::decode(&raw)?;
-        if d.reference != r.reference
-            || d.canonical != raw
-            || d.bundle.sidecar != r.sidecar
-            || d.files.len() != r.file_count
-            || d.raw_bytes != r.raw_bytes
-            || d.files.iter().map(|f| f.class).collect::<BTreeSet<_>>() != r.classes
-            || d.files
-                .iter()
-                .any(|f| bundle::path_portability_unverified(&f.path))
-                != r.unverified_path_portability
-        {
-            return Err(invalid());
-        }
-        let out = SkillExport {
-            reference: reference.clone(),
-            content_hash: sha(&raw),
-            content: String::from_utf8(raw).map_err(|_| invalid())?,
-            file_count: r.file_count,
-            raw_bytes: r.raw_bytes,
-            effective_enabled: false,
-            execution_available: false,
-        };
-        #[cfg(test)]
-        tests::after_byte_work(self.service, session)?;
-        let _gate = store.dispatch_guard().map_err(persist)?;
-        selected(self.service, session, scope)?;
-        let current = read_head(store, scope.expected_project_id)?.ok_or_else(invalid)?;
-        if current.source != source || exact(&current.head, reference)? != &r {
-            return Err(invalid());
-        }
-        version_receipt(store, &current.head, &r)?;
-        Ok(out)
+        Ok(export_access::capture(self.service, session, scope, reference, blobs)?.view)
     }
 }
 fn exact<'a>(h: &'a Head, r: &SkillVersionRef) -> Result<&'a StoredVersion> {
@@ -554,6 +549,30 @@ fn selected(
         expected_revision: scope.expected_project_revision,
     });
     Ok(guards)
+}
+fn active_selected(
+    service: &CoordinatorService,
+    session: &CoreSession,
+    scope: &SkillScope,
+) -> Result<(
+    Vec<ProjectionGuard>,
+    crate::project_lifecycle::ActiveProjectFence,
+)> {
+    let guards = selected(service, session, scope)?;
+    let lifecycle =
+        crate::project_lifecycle::active_project_fence(&service.store, scope.expected_project_id)?;
+    Ok((guards, lifecycle))
+}
+fn same_lifecycle(
+    original: &crate::project_lifecycle::ActiveProjectFence,
+    current: &crate::project_lifecycle::ActiveProjectFence,
+) -> Result<()> {
+    if original.generation != current.generation
+        || original.projection_guard != current.projection_guard
+    {
+        return Err(invalid());
+    }
+    Ok(())
 }
 fn json(v: &impl Serialize) -> Result<serde_json::Value> {
     serde_json::to_value(v).map_err(persist)

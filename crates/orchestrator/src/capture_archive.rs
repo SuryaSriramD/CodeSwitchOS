@@ -155,6 +155,16 @@ impl<'a> CaptureArchiveService<'a> {
         };
         // Receipt lookup deliberately precedes all source filesystem access and selection CAS.
         let existing = self.receipt(request, &request_digest)?;
+        if let Some(previous) = previous
+            .as_ref()
+            .filter(|j| existing.is_none() && j.lifecycle.is_none())
+        {
+            // An unfinished old recipe cannot gain a newly captured lifecycle.
+            // Only authenticate its original metadata and record negative recovery;
+            // interrupt_journal binds current Core/project/lifecycle to that write.
+            self.interrupt_journal(&gate, session, previous)?;
+            return Err(journal::unbound_lifecycle());
+        }
         let mut lifecycle = lifecycle::Binding::capture(
             self,
             request.expected_project_id,

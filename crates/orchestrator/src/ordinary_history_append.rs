@@ -3,6 +3,8 @@
 //! independent boundary. A lost result cannot recreate its native intent.
 use super::*;
 
+#[path = "ordinary_history_append_blob_intent.rs"]
+pub(super) mod blob_intent;
 #[path = "ordinary_history_send_origin.rs"]
 mod send_origin;
 use codeswitch_storage::{
@@ -492,6 +494,8 @@ impl CoordinatorService {
         )?;
         ensure(same_baseline(&prepared.baseline, &current))?;
         validate_content(&current, id, &prepared.content)?;
+        let (epoch, lifecycle, root) = scope(&current);
+        blob_intent::retain(self, session, &gate, prepared, intent, lifecycle)?;
         ensure(
             prepared
                 .blobs
@@ -499,13 +503,16 @@ impl CoordinatorService {
                 .map_err(persist)?
                 == body_ref(&prepared.content.conversation_body),
         )?;
+        #[cfg(test)]
+        blob_intent::at(blob_intent::Point::HeaderStored)?;
         let turn_body = prepared
             .content
             .turn_body
             .as_ref()
             .ok_or_else(|| invalid("Original turn body is unavailable."))?;
         ensure(prepared.blobs.put(turn_body).map_err(persist)? == body_ref(turn_body))?;
-        let (epoch, lifecycle, root) = scope(&current);
+        #[cfg(test)]
+        blob_intent::at(blob_intent::Point::BodiesStored)?;
         prepared.submitted = Some(RequestClaimSpec {
             epoch,
             expected_root_revision: root,
@@ -523,7 +530,8 @@ impl CoordinatorService {
             .intent
             .take()
             .ok_or_else(|| invalid("The original native message intent was already consumed."))?;
-        self.store
+        let result = self
+            .store
             .publish_prepared_archive_request(
                 &gate,
                 &prepared.blobs,
@@ -536,6 +544,9 @@ impl CoordinatorService {
                 &prepared.content.changes,
                 &prepared.guards,
             )
-            .map_err(persist)
+            .map_err(persist)?;
+        #[cfg(test)]
+        blob_intent::at(blob_intent::Point::ClaimCommitted)?;
+        Ok(result)
     }
 }

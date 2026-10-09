@@ -4,6 +4,7 @@ use codeswitch_storage::{
     InventoryDisposition, InventoryRecordKind, InventoryResource, NewEvent, ProjectionGuard,
     ProjectionUpdate,
 };
+use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 
 fn stage_key(r: &IntegrationCandidateRequest) -> String {
@@ -119,7 +120,44 @@ fn clean_publication_maps_eight_rows_and_six_exact_blob_edges() {
         .map(|v| (v.kind, v.id.clone()))
         .filter(|v| !prior_rows.contains(v))
         .collect();
-    assert_eq!(new_rows, expected);
+    // Schema 9 adds exactly one protected receipt and private footprint pair
+    // per original commit. They remain application-owned; they do not expand
+    // the candidate's eight project rows or six direct blob references.
+    let mut protected = BTreeSet::new();
+    for original in [stage_command(&r), final_command(&r)] {
+        let suffix = format!("{:x}", Sha256::digest(original.as_bytes()));
+        protected.extend([
+            (
+                InventoryRecordKind::Command,
+                format!("execution-continuity:receipt:v1:{suffix}"),
+            ),
+            (
+                InventoryRecordKind::Command,
+                format!("execution-continuity:footprint:v1:{suffix}"),
+            ),
+            (
+                InventoryRecordKind::Projection,
+                format!("execution.continuity.footprint.v1.{suffix}"),
+            ),
+        ]);
+    }
+    let expected_rows = expected.union(&protected).cloned().collect::<BTreeSet<_>>();
+    assert_eq!(new_rows, expected_rows);
+    for (kind, id) in &protected {
+        let row = inventory
+            .records
+            .iter()
+            .find(|v| v.kind == *kind && &v.id == id)
+            .unwrap();
+        assert_eq!(row.disposition, InventoryDisposition::Application);
+        assert_eq!(
+            row.ownership.as_ref(),
+            Some(&codeswitch_storage::InventoryOwnership {
+                application: true,
+                projects: vec![],
+            })
+        );
+    }
     for (kind, id) in &expected {
         let row = inventory
             .records

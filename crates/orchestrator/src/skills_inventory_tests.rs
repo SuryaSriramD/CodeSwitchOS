@@ -64,7 +64,31 @@ fn import_attributes_exact_registry_command_event_and_complete_bundle_blob() {
         .unwrap();
     assert_eq!(resource.resource.kind, InventoryResourceKind::Blob);
     assert_eq!(resource.resource.bytes, Some(blob.size));
-    assert_eq!(resource.reference_count, 3);
+    assert_eq!(resource.reference_count, 6); // expected intent + final registry, three each
+    let expected_key = format!(
+        "project.skills.blob-intent.v1.{}.{}",
+        f.project, receipt.command_id
+    );
+    let expected_command = format!(
+        "project-skills-blob-intent:v1:{}:{}",
+        f.project, receipt.command_id
+    );
+    let expected = f
+        .service
+        .store
+        .authenticated_command_projection(&expected_key, &expected_command)
+        .unwrap()
+        .unwrap();
+    for (kind, id) in [
+        (InventoryRecordKind::Projection, expected_key),
+        (InventoryRecordKind::Command, expected_command),
+        (
+            InventoryRecordKind::Event,
+            expected.result.first_sequence.unwrap().to_string(),
+        ),
+    ] {
+        assert_owned(&inv, kind, &id, f.project);
+    }
     assert_eq!(resource.referenced_by_projects, vec![f.project.to_string()]);
     assert!(!resource.shared);
     assert!(!resource.physical_state_verified);
@@ -127,7 +151,7 @@ fn disabling_and_rolling_back_retains_both_bundle_versions_and_immutable_referen
             .find(|r| r.resource.identity == first_blob.hash)
             .unwrap()
             .reference_count,
-        11
+        14 // original expected intent adds three retained references
     );
     assert_eq!(
         inv.resources
@@ -135,7 +159,7 @@ fn disabling_and_rolling_back_retains_both_bundle_versions_and_immutable_referen
             .find(|r| r.resource.identity == second_blob.hash)
             .unwrap()
             .reference_count,
-        9
+        12 // original expected intent adds three retained references
     );
     assert!(!inv.confirmation_available);
 }
@@ -162,7 +186,7 @@ fn identical_imports_in_two_projects_are_shared_with_exact_owner_ids() {
     assert_eq!(resource.referenced_by_projects, owners);
     assert!(resource.referenced_projects_complete);
     assert!(resource.shared);
-    assert_eq!(resource.reference_count, 6);
+    assert_eq!(resource.reference_count, 12); // expected + final references for each project
     assert_owned(
         &inv,
         InventoryRecordKind::Command,
@@ -251,11 +275,10 @@ fn lost_ack_and_actual_reopen_recover_original_ownership_without_another_write()
 }
 
 #[test]
-fn failure_before_commit_publishes_no_ownership_and_keeps_staged_blob_unclaimed() {
+fn failure_before_final_commit_keeps_expected_ownership_without_registry_receipt() {
     let f = Fixture::new();
     let preview = f.preview(&package("retry"));
     let request = f.request(&preview);
-    let before = inventory(&f);
     let blob = BlobRef {
         hash: sha(&preview.decoded.canonical),
         size: preview.decoded.canonical.len() as u64,
@@ -267,7 +290,30 @@ fn failure_before_commit_publishes_no_ownership_and_keeps_staged_blob_unclaimed(
             .commit_import(&f.session, &request, Some(&preview), &f.blobs),
         Err(Error::Persistence(_))
     ));
-    assert_eq!(inventory(&f), before);
+    let expected = inventory(&f);
+    let resource = expected
+        .resources
+        .iter()
+        .find(|r| r.resource.identity == blob.hash)
+        .unwrap();
+    assert_eq!(resource.reference_count, 3);
+    assert_eq!(resource.referenced_by_projects, vec![f.project.to_string()]);
+    let intent = format!(
+        "project.skills.blob-intent.v1.{}.{}",
+        f.project, request.command_id
+    );
+    assert_owned(
+        &expected,
+        InventoryRecordKind::Projection,
+        &intent,
+        f.project,
+    );
+    assert!(!expected
+        .records
+        .iter()
+        .any(|record| record.kind == InventoryRecordKind::Projection
+            && record.id == format!("skill-registry:{}", f.project)));
+    assert!(!expected.confirmation_available && !expected.physical_blob_inventory_complete);
     assert_eq!(f.blobs.get(&blob).unwrap(), preview.decoded.canonical);
     assert!(f
         .service
