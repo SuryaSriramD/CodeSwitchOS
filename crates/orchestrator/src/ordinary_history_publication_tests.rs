@@ -277,3 +277,6 @@ fn newer_content_and_replaced_native_lifecycle_refuse_stale_preparations() {
 
 #[path = "ordinary_history_append_blob_intent_tests.rs"]
 mod blob_intent_tests;
+
+#[path = "ordinary_history_mutation_blob_intent_tests.rs"]
+mod mutation_blob_intent_tests;

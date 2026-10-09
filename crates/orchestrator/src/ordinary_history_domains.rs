@@ -454,9 +454,13 @@ impl CoordinatorService {
         )?;
         ensure(same_source(&source, &prepared.source))?;
         validate_content(&prepared.target, &source, &prepared.body)?;
+        blob_intent::retain(self, session, &gate, prepared)?;
         ensure(blobs.put(&prepared.body).map_err(persist)? == reference(&prepared.body))?;
+        #[cfg(test)]
+        blob_intent::at(blob_intent::Point::BodiesStored)?;
         working_copy::check_session(self, session)?;
-        self.store
+        let receipt = self
+            .store
             .publish_archive_update(
                 &gate,
                 blobs,
@@ -466,7 +470,10 @@ impl CoordinatorService {
                 &prepared.changes,
                 &prepared.guards,
             )
-            .map_err(persist)
+            .map_err(persist)?;
+        #[cfg(test)]
+        blob_intent::at(blob_intent::Point::Committed)?;
+        Ok(receipt)
     }
 }
 
@@ -486,3 +493,6 @@ mod auxiliary_origins;
 pub use auxiliary_origins::{
     OrdinaryHistoryAuxiliaryValidator, PreparedOrdinaryHistoryAuxiliaryBackfill,
 };
+
+#[path = "ordinary_history_domain_blob_intent.rs"]
+mod blob_intent;

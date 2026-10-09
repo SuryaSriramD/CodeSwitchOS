@@ -34,6 +34,11 @@ pub enum ArchiveDomainAccountingBlocker {
         project_id: Uuid,
         request_id: Uuid,
     },
+    UnpublishedMutationBlobIntent {
+        project_id: Uuid,
+        request_id: Uuid,
+        publication_id: Uuid,
+    },
     ProjectLifecycleUnavailable {
         project_id: Uuid,
     },
@@ -446,6 +451,9 @@ pub(super) fn capture(
     let mut blob_intents = BTreeMap::new();
     let mut expected_blob_events = BTreeSet::new();
     let mut completed_blob_intents = BTreeSet::new();
+    let mut mutation_intents = BTreeMap::new();
+    let mut expected_mutation_events = BTreeSet::new();
+    let mut completed_mutation_intents = BTreeSet::new();
     for command in names(c, &mut budget)? {
         let name: Option<String> = c
             .query_row(
@@ -512,6 +520,17 @@ pub(super) fn capture(
                 || !expected_blob_events
                     .insert(result.first_sequence.ok_or(Error::IntegrityFailed)?)
                 || blob_intents.insert(name.clone(), record).is_some()
+            {
+                return Err(Error::IntegrityFailed);
+            }
+        }
+        if mutation_blob_intent::family(&name) {
+            let (record, result) = mutation_blob_intent::read_in(c, key, &name, &command)?
+                .ok_or(Error::IntegrityFailed)?;
+            if record.epoch != frozen.freeze.manifest.epoch
+                || !expected_mutation_events
+                    .insert(result.first_sequence.ok_or(Error::IntegrityFailed)?)
+                || mutation_intents.insert(name.clone(), record).is_some()
             {
                 return Err(Error::IntegrityFailed);
             }
@@ -613,6 +632,21 @@ pub(super) fn capture(
                 return Err(Error::IntegrityFailed);
             }
         }
+        let mutation_key = mutation_blob_intent::key(parent.project, id);
+        if let Some(intent) = mutation_intents.get(&mutation_key) {
+            let original = originals
+                .get(&intent.original.identity.request_id)
+                .ok_or(Error::IntegrityFailed)?;
+            if parent.key != publication_key(id) {
+                return Err(Error::IntegrityFailed);
+            }
+            let update: UpdateRecord = serde_json::from_value(parent.proof.projection.clone())?;
+            if !mutation_blob_intent::matches_publication(intent, original, &update, &binding)?
+                || !completed_mutation_intents.insert(mutation_key)
+            {
+                return Err(Error::IntegrityFailed);
+            }
+        }
         for (ordinal, record) in binding.records.into_iter().enumerate() {
             let (name, proof) = children
                 .get(&record.command_id)
@@ -687,6 +721,31 @@ pub(super) fn capture(
                 ArchiveDomainAccountingBlocker::UnpublishedAppendBlobIntent {
                     project_id: intent.identity.project_id,
                     request_id: intent.identity.request_id,
+                },
+            );
+        }
+    }
+    let mut mutation_query = c.prepare("SELECT sequence FROM events INDEXED BY events_kind_sequence WHERE kind=?1 ORDER BY sequence LIMIT ?2")?;
+    let mutation_events = mutation_query
+        .query_map(
+            params![mutation_blob_intent::EVENT, ROWS as u64 + 1],
+            |row| row.get::<_, u64>(0),
+        )?
+        .collect::<rusqlite::Result<BTreeSet<_>>>()?;
+    if mutation_events.len() > ROWS {
+        return Err(Error::InvalidInput);
+    }
+    budget.bind(&mutation_events)?;
+    if mutation_events != expected_mutation_events {
+        return Err(Error::IntegrityFailed);
+    }
+    for (name, intent) in &mutation_intents {
+        if !completed_mutation_intents.contains(name) {
+            blockers.push(
+                ArchiveDomainAccountingBlocker::UnpublishedMutationBlobIntent {
+                    project_id: intent.original.identity.project_id,
+                    request_id: intent.original.identity.request_id,
+                    publication_id: intent.publication,
                 },
             );
         }
@@ -975,7 +1034,8 @@ pub(super) fn capture(
             || name.starts_with(&format!("{NAMESPACE}request."))
             || parent_keys.contains(&name)
             || accounted_fixed.contains(&name)
-            || blob_intents.contains_key(&name);
+            || blob_intents.contains_key(&name)
+            || mutation_intents.contains_key(&name);
         if !classified {
             let known_control = matches!(
                 name.as_str(),

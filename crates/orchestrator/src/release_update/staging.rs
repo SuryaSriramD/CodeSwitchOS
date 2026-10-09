@@ -171,7 +171,13 @@ fn revalidate_original(
     storage::current_for_staging(service, &original.intent.manifest)?;
     Ok(())
 }
-impl VerifiedArtifactSource<'_> {
+impl<'a> VerifiedArtifactSource<'a> {
+    pub(super) fn live_download(
+        &self,
+    ) -> Option<&'a super::installed_identity::download_owned::DownloadEffectBinding<'a>> {
+        self.live_download
+    }
+
     pub(super) fn revalidate_with_dispatch(
         &self,
         service: &ReleaseUpdateService<'_>,
@@ -348,6 +354,18 @@ impl<'a> ReleaseUpdateService<'a> {
     }
 }
 impl<'a> ArtifactStage<'a> {
+    pub(super) fn original_preparation_inputs(
+        &self,
+    ) -> Result<(
+        crate::execution::CoreSession,
+        codeswitch_providers::connection::inspection::MeasuredExecutable,
+        super::NativeBundleTrust,
+    )> {
+        self.live_download
+            .ok_or_else(|| refusal("original installed download binding is unavailable"))?
+            .preparation_inputs(self.service.store, self.request_id())
+    }
+
     pub(super) fn bind_original_owner(
         &mut self,
         binding: &'a super::installed_identity::download_owned::DownloadEffectBinding<'a>,

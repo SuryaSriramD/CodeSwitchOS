@@ -30,21 +30,77 @@ impl Drop for BusyGuard<'_> {
     }
 }
 impl RuntimeInspectionBroker {
-    pub fn inspect(
+    /// Only the registered original native task calls the provider probe.
+    pub(crate) fn inspect_guarded(
         &self,
         service: &CoordinatorService,
         session: &CoreSession,
         request: &InspectCodexRuntimeRequest,
+        check: impl Fn() -> Result<(), String>,
     ) -> Result<RuntimeInspectionRecord, String> {
-        self.inspect_with(service, session, request, || inspect_codex_runtime().ok())
+        self.inspect_checked(service, session, request, check, || {
+            inspect_codex_runtime().ok()
+        })
     }
-    fn inspect_with(
+    #[cfg(test)]
+    pub(crate) fn inspect_with(
         &self,
         service: &CoordinatorService,
         session: &CoreSession,
         request: &InspectCodexRuntimeRequest,
         probe: impl FnOnce() -> Option<CodexRuntimeInspection>,
     ) -> Result<RuntimeInspectionRecord, String> {
+        self.inspect_checked(service, session, request, || Ok(()), probe)
+    }
+    pub(crate) fn recover_original(
+        &self,
+        service: &CoordinatorService,
+        session: &CoreSession,
+        request: &InspectCodexRuntimeRequest,
+        check: impl Fn() -> Result<(), String>,
+    ) -> Result<RuntimeInspectionRecord, String> {
+        check()?;
+        let existing = service
+            .runtime_evidence()
+            .get(session, request)
+            .map_err(|_| "Saved runtime inspection is unavailable.")?;
+        if let Some(record) = existing
+            .as_ref()
+            .filter(|r| r.state != InspectionState::Pending)
+        {
+            check()?;
+            return Ok(record.clone());
+        }
+        let completion = self
+            .retained
+            .lock()
+            .map_err(|_| "Runtime inspection owner is unavailable.")?
+            .get(&request.command_id)
+            .cloned();
+        let Some(completion) = completion else {
+            check()?;
+            return existing.ok_or_else(|| {
+                "The original inspection has no saved result; it cannot be started again.".into()
+            });
+        };
+        self.busy
+            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .map_err(|_| "The original inspection is still in progress.")?;
+        let _busy = BusyGuard(&self.busy);
+        check()?;
+        let result = self.persist(service, session, request, &completion)?;
+        check()?;
+        Ok(result)
+    }
+    fn inspect_checked(
+        &self,
+        service: &CoordinatorService,
+        session: &CoreSession,
+        request: &InspectCodexRuntimeRequest,
+        check: impl Fn() -> Result<(), String>,
+        probe: impl FnOnce() -> Option<CodexRuntimeInspection>,
+    ) -> Result<RuntimeInspectionRecord, String> {
+        check()?;
         let evidence = service.runtime_evidence();
         let existing = evidence
             .get(session, request)
@@ -88,6 +144,7 @@ impl RuntimeInspectionBroker {
         })? {
             InspectionPreparation::Existing(record) => Ok(*record),
             InspectionPreparation::Start(ticket) => {
+                check()?;
                 let report =
                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(probe)).unwrap_or(None);
                 let completion = ticket
@@ -98,7 +155,10 @@ impl RuntimeInspectionBroker {
                     .lock()
                     .map_err(|_| "Runtime inspection owner is unavailable.")?
                     .insert(request.command_id, Arc::clone(&completion));
-                self.persist(service, session, request, &completion)
+                check()?;
+                let result = self.persist(service, session, request, &completion)?;
+                check()?;
+                Ok(result)
             }
         }
     }
@@ -160,6 +220,74 @@ mod tests {
         assert_eq!(result.state, InspectionState::Failed);
         assert!(broker.retained.lock().unwrap().is_empty());
         assert_eq!(result.sources.len(), 2);
+    }
+    #[test]
+    fn original_recovery_is_no_probe_and_retains_missing_or_pending_identity() {
+        let dir = tempfile::tempdir().unwrap();
+        let service = CoordinatorService::new(
+            codeswitch_storage::Store::open(dir.path().join("inspection.db"), &[65; 32]).unwrap(),
+        );
+        let session = service.begin_execution_lifecycle().unwrap();
+        let broker = RuntimeInspectionBroker::default();
+        let request = InspectCodexRuntimeRequest {
+            command_id: uuid::Uuid::new_v4(),
+        };
+        assert!(broker
+            .recover_original(&service, &session, &request, || Ok(()))
+            .is_err());
+        assert!(service
+            .runtime_evidence()
+            .get(&session, &request)
+            .unwrap()
+            .is_none());
+        drop(
+            service
+                .runtime_evidence()
+                .prepare(&session, &request)
+                .unwrap(),
+        );
+        let pending = broker
+            .recover_original(&service, &session, &request, || Ok(()))
+            .unwrap();
+        assert_eq!(pending.state, InspectionState::Pending);
+        assert!(broker.retained.lock().unwrap().is_empty());
+        assert_eq!(pending.sources.len(), 1);
+    }
+    #[test]
+    fn no_probe_recovery_commits_only_the_original_retained_completion() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("inspection.db");
+        let service =
+            CoordinatorService::new(codeswitch_storage::Store::open(&path, &[64; 32]).unwrap());
+        let competing = codeswitch_storage::Store::open(&path, &[64; 32]).unwrap();
+        let session = service.begin_execution_lifecycle().unwrap();
+        let broker = RuntimeInspectionBroker::default();
+        let request = InspectCodexRuntimeRequest {
+            command_id: uuid::Uuid::new_v4(),
+        };
+        let mut held = None;
+        assert!(broker
+            .inspect_with(&service, &session, &request, || {
+                held = Some(competing.dispatch_guard().unwrap());
+                None
+            })
+            .is_err());
+        assert_eq!(broker.retained.lock().unwrap().len(), 1);
+        drop(held);
+        let record = broker
+            .recover_original(&service, &session, &request, || Ok(()))
+            .unwrap();
+        assert_eq!(record.command_id, request.command_id);
+        assert_eq!(record.state, InspectionState::Failed);
+        assert_eq!(record.sources.len(), 2);
+        assert!(broker.retained.lock().unwrap().is_empty());
+        let duplicate = broker
+            .recover_original(&service, &session, &request, || Ok(()))
+            .unwrap();
+        assert_eq!(
+            serde_json::to_value(record).unwrap(),
+            serde_json::to_value(duplicate).unwrap()
+        );
     }
     #[test]
     fn duplicate_and_panicked_probe_restore_history_without_reprobe() {

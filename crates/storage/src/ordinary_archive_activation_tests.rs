@@ -1094,3 +1094,6 @@ fn activated_historical_header_update_preserves_first_request_and_closed_body_by
     assert_eq!(retained.record, closed.record);
     assert_eq!(retained.revision, closed.revision);
 }
+
+#[path = "ordinary_archive_mutation_blob_intent_tests.rs"]
+mod mutation_blob_intent_tests;

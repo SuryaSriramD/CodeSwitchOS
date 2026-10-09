@@ -74,7 +74,7 @@ impl OriginalReleaseDownload {
                 .map_err(persist)?;
             let cohort = service
                 .store
-                .current_release_cohort(&dispatch, &current_base)
+                .current_release_cohort(&dispatch, current_base)
                 .map_err(persist)?;
             let rollout = cohort
                 .cohort_id_with_dispatch(&service.store, &dispatch)
@@ -161,6 +161,34 @@ pub(crate) struct DownloadEffectBinding<'a> {
     owner: &'a OriginalReleaseDownload,
 }
 impl DownloadEffectBinding<'_> {
+    pub(crate) fn preparation_inputs(
+        &self,
+        store: &Store,
+        request: Uuid,
+    ) -> Result<(
+        CoreSession,
+        MeasuredExecutable,
+        super::super::NativeBundleTrust,
+    )> {
+        // Fixed native production trust is checked before any system-tool
+        // measurement or extraction. A publisher observation is not a key.
+        let trust = super::super::PRODUCTION_BUNDLE_TRUST;
+        let publisher = trust.observation()?;
+        if request != self.owner.request {
+            return Err(unavailable());
+        }
+        let dispatch = store.dispatch_guard().map_err(persist)?;
+        self.check(store, &dispatch, true)?;
+        let verifier = self.owner.verifier.try_lock().map_err(|_| unavailable())?;
+        if verifier.binding.publisher != publisher {
+            return Err(unavailable());
+        }
+        let inputs = ((*self.owner.core).clone(), self.owner.helper.clone(), trust);
+        drop(verifier);
+        self.check(store, &dispatch, false)?;
+        Ok(inputs)
+    }
+
     pub(crate) fn check(
         &self,
         store: &Store,
@@ -191,7 +219,7 @@ impl DownloadEffectBinding<'_> {
             .release_base_with_dispatch(dispatch, &owner.base)
             .map_err(persist)?;
         let cohort = store
-            .current_release_cohort(dispatch, &base)
+            .current_release_cohort(dispatch, base)
             .map_err(persist)?;
         if cohort
             .cohort_id_with_dispatch(store, dispatch)

@@ -146,12 +146,10 @@ fn bounded_search_keeps_scope_provenance_and_exact_full_event() {
     assert_eq!(empty.project_id, f.project);
     query.provider = None;
     query.project_id = Uuid::new_v4();
-    assert!(f
-        .service
-        .search_chat_evidence(&f.session, &query)
-        .unwrap()
-        .matches
-        .is_empty());
+    assert!(matches!(
+        f.service.search_chat_evidence(&f.session, &query),
+        Err(Error::Permission(_))
+    ));
     query.limit = 21;
     assert!(f.service.search_chat_evidence(&f.session, &query).is_err());
 }
@@ -323,3 +321,6 @@ fn serialized_wire_fixture_preserves_persisted_variant_field_names() {
     // Missing provider provenance remains explicitly unavailable rather than inferred.
     assert!(actual["readResult"]["event"]["identity"]["effectiveModel"].is_null());
 }
+
+#[path = "chat_evidence_query_scope_tests.rs"]
+mod scope_tests;

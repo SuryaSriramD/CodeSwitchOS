@@ -280,6 +280,7 @@ impl<'s> BundlePreparation<'s> {
             claim: record,
             stop: &self.source.stop,
             deadline: Instant::now() + Duration::from_secs(300),
+            live_download: self.source.live_download(),
         };
         let gate = WithDispatch {
             gate: &original_gate,

@@ -194,3 +194,7 @@ mod tests;
 #[cfg(test)]
 #[path = "ordinary_history_checkpoint_export_tests.rs"]
 mod export_tests;
+
+#[path = "ordinary_history_checkpoint_search.rs"]
+mod search;
+pub use search::{OrdinaryCheckpointSearch, OrdinaryCheckpointSelection};

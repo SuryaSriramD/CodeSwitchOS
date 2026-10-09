@@ -715,13 +715,13 @@ async fn inspect_codex_runtime(
     state: State<'_, DesktopState>,
     request: InspectCodexRuntimeRequest,
 ) -> Result<RuntimeInspectionRecord, String> {
-    let (service, session) = runtime_inspection_context(&state)?;
-    let broker = Arc::clone(&state.runtime_inspection);
-    tauri::async_runtime::spawn_blocking(move || broker.inspect(&service, &session, &request))
-        .await
-        .map_err(|_| {
-            "Runtime inspection reply was interrupted. Check this exact request.".to_string()
-        })?
+    native_activity::runtime_inspection::inspect(
+        &state.native_activity,
+        &state.runtime_inspection,
+        &request,
+        || state.startup.runtime(),
+    )
+    .await
 }
 
 fn runtime_inspection_context(
@@ -1202,6 +1202,7 @@ pub fn run() {
             release_update_broker::download::get_release_candidate_download,
             release_update_broker::download::stop_release_candidate_download,
             release_update_broker::download::recover_release_candidate_download,
+            release_update_broker::download::preparation::prepare_release_candidate_bundle,
             support_bundle::preview_support_bundle,
             support_bundle::inspect_support_bundle,
             support_bundle::save_support_bundle,
@@ -1384,6 +1385,8 @@ pub fn run() {
             direct_chat::preview_direct_chat_continuation,
             direct_chat::read_direct_chat_continuation_receipt,
             direct_chat::checkpoint_evidence::read_direct_chat_checkpoint_evidence,
+            direct_chat::checkpoint_evidence::search::search_direct_chat_checkpoints,
+            direct_chat::checkpoint_evidence::search::read_searched_direct_chat_checkpoint,
             direct_chat::create_direct_chat_continuation,
             direct_chat::verify_direct_chat_continuation,
             direct_chat::cancel_direct_chat_continuation,

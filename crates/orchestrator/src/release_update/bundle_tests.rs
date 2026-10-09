@@ -213,6 +213,7 @@ pub(super) fn extract(owner: &mut BundlePreparation<'_>) -> Result<PreparedTreeO
         claim: &owner.claim,
         stop: &stop,
         deadline: owner.deadline,
+        live_download: owner.source.live_download(),
     };
     owner.tree = Some(
         gate.run(|| PreparedTree::create(owner.source.directory, owner.claim.intent.request_id))?,
@@ -426,6 +427,7 @@ fn post_check_mutation_and_extra_file_do_not_become_verified_history() {
                     claim: &o.claim,
                     stop: &o.source.stop,
                     deadline: o.deadline,
+                    live_download: o.source.live_download(),
                 };
                 tree.verify(o.source.directory, &gate)
             })
@@ -586,4 +588,49 @@ fn signature_requirements_bind_developer_id_team_and_identifiers_not_display_out
             assert!(expected.ends_with(b"\n"));
         }
     }
+}
+
+#[test]
+fn lost_preparation_claim_can_be_observed_without_repeating_the_reservation_or_extraction() {
+    let f = Fixture::new();
+    let mut stage = f.stage(&archive(|_| {}));
+    let id = stage.request_id();
+    let mut owner = stage
+        .prepare_bundle(&f.session, f.helper.clone(), trust())
+        .unwrap();
+    FAULT.set(1);
+    assert!(owner
+        .run_once(|_| panic!("lost claim cannot extract"))
+        .is_err());
+    let saved = f.service().inspect_bundle_preparation(id).unwrap().unwrap();
+    assert_eq!(saved.status, BundlePreparationStatus::Claimed);
+    for _ in 0..3 {
+        assert_eq!(owner.recover_original_result().unwrap(), saved);
+        assert!(!owner.started && owner.tree.is_none() && owner.command.is_none());
+    }
+    assert_eq!(owner.stop().unwrap(), saved);
+    assert!(owner.source.stop.is_cancelled());
+    assert_eq!(
+        f.service().inspect_bundle_preparation(id).unwrap(),
+        Some(saved)
+    );
+    assert!(!f.path.join(super::super::bundle_fs::leaf(id)).exists());
+}
+
+#[test]
+fn never_submitted_preparation_has_no_recoverable_claim_or_file_effect() {
+    let f = Fixture::new();
+    let mut stage = f.stage(&archive(|_| {}));
+    let id = stage.request_id();
+    let mut owner = stage
+        .prepare_bundle(&f.session, f.helper.clone(), trust())
+        .unwrap();
+    assert!(owner.recover_original_result().is_err());
+    assert!(owner.stop().is_err());
+    assert!(f
+        .service()
+        .inspect_bundle_preparation(id)
+        .unwrap()
+        .is_none());
+    assert!(!f.path.join(super::super::bundle_fs::leaf(id)).exists());
 }

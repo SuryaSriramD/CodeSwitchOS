@@ -252,3 +252,6 @@ fn one_pending_future_is_cancelled_without_being_recreated_or_polled_again() {
     assert_eq!(polls.get(), observed);
     assert!(!f.file(id).exists());
 }
+
+#[path = "download_preparation_tests.rs"]
+mod preparation;

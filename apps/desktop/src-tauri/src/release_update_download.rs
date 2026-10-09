@@ -5,6 +5,8 @@ use codeswitch_orchestrator::release_update::{
     ArtifactStageReceipt, ArtifactStageStatus, OriginalReleaseDownload,
 };
 use std::sync::mpsc::{self, Receiver, SyncSender, TrySendError};
+#[path = "release_update_preparation.rs"]
+pub(crate) mod preparation;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -22,6 +24,8 @@ pub(crate) struct DownloadStatus {
     request_id: Uuid,
     stage: DownloadStage,
     receipt: Option<ArtifactStageReceipt>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    preparation: Option<preparation::PreparationStatus>,
     original_thread_joined: bool,
     observation_is_historical: bool,
     activity_settled: bool,
@@ -33,6 +37,7 @@ impl DownloadStatus {
             request_id: request,
             stage,
             receipt: None,
+            preparation: None,
             original_thread_joined: false,
             observation_is_historical: true,
             activity_settled: false,
@@ -41,6 +46,7 @@ impl DownloadStatus {
     }
 }
 enum Work {
+    PrepareOriginal,
     RecoverOriginal,
     NegativeCleanup,
 }
@@ -180,7 +186,14 @@ impl RetainedDownload {
             // No second run. Only this same retained owner can reconcile its
             // frozen terminal bytes or cancel/poll its original DNS child.
             while let Ok(work) = receive.recv() {
+                if matches!(work, Work::PrepareOriginal) {
+                    // This nested scope retains the actual borrowed preparation.
+                    // No later command can return to the transfer or remint it.
+                    preparation::retain_original(&weak, original, &receive);
+                    break;
+                }
                 let value = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| match work {
+                    Work::PrepareOriginal => unreachable!("handled above"),
                     Work::RecoverOriginal => original.recover_original_result(),
                     Work::NegativeCleanup => {
                         let value = original.stop();
@@ -266,6 +279,9 @@ impl RetainedDownload {
         value.original_thread_joined = thread.joined;
         if thread.failed || (thread.attempted && !thread.joined && thread.original.is_none()) {
             value.stage = DownloadStage::RecoveryRequired;
+            if let Some(preparation) = value.preparation.as_mut() {
+                preparation.original_thread_unavailable();
+            }
         }
         if self.stop.is_cancelled() {
             value.stage = DownloadStage::StopRequested;

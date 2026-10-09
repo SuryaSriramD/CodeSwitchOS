@@ -116,8 +116,7 @@ impl CoordinatorService {
             ));
         }
         let _gate = self.store.dispatch_guard().map_err(persist)?;
-        working_copy::check_session(self, session)?;
-        let lifecycle = active_project_fence(&self.store, request.project_id)?;
+        let access = read_scope(self, session, request.project_id)?;
         let scope = EventSearchScope {
             conversation_id: request.conversation_id.map(|id| id.to_string()),
             provider: request.provider.as_ref().map(|provider| {
@@ -171,9 +170,10 @@ impl CoordinatorService {
         }
         let has_more = matches.len() > request.limit;
         matches.truncate(request.limit);
+        revalidate_scope(self, session, request.project_id, &access)?;
         Ok(ChatEvidenceSearchResult {
             project_id: request.project_id,
-            lifecycle_generation: lifecycle.generation,
+            lifecycle_generation: access.lifecycle.generation,
             matches,
             has_more,
             execution_available: false,
@@ -199,8 +199,7 @@ impl CoordinatorService {
             return Err(invalid("History event identities must be complete."));
         }
         let _gate = self.store.dispatch_guard().map_err(persist)?;
-        working_copy::check_session(self, session)?;
-        let lifecycle = active_project_fence(&self.store, request.project_id)?;
+        let access = read_scope(self, session, request.project_id)?;
         let (_, event) = exact_event(
             self,
             request.project_id,
@@ -208,13 +207,64 @@ impl CoordinatorService {
             request.command_id,
             request.event_id,
         )?;
+        revalidate_scope(self, session, request.project_id, &access)?;
         Ok(ChatEvidenceReadResult {
             project_id: request.project_id,
-            lifecycle_generation: lifecycle.generation,
+            lifecycle_generation: access.lifecycle.generation,
             event,
             execution_available: false,
         })
     }
+}
+// These are observation fences, not execution or lasting content authority.
+// The caller retains dispatch across scope resolution, source reads and recheck.
+struct ReadScope {
+    core_revision: u64,
+    catalog_revision: u64,
+    project_revision: u64,
+    lifecycle: crate::project_lifecycle::ActiveProjectFence,
+}
+fn read_scope(
+    service: &CoordinatorService,
+    session: &CoreSession,
+    project: Uuid,
+) -> Result<ReadScope> {
+    let core_revision = working_copy::check_session(service, session)?;
+    let catalog = service.project_catalog(session)?;
+    if !catalog
+        .projects
+        .iter()
+        .any(|saved| saved.id == project.to_string())
+    {
+        return Err(Error::Permission(
+            "This project is no longer available.".into(),
+        ));
+    }
+    Ok(ReadScope {
+        core_revision,
+        catalog_revision: catalog.revision,
+        project_revision: catalog.project_revision,
+        lifecycle: active_project_fence(&service.store, project)?,
+    })
+}
+fn revalidate_scope(
+    service: &CoordinatorService,
+    session: &CoreSession,
+    project: Uuid,
+    prior: &ReadScope,
+) -> Result<()> {
+    let current = read_scope(service, session, project)?;
+    if current.core_revision != prior.core_revision
+        || current.catalog_revision != prior.catalog_revision
+        || current.project_revision != prior.project_revision
+        || current.lifecycle.generation != prior.lifecycle.generation
+        || current.lifecycle.projection_guard != prior.lifecycle.projection_guard
+    {
+        return Err(Error::Permission(
+            "Project history access changed during this read.".into(),
+        ));
+    }
+    Ok(())
 }
 pub(crate) fn exact_event(
     service: &CoordinatorService,

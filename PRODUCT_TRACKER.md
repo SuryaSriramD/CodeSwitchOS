@@ -6,6 +6,8 @@ Updated: 9 October 2026
 
 ## Current completion baseline
 
+The next source increment adds expected-blob intents to existing ordinary content/domain mutations, catalog-scoped canonical history reads, bounded checkpoint title discovery with exact source rereads, and the retained original release-download worker's explicit bundle verification stage. Runtime inspection now retains its native thread and original resources independently of its reply; duplicate recovery cannot probe again. These reviewed source changes await qualification. Runtime return/join does not establish descendant settlement, and updater installation/all-writer quiescence remain open.
+
 Native attempt 75 on exact source `d9e8af1` passed formatting and stopped at strict compilation on two release-cohort arguments passed by reference where the API takes their retained binding by value. Every runtime suite is **not run**; unchanged source snapshots preserve this failure. [Native result](docs/verification/product-completion-20261008/integrated-native-attempt75/result.json).
 
 Full application check 12 on the same source passed **90** packaging cases, TypeScript and **2,700** UI cases across **192** files (one skipped). IDE services retained **18 passes/two debugger-startup failures**; production build and theme checks were **not run**. Source snapshots are unchanged. The same debugger cases previously required local socket access; that remains an environment hypothesis for this run, not a substitute pass. [Application result](docs/verification/product-completion-20261008/integrated-frontend-attempt12/result.json).

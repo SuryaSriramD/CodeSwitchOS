@@ -15,6 +15,9 @@ use std::{
 };
 use uuid::Uuid;
 
+#[path = "download_preparation.rs"]
+mod preparation;
+
 const TOTAL_DEADLINE: Duration = Duration::from_secs(180);
 const POLL_SLICE: Duration = Duration::from_millis(25);
 
@@ -27,6 +30,7 @@ pub struct ReleaseDownload<'a> {
     resolver: Option<Resolver>,
     started: bool,
     body_complete: bool,
+    preparation_attempted: bool,
     deadline: Option<Instant>,
 }
 impl<'a> ReleaseUpdateService<'a> {
@@ -58,6 +62,7 @@ impl<'a> ReleaseUpdateService<'a> {
             resolver: None,
             started: false,
             body_complete: false,
+            preparation_attempted: false,
             deadline: None,
         })
     }

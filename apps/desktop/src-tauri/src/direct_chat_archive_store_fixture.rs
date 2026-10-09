@@ -690,3 +690,6 @@ mod auxiliary_joined_tests;
 
 #[path = "direct_chat_evaluation_controls_joined_tests.rs"]
 mod evaluation_controls_joined_tests;
+
+#[path = "direct_chat_checkpoint_search_joined_tests.rs"]
+mod checkpoint_search_tests;

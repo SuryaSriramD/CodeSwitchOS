@@ -14,6 +14,7 @@ use uuid::Uuid;
 
 #[path = "ordinary_history_checkpoint.rs"]
 mod checkpoint;
+pub use checkpoint::{OrdinaryCheckpointSearch, OrdinaryCheckpointSelection};
 
 #[path = "ordinary_history_identity.rs"]
 mod identity;

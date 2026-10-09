@@ -121,6 +121,8 @@ pub(super) struct Gate<'a, 's> {
     pub claim: &'a journal::Record,
     pub stop: &'a ArtifactStageStop,
     pub deadline: Instant,
+    pub live_download:
+        Option<&'a super::installed_identity::download_owned::DownloadEffectBinding<'s>>,
 }
 impl Gate<'_, '_> {
     pub fn check(&self) -> Result<()> {
@@ -163,7 +165,13 @@ impl GuardedEffectGate for Gate<'_, '_> {
             ));
         }
         storage::current_for_staging(self.service, &self.claim.intent.manifest)?;
+        if let Some(binding) = self.live_download {
+            binding.check(self.service.store, dispatch, false)?;
+        }
         let value = effect()?;
+        if let Some(binding) = self.live_download {
+            binding.check(self.service.store, dispatch, false)?;
+        }
         self.service
             .store
             .validate_dispatch_guard(dispatch)
@@ -191,6 +199,9 @@ impl ArtifactStage<'_> {
         let (source, service) = self.verified_source()?;
         let (prior, intent) = {
             let _gate = service.store.dispatch_guard().map_err(persist)?;
+            if let Some(binding) = source.live_download() {
+                binding.check(service.store, &_gate, true)?;
+            }
             let id = source.original.intent.request_id;
             if journal::original(service.store, service.trust, id)?.is_some() {
                 return Err(refusal(
@@ -319,6 +330,9 @@ impl BundlePreparation<'_> {
             return Err(refusal("original preparation core changed"));
         }
         storage::current_for_staging(&self.service, &self.claim.intent.manifest)?;
+        if let Some(binding) = self.source.live_download() {
+            binding.check(self.service.store, &gate, true)?;
+        }
         self.source.directory.verify()?;
         self.persistence_attempted = true;
         journal::commit(self.service.store, &gate, &self.claim)?;
@@ -364,6 +378,7 @@ impl BundlePreparation<'_> {
             claim: &self.claim,
             stop: &stop,
             deadline: self.deadline,
+            live_download: self.source.live_download(),
         };
         self.tree =
             Some(gate.run(|| PreparedTree::create(self.source.directory, self.request_id()))?);
@@ -398,6 +413,11 @@ impl BundlePreparation<'_> {
         let after = tree.verify(self.source.directory, &gate)?;
         if after != before {
             return Err(refusal("release tree changed across verification"));
+        }
+        if let Some(binding) = self.source.live_download() {
+            let dispatch = self.service.store.dispatch_guard().map_err(persist)?;
+            binding.check(self.service.store, &dispatch, true)?;
+            gate.run_with_dispatch(&dispatch, || Ok(()))?;
         }
         Ok(after)
     }
@@ -444,6 +464,36 @@ impl BundlePreparation<'_> {
         {
             return Err(refusal("original preparation cannot reconcile its result"));
         }
+        if let Some(binding) = self
+            .source
+            .live_download()
+            .filter(|_| record.receipt.status == BundlePreparationStatus::Verified)
+        {
+            // Full original content checks bracket the final candidate
+            // rehash under this same guard before first terminal publication.
+            // Exact previously committed ACKs above remain historical.
+            binding.check(self.service.store, &gate, true)?;
+            let original_gate = Gate {
+                service: &self.service,
+                claim: &self.claim,
+                stop: &self.source.stop,
+                deadline: self.deadline,
+                live_download: Some(binding),
+            };
+            let held = WithDispatch {
+                gate: &original_gate,
+                dispatch: &gate,
+            };
+            let tree = self
+                .tree
+                .as_ref()
+                .ok_or_else(|| refusal("original candidate tree is unavailable"))?
+                .verify(self.source.directory, &held)?;
+            if record.receipt.tree.as_ref() != Some(&tree) {
+                return Err(refusal("original candidate changed before completion"));
+            }
+            binding.check(self.service.store, &gate, true)?;
+        }
         journal::commit(self.service.store, &gate, record)?;
         fault(2)?;
         if journal::original(self.service.store, self.service.trust, self.request_id())?.as_ref()
@@ -455,7 +505,21 @@ impl BundlePreparation<'_> {
     }
     pub fn recover_original_result(&mut self) -> Result<BundlePreparationReceipt> {
         if !self.started {
-            return Err(refusal("original preparation was not submitted"));
+            // A lost reservation reply may leave the exact claim durable. This
+            // branch is read-only: it never retries reservation or extraction.
+            if !self.persistence_attempted {
+                return Err(refusal("original preparation was not submitted"));
+            }
+            let _guard = self.service.store.dispatch_guard().map_err(persist)?;
+            let original =
+                journal::original(self.service.store, self.service.trust, self.request_id())?;
+            if original.as_ref() != Some(&self.claim)
+                || journal::latest(self.service.store, self.service.trust)?.as_ref()
+                    != Some(&self.claim)
+            {
+                return Err(refusal("original preparation claim is unavailable"));
+            }
+            return Ok(self.claim.receipt.clone());
         }
         if self.pending.is_none() {
             self.cancel();

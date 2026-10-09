@@ -3,6 +3,8 @@
 use super::*;
 #[path = "direct_chat_checkpoint_export.rs"]
 pub(crate) mod export;
+#[path = "direct_chat_checkpoint_search.rs"]
+pub(crate) mod search;
 use codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode;
 use codeswitch_storage::ordinary_archive::{
     ArchiveConversationView, ArchiveDomainView, ArchiveRecordRead,
@@ -49,8 +51,8 @@ pub struct Evidence {
     execution_available: bool,
     omissions: Vec<&'static str>,
 }
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Source {
     epoch: Uuid,
     revision: String,

@@ -208,3 +208,6 @@ fn future_schema_content_and_output_budgets_are_explicit_refusals() {
         assert!(c.preview().is_err());
     }
 }
+
+#[path = "direct_chat_checkpoint_search_tests.rs"]
+mod search_tests;

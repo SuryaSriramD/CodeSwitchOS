@@ -359,18 +359,24 @@ impl CoordinatorService {
         let source = self.ordinary_update_source(&gate, blobs, id.project_id, id.request_id)?;
         ensure(same_source(&prepared.source, &source))?;
         validate_content(&source, &prepared.content)?;
+        blob_intent::retain(self, session, &gate, prepared)?;
         let header = blobs
             .put(&prepared.content.conversation_body)
             .map_err(persist)?;
         ensure(header == reference(&prepared.content.conversation_body))?;
+        #[cfg(test)]
+        blob_intent::at(blob_intent::Point::HeaderStored)?;
         if let Some(body) = &prepared.content.turn_body {
             ensure(blobs.put(body).map_err(persist)? == reference(body))?;
         }
+        #[cfg(test)]
+        blob_intent::at(blob_intent::Point::BodiesStored)?;
         working_copy::check_session(self, session)?;
         // The fixed guards define retry identity. The native current-core guard
         // is enforced by the shared dispatch gate and the check immediately above;
         // changing it in publication inputs would make original retries conflict.
-        self.store
+        let receipt = self
+            .store
             .publish_archive_update(
                 &gate,
                 blobs,
@@ -380,10 +386,16 @@ impl CoordinatorService {
                 &prepared.content.changes,
                 &prepared.guards,
             )
-            .map_err(persist)
+            .map_err(persist)?;
+        #[cfg(test)]
+        blob_intent::at(blob_intent::Point::Committed)?;
+        Ok(receipt)
     }
 }
 
 #[cfg(test)]
 #[path = "ordinary_history_mutation_tests.rs"]
 mod tests;
+
+#[path = "ordinary_history_mutation_blob_intent.rs"]
+pub(super) mod blob_intent;

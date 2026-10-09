@@ -544,3 +544,6 @@ fn later_authenticated_registry_cannot_rewrite_original_native_copy() {
         .prepare(|_| panic!("later aggregate cannot replace original copy binding"))
         .is_err());
 }
+
+#[path = "ordinary_history_domain_blob_intent_tests.rs"]
+mod blob_intent_tests;

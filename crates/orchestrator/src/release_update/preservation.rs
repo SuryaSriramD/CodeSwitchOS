@@ -229,6 +229,7 @@ impl<'s> BundlePreparation<'s> {
             claim: &terminal,
             stop: &stop,
             deadline: Instant::now() + Duration::from_secs(300),
+            live_download: self.source.live_download(),
         };
         let source = InstalledSource::capture_current(&gate)?;
         self.prepare_previous_source(source, destination)
