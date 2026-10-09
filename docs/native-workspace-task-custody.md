@@ -1,0 +1,13 @@
+# Original workspace task custody
+
+The native workspace producer now admits the actual request before reading the desktop runtime or publishing its create. It retains exact service/Core/blob Arcs and the original base/selected application leases in the shared NativeActivity ledger. Production launch requires the one-use original successful create result from `workspace_jobs_creation`; a saved or recovered Pending record never supplies a task owner.
+
+The same ledger retains the actual workspace executor, its queue, full original job and one allocation of all helper/turn/attempt Stop controls. A real `std::thread::JoinHandle` is stored before a one-use channel releases the workspace callback. The managed mount/workspace and any retained dependency worker turn remain on that original thread. Missing, failed, poisoned or lost handoffs remain explicit recovery obligations. Returning or joining a thread does not prove native writer, descendant process, workspace, volume or archive settlement.
+
+Collection closes new workspace admission and new queue/retry mutations. Existing admitted scopes remain visible. Negative Stop stays on original controls and does not wait for task/collection observation. Collection observations require every retained preparation entry to have its exact task and resource owner; missing tasks, including uncertain pre-create outcomes, cannot count as empty. No missing-coverage flag is cleared.
+
+The executor's ledger backlink and queued worker's ledger/broker backlinks are weak. The ledger can therefore retain the real queue and task without a strong cycle. Actual service/Core/blob/lock custody remains strong. Nondependency worker uncertainty is still recovery-only. Managed runtime probes and other producer effects retain their existing separate incompleteness.
+
+A completed-handle observation starts an actual join outside both task and activity mutexes. An in-flight join is unknown until the same original is revalidated. Teardown and TLS cleanup cannot hold either shared mutex through the join.
+
+Eleven task/resource tests and four real plan/capture/create-to-task joined tests are authored. They include duplicate/history refusal, collection closure before runtime access and after commit, original queue/Stop custody, dropped broker, foreign resources, poison/missing handle, weak-link lifetime and TLS teardown. Existing metadata-only workspace fixtures keep their explicitly test-only launcher; production has no such path. These tests were not run in the specialist checkout. No activation, schema change, native provider, mount or real-store operation was performed.
