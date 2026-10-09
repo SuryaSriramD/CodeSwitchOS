@@ -27,6 +27,14 @@ test('development preparation and explicit reset remove any stale release identi
   await produceReleaseIdentityResource({ root: r });
   assert.deepEqual(JSON.parse(await readFile(identityResourcePath(r))), { format: 0, status: 'development-unprovisioned' });
 });
+test('ordinary native test or development resource discovery never rewrites an existing release identity', async t => {
+  const r = await root(t); await initializeReleaseIdentityResource(r, true);
+  const exact = Buffer.from(`${JSON.stringify(releaseIdentity(descriptor(), caps('01'), caps('02')), null, 2)}\n`);
+  await writeFile(identityResourcePath(r), exact);
+  await initializeReleaseIdentityResource(r);
+  await initializeReleaseIdentityResource(r, false);
+  assert.deepEqual(await readFile(identityResourcePath(r)), exact);
+});
 test('failed explicit binary preparation preserves only the unprovisioned placeholder', async t => {
   const r = await root(t); await initializeReleaseIdentityResource(r, true);
   await writeFile(identityResourcePath(r), JSON.stringify(releaseIdentity(descriptor(), caps('01'), caps('02'))));
