@@ -1,0 +1,13 @@
+# Skills content access and original save ownership
+
+Fresh list, inspection, exact selection pins, chooser scope checks and export reads require an authenticated active project lifecycle under Store dispatch. Positive scope enable adds that exact lifecycle revision to its publication. Exact completed command acknowledgments remain first; explicit disable keeps its existing negative behavior without opening bundle content.
+
+An admitted conversation writer does not grant later access to deleted project data. Exact instruction resolution checks active lifecycle under the same dispatch held through its bounded body reads. This is an access check, not new invocation/installation permission.
+
+Export observes exact project selection, Core, registry source/version and lifecycle before reading bytes. It rechecks the same frozen facts under dispatch immediately before the bounded blob read and again before returning. Missing or corrupt lifecycle/registry/body is unavailable; a new active generation does not repair an old preview.
+
+`PreparedSkillExport` retains the actual service, session and BlobStore Arcs and original source/lifecycle. It has no Clone, Deserialize or raw constructor. The desktop save owner additionally retains the original paired application lock lease while the native chooser is open. Cancellation drops it without writing. A chosen destination consumes that original owner once, reauthenticates exact source and body under dispatch, and invokes the existing exclusive local file writer while that dispatch remains held. A write error, unwind or missing reply cannot reuse that owner. The rendered export DTO is data and cannot authorize that callback.
+
+The additive chooser helper preserves the existing `save_bytes` path for other domains. The existing Skills Save has no durable original save request/result receipt or lost-save-ACK recovery. This access-only change does not add one; a consumed live save cannot be reconstructed after an uncertain reply. Durable original save recovery remains unfinished. This change also does not add overwrite or cleanup. It does not reconstruct an old save owner from history, qualify Skill execution, broaden archive activation, or claim complete blob deletion coverage.
+
+Eight native access fixtures and four desktop tests of the actual post-chooser consumer are authored. They cover deletion between metadata and body, missing lifecycle evidence, negative disable/old acknowledgments, original admitted writer after deletion, stale generation/Core/registry/body at write, exact bytes through the existing writer, and original paired leases after runtime references disappear. Tests are source-only until run centrally; no chooser or real user export was exercised in the specialist checkout.
