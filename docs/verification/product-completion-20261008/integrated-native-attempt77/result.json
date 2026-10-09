@@ -1,0 +1,83 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-09T11:55:49.519Z",
+      "finishedAt": "2026-10-09T11:56:31.556Z",
+      "durationMs": 42037,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-09T11:56:31.590Z",
+      "finishedAt": "2026-10-09T11:57:27.725Z",
+      "durationMs": 56134,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "ef07b5553d8712eb6c83bc0779807b95e936e6889911d046cd63fbc47967dd3b",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": [
+    "fileport-diagnostic",
+    "source-mutation-diagnostic",
+    "storage",
+    "claim-crash-smoke",
+    "skills",
+    "ordinary-history",
+    "canonical-evidence",
+    "native-process-evidence",
+    "native-process-search",
+    "learning-evaluation",
+    "working-copy",
+    "agent-copy",
+    "capture-library",
+    "capture-archive",
+    "check-inbox",
+    "candidate-inventory",
+    "integration-checks",
+    "release-native",
+    "release-desktop",
+    "release-startup",
+    "native-activity",
+    "runtime-inspection",
+    "experiment-broker",
+    "experiment-controls",
+    "skills-desktop",
+    "checkpoint-desktop",
+    "checkpoint-search-joined",
+    "checkpoint-exports"
+  ]
+}

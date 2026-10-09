@@ -1,0 +1,349 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/SkillsHubSave.test.tsx",
+    "src/SkillsHub.test.tsx",
+    "src/skills-hub-api.test.ts",
+    "src/skills-hub-validation.test.ts",
+    "src/CheckpointSearch.test.tsx",
+    "src/CheckpointSearchExport.test.tsx",
+    "src/CheckpointArchiveExport.test.tsx",
+    "src/ChatArchiveExport.test.tsx",
+    "src/checkpoint-search-api.test.ts",
+    "src/ReleasePreparationPanel.test.tsx",
+    "src/ReleaseDownloadPanel.test.tsx",
+    "src/release-download-api.test.ts"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+ ❯ src/SkillsHub.test.tsx (23 tests | 1 failed) 6479ms
+     × rolls desired selection back only by explicitly approving the chosen older hash 196ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/SkillsHub.test.tsx > Skills Hub persisted registry journey > rolls desired selection back only by explicitly approving the chosen older hash
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "fixture/complete 1"
+
+Here are the accessible roles:
+
+  region:
+
+  Name "Skills Hub registry":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Skills Hub registry"[39m
+    [33mclass[39m=[32m"skills-hub"[39m
+  [36m/>[39m
+
+  Name "Import portable skill bundle":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Import portable skill bundle"[39m
+    [33mclass[39m=[32m"skills-bundle-import"[39m
+  [36m/>[39m
+
+  Name "Import selected skill directory":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Import selected skill directory"[39m
+    [33mclass[39m=[32m"skills-directory-import"[39m
+  [36m/>[39m
+
+  Name "Learning proposals":
+  [36m<section[39m
+    [33maria-label[39m=[32m"Learning proposals"[39m
+    [33mclass[39m=[32m"learning-proposals"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  Name "":
+  [36m<p />[39m
+
+  --------------------------------------------------
+  button:
+
+  Name "Refresh saved skills":
+  [36m<button[39m
+    [33mclass[39m=[32m"skills-refresh"[39m
+  [36m/>[39m
+
+  Name "New learning proposal":
+  [36m<button />[39m
+
+  Name "Load staged proposals":
+  [36m<button />[39m
+
+  --------------------------------------------------
+  heading:
+
+  Name "Import a skill bundle":
+  [36m<h3 />[39m
+
+  Name "Preview a skill directory":
+  [36m<h3[39m
+    [33mtabindex[39m=[32m"-1"[39m
+  [36m/>[39m
+
+  Name "Learning proposals":
+  [36m<h2[39m
+    [33mtabindex[39m=[32m"-1"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  group:
+
+  Name "":
+  [36m<details />[39m
+
+  Name "":
+  [36m<details[39m
+    [33mclass[39m=[32m"skills-approval-help"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+  alert:
+
+  Name "":
+  [36m<p[39m
+    [33mrole[39m=[32m"alert"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33maria-label[39m=[32m"Skills Hub registry"[39m
+      [33mclass[39m=[32m"skills-hub"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"skills-intro"[39m
+      [36m>[39m
+        [36m<p>[39m
+          [0mAdd a skill, review its instructions, then choose it in your conversation.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"skills-refresh"[39m
+        [36m>[39m
+          [36m<svg[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"lucide lucide-refresh-cw"[39m
+            [33mfill[39m=[32m"none"[39m
+            [33mheight[39m=[32m"14"[39m
+            [33mstroke[39m=[32m"currentColor"[39m
+            [33mstroke-linecap[39m=[32m"round"[39m
+            [33mstroke-linejoin[39m=[32m"round"[39m
+            [33mstroke-width[39m=[32m"2"[39m
+            [33mviewBox[39m=[32m"0 0 24 24"[39m
+            [33mwidth[39m=[32m"14"[39m
+            [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+          [36m>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M21 3v5h-5"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"[39m
+            [36m/>[39m
+            [36m<path[39m
+              [33md[39m=[32m"M8 16H3v5"[39m
+            [36m/>[39m
+          [36m</svg>[39m
+          [0mRefresh saved skills[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"skills-import-grid"[39m
+      [36m>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"Import portable skill bundle"[39m
+          [33mclass[39m=[32m"skills-bundle-import"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"skills-card-icon"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-file-up"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"20"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"20"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M14 2v5a1 1 0 0 0 1 1h5"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 12v6"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m15 15-3-3-3 3"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</span>[39m
+          [36m<h3>[39m
+            [0mImport a skill bundle[0m
+          [36m</h3>[39m
+          [36m<p>[39m
+            [0mOpen a portable JSON bundle to preview its instructions and files.[0m
+          [36m</p>[39m
+          [36m<label>[39m
+            [0mChoose portable skill bundle[0m
+            [36m<input[39m
+              [33maccept[39m=[32m".json,application/json"[39m
+              [33mtype[39m=[32m"file"[39m
+            [36m/>[39m
+          [36m</label>[39m
+          [36m<details>[39m
+            [36m<summary>[39m
+              [0mSupported files and limits[0m
+            [36m</summary>[39m
+            [36m<p>[39m
+              [0mImport preserves instructions, scripts, references, assets and provider metadata. Nothing is executed. Portable JSON: at most 24 MiB; decoded files: 16 MiB total.[0m
+            [36m</p>[39m
+          [36m</details>[39m
+        [36m</section>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"Import selected skill directory"[39m
+          [33mclass[39m=[32m"skills-directory-import"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33maria-hidden[39m=[32m"true"[39m
+            [33mclass[39m=[32m"skills-card-icon"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-folder-open"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"20"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"20"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+          [36m</span>[39m
+          [36m<h3[39m
+            [33mtabindex[39m=[32m"-1"[39m
+          [36m>[39m
+            [0mPreview a skill directory[0m
+          [36m</h3>[39m
+          [36m<p>[39m
+            [0mChoose a local skill folder to review its instructions and supporting files. Nothing is executed.[0m
+          [36m</p>[39m
+          [36m<p>[39m
+            [0mDirectory import requires a selected project and the native directory service.[0m
+          [36m</p>[39m
+        [36m</section>[39m
+      [36m</div>[39m
+      [36m<details[39m
+        [33mclass[39m=[32m"skills-approval-help"[39m
+      [36m>[39m
+        [36m<summary>[39m
+          [0mHow skill approval works[0m
+        [36m</summary>[39m
+        [36m<p>[39m
+          [0mApprove an exact Skill version for Conversations and a provider, then select it explicitly in the chat composer. Approved instructions and text references guide that turn. This approval does not enable scripts, MCP servers, or additional tool permissions.[0m
+        [36m</p>[39m
+      [36m</details>[39m
+      [36m<p[39m
+        [33mrole[39m=[32m"alert"[39m
+      [36m>[39m
+        [0mThe Skills response is invalid or stale. Refresh the original project; saved results remain unchanged.[0m
+      [36m</p>[39m
+      [36m<section[39m
+        [33maria-label[39m=[32m"Learning proposals"[39m
+        [33mclass[39m=[32m"learning-proposals"[39m
+      [36m>[39m
+        [36m<h2[39m
+          [33mtabindex[39m=[32m"-1"[39m
+        [36m>[39m
+          [0mLearning proposals[0m
+        [36m</h2>[39m
+        [36m<p>[39m
+          [0mSave proposed memory and skills for later evaluation. Staging does not approve or activate them.[0m
+        [36m</p>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"learning-actions"[39m
+        [36m>[39m
+          [36m<button>[39m
+            [0mNew learning proposal[0m
+          [36m</button>[39m
+          [36m<button>[39m
+            [0mLoad staged proposals[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</section>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ Object.getElementError ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ ../../node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ choose src/SkillsHub.test.tsx:64:26
+     62| async function choose() {
+     63|   await refresh();
+     64|   fireEvent.click(screen.getByRole("button", { name: "fixture/complete…
+       |                          ^
+     65|   // These retained registry tests exercise the pre-existing Worker sc…
+     66|   fireEvent.change(screen.getByLabelText("Target role"), { target:{val…
+ ❯ src/SkillsHub.test.tsx:338:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 11 passed (12)
+      Tests  1 failed | 131 passed (132)
+   Start at  17:27:46
+   Duration  43.77s (transform 1.57s, setup 12.60s, import 1.94s, tests 17.79s, environment 46.18s)
+
+undefined
+/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop:
+[ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL] Command failed with exit code 1: vitest run src/SkillsHubSave.test.tsx src/SkillsHub.test.tsx src/skills-hub-api.test.ts src/skills-hub-validation.test.ts src/CheckpointSearch.test.tsx src/CheckpointSearchExport.test.tsx src/CheckpointArchiveExport.test.tsx src/ChatArchiveExport.test.tsx src/checkpoint-search-api.test.ts src/ReleasePreparationPanel.test.tsx src/ReleaseDownloadPanel.test.tsx src/release-download-api.test.ts

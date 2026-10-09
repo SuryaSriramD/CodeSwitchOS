@@ -1,0 +1,71 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.92s
+Private runner staged: f7c1bc29c2378b0b5bb731c7fcf13f9c2f30f1417b6097a9f214cd8afc23da15
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error: large size difference between variants
+   --> crates/orchestrator/src/chat_export/types.rs:92:1
+    |
+ 92 | / pub enum ArchiveExportPhase {
+ 93 | |     Preparing,
+ 94 | |     Ready { seal: ArchiveExportPreviewSeal },
+    | |     ---------------------------------------- the largest variant contains at least 320 bytes
+ 95 | |     ChoosingDestination,
+...   |
+ 99 | |     Saved { seal: ArchiveExportSaveSeal },
+    | |     ------------------------------------- the second-largest variant contains at least 104 bytes
+100 | |     Failed { reason: String, partial: bool },
+101 | |     Interrupted { reason: String, partial: bool },
+102 | | }
+    | |_^ the entire enum is at least 320 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#large_enum_variant
+    = note: `-D clippy::large-enum-variant` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::large_enum_variant)]`
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+ 94 -     Ready { seal: ArchiveExportPreviewSeal },
+ 94 +     Ready { seal: Box<ArchiveExportPreviewSeal> },
+    |
+
+error: manual saturating arithmetic
+   --> crates/orchestrator/src/skills_export_save.rs:171:13
+    |
+171 | /             p.view()
+172 | |                 .content
+173 | |                 .len()
+174 | |                 .checked_add(
+...   |
+178 | |                 .unwrap_or(usize::MAX)
+    | |______________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#manual_saturating_arithmetic
+    = note: `-D clippy::manual-saturating-arithmetic` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_saturating_arithmetic)]`
+help: consider using `saturating_add`
+    |
+171 ~             p.view()
+172 +                 .content
+173 +                 .len().saturating_add(serde_json::to_vec(&(&p.captured.record, &p.captured.source))
+174 +                         .map_or(usize::MAX, |v| v.len()))
+    |
+
+error: could not compile `codeswitch-orchestrator` (lib) due to 2 previous errors

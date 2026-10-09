@@ -1,0 +1,50 @@
+{
+  "status": "failed",
+  "sourceStable": true,
+  "outcomes": [
+    {
+      "name": "typecheck",
+      "command": [
+        "pnpm",
+        "typecheck"
+      ],
+      "startedAt": "2026-10-09T11:55:49.520Z",
+      "finishedAt": "2026-10-09T11:57:17.716Z",
+      "exitCode": 2,
+      "signal": null,
+      "interrupted": false,
+      "status": "failed",
+      "logSha256": "5dceea1d51db66bc43cd8b4d9e57db53c2c58936852e95124c465d61e6e75f9f"
+    },
+    {
+      "name": "skills-evidence",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@codeswitchos/desktop",
+        "exec",
+        "vitest",
+        "run",
+        "src/SkillsHubSave.test.tsx",
+        "src/SkillsHub.test.tsx",
+        "src/skills-hub-api.test.ts",
+        "src/skills-hub-validation.test.ts",
+        "src/CheckpointSearch.test.tsx",
+        "src/CheckpointSearchExport.test.tsx",
+        "src/CheckpointArchiveExport.test.tsx",
+        "src/ChatArchiveExport.test.tsx",
+        "src/checkpoint-search-api.test.ts",
+        "src/ReleasePreparationPanel.test.tsx",
+        "src/ReleaseDownloadPanel.test.tsx",
+        "src/release-download-api.test.ts"
+      ],
+      "startedAt": "2026-10-09T11:57:17.716Z",
+      "finishedAt": "2026-10-09T11:58:30.596Z",
+      "exitCode": 1,
+      "signal": null,
+      "interrupted": false,
+      "status": "failed",
+      "logSha256": "3f3340a4173a944de01a0457da8b3ce7dd2723fc42a18ab0963b4a9155cc1cd5"
+    }
+  ]
+}
