@@ -84,7 +84,7 @@ fn current_addresses() -> io::Result<Vec<InterfaceAddress>> {
         }
         cursor = entry.ifa_next;
     }
-    result.sort_by(|a, b| (a.index, a.address).cmp(&(b.index, b.address)));
+    result.sort_by_key(|value| (value.index, value.address));
     Ok(result)
 }
 

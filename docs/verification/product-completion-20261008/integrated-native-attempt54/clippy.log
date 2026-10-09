@@ -1,0 +1,41 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.22s
+Private runner staged: 518477442ab8185e9e6c149e0d753e1c0e284e3b7814179b41960f233cbdd9ac
+    Checking codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+error: consider using `sort_by_key`
+  --> crates/runner/src/egress_owned_ipv4.rs:87:5
+   |
+87 |     result.sort_by(|a, b| (a.index, a.address).cmp(&(b.index, b.address)));
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#unnecessary_sort_by
+   = note: `-D clippy::unnecessary-sort-by` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::unnecessary_sort_by)]`
+help: try
+   |
+87 -     result.sort_by(|a, b| (a.index, a.address).cmp(&(b.index, b.address)));
+87 +     result.sort_by_key(|a| (a.index, a.address));
+   |
+
+error: could not compile `codeswitch-runner` (lib) due to 1 previous error
