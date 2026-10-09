@@ -1,0 +1,123 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.40s
+Private runner staged: f7c1bc29c2378b0b5bb731c7fcf13f9c2f30f1417b6097a9f214cd8afc23da15
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error[E0432]: unresolved import `codeswitch_storage::RequestIdentity`
+ --> crates/orchestrator/src/ordinary_history_checkpoint_search_tests.rs:7:5
+  |
+7 |     RequestIdentity,
+  |     ^^^^^^^^^^^^^^^ no `RequestIdentity` in the root
+
+error[E0369]: binary operation `==` cannot be applied to type `native_process_evidence::NativeProcessReceipt`
+   --> crates/orchestrator/src/native_process_evidence_scope_tests.rs:104:5
+    |
+104 |     assert_eq!(saved.receipt, original.receipt);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     |
+    |     native_process_evidence::NativeProcessReceipt
+    |     native_process_evidence::NativeProcessReceipt
+    |
+note: an implementation of `std::cmp::PartialEq` might be missing for `native_process_evidence::NativeProcessReceipt`
+   --> crates/orchestrator/src/native_process_evidence.rs:130:1
+    |
+130 | pub struct NativeProcessReceipt {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ must implement `std::cmp::PartialEq`
+help: consider annotating `native_process_evidence::NativeProcessReceipt` with `#[derive(PartialEq)]`
+   --> crates/orchestrator/src/native_process_evidence.rs:130:1
+    |
+130 + #[derive(PartialEq)]
+131 | pub struct NativeProcessReceipt {
+    |
+
+error[E0369]: binary operation `==` cannot be applied to type `native_process_evidence::NativeProcessReceipt`
+   --> crates/orchestrator/src/native_process_evidence_scope_tests.rs:140:5
+    |
+140 |     assert_eq!(f.read(&original.receipt).batch.receipt, original.receipt);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     |
+    |     native_process_evidence::NativeProcessReceipt
+    |     native_process_evidence::NativeProcessReceipt
+    |
+note: an implementation of `std::cmp::PartialEq` might be missing for `native_process_evidence::NativeProcessReceipt`
+   --> crates/orchestrator/src/native_process_evidence.rs:130:1
+    |
+130 | pub struct NativeProcessReceipt {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ must implement `std::cmp::PartialEq`
+help: consider annotating `native_process_evidence::NativeProcessReceipt` with `#[derive(PartialEq)]`
+   --> crates/orchestrator/src/native_process_evidence.rs:130:1
+    |
+130 + #[derive(PartialEq)]
+131 | pub struct NativeProcessReceipt {
+    |
+
+error[E0369]: binary operation `==` cannot be applied to type `native_process_evidence::NativeProcessReceipt`
+   --> crates/orchestrator/src/native_process_evidence_scope_tests.rs:141:5
+    |
+141 | /     assert_eq!(
+142 | |         f.service
+143 | |             .native_process_history(
+144 | |                 &f.session,
+...   |
+150 | |         original.receipt
+151 | |     );
+    | |     ^
+    | |     |
+    | |_____native_process_evidence::NativeProcessReceipt
+    |       native_process_evidence::NativeProcessReceipt
+    |
+note: an implementation of `std::cmp::PartialEq` might be missing for `native_process_evidence::NativeProcessReceipt`
+   --> crates/orchestrator/src/native_process_evidence.rs:130:1
+    |
+130 | pub struct NativeProcessReceipt {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ must implement `std::cmp::PartialEq`
+help: consider annotating `native_process_evidence::NativeProcessReceipt` with `#[derive(PartialEq)]`
+   --> crates/orchestrator/src/native_process_evidence.rs:130:1
+    |
+130 + #[derive(PartialEq)]
+131 | pub struct NativeProcessReceipt {
+    |
+
+error[E0369]: binary operation `==` cannot be applied to type `native_process_evidence::NativeProcessReceipt`
+   --> crates/orchestrator/src/native_process_evidence_scope_tests.rs:168:5
+    |
+168 |     assert_eq!(view.receipt, original.receipt);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     |
+    |     native_process_evidence::NativeProcessReceipt
+    |     native_process_evidence::NativeProcessReceipt
+    |
+note: an implementation of `std::cmp::PartialEq` might be missing for `native_process_evidence::NativeProcessReceipt`
+   --> crates/orchestrator/src/native_process_evidence.rs:130:1
+    |
+130 | pub struct NativeProcessReceipt {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ must implement `std::cmp::PartialEq`
+help: consider annotating `native_process_evidence::NativeProcessReceipt` with `#[derive(PartialEq)]`
+   --> crates/orchestrator/src/native_process_evidence.rs:130:1
+    |
+130 + #[derive(PartialEq)]
+131 | pub struct NativeProcessReceipt {
+    |
+
+Some errors have detailed explanations: E0369, E0432.
+For more information about an error, try `rustc --explain E0369`.
+error: could not compile `codeswitch-orchestrator` (lib test) due to 5 previous errors

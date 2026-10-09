@@ -125,7 +125,7 @@ pub struct NativeProcessObservation {
     pub output_coverage: String,
     pub descendant_settlement: String,
 }
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct NativeProcessReceipt {
     pub project_id: Uuid,

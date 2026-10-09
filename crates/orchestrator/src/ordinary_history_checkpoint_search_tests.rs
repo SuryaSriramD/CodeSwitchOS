@@ -1,10 +1,8 @@
 use super::*;
 use crate::ordinary_history::reads::tests::Fixture;
-use codeswitch_storage::{
-    ordinary_archive::{
-        ActiveTurnRecord, ProtectedRequestRecord, RequestProvenance, INDEXED_RECORD_FORMAT,
-    },
-    RequestIdentity,
+use codeswitch_storage::ordinary_archive::{
+    ActiveTurnRecord, ProtectedRequestRecord, RequestIdentity, RequestProvenance,
+    INDEXED_RECORD_FORMAT,
 };
 fn query(project: Uuid) -> ArchiveCatalogQuery {
     ArchiveCatalogQuery {
