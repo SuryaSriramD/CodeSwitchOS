@@ -249,14 +249,7 @@ fn lost_reply_then_private_loss_returns_receipt_but_interrupts_remaining_origina
             }
         )
         .is_err());
-    f.store
-        .lock()
-        .unwrap()
-        .execute(
-            "DELETE FROM projections WHERE projection_key=?1",
-            [intent.origin.source_key()],
-        )
-        .unwrap();
+    f.remove_private_source_for_corruption(&intent.origin.source_key());
     let count = f.count();
     let result = f
         .store
