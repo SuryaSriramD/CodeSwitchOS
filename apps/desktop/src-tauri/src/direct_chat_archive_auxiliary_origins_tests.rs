@@ -290,7 +290,11 @@ fn genuine_desktop_dto_native_custody_and_storage_publish_retry_remove_forced_bl
         .store
         .observe_archive_domain_origins(&gate, &f.backend.blobs)
         .unwrap();
-    assert!(census.blockers().is_empty());
+    assert!(
+        census.blockers().is_empty(),
+        "accounting blockers (first eight): {:?}",
+        census.blockers().iter().take(8).collect::<Vec<_>>()
+    );
     assert_eq!(
         f.store
             .load_projection("execution.authority.v1")
@@ -344,12 +348,15 @@ fn genuine_handoff_preview_and_cancel_command_are_accounted_without_native_verif
         original.original_publication_id
     );
     let gate = f.store.dispatch_guard().unwrap();
-    assert!(f
+    let census = f
         .store
         .observe_archive_domain_origins(&gate, &f.backend.blobs)
-        .unwrap()
-        .blockers()
-        .is_empty());
+        .unwrap();
+    assert!(
+        census.blockers().is_empty(),
+        "accounting blockers (first eight): {:?}",
+        census.blockers().iter().take(8).collect::<Vec<_>>()
+    );
     assert!(f
         .store
         .read_archive_activation_with_dispatch(&gate)
@@ -410,7 +417,21 @@ fn actual_desktop_driver_witnesses_auxiliary_once_and_resumes_from_original_rece
     assert!(!first.auxiliary_receipt.unwrap().receipt.duplicate);
     assert_eq!(
         first.progress.phase,
-        ArchiveDomainBackfillPhase::CompleteHistoricalCoverage
+        ArchiveDomainBackfillPhase::CompleteHistoricalCoverage,
+        "accounting blockers (first eight): {:?}",
+        {
+            let gate = f.store.dispatch_guard().unwrap();
+            let census = f
+                .store
+                .observe_archive_domain_origins(&gate, &f.backend.blobs)
+                .unwrap();
+            census
+                .blockers()
+                .iter()
+                .take(8)
+                .cloned()
+                .collect::<Vec<_>>()
+        }
     );
     assert_eq!(
         f.store.load_projection("execution.authority.v1").unwrap(),
