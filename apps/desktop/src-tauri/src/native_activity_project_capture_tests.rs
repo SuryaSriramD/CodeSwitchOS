@@ -616,9 +616,12 @@ fn cancelled_reply_releases_waker_outside_locks_and_lost_handle_stays_unknown() 
         task: Weak<Task>,
         owner: Weak<NativeActivity>,
         unlocked: Arc<AtomicBool>,
+        awakened: Arc<AtomicBool>,
     }
     impl std::task::Wake for WakeOwner {
-        fn wake(self: Arc<Self>) {}
+        fn wake(self: Arc<Self>) {
+            self.awakened.store(true, Ordering::SeqCst);
+        }
     }
     impl Drop for WakeOwner {
         fn drop(&mut self) {
@@ -644,10 +647,12 @@ fn cancelled_reply_releases_waker_outside_locks_and_lost_handle_stays_unknown() 
         .unwrap();
     ready.recv_timeout(Duration::from_secs(5)).unwrap();
     let unlocked = Arc::new(AtomicBool::new(false));
+    let awakened = Arc::new(AtomicBool::new(false));
     let wake = Waker::from(Arc::new(WakeOwner {
         task: Arc::downgrade(&task),
         owner: Arc::downgrade(&f.activity),
         unlocked: Arc::clone(&unlocked),
+        awakened: Arc::clone(&awakened),
     }));
     assert!(Pin::new(&mut reply)
         .poll(&mut Context::from_waker(&wake))
@@ -661,6 +666,7 @@ fn cancelled_reply_releases_waker_outside_locks_and_lost_handle_stays_unknown() 
     release.send(()).unwrap();
     handle.join().unwrap();
     assert!(released_outside_locks);
+    assert!(!awakened.load(Ordering::SeqCst), "Dropped reply was woken");
     assert!(task.observe(true).is_err());
     assert!(f
         .activity

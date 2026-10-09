@@ -1,0 +1,77 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-09T13:55:27.149Z",
+      "finishedAt": "2026-10-09T13:55:32.571Z",
+      "durationMs": 5422,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-09T13:55:32.574Z",
+      "finishedAt": "2026-10-09T13:57:12.049Z",
+      "durationMs": 99474,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "00f9fdc6744fcc26ae108e8c74b3ffefaf3f6dd5c03633539b7db1f8c3375e96",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": [
+    "fileport-fixture",
+    "runner-original-cleanup",
+    "ordinary-original-cleanup",
+    "runner-retained-cleanup",
+    "ordinary-retained-cleanup",
+    "storage",
+    "ordinary-history",
+    "archive-submit-desktop",
+    "archive-original-controls",
+    "archive-preparation",
+    "archive-joined",
+    "skills",
+    "check-inbox",
+    "native-activity",
+    "managed-probe",
+    "workspace-executor",
+    "skills-desktop",
+    "project-capture-desktop",
+    "export-desktop",
+    "export-native",
+    "capture-desktop",
+    "capture-archive"
+  ]
+}

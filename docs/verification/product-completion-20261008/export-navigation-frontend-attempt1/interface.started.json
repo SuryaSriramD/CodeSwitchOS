@@ -1,0 +1,16 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/AppDirectChat.test.tsx",
+    "src/ChatArchiveExport.test.tsx",
+    "src/CheckpointArchiveExport.test.tsx",
+    "src/CheckpointSearchExport.test.tsx",
+    "src/SkillSaveHistory.test.tsx"
+  ],
+  "startedAt": "2026-10-09T13:51:37.639Z"
+}

@@ -1,0 +1,28 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/AppDirectChat.test.tsx",
+    "src/ChatArchiveExport.test.tsx",
+    "src/CheckpointArchiveExport.test.tsx",
+    "src/CheckpointSearchExport.test.tsx",
+    "src/SkillSaveHistory.test.tsx"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  5 passed (5)
+      Tests  50 passed (50)
+   Start at  19:21:40
+   Duration  29.67s (transform 5.23s, setup 7.65s, import 9.65s, tests 9.44s, environment 20.33s)
+

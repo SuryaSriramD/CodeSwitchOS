@@ -1,0 +1,7 @@
+{
+  "command": [
+    "pnpm",
+    "build"
+  ],
+  "startedAt": "2026-10-09T13:52:15.928Z"
+}

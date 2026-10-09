@@ -1,0 +1,71 @@
+{
+  "status": "passed",
+  "sourceStable": true,
+  "outcomes": [
+    {
+      "name": "types",
+      "command": [
+        "pnpm",
+        "typecheck"
+      ],
+      "startedAt": "2026-10-09T13:51:01.095Z",
+      "finishedAt": "2026-10-09T13:51:37.639Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "status": "passed",
+      "logSha256": "c09e7739018600831d38422d003d533c5a2aee69902956cf3ba5722d88152ae3"
+    },
+    {
+      "name": "interface",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@codeswitchos/desktop",
+        "exec",
+        "vitest",
+        "run",
+        "src/AppDirectChat.test.tsx",
+        "src/ChatArchiveExport.test.tsx",
+        "src/CheckpointArchiveExport.test.tsx",
+        "src/CheckpointSearchExport.test.tsx",
+        "src/SkillSaveHistory.test.tsx"
+      ],
+      "startedAt": "2026-10-09T13:51:37.639Z",
+      "finishedAt": "2026-10-09T13:52:10.137Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "status": "passed",
+      "logSha256": "e17cb6ee7a7299684328733568e139f43add88b4e9b11761944dc24d9daeaa39"
+    },
+    {
+      "name": "ide-services",
+      "command": [
+        "pnpm",
+        "test:ide-services"
+      ],
+      "startedAt": "2026-10-09T13:52:10.137Z",
+      "finishedAt": "2026-10-09T13:52:15.928Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "status": "passed",
+      "logSha256": "9e2f0b23960acaaee31bf3c47dfa4d9da8256d23e6e5e0cf6fa38b129c4448da"
+    },
+    {
+      "name": "build",
+      "command": [
+        "pnpm",
+        "build"
+      ],
+      "startedAt": "2026-10-09T13:52:15.928Z",
+      "finishedAt": "2026-10-09T13:54:33.567Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "status": "passed",
+      "logSha256": "6084f4cdb426d91495999322b995dcfae82c5b1b0b545a107b0790e31504d001"
+    }
+  ]
+}
