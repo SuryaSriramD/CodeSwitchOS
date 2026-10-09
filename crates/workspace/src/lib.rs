@@ -2,6 +2,7 @@
 //! These primitives do not qualify native-agent containment or authorize execution.
 
 pub mod agent_copy;
+mod git_refs;
 mod helper;
 mod project_diff;
 pub mod source_control;
