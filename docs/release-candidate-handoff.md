@@ -29,7 +29,8 @@ a strict subset of the native unsigned-integer range.
 
 The application and helper must each contain their actual supported thin arm64
 Mach-O compatibility section and nonzero build UUID. Both versions and runner
-protocol sets must match. The resource inside the app must exactly match those
+protocol sets must match. Tauri's preserved resource path is
+`Contents/Resources/resources/release-compatibility.json`; this exact path must match those
 two passive observations. A missing/stale resource is refused; it is not repaired
 inside the attested bundle. Schema read/write values and version come from the
 application section. Ordinary activation remains explicitly unsupported by the

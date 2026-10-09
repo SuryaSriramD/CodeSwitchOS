@@ -11,6 +11,10 @@ fn unsigned_packaging_handoff_matches_native_schema_two_canonical_bytes() {
     assert_eq!(signing_bytes(&payload).unwrap(), expected);
     assert_eq!(payload.artifact.data_schema.writes, 9);
     assert_eq!(
+        super::compatibility::RESOURCE,
+        "CodeSwitchOS.app/Contents/Resources/resources/release-compatibility.json"
+    );
+    assert_eq!(
         payload.download.unwrap().api_url,
         "https://api.github.com/repos/example/CodeSwitchOS/releases/assets/123"
     );
