@@ -147,3 +147,62 @@ fn actual_local_guarded_process_retains_one_owner_and_has_no_legacy_write_escape
     assert!(outcome.output.capture_complete);
     assert!(output.is_empty());
 }
+#[test]
+fn responses_factory_binds_exact_secret_configuration_without_proxy_environment() {
+    let f = Fixture::new();
+    let base = format!(
+        "http://127.0.0.1:{}/codeswitch/{}",
+        f.listener.local_addr().unwrap().port(),
+        "a".repeat(64)
+    );
+    let config = crate::ordinary_startup::responses_recipe::configuration(&base).unwrap();
+    private_write(
+        &f.configuration.join("provider-home/config.toml"),
+        config.as_bytes(),
+    );
+    let launch = GuardedOrdinaryLaunch::prepare_codex_responses(
+        Path::new("/usr/bin/true"),
+        &f.root,
+        &f.configuration,
+        &f.listener,
+        &base,
+    )
+    .unwrap();
+    launch.verify().unwrap();
+    for name in [
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "http_proxy",
+        "https_proxy",
+        "OPENAI_API_KEY",
+    ] {
+        assert!(!launch
+            .specification()
+            .environment
+            .contains_key(OsStr::new(name)));
+    }
+    assert_eq!(launch.responses_base(), Some(base.as_str()));
+    assert_ne!(
+        ordinary_launch_digest(launch.specification()).unwrap(),
+        launch.launch_digest()
+    );
+    let changed = base.replace(&"a".repeat(64), &"b".repeat(64));
+    assert!(GuardedOrdinaryLaunch::prepare_codex_responses(
+        Path::new("/usr/bin/true"),
+        &f.root,
+        &f.configuration,
+        &f.listener,
+        &changed
+    )
+    .is_err());
+    private_write(
+        &f.configuration.join("provider-home/config.toml"),
+        recipe::configuration().as_bytes(),
+    );
+    assert!(launch.verify().is_err());
+    private_write(
+        &f.configuration.join("provider-home/config.toml"),
+        config.as_bytes(),
+    );
+    assert!(launch.verify().is_err());
+}

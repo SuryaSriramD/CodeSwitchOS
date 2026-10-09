@@ -183,6 +183,7 @@ struct Resources {
     directories: Vec<HeldDirectory>,
     inputs: Vec<HeldInput>,
     auth_present: bool,
+    responses_base: Option<String>,
     listener: TcpListener,
     port: u16,
     home: PathBuf,
@@ -208,6 +209,58 @@ impl GuardedOrdinaryLaunch {
         listener: &TcpListener,
         proxy_url: &str,
     ) -> io::Result<Self> {
+        let address = listener.local_addr()?;
+        let suffix = format!("@127.0.0.1:{}", address.port());
+        let Some(token) = proxy_url
+            .strip_prefix("http://codeswitch:")
+            .and_then(|s| s.strip_suffix(&suffix))
+        else {
+            return Err(invalid("Foreign proxy launch configuration"));
+        };
+        if token.len() != 64 || !token.bytes().all(|c| c.is_ascii_hexdigit()) {
+            return Err(invalid("Foreign proxy launch credential"));
+        }
+        Self::prepare_fixed(
+            runtime,
+            repository,
+            configuration,
+            listener,
+            Some(proxy_url),
+            None,
+        )
+    }
+    /// Separate fixed HTTP gateway candidate; only exact native configuration
+    /// bytes are accepted. This does not authenticate a URL as network authority.
+    pub fn prepare_codex_responses(
+        runtime: &Path,
+        repository: &Path,
+        configuration: &Path,
+        listener: &TcpListener,
+        base: &str,
+    ) -> io::Result<Self> {
+        let port = listener.local_addr()?.port();
+        if !base.starts_with(&format!("http://127.0.0.1:{port}/codeswitch/"))
+            || crate::ordinary_startup::responses_recipe::configuration(base).is_none()
+        {
+            return Err(invalid("Foreign fixed Responses gateway configuration"));
+        }
+        Self::prepare_fixed(
+            runtime,
+            repository,
+            configuration,
+            listener,
+            None,
+            Some(base),
+        )
+    }
+    fn prepare_fixed(
+        runtime: &Path,
+        repository: &Path,
+        configuration: &Path,
+        listener: &TcpListener,
+        proxy_url: Option<&str>,
+        responses_base: Option<&str>,
+    ) -> io::Result<Self> {
         if !cfg!(target_os = "macos") {
             return Err(invalid("The coordinator guard is unavailable on this OS"));
         }
@@ -220,16 +273,11 @@ impl GuardedOrdinaryLaunch {
         if address.ip() != Ipv4Addr::LOCALHOST || address.port() == 0 {
             return Err(invalid("An exact native loopback listener is required"));
         }
-        let suffix = format!("@127.0.0.1:{}", address.port());
-        let Some(token) = proxy_url
-            .strip_prefix("http://codeswitch:")
-            .and_then(|s| s.strip_suffix(&suffix))
-        else {
-            return Err(invalid("Foreign proxy launch configuration"));
+        let expected_configuration = match responses_base {
+            Some(base) => crate::ordinary_startup::responses_recipe::configuration(base)
+                .ok_or_else(|| invalid("Fixed Responses configuration unavailable"))?,
+            None => recipe::configuration(),
         };
-        if token.len() != 64 || !token.bytes().all(|c| c.is_ascii_hexdigit()) {
-            return Err(invalid("Foreign proxy launch credential"));
-        }
         let measured = measure_launch_files(runtime, Path::new(recipe::OUTER_GUARD_WRAPPER))
             .map_err(invalid)?;
         let runtime_file = OpenOptions::new()
@@ -251,7 +299,7 @@ impl GuardedOrdinaryLaunch {
         let mut inputs = vec![
             HeldInput::open(
                 &home.join("config.toml"),
-                Some(recipe::configuration().as_bytes()),
+                Some(expected_configuration.as_bytes()),
             )?,
             HeldInput::open(
                 &home.join("environments.toml"),
@@ -282,7 +330,7 @@ impl GuardedOrdinaryLaunch {
         .chain(recipe::arguments())
         .map(Into::into)
         .collect();
-        let spec = CommandSpec {
+        let mut spec = CommandSpec {
             program: recipe::OUTER_GUARD_WRAPPER.into(),
             args,
             cwd: repository.into(),
@@ -292,19 +340,38 @@ impl GuardedOrdinaryLaunch {
                 ("TMPDIR", configuration.join("runtime-tmp").into_os_string()),
                 ("PATH", "/usr/bin:/bin".into()),
                 ("LC_ALL", "C".into()),
-                ("HTTPS_PROXY", proxy_url.into()),
-                ("HTTP_PROXY", proxy_url.into()),
-                ("https_proxy", proxy_url.into()),
-                ("http_proxy", proxy_url.into()),
-                ("NO_PROXY", "".into()),
-                ("no_proxy", "".into()),
             ]
             .into_iter()
             .map(|(key, value)| (key.into(), value))
             .collect(),
             max_output_bytes: recipe::MAX_STREAM_BYTES,
         };
-        let launch_digest = ordinary_launch_digest(&spec).map_err(invalid)?;
+        if let Some(proxy) = proxy_url {
+            for key in ["HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy"] {
+                spec.environment.insert(key.into(), proxy.into());
+            }
+            for key in ["NO_PROXY", "no_proxy"] {
+                spec.environment.insert(key.into(), "".into());
+            }
+        }
+        let specification_digest = ordinary_launch_digest(&spec).map_err(invalid)?;
+        let launch_digest = if responses_base.is_some() {
+            // The endpoint secret stays out of process arguments/environment,
+            // but its immutable native configuration still binds the profile.
+            format!(
+                "{:x}",
+                Sha256::digest(
+                    serde_json::to_vec(&(
+                        crate::ordinary_startup::responses_recipe::TEMPLATE,
+                        &specification_digest,
+                        &expected_configuration,
+                    ))
+                    .map_err(invalid)?
+                )
+            )
+        } else {
+            specification_digest
+        };
         let bytes = spec
             .args
             .iter()
@@ -321,6 +388,7 @@ impl GuardedOrdinaryLaunch {
             .and_then(|n| n.checked_add(home.as_os_str().len()))
             .and_then(|n| n.checked_add(directories.iter().map(|d| d.path.as_os_str().len()).sum()))
             .and_then(|n| n.checked_add(inputs.iter().map(|i| i.path.as_os_str().len()).sum()))
+            .and_then(|n| n.checked_add(responses_base.map_or(0, str::len)))
             .and_then(|n| n.checked_add(3 * MAX_FILE))
             .ok_or_else(|| invalid("Guarded launch exceeds its retained budget"))?;
         if bytes > MAX_RETAINED {
@@ -335,6 +403,7 @@ impl GuardedOrdinaryLaunch {
                 directories,
                 inputs,
                 auth_present,
+                responses_base: responses_base.map(str::to_owned),
                 listener: listener.try_clone()?,
                 port: address.port(),
                 home,
@@ -417,6 +486,9 @@ impl GuardedOrdinaryLaunch {
     }
     pub fn retained_bytes(&self) -> usize {
         self.resources.bytes
+    }
+    pub(super) fn responses_base(&self) -> Option<&str> {
+        self.resources.responses_base.as_deref()
     }
     pub(super) fn retain(&self) -> Self {
         Self {

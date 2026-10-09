@@ -269,9 +269,13 @@ impl OrdinaryRuntimeOwner {
         }
         self.metadata_started = true;
         let protocol: Box<dyn MetadataProtocol> = match provider {
-            crate::ProviderKind::Codex => {
-                Box::new(codex::CodexBootstrap::new(&self.root, codex_home)?)
-            }
+            crate::ProviderKind::Codex => Box::new(codex::CodexBootstrap::new(
+                &self.root,
+                codex_home,
+                self.guarded
+                    .as_ref()
+                    .and_then(GuardedOrdinaryLaunch::responses_base),
+            )?),
             crate::ProviderKind::Claude => Box::new(claude::ClaudeBootstrap::new(self.runner.id())),
         };
         self.metadata = Some(Metadata {

@@ -16,6 +16,8 @@ use zeroize::{Zeroize, Zeroizing};
 mod io_tests;
 mod protocol;
 mod resolver;
+#[path = "responses_gate.rs"]
+pub mod responses;
 mod socket;
 pub use protocol::Refusal;
 
@@ -56,13 +58,41 @@ pub struct NativeEgressGate {
 /// This cannot activate network, issue a qualified profile or admit inference.
 pub struct NativeGuardedLaunch {
     factory: codeswitch_providers::ordinary_runtime_owner::GuardedOrdinaryLaunch,
-    _gate: NativeEgressGate,
+    network: GuardedNetwork,
+}
+enum GuardedNetwork {
+    Opaque(Box<NativeEgressGate>),
+    Responses(Box<responses::NativeResponsesGate>),
 }
 impl NativeGuardedLaunch {
     pub(crate) fn factory(
         &self,
     ) -> &codeswitch_providers::ordinary_runtime_owner::GuardedOrdinaryLaunch {
         &self.factory
+    }
+    pub(crate) fn responses_mut(&mut self) -> Option<&mut responses::NativeResponsesGate> {
+        match &mut self.network {
+            GuardedNetwork::Responses(gate) => Some(gate),
+            GuardedNetwork::Opaque(_) => None,
+        }
+    }
+    pub(crate) fn network_bytes(&self) -> usize {
+        match &self.network {
+            GuardedNetwork::Responses(gate) => gate.retained_bytes(),
+            GuardedNetwork::Opaque(_) => 0,
+        }
+    }
+    pub(crate) fn revoke_network(&mut self) {
+        match &mut self.network {
+            GuardedNetwork::Responses(gate) => gate.revoke(),
+            GuardedNetwork::Opaque(gate) => gate.revoke(),
+        }
+    }
+    pub(crate) fn poll_network_cleanup(&mut self) -> Result<bool> {
+        match &mut self.network {
+            GuardedNetwork::Responses(gate) => gate.poll_cleanup(),
+            GuardedNetwork::Opaque(gate) => gate.poll_cleanup(),
+        }
     }
     pub fn launch_digest(&self) -> &str {
         self.factory.launch_digest()
@@ -193,7 +223,7 @@ impl NativeEgressGate {
         }
         Ok(NativeGuardedLaunch {
             factory,
-            _gate: self,
+            network: GuardedNetwork::Opaque(Box::new(self)),
         })
     }
     pub fn port(&self) -> Result<u16> {

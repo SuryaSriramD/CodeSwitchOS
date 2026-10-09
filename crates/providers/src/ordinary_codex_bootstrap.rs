@@ -10,9 +10,10 @@ pub(super) struct CodexBootstrap {
     step: usize,
     account: Option<Value>,
     configuration: Option<Value>,
+    responses_base: Option<String>,
 }
 impl CodexBootstrap {
-    pub(super) fn new(root: &Path, home: &Path) -> io::Result<Self> {
+    pub(super) fn new(root: &Path, home: &Path, responses_base: Option<&str>) -> io::Result<Self> {
         if !root.is_absolute() || !home.is_absolute() {
             return Err(super::invalid("Original startup paths are unavailable"));
         }
@@ -28,7 +29,22 @@ impl CodexBootstrap {
             step: 0,
             account: None,
             configuration: None,
+            responses_base: responses_base.map(str::to_owned),
         })
+    }
+    fn route(
+        &self,
+        account: &Value,
+        configuration: &Value,
+    ) -> Result<(String, String), crate::connection::ConnectionError> {
+        match self.responses_base.as_deref() {
+            Some(base) => crate::ordinary_startup::responses_recipe::credential_route(
+                account,
+                configuration,
+                base,
+            ),
+            None => codex_credential_route(account, configuration),
+        }
     }
 }
 impl MetadataProtocol for CodexBootstrap {
@@ -98,7 +114,7 @@ impl MetadataProtocol for CodexBootstrap {
                     .configuration
                     .as_ref()
                     .ok_or_else(|| super::invalid("Missing effective configuration"))?;
-                codex_credential_route(result, configuration).map_err(super::invalid)?;
+                self.route(result, configuration).map_err(super::invalid)?;
                 self.step = 5;
             }
             _ => return Err(super::invalid("Unexpected metadata reply")),
@@ -109,15 +125,16 @@ impl MetadataProtocol for CodexBootstrap {
         if self.step != 5 {
             return Ok(None);
         }
-        let (account, credentials) = codex_credential_route(
-            self.account
-                .as_ref()
-                .ok_or_else(|| super::invalid("Missing account"))?,
-            self.configuration
-                .as_ref()
-                .ok_or_else(|| super::invalid("Missing configuration"))?,
-        )
-        .map_err(super::invalid)?;
+        let (account, credentials) = self
+            .route(
+                self.account
+                    .as_ref()
+                    .ok_or_else(|| super::invalid("Missing account"))?,
+                self.configuration
+                    .as_ref()
+                    .ok_or_else(|| super::invalid("Missing configuration"))?,
+            )
+            .map_err(super::invalid)?;
         Ok(Some(BootstrapObservation::Codex {
             native_account: account,
             credential_digest: credentials,

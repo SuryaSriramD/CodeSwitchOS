@@ -21,11 +21,17 @@ impl OwnedResolver {
         activation: &EgressActivation,
         guard: &mut ActiveGuard<'_>,
     ) -> Result<Self> {
+        Self::prepare_measured(&activation.measurement, guard)
+    }
+    pub(super) fn prepare_measured(
+        measurement: &LaunchFileMeasurement,
+        guard: &mut ActiveGuard<'_>,
+    ) -> Result<Self> {
         let (_, subject, _) =
             guard
                 .service
                 .conversation_owner(guard.session, guard.owners, guard.request)?;
-        let helper = activation.measurement.helper().clone();
+        let helper = measurement.helper().clone();
         let challenge = Uuid::new_v4();
         let directory = std::fs::File::open("/").map_err(persistence)?;
         let launch = RunnerLaunch {
