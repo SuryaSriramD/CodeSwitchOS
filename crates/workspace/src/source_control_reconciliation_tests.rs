@@ -159,3 +159,98 @@ fn reconciliation_worktree_create_remove_tracks_private_receipt_and_branch() {
     fs::create_dir(&destination).unwrap();
     check(&f, Some(&before), &remove, "inspection", "unavailable");
 }
+
+#[test]
+fn reconciliation_create_branch_observes_packed_absence_then_exact_packed_target() {
+    let f = Fixture::new();
+    f.write("a", "base");
+    f.commit();
+    git(&f.root, &["pack-refs", "--all"]);
+    let action = ScmAction::CreateBranch {
+        name: "packed-feature".into(),
+    };
+    let status = f.status();
+    let no_launch = GitLaunchObservation::begin();
+    let before = capture_scm_preimage(&f.repo, &status, &action);
+    check(&f, Some(&before), &action, "reference", "differs");
+    assert!(no_launch.finish().is_some());
+    f.succeed(action.clone());
+    git(&f.root, &["pack-refs", "--all"]);
+    assert!(!f.repo.git_dir().join("refs/heads/packed-feature").exists());
+    let no_launch = GitLaunchObservation::begin();
+    check(&f, Some(&before), &action, "reference", "matches");
+    assert!(no_launch.finish().is_some());
+}
+
+#[test]
+fn reconciliation_switch_uses_packed_target_then_observes_newer_loose_override() {
+    let f = Fixture::new();
+    f.write("a", "base");
+    f.commit();
+    f.succeed(ScmAction::CreateBranch {
+        name: "packed-feature".into(),
+    });
+    git(&f.root, &["pack-refs", "--all"]);
+    let action = ScmAction::SwitchBranch {
+        name: "packed-feature".into(),
+    };
+    let before = capture_scm_preimage(&f.repo, &f.status(), &action);
+    f.succeed(action.clone());
+    check(&f, Some(&before), &action, "reference", "matches");
+    f.write("a", "changed");
+    f.commit();
+    assert!(f.repo.git_dir().join("refs/heads/packed-feature").is_file());
+    let no_launch = GitLaunchObservation::begin();
+    check(&f, Some(&before), &action, "reference", "differs");
+    assert!(no_launch.finish().is_some());
+}
+
+#[test]
+fn reconciliation_worktree_create_remove_observes_packed_branch_without_process_settlement() {
+    let f = Fixture::new();
+    f.write("a", "base");
+    f.commit();
+    let destination = f
+        ._temp
+        .path()
+        .join("packed-linked")
+        .to_string_lossy()
+        .into_owned();
+    let create = ScmAction::CreateWorktree {
+        name: "packed-linked".into(),
+        base: f.status().head.unwrap(),
+        path: destination.clone(),
+    };
+    let before = capture_scm_preimage(&f.repo, &f.status(), &create);
+    f.succeed(create.clone());
+    git(&f.root, &["pack-refs", "--all"]);
+    let no_launch = GitLaunchObservation::begin();
+    check(&f, Some(&before), &create, "worktree", "matches");
+    assert!(no_launch.finish().is_some());
+    let remove = ScmAction::RemoveWorktree { path: destination };
+    let before = capture_scm_preimage(&f.repo, &f.status(), &remove);
+    f.succeed(remove.clone());
+    let no_launch = GitLaunchObservation::begin();
+    check(&f, Some(&before), &remove, "worktree", "matches");
+    assert!(no_launch.finish().is_some());
+}
+
+#[test]
+fn corrupt_packed_tail_cannot_satisfy_original_branch_reconciliation() {
+    let f = Fixture::new();
+    f.write("a", "base");
+    f.commit();
+    let action = ScmAction::CreateBranch {
+        name: "feature".into(),
+    };
+    let before = capture_scm_preimage(&f.repo, &f.status(), &action);
+    f.succeed(action.clone());
+    git(&f.root, &["pack-refs", "--all"]);
+    let path = f.repo.git_dir().join("packed-refs");
+    let mut bytes = fs::read(&path).unwrap();
+    bytes.extend_from_slice(b"bad unrelated trailing record\n");
+    fs::write(path, bytes).unwrap();
+    let no_launch = GitLaunchObservation::begin();
+    check(&f, Some(&before), &action, "inspection", "unavailable");
+    assert!(no_launch.finish().is_some());
+}

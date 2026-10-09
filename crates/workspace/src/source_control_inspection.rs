@@ -105,17 +105,7 @@ fn once(opened: &Opened, selected: &BTreeSet<String>, target: Option<&str>) -> R
             return Err(Error::Integrity);
         }
         safe_fs::relative(Path::new(name))?;
-        // Do not guess an absent loose reference when packed refs may contain it.
-        if opened.git.read("packed-refs", 1024 * 1024)?.is_some() {
-            return Err(Error::Unsupported(
-                "Packed target refs require a separate reconciliation reader".into(),
-            ));
-        }
-        if let Some((bytes, _)) = opened.git.read(name, 1024)? {
-            let value = std::str::from_utf8(&bytes)
-                .map_err(|_| Error::Integrity)?
-                .trim_end_matches('\n');
-            let oid = Oid::from_str(value)?;
+        if let Some(oid) = crate::git_refs::local_branch(&opened.git, name)? {
             target_tree_digest = Some(digest(&tree_entries(&git::tree_for_commit(
                 &opened.odb,
                 oid,
