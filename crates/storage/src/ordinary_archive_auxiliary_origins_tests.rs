@@ -13,6 +13,31 @@ fn policy(receipts: &[(Uuid, bool)]) -> Value {
     json!({"policy":{"enabled":receipts.last().is_some_and(|(_,b)|*b),"revision":receipts.len(),"maxAutomaticAttempts":1},"receipts":map})
 }
 impl Fixture {
+    /// Deliberate one-sided loss on a disposable raw connection. Keep the
+    /// Store connection's constraints and every protected original/continuity
+    /// row intact; this removes only the selected private mutable source head.
+    fn remove_private_source_for_corruption(&self, source_key: &str) {
+        let c = rusqlite::Connection::open(self.dir.path().join("aux.db")).unwrap();
+        c.pragma_update(None, "key", format!("x'{}'", hex::encode(KEY)))
+            .unwrap();
+        c.pragma_update(None, "foreign_keys", false).unwrap();
+        assert_eq!(
+            c.execute(
+                "DELETE FROM projections WHERE projection_key=?1",
+                [source_key]
+            )
+            .unwrap(),
+            1
+        );
+        drop(c);
+        let enabled: bool = self
+            .store
+            .lock()
+            .unwrap()
+            .pragma_query_value(None, "foreign_keys", |row| row.get(0))
+            .unwrap();
+        assert!(enabled, "production Store constraints must remain enabled");
+    }
     fn new() -> Self {
         let project = Uuid::new_v4();
         let a = Uuid::new_v4();
@@ -220,14 +245,7 @@ fn committed_lost_reply_recovers_before_private_source_or_body_reads() {
             .join(format!("{}.blob", body.hash)),
     )
     .unwrap();
-    {
-        let c = f.store.lock().unwrap();
-        c.execute(
-            "DELETE FROM projections WHERE projection_key=?1",
-            [intent.origin.source_key()],
-        )
-        .unwrap();
-    }
+    f.remove_private_source_for_corruption(&intent.origin.source_key());
     let duplicate = f
         .store
         .publish_archive_auxiliary_origin(&gate, &f.blobs, &intent, |_| {
