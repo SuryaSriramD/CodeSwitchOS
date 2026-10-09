@@ -31,7 +31,7 @@ fn production_unprovisioned_trust_refuses_before_current_app_or_process_work() {
 fn original_core_stop_and_deadline_refuse_before_any_guarded_callback() {
     let (_directory, store, core) = store();
     let mut gate = IdentityGate {
-        store: &store,
+        store: IdentityStore::Borrowed(&store),
         instance: core.instance(),
         generation: core.generation(),
         stop: ArtifactStageStop::default(),
@@ -106,4 +106,33 @@ fn fixed_requirement_configuration_uses_native_team_and_exact_app_helper_identit
         );
         assert!(!args.iter().any(|a| a == "--sign" || a == "--display"));
     }
+}
+
+#[test]
+fn owned_service_gate_keeps_exact_store_and_refuses_replaced_original_core() {
+    let (_directory, store, core) = store();
+    let service = Arc::new(CoordinatorService::new(store));
+    let weak = Arc::downgrade(&service);
+    let original_store = &service.store as *const Store;
+    let gate = IdentityGate {
+        store: IdentityStore::Owned(Arc::clone(&service)),
+        instance: core.instance(),
+        generation: core.generation(),
+        stop: ArtifactStageStop::default(),
+        deadline: Instant::now() + Duration::from_secs(3),
+    };
+    drop(service);
+    assert_eq!(gate.store.get() as *const Store, original_store);
+    gate.run(|| Ok(())).unwrap();
+    weak.upgrade().unwrap().begin_execution_lifecycle().unwrap();
+    let entered = Cell::new(false);
+    assert!(gate
+        .run(|| {
+            entered.set(true);
+            Ok(())
+        })
+        .is_err());
+    assert!(!entered.get());
+    drop(gate);
+    assert!(weak.upgrade().is_none());
 }
