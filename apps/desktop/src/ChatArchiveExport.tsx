@@ -149,8 +149,8 @@ function ExportContent({ api, projectId, snapshotRevision, selectedCheckpoint }:
     return () => window.clearInterval(timer);
   }, [native, operation?.operationId, operation?.phase]);
   const running = operation && !exportOperationSettled(operation);
-  return <section className="panel history-context" aria-label="Chat archive export">
-    <header className="panel-heading"><h2>Export saved project evidence</h2></header>
+  return <section className="panel history-context" aria-label={selectedCheckpoint ? "Checkpoint archive export" : "Chat archive export"}>
+    <header className="panel-heading"><h2>{selectedCheckpoint ? "Export selected checkpoint evidence" : "Export saved project evidence"}</h2></header>
     <p>Create one uncompressed tar archive containing JSONL history, retained raw evidence and an omission manifest. Review its coverage before choosing a destination.</p>
     <p>The archive is unencrypted and may contain private conversation content after credential redaction. Copies and backups remain separate from later project deletion.</p>
     {!native && <p>Exports require the native desktop app.</p>}

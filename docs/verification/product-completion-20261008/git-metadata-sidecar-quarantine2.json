@@ -1,0 +1,10 @@
+{
+  "recordedAt": "2026-10-09T13:49:28.079365+00:00",
+  "source": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/.git/objects/pack/._pack-f2c818cf337e950cea9026133843d390c794b4d2.idx",
+  "retainedAt": "/private/tmp/codeswitch-git-metadata-quarantine-20261009/._pack-f2c818cf337e950cea9026133843d390c794b4d2.idx",
+  "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+  "bytes": 4096,
+  "magic": "0005160700020000",
+  "reason": "Confirmed AppleDouble metadata sidecar misread as Git pack index; actual pack and index preserved.",
+  "firstAttempt": "Cross-device rename refused without changes; copied exclusively, verified, synced, then removed only the verified sidecar."
+}

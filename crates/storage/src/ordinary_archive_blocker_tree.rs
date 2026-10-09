@@ -153,13 +153,15 @@ impl Page {
         Ok(value)
     }
 }
+type CensusReader<'a> = dyn Fn(&str, &str) -> Result<Value> + 'a;
+
 pub(super) struct Pages<'a> {
     c: &'a Connection,
     epoch: Uuid,
     manifest: String,
     staged: BTreeMap<String, Page>,
     // Census-only exact reader. Production mutations keep their existing path.
-    reader: Option<&'a dyn Fn(&str, &str) -> Result<Value>>,
+    reader: Option<&'a CensusReader<'a>>,
 }
 impl<'a> Pages<'a> {
     pub(super) fn new(c: &'a Connection, epoch: Uuid, manifest: &str) -> Self {
@@ -175,7 +177,7 @@ impl<'a> Pages<'a> {
         c: &'a Connection,
         epoch: Uuid,
         manifest: &str,
-        reader: &'a dyn Fn(&str, &str) -> Result<Value>,
+        reader: &'a CensusReader<'a>,
     ) -> Self {
         let mut pages = Self::new(c, epoch, manifest);
         pages.reader = Some(reader);
