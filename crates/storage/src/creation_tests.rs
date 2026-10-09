@@ -137,7 +137,8 @@ fn competing_first_opens_cannot_both_receive_creation_provenance() {
                 start.wait();
                 let opened = Store::open(&path, &KEY).map_err(|error| {
                     format!(
-                        "open {attempt}: {error:?}; parent={:?}; database={:?}; dispatch={:?}",
+                        "open {attempt}: {error:?}; stage={}; parent={:?}; database={:?}; dispatch={:?}",
+                        crate::dispatch_gate::opening_stage(),
                         fs::symlink_metadata(directory.path()).map(|m| m.is_dir()),
                         fs::symlink_metadata(&path).map(|m| m.is_file()),
                         fs::read_dir(directory.path().join(".codeswitch-dispatch")).and_then(

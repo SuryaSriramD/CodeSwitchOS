@@ -1,0 +1,36 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-workspace",
+    "--lib",
+    "agent_copy::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.14s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_workspace-230185ed4b7acd15)
+
+running 6 tests
+test agent_copy::retained::tests::bounded_agent_copy_returns_original_descriptor_once_and_keeps_original_source ... ok
+test agent_copy::retained::tests::held_parent_substitution_refuses_before_child_effects ... ok
+test agent_copy::retained::tests::refusal_keeps_actual_partial_file_and_cannot_return_or_retry ... ok
+test agent_copy::retained::tests::wrong_snapshot_consumes_fresh_result_without_reissuing_original ... ok
+test agent_copy::tests::dirty_baseline_is_identical_in_independent_copies_without_source_mutation ... ok
+test agent_copy::tests::packed_linked_worktree_capture_and_existing_destination_are_safe ... Preparing worktree (detached HEAD f2b62fb)
+HEAD is now at f2b62fb baseline
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 349 filtered out; finished in 6.17s
+

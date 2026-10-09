@@ -1,0 +1,27 @@
+{
+  "name": "worker-dispatch",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "worker_dispatch::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T09:37:22.507Z",
+  "finishedAt": "2026-10-09T09:37:23.092Z",
+  "durationMs": 585,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "5eb64aac9844b891bb7b439bc2fe2687eb1d6c027eae331bbfc357f720b4893e",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

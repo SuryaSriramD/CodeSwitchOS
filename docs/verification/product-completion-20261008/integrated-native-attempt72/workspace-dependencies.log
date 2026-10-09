@@ -1,0 +1,92 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "workspace_dependencies::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:184:9: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   184 |         mach_port_destroy(mach_task_self(), receiver); return 13;
+warning: codeswitch-providers@0.1.0:       |         ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:189:9: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   189 |         mach_port_destroy(mach_task_self(), receiver); return 14;
+warning: codeswitch-providers@0.1.0:       |         ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:192:47: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   192 |         posix_spawnattr_destroy(&attributes); mach_port_destroy(mach_task_self(), receiver); return 15;
+warning: codeswitch-providers@0.1.0:       |                                               ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:206:18: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   206 |     if (error) { mach_port_destroy(mach_task_self(), receiver); return 16; }
+warning: codeswitch-providers@0.1.0:       |                  ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:272:5: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   272 |     mach_port_destroy(mach_task_self(), receiver);
+warning: codeswitch-providers@0.1.0:       |     ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: 5 warnings generated.
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: 47914a6ffdbf173c5986d7d3c349d078aeb8c0b634215196c1f3a21dbda397ec
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:184:9: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   184 |         mach_port_destroy(mach_task_self(), receiver); return 13;
+warning: codeswitch-providers@0.1.0:       |         ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:189:9: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   189 |         mach_port_destroy(mach_task_self(), receiver); return 14;
+warning: codeswitch-providers@0.1.0:       |         ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:192:47: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   192 |         posix_spawnattr_destroy(&attributes); mach_port_destroy(mach_task_self(), receiver); return 15;
+warning: codeswitch-providers@0.1.0:       |                                               ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:206:18: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   206 |     if (error) { mach_port_destroy(mach_task_self(), receiver); return 16; }
+warning: codeswitch-providers@0.1.0:       |                  ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:272:5: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   272 |     mach_port_destroy(mach_task_self(), receiver);
+warning: codeswitch-providers@0.1.0:       |     ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: 5 warnings generated.
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1011 filtered out; finished in 0.00s
+

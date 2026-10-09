@@ -1,0 +1,28 @@
+{
+  "name": "workspace-dependencies",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "workspace_dependencies::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T09:37:21.938Z",
+  "finishedAt": "2026-10-09T09:37:22.504Z",
+  "durationMs": 565,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "ef5336d89b8f11f90dea9cd56a0d6c1d5cdc68d5a92d3fba7c6cc756f1e16f41",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

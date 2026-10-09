@@ -1,0 +1,27 @@
+{
+  "name": "agent-copy",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-workspace",
+    "--lib",
+    "agent_copy::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T09:30:34.433Z",
+  "finishedAt": "2026-10-09T09:30:45.935Z",
+  "durationMs": 11502,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "d224264424ee74e32ad9afed96a09f86c163c46dd4044e416c9a264c3d57b98d",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

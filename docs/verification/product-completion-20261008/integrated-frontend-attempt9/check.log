@@ -1,0 +1,143 @@
+{
+  "command": [
+    "pnpm",
+    "check"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ pnpm test:packaging && pnpm typecheck && pnpm test && pnpm test:ide-services && pnpm build
+$ node --test scripts/runner-packaging.test.mjs scripts/release-evidence.test.mjs scripts/qualification-run.test.mjs scripts/editor-host.test.mjs scripts/native-environment.test.mjs scripts/release-archive-preflight.test.mjs scripts/release-compatibility.test.mjs scripts/release-candidate.test.mjs scripts/release-identity.test.mjs
+✔ primary RPC retains the real port and relays unchanged buffers with transfer lists (4.265458ms)
+✔ opaque parent origins normalize outbound addressing without weakening admission (0.309416ms)
+✔ RPC permits a full 8 MiB frame, then fails closed on an oversized frame (0.19825ms)
+✔ RPC byte-rate is shared across directions and never drops or delays excess frames (0.120542ms)
+✔ RPC frame rate uses a rolling second and admits new frames only after expiry (7.166958ms)
+✔ unexpected structured RPC data or extra transferred ports closes the boundary (0.216458ms)
+✔ ordinary controls remain limited to 512 KiB independently of RPC (4.462917ms)
+✔ trusted initialization preserves the Map and its transferred ports (0.245875ms)
+✔ nested worker ports are preserved while duplicate IDs fail closed (0.141917ms)
+✔ shutdown fences ports and handlers before ACK and ignores queued worker creation (0.169458ms)
+✔ shutdown before bootstrap is acknowledged and permanently prevents bootstrap revival (0.070625ms)
+✔ foreign windows cannot bootstrap or stop the host and pagehide stops everything (0.085125ms)
+✔ additional primary ports cannot bypass the proxy or revive a stopped host (0.065ms)
+✔ generated artifacts match pinned bootstrap and exact inline-script CSP hash (118.664333ms)
+✔ a trusted stop remains available when the control traffic budget is saturated (0.763916ms)
+✔ malformed bootstrap and queued nested ports are closed without worker revival (0.1085ms)
+✔ real MessageChannels transfer and detach binary RPC frames in both directions (21.278916ms)
+✔ independent checkouts use separate stable caches, including nested invocation and path aliases (12.531958ms)
+✔ explicit target/toolchain environment is retained without changing the caller (0.137958ms)
+✔ non-macOS builds keep Cargo default target selection (0.056291ms)
+✔ only known, distinct suites are selected; serial native includes desktop and retains all failures (0.723917ms)
+✔ records all independent results, hashes logs, and refuses to overwrite a prior attempt (25.690875ms)
+✔ source drift stops subsequent commands and prevents passing qualification (11.838709ms)
+✔ interruption cannot become success even if the child reports exit zero (25.899083ms)
+✔ signal before startup runs no command and records explicit not-run results (23.994375ms)
+✔ preserves in-progress evidence if recorder fails before a completed result (13.902834ms)
+✔ rejects source paths and parent symlink redirection before executing (5.233792ms)
+✔ actual child records stdout/stderr, nonzero exit and startup failure without a shell (65.74775ms)
+✔ plain bundle compatibility is read-only and never publication authority (23.3735ms)
+✔ links are rejected rather than silently copied or omitted (11.255041ms)
+✔ traversal, alternate roots, Unicode and unrepresentable USTAR names are rejected (0.228708ms)
+✔ actual candidate packs deterministic plain USTAR and exact unsigned handoff, never publication authority (151.771458ms)
+✔ USTAR long names use bounded prefix fields and unsupported names never truncate (0.282708ms)
+✔ file links and case aliases are refused without output reservation (21.658292ms)
+✔ changed original file content leaves a partial exclusive archive and cannot retry/adopt it (6.650666ms)
+✔ lost successful reply recovers only read-only unsigned status and never overwrites the original destination (33.906708ms)
+✔ stale passive resource, changed source and changed evidence references refuse before output effects (14.996167ms)
+✔ exact schema2 byte order matches the shared native fixture and metadata cannot smuggle credentials or unsafe numbers (0.435833ms)
+✔ candidate channel and sequence must match the exact pre-sign bundle identity (21.671584ms)
+✔ output inside the bundle is refused and incomplete or forged status never grants execution (4.012209ms)
+✔ passive binary parser binds independent app/helper UUIDs and explicit unsupported activation (9.038625ms)
+✔ v9 exact protocol set refuses an older v8-only or unknown future helper (0.344333ms)
+✔ architecture, load-command, range and section bounds fail closed before large allocations (0.40025ms)
+✔ missing/duplicate identities and foreign capability sections are rejected (0.160542ms)
+✔ unknown flags, reserved bytes, versions and active ordinary claims are not accepted (0.691708ms)
+✔ exclusive resource generation matches actual artifacts and reset removes stale claims (50.046ms)
+✔ symlink/hardlink artifacts never become packaging compatibility inputs (27.642583ms)
+✔ missing binary never silently reuses a previously generated resource (43.811417ms)
+✔ evidence detects modified, deleted and untracked source while excluding generated and documentation changes (1794.359875ms)
+✔ source-scoped discovery retains every source category including untracked wire fixtures and lock files (693.38475ms)
+✔ evidence records symbolic link identity without reading its target (681.549292ms)
+✔ schema 2 captures exact checkout, lockfiles, and declared and observed tools without remote credentials (395.558709ms)
+✔ branch and commit changes invalidate captured identity even when source bytes are unchanged (1435.034458ms)
+✔ staged identity and renamed paths are captured without line-oriented Git parsing (1088.052917ms)
+✔ lockfile and Rust toolchain changes invalidate the source content digest (1050.87575ms)
+✔ shared wire fixtures invalidate evidence while prose and metadata sidecars do not (1035.923625ms)
+✔ both source captures and their provenance are validated before comparison (379.043167ms)
+✔ historical schema-1 snapshots retain source-only semantics but cannot issue new attestations (742.496292ms)
+✔ check validation requires real scope and evidence shape, without imposing suite counts (0.904291ms)
+✔ manifest verification rehashes receipts and optionally the exact application (375.540209ms)
+✔ missing, changed and uncaptured receipt files cannot substantiate manifest checks (373.148959ms)
+✔ receipt symlinks cannot escape the repository or substitute for a captured regular file (367.72725ms)
+✔ installed acceptance cannot be carried from a different candidate and signature evidence is mandatory (386.465667ms)
+✔ schema-1 manifests remain verifiable with explicit historical limitations (372.12375ms)
+✔ CLI attests an ad-hoc signed fixture and keeps unperformed installed acceptance explicit (2138.17125ms)
+✔ packaging identity agrees with native fixture but never includes rollout or authority (8.614375ms)
+✔ explicit descriptor rejects inferred channels, unsafe sequence and mismatched binaries (0.237041ms)
+✔ development preparation and explicit reset remove any stale release identity (25.151625ms)
+✔ ordinary native test or development resource discovery never rewrites an existing release identity (22.249125ms)
+✔ failed explicit binary preparation preserves only the unprovisioned placeholder (30.884959ms)
+✔ actual passive parser and explicit producer match the shared resource bytes (30.862ms)
+✔ descriptor is bounded regular no-follow input, with no alias or directory reads (14.000708ms)
+✔ scoped native owner tests prepare their watchdog independently of desktop staging (1.948667ms)
+✔ only desktop compilation prepares the helper; test-program arguments have no authority (0.145875ms)
+✔ workspace, desktop package identities and globs cannot bypass staging (0.095ms)
+✔ runner target is explicit and its output never aliases the staged executable (0.734875ms)
+✔ Cargo target-directory precedence remains relative to invocation directory (0.100667ms)
+✔ Tauri debug and release, Cargo shorthand and bench choose the matching profile (0.172125ms)
+✔ explicit target forms and toolchain select the helper without shell interpolation (0.128875ms)
+✔ unsupported target/profile and ambiguous Tauri pass-through fail before staging (0.172958ms)
+✔ atomic staging records the copied bytes and avoids replacing an identical helper (29.638625ms)
+✔ invalid source preserves the last staged helper and rejects a symlink source (19.220583ms)
+✔ destination symlink is replaced without changing its referent (11.582875ms)
+✔ unsafe staging directory and failed replacement leave no temporary files (18.465084ms)
+✔ interrupted preparation cannot continue after a child exits successfully (843.739959ms)
+ℹ tests 85
+ℹ suites 0
+ℹ pass 85
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13432.148625
+$ pnpm --filter @codeswitchos/desktop typecheck
+$ tsc --noEmit
+$ pnpm --filter @codeswitchos/desktop test
+$ vitest run
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+ ❯ src/DirectConversation.test.tsx (61 tests | 1 failed) 7463ms
+     × stops only the displayed live turn and lets the user prepare a follow-up 114ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/DirectConversation.test.tsx > direct project conversation > stops only the displayed live turn and lets the user prepare a follow-up
+AssertionError: expected "vi.fn()" to be called once with arguments: [ { projectId: 'project-a', …(2) } ]
+
+Number of calls: 0
+
+ ❯ src/DirectConversation.test.tsx:142:22
+    140|     await userEvent.type(input(), "Next request");
+    141|     await userEvent.click(screen.getByRole("button", { name: "Stop Cod…
+    142|     expect(api.stop).toHaveBeenCalledExactlyOnceWith({ projectId: proj…
+       |                      ^
+    143|     await screen.findByRole("button", { name: "Send message" }); expec…
+    144|     expect(api.send).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 187 passed (188)
+      Tests  1 failed | 2649 passed | 1 skipped (2651)
+   Start at  15:04:13
+   Duration  156.28s (transform 10.07s, setup 23.90s, import 33.57s, tests 150.79s, environment 76.54s)
+
+/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @codeswitchos/desktop@0.1.0 test: `vitest run`
+Exit status 1
+[ELIFECYCLE] Test failed. See above for more details.
+[ELIFECYCLE] Command failed with exit code 1.

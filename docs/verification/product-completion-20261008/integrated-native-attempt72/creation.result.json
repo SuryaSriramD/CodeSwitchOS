@@ -1,0 +1,27 @@
+{
+  "name": "creation",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "creation::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T09:26:47.406Z",
+  "finishedAt": "2026-10-09T09:27:03.598Z",
+  "durationMs": 16191,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "faf6c4c76cd488b538480ac2fdcdba0beb4986a47007aa8fc4a146c0afd40e4e",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

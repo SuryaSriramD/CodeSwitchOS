@@ -280,10 +280,20 @@ impl Store {
 
     pub fn open(path: impl AsRef<Path>, key: &[u8; 32]) -> Result<Self> {
         let path = path.as_ref();
+        #[cfg(test)]
+        dispatch_gate::trace_open("store open: ensure parent");
         ensure_parent(path)?;
+        #[cfg(test)]
+        dispatch_gate::trace_open("store open: dispatch gate");
         let dispatch_gate = dispatch_gate::DispatchGate::open(path)?;
+        #[cfg(test)]
+        dispatch_gate::trace_open("store open: acquire gate");
         let guard = dispatch_gate.acquire()?;
+        #[cfg(test)]
+        dispatch_gate::trace_open("store open: keyed connection");
         let mut connection = open_keyed(path, key, false)?;
+        #[cfg(test)]
+        dispatch_gate::trace_open("store open: SQLite configuration");
         connection.busy_timeout(Duration::from_secs(5))?;
         connection.pragma_update(None, "foreign_keys", "ON")?;
         connection.pragma_update(None, "synchronous", "FULL")?;
@@ -294,7 +304,11 @@ impl Store {
         if !journal_mode.eq_ignore_ascii_case("wal") {
             return Err(Error::EncryptionUnavailable);
         }
+        #[cfg(test)]
+        dispatch_gate::trace_open("store open: migrate");
         let bootstrapped_here = migrate(&mut connection, key)?;
+        #[cfg(test)]
+        dispatch_gate::trace_open("store open: creation witness");
         let creation = if dispatch_gate.exclusively_created() && bootstrapped_here {
             Some(creation::CreationBinding::from_bootstrap(&connection, key)?)
         } else {

@@ -1,0 +1,119 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "workspace_jobs::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:184:9: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   184 |         mach_port_destroy(mach_task_self(), receiver); return 13;
+warning: codeswitch-providers@0.1.0:       |         ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:189:9: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   189 |         mach_port_destroy(mach_task_self(), receiver); return 14;
+warning: codeswitch-providers@0.1.0:       |         ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:192:47: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   192 |         posix_spawnattr_destroy(&attributes); mach_port_destroy(mach_task_self(), receiver); return 15;
+warning: codeswitch-providers@0.1.0:       |                                               ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:206:18: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   206 |     if (error) { mach_port_destroy(mach_task_self(), receiver); return 16; }
+warning: codeswitch-providers@0.1.0:       |                  ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:272:5: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   272 |     mach_port_destroy(mach_task_self(), receiver);
+warning: codeswitch-providers@0.1.0:       |     ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: 5 warnings generated.
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.71s
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:184:9: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   184 |         mach_port_destroy(mach_task_self(), receiver); return 13;
+warning: codeswitch-providers@0.1.0:       |         ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:189:9: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   189 |         mach_port_destroy(mach_task_self(), receiver); return 14;
+warning: codeswitch-providers@0.1.0:       |         ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:192:47: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   192 |         posix_spawnattr_destroy(&attributes); mach_port_destroy(mach_task_self(), receiver); return 15;
+warning: codeswitch-providers@0.1.0:       |                                               ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:206:18: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   206 |     if (error) { mach_port_destroy(mach_task_self(), receiver); return 16; }
+warning: codeswitch-providers@0.1.0:       |                  ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:272:5: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   272 |     mach_port_destroy(mach_task_self(), receiver);
+warning: codeswitch-providers@0.1.0:       |     ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: 5 warnings generated.
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 28 tests
+test workspace_jobs::recovery_desktop::tests::active_started_and_recovered_intents_cannot_be_cancelled ... ok
+test workspace_jobs::recovery_desktop::tests::commit_guards_reject_scope_changes_even_after_preflight ... ok
+test workspace_jobs::recovery_desktop::tests::empty_pages_missing_operations_and_cursor_scope_are_bounded ... ok
+test workspace_jobs::recovery_desktop::tests::never_started_old_core_intent_can_be_cancelled_only_from_new_current_assessment ... ok
+test workspace_jobs::recovery_desktop::tests::old_scope_cannot_use_historical_fast_path_and_fresh_core_can_inspect ... ok
+test workspace_jobs::recovery_desktop::tests::original_intent_cancel_receipt_and_reopen_are_read_only_and_exact ... ok
+test workspace_jobs::recovery_desktop::tests::original_service_binding_cannot_substitute_a_different_wrapped_operation ... ok
+test workspace_jobs::recovery_desktop::tests::saved_cancellation_must_match_current_settlement_evidence ... ok
+test workspace_jobs::recovery_desktop::tests::scope_assignment_operation_and_revision_substitution_is_denied ... ok
+test workspace_jobs::tests::authority_change_while_keychain_waits_prevents_create ... ok
+test workspace_jobs::tests::cancellation_and_changed_plan_block_before_volume_effects ... ok
+test workspace_jobs::tests::corrupt_archive_never_provisions_and_preserves_recorded_capture ... ok
+test workspace_jobs::tests::inconsistent_child_command_or_lifecycle_identity_is_rejected_before_effects ... ok
+test workspace_jobs::tests::journals_exact_assignment_and_team_capture_before_any_effect ... ok
+test workspace_jobs::tests::original_creation::callback_failure_cannot_reconstruct_an_original_from_its_pending_record ... ok
+test workspace_jobs::tests::original_creation::changed_active_generation_or_deletion_fence_consumes_original_without_launch ... ok
+test workspace_jobs::tests::original_creation::changed_original_job_body_refuses_even_when_pending_identity_is_unchanged ... ok
+test workspace_jobs::tests::original_creation::exact_original_create_can_launch_once_and_duplicate_cannot_replace_it ... ok
+test workspace_jobs::tests::original_creation::foreign_service_or_core_allocation_and_changed_request_refuse_before_callback ... ok
+test workspace_jobs::tests::original_creation::lost_original_create_reply_and_restart_never_mint_launch_owner ... ok
+test workspace_jobs::tests::original_creation::revoked_core_and_changed_native_root_refuse_before_callback ... ok
+test workspace_jobs::tests::original_creation::simultaneous_original_creates_allow_only_one_launch_callback ... ok
+test workspace_jobs::tests::original_creation::view_only_create_and_dropped_original_remain_historical ... ok
+test workspace_jobs::tests::panicking_owner_preserves_reconciliation_and_drops_held_handles ... ok
+test workspace_jobs::tests::renderer_cannot_supply_actor_roots_keys_or_resource_ids ... ok
+test workspace_jobs::tests::scoped_preparation_authenticates_capture_and_holds_workspace_without_granting_execution ... ok
+test workspace_jobs::tests::second_worker_cannot_silently_use_newly_selected_baseline ... ok
+test workspace_jobs::tests::uncertain_create_retains_original_ids_and_never_replays_on_retry_or_restart ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 1920 filtered out; finished in 5.09s
+

@@ -1,0 +1,218 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-providers",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:184:9: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   184 |         mach_port_destroy(mach_task_self(), receiver); return 13;
+warning: codeswitch-providers@0.1.0:       |         ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:189:9: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   189 |         mach_port_destroy(mach_task_self(), receiver); return 14;
+warning: codeswitch-providers@0.1.0:       |         ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:192:47: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   192 |         posix_spawnattr_destroy(&attributes); mach_port_destroy(mach_task_self(), receiver); return 15;
+warning: codeswitch-providers@0.1.0:       |                                               ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:206:18: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   206 |     if (error) { mach_port_destroy(mach_task_self(), receiver); return 16; }
+warning: codeswitch-providers@0.1.0:       |                  ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:272:5: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   272 |     mach_port_destroy(mach_task_self(), receiver);
+warning: codeswitch-providers@0.1.0:       |     ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: 5 warnings generated.
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.65s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_providers-9c59a650770eb83f)
+
+running 130 tests
+test admission::tests::acknowledgment_cannot_cross_turn_account_revision_or_expiry ... ok
+test admission::tests::subscription_label_does_not_prove_precedence_or_profile ... ok
+test admission::tests::unknown_charge_never_admits_unattended_work ... ok
+test connection::inspection::tests::absent_and_unrecognized_fields_never_assume_safe_defaults ... ok
+test connection::inspection::tests::executable_measurement_rejects_aliases_nonfiles_and_detects_changed_bytes ... ok
+test connection::inspection::tests::forwarded_credential_selectors_are_presence_only ... ok
+test connection::inspection::tests::summary_never_reflects_secrets_or_claims_complete_configuration ... ok
+test connection::inspection::tests::version_probe_preserves_explicit_path_for_launcher_interpreters ... ok
+test connection::ordinary::tests::actual_account_changes_the_frozen_route_digest ... ok
+test connection::ordinary::tests::credential_route_needs_effective_config_not_cached_login ... ok
+test connection::ordinary::tests::custom_provider_and_endpoint_routes_never_qualify ... ok
+test connection::ordinary::tests::unsupported_startup_never_executes_the_provided_program ... ok
+test connection::probe::tests::changed_account_and_contradictory_late_notification_reject_completed_sequence ... ok
+test connection::probe::tests::fixed_frames_fragmented_responses_and_allowlisted_facts_do_not_grant_qualification ... ok
+test connection::probe::tests::requests_wrong_responses_bounds_and_late_partial_frames_fail_closed ... ok
+test connection::tests::cached_chatgpt_identity_is_not_active_when_provider_does_not_require_openai_auth ... ok
+test connection::tests::missing_or_invalid_identity_is_never_replaced_by_anonymous_fingerprint ... ok
+test connection::tests::mixed_api_and_cloud_configuration_never_claims_subscription_identity ... ok
+test connection::tests::official_identity_is_masked_and_provider_scoped_without_execution_claims ... ok
+test connection::tests::status_versions_never_echo_arbitrary_stdout ... ok
+test connection::tests::unauthenticated_unknown_and_malformed_reports_stay_distinct ... ok
+test connection::transport::tests::claude_checks_exact_status_arguments_and_accepts_documented_signed_out_exit ... ok
+test connection::transport::tests::claude_rejects_malformed_and_inconsistent_exit_status_without_leaking_output ... ok
+test connection::transport::tests::codex_status_protocol_has_only_three_allowlisted_methods_and_refuses_server_requests ... ok
+test connection::transport::tests::contradictory_or_external_auth_notifications_invalidate_subscription_status ... ok
+test connection::transport::tests::inspection_rejects_identity_drift_wrong_ids_errors_and_trailing_auth_change ... ok
+test connection::transport::tests::inspection_uses_only_fixed_non_inference_methods_and_no_refresh ... ok
+test connection::transport::tests::malformed_result_tail_and_truncated_eof_fail_even_after_matching_response ... ok
+test connection::transport::tests::mismatched_duplicate_and_late_responses_are_not_accepted_as_current_status ... ok
+test connection::transport::tests::raw_bytes_and_notification_floods_are_bounded ... ok
+test connection::transport::tests::rpc_failures_have_fixed_diagnostics_and_never_echo_provider_errors ... ok
+test connection::transport::tests::timeouts_and_nonterminating_status_processes_cannot_produce_observations ... ok
+test discovery::tests::all_six_topologies_include_same_provider_triples ... ok
+test discovery::tests::does_not_search_relative_path_entries_or_nonexecutables ... ok
+test framing::tests::decodes_chunked_utf8_and_multiple_crlf_frames ... ok
+test framing::tests::unterminated_lines_are_bounded_and_transport_failures_are_sticky ... ok
+test history::tests::history_canonical_response_digest_ignores_object_key_insertion_order_only ... ok
+test history::tests::history_capture_rejects_incomplete_summary_duplicate_items_and_empty_projection ... ok
+test history::tests::history_changed_executable_identity_refuses_capture_without_new_process ... ok
+test history::tests::history_changed_selected_metadata_rejects_capture ... ok
+test history::tests::history_fixture_deadline_refusal_does_not_create_an_owner ... ok
+test history::tests::history_frame_stream_message_and_original_deadline_limits_fail_closed ... ok
+test history::tests::history_invalid_query_and_cursor_are_rejected_before_child_creation ... ok
+test history::tests::history_known_passive_startup_notices_are_discarded_without_authority ... ok
+test history::tests::history_legacy_fake_process_captures_exact_projection_without_mutation_methods ... ok
+test history::tests::history_listing_refuses_nonprogressing_original_cursor ... ok
+test history::tests::history_listing_rejects_wrong_project_duplicate_ids_and_output_bounds ... ok
+test history::tests::history_omissions_are_explicit_and_never_execute_or_open_payload_paths ... ok
+test history::tests::history_paginated_capture_rejects_cursor_loops_duplicates_and_foreign_turns ... ok
+test history::tests::history_paginated_fake_process_exhausts_full_items_and_binds_response_digest ... ok
+test history::tests::history_projection_cap_is_checked_before_appending_and_preserves_prior_text ... ok
+test history::tests::history_protocol_failures_never_echo_raw_errors_or_answer_provider_requests ... ok
+test history::tests::history_query_binding_changes_for_explicit_archived_filter_and_runtime ... ok
+test history::tests::history_runtime_version_accepts_only_the_existing_stable_numeric_grammar ... ok
+test history::tests::history_source_identity_cannot_be_substituted_even_inside_trusted_module ... ok
+test history::tests::history_strict_json_rejects_duplicate_nested_keys_deep_and_nonobject_frames ... ok
+test history::tests::history_success_requires_eof_without_late_request_response_or_nonzero_exit ... ok
+test ordinary_runtime_owner::claude_input::tests::bounded_native_claude_input_rejects_invalid_content_and_settings ... ok
+test ordinary_runtime_owner::claude_input::tests::launch_identity_settings_resume_and_duplicate_flags_refuse_without_mutation ... ok
+test ordinary_runtime_owner::claude_input::tests::lost_frame_or_replacement_process_cannot_rebuild_native_claude_input ... ok
+test ordinary_runtime_owner::claude_input::tests::native_claude_frame_uses_original_cursor_and_exact_real_replay_once ... ok
+test ordinary_runtime_owner::claude_input::tests::pending_failed_metadata_and_original_stop_never_produce_claude_input ... ok
+test ordinary_runtime_owner::endpoint_fileport_probe::tests::child_entry ... ok
+test ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor ... FAILED
+test ordinary_runtime_owner::endpoint_fileport_probe::tests::malformed_original_transfer_cannot_supply_custody ... FAILED
+test ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody ... FAILED
+test ordinary_runtime_owner::guarded::tests::actual_local_guarded_process_retains_one_owner_and_has_no_legacy_write_escape ... ok
+test ordinary_runtime_owner::guarded::tests::changed_configuration_consumes_original_spawn_attempt_without_replacement ... ok
+test ordinary_runtime_owner::guarded::tests::fixed_factory_retains_actual_runtime_wrapper_and_disjoint_configuration ... ok
+test ordinary_runtime_owner::guarded::tests::namespace_credential_and_symlink_drift_are_not_silent_profile_changes ... ok
+test ordinary_runtime_owner::guarded::tests::responses_factory_binds_exact_secret_configuration_without_proxy_environment ... ok
+test ordinary_runtime_owner::local_peer::tests::another_local_client_and_another_original_allocation_are_refused ... ok
+test ordinary_runtime_owner::local_peer::tests::exited_original_and_changed_native_proof_never_verify ... ok
+test ordinary_runtime_owner::local_peer::tests::lost_original_birth_cannot_be_filled_from_a_later_peer_observation ... ok
+test ordinary_runtime_owner::local_peer::tests::original_live_child_socket_is_kernel_bound_and_revalidated ... ok
+test ordinary_runtime_owner::local_peer::tests::replaced_child_socket_never_reuses_original_peer_observation ... ok
+test ordinary_runtime_owner::tests::account_config_duplicate_and_partial_startup_fail_without_reconstruction ... ok
+test ordinary_runtime_owner::tests::actual_new_thread_mints_only_one_bound_initial_frame ... ok
+test ordinary_runtime_owner::tests::changed_and_oversized_slices_cannot_send_and_stop_is_irreversible ... ok
+test ordinary_runtime_owner::tests::claimed_owner_drop_never_adopts_an_old_process_identity ... ok
+test ordinary_runtime_owner::tests::claude_process_observation_cannot_invent_exact_organization_identity ... ok
+test ordinary_runtime_owner::tests::codex_metadata_reads_original_process_twice_and_never_sends_turn ... ok
+test ordinary_runtime_owner::tests::explicit_credential_environment_never_enters_metadata_path ... ok
+test ordinary_runtime_owner::tests::lost_frame_or_mismatched_thread_reply_cannot_restart_original_setup ... ok
+test ordinary_runtime_owner::tests::original_process_accepts_only_its_claimed_frame_once ... ok
+test ordinary_runtime_owner::tests::replacement_process_with_identical_launch_cannot_adopt_original_claim ... ok
+test ordinary_runtime_owner::tests::separately_authorized_legacy_process_cannot_be_promoted_to_admission ... ok
+test ordinary_runtime_owner::tests::startup_stop_before_or_after_first_metadata_write_never_reopens_input ... ok
+test ordinary_startup::coordinator_recipe::tests::family_restricted_candidate_does_not_fall_back_to_any_host_or_family ... ok
+test ordinary_startup::egress_recipe::tests::distinct_policy_never_mutates_signedout_guard_or_permits_arbitrary_addresses ... ok
+test ordinary_startup::protocol::tests::account_drift_at_either_read_never_becomes_signed_out_evidence ... ok
+test ordinary_startup::protocol::tests::complete_signed_out_exchange_is_fixed_bounded_evidence_without_authority ... ok
+test ordinary_startup::protocol::tests::duplicate_foreign_unsolicited_or_pipelined_frames_stickily_fence_the_exchange ... ok
+test ordinary_startup::protocol::tests::missing_wrong_or_duplicate_write_receipt_cannot_complete_the_exchange ... ok
+test ordinary_startup::protocol::tests::nested_duplicate_configuration_key_is_not_last_value_wins ... ok
+test ordinary_startup::protocol::tests::oversized_or_truncated_output_and_post_complete_output_fail_closed ... ok
+test ordinary_startup::protocol::tests::provider_reply_before_write_ack_never_reconstructs_or_reissues_input ... ok
+test ordinary_startup::protocol::tests::residual_routes_controls_or_layers_never_qualify_metadata ... ok
+test ordinary_startup::recipe::tests::fixed_recipe_has_no_thread_model_login_or_removed_flag_control ... ok
+test ordinary_startup::responses_recipe::tests::effective_provider_account_or_override_drift_is_not_qualified ... ok
+test ordinary_startup::responses_recipe::tests::fixed_responses_recipe_preserves_auth_and_disables_alternate_transports ... ok
+test protocol::tests::child_input_empty_text_and_malformed_result_have_distinct_meanings ... ok
+test protocol::tests::claude_fixture_preserves_child_parent_and_result_is_not_validation ... ok
+test protocol::tests::codex_fixture_preserves_approval_identity_and_interruption ... ok
+test protocol::tests::genuine_agent_message_start_is_typed_and_spoofed_method_remains_unsupported ... ok
+test protocol::tests::malformed_and_oversized_input_never_becomes_an_event ... ok
+test protocol::tests::unknown_completion_status_is_not_success_and_handshake_has_no_inference ... ok
+test protocol::tests::unknown_messages_and_responses_do_not_retain_credentials ... ok
+test qualification::tests::checkpoint_rejection_never_exposes_a_partial_measurement_or_starts_next_phase ... ok
+test qualification::tests::measures_two_exact_files_without_executing_and_detects_replacement ... ok
+test qualification::tests::rejects_aliases_nonexecutable_and_missing_paths ... ok
+test qualification::tests::single_file_policy_measurement_never_runs_the_executable_and_detects_replacement ... ok
+test runner::retained_observation::tests::external_reaper_fences_the_original_pid_before_negative_signal ... ok
+test runner::retained_observation::tests::original_complete_output_is_borrowed_repeatedly_without_reap_or_new_child ... ok
+test runner::retained_observation::tests::post_spawn_setup_failure_retains_the_exact_original_child_fenced ... ok
+test runner::retained_observation::tests::stopped_and_truncated_originals_never_become_positive_observations ... ok
+test runner::stream_tests::first_sink_error_fences_callbacks_but_does_not_backpressure_cleanup ... ok
+test runner::stream_tests::grace_deadline_preserves_queued_bytes_for_post_kill_drain ... ok
+test runner::stream_tests::termination_grace_pumps_a_tail_larger_than_the_bounded_stream_queue ... ok
+test runner::tests::anchored_spawn_rejects_a_nondirectory_descriptor ... ok
+test runner::tests::anchored_spawn_uses_held_object_after_its_path_is_replaced ... ok
+test runner::tests::captures_both_pipes_and_exit_status_without_shell_interpolation ... ok
+test runner::tests::complete_stream_and_group_cleanup_do_not_prove_descendant_quiescence ... ok
+test runner::tests::ignored_termination_escalates_without_blocking_on_inherited_pipes ... ok
+test runner::tests::invalid_paths_rejected_before_spawn ... ok
+test runner::tests::large_final_output_is_fully_drained_or_explicitly_counted_as_discarded ... ok
+test runner::tests::leader_exit_does_not_leave_background_work_running ... ok
+test runner::tests::polling_an_exited_leader_keeps_its_pid_reserved_until_group_cleanup ... ok
+test runner::tests::runaway_output_is_bounded_and_cancellable ... ok
+test runner::tests::stop_and_drop_clean_up_cooperating_descendants ... ok
+
+failures:
+
+---- ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor stdout ----
+
+thread 'ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor' (9896829) panicked at crates/providers/src/ordinary_endpoint_fileport_probe.rs:30:9:
+assertion `left == right` failed: fixed fileport probe stage failed; no containment qualification
+  left: 17
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- ordinary_runtime_owner::endpoint_fileport_probe::tests::malformed_original_transfer_cannot_supply_custody stdout ----
+
+thread 'ordinary_runtime_owner::endpoint_fileport_probe::tests::malformed_original_transfer_cannot_supply_custody' (9896831) panicked at crates/providers/src/ordinary_endpoint_fileport_probe.rs:30:9:
+assertion `left == right` failed: fixed fileport probe stage failed; no containment qualification
+  left: 17
+ right: 0
+
+---- ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody stdout ----
+
+thread 'ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody' (9896833) panicked at crates/providers/src/ordinary_endpoint_fileport_probe.rs:30:9:
+assertion `left == right` failed: fixed fileport probe stage failed; no containment qualification
+  left: 17
+ right: 0
+
+
+failures:
+    ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor
+    ordinary_runtime_owner::endpoint_fileport_probe::tests::malformed_original_transfer_cannot_supply_custody
+    ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody
+
+test result: FAILED. 127 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.00s
+
+error: test failed, to rerun pass `-p codeswitch-providers --lib`

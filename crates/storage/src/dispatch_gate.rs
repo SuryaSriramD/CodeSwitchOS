@@ -22,6 +22,20 @@ const DIRECTORY: &str = ".codeswitch-dispatch";
 const WAIT: Duration = Duration::from_secs(5);
 const POLL: Duration = Duration::from_millis(5);
 
+// Diagnostic state is per calling test thread and never exists in production.
+#[cfg(test)]
+thread_local! {
+    static OPEN_STAGE: std::cell::Cell<&'static str> = const { std::cell::Cell::new("not started") };
+}
+#[cfg(test)]
+pub(crate) fn trace_open(stage: &'static str) {
+    OPEN_STAGE.with(|current| current.set(stage));
+}
+#[cfg(test)]
+pub(crate) fn opening_stage() -> &'static str {
+    OPEN_STAGE.with(std::cell::Cell::get)
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct Identity {
     device: u64,
@@ -90,6 +104,8 @@ impl Drop for WorkspaceLifecycleGuard<'_> {
 
 impl DispatchGate {
     pub(crate) fn open(path: &Path) -> Result<Self> {
+        #[cfg(test)]
+        trace_open("dispatch open: canonicalize parent");
         let parent_path = fs::canonicalize(
             path.parent()
                 .filter(|p| !p.as_os_str().is_empty())
@@ -97,6 +113,8 @@ impl DispatchGate {
         )?;
         let filename = path.file_name().ok_or(Error::InvalidInput)?;
         let database_path = parent_path.join(filename);
+        #[cfg(test)]
+        trace_open("dispatch open: parent descriptor");
         let parent = open_dir(&parent_path)?;
         let parent_identity = Identity::of(&parent)?;
         // Create the database leaf before SQLite opens it, retaining a no-follow
@@ -104,6 +122,8 @@ impl DispatchGate {
         let name = cstring(filename)?;
         // Only this successful O_EXCL can supply current-open creation
         // provenance. An existing zero-byte file is deliberately not fresh.
+        #[cfg(test)]
+        trace_open("dispatch open: exclusive database leaf");
         let (database, exclusively_created) = match open_at(
             &parent,
             &name,
@@ -112,25 +132,35 @@ impl DispatchGate {
         ) {
             Ok(file) => (file, true),
             Err(Error::Io(error)) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                #[cfg(test)]
+                trace_open("dispatch open: existing database leaf");
                 (open_at(&parent, &name, libc::O_RDWR, 0)?, false)
             }
             Err(error) => return Err(error),
         };
+        #[cfg(test)]
+        trace_open("dispatch: validate database");
         validate_file(&database, false)?;
         let database_identity = Identity::of(&database)?;
         let directory_name = CString::new(DIRECTORY).expect("static path");
+        #[cfg(test)]
+        trace_open("dispatch open: create lock directory");
         let created = unsafe { libc::mkdirat(parent.as_raw_fd(), directory_name.as_ptr(), 0o700) };
         if created != 0
             && std::io::Error::last_os_error().kind() != std::io::ErrorKind::AlreadyExists
         {
             return Err(std::io::Error::last_os_error().into());
         }
+        #[cfg(test)]
+        trace_open("dispatch: open lock directory");
         let directory = open_at(
             &parent,
             &directory_name,
             libc::O_RDONLY | libc::O_DIRECTORY,
             0,
         )?;
+        #[cfg(test)]
+        trace_open("dispatch: validate lock directory");
         validate_directory(&directory)?;
         let directory_identity = Identity::of(&directory)?;
         let digest = Sha256::digest(
@@ -142,7 +172,11 @@ impl DispatchGate {
             .concat(),
         );
         let lock_name = CString::new(format!("{}.lock", hex::encode(digest))).expect("hex path");
+        #[cfg(test)]
+        trace_open("dispatch open: create lock leaf");
         let lock = open_at(&directory, &lock_name, libc::O_RDWR | libc::O_CREAT, 0o600)?;
+        #[cfg(test)]
+        trace_open("dispatch: validate lock leaf");
         validate_file(&lock, true)?;
         let lock_identity = Identity::of(&lock)?;
         let gate = Self {
@@ -184,6 +218,8 @@ impl DispatchGate {
         ))
         .map_err(|_| Error::InvalidInput)?;
         let lock = open_at(&self.directory, &name, libc::O_RDWR | libc::O_CREAT, 0o600)?;
+        #[cfg(test)]
+        trace_open("dispatch: validate lock leaf");
         validate_file(&lock, true)?;
         let identity = Identity::of(&lock)?;
         if unsafe { libc::flock(lock.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
@@ -208,7 +244,11 @@ impl DispatchGate {
         self.verify()?;
         // A fresh descriptor for EVERY acquisition is essential: dup/try_clone
         // shares an open-file description and can defeat same-process exclusion.
+        #[cfg(test)]
+        trace_open("dispatch: existing lock leaf");
         let lock = open_at(&self.directory, &self.lock_name, libc::O_RDWR, 0)?;
+        #[cfg(test)]
+        trace_open("dispatch: validate lock leaf");
         validate_file(&lock, true)?;
         if Identity::of(&lock)? != self.lock_identity {
             return Err(Error::DispatchIdentityChanged);
@@ -260,6 +300,8 @@ impl DispatchGate {
     }
 
     pub(crate) fn verify(&self) -> Result<()> {
+        #[cfg(test)]
+        trace_open("dispatch verify: canonicalize original database and parent");
         if fs::canonicalize(&self.database_path)? != self.database_path
             || Identity::of(&open_dir(
                 self.database_path.parent().ok_or(Error::InvalidInput)?,
@@ -268,16 +310,24 @@ impl DispatchGate {
             return Err(Error::DispatchIdentityChanged);
         }
         validate_file(&self.database, false)?;
+        #[cfg(test)]
+        trace_open("dispatch verify: current database descriptor");
         let database = OpenOptions::new()
             .read(true)
             .custom_flags(libc::O_NOFOLLOW | libc::O_CLOEXEC | libc::O_NONBLOCK)
             .open(&self.database_path)?;
+        #[cfg(test)]
+        trace_open("dispatch: validate database");
         validate_file(&database, false)?;
         if Identity::of(&database)? != self.database_identity {
             return Err(Error::DispatchIdentityChanged);
         }
+        #[cfg(test)]
+        trace_open("dispatch verify: retained lock directory");
         validate_directory(&self.directory)?;
         let directory_name = CString::new(DIRECTORY).expect("static path");
+        #[cfg(test)]
+        trace_open("dispatch: open lock directory");
         let directory = open_at(
             &self.parent,
             &directory_name,
@@ -287,7 +337,11 @@ impl DispatchGate {
         if Identity::of(&directory)? != self.directory_identity {
             return Err(Error::DispatchIdentityChanged);
         }
+        #[cfg(test)]
+        trace_open("dispatch: existing lock leaf");
         let lock = open_at(&self.directory, &self.lock_name, libc::O_RDWR, 0)?;
+        #[cfg(test)]
+        trace_open("dispatch: validate lock leaf");
         validate_file(&lock, true)?;
         if Identity::of(&lock)? != self.lock_identity {
             return Err(Error::DispatchIdentityChanged);

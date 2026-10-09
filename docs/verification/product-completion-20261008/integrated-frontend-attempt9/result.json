@@ -1,0 +1,14 @@
+{
+  "command": [
+    "pnpm",
+    "check"
+  ],
+  "startedAt": "2026-10-09T09:33:30.369Z",
+  "finishedAt": "2026-10-09T09:37:02.338Z",
+  "exitCode": 1,
+  "signal": null,
+  "interrupted": false,
+  "status": "failed",
+  "sourceStable": true,
+  "logSha256": "1ecaa4365d4ee950e8b27fb56d90518ad39ee8a0d306afa494f14c1eb20c6695"
+}
