@@ -1,0 +1,26 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Diff in /Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator/src/ordinary_history_send_startup_tests.rs:774:
+     f.assert_held();
+ }
+ 
+-#[path = "ordinary_history_send_responses_tests.rs"]
+-mod responses_tests;
+ #[path = "ordinary_history_send_claude_tests.rs"]
+ mod claude;
++#[path = "ordinary_history_send_responses_tests.rs"]
++mod responses_tests;
+ 

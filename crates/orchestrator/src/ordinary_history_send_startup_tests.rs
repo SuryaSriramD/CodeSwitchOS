@@ -774,7 +774,7 @@ fn fresh_claim_requires_exact_retained_original_request_root_revision() {
     f.assert_held();
 }
 
-#[path = "ordinary_history_send_responses_tests.rs"]
-mod responses_tests;
 #[path = "ordinary_history_send_claude_tests.rs"]
 mod claude;
+#[path = "ordinary_history_send_responses_tests.rs"]
+mod responses_tests;
