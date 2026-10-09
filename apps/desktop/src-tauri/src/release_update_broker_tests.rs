@@ -227,3 +227,59 @@ fn original_stop_is_available_before_worker_setup_and_never_changes_request_iden
             .attempted
     );
 }
+
+#[test]
+fn stop_acknowledges_while_original_begin_waits_on_locked_runtime() {
+    let fixture = Fixture::new();
+    let activity = NativeActivity::new();
+    let broker = Arc::new(ReleaseUpdateBroker::new(Arc::clone(&activity)));
+    let runtime = fixture.runtime();
+    let locked_runtime = runtime.lock().unwrap();
+    let original = Arc::clone(&broker);
+    let original_runtime = Arc::clone(&runtime);
+    let start = thread::spawn(move || original.begin(&original_runtime));
+    let deadline = Instant::now() + Duration::from_secs(3);
+    loop {
+        if matches!(broker.state.try_lock(), Err(TryLockError::WouldBlock)) {
+            break;
+        }
+        assert!(Instant::now() < deadline, "original begin never entered");
+        thread::yield_now();
+    }
+    let (sender, receiver) = std::sync::mpsc::channel();
+    let original = Arc::clone(&broker);
+    let cancel = thread::spawn(move || {
+        sender.send(original.cancel(original.request)).unwrap();
+    });
+    let requested = receiver.recv_timeout(Duration::from_secs(3));
+    // Always release and join the actual blocked caller, including when testing
+    // a regression. No fixture thread is abandoned on an assertion failure.
+    drop(locked_runtime);
+    start.join().unwrap().unwrap();
+    cancel.join().unwrap();
+    let requested = requested
+        .expect("Stop waited for original runtime extraction")
+        .unwrap();
+    assert_eq!(requested.request_id, broker.request);
+    assert_eq!(requested.stage, Stage::StoppedRecoveryRequired);
+    assert!(!requested.original_thread_joined);
+    assert!(requested.observation.is_none());
+    assert!(!requested.activity_settled && !requested.installation_available);
+    let final_status = joined(&broker);
+    assert_eq!(final_status.stage, Stage::StoppedRecoveryRequired);
+    let state = broker.state.lock().unwrap();
+    assert!(
+        !state
+            .original
+            .as_ref()
+            .unwrap()
+            .slot()
+            .verification
+            .lock()
+            .unwrap()
+            .attempted
+    );
+    let captured = activity.collect().unwrap().observe().unwrap();
+    assert_eq!(captured.entries().len(), 1);
+    assert_eq!(captured.entries()[0].state, State::Held);
+}
