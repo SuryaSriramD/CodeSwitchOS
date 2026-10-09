@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, mkdir, writeFile, readFile, readdir, lstat, realpath, rm, symlink, link } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, readdir, lstat, realpath, rm, rename, symlink, link } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { gunzipSync } from 'node:zlib';
@@ -37,8 +37,8 @@ async function fileList(app, directory = app, prefix = '') {
 async function fixture(t) {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'codeswitch-candidate-fixture-')));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const app = join(root, 'CodeSwitchOS.app'), mac = join(app, 'Contents/MacOS'), resources = join(app, 'Contents/Resources');
-  await mkdir(mac, { recursive: true }); await mkdir(resources);
+  const app = join(root, 'CodeSwitchOS.app'), mac = join(app, 'Contents/MacOS'), resources = join(app, 'Contents/Resources/resources');
+  await mkdir(mac, { recursive: true }); await mkdir(resources, { recursive: true });
   await writeFile(join(mac, 'codeswitch-desktop'), binary('application'), { mode: 0o755 });
   await writeFile(join(mac, 'codeswitch-runner-sidecar'), binary('helper'), { mode: 0o755 });
   await writeFile(join(app, 'Contents/Info.plist'), 'synthetic fixture; no publisher or bundle identity proof');
@@ -138,11 +138,12 @@ test('lost successful reply recovers only read-only unsigned status and never ov
   await assert.rejects(inspectReleaseCandidate(f.output));
 });
 test('stale passive resource, changed source and changed evidence references refuse before output effects', async t => {
-  for (const change of ['resource', 'source', 'evidence']) {
+  for (const change of ['resource', 'resource-path', 'source', 'evidence']) {
     const f = await fixture(t);
     if (change === 'resource') {
-      const path = join(f.app, 'Contents/Resources/release-compatibility.json'), value = JSON.parse(await readFile(path)); value.application.buildUuid = '03'.repeat(16); await writeFile(path, JSON.stringify(value));
-    } else await writeFile(join(f.root, change === 'source' ? 'source.txt' : 'qualification.log'), 'changed');
+      const path = join(f.app, 'Contents/Resources/resources/release-compatibility.json'), value = JSON.parse(await readFile(path)); value.application.buildUuid = '03'.repeat(16); await writeFile(path, JSON.stringify(value));
+    } else if (change === 'resource-path') await rename(join(f.app, 'Contents/Resources/resources/release-compatibility.json'), join(f.app, 'Contents/Resources/release-compatibility.json'));
+    else await writeFile(join(f.root, change === 'source' ? 'source.txt' : 'qualification.log'), 'changed');
     await assert.rejects(createReleaseCandidate(f)); await assert.rejects(lstat(f.output), { code: 'ENOENT' });
   }
 });

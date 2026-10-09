@@ -121,7 +121,7 @@ export function canonicalManifestBytes(payload) {
 async function capabilitiesAt(app) {
   const application = await readCapabilities(join(app, 'Contents/MacOS/codeswitch-desktop'), 'application');
   const helper = await readCapabilities(join(app, 'Contents/MacOS/codeswitch-runner-sidecar'), 'helper');
-  const resource = JSON.parse((await readBounded(join(app, 'Contents/Resources/release-compatibility.json'), 16 * 1024)).bytes);
+  const resource = JSON.parse((await readBounded(join(app, 'Contents/Resources/resources/release-compatibility.json'), 16 * 1024)).bytes);
   const expected = { format: 1, platform: 'macos_aarch64', application, helper };
   if (!equal(resource, expected) || !equal(application.version, helper.version) || !equal(application.runnerProtocols, helper.runnerProtocols)) throw fail();
   return expected;
