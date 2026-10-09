@@ -1,0 +1,39 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "inbox_ingestion::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: 82a39e256b76aaa6f6554f83560547f45a3643722cf62c1b21899a61b831a461
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-19e4cf815ebcfe5c)
+
+running 9 tests
+test inbox_ingestion::tests::blocked_batch_keeps_status_responsive_and_lock_until_drop_stop_finishes ... ok
+test inbox_ingestion::tests::coverage_remembers_earlier_page_errors_without_claiming_global_sync ... ok
+test inbox_ingestion::tests::duplicate_start_and_shutdown_before_start_never_create_another_owner ... ok
+test inbox_ingestion::tests::fenced_owner_stops_and_never_polls_again ... ok
+test inbox_ingestion::tests::historical_trigger_count_is_not_backlog_or_execution_and_serializes_actual_wire ... ok
+test inbox_ingestion::tests::independent_check_discovery_never_changes_team_sweep_totals ... ok
+test inbox_ingestion::tests::operational_failure_keeps_prior_coverage_and_retries_without_new_owner ... ok
+test inbox_ingestion::tests::trigger_backlog_accumulates_separately_and_resets_on_the_next_fair_pass ... ok
+test inbox_ingestion::tests::trigger_failure_keeps_successful_ingestion_visible_without_claiming_classification ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 855 filtered out; finished in 2.43s
+

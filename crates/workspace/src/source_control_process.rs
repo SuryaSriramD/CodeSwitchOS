@@ -145,6 +145,7 @@ impl GitEngine {
             command.env("GIT_OPTIONAL_LOCKS", "0");
         }
         let guard = before_spawn()?;
+        super::launch_observation::note_attempt();
         let child = command.spawn();
         drop(guard); // Preserve caller's admission gate through the actual spawn.
         let mut child = OwnedChild(child.map_err(ScmError::Io)?, false);

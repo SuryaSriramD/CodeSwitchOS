@@ -1,0 +1,27 @@
+{
+  "name": "desktop-export",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "chat_export::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T05:44:51.640Z",
+  "finishedAt": "2026-10-09T05:44:54.819Z",
+  "durationMs": 3179,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "f52631d69168121c60dc7c14cef2e7f73d79e37c60f395e8c6861d18f754f427",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

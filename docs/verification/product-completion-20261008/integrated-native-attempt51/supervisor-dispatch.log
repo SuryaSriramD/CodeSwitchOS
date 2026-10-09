@@ -1,0 +1,58 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "supervisor_dispatch::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: 82a39e256b76aaa6f6554f83560547f45a3643722cf62c1b21899a61b831a461
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-19e4cf815ebcfe5c)
+
+running 10 tests
+test supervisor_dispatch::tests::blocked_stop_and_exact_retry_create_no_reconciliation_or_execution_authority ... ok
+test supervisor_dispatch::tests::closed_activity_refuses_new_supervisor_but_exact_original_history_remains ... ok
+test supervisor_dispatch::tests::dropping_actual_ticket_retains_receipt_without_recreating_authority ... ok
+test supervisor_dispatch::tests::duplicate_comparison_binds_selection_phase_and_current_revisions ... ok
+test supervisor_dispatch::tests::eligibility_blocked_requests_reject_oversized_review_before_retention_or_equality ... ok
+test supervisor_dispatch::tests::full_request_shape_is_checked_before_runtime_lock_access ... FAILED
+test supervisor_dispatch::tests::lost_supervisor_outer_handoff_retains_native_activity ... ok
+test supervisor_dispatch::tests::never_owned_blocked_history_allows_later_registration_but_owned_phases_do_not ... ok
+test supervisor_dispatch::tests::queued_stop_sets_original_token_before_any_worker_can_be_scheduled ... ok
+test supervisor_dispatch::tests::shutdown_reaches_every_original_pending_request ... ok
+
+failures:
+
+---- supervisor_dispatch::tests::full_request_shape_is_checked_before_runtime_lock_access stdout ----
+
+thread '<unnamed>' (5468105) panicked at apps/desktop/src-tauri/src/supervisor_dispatch_tests.rs:163:9:
+fixture runtime lock poison
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'supervisor_dispatch::tests::full_request_shape_is_checked_before_runtime_lock_access' (5468104) panicked at apps/desktop/src-tauri/src/supervisor_dispatch_tests.rs:171:5:
+assertion `left == right` failed
+  left: "The original supervisor request is retained. Execution or process completion does not establish reconciliation."
+ right: "A bounded stable supervisor request with valid identifiers is required."
+
+
+failures:
+    supervisor_dispatch::tests::full_request_shape_is_checked_before_runtime_lock_access
+
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 854 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `-p codeswitch-desktop --lib`

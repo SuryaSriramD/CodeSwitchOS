@@ -1,0 +1,27 @@
+{
+  "name": "native-activity",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T01:55:06.613Z",
+  "finishedAt": "2026-10-09T05:43:54.498Z",
+  "durationMs": 13727904,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "f586e9c12603949f040c01e243e814a79f3bd2a5b32618217c6090a47b6b3ee9",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

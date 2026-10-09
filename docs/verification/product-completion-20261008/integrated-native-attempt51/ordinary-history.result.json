@@ -1,0 +1,27 @@
+{
+  "name": "ordinary-history",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-08T19:01:48.138Z",
+  "finishedAt": "2026-10-08T19:02:28.486Z",
+  "durationMs": 40348,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "421ff201fc22087eab47d4e53a7aadab0206d652bdd0a093b479b0668e4265f8",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

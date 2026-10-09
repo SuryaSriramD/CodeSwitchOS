@@ -1,0 +1,27 @@
+{
+  "name": "startup",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "startup::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T05:44:50.418Z",
+  "finishedAt": "2026-10-09T05:44:51.043Z",
+  "durationMs": 624,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "23fb6e6478960dbef71977394296b57daa8a64931281a3d1a1997e445a53e40a",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

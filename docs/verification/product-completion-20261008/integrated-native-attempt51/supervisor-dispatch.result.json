@@ -1,0 +1,27 @@
+{
+  "name": "supervisor-dispatch",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "supervisor_dispatch::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T05:44:45.709Z",
+  "finishedAt": "2026-10-09T05:44:46.376Z",
+  "durationMs": 666,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "b7da79c1379d05d29d2a78f6daa078f2a7e1ec2e1d04f34f898172c67da32d18",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

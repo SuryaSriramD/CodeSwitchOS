@@ -1,0 +1,27 @@
+{
+  "name": "inbox",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "inbox_ingestion::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T05:44:46.378Z",
+  "finishedAt": "2026-10-09T05:44:50.415Z",
+  "durationMs": 4036,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "66d6d03fe031b6715189103d4355f627e3a91047ad766dfc7a891bcb8303d453",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

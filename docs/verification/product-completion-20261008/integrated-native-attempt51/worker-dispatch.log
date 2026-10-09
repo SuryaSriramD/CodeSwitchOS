@@ -1,0 +1,34 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "worker_dispatch::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s
+Private runner staged: 82a39e256b76aaa6f6554f83560547f45a3643722cf62c1b21899a61b831a461
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-19e4cf815ebcfe5c)
+
+running 4 tests
+test worker_dispatch::activity_boundary_tests::closed_epoch_refuses_new_worker_and_exact_history_stays_read_only ... ok
+test worker_dispatch::activity_boundary_tests::lost_outer_handoff_keeps_exact_worker_resource_ticket ... ok
+test worker_dispatch::tests::completed_owner_drop_keeps_saved_dispatch_and_never_restores_configuration ... ok
+test worker_dispatch::tests::discarded_queued_owner_is_reconciliation_and_retains_exact_request ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 860 filtered out; finished in 0.06s
+

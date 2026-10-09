@@ -18,6 +18,8 @@ use std::{
 };
 use tauri::State;
 const LIMIT: usize = 64;
+const INVALID_REQUEST: &str =
+    "A bounded stable supervisor request with valid identifiers is required.";
 const UNAVAILABLE:&str="Supervisor execution is unavailable until the exact read-only runtime has complete native qualification.";
 const RETAINED:&str="The original supervisor request is retained. Execution or process completion does not establish reconciliation.";
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
@@ -90,7 +92,7 @@ impl SupervisorDispatch {
         runtime: &Arc<Mutex<DesktopRuntime>>,
         request: PrepareSupervisorRequest,
     ) -> Result<Preparation, String> {
-        request.validate_shape().map_err(|_| RETAINED)?;
+        request.validate_shape().map_err(|_| INVALID_REQUEST)?;
         {
             let state = self.inner.lock().map_err(|_| RETAINED)?;
             if let Some(prior) = state.requests.get(&request.command_id) {
@@ -338,9 +340,7 @@ pub(crate) async fn prepare_supervisor_turn(
     state: State<'_, DesktopState>,
     request: PrepareSupervisorRequest,
 ) -> Result<SupervisorDispatchView, String> {
-    request
-        .validate_shape()
-        .map_err(|_| "A bounded stable supervisor request with valid identifiers is required.")?;
+    request.validate_shape().map_err(|_| INVALID_REQUEST)?;
     let runtime = state.startup.runtime()?;
     let broker = Arc::clone(&state.supervisor_dispatch);
     let original = match broker.original(&runtime, request)? {

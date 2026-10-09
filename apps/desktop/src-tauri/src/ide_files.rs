@@ -303,6 +303,7 @@ fn existing_entry(
 /// callback/worker exists in `change`; this does not settle editor/PTY/Git work.
 /// Private fields, no Clone/Serde or constructor outside this native module.
 pub(crate) struct NativeFileCompletion {
+    _no_git_launches: codeswitch_workspace::source_control::NoGitLaunches,
     original: Uuid,
     resources: Arc<crate::native_activity::resources::Resources>,
 }
@@ -346,6 +347,9 @@ fn observe_entry(
     {
         return Err("Native file activity no longer matches its exact original input".into());
     }
+    // Includes every synchronous working-copy/reservation/readback guard, not
+    // just the filesystem callback. Git launch attempts cannot imply settlement.
+    let launches = codeswitch_workspace::source_control::GitLaunchObservation::begin();
     let backend = Backend::from_activity(activity.resources())?;
     let mut native_result = None;
     let reply = backend
@@ -390,10 +394,13 @@ fn observe_entry(
                 && serde_json::to_value(&view.request).map_err(err)?
                     == serde_json::to_value(request).map_err(err)?
             {
-                Some(NativeFileCompletion {
-                    original: request.command_id,
-                    resources: Arc::clone(activity.resources()),
-                })
+                launches
+                    .finish()
+                    .map(|no_git_launches| NativeFileCompletion {
+                        _no_git_launches: no_git_launches,
+                        original: request.command_id,
+                        resources: Arc::clone(activity.resources()),
+                    })
             } else {
                 None
             };

@@ -173,6 +173,14 @@ fn full_request_shape_is_checked_before_runtime_lock_access() {
         "A bounded stable supervisor request with valid identifiers is required."
     );
     assert!(broker.views().unwrap().is_empty());
+    assert!(broker
+        .activity
+        .collect()
+        .unwrap()
+        .observe()
+        .unwrap()
+        .entries()
+        .is_empty());
 }
 
 #[test]

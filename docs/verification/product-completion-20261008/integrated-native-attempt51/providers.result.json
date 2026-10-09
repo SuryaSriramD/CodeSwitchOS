@@ -1,0 +1,25 @@
+{
+  "name": "providers",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-providers",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T00:06:53.821Z",
+  "finishedAt": "2026-10-09T01:55:06.608Z",
+  "durationMs": 6492799,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "80de23e2efb8cc2d74845908e1e70c12bfee7e23a26d1d5c5a6d45401fe5f437",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

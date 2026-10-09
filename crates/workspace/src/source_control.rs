@@ -18,8 +18,11 @@ use std::{
 
 #[path = "source_control_history.rs"]
 mod history;
+#[path = "source_control_launch_observation.rs"]
+mod launch_observation;
 #[path = "source_control_parse.rs"]
 mod parse;
+pub use launch_observation::{GitLaunchObservation, NoGitLaunches};
 #[path = "source_control_process.rs"]
 mod process;
 #[path = "source_control_reconciliation.rs"]
