@@ -42,6 +42,8 @@ mod tests {
             41 => "audit trailer type differs",
             42 => "audit trailer is incomplete",
             43 => "audit sender is not the original child",
+            44 => "receive exceeds bound despite exact declared inline size",
+            45 => "receive exceeds bound with a different declared inline size",
             _ => "other fixed probe stage",
         };
         assert_eq!(
