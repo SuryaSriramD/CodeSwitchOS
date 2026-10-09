@@ -1,0 +1,58 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.44s
+Private runner staged: 54558b5ff43d47eb1db4dec1c2770a26d1449a063c5ee6adbb3efdd5d94d3ed9
+    Checking codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+error[E0433]: cannot find `execution_receipts` in `crate`
+   --> crates/storage/src/ordinary_archive_domain_accounting.rs:474:30
+    |
+474 |                 match crate::execution_receipts::authenticated_archive_exclusion(
+    |                              ^^^^^^^^^^^^^^^^^^ unresolved import
+    |
+help: a similar path exists
+    |
+474 |                 match crate::commit_engine::execution_receipts::authenticated_archive_exclusion(
+    |                              +++++++++++++++
+help: consider importing this module
+    |
+  3 + use crate::commit_engine::execution_receipts;
+    |
+help: if you import `execution_receipts`, refer to it directly
+    |
+474 -                 match crate::execution_receipts::authenticated_archive_exclusion(
+474 +                 match execution_receipts::authenticated_archive_exclusion(
+    |
+
+error: unused import: `archive_exclusion::authenticated_archive_exclusion`
+  --> crates/storage/src/execution_receipts.rs:13:16
+   |
+13 | pub(crate) use archive_exclusion::authenticated_archive_exclusion;
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-D unused-imports` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `codeswitch-storage` (lib) due to 2 previous errors

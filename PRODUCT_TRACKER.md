@@ -6,6 +6,8 @@ Updated: 9 October 2026
 
 ## Current completion baseline
 
+Native attempt 59 on exact source `c1a2bd1` passed formatting and stopped during compilation on a wrong module path in the new archive exclusion call. The caller now uses the existing `commit_engine::execution_receipts` registration; the consequent unused-import error needs no suppression. Source snapshots are stable and **all runtime suites remain not run**. [Retained compile result](docs/verification/product-completion-20261008/integrated-native-attempt59/result.json).
+
 Native attempt 58 on exact source `c89c612` passed formatting, built the SDK-based provider observer/private runner and stopped during all-target compilation on a missing borrow in a new materialization test fixture. The fixture now passes the required string reference; **every runtime scope remains not run**. Source snapshots are unchanged. [Retained compile result](docs/verification/product-completion-20261008/integrated-native-attempt58/result.json).
 
 The same source's full application check passed **84** packaging cases, TypeScript and **2,614** UI/contract tests across **185** files (one skipped). IDE services recorded **18 passed / two debugger-startup failures**, so the overall check failed and the frontend build was not reached. An unchanged isolated rerun with local socket access passed all **20** IDE service cases. Preserve both environments' results; this is not a complete `pnpm check` pass. [Full restricted run](docs/verification/product-completion-20261008/integrated-frontend-attempt7/result.json), [isolated IDE rerun](docs/verification/product-completion-20261008/ide-services-recheck-attempt1/result.json).

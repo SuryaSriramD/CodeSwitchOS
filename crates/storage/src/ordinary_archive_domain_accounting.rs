@@ -471,7 +471,7 @@ pub(super) fn capture(
                 // A current key name is not source exclusion evidence. Only
                 // the exact storage-attested original and complete write set
                 // can exclude an otherwise uninventoried, unrelated commit.
-                match crate::execution_receipts::authenticated_archive_exclusion(
+                match crate::commit_engine::execution_receipts::authenticated_archive_exclusion(
                     c,
                     key,
                     &command,
