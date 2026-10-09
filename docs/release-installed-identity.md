@@ -28,6 +28,16 @@ development, mismatched sequence/channel, or mismatched build resources before
 reserving its output directory. Evidence still must include the exact resource
 file, and the final whole app archive/content comparisons remain in place.
 
+The generated repository resource follows the existing compatibility resource's
+ignore convention. `sourceSnapshot` uses `git ls-files --cached --others
+--exclude-standard` over source scopes: an ignored generated resource is omitted
+unless deliberately tracked. Its actual bundled bytes are separately covered by
+the application file list/hash. Ordinary Cargo/test/development discovery uses
+`reset=false` and preserves an existing bounded regular resource byte for byte;
+only explicit Tauri packaging resets/rebuilds it. Packaging must not run against
+a source-frozen qualification artifact concurrently: the final bundle/resource
+reread and recorded artifact hash must still identify the reviewed candidate.
+
 The next native owner must reuse the original held `InstalledSource`, measure
 the *loaded* main image UUID independently, match passive resource/compatibility
 bytes to the held actual app/helper files, and evaluate the fixed app/helper
@@ -47,7 +57,7 @@ Global install exclusion, all-writer quiescence, live compatible previous bundle
 and backup, exact replacement approval, launch health, signing/notarization and
 installed acceptance are still independent unfulfilled gates.
 
-This checkpoint has source-only fixtures: 6 Node resource cases, 1 new candidate
+This checkpoint has source-only fixtures: 7 Node resource cases, 1 new candidate
 case and 3 native passive-parser cases. Only syntax/format/diff checks were run
 locally. No existing app was read, packaged, copied or launched; no signing,
 backup, download, native build, or user-store operation was performed.
