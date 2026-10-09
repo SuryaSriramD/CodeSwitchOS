@@ -6,6 +6,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:pat
 import { fileURLToPath } from 'node:url';
 import { createCandidateArchive } from './release-candidate-archive.mjs';
 import { readCapabilities } from './release-compatibility.mjs';
+import { releaseIdentity } from './release-identity.mjs';
 import { validateChecks, validateSnapshot } from './release-evidence.mjs';
 
 const MAX_JSON = 32 * 1024 ** 2, MAX_ARTIFACT = 2 * 1024 ** 3 + 10000 * 1024 + 10240;
@@ -118,12 +119,14 @@ export function canonicalManifestBytes(payload) {
   if (bytes.length > 16 * 1024) throw fail();
   return bytes;
 }
-async function capabilitiesAt(app) {
+async function capabilitiesAt(app, release) {
   const application = await readCapabilities(join(app, 'Contents/MacOS/codeswitch-desktop'), 'application');
   const helper = await readCapabilities(join(app, 'Contents/MacOS/codeswitch-runner-sidecar'), 'helper');
   const resource = JSON.parse((await readBounded(join(app, 'Contents/Resources/resources/release-compatibility.json'), 16 * 1024)).bytes);
   const expected = { format: 1, platform: 'macos_aarch64', application, helper };
   if (!equal(resource, expected) || !equal(application.version, helper.version) || !equal(application.runnerProtocols, helper.runnerProtocols)) throw fail();
+  const identity = JSON.parse((await readBounded(join(app, 'Contents/Resources/resources/release-identity.json'), 4096)).bytes);
+  if (!equal(identity, releaseIdentity({ format: 1, releaseSequence: release.releaseSequence, channel: release.channel, version: application.version }, application, helper))) throw fail();
   return expected;
 }
 
@@ -131,7 +134,7 @@ const artifacts = ['CodeSwitchOS.app.tar.gz', 'release-evidence.json', 'manifest
 export async function createReleaseCandidate({ app, evidence, sourceRoot, output, release }) {
   // No output effects until every input and handoff field has been checked.
   await namedRoot(sourceRoot); await namedRoot(app);
-  const initial = await evidenceAt(evidence, sourceRoot), capabilities = await capabilitiesAt(app);
+  const initial = await evidenceAt(evidence, sourceRoot), capabilities = await capabilitiesAt(app, release);
   if (initial.value.application.path !== app) throw fail();
   unsignedManifest(release, capabilities.application, { sha256: '0'.repeat(64), sizeBytes: 1 }, initial.raw.sha256);
   if (!isAbsolute(output) || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(basename(output)) || inside(app, output)) throw fail();
@@ -147,7 +150,7 @@ export async function createReleaseCandidate({ app, evidence, sourceRoot, output
     await directory.sync(); await originalDirectory(directory, output, identity);
     const archive = await createCandidateArchive({ app, destination: join(output, artifacts[0]), expectedFiles: initial.value.application.files });
     const final = await evidenceAt(evidence, sourceRoot);
-    if (final.raw.sha256 !== initial.raw.sha256 || !equal(await capabilitiesAt(app), capabilities)) throw fail();
+    if (final.raw.sha256 !== initial.raw.sha256 || !equal(await capabilitiesAt(app, release), capabilities)) throw fail();
     const payload = unsignedManifest(release, capabilities.application, archive, initial.raw.sha256);
     const manifestBytes = Buffer.from(`${JSON.stringify(payload, null, 2)}\n`), signingBytes = canonicalManifestBytes(payload);
     const files = [{ name: artifacts[0], sha256: archive.sha256, sizeBytes: archive.sizeBytes }];
