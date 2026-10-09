@@ -206,3 +206,49 @@ fn live_non_admission_and_same_uuid_changed_input_never_retire_from_missing_rows
         ActivityState::ReturnedRecoveryRequired
     );
 }
+
+#[test]
+fn synchronous_file_success_with_git_guard_probes_retains_live_activity() {
+    let mut f = FileFixture::new();
+    // Actual disposable repository only; the native guard performs its real Git
+    // probes. A completed file result is not descendant/process settlement.
+    assert!(std::process::Command::new("/usr/bin/git")
+        .env_clear()
+        .env("PATH", "/usr/bin:/bin")
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .arg("-C")
+        .arg(f.root.path())
+        .args(["init", "-q"])
+        .status()
+        .unwrap()
+        .success());
+    f.request.requested_binding = Some(
+        f.native
+            .service
+            .resolve_working_copy(&f.native.session, f.request.project_id, "original")
+            .unwrap()
+            .binding,
+    );
+    let response = perform_entry(f.original(&f.request), f.request.clone()).unwrap();
+    assert!(matches!(response, EntryChangeResponse::Completed(_)));
+    assert!(f.root.path().join("created.txt").is_file());
+    let saved = f
+        .native
+        .service
+        .inspect_file_entry(
+            &f.native.session,
+            f.request.project_id,
+            f.request.command_id,
+        )
+        .unwrap()
+        .unwrap();
+    assert_eq!(saved.phase, FileEntryPhase::Completed);
+    assert!(!saved.write_fence_retained);
+    let view = f.activity.collect().unwrap().observe().unwrap();
+    assert_eq!(view.entries().len(), 1);
+    assert_eq!(
+        view.entries()[0].state,
+        ActivityState::ReturnedRecoveryRequired
+    );
+}
