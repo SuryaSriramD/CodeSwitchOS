@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { gunzipSync } from 'node:zlib';
 import { readCapabilities } from './release-compatibility.mjs';
+import { releaseIdentity } from './release-identity.mjs';
 import { createCandidateArchive, ustarHeader } from './release-candidate-archive.mjs';
 import { createReleaseCandidate, inspectReleaseCandidate, unsignedManifest, canonicalManifestBytes } from './release-candidate.mjs';
 
@@ -44,6 +45,7 @@ async function fixture(t) {
   await writeFile(join(app, 'Contents/Info.plist'), 'synthetic fixture; no publisher or bundle identity proof');
   const application = await readCapabilities(join(mac, 'codeswitch-desktop'), 'application'), helper = await readCapabilities(join(mac, 'codeswitch-runner-sidecar'), 'helper');
   await writeFile(join(resources, 'release-compatibility.json'), JSON.stringify({ format: 1, platform: 'macos_aarch64', application, helper }));
+  await writeFile(join(resources, 'release-identity.json'), JSON.stringify(releaseIdentity({ format: 1, releaseSequence: release().releaseSequence, channel: release().channel, version: application.version }, application, helper)));
   await writeFile(join(root, 'source.txt'), 'source fixture'); await writeFile(join(root, 'qualification.log'), 'synthetic recorded outcome, not a real qualification');
   const input = { path: 'source.txt', kind: 'file', mode: (await lstat(join(root, 'source.txt'))).mode & 0o777, bytes: 14, sha256: hash('source fixture') };
   const git = { commit: null, branch: null, dirty: [] }, dependencies = [], toolchain = { platform: 'darwin', architecture: 'arm64',
@@ -159,6 +161,17 @@ test('exact schema2 byte order matches the shared native fixture and metadata ca
   for (const apiUrl of ['https://token@api.github.com/repos/a/b/releases/assets/1', 'https://api.github.com/repos/a/b/releases/assets/1?token=secret',
     'https://api.github.com/repos/a/b/releases/assets/01', 'https://api.github.com/repos/a/b/releases/assets/18446744073709551616', 'http://api.github.com/repos/a/b/releases/assets/1']) {
     assert.throws(() => unsignedManifest({ ...release(), download: { apiUrl } }, caps, artifact, 'c'.repeat(64)));
+  }
+});
+test('candidate channel and sequence must match the exact pre-sign bundle identity', async t => {
+  for (const change of ['channel', 'sequence', 'missing', 'development', 'uuid']) {
+    const f = await fixture(t), path = join(f.app, 'Contents/Resources/resources/release-identity.json');
+    if (change === 'channel') f.release.channel = 'stable';
+    else if (change === 'sequence') f.release.releaseSequence += 1;
+    else if (change === 'missing') await rm(path);
+    else if (change === 'development') await writeFile(path, JSON.stringify({ format: 0, status: 'development-unprovisioned' }));
+    else { const value = JSON.parse(await readFile(path)); value.helperBuildUuid = '03'.repeat(16); await writeFile(path, JSON.stringify(value)); }
+    await assert.rejects(createReleaseCandidate(f)); await assert.rejects(lstat(f.output), { code: 'ENOENT' });
   }
 });
 test('output inside the bundle is refused and incomplete or forged status never grants execution', async t => {

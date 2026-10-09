@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "releaseSequence": 12,
+  "channel": "local_beta",
+  "version": {"major": 0, "minor": 1, "patch": 0},
+  "platform": "macos_aarch64",
+  "applicationBuildUuid": "01010101010101010101010101010101",
+  "helperBuildUuid": "02020202020202020202020202020202"
+}
