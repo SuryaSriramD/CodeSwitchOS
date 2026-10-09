@@ -1,13 +1,19 @@
 //! Durable scoped Git findings; state matches do not settle lost process ownership.
 use super::*;
+use crate::project_lifecycle::{project_lifecycle_snapshot, ProjectLifecycleState};
 impl CoordinatorService {
     /// Native calls after excluding the original live owner. This never issues work,
     /// replays a command, transitions execution ownership, or proves quiescence.
+    /// A deletion-fenced request can return its previously authenticated findings
+    /// as history only; it cannot refresh local metadata or publish new findings.
     pub fn reconcile_source_control_operation(
         &self,
         session: &CoreSession,
         request: &ScmOperationLookup,
     ) -> Result<ScmOperation> {
+        // The same dispatch ownership spans local observation and publication.
+        // A separately checked lifecycle snapshot would leave a deletion race.
+        let gate = self.store.dispatch_guard().map_err(persist)?;
         catalog::project(self, session, &request.scope)?;
         let original = load(&self.store, request.request_id)?.ok_or_else(invalid)?;
         if original.view.project_id != request.scope.expected_project_id
@@ -17,6 +23,20 @@ impl CoordinatorService {
         }
         if original.view.phase != ScmOperationPhase::Unknown || original.stage != Stage::Finished {
             return Ok(original.view);
+        }
+        let lifecycle = project_lifecycle_snapshot(&self.store, original.view.project_id)?;
+        if lifecycle.state != ProjectLifecycleState::Active {
+            // load() has authenticated this exact original record and receipt.
+            // Do not reread its repository to recover an already published reply.
+            // Redacted/missing originals and damaged lifecycle authority refuse
+            // above; there is no unauthenticated historical fallback.
+            if original.view.reconciliation.is_some() {
+                return Ok(original.view);
+            }
+            return Err(Error::Permission(
+                "New Git findings are unavailable while project deletion is pending or complete."
+                    .into(),
+            ));
         }
         let execution = current(&self.store, session)?;
         let owner = execution
@@ -54,7 +74,6 @@ impl CoordinatorService {
         if evidence.settlement_verified || evidence.evidence_digest.len() != 64 {
             return Err(invalid());
         }
-        let gate = self.store.dispatch_guard().map_err(persist)?;
         catalog::project(self, session, &request.scope)?;
         let execution = current(&self.store, session)?;
         let owner = execution
@@ -103,6 +122,7 @@ impl CoordinatorService {
                 &[],
                 &[
                     project_guard(&request.scope),
+                    lifecycle.projection_guard,
                     ProjectionGuard {
                         key: execution::KEY.into(),
                         expected_revision: execution.revision,

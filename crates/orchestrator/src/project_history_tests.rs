@@ -1311,3 +1311,9 @@ fn pre_inventory_history_ack_uses_legacy_receipt_and_leaves_coverage_unmapped() 
 
 #[path = "project_history_discovery_tests.rs"]
 mod discovery_tests;
+
+#[path = "project_history_blob_intent_tests.rs"]
+mod blob_intent_tests;
+
+#[path = "project_history_lifecycle_tests.rs"]
+mod lifecycle_tests;

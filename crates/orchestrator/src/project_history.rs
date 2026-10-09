@@ -22,6 +22,8 @@ use codec::*;
 #[path = "project_history_context.rs"]
 mod context;
 pub use context::RetrievedProjectHistory;
+#[path = "project_history_blob_intent.rs"]
+mod blob_intent;
 #[path = "project_history_discovery.rs"]
 mod discovery;
 
@@ -144,7 +146,7 @@ impl CoordinatorService {
         request: &HistoryPreviewRequest,
     ) -> Result<PreparedHistoryPreview> {
         let _gate = self.store.dispatch_guard().map_err(persist)?;
-        selected(
+        active_selected(
             self,
             session,
             request.expected_project_id,
@@ -223,6 +225,13 @@ impl CoordinatorService {
             head.records.insert(*id, record);
             new_docs.push(doc);
         }
+        // Preserve exact expected references before physical publication. A
+        // failed final history save cannot make these bytes look unreferenced.
+        let lifecycle =
+            crate::project_lifecycle::active_project_fence(&self.store, head.project_id)?;
+        let mut guards = guards;
+        guards.push(lifecycle.projection_guard.clone());
+        blob_intent::retain(self, session, &gate, &head, preview, &lifecycle, &guards)?;
         // Validate every selected document/cap before publishing any blob.
         for doc in &new_docs {
             let expected = &head.records[&doc.id].blob;
@@ -289,6 +298,14 @@ impl CoordinatorService {
         if let Some(receipt) = duplicate(&self.store, prior.as_ref(), &mutation)? {
             return Ok(receipt);
         }
+        // Exact immutable receipt recovery above remains available. Fresh
+        // selection must bind the current deletion fence to its publication.
+        let lifecycle = crate::project_lifecycle::active_project_fence(
+            &self.store,
+            request.expected_project_id,
+        )?;
+        let mut guards = guards;
+        guards.push(lifecycle.projection_guard);
         check_revision(prior.as_ref(), request.expected_history_revision)?;
         if prior.as_ref().map_or(0, |s| s.head.selection_revision)
             != request.expected_selection_revision
@@ -356,7 +373,7 @@ impl CoordinatorService {
     ) -> Result<HistoryPage> {
         page(request.limit)?;
         let _gate = self.store.dispatch_guard().map_err(persist)?;
-        selected(
+        active_selected(
             self,
             session,
             request.expected_project_id,
@@ -411,7 +428,7 @@ impl CoordinatorService {
     ) -> Result<HistoryReadView> {
         page(request.limit)?;
         let _gate = self.store.dispatch_guard().map_err(persist)?;
-        selected(
+        active_selected(
             self,
             session,
             request.expected_project_id,
@@ -458,7 +475,7 @@ impl CoordinatorService {
             return Err(limit());
         }
         let _gate = self.store.dispatch_guard().map_err(persist)?;
-        selected(
+        active_selected(
             self,
             session,
             request.expected_project_id,
@@ -532,7 +549,7 @@ impl CoordinatorService {
             return Err(invalid());
         }
         let _gate = self.store.dispatch_guard().map_err(persist)?;
-        selected(
+        active_selected(
             self,
             session,
             request.expected_project_id,
@@ -727,6 +744,22 @@ fn selected(
     });
     Ok(guards)
 }
+/// Fresh content access only. Call while retaining the Store dispatch guard;
+/// any later publisher must retain these exact guards. Receipt recovery uses
+/// selected/registered directly and cannot reopen content access by itself.
+fn active_selected(
+    service: &CoordinatorService,
+    session: &CoreSession,
+    project: Uuid,
+    revision: u64,
+) -> Result<Vec<ProjectionGuard>> {
+    let mut guards = selected(service, session, project, revision)?;
+    guards.push(
+        crate::project_lifecycle::active_project_fence(&service.store, project)?.projection_guard,
+    );
+    Ok(guards)
+}
+
 fn validate_mutation(m: &HistoryMutationRequest) -> Result<()> {
     let scope = m.scope();
     if m.id().is_nil()

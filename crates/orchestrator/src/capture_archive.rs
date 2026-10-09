@@ -1,9 +1,13 @@
 //! Encrypted project baselines. Preparation and commit use Store briefly; publish performs all
-//! source/blob IO without holding a Store or UI lock. A durable manifest precedes blob publication.
+//! source traversal outside UI locks; each baseline blob effect holds its lifecycle dispatch gate.
+//! A durable manifest precedes blob publication.
 //! Records and snapshots grant no execution authority.
 pub(crate) mod codec;
 mod inventory;
 mod journal;
+mod lifecycle;
+#[cfg(test)]
+mod lifecycle_tests;
 use crate::{
     execution::{self, CoreSession, ExecutionAuthority},
     service::PROJECTION_KEY,
@@ -101,7 +105,8 @@ struct CaptureIntent {
     request: CaptureRequest,
     project: Project,
     core: CoreSession,
-    guards: [ProjectionGuard; 2],
+    guards: Vec<ProjectionGuard>,
+    lifecycle: Option<lifecycle::Binding>,
     request_digest: String,
     existing: Option<StoredCapture>,
 }
@@ -150,6 +155,12 @@ impl<'a> CaptureArchiveService<'a> {
         };
         // Receipt lookup deliberately precedes all source filesystem access and selection CAS.
         let existing = self.receipt(request, &request_digest)?;
+        let mut lifecycle = lifecycle::Binding::capture(
+            self,
+            request.expected_project_id,
+            project_guard.clone(),
+            core_guard.clone(),
+        )?;
         let mut resumed = None;
         let journal = previous;
         if existing.is_none() {
@@ -175,6 +186,11 @@ impl<'a> CaptureArchiveService<'a> {
                         "The project changed; start a new capture".into(),
                     ));
                 }
+                lifecycle = previous
+                    .lifecycle
+                    .clone()
+                    .ok_or_else(journal::interrupted)?;
+                lifecycle.check(self, request.expected_project_id)?;
                 match &previous.phase {
                     journal::CaptureJournalPhase::Publishing(stored) => {
                         resumed = Some(stored.as_ref().clone())
@@ -193,6 +209,7 @@ impl<'a> CaptureArchiveService<'a> {
                     &request_digest,
                     &project,
                     &project_guard,
+                    &lifecycle,
                 )?;
             }
         }
@@ -202,12 +219,40 @@ impl<'a> CaptureArchiveService<'a> {
                 request: request.clone(),
                 project,
                 core: session.clone(),
-                guards: [project_guard, core_guard],
+                guards: lifecycle.current_guards(core_guard),
+                lifecycle: Some(lifecycle),
                 request_digest,
                 existing,
             },
             resumed,
         })
+    }
+
+    /// Recover the exact completed command without opening source or encrypted content.
+    /// Historical acknowledgment remains available after a lifecycle fence; it grants no use.
+    pub fn recover_receipt(
+        &self,
+        session: &CoreSession,
+        request: &CaptureRequest,
+    ) -> Result<Option<CaptureReceipt>> {
+        let dispatch = self.store.dispatch_guard().map_err(persistence)?;
+        self.recover_receipt_with_dispatch(&dispatch, session, request)
+    }
+
+    pub(crate) fn recover_receipt_with_dispatch(
+        &self,
+        dispatch: &codeswitch_storage::DispatchGuard<'_>,
+        session: &CoreSession,
+        request: &CaptureRequest,
+    ) -> Result<Option<CaptureReceipt>> {
+        self.store
+            .validate_dispatch_guard(dispatch)
+            .map_err(persistence)?;
+        validate_request(request)?;
+        self.core_guard(session)?;
+        Ok(self
+            .receipt(request, &digest(request)?)?
+            .map(|stored| receipt(stored, true)))
     }
 
     /// Read durable metadata only. Call CaptureRecord::open outside the desktop mutex.
@@ -287,7 +332,6 @@ impl<'a> CaptureArchiveService<'a> {
         }
         let gate = self.store.dispatch_guard().map_err(persistence)?;
         self.core_guard(session)?;
-        let (_, project_guard) = self.project(preparation.request.expected_project_id)?;
         if let Some(existing) = self.receipt(&preparation.request, &preparation.request_digest)? {
             // A concurrently published different source observation must be reopened through prepare,
             // not reported as authenticated by the unrelated publication held by this caller.
@@ -300,8 +344,11 @@ impl<'a> CaptureArchiveService<'a> {
             }
             return Ok(receipt(existing, true));
         }
-        // Current project/core identity is required even for history. Original revision guards
-        // apply to a fresh mutation; later unrelated revisions cannot erase an exact receipt.
+        // Fresh publication requires the original lifecycle; exact completed metadata above
+        // does not open content or recreate effect authority.
+        self.check_live_intent(preparation)?;
+        self.authenticate_staged_publication(&gate, preparation, &published.stored)?;
+        let (_, project_guard) = self.project(preparation.request.expected_project_id)?;
         if project_guard != preparation.guards[0] {
             return Err(Error::StaleRevision {
                 expected: preparation.guards[0].expected_revision,
@@ -432,7 +479,7 @@ pub enum CapturePublicationBoundary {
 }
 
 impl CapturePreparation<'_> {
-    /// Capture and authenticate outside all Store/UI locks. Short journal writes bracket blob IO.
+    /// Traverse sources outside UI locks; bounded baseline blob calls retain the lifecycle gate.
     pub fn publish(self, blobs: &BlobStore) -> Result<PublishedCapture> {
         self.publish_inner(blobs, &mut |_| {})
     }
@@ -453,7 +500,8 @@ impl CapturePreparation<'_> {
     ) -> Result<PublishedCapture> {
         let service = CaptureArchiveService::new(self.store);
         if let Some(stored) = self.intent.existing.clone() {
-            let snapshot = stored.capture.open(blobs)?;
+            let guarded = lifecycle::PublicationGate::new(self.store, &self.intent, &stored);
+            let snapshot = stored.capture.open_guarded(blobs, &guarded)?;
             return Ok(PublishedCapture {
                 preparation: self.intent,
                 stored,
@@ -462,8 +510,9 @@ impl CapturePreparation<'_> {
         }
         if let Some(stored) = self.resumed.take() {
             // Validate only known encrypted objects. Never consult the source on a resumed command.
-            for chunk in &stored.capture.chunks {
-                if let Err(error) = blobs.get(chunk) {
+            let guarded = lifecycle::PublicationGate::new(self.store, &self.intent, &stored);
+            for index in 0..stored.capture.chunks.len() {
+                if let Err(error) = guarded.precheck(blobs, index)? {
                     match error {
                         codeswitch_storage::Error::Io(ref io) if io.kind() != std::io::ErrorKind::NotFound => return Err(persistence("Capture archive is temporarily unavailable; retry the same request")),
                         codeswitch_storage::Error::InvalidInput | codeswitch_storage::Error::BlobAuthenticationFailed | codeswitch_storage::Error::Io(_) => {
@@ -477,7 +526,7 @@ impl CapturePreparation<'_> {
             observer(CapturePublicationBoundary::ResumePrecheckComplete);
             // A second read can fail transiently after the typed precheck. The generic archive
             // decoder error cannot prove missing/corrupt bytes, so preserve the exact journal.
-            let snapshot = stored.capture.open(blobs).map_err(|_| {
+            let snapshot = stored.capture.open_guarded(blobs, &guarded).map_err(|_| {
                 persistence("Capture archive could not be reopened; retry the original request")
             })?;
             return Ok(PublishedCapture {
@@ -485,6 +534,10 @@ impl CapturePreparation<'_> {
                 stored,
                 snapshot,
             });
+        }
+        {
+            let _dispatch = self.store.dispatch_guard().map_err(persistence)?;
+            service.check_live_intent(&self.intent)?;
         }
         let snapshot = match capture(
             std::path::Path::new(&self.intent.project.root_path),
@@ -547,7 +600,8 @@ impl CapturePreparation<'_> {
         };
         service.stage_journal(&self.intent, &stored)?;
         observer(CapturePublicationBoundary::ManifestStaged);
-        let mut writer = ChunkWriter::new(Some(blobs), limit, observer);
+        let guarded = lifecycle::PublicationGate::new(self.store, &self.intent, &stored);
+        let mut writer = ChunkWriter::new_guarded(blobs, limit, observer, &guarded);
         snapshot
             .write_archive(&mut writer)
             .map_err(workspace_error)?;
@@ -559,8 +613,9 @@ impl CapturePreparation<'_> {
             return Err(integrity());
         }
         drop(snapshot);
-        let snapshot = stored.capture.open(blobs)?;
+        let snapshot = stored.capture.open_guarded(blobs, &guarded)?;
         observer(CapturePublicationBoundary::ArchiveAuthenticated);
+        guarded.check()?;
         Ok(PublishedCapture {
             preparation: self.intent,
             stored,
@@ -582,23 +637,35 @@ impl PublishedCapture {
 impl CaptureRecord {
     /// Authenticate and decode the exact archive without reading the user's source repository.
     pub fn open(&self, blobs: &BlobStore) -> Result<Snapshot> {
-        self.open_inner(blobs, None)
+        self.open_inner(blobs, None, None)
+    }
+    fn open_guarded(
+        &self,
+        blobs: &BlobStore,
+        gate: &lifecycle::PublicationGate<'_>,
+    ) -> Result<Snapshot> {
+        self.open_inner(blobs, None, Some(gate))
     }
     pub(crate) fn open_with_cancellation(
         &self,
         blobs: &BlobStore,
         stop: &codeswitch_workspace::VolumeCancellation,
     ) -> Result<Snapshot> {
-        self.open_inner(blobs, Some(stop))
+        self.open_inner(blobs, Some(stop), None)
     }
     fn open_inner(
         &self,
         blobs: &BlobStore,
         stop: Option<&codeswitch_workspace::VolumeCancellation>,
+        gate: Option<&lifecycle::PublicationGate<'_>>,
     ) -> Result<Snapshot> {
+        if let Some(gate) = gate {
+            gate.check()?;
+        }
         self.validate()?;
         let mut reader = ChunkReader {
             blobs,
+            gate,
             references: &self.chunks,
             next: 0,
             current: std::io::Cursor::new(Vec::new()),
@@ -634,6 +701,9 @@ impl CaptureRecord {
             codec::screen_output(&snapshot, stop)?;
         } else {
             screen_snapshot(&snapshot)?;
+        }
+        if let Some(gate) = gate {
+            gate.check()?;
         }
         Ok(snapshot)
     }

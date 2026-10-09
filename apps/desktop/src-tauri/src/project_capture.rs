@@ -149,6 +149,13 @@ impl ProjectCaptureJob {
         ) -> codeswitch_orchestrator::Result<ProjectBaselineView>,
     ) -> Result<ProjectBaselineView, String> {
         if self.publication.is_none() {
+            if let Some(view) = self
+                .service
+                .recover_project_baseline(&self.session, &self.request)
+                .map_err(|error| safe_error(&error.to_string()))?
+            {
+                return Ok(view);
+            }
             self.publication = Some(
                 self.service
                     .prepare_project_baseline(&self.session, &self.request)
@@ -253,6 +260,56 @@ mod tests {
     use codeswitch_storage::Store;
     use fs2::FileExt;
     use std::{fs, sync::mpsc, time::Duration};
+
+    #[test]
+    fn completed_retry_uses_metadata_only_after_lifecycle_fence_and_archive_loss() {
+        let (directory, runtime, request) = fixture();
+        let first = ProjectCaptureJob::prepare(Arc::clone(&runtime), request.clone())
+            .unwrap()
+            .run()
+            .unwrap();
+        let capture = {
+            let native = runtime.lock().unwrap();
+            native
+                .service
+                .capture_archives()
+                .record(first.selected.as_ref().unwrap().capture_id)
+                .unwrap()
+                .unwrap()
+        };
+        let store = Store::open(directory.path().join("state.db"), &[83; 32]).unwrap();
+        store.commit_with_inventory(
+            &codeswitch_orchestrator::project_lifecycle::project_lifecycle_key(request.expected_project_id),
+            0, "delete-after-completed-capture",
+            &serde_json::json!({"schema_version":1,"project_id":request.expected_project_id,"generation":1,"state":"deleted"}),
+            &[], &[], &[], &codeswitch_storage::CommitInventory::project(&request.expected_project_id.to_string(), 0),
+        ).unwrap();
+        for reference in capture.chunks {
+            fs::remove_file(
+                directory
+                    .path()
+                    .join("blobs")
+                    .join(format!("{}.blob", reference.hash)),
+            )
+            .unwrap();
+        }
+        fs::remove_dir_all(directory.path().join("source")).unwrap();
+        let retry = ProjectCaptureJob::prepare(Arc::clone(&runtime), request)
+            .unwrap()
+            .run_with(|_, _, _, _| {
+                panic!("completed recovery must not reopen or commit an archive")
+            })
+            .unwrap();
+        assert_eq!(retry.selection_revision, first.selection_revision);
+        assert_eq!(
+            retry.selected.unwrap().capture_id,
+            first.selected.unwrap().capture_id
+        );
+        assert_eq!(
+            ProjectCaptureJob::status(&runtime).unwrap().phase,
+            CapturePhase::Idle
+        );
+    }
 
     fn fixture() -> (
         tempfile::TempDir,

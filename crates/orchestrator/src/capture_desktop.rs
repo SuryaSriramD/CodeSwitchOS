@@ -93,27 +93,30 @@ impl CoordinatorService {
         session: &CoreSession,
         request: &CaptureProjectBaselineRequest,
     ) -> Result<CapturePreparation<'_>> {
-        let limits = SnapshotLimits::default();
-        if request.selected_paths.len() > limits.max_files
-            || request
-                .selected_paths
-                .iter()
-                .any(|path| path.is_empty() || path.len() > 4096 || path.contains('\0'))
+        CaptureArchiveService::new(&self.store).prepare(session, &trusted_capture_request(request)?)
+    }
+
+    /// Exact saved acknowledgment only: no archive/source opening or new publication.
+    pub fn recover_project_baseline(
+        &self,
+        session: &CoreSession,
+        request: &CaptureProjectBaselineRequest,
+    ) -> Result<Option<ProjectBaselineView>> {
+        let dispatch = self.store.dispatch_guard().map_err(persistence)?;
+        if self
+            .capture_archives()
+            .recover_receipt_with_dispatch(&dispatch, session, &trusted_capture_request(request)?)?
+            .is_none()
         {
-            return Err(Error::InvalidInput(
-                "Selected paths exceed the project snapshot limits".into(),
+            return Ok(None);
+        }
+        let view = self.project_baseline_view()?;
+        if view.project_id != Some(request.expected_project_id) {
+            return Err(Error::InvalidState(
+                "The active project changed. Reopen its saved snapshot before continuing.".into(),
             ));
         }
-        CaptureArchiveService::new(&self.store).prepare(
-            session,
-            &CaptureRequest {
-                command_id: request.command_id.clone(),
-                expected_project_id: request.expected_project_id,
-                expected_selection_revision: request.expected_selection_revision,
-                selected_paths: request.selected_paths.iter().map(Into::into).collect(),
-                limits,
-            },
-        )
+        Ok(Some(view))
     }
 
     /// Exact persisted user intent only; archive recovery runs later outside desktop locks.
@@ -170,6 +173,27 @@ impl CoordinatorService {
         }
         Ok(view)
     }
+}
+
+fn trusted_capture_request(request: &CaptureProjectBaselineRequest) -> Result<CaptureRequest> {
+    let limits = SnapshotLimits::default();
+    if request.selected_paths.len() > limits.max_files
+        || request
+            .selected_paths
+            .iter()
+            .any(|path| path.is_empty() || path.len() > 4096 || path.contains('\0'))
+    {
+        return Err(Error::InvalidInput(
+            "Selected paths exceed the project snapshot limits".into(),
+        ));
+    }
+    Ok(CaptureRequest {
+        command_id: request.command_id.clone(),
+        expected_project_id: request.expected_project_id,
+        expected_selection_revision: request.expected_selection_revision,
+        selected_paths: request.selected_paths.iter().map(Into::into).collect(),
+        limits,
+    })
 }
 
 fn persistence(error: impl std::fmt::Display) -> Error {

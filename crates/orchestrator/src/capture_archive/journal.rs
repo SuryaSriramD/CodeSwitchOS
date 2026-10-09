@@ -15,6 +15,8 @@ pub(super) struct CaptureJournal {
     pub project: Project,
     pub project_guard: ProjectionGuard,
     pub phase: CaptureJournalPhase,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lifecycle: Option<lifecycle::Binding>,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -57,6 +59,9 @@ impl CaptureJournal {
             || self.project_guard.expected_revision == 0
         {
             return Err(integrity());
+        }
+        if let Some(binding) = &self.lifecycle {
+            binding.validate(self.request.expected_project_id, &self.project_guard)?;
         }
         match &self.phase {
             CaptureJournalPhase::Preparing if self.revision != 1 => return Err(integrity()),
@@ -240,6 +245,7 @@ impl CaptureArchiveService<'_> {
         request_digest: &str,
         project: &Project,
         project_guard: &ProjectionGuard,
+        lifecycle: &lifecycle::Binding,
     ) -> Result<CaptureJournal> {
         let (authenticated, guard) = crate::service::projects::authenticated_current_project(
             self.store,
@@ -248,6 +254,9 @@ impl CaptureArchiveService<'_> {
         if guard != *project_guard || digest(&authenticated)? != digest(project)? {
             return Err(integrity());
         }
+        lifecycle.validate(request.expected_project_id, project_guard)?;
+        lifecycle.check(self, request.expected_project_id)?;
+        self.core_guard(session)?;
         let mut index = self.pending_index()?;
         if index.captures.len() >= MAX_PENDING {
             return Err(Error::InvalidState(
@@ -262,6 +271,7 @@ impl CaptureArchiveService<'_> {
             project: project.clone(),
             project_guard: project_guard.clone(),
             phase: CaptureJournalPhase::Preparing,
+            lifecycle: Some(lifecycle.clone()),
         };
         journal.validate()?;
         let previous = index.revision;
@@ -282,7 +292,7 @@ impl CaptureArchiveService<'_> {
                 &serde_json::to_value(&journal).map_err(persistence)?,
                 &[],
                 &updates,
-                &[project_guard.clone(), self.core_guard(session)?],
+                lifecycle.original_guards(),
                 &inventory,
             )
             .map_err(commit_error)?;
@@ -295,11 +305,14 @@ impl CaptureArchiveService<'_> {
         stored: &StoredCapture,
     ) -> Result<CaptureJournal> {
         let gate = self.store.dispatch_guard().map_err(persistence)?;
-        self.core_guard(&intent.core)?;
+        self.check_live_intent(intent)?;
         let current = self
             .journal(&intent.request, &intent.request_digest)?
             .ok_or_else(integrity)?;
-        if !matches!(current.phase, CaptureJournalPhase::Preparing) || current.revision != 1 {
+        if !matches!(current.phase, CaptureJournalPhase::Preparing)
+            || current.revision != 1
+            || current.lifecycle != intent.lifecycle
+        {
             return Err(interrupted());
         }
         self.authenticate_journal(&current)?;
@@ -322,6 +335,44 @@ impl CaptureArchiveService<'_> {
             )
             .map_err(commit_error)?;
         Ok(next)
+    }
+
+    /// Exact original stage recipe, including its original guards. Current Core revisions
+    /// may advance on restart; they cannot rewrite the authenticated stage fingerprint.
+    pub(super) fn authenticate_staged_publication(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        intent: &CaptureIntent,
+        stored: &StoredCapture,
+    ) -> Result<()> {
+        let current = self
+            .journal(&intent.request, &intent.request_digest)?
+            .ok_or_else(integrity)?;
+        let CaptureJournalPhase::Publishing(staged) = &current.phase else {
+            return Err(interrupted());
+        };
+        if current.revision != 2
+            || current.lifecycle != intent.lifecycle
+            || digest(staged)? != digest(stored)?
+        {
+            return Err(integrity());
+        }
+        self.authenticate_journal(&current)?;
+        let binding = current.lifecycle.as_ref().ok_or_else(interrupted)?;
+        let inventory = inventory::commit_inventory(&current.project, Some(stored), &[], 0)?;
+        self.store
+            .observe_inventoried_commit_with_dispatch(
+                dispatch,
+                &key(current.capture_id),
+                1,
+                &command(current.capture_id, "stage"),
+                &serde_json::to_value(&current).map_err(persistence)?,
+                &[],
+                binding.original_guards(),
+                &inventory,
+            )
+            .map_err(persistence)?;
+        Ok(())
     }
 
     pub(super) fn interrupt_journal(

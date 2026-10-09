@@ -106,7 +106,8 @@ fn retrieve(
 }
 impl CoordinatorService {
     /// Reuses the same authenticated section selection as the native preview.
-    /// No model, lifecycle, admission, delivery or source-reading action occurs.
+    /// Reads require current project access and lifecycle under dispatch.
+    /// This supplies no model, admission, delivery or execution authority.
     pub fn retrieve_project_history_context(
         &self,
         session: &CoreSession,
@@ -115,7 +116,7 @@ impl CoordinatorService {
         blobs: &BlobStore,
     ) -> Result<RetrievedProjectHistory> {
         let _gate = self.store.dispatch_guard().map_err(persist)?;
-        let mut guards = selected(
+        let mut guards = active_selected(
             self,
             session,
             scope.expected_project_id,
@@ -148,7 +149,7 @@ impl CoordinatorService {
             return Err(limit());
         }
         let _gate = self.store.dispatch_guard().map_err(persist)?;
-        selected(
+        active_selected(
             self,
             session,
             request.expected_project_id,

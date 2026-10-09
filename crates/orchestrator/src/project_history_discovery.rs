@@ -71,7 +71,7 @@ fn discovery_root(
     session: &CoreSession,
     scope: &HistoryScope,
 ) -> Result<PathBuf> {
-    selected(
+    active_selected(
         service,
         session,
         scope.expected_project_id,

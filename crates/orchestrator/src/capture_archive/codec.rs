@@ -3,6 +3,8 @@ use super::*;
 
 pub(super) struct ChunkWriter<'a> {
     blobs: Option<&'a BlobStore>,
+    gate: Option<&'a lifecycle::PublicationGate<'a>>,
+    failed: bool,
     observer: &'a mut dyn FnMut(CapturePublicationBoundary),
     buffer: Vec<u8>,
     references: Vec<BlobRef>,
@@ -18,6 +20,8 @@ impl<'a> ChunkWriter<'a> {
     ) -> Self {
         Self {
             blobs,
+            gate: None,
+            failed: false,
             observer,
             buffer: Vec::with_capacity(CAPTURE_CHUNK_BYTES),
             references: Vec::new(),
@@ -26,6 +30,16 @@ impl<'a> ChunkWriter<'a> {
             hash: Sha256::new(),
         }
     }
+    pub(super) fn new_guarded(
+        blobs: &'a BlobStore,
+        limit: u64,
+        observer: &'a mut dyn FnMut(CapturePublicationBoundary),
+        gate: &'a lifecycle::PublicationGate<'a>,
+    ) -> Self {
+        let mut writer = Self::new(Some(blobs), limit, observer);
+        writer.gate = Some(gate);
+        writer
+    }
     fn publish_chunk(&mut self) -> std::io::Result<()> {
         if self.buffer.is_empty() {
             return Ok(());
@@ -33,7 +47,15 @@ impl<'a> ChunkWriter<'a> {
         if self.references.len() >= MAX_CHUNKS {
             return Err(std::io::Error::other("archive chunk limit"));
         }
-        let reference = if let Some(blobs) = self.blobs {
+        let reference = if let Some(gate) = self.gate {
+            gate.put(
+                self.blobs
+                    .ok_or_else(|| std::io::Error::other("missing blob owner"))?,
+                self.references.len(),
+                &self.buffer,
+            )
+            .map_err(std::io::Error::other)?
+        } else if let Some(blobs) = self.blobs {
             let reference = blobs.put(&self.buffer).map_err(std::io::Error::other)?;
             blobs.get(&reference).map_err(std::io::Error::other)?;
             reference
@@ -53,6 +75,10 @@ impl<'a> ChunkWriter<'a> {
         Ok(())
     }
     pub(super) fn finish(mut self) -> std::io::Result<(Vec<BlobRef>, u64, String)> {
+        if self.failed {
+            return Err(std::io::Error::other("archive writer is interrupted"));
+        }
+        self.failed = true;
         self.publish_chunk()?;
         Ok((
             self.references,
@@ -62,7 +88,27 @@ impl<'a> ChunkWriter<'a> {
     }
 }
 impl Write for ChunkWriter<'_> {
-    fn write(&mut self, mut bytes: &[u8]) -> std::io::Result<usize> {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        if self.failed {
+            return Err(std::io::Error::other("archive writer is interrupted"));
+        }
+        // Set before entering the callback/IO path: unwind and partial failure are sticky.
+        self.failed = true;
+        let result = self.write_inner(bytes);
+        if result.is_ok() {
+            self.failed = false;
+        }
+        result
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        if self.failed {
+            return Err(std::io::Error::other("archive writer is interrupted"));
+        }
+        Ok(())
+    }
+}
+impl ChunkWriter<'_> {
+    fn write_inner(&mut self, mut bytes: &[u8]) -> std::io::Result<usize> {
         let len = bytes.len();
         if self.bytes.saturating_add(len as u64) > self.limit {
             return Err(std::io::Error::other("archive aggregate limit"));
@@ -79,12 +125,10 @@ impl Write for ChunkWriter<'_> {
         }
         Ok(len)
     }
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
 }
 pub(super) struct ChunkReader<'a> {
     pub(super) blobs: &'a BlobStore,
+    pub(super) gate: Option<&'a lifecycle::PublicationGate<'a>>,
     pub(super) references: &'a [BlobRef],
     pub(super) next: usize,
     pub(super) current: std::io::Cursor<Vec<u8>>,
@@ -106,8 +150,13 @@ impl Read for ChunkReader<'_> {
             let Some(reference) = self.references.get(self.next) else {
                 return Ok(0);
             };
-            self.current =
-                std::io::Cursor::new(self.blobs.get(reference).map_err(std::io::Error::other)?);
+            let content = if let Some(gate) = self.gate {
+                gate.get(self.blobs, self.next, reference)
+                    .map_err(std::io::Error::other)?
+            } else {
+                self.blobs.get(reference).map_err(std::io::Error::other)?
+            };
+            self.current = std::io::Cursor::new(content);
             self.next += 1;
         }
     }
@@ -182,6 +231,7 @@ impl ArchiveDescriptor {
         self.validate()?;
         let mut raw = ChunkReader {
             blobs,
+            gate: None,
             references: &self.chunks,
             next: 0,
             current: std::io::Cursor::new(Vec::new()),

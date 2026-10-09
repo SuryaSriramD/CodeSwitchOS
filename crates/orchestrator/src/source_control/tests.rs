@@ -738,3 +738,6 @@ fn foreign_copy_lookup_cannot_reconcile_or_release_an_intent() {
 mod completion_tests;
 #[path = "reconciliation_tests.rs"]
 mod reconciliation_tests;
+
+#[path = "reconciliation_lifecycle_tests.rs"]
+mod reconciliation_lifecycle_tests;
