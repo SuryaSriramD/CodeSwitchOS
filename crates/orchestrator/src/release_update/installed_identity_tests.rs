@@ -136,3 +136,72 @@ fn owned_service_gate_keeps_exact_store_and_refuses_replaced_original_core() {
     drop(gate);
     assert!(weak.upgrade().is_none());
 }
+
+#[test]
+fn same_original_dispatch_reuses_the_guard_and_foreign_store_never_enters() {
+    let (_directory, store, core) = store();
+    let (_other_directory, other, _) = self::store();
+    let gate = IdentityGate {
+        store: IdentityStore::Borrowed(&store),
+        instance: core.instance(),
+        generation: core.generation(),
+        stop: ArtifactStageStop::default(),
+        deadline: Instant::now() + Duration::from_secs(3),
+    };
+    let held = store.dispatch_guard().unwrap();
+    let foreign = other.dispatch_guard().unwrap();
+    let calls = Cell::new(0);
+    assert!(gate
+        .run_with_dispatch(&foreign, || {
+            calls.set(calls.get() + 1);
+            Ok(())
+        })
+        .is_err());
+    // Success while the original guard is retained proves this path does not
+    // recursively acquire the normal dispatcher and wait on its own lock.
+    gate.run_with_dispatch(&held, || {
+        calls.set(calls.get() + 1);
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(calls.get(), 1);
+    store.validate_dispatch_guard(&held).unwrap();
+}
+
+#[test]
+fn held_original_dispatch_does_not_override_stop_expiry_or_replaced_core() {
+    let (_directory, store, core) = store();
+    let mut gate = IdentityGate {
+        store: IdentityStore::Borrowed(&store),
+        instance: core.instance(),
+        generation: core.generation(),
+        stop: ArtifactStageStop::default(),
+        deadline: Instant::now() + Duration::from_secs(3),
+    };
+    let calls = Cell::new(0);
+    let check = |gate: &IdentityGate<'_>, held: &DispatchGuard<'_>| {
+        assert!(gate
+            .run_with_dispatch(held, || {
+                calls.set(calls.get() + 1);
+                Ok(())
+            })
+            .is_err());
+    };
+    {
+        let held = store.dispatch_guard().unwrap();
+        gate.stop.cancel();
+        check(&gate, &held);
+        gate.stop = ArtifactStageStop::default();
+        gate.deadline = Instant::now();
+        check(&gate, &held);
+        store.validate_dispatch_guard(&held).unwrap();
+    }
+    gate.deadline = Instant::now() + Duration::from_secs(3);
+    let revision = ExecutionAuthority::new(&store).snapshot().unwrap().revision;
+    ExecutionAuthority::new(&store)
+        .begin_core("replacement-held-identity-core", revision)
+        .unwrap();
+    let held = store.dispatch_guard().unwrap();
+    check(&gate, &held);
+    assert_eq!(calls.get(), 0);
+}
