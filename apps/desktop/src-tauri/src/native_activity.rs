@@ -7,6 +7,9 @@ use uuid::Uuid;
 #[path = "native_activity_census.rs"]
 mod census;
 pub(crate) use census::MissingCoverage;
+#[path = "native_activity_archive_identities.rs"]
+pub(crate) mod archive_identities;
+
 #[path = "native_activity_archive_backfill.rs"]
 pub(crate) mod archive_backfill;
 #[path = "native_activity_resources.rs"]
@@ -38,6 +41,8 @@ pub(crate) mod candidate_task;
 #[path = "native_activity_ide_service.rs"]
 pub(crate) mod ide_service;
 
+#[path = "native_activity_scm_read.rs"]
+pub(crate) mod scm_read;
 #[path = "native_activity_scm_task.rs"]
 pub(crate) mod scm_task;
 
@@ -83,6 +88,7 @@ pub(crate) enum Family {
     ScmInspection,
     ScmRecovery,
     ArchiveBackfill,
+    ArchiveIdentities,
     ArchivePublications,
     SkillsSave,
 }
@@ -106,6 +112,8 @@ pub(crate) struct Entry {
 }
 
 struct Inner {
+    scm_reads: BTreeMap<Uuid, Arc<scm_read::Task>>,
+    archive_identities: BTreeMap<Uuid, Arc<archive_identities::Task>>,
     candidate_reads: BTreeMap<(Family, Uuid), Arc<candidate_read::Task>>,
     scm_tasks: BTreeMap<Uuid, Arc<scm_task::Task>>,
     candidate_tasks: BTreeMap<(Family, Uuid), Arc<candidate_task::Task>>,
@@ -164,6 +172,8 @@ impl NativeActivity {
     pub(crate) fn new() -> Arc<Self> {
         Arc::new(Self {
             inner: Mutex::new(Inner {
+                scm_reads: BTreeMap::new(),
+                archive_identities: BTreeMap::new(),
                 candidate_reads: BTreeMap::new(),
                 scm_tasks: BTreeMap::new(),
                 candidate_tasks: BTreeMap::new(),
@@ -262,7 +272,8 @@ impl Ticket {
         let mut inner = self.owner.lock()?;
         if (matches!(
             self.family,
-            Family::CandidateRead
+            Family::ArchiveIdentities
+                | Family::CandidateRead
                 | Family::CandidateCreate
                 | Family::CandidateReview
                 | Family::IdeService
@@ -301,6 +312,7 @@ impl Ticket {
                     | Family::ScmInspection
                     | Family::ScmRecovery
                     | Family::ArchiveBackfill
+                    | Family::ArchiveIdentities
                     | Family::ArchivePublications
                     | Family::SkillsSave
             ) && !inner.resources.contains_key(&(self.family, self.original)))

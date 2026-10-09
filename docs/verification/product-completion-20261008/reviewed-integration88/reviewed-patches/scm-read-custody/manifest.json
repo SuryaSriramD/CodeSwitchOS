@@ -1,0 +1,64 @@
+{
+  "scope": "SOURCE ONLY; 17 fixtures authored UNRUN; base composition26 over root3a83ca1 + prior reviewed SCM/IDE/candidate patches; supersedes withheld 58751 new-file hashes",
+  "new_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_read.rs",
+      "sha256": "8d499f0a57875fd49ea10535850c39d36cd6d3a4d67903306ee0761a34086752"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs",
+      "sha256": "22a5046c0b71f00450ed4b7fd95508f410400b6137e494b84baeda5f462aa9cf"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control/content_read_tests.rs",
+      "sha256": "3de3cd0906f864f52ef40c1960a1c83904115e0d0bba0ef761b89e5c68e7b8ff"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control/content_reads.rs",
+      "sha256": "4482e6e6c219293e78282238e7f387fad3846ff08afd5bf42571f86db6daa460"
+    },
+    {
+      "path": "docs/scm-read-task-custody.md",
+      "sha256": "13a17252d29ea8cd5fffa616815d4b07777db4aec2abe7af803a762c069ffa9a"
+    }
+  ],
+  "central_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity.rs",
+      "base_sha256": "67610b3652a5036729e97d52fbaab51afc8a796ba33ecf5ac1505703d75f8a10",
+      "sha256": "23b36a236c994f513466945405c2ec7e847e36d681f7b03d43a7483fcb01394e"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_workbench.rs",
+      "base_sha256": "31645c3c1a4bfb56fa5d0d27d2e5edf396cfcf192ffda5413726f96676f4b918",
+      "sha256": "32a1ad9648f22effe98d91bfc2df43a3f7325a0636fa4017afae9356b0f8de5a"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/source_control.rs",
+      "base_sha256": "6200828e58f7e43cd2c031f83428b9bc163ceb6862c9979fdb63ab2635bcde63",
+      "sha256": "c9dc76342e336b433c6dfa6aa626024d006e7f0f6fdc748b3a40e468bc263f2d"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control/tests.rs",
+      "base_sha256": "f23bc086bcf4f6fe04a213a97decd58256469e3d28606ceb2036501cd10b7021",
+      "sha256": "ebc754e760ae7687174c39d7b65f86024ecc8b16460b19b4381d1fb29806360e"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control.rs",
+      "base_sha256": "963eb0d144d8044a1ea548481add9206236d9c5dcd0f1139bbfe72166af722f3",
+      "sha256": "4dc295f03107fa8b43d93db89674d91c14ae708849836cb887bb0f6e5896e4b9"
+    }
+  ],
+  "patch_sha256": "58751ed94f7f40a2304c67c3ba30b78faf7a5137895963162162aa2c2825b43d",
+  "selectors": [
+    "native_activity::scm_read::tests::",
+    "source_control::tests::content_read_tests::"
+  ],
+  "limits": "8 outstanding stacks/payloads; original Resources retained; global4096 original entries unchanged; no descendant settlement/all-writer coverage; retain still joins prior is_finished read handles synchronously before admission (no universal no-join-on-IPC claim)",
+  "reviews": {
+    "native": "data_context final nonblocking publication/negative completion + opposing-lock/poison fixtures rereview clear source-only/unrun",
+    "desktop": "connections_release nonblocking Store/custody inversion+negative completion rereview clear source-only/unrun; final cfg(test) publication-finished observation rereview clear"
+  },
+  "delivery": "Same-original worker fills one-use slot under current runtime + Store dispatch using only nonblocking slot/activity acquisitions. Refusal completes Err outside native guards. All guards released before wake; Poll no Store/runtime. Each later IPC fresh read.",
+  "test_coordination": "After actual finalization+Wake only, cfg(test) atomic releases helper observation; helper still requires actual is_finished + OS join under same total10s. No production completion evidence."
+}

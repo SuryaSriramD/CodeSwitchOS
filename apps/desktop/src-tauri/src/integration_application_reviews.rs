@@ -1115,18 +1115,18 @@ pub(crate) async fn classify_application_review(
     .await
 }
 #[tauri::command]
-pub(crate) fn get_application_review_read_status(
+pub(crate) async fn get_application_review_read_status(
     state: State<'_, DesktopState>,
     request: ReviewReadRequest,
 ) -> Result<Option<ReviewReadView>, String> {
-    tracked_reads::status(&state.native_activity, &state.candidates, &request)
+    tracked_reads::status(&state.native_activity, &state.candidates, &request).await
 }
 #[tauri::command]
-pub(crate) fn stop_application_review_read(
+pub(crate) async fn stop_application_review_read(
     state: State<'_, DesktopState>,
     request: ReviewReadRequest,
 ) -> Result<ReviewReadView, String> {
-    tracked_reads::stop(&state.native_activity, &state.candidates, &request)
+    tracked_reads::stop(&state.native_activity, &state.candidates, &request).await
 }
 #[tauri::command]
 pub(crate) async fn get_application_review_page(

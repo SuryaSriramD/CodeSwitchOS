@@ -1,0 +1,29 @@
+{
+  "name": "storage-frozen-intent",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "frozen_content_intent_preserves_manifest_original_without_live_digest",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-09T15:19:14.659Z",
+  "finishedAt": "2026-10-09T15:19:15.693Z",
+  "durationMs": 1033,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "cbe76c0bc9d3a949fdd80a49e506b0611ee876b6d9ef533bfc757f8ea8a656ef",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

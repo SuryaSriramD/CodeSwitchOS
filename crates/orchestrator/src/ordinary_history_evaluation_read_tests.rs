@@ -92,7 +92,19 @@ fn exact_current_access_is_rechecked_after_native_projection() {
         f.project,
         identity.request_id,
         |_| {
-            f.corrupt("UPDATE projections SET revision=revision+1 WHERE projection_key='project'");
+            // Test-only damage to the actual selected-project row. The old
+            // literal 'project' selected no row and exercised no access drift.
+            let c = rusqlite::Connection::open(f.dir.path().join("store.db")).unwrap();
+            c.pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
+                .unwrap();
+            assert_eq!(
+                c.execute(
+                    "UPDATE projections SET revision=revision+1 WHERE projection_key=?1",
+                    [crate::service::PROJECTION_KEY],
+                )
+                .unwrap(),
+                1
+            );
             Ok("stale project scope")
         },
     );
@@ -204,7 +216,7 @@ fn repeated_source_body_charge_precedes_missing_file_even_after_sql_reads() {
     else {
         panic!("header missing")
     };
-    let body = f.blobs.put(&vec![b'x'; 1024 * 1024]).unwrap();
+    let body = f.blobs.put(&vec![b'x'; 2 * 1024 * 1024]).unwrap();
     let body_path = f
         .dir
         .path()
@@ -240,6 +252,8 @@ fn repeated_source_body_charge_precedes_missing_file_even_after_sql_reads() {
         )
         .unwrap();
     let mut projected = false;
+    let mut sql_reads = 0usize;
+    let started = std::time::Instant::now();
     let value = f.service.ordinary_history_evaluation_read(
         &f.session,
         &f.blobs,
@@ -247,19 +261,33 @@ fn repeated_source_body_charge_precedes_missing_file_even_after_sql_reads() {
         identity.request_id,
         |_| {
             projected = true;
-            // Initial header reads +44 real SQL copies leave less than its next
-            // ciphertext. A file open before precharge would return unavailable.
-            for _ in 0..44 {
+            // Two actual 2 MiB header reads +39 actual 700 KB SQL values
+            // leave less than the next 2 MiB ciphertext. This leaves more
+            // room for the compound reader's charged metadata than the old
+            // two 1 MiB +44-row premise, without changing either read limit.
+            for _ in 0..39 {
                 f.service
                     .store
                     .load_projection("evaluation.body.budget")
-                    .unwrap()
+                    .unwrap_or_else(|error| {
+                        panic!(
+                            "SQL read {} refused: {error}; elapsed_ms={}",
+                            sql_reads + 1,
+                            started.elapsed().as_millis()
+                        )
+                    })
                     .unwrap();
+                sql_reads += 1;
             }
             std::fs::remove_file(&body_path).unwrap();
             Ok("repeated bytes cannot bypass budget")
         },
     );
     assert!(projected);
-    assert!(matches!(value, Err(Error::Persistence(_))));
+    assert_eq!(sql_reads, 39);
+    assert!(
+        matches!(&value, Err(Error::Persistence(_))),
+        "SQL reads={sql_reads}; elapsed_ms={}; result={value:?}",
+        started.elapsed().as_millis()
+    );
 }

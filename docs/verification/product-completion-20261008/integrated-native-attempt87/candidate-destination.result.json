@@ -1,0 +1,27 @@
+{
+  "name": "candidate-destination",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-workspace",
+    "--lib",
+    "candidate_destination::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T15:34:43.997Z",
+  "finishedAt": "2026-10-09T15:34:45.865Z",
+  "durationMs": 1867,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "90c561ed7c054308bf4fa50fa2cc06822baf0ea0fb1660e9283f42121364c8fd",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

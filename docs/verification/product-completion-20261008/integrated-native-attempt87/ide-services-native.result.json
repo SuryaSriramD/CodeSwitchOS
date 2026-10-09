@@ -1,0 +1,27 @@
+{
+  "name": "ide-services-native",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "ide_workspace::services::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T15:25:56.190Z",
+  "finishedAt": "2026-10-09T15:26:02.312Z",
+  "durationMs": 6121,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "2f120724c70b56127c385ace27be5699112e8450fa9a94c3a629be3c3ea9a9e3",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

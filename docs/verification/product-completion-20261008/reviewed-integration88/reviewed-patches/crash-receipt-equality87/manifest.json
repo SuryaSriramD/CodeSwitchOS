@@ -1,0 +1,17 @@
+{
+  "status": "Source-only repair; root review, peer requested; tests unrun",
+  "patch_sha256": "efaeb3b09264c22512a62f81a1554ae7b3eb500df8460df21ebd8b679ae7b596",
+  "shared_files": [
+    {
+      "path": "scripts/crash-campaign.mjs",
+      "base_sha256": "9c1e79bef98fe87f4d49d7191bd98b9f1ab33497d8832ba9dfd2b4c90f0c5192",
+      "sha256": "15a6247c12a71f8a0d414d10cdd590f3c5bb4e87e7b9ce2096fd25f5edb30739"
+    },
+    {
+      "path": "scripts/crash-campaign.test.mjs",
+      "base_sha256": "69153e4e7879b5eff3679cfa7b5f0ed9394ab9482424ee0f74eb22bdc062b52e",
+      "sha256": "443d2a2fdd63d5f1f7b9dd16f3bafcf632fbe6b1a0f0a9533a50056beb9fb68e"
+    }
+  ],
+  "scope": "87 actual claims7 succeeded; collector erroneously compared JSON property order. Compare all parsed data structurally, keeping exact types, field set, values, identities and arrays; raw receipt bytes/digests remain preserved."
+}

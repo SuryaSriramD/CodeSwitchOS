@@ -1,0 +1,119 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "-p",
+    "codeswitch-orchestrator",
+    "--features",
+    "fixture-dispatch",
+    "--test",
+    "capture_archive",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Checking libc v0.2.189
+    Checking getrandom v0.2.17
+   Compiling jobserver v0.1.35
+   Compiling cc v1.4.6
+    Checking rand_core v0.6.4
+    Checking crypto-common v0.1.7
+    Checking zerofrom v0.1.8
+    Checking yoke v0.8.3
+    Checking zerovec v0.11.8
+    Checking serde_core v1.0.229
+    Checking digest v0.10.7
+    Checking tinystr v0.8.4
+    Checking cpufeatures v0.2.17
+    Checking icu_locale_core v2.3.0
+    Checking serde v1.0.229
+    Checking zerotrie v0.2.5
+    Checking potential_utf v0.1.6
+    Checking bitflags v2.13.2
+    Checking icu_collections v2.3.0
+    Checking icu_provider v2.3.1
+   Compiling ring v0.17.14
+    Checking mio v1.2.3
+    Checking socket2 v0.6.5
+    Checking tokio v1.53.1
+    Checking icu_properties v2.3.0
+    Checking icu_normalizer v2.3.0
+   Compiling openssl-src v300.6.1+3.6.3
+   Compiling openssl-sys v0.9.117
+    Checking idna_adapter v1.2.2
+    Checking getrandom v0.4.3
+   Compiling libz-sys v1.1.29
+   Compiling rustls v0.23.45
+    Checking idna v1.1.0
+    Checking rustls-webpki v0.103.15
+    Checking sha2 v0.10.9
+    Checking thiserror v2.0.20
+    Checking cipher v0.4.4
+    Checking url v2.5.8
+    Checking serde_json v1.0.151
+    Checking uuid v1.26.1
+    Checking core-foundation v0.10.1
+    Checking security-framework-sys v2.17.0
+   Compiling libsqlite3-sys v0.35.0
+   Compiling libgit2-sys v0.18.8+1.9.7
+    Checking universal-hash v0.5.1
+    Checking errno v0.3.14
+    Checking hyper v1.11.1
+    Checking polyval v0.6.2
+    Checking rustix v1.1.4
+    Checking chrono v0.4.45
+    Checking security-framework v3.7.0
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Checking simd-adler32 v0.3.10
+    Checking time v0.3.55
+    Checking miniz_oxide v0.9.1
+    Checking tower v0.5.3
+    Checking tempfile v3.27.0
+    Checking password-hash v0.5.0
+    Checking hyper-util v0.1.20
+    Checking rand_chacha v0.3.1
+    Checking crc32fast v1.5.2
+    Checking ghash v0.5.1
+    Checking tokio-rustls v0.26.6
+    Checking ctr v0.9.2
+    Checking aes v0.8.4
+    Checking hmac v0.12.1
+    Checking blake2 v0.10.6
+    Checking aead v0.5.2
+    Checking objc2 v0.6.4
+    Checking rusqlite v0.37.0
+    Checking aes-gcm v0.10.3
+    Checking plist v1.10.1
+    Checking argon2 v0.5.3
+    Checking hkdf v0.12.4
+    Checking hyper-rustls v0.27.10
+    Checking flate2 v1.1.10
+    Checking rand v0.8.8
+    Checking curve25519-dalek v4.1.3
+    Checking git2 v0.20.4
+    Checking tower-http v0.6.11
+    Checking rustls-platform-verifier v0.7.1
+    Checking toml_datetime v0.6.3
+    Checking serde_spanned v0.6.9
+    Checking sha1 v0.10.7
+    Checking filetime v0.2.29
+    Checking fs2 v0.4.3
+    Checking toml_edit v0.20.2
+    Checking codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Checking tar v0.4.46
+    Checking reqwest v0.13.5
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking ed25519-dalek v2.2.0
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Checking toml v0.8.2
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 56s

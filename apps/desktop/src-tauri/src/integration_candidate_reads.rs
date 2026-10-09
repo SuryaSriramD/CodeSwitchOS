@@ -131,13 +131,11 @@ pub(super) async fn read(
     };
     let task = match candidate_read::admit(activity, request.clone())? {
         Admission::Existing(task) => {
-            task.observe(true)?;
-            task.validate_live_if_retained()?;
-            return delivered(&task, &parent.reviews, &request.original)?
-                .ok_or_else(|| FAILED.into());
+            return task.content(parent).await?.ok_or_else(|| FAILED.into());
         }
         Admission::New(task) => task,
     };
+    task.bind_broker(parent)?;
     let resources = task.bind(&runtime()?)?;
     let held = super::super::custody::held(&resources)?;
     let broker = Arc::clone(parent);
@@ -158,7 +156,7 @@ pub(super) async fn read(
     })?;
     // Future Drop clears only its waker; the setup ledger retains the original.
     task.reply().await?;
-    delivered(&task, &parent.reviews, &request.original)?.ok_or_else(|| FAILED.into())
+    task.content(parent).await?.ok_or_else(|| FAILED.into())
 }
 fn execute(
     parent: &Arc<CandidateBroker>,
@@ -215,19 +213,17 @@ fn execute(
     }
 }
 
-fn delivered(
-    task: &candidate_read::Task,
-    broker: &ReviewBroker,
-    request: &ReviewReadRequest,
-) -> Result<Option<ReviewReadView>, String> {
-    task.deliver(|original| {
-        receipt_ok(original, &request.request)?;
-        broker.read_view(request)
-    })
-}
-pub(super) fn status(
-    activity: &Arc<NativeActivity>,
+pub(crate) fn project_cached(
     parent: &CandidateBroker,
+    request: &Request,
+    original: &ApplicationReviewReceipt,
+) -> Result<Option<ReviewReadView>, String> {
+    receipt_ok(original, &request.original.request)?;
+    parent.reviews.read_view(&request.original)
+}
+pub(super) async fn status(
+    activity: &Arc<NativeActivity>,
+    parent: &Arc<CandidateBroker>,
     request: &ReviewReadRequest,
 ) -> Result<Option<ReviewReadView>, String> {
     let Some(task) = candidate_read::original(activity, request)? else {
@@ -237,16 +233,15 @@ pub(super) fn status(
             Err(FAILED.into())
         };
     };
-    task.observe(true)?;
-    delivered(&task, &parent.reviews, request)
+    task.content(parent).await
 }
-pub(super) fn stop(
+pub(super) async fn stop(
     activity: &Arc<NativeActivity>,
-    parent: &CandidateBroker,
+    parent: &Arc<CandidateBroker>,
     request: &ReviewReadRequest,
 ) -> Result<ReviewReadView, String> {
     candidate_read::cancel(activity, request)?; // Always before current access/Store.
     parent.reviews.request_read_stop(request)?;
     let task = candidate_read::original(activity, request)?.ok_or(FAILED)?;
-    delivered(&task, &parent.reviews, request)?.ok_or_else(|| FAILED.into())
+    task.content(parent).await?.ok_or_else(|| FAILED.into())
 }

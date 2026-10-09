@@ -1,0 +1,40 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "frozen_content_intent_preserves_manifest_original_without_live_digest",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 1 test
+test ordinary_archive::migration::bodies::blockers::tests::activation_tests::mutation_blob_intent_tests::frozen_content_intent_preserves_manifest_original_without_live_digest ... archive origin census blocker-control capture refused: invalid or oversized storage input; charged_bytes=323367, elapsed_ms=75
+
+thread 'ordinary_archive::migration::bodies::blockers::tests::activation_tests::mutation_blob_intent_tests::frozen_content_intent_preserves_manifest_original_without_live_digest' (10811883) panicked at crates/storage/src/ordinary_archive_mutation_blob_intent_tests.rs:236:9:
+frozen mutation pending census refused: invalid or oversized storage input; original_count=109, receipt_count=36, blocker_page_count=4
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    ordinary_archive::migration::bodies::blockers::tests::activation_tests::mutation_blob_intent_tests::frozen_content_intent_preserves_manifest_original_without_live_digest
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 741 filtered out; finished in 0.71s
+
+error: test failed, to rerun pass `-p codeswitch-storage --lib`

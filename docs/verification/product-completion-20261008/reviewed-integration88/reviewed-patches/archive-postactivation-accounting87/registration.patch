@@ -1,0 +1,74 @@
+--- a/crates/storage/src/ordinary_archive_activation_tests.rs
++++ b/crates/storage/src/ordinary_archive_activation_tests.rs
+@@ -1100,3 +1100,6 @@
+ 
+ #[path = "ordinary_archive_blocker_controls_tests.rs"]
+ mod blocker_control_tests;
++
++#[path = "ordinary_archive_postactivation_accounting_tests.rs"]
++mod postactivation_accounting_tests;
+--- a/crates/storage/src/ordinary_archive_blocker_controls.rs
++++ b/crates/storage/src/ordinary_archive_blocker_controls.rs
+@@ -376,7 +376,8 @@
+                         usize::try_from(source.serialized_bytes)
+                             .map_err(|_| Error::InvalidInput)?,
+                     )?;
+-                    let item = items::open_in(c, key, source.revision, original.item_ordinal)?;
++                    let item =
++                        items::open_for_accounting(c, key, freeze, source, original.item_ordinal)?;
+                     if item.source() != source || item_digest(&item)? != original.item_digest {
+                         return Err(Error::IntegrityFailed);
+                     }
+--- a/crates/storage/src/ordinary_archive_migration_items.rs
++++ b/crates/storage/src/ordinary_archive_migration_items.rs
+@@ -456,6 +456,36 @@
+         return Err(Error::InvalidInput);
+     }
+     let freeze = super::read(c, key)?.ok_or(Error::RequestClaimArchiveUnavailable)?;
++    reconstruct_observed(c, key, &freeze, revision, ordinal)
++}
++/// Historical content reconstruction only, for authenticated blocker-control
++/// replay. Activation closes the producer but does not erase its original
++/// quarantined item. The caller still checks the owning original item digest.
++/// Any attempted producer use re-enters open_in and its activation refusal.
++pub(in crate::ordinary_archive) fn open_for_accounting(
++    c: &Connection,
++    key: &[u8; 32],
++    expected_freeze: &ArchiveMigrationFreeze,
++    expected_source: &ArchiveSourceReceipt,
++    ordinal: u64,
++) -> Result<ArchiveMigrationItem> {
++    let freeze = super::read(c, key)?.ok_or(Error::RequestClaimArchiveUnavailable)?;
++    if &freeze != expected_freeze || expected_source.namespace != SourceNamespace::Journal {
++        return Err(Error::IntegrityFailed);
++    }
++    let item = reconstruct_observed(c, key, &freeze, expected_source.revision, ordinal)?;
++    if item.source() != expected_source {
++        return Err(Error::IntegrityFailed);
++    }
++    Ok(item)
++}
++fn reconstruct_observed(
++    c: &Connection,
++    key: &[u8; 32],
++    freeze: &ArchiveMigrationFreeze,
++    revision: u64,
++    ordinal: u64,
++) -> Result<ArchiveMigrationItem> {
+     verify_head(
+         c,
+         freeze.journal_original.as_ref(),
+@@ -466,11 +496,11 @@
+         freeze.outbox_original.as_ref(),
+         SourceNamespace::OutboxStages,
+     )?;
+-    let (_, progress) = identities::read_checkpoint(c, key, &freeze)?;
++    let (_, progress) = identities::read_checkpoint(c, key, freeze)?;
+     if !progress.identity_scan_complete {
+         return Err(Error::RequestClaimArchiveUnavailable);
+     }
+-    let source = observations::read(c, key, &freeze, SourceNamespace::Journal, revision)?
++    let source = observations::read(c, key, freeze, SourceNamespace::Journal, revision)?
+         .ok_or(Error::RequestClaimArchiveUnavailable)?;
+     let proof = sources::capture_in(
+         c,

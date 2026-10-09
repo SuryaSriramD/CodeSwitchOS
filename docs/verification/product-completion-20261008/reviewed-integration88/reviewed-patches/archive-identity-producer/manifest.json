@@ -1,0 +1,103 @@
+{
+  "status": "Source-reviewed by execution (storage/index/recipe/native wrapper plus final test-only index counter) and release (desktop original custody); rustfmt parsed and copied-base patch dry-run passed; no builds/tests.",
+  "patch_sha256": "63ffcb12b012e081ab36590de1a75df5dad88aa4eeca8b821ea2b048ab1edc40",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_codec.rs",
+      "kind": "shared",
+      "base_sha256": "f859a31a02711afbaa334b6c353e67cfb0813f5bf1b28de4d99042d2b46fbeaa",
+      "edited_sha256": "ba122441d0800c6624226d29f84bc55900fe1fa96da1d39e2d273fc7a950a523"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_identity_migration.rs",
+      "kind": "new",
+      "base_sha256": null,
+      "edited_sha256": "9345f8968628dee24b92eaa0619c37d27fc894ff9718fa216494f58f2a9cd811"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_identity_migration_tests.rs",
+      "kind": "new",
+      "base_sha256": null,
+      "edited_sha256": "a715dff9617dc27f41d6a30cd1cec1cc8ada6a302d319ddec90528a09b2387a2"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity.rs",
+      "kind": "shared",
+      "base_sha256": "67610b3652a5036729e97d52fbaab51afc8a796ba33ecf5ac1505703d75f8a10",
+      "edited_sha256": "09d76fee157800a9acf87015197a41f9fdf5eead800be5ff2125f354551828a5"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_archive_identities.rs",
+      "kind": "new",
+      "base_sha256": null,
+      "edited_sha256": "41a2949cfc79eed82fa960f890c828af21a73d37cee42e6035bcea247ab41d50"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_archive_identities_tests.rs",
+      "kind": "new",
+      "base_sha256": null,
+      "edited_sha256": "08f80388733044a9a2eb114497eb4cb283f33934eca18e6e026941142cf531e5"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_resources.rs",
+      "kind": "shared",
+      "base_sha256": "28949015ccb095ea27d203de8cded630eb340b577f95fa104643e12aa5225e86",
+      "edited_sha256": "848b85e137429bb3736ab824aaa521c1df8e9b2d461004e32933c4af3257e784"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history.rs",
+      "kind": "shared",
+      "base_sha256": "09047bd1fd4a726155dccd1a6e383001b04fb1deb81d3aaf156fcf0433eb73c7",
+      "edited_sha256": "dbbbddacf738f23d7a151d405396f25c686bfe161ae0e44cde232550cc734ae6"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_identity_migration.rs",
+      "kind": "new",
+      "base_sha256": null,
+      "edited_sha256": "4efc8ecaf185970b0fa56baf4fbc615126394094ea77cd5950ba24768269a6fb"
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_migration_identities.rs",
+      "kind": "shared",
+      "base_sha256": "15389096e68afacbb6e47c726799facf921610be427cbe9f7deb0007dd2bdf6f",
+      "edited_sha256": "477fef8a7dca3dfcb08c54803b9ab534713805b40eb60e03af4a94738d9d4e77"
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_migration_identity_source.rs",
+      "kind": "shared",
+      "base_sha256": "7b31592b28d68f0e587fb5c58fcfb9a8ee89cd849a76ea0e68115602ceba2468",
+      "edited_sha256": "fa6cde308fa6eff753b3fef697b13d9d57005a13ab3ec7b5e4888c15fd7f84cd"
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_migration_identity_step.rs",
+      "kind": "new",
+      "base_sha256": null,
+      "edited_sha256": "ae81679f40b9a6109ec13af234cba88e22eeea11a4802d5591e452c489c0eddb"
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_migration_identity_step_tests.rs",
+      "kind": "new",
+      "base_sha256": null,
+      "edited_sha256": "0b1d9833a4c3a34308854a786bf2d76a34aa23c1d726dc80eb0901bd23eb3904"
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_migration_observations.rs",
+      "kind": "shared",
+      "base_sha256": "0db2d098aa08a022bc1a31de1e06b5a02adda5ac6ec59d2554b25c0eb3e6afad",
+      "edited_sha256": "142b65fa635c37bc661bc4ad92caa801d8ac5bbf8689879dff51d6725cf8f906"
+    },
+    {
+      "path": "docs/archive-identity-producer.md",
+      "kind": "new",
+      "base_sha256": null,
+      "edited_sha256": "840f4cd02d075031b466fd376ae0ba35af1ca9ef7963d4a781b0bd5a9bf9bb46"
+    }
+  ],
+  "copied_base_drift_from_current_root": [],
+  "selectors": [
+    "codeswitch-storage --lib ordinary_archive::migration::identities::step::tests:: (8 new groups)",
+    "codeswitch-storage --lib ordinary_archive::migration::identities:: (existing cached and uncached source/identity regressions)",
+    "codeswitch-desktop --lib native_activity::archive_identities::tests:: (7 new groups)",
+    "codeswitch-desktop --lib direct_chat::archive_codec::identity_migration::tests:: (2 new groups)"
+  ]
+}

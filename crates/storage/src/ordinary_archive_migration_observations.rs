@@ -73,50 +73,106 @@ pub(super) fn read(
         .map_err(|_| Error::IntegrityFailed)?;
     Ok(Some(value.source))
 }
-pub(super) fn publish(
-    tx: &rusqlite::Transaction<'_>,
+pub(super) struct PreparedObservation {
+    key: String,
+    command: String,
+    value: Value,
+    inventory: CommitInventory,
+}
+impl PreparedObservation {
+    pub(super) fn new(
+        c: &Connection,
+        key_material: &[u8; 32],
+        freeze: &ArchiveMigrationFreeze,
+        source: &ArchiveSourceReceipt,
+        command: Uuid,
+    ) -> Result<Self> {
+        if command.is_nil() {
+            return Err(Error::InvalidInput);
+        }
+        let key = key(freeze, source.namespace, source.revision)?;
+        if read(c, key_material, freeze, source.namespace, source.revision)?.is_some() {
+            return Err(Error::IntegrityFailed);
+        }
+        let mut record = Observation {
+            format: INDEXED_RECORD_FORMAT,
+            manifest_digest: freeze.manifest.digest()?,
+            source: source.clone(),
+            mac: String::new(),
+        };
+        record.mac = hex::encode(mac(key_material, &record)?.finalize().into_bytes());
+        let owner = application();
+        Ok(Self {
+            key,
+            command: command.to_string(),
+            value: serde_json::to_value(record)?,
+            inventory: CommitInventory {
+                primary: owner.clone(),
+                command: owner,
+                companions: Default::default(),
+                events: vec![],
+            },
+        })
+    }
+    fn prepared(&self) -> Result<commit_engine::PreparedCommit<'_>> {
+        commit_engine::PreparedCommit::new(
+            &self.key,
+            0,
+            &self.command,
+            &self.value,
+            &[],
+            &[],
+            &[],
+            Some(&self.inventory),
+            0,
+        )
+    }
+    pub(super) fn commit_bytes(&self) -> Result<usize> {
+        Ok(self.prepared()?.commit_bytes)
+    }
+    pub(super) fn apply(
+        &self,
+        tx: &rusqlite::Transaction<'_>,
+        key: &[u8; 32],
+        observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+    ) -> Result<()> {
+        if self.prepared()?.apply(tx, key, observer)?.duplicate {
+            return Err(Error::IntegrityFailed);
+        }
+        Ok(())
+    }
+    pub(super) fn authenticate(&self, c: &Connection, key: &[u8; 32]) -> Result<()> {
+        commit_engine::execution_receipts::authenticate_guarded_witness(c, key, &self.prepared()?)
+    }
+}
+
+pub(super) fn authenticate_original(
+    c: &Connection,
     key_material: &[u8; 32],
     freeze: &ArchiveMigrationFreeze,
     source: &ArchiveSourceReceipt,
-    observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
-) -> Result<usize> {
-    let key = key(freeze, source.namespace, source.revision)?;
-    if read(tx, key_material, freeze, source.namespace, source.revision)?.is_some() {
+) -> Result<()> {
+    if read(c, key_material, freeze, source.namespace, source.revision)?.as_ref() != Some(source) {
         return Err(Error::IntegrityFailed);
     }
-    let mut record = Observation {
-        format: INDEXED_RECORD_FORMAT,
-        manifest_digest: freeze.manifest.digest()?,
-        source: source.clone(),
-        mac: String::new(),
-    };
-    record.mac = hex::encode(mac(key_material, &record)?.finalize().into_bytes());
-    let value = serde_json::to_value(record)?;
+    let name = key(freeze, source.namespace, source.revision)?;
+    let proof =
+        inventory::authenticated_latest_projection_in(c, &name)?.ok_or(Error::IntegrityFailed)?;
     let owner = application();
-    let inventory = CommitInventory {
-        primary: owner.clone(),
-        command: owner,
-        companions: Default::default(),
-        events: vec![],
-    };
-    let command = Uuid::new_v4().to_string();
-    let commit = commit_engine::PreparedCommit::new(
-        &key,
-        0,
-        &command,
-        &value,
-        &[],
-        &[],
-        &[],
-        Some(&inventory),
-        0,
-    )?;
-    let receipt = commit.apply(tx, key_material, observer)?;
-    if receipt.duplicate {
-        return Err(Error::IntegrityFailed);
+    PreparedObservation {
+        key: name,
+        command: proof.command_id,
+        value: proof.projection,
+        inventory: CommitInventory {
+            primary: owner.clone(),
+            command: owner,
+            companions: Default::default(),
+            events: vec![],
+        },
     }
-    Ok(commit.commit_bytes)
+    .authenticate(c, key_material)
 }
+
 impl Store {
     /// Reopens exactly a retained observation from the identity pass. A missing
     /// observation is unavailable, never a new source, request, or Fresh permit.

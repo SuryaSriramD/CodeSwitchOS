@@ -273,6 +273,7 @@ fn actual_large_sources_refuse_the_repeated_body_before_opening_it() {
         )
         .unwrap();
     let mut projected = false;
+    let mut sql_reads = 0usize;
     let result = f.service.ordinary_history_turn_original(
         &f.session,
         &f.blobs,
@@ -290,6 +291,7 @@ fn actual_large_sources_refuse_the_repeated_body_before_opening_it() {
                     .load_projection("turn-original.read-budget")
                     .unwrap()
                     .unwrap();
+                sql_reads += 1;
             }
             // If the final repeated turn read opens the file before budget refusal,
             // it will return typed content-unavailable rather than the required
@@ -305,7 +307,9 @@ fn actual_large_sources_refuse_the_repeated_body_before_opening_it() {
         },
     );
     assert!(projected);
+    assert_eq!(sql_reads, 42);
     assert!(
-        matches!(result, Err(Error::Persistence(message)) if message == codeswitch_storage::Error::InvalidInput.to_string())
+        matches!(&result, Err(Error::Persistence(message)) if message == &codeswitch_storage::Error::InvalidInput.to_string()),
+        "completed SQL reads={sql_reads}; result={result:?}"
     );
 }

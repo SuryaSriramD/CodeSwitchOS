@@ -19,6 +19,10 @@ pub use checkpoint::{OrdinaryCheckpointSearch, OrdinaryCheckpointSelection};
 #[path = "ordinary_history_turn_original.rs"]
 mod turn_original;
 
+#[path = "ordinary_history_identity_migration.rs"]
+mod identity_migration;
+pub use identity_migration::OrdinaryHistoryIdentityMigration;
+
 #[path = "ordinary_history_identity.rs"]
 mod identity;
 

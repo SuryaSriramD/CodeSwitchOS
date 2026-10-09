@@ -1,0 +1,48 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::reads::auxiliary_read::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 6 tests
+test ordinary_history::reads::auxiliary_read::tests::access_loss_during_projection_discards_result_without_writes ... ok
+test ordinary_history::reads::auxiliary_read::tests::exact_domain_projection_is_independent_of_original_turn_and_discovery ... ok
+test ordinary_history::reads::auxiliary_read::tests::foreign_selection_deletion_and_old_core_refuse_before_projection ... ok
+test ordinary_history::reads::auxiliary_read::tests::missing_original_body_never_enters_projection ... ok
+test ordinary_history::reads::auxiliary_read::tests::shared_sql_and_repeated_body_budget_refuses_before_last_file_open ... FAILED
+test ordinary_history::reads::auxiliary_read::tests::source_lost_during_pure_projection_discards_its_result ... ok
+
+failures:
+
+---- ordinary_history::reads::auxiliary_read::tests::shared_sql_and_repeated_body_budget_refuses_before_last_file_open stdout ----
+
+thread 'ordinary_history::reads::auxiliary_read::tests::shared_sql_and_repeated_body_budget_refuses_before_last_file_open' (10827560) panicked at crates/orchestrator/src/ordinary_history_auxiliary_read_tests.rs:197:14:
+called `Result::unwrap()` on an `Err` value: InvalidInput
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ordinary_history::reads::auxiliary_read::tests::shared_sql_and_repeated_body_budget_refuses_before_last_file_open
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 2099 filtered out; finished in 6.46s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

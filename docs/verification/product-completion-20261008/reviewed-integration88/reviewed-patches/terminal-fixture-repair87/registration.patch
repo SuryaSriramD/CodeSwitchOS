@@ -1,0 +1,56 @@
+--- a/apps/desktop/src-tauri/src/ide_terminal_start.rs
++++ b/apps/desktop/src-tauri/src/ide_terminal_start.rs
+@@ -1227,19 +1227,19 @@
+     }
+     #[test]
+     fn actual_attempted_spawn_error_keeps_original_writer_and_cannot_be_replayed() {
+-        use std::os::unix::fs::PermissionsExt;
+         let f = Fixture::new();
+         let broker = IdeWorkspaceBroker::default();
+         let request = request(&f);
+-        let program = f.root.join("unstartable-terminal");
+-        std::fs::write(
+-            &program,
+-            "#!/codeswitch-disposable-missing-interpreter\nexit 0\n",
+-        )
+-        .unwrap();
+-        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o700)).unwrap();
+-        let command = CommandBuilder::new(&program);
+-        let argv = command_argv(&command).unwrap();
++        // A missing script interpreter did not make this host's PTY API return
++        // Err. Use a deterministic real CommandBuilder/spawn rejection instead;
++        // the production code still cannot infer no effects from that Err.
++        let command = || {
++            let mut command = CommandBuilder::new("/bin/sh");
++            command.args(["-c", "exit 0"]);
++            command.env("CODESWITCH_FIXTURE_INVALID", "invalid\0environment");
++            command
++        };
++        let argv = command_argv(&command()).unwrap();
+         let (original, fresh) = broker.register_start(&request, Some(argv.clone())).unwrap();
+         let error = broker
+             .start_registered(
+@@ -1247,7 +1247,7 @@
+                 request.clone(),
+                 Arc::clone(&original),
+                 fresh,
+-                Some(command),
++                Some(command()),
+             )
+             .unwrap_err();
+         assert!(error.contains("cleanup is unproven"), "{error}");
+@@ -1279,13 +1279,7 @@
+         let (again, fresh) = broker.register_start(&request, Some(argv)).unwrap();
+         assert!(!fresh && Arc::ptr_eq(&again, &original));
+         assert!(broker
+-            .start_registered(
+-                f.backend(),
+-                request.clone(),
+-                again,
+-                fresh,
+-                Some(CommandBuilder::new(&program))
+-            )
++            .start_registered(f.backend(), request.clone(), again, fresh, Some(command()))
+             .is_err());
+         assert!(f
+             .backend

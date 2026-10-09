@@ -2,7 +2,7 @@ use super::super::resources::tests::Fixture;
 use super::*;
 use codeswitch_orchestrator::integration_candidate::ApplicationReviewRequest;
 use std::{
-    sync::atomic::{AtomicUsize, Ordering},
+    sync::atomic::{AtomicBool, AtomicUsize, Ordering},
     time::{Duration, Instant},
 };
 fn request() -> Request {
@@ -180,9 +180,20 @@ fn source_replacement_refuses_before_callback_and_never_rebinds() {
                 _ => r._application_lock = other.lease.try_clone().unwrap(),
             }
         }
-        assert!(task
-            .spawn(|| panic!("foreign resources cannot run"))
-            .is_err());
+        let called = Arc::new(AtomicBool::new(false));
+        let observed = Arc::clone(&called);
+        task.spawn(move || {
+            observed.store(true, Ordering::Release);
+            (Ok(()), None)
+        })
+        .unwrap();
+        assert_eq!(joined(&task).joined, Some(true));
+        let mut reply = Box::pin(task.reply());
+        assert!(matches!(
+            reply.as_mut().poll(&mut Context::from_waker(Waker::noop())),
+            Poll::Ready(Err(_))
+        ));
+        assert!(!called.load(Ordering::Acquire));
         assert!(task.bind(&runtime).is_err());
         assert!(task.resources().is_ok());
     }

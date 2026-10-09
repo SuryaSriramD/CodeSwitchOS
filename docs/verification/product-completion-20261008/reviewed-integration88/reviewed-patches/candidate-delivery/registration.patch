@@ -1,0 +1,537 @@
+--- a/apps/desktop/src-tauri/src/integration_application_reviews.rs
++++ b/apps/desktop/src-tauri/src/integration_application_reviews.rs
+@@ -1115,18 +1115,18 @@
+     .await
+ }
+ #[tauri::command]
+-pub(crate) fn get_application_review_read_status(
++pub(crate) async fn get_application_review_read_status(
+     state: State<'_, DesktopState>,
+     request: ReviewReadRequest,
+ ) -> Result<Option<ReviewReadView>, String> {
+-    tracked_reads::status(&state.native_activity, &state.candidates, &request)
++    tracked_reads::status(&state.native_activity, &state.candidates, &request).await
+ }
+ #[tauri::command]
+-pub(crate) fn stop_application_review_read(
++pub(crate) async fn stop_application_review_read(
+     state: State<'_, DesktopState>,
+     request: ReviewReadRequest,
+ ) -> Result<ReviewReadView, String> {
+-    tracked_reads::stop(&state.native_activity, &state.candidates, &request)
++    tracked_reads::stop(&state.native_activity, &state.candidates, &request).await
+ }
+ #[tauri::command]
+ pub(crate) async fn get_application_review_page(
+--- a/apps/desktop/src-tauri/src/integration_candidate_reads.rs
++++ b/apps/desktop/src-tauri/src/integration_candidate_reads.rs
+@@ -131,13 +131,11 @@
+     };
+     let task = match candidate_read::admit(activity, request.clone())? {
+         Admission::Existing(task) => {
+-            task.observe(true)?;
+-            task.validate_live_if_retained()?;
+-            return delivered(&task, &parent.reviews, &request.original)?
+-                .ok_or_else(|| FAILED.into());
++            return task.content(parent).await?.ok_or_else(|| FAILED.into());
+         }
+         Admission::New(task) => task,
+     };
++    task.bind_broker(parent)?;
+     let resources = task.bind(&runtime()?)?;
+     let held = super::super::custody::held(&resources)?;
+     let broker = Arc::clone(parent);
+@@ -158,7 +156,7 @@
+     })?;
+     // Future Drop clears only its waker; the setup ledger retains the original.
+     task.reply().await?;
+-    delivered(&task, &parent.reviews, &request.original)?.ok_or_else(|| FAILED.into())
++    task.content(parent).await?.ok_or_else(|| FAILED.into())
+ }
+ fn execute(
+     parent: &Arc<CandidateBroker>,
+@@ -215,19 +213,17 @@
+     }
+ }
+ 
+-fn delivered(
+-    task: &candidate_read::Task,
+-    broker: &ReviewBroker,
+-    request: &ReviewReadRequest,
++pub(crate) fn project_cached(
++    parent: &CandidateBroker,
++    request: &Request,
++    original: &ApplicationReviewReceipt,
+ ) -> Result<Option<ReviewReadView>, String> {
+-    task.deliver(|original| {
+-        receipt_ok(original, &request.request)?;
+-        broker.read_view(request)
+-    })
+-}
+-pub(super) fn status(
++    receipt_ok(original, &request.original.request)?;
++    parent.reviews.read_view(&request.original)
++}
++pub(super) async fn status(
+     activity: &Arc<NativeActivity>,
+-    parent: &CandidateBroker,
++    parent: &Arc<CandidateBroker>,
+     request: &ReviewReadRequest,
+ ) -> Result<Option<ReviewReadView>, String> {
+     let Some(task) = candidate_read::original(activity, request)? else {
+@@ -237,16 +233,15 @@
+             Err(FAILED.into())
+         };
+     };
+-    task.observe(true)?;
+-    delivered(&task, &parent.reviews, request)
+-}
+-pub(super) fn stop(
++    task.content(parent).await
++}
++pub(super) async fn stop(
+     activity: &Arc<NativeActivity>,
+-    parent: &CandidateBroker,
++    parent: &Arc<CandidateBroker>,
+     request: &ReviewReadRequest,
+ ) -> Result<ReviewReadView, String> {
+     candidate_read::cancel(activity, request)?; // Always before current access/Store.
+     parent.reviews.request_read_stop(request)?;
+     let task = candidate_read::original(activity, request)?.ok_or(FAILED)?;
+-    delivered(&task, &parent.reviews, request)?.ok_or_else(|| FAILED.into())
+-}
++    task.content(parent).await?.ok_or_else(|| FAILED.into())
++}
+--- a/apps/desktop/src-tauri/src/integration_candidate_reads_tests.rs
++++ b/apps/desktop/src-tauri/src/integration_candidate_reads_tests.rs
+@@ -10,18 +10,41 @@
+     task::{Context, Poll, Waker},
+ };
+ fn read_to_end<T>(future: impl Future<Output = T>) -> T {
+-    let waker = Waker::noop();
+-    let mut cx = Context::from_waker(waker);
++    struct Notified(std::sync::Mutex<bool>, std::sync::Condvar);
++    impl std::task::Wake for Notified {
++        fn wake(self: Arc<Self>) {
++            *self.0.lock().unwrap() = true;
++            self.1.notify_one();
++        }
++    }
++    let notified = Arc::new(Notified(
++        std::sync::Mutex::new(false),
++        std::sync::Condvar::new(),
++    ));
++    let waker = Waker::from(Arc::clone(&notified));
++    let mut cx = Context::from_waker(&waker);
+     let mut future = Box::pin(future);
+     let end = Instant::now() + Duration::from_secs(30);
+     loop {
++        *notified.0.lock().unwrap() = false;
+         if let Poll::Ready(value) = future.as_mut().poll(&mut cx) {
+             return value;
+         }
+-        assert!(Instant::now() < end);
+-        std::thread::yield_now();
+-    }
+-}
++        // Real Wake drives the fixture; busy slot polling can itself cause the
++        // production Store-held try_lock to refuse. The same deadline remains.
++        let pending = notified.0.lock().unwrap();
++        let (_ready, timeout) = notified
++            .1
++            .wait_timeout_while(
++                pending,
++                end.saturating_duration_since(Instant::now()),
++                |ready| !*ready,
++            )
++            .unwrap();
++        assert!(!timeout.timed_out() && Instant::now() < end);
++    }
++}
++
+ fn runtime(f: &Fixture) -> (Arc<Mutex<crate::DesktopRuntime>>, ApplicationOwnership) {
+     let owner = ApplicationOwnership {
+         base: codeswitch_storage::RetainedApplicationLock::acquire(
+@@ -254,7 +277,7 @@
+     let task = candidate_read::original(activity, original)
+         .unwrap()
+         .unwrap();
+-    assert!(tracked_reads::status(activity, p, original).is_err());
++    assert!(read_to_end(tracked_reads::status(activity, p, original)).is_err());
+     assert!(read_to_end(tracked_reads::read(
+         activity,
+         p,
+@@ -265,7 +288,7 @@
+         || panic!("occupied original must never extract replacement resources"),
+     ))
+     .is_err());
+-    assert!(tracked_reads::stop(activity, p, original).is_err());
++    assert!(read_to_end(tracked_reads::stop(activity, p, original)).is_err());
+     assert!(task.stop.is_cancelled());
+     assert!(task.requested.load(Ordering::Acquire));
+     // The cache was retained for exact recovery, not exposed as permission.
+@@ -447,3 +470,6 @@
+     assert!(cloned && result.is_err());
+     denied_delivery_keeps_original_stop(&activity, &p, &original);
+ }
++
++#[path = "integration_candidate_delivery_tests.rs"]
++mod delivery_tests;
+--- a/apps/desktop/src-tauri/src/native_activity_candidate_read.rs
++++ b/apps/desktop/src-tauri/src/native_activity_candidate_read.rs
+@@ -45,6 +45,14 @@
+     owner: Weak<NativeActivity>,
+     runtime: Mutex<Option<Weak<Mutex<DesktopRuntime>>>>,
+     access: OnceLock<Access>,
++    broker: OnceLock<Weak<crate::integration_candidates::CandidateBroker>>,
++    deliveries: Mutex<Vec<Arc<delivery::Delivery>>>,
++    #[cfg(test)]
++    next_delivery_hooks: Mutex<delivery::Hooks>,
++    #[cfg(test)]
++    delivery_started: std::sync::atomic::AtomicUsize,
++    #[cfg(test)]
++    delivery_finished: std::sync::atomic::AtomicUsize,
+     original: Uuid,
+     generation: u64,
+     request: Request,
+@@ -68,6 +76,7 @@
+     pub joined: Option<bool>,
+     pub heavy_resources_shed: bool,
+     pub original_timers_joined: bool,
++    pub deliveries: Vec<delivery::View>,
+ }
+ pub(crate) struct CandidateReadObservation {
+     activity: Observation,
+@@ -77,18 +86,7 @@
+ /// Fix exact request and negative control before runtime/resource extraction.
+ pub(crate) fn admit(activity: &Arc<NativeActivity>, request: Request) -> Result<Admission> {
+     request.validate()?;
+-    // At most eight heavy originals can need observation. Completed compact
+-    // identities remain occupied and are never removed by this sweep.
+-    let held: Vec<_> = activity
+-        .lock()?
+-        .candidate_reads
+-        .values()
+-        .filter(|task| !task.state.try_lock().is_ok_and(|state| state.shed))
+-        .cloned()
+-        .collect();
+-    for task in held {
+-        let _ = task.observe(true);
+-    }
++    // Receipt checks and joins belong to retained workers, never this adapter.
+     let key = (request.family(), request.id());
+     let mut inner = activity.lock()?;
+     if let Some(task) = inner.candidate_reads.get(&key).cloned() {
+@@ -125,6 +123,14 @@
+         owner: Arc::downgrade(activity),
+         runtime: Mutex::new(None),
+         access: OnceLock::new(),
++        broker: OnceLock::new(),
++        deliveries: Mutex::new(Vec::new()),
++        #[cfg(test)]
++        next_delivery_hooks: Mutex::new(delivery::Hooks::default()),
++        #[cfg(test)]
++        delivery_started: std::sync::atomic::AtomicUsize::new(0),
++        #[cfg(test)]
++        delivery_finished: std::sync::atomic::AtomicUsize::new(0),
+         original: key.1,
+         generation,
+         request,
+@@ -233,12 +239,6 @@
+             .cloned()
+             .ok_or_else(|| UNAVAILABLE.into())
+     }
+-    pub(crate) fn validate_live_if_retained(&self) -> Result<()> {
+-        if self.state.lock().map_err(|_| UNAVAILABLE)?.shed {
+-            return Ok(());
+-        }
+-        self.validate_current()
+-    }
+     pub(crate) fn validate_current(&self) -> Result<()> {
+         let resources = self.resources()?;
+         let runtime = self
+@@ -272,6 +272,7 @@
+         }
+         Ok(())
+     }
++    #[cfg(test)]
+     fn current_access(
+         &self,
+     ) -> Result<(
+@@ -306,6 +307,7 @@
+     }
+     /// Read delivery is not authorized by a shed/status marker. Upgrade only
+     /// original native allocations and use current project access for the clone.
++    #[cfg(test)]
+     pub(crate) fn deliver<T>(
+         &self,
+         project_content: impl FnOnce(
+@@ -326,13 +328,84 @@
+         }
+         Ok(result)
+     }
++    pub(crate) fn bind_broker(
++        &self,
++        broker: &Arc<crate::integration_candidates::CandidateBroker>,
++    ) -> Result<()> {
++        self.broker
++            .set(Arc::downgrade(broker))
++            .map_err(|_| UNAVAILABLE.into())
++    }
++    fn matches_broker(
++        &self,
++        broker: &Arc<crate::integration_candidates::CandidateBroker>,
++    ) -> Result<()> {
++        if !self
++            .broker
++            .get()
++            .and_then(Weak::upgrade)
++            .is_some_and(|original| Arc::ptr_eq(&original, broker))
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        Ok(())
++    }
++    pub(crate) async fn content(
++        self: &Arc<Self>,
++        broker: &Arc<crate::integration_candidates::CandidateBroker>,
++    ) -> Result<Option<crate::integration_candidates::ReviewReadView>> {
++        delivery::start(self, broker)?.await
++    }
++    fn publish_content<T>(
++        &self,
++        broker: &Arc<crate::integration_candidates::CandidateBroker>,
++        publish: impl FnOnce(Option<crate::integration_candidates::ReviewReadView>) -> Result<T>,
++    ) -> Result<T> {
++        self.matches_broker(broker)?;
++        // Keep the exact runtime allocations fixed until one-use publication.
++        // All activity acquisition under this runtime/Store interval is try_lock.
++        let access = self.access.get().ok_or(UNAVAILABLE)?;
++        let runtime = self
++            .runtime
++            .lock()
++            .map_err(|_| UNAVAILABLE)?
++            .as_ref()
++            .and_then(Weak::upgrade)
++            .ok_or(UNAVAILABLE)?;
++        let current = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
++        let service = access.service.upgrade().ok_or(UNAVAILABLE)?;
++        let session = access.session.upgrade().ok_or(UNAVAILABLE)?;
++        let blobs = access.blobs.upgrade().ok_or(UNAVAILABLE)?;
++        if !Arc::ptr_eq(&service, &current.service)
++            || !Arc::ptr_eq(&session, &current.execution_session)
++            || !Arc::ptr_eq(&blobs, &current.blobs)
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        super::runtime_inspection::same_leases(&access.lease, &current._application_lock)?;
++        service
++            .integration_candidates()
++            .publish_application_review_content(
++                &session,
++                self.request.review_request(),
++                |receipt| {
++                    crate::integration_candidates::tracked_reads::project_cached(
++                        broker,
++                        &self.request,
++                        receipt,
++                    )
++                    .map_err(codeswitch_orchestrator::Error::InvalidState)
++                },
++                publish,
++            )
++            .map_err(|e| e.to_string())?
++    }
+     /// Fixed adapters pass their original synchronous callback. No callback is
+     /// released until this exact handle is retained under the admission gate.
+     pub(crate) fn spawn(
+         self: &Arc<Self>,
+         work: impl FnOnce() -> (Result<()>, Option<Completion>) + Send + 'static,
+     ) -> Result<()> {
+-        self.validate_current()?;
+         let activity = self.owner.upgrade().ok_or(UNAVAILABLE)?;
+         {
+             let mut inner = activity.lock()?;
+@@ -352,6 +425,13 @@
+             .spawn(move || {
+                 let (result, completion) = if wait.recv().is_ok() {
+                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++                        let current = original
++                            .upgrade()
++                            .ok_or_else(|| UNAVAILABLE.to_string())
++                            .and_then(|task| task.validate_current());
++                        if let Err(error) = current {
++                            return (Err(error), None);
++                        }
+                         let _timers = match timers.enter() {
+                             Ok(scope) => scope,
+                             Err(error) => return (Err(error.to_string()), None),
+@@ -478,6 +558,7 @@
+             }
+             self.try_shed()?;
+         }
++        let deliveries = self.delivery_views(false)?;
+         let state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
+         Ok(TaskView {
+             original: self.original,
+@@ -488,7 +569,12 @@
+             joined: state.joined,
+             heavy_resources_shed: state.shed,
+             original_timers_joined: state.timers_joined,
++            deliveries,
+         })
++    }
++    fn delivery_views(&self, join: bool) -> Result<Vec<delivery::View>> {
++        let entries = self.deliveries.lock().map_err(|_| UNAVAILABLE)?.clone();
++        entries.iter().map(|entry| entry.observe(join)).collect()
+     }
+     fn try_shed(&self) -> Result<()> {
+         let completion = {
+@@ -614,7 +700,10 @@
+         };
+         let members = tasks
+             .into_iter()
+-            .map(|task| task.observe(true).map(|view| (task, view)))
++            .map(|task| {
++                task.delivery_views(true)?;
++                task.observe(true).map(|view| (task, view))
++            })
+             .collect::<Result<Vec<_>>>()?;
+         let result = CandidateReadObservation {
+             activity: self.observe()?,
+@@ -687,3 +776,71 @@
+ #[cfg(test)]
+ #[path = "native_activity_candidate_read_tests.rs"]
+ mod tests;
++
++#[path = "native_activity_candidate_delivery.rs"]
++mod delivery;
++
++#[cfg(test)]
++impl Task {
++    pub(crate) fn delivery_hooks(
++        &self,
++        before: Option<Box<dyn FnOnce() + Send>>,
++        commit: Option<Box<dyn FnOnce() + Send>>,
++    ) {
++        *self.next_delivery_hooks.lock().unwrap() = delivery::Hooks { before, commit };
++    }
++    pub(crate) fn delivery_locks_free(&self) -> bool {
++        let Some(owner) = self.owner.upgrade() else {
++            return false;
++        };
++        owner.inner.try_lock().is_ok() && delivery::locks_free(self)
++    }
++    pub(crate) fn finished_deliveries(&self) -> bool {
++        self.delivery_finished
++            .load(std::sync::atomic::Ordering::Acquire)
++            == self
++                .delivery_started
++                .load(std::sync::atomic::Ordering::Acquire)
++            && delivery::finished(self)
++    }
++    pub(crate) fn refuse_delivery_schedule(
++        self: &Arc<Self>,
++        broker: &Arc<crate::integration_candidates::CandidateBroker>,
++    ) -> Result<()> {
++        delivery::scheduler_refusal(self, broker)
++    }
++    pub(crate) fn joined_deliveries(&self) -> Result<bool> {
++        // Never poll a lock that the real final publication deliberately only
++        // try-locks. This signal is after finalization and arbitrary Wake.
++        if self
++            .delivery_finished
++            .load(std::sync::atomic::Ordering::Acquire)
++            != self
++                .delivery_started
++                .load(std::sync::atomic::Ordering::Acquire)
++        {
++            return Ok(false);
++        }
++        let entries = self.deliveries.lock().map_err(|_| UNAVAILABLE)?.clone();
++        for entry in &entries {
++            if entry.observe(true)?.joined != Some(true) {
++                return Ok(false);
++            }
++        }
++        Ok(true)
++    }
++    pub(crate) fn failed_delivery_joined(&self) -> Result<bool> {
++        // Called after the actual Wake-panic signal, so this observation cannot
++        // race the deliberate publication try_lock. It still joins the real
++        // finished handle and never invents a completion flag.
++        Ok(self
++            .delivery_views(true)?
++            .iter()
++            .any(|view| view.joined == Some(false)))
++    }
++    pub(crate) fn with_activity_for_test(&self, run: impl FnOnce()) {
++        let owner = self.owner.upgrade().unwrap();
++        let _gate = owner.inner.lock().unwrap();
++        run();
++    }
++}
+--- a/apps/desktop/src-tauri/src/native_activity_candidate_read_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_candidate_read_tests.rs
+@@ -2,7 +2,7 @@
+ use super::*;
+ use codeswitch_orchestrator::integration_candidate::ApplicationReviewRequest;
+ use std::{
+-    sync::atomic::{AtomicUsize, Ordering},
++    sync::atomic::{AtomicBool, AtomicUsize, Ordering},
+     time::{Duration, Instant},
+ };
+ fn request() -> Request {
+@@ -180,9 +180,20 @@
+                 _ => r._application_lock = other.lease.try_clone().unwrap(),
+             }
+         }
+-        assert!(task
+-            .spawn(|| panic!("foreign resources cannot run"))
+-            .is_err());
++        let called = Arc::new(AtomicBool::new(false));
++        let observed = Arc::clone(&called);
++        task.spawn(move || {
++            observed.store(true, Ordering::Release);
++            (Ok(()), None)
++        })
++        .unwrap();
++        assert_eq!(joined(&task).joined, Some(true));
++        let mut reply = Box::pin(task.reply());
++        assert!(matches!(
++            reply.as_mut().poll(&mut Context::from_waker(Waker::noop())),
++            Poll::Ready(Err(_))
++        ));
++        assert!(!called.load(Ordering::Acquire));
+         assert!(task.bind(&runtime).is_err());
+         assert!(task.resources().is_ok());
+     }
+--- a/crates/orchestrator/src/integration_application_review_access.rs
++++ b/crates/orchestrator/src/integration_application_review_access.rs
+@@ -9,6 +9,18 @@
+         request: &ApplicationReviewRequest,
+         project_content: impl FnOnce(&ApplicationReviewReceipt) -> Result<T>,
+     ) -> Result<T> {
++        self.publish_application_review_content(session, request, project_content, |value| value)
++    }
++    /// Fixed response-slot publication after the complete before/after access
++    /// check. The publication callback must not wait, wake/drop executor hooks,
++    /// call Store, or acquire a blocking activity gate. No grant escapes it.
++    pub fn publish_application_review_content<T, U>(
++        &self,
++        session: &CoreSession,
++        request: &ApplicationReviewRequest,
++        project_content: impl FnOnce(&ApplicationReviewReceipt) -> Result<T>,
++        publish: impl FnOnce(T) -> U,
++    ) -> Result<U> {
+         ledger::validate_request(request)?;
+         let store = &self.coordinator.store;
+         let _gate = store.dispatch_guard().map_err(persist)?;
+@@ -29,6 +41,6 @@
+         {
+             return Err(invalid());
+         }
+-        Ok(value)
++        Ok(publish(value))
+     }
+ }

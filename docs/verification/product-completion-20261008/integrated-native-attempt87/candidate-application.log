@@ -1,0 +1,91 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-workspace",
+    "--lib",
+    "candidate_application::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_workspace-230185ed4b7acd15)
+
+running 64 tests
+test snapshot::candidate_application::tests::application_ack_panic_retains_original_observation ... ok
+test snapshot::candidate_application::tests::application_after_effect_claim_failure_retains_stage_and_never_replays ... ok
+test snapshot::candidate_application::tests::application_before_claim_failure_reuses_exact_claim_and_performs_no_effect ... ok
+test snapshot::candidate_application::tests::application_callback_panics_before_and_after_entry_remain_distinct ... ok
+test snapshot::candidate_application::tests::application_chunk_hashes_match_existing_fingerprint_and_stop_between_chunks ... ok
+test snapshot::candidate_application::tests::application_created_directory_durable_metadata_is_actual_and_ack_retry_is_exact ... ok
+test snapshot::candidate_application::tests::application_created_metadata_needs_authenticated_observations_for_recovery ... ok
+test snapshot::candidate_application::tests::application_created_parent_branch_reuse_is_bounded_and_exact ... ok
+test snapshot::candidate_application::tests::application_created_parent_metadata_drift_after_ack_prevents_next_effect ... ok
+test snapshot::candidate_application::tests::application_deadline_is_original_and_cannot_rearm_after_claim_wait ... ok
+test snapshot::candidate_application::tests::application_deadline_wakeup_cancels_original_stop_while_digest_sink_is_waiting ... ok
+test snapshot::candidate_application::tests::application_delete_preserves_arbitrary_accessible_xattrs_and_original_fd ... ok
+test snapshot::candidate_application::tests::application_derived_delta_does_not_inherit_preview_fifty_thousand_path_cap ... ok
+test snapshot::candidate_application::tests::application_deserialized_hash_fields_are_bounded_before_snapshot_hashing ... ok
+test snapshot::candidate_application::tests::application_directory_replacement_after_mkdir_is_never_chmodded ... ok
+test snapshot::candidate_application::tests::application_dirty_affected_file_is_rejected_before_staging ... ok
+test snapshot::candidate_application::tests::application_drop_preserves_staged_files_and_latches_original_stop ... ok
+test snapshot::candidate_application::tests::application_duplicate_token_attempt_poisoned_despite_ignored_error ... ok
+test snapshot::candidate_application::tests::application_exchange_race_retains_unexpected_displaced_inode_without_restore ... ok
+test snapshot::candidate_application::tests::application_exclusive_add_collision_preserves_editor_and_stage ... ok
+test snapshot::candidate_application::tests::application_existing_depth_limit_accepts_128_components_and_rejects_129 ... ok
+test snapshot::candidate_application::tests::application_existing_directory_to_file_is_explicitly_unsupported ... ok
+test snapshot::candidate_application::tests::application_git_index_change_after_stage_blocks_install ... ok
+test snapshot::candidate_application::tests::application_injected_sync_boundary_failure_never_installs ... ok
+test snapshot::candidate_application::tests::application_injected_write_failure_retains_created_inode ... ok
+test snapshot::candidate_application::tests::application_known_case_aliases_are_rejected_before_effects ... ok
+test snapshot::candidate_application::tests::application_lost_observation_ack_retries_identical_bytes_after_stop ... ok
+test snapshot::candidate_application::tests::application_mode_removal_clears_all_execute_bits_without_changing_rw_bits ... ok
+test snapshot::candidate_application::tests::application_namespace_claim_gate_never_performs_full_metadata_io ... ok
+test snapshot::candidate_application::tests::application_new_parent_records_mkdir_and_open_separately_without_chmod ... ok
+test snapshot::candidate_application::tests::application_ok_without_token_is_not_completion ... ok
+test snapshot::candidate_application::tests::application_open_displaced_fd_can_change_later_and_recovery_reports_diverged ... ok
+test snapshot::candidate_application::tests::application_original_metadata_change_after_prepare_blocks_first_effect ... ok
+test snapshot::candidate_application::tests::application_original_parent_metadata_change_blocks_effect_and_recovery ... ok
+test snapshot::candidate_application::tests::application_parent_replacement_between_stage_and_install_is_refused ... ok
+test snapshot::candidate_application::tests::application_real_add_replace_delete_mode_unicode_binary_preserves_originals_and_git ... ok
+test snapshot::candidate_application::tests::application_recovery_is_read_only_and_rejects_retargeted_auxiliary_names ... ok
+test snapshot::candidate_application::tests::application_recovery_rejects_replaced_original_parent_even_with_same_file_inodes ... ok
+test snapshot::candidate_application::tests::application_root_replacement_prevents_next_effect ... ok
+test snapshot::candidate_application::tests::application_stage_metadata_change_after_ack_is_rejected_before_install_claim ... ok
+test snapshot::candidate_application::tests::application_stage_metadata_drift_after_birth_blocks_install ... ok
+test snapshot::candidate_application::tests::application_stop_after_creation_preserves_partial_stage_without_install ... ok
+test snapshot::candidate_application::tests::application_stop_after_exchange_keeps_both_names_for_reconciliation ... ok
+test snapshot::candidate_application::tests::application_stop_before_first_claim_has_no_filesystem_effect ... ok
+test snapshot::candidate_application::tests::application_stop_during_recovery_does_not_create_or_remove_files ... ok
+test snapshot::candidate_application::tests::application_symlink_and_hardlinked_affected_files_are_rejected ... ok
+test snapshot::candidate_application::tests::application_unequal_xattrs_block_install_and_special_modes_block_preparation ... ok
+test snapshot::candidate_application::tests::application_xattr_absolute_expiry_interrupts_second_observation_without_retry ... ok
+test snapshot::candidate_application::tests::application_xattr_canonical_order_raw_names_and_zero_values_are_exact ... ok
+test snapshot::candidate_application::tests::application_xattr_decoder_rejects_malformed_duplicate_and_excess_names ... ok
+test snapshot::candidate_application::tests::application_xattr_query_read_length_errors_and_second_pass_drift_are_rejected ... ok
+test snapshot::candidate_application::tests::application_xattr_retention_and_deserialized_summary_bounds_are_enforced ... ok
+test snapshot::candidate_application::tests::application_xattr_stop_during_payload_observation_prevents_effects ... ok
+test snapshot::candidate_application::tests::application_xattr_value_and_aggregate_caps_refuse_before_excess_payload_read ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_actual_new_parent_observations_remain_unknown_and_other_adds_classify ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_both_target_and_retained_names_diverge_without_removing_either ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_genuine_stage_and_add_use_same_original_inode_and_stay_read_only ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_identical_bytes_in_replacement_inode_diverge_for_stage_and_add ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_mismatched_claim_sequence_parent_manifest_and_strict_shape_stay_unknown ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_missing_claim_or_stage_or_add_observation_never_infers_effect ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_real_post_effect_callback_failure_stays_unknown_without_cleanup ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_same_inode_mode_and_accessible_xattr_drift_diverge ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_streams_all_slots_and_preserves_original_stop_and_reader_failure ... ok
+test snapshot::candidate_application::tests::creation_recovery::creation_recovery_unsampled_or_incomplete_observation_does_not_mean_absence ... ok
+
+test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 300 filtered out; finished in 17.74s
+

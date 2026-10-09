@@ -1,0 +1,163 @@
+--- a/apps/desktop/src-tauri/src/native_activity_scm_task.rs
++++ b/apps/desktop/src-tauri/src/native_activity_scm_task.rs
+@@ -14,6 +14,9 @@
+     thread::JoinHandle,
+ };
+ 
++#[path = "native_activity_scm_inspection.rs"]
++pub(crate) mod inspection;
++
+ const RETAINED: usize = 64;
+ const RECOVERY: &str =
+     "The original Git task is unresolved. Inspect this exact request; do not submit it again.";
+@@ -41,6 +44,7 @@
+     resources: Arc<Resources>,
+     request: ScmOperationRequest,
+     native: Mutex<Native>,
++    inspections: Mutex<Vec<Arc<inspection::Read>>>,
+     state: Mutex<StateSlot>,
+     #[cfg(test)]
+     after_prepare: Mutex<Option<Box<dyn FnOnce() + Send>>>,
+@@ -58,6 +62,7 @@
+     pub returned: bool,
+     pub joined: Option<bool>,
+     pub state: State,
++    pub inspections: Vec<inspection::ReadView>,
+ }
+ struct Member {
+     task: Arc<Task>,
+@@ -109,6 +114,7 @@
+             request: request.clone(),
+             #[cfg(test)]
+             after_prepare: Mutex::new(None),
++            inspections: Mutex::new(Vec::new()),
+             native: Mutex::new(Native {
+                 preparation_attempted: false,
+                 token,
+@@ -362,6 +368,7 @@
+         result
+     }
+     fn observe(&self, join: bool) -> Result<TaskView> {
++        let inspections = inspection::observe(self, join)?;
+         let mut state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
+         let owner = self.owner.upgrade().ok_or(UNAVAILABLE)?;
+         let mut inner = owner.lock()?;
+@@ -387,6 +394,7 @@
+             state.joined = Some(joined);
+         }
+         Ok(TaskView {
++            inspections,
+             request: self.original,
+             thread_attached: state.handle.is_some() || state.joined.is_some(),
+             start_released: state.released,
+--- a/apps/desktop/src-tauri/src/native_activity_scm_task_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_scm_task_tests.rs
+@@ -7,15 +7,15 @@
+     time::{Duration, Instant},
+ };
+ 
+-struct Fixture {
+-    sources: Sources,
+-    root: tempfile::TempDir,
+-    activity: Arc<NativeActivity>,
++pub(super) struct Fixture {
++    pub(super) sources: Sources,
++    pub(super) root: tempfile::TempDir,
++    pub(super) activity: Arc<NativeActivity>,
+     registry: owners::Registry,
+-    request: ScmOperationRequest,
++    pub(super) request: ScmOperationRequest,
+ }
+ impl Fixture {
+-    fn new() -> Self {
++    pub(super) fn new() -> Self {
+         let sources = Sources::new();
+         let root = tempfile::tempdir().unwrap();
+         git2::Repository::init(root.path()).unwrap();
+@@ -60,7 +60,7 @@
+             registry: Arc::new(Mutex::new(owners::Owners::default())),
+         }
+     }
+-    fn task(&self) -> Arc<Task> {
++    pub(super) fn task(&self) -> Arc<Task> {
+         let workbench::Admission::New(pending) = workbench::admit(
+             &self.activity,
+             Family::Scm,
+@@ -85,13 +85,13 @@
+             .unwrap();
+         task
+     }
+-    fn lookup(&self) -> ScmOperationLookup {
++    pub(super) fn lookup(&self) -> ScmOperationLookup {
+         ScmOperationLookup {
+             scope: self.request.scope.clone(),
+             request_id: self.request.request_id,
+         }
+     }
+-    fn indexed(&self) -> Option<Vec<u8>> {
++    pub(super) fn indexed(&self) -> Option<Vec<u8>> {
+         let repo = git2::Repository::open(self.root.path()).unwrap();
+         let index = repo.index().unwrap();
+         index
+@@ -99,7 +99,7 @@
+             .map(|entry| repo.find_blob(entry.id).unwrap().content().to_vec())
+     }
+ }
+-fn wait_return(task: &Task) {
++pub(super) fn wait_return(task: &Task) {
+     let deadline = Instant::now() + Duration::from_secs(10);
+     loop {
+         if task
+--- a/apps/desktop/src-tauri/src/source_control.rs
++++ b/apps/desktop/src-tauri/src/source_control.rs
+@@ -128,11 +128,16 @@
+     )?;
+     let runtime = state.startup.runtime()?;
+     match admission {
+-        workbench::Admission::Existing => tauri::async_runtime::spawn_blocking(move || {
++        workbench::Admission::Existing => {
++            if let Some(task) = scm_task::original(&state.native_activity, request.request_id)? {
++                return scm_task::inspection::existing(task, &runtime, request).await;
++            }
++            tauri::async_runtime::spawn_blocking(move || {
+             let owner = backend(&runtime)?;
+             owner.service.source_control_existing_request(&owner.session, &request)
+                 .map_err(|e|e.to_string())?.ok_or_else(|| "The original Git handoff is unresolved; this request will not be submitted again".into())
+-        }).await.map_err(|_| "Original Git inspection was interrupted".to_string())?,
++        }).await.map_err(|_| "Original Git inspection was interrupted".to_string())?
++        }
+         workbench::Admission::New(pending) => {
+             let activity = pending.bind_runtime(&runtime)?;
+             scm_task::start(activity, request).await
+@@ -230,9 +235,9 @@
+     if let Some(task) = scm_task::original(&state.native_activity, request.request_id)? {
+         // The exact original retains Work/completion/thread independently of IPC.
+         // Never reconstruct or resubmit it from saved phase or current Git state.
+-        // This bounded original receipt call is synchronous: cancellation of the
+-        // IPC waiter cannot detach another Store writer with no retained handle.
+-        return task.inspect(&request);
++        // The exact parent also retains this IPC's actual inspection thread.
++        // SQL and final checked response publication run there, never in Poll.
++        return scm_task::inspection::lookup(task, &state.startup.runtime()?, request).await;
+     }
+     let registry = owners::registry();
+     if let Some(resources) = owners::resources(&registry, request.request_id) {
+--- a/crates/orchestrator/src/source_control/tests.rs
++++ b/crates/orchestrator/src/source_control/tests.rs
+@@ -744,3 +744,6 @@
+ 
+ #[path = "retained_work_tests.rs"]
+ mod retained_work_tests;
++
++#[path = "receipt_publication_tests.rs"]
++mod receipt_publication_tests;
+--- a/crates/orchestrator/src/source_control.rs
++++ b/crates/orchestrator/src/source_control.rs
+@@ -1,6 +1,7 @@
+ //! Scoped human Git operations. Durable intent precedes launch; receipts never replay Git.
+ mod catalog;
+ mod completion;
++mod receipt_publication;
+ mod reconciliation;
+ pub(crate) mod reservations;
+ #[cfg(test)]

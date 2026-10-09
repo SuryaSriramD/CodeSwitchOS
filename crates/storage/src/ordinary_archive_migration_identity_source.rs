@@ -87,7 +87,17 @@ impl ArchiveIdentitySourceOwner {
         Ok(())
     }
 }
+#[cfg(test)]
+thread_local! {
+    static INDEX_BUILDS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+}
+#[cfg(test)]
+pub(super) fn index_builds() -> u64 {
+    INDEX_BUILDS.with(std::cell::Cell::get)
+}
 fn index(value: &Value, manifest: &str) -> Result<Vec<RequestIdentity>> {
+    #[cfg(test)]
+    INDEX_BUILDS.with(|count| count.set(count.get() + 1));
     let object = value.as_object().ok_or(Error::IntegrityFailed)?;
     if object.keys().any(|key| {
         !matches!(
@@ -135,30 +145,37 @@ impl Store {
         self.dispatch_gate.validate(dispatch)?;
         let mut c = self.lock()?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
-        let freeze = super::super::source_owner::guarded_metadata_freeze(&tx, &self.key)?;
-        let (_, mut progress) = read_checkpoint(&tx, &self.key, &freeze)?;
-        if progress.journal_after_revision == freeze.manifest.journal.through_revision {
-            tx.commit()?;
-            return Ok(None);
-        }
-        let proof = next_source(&tx, &self.key, &freeze, &mut progress)?;
-        let value = sources::json_in(&tx, &self.key, &proof)?;
-        let identities = index(&value, &progress.manifest_digest)?;
-        let bytes = serde_json::to_vec(&identities)?;
-        if bytes.len() > MAX_INDEX_BYTES {
-            return Err(Error::InvalidInput);
-        }
-        let mut owner = ArchiveIdentitySourceOwner {
-            manifest_digest: progress.manifest_digest,
-            proof,
-            identities,
-            index_digest: hex::encode(Sha256::digest(bytes)),
-            seal: vec![],
-        };
-        owner.seal = owner.mac(&self.key)?.finalize().into_bytes().to_vec();
+        let result = open_in(&tx, &self.key)?;
         tx.commit()?;
-        Ok(Some(owner))
+        Ok(result)
     }
+}
+
+pub(super) fn open_in(
+    c: &Connection,
+    key: &[u8; 32],
+) -> Result<Option<ArchiveIdentitySourceOwner>> {
+    let freeze = super::super::source_owner::guarded_metadata_freeze(c, key)?;
+    let (_, mut progress) = read_checkpoint(c, key, &freeze)?;
+    if progress.journal_after_revision == freeze.manifest.journal.through_revision {
+        return Ok(None);
+    }
+    let proof = next_source(c, key, &freeze, &mut progress)?;
+    let value = sources::json_in(c, key, &proof)?;
+    let identities = index(&value, &progress.manifest_digest)?;
+    let bytes = serde_json::to_vec(&identities)?;
+    if bytes.len() > MAX_INDEX_BYTES {
+        return Err(Error::InvalidInput);
+    }
+    let mut owner = ArchiveIdentitySourceOwner {
+        manifest_digest: progress.manifest_digest,
+        proof,
+        identities,
+        index_digest: hex::encode(Sha256::digest(bytes)),
+        seal: vec![],
+    };
+    owner.seal = owner.mac(key)?.finalize().into_bytes().to_vec();
+    Ok(Some(owner))
 }
 
 #[cfg(test)]

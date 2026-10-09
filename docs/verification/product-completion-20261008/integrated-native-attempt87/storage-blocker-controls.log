@@ -1,0 +1,40 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "blocker_control_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.15s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 12 tests
+test ordinary_archive::migration::bodies::blockers::tests::activation_tests::blocker_control_tests::accounting_parent_schema_only_corruption_refuses_without_payload_change ... ok
+test ordinary_archive::migration::bodies::blockers::tests::activation_tests::blocker_control_tests::additional_command_alias_cannot_hide_behind_an_already_known_page_key ... ok
+test ordinary_archive::migration::bodies::blockers::tests::activation_tests::blocker_control_tests::authenticated_orphan_page_is_not_excluded_by_its_namespace_or_valid_shape ... ok
+test ordinary_archive::migration::bodies::blockers::tests::activation_tests::blocker_control_tests::caller_budget_exhaustion_refuses_instead_of_returning_partial_page_membership ... ok
+test ordinary_archive::migration::bodies::blockers::tests::activation_tests::blocker_control_tests::changed_or_swapped_page_bytes_refuse_even_when_all_keys_remain ... ok
+test ordinary_archive::migration::bodies::blockers::tests::activation_tests::blocker_control_tests::empty_source_controls_have_exact_empty_page_set_without_writes ... ok
+test ordinary_archive::migration::bodies::blockers::tests::activation_tests::blocker_control_tests::exact_replay_includes_historical_and_intermediate_pages_and_reopens ... ok
+test ordinary_archive::migration::bodies::blockers::tests::activation_tests::blocker_control_tests::missing_frozen_source_original_cannot_be_replaced_by_control_page_contents ... ok
+test ordinary_archive::migration::bodies::blockers::tests::activation_tests::blocker_control_tests::missing_interior_parent_and_source_step_continuity_remain_refused ... ok
+test ordinary_archive::migration::bodies::blockers::tests::activation_tests::blocker_control_tests::orphan_q_or_private_source_survivor_refuses_after_all_page_surfaces_are_removed ... ok
+test ordinary_archive::migration::bodies::blockers::tests::activation_tests::blocker_control_tests::page_head_original_q_or_private_footprint_loss_never_becomes_known_control ... ok
+test ordinary_archive::migration::bodies::blockers::tests::activation_tests::blocker_control_tests::resolved_owner_retains_prior_pages_and_does_not_create_native_authority ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 730 filtered out; finished in 4.98s
+

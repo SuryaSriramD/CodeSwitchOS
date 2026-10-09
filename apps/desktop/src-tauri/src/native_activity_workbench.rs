@@ -117,6 +117,20 @@ impl Pending {
     }
 }
 impl Original {
+    pub(super) fn retain_scm_read(
+        mut self,
+        runtime: &Arc<Mutex<crate::DesktopRuntime>>,
+        request: super::scm_read::Request,
+    ) -> Result<Arc<super::scm_read::Task>> {
+        if !self.matches_request(Family::ScmInspection, request.project(), &request)? {
+            return Err(UNAVAILABLE.into());
+        }
+        let task = super::scm_read::Task::retain(&self.ticket, &self.resources, runtime, request)?;
+        // The ledger now owns the task/Resources; avoid a strong Ticket cycle.
+        // This suppresses only ticket Drop, not a returned/settled observation.
+        self.ticket.returned = true;
+        Ok(task)
+    }
     /// Binds this actual mutation activity to the fixed SCM task owner.
     /// No ID-only API can manufacture a task, work item, or launch permission.
     pub(super) fn retain_scm_task(

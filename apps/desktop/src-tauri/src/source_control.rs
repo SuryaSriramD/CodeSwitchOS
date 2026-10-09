@@ -64,55 +64,45 @@ fn backend(runtime: &Arc<Mutex<DesktopRuntime>>) -> Result<Backend, String> {
             .map_err(|_| "Application ownership could not be retained")?,
     })
 }
+fn prepare_read(
+    state: &DesktopState,
+    request: &crate::native_activity::scm_read::Request,
+) -> Result<(workbench::Original, Arc<Mutex<DesktopRuntime>>), String> {
+    let workbench::Admission::New(pending) = workbench::admit(
+        &state.native_activity,
+        Family::ScmInspection,
+        Uuid::new_v4(),
+        request.project(),
+        request,
+    )?
+    else {
+        return Err("Original Git read is already retained".into());
+    };
+    let runtime = state.startup.runtime()?;
+    let original = pending.bind_runtime(&runtime)?;
+    Ok((original, runtime))
+}
 #[tauri::command]
 pub async fn get_source_control_status(
     state: State<'_, DesktopState>,
     request: ScmScope,
 ) -> Result<ScmStatus, String> {
-    let activity = prepare_activity(
+    let (original, runtime) = prepare_read(
         &state,
-        Family::ScmInspection,
-        request.expected_project_id,
-        &("status", &request),
+        &crate::native_activity::scm_read::Request::Status(request.clone()),
     )?;
-    tauri::async_runtime::spawn_blocking(move || {
-        let result = (|| {
-            let owner = activity_backend(activity.resources())?;
-            owner
-                .service
-                .source_control_status(&owner.session, &request)
-                .map_err(|e| e.to_string())
-        })();
-        activity.returned()?;
-        result
-    })
-    .await
-    .map_err(|_| "Git inspection was interrupted".to_string())?
+    crate::native_activity::scm_read::status(original, &runtime, request).await
 }
 #[tauri::command]
 pub async fn get_source_control_diff(
     state: State<'_, DesktopState>,
     request: ScmDiffRequest,
 ) -> Result<ScmDiff, String> {
-    let activity = prepare_activity(
+    let (original, runtime) = prepare_read(
         &state,
-        Family::ScmInspection,
-        request.scope.expected_project_id,
-        &("diff", &request),
+        &crate::native_activity::scm_read::Request::Diff(request.clone()),
     )?;
-    tauri::async_runtime::spawn_blocking(move || {
-        let result = (|| {
-            let owner = activity_backend(activity.resources())?;
-            owner
-                .service
-                .source_control_diff(&owner.session, &request)
-                .map_err(|e| e.to_string())
-        })();
-        activity.returned()?;
-        result
-    })
-    .await
-    .map_err(|_| "Git diff inspection was interrupted".to_string())?
+    crate::native_activity::scm_read::diff(original, &runtime, request).await
 }
 #[tauri::command]
 pub async fn start_source_control_operation(
@@ -128,11 +118,16 @@ pub async fn start_source_control_operation(
     )?;
     let runtime = state.startup.runtime()?;
     match admission {
-        workbench::Admission::Existing => tauri::async_runtime::spawn_blocking(move || {
+        workbench::Admission::Existing => {
+            if let Some(task) = scm_task::original(&state.native_activity, request.request_id)? {
+                return scm_task::inspection::existing(task, &runtime, request).await;
+            }
+            tauri::async_runtime::spawn_blocking(move || {
             let owner = backend(&runtime)?;
             owner.service.source_control_existing_request(&owner.session, &request)
                 .map_err(|e|e.to_string())?.ok_or_else(|| "The original Git handoff is unresolved; this request will not be submitted again".into())
-        }).await.map_err(|_| "Original Git inspection was interrupted".to_string())?,
+        }).await.map_err(|_| "Original Git inspection was interrupted".to_string())?
+        }
         workbench::Admission::New(pending) => {
             let activity = pending.bind_runtime(&runtime)?;
             scm_task::start(activity, request).await
@@ -230,9 +225,9 @@ pub async fn get_source_control_operation(
     if let Some(task) = scm_task::original(&state.native_activity, request.request_id)? {
         // The exact original retains Work/completion/thread independently of IPC.
         // Never reconstruct or resubmit it from saved phase or current Git state.
-        // This bounded original receipt call is synchronous: cancellation of the
-        // IPC waiter cannot detach another Store writer with no retained handle.
-        return task.inspect(&request);
+        // The exact parent also retains this IPC's actual inspection thread.
+        // SQL and final checked response publication run there, never in Poll.
+        return scm_task::inspection::lookup(task, &state.startup.runtime()?, request).await;
     }
     let registry = owners::registry();
     if let Some(resources) = owners::resources(&registry, request.request_id) {

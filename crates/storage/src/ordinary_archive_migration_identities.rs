@@ -5,6 +5,9 @@ use crate::request_claims::{HistoricalClaimPreparation, PreparedHistoricalClaim}
 #[path = "ordinary_archive_migration_identity_source.rs"]
 mod source_owner;
 pub use source_owner::ArchiveIdentitySourceOwner;
+#[path = "ordinary_archive_migration_identity_step.rs"]
+mod step;
+pub use step::{ArchiveIdentityMigrationRun, ArchiveIdentityRunPhase, ArchiveIdentityRunStep};
 pub(in crate::ordinary_archive) const KEY: &str = "ordinary.archive.v1.migration-identities";
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -442,225 +445,19 @@ impl Store {
         let mut c = self.lock()?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
         observer(observation::CommitBoundary::TransactionOpened)?;
-        let freeze = if owner.is_some() {
-            super::source_owner::guarded_metadata_freeze(&tx, &self.key)?
-        } else {
-            guarded_freeze(&tx, &self.key)?
-        };
-        let (revision, mut progress) = read_checkpoint(&tx, &self.key, &freeze)?;
-        if progress.identity_scan_complete {
-            return Ok(progress);
-        }
-        let new_source = progress.source.is_none();
-        let opened;
-        let proof = if let Some(owner) = owner {
-            owner.validate(&tx, &self.key, &freeze, &mut progress)?;
-            owner.proof()
-        } else {
-            opened = next_source(&tx, &self.key, &freeze, &mut progress)?;
-            &opened
-        };
-        let index = progress.next_identity;
-        let (source_identity, count) = if let Some(owner) = owner {
-            owner.identity(index)?
-        } else {
-            let original = sources::json_in(&tx, &self.key, proof)?;
-            identity_at(&original, proof.receipt(), &progress.manifest_digest, index)?
-        };
-        if let Some(owner) = owner {
-            if index + u64::from(source_identity.is_some()) == count {
-                owner.validate_completion(&tx, &self.key, &freeze)?;
-            }
-        }
-        if index > count || (index == count && index != 0) {
-            return Err(Error::IntegrityFailed);
-        }
-        let request = source_identity.map(|value| metadata(&progress, proof.receipt(), value));
-        let command = Uuid::new_v4();
-        let mut claim: Option<Box<PreparedHistoricalClaim>> = None;
-        if let Some(request) = &request {
-            match request_claims::prepare_historical_claim(
-                &tx,
-                &self.key,
-                freeze.manifest.epoch,
-                request,
-                command,
-            )? {
-                HistoricalClaimPreparation::New(prepared) => {
-                    progress.newly_reserved_identities = progress
-                        .newly_reserved_identities
-                        .checked_add(1)
-                        .ok_or(Error::InvalidInput)?;
-                    claim = Some(prepared);
-                }
-                HistoricalClaimPreparation::Existing(receipt) => {
-                    if !receipt.duplicate {
-                        return Err(Error::IntegrityFailed);
-                    }
-                    // Every duplicate still independently authenticates protected
-                    // original provenance; a seed never upgrades retained input.
-                    let original = metadata_in(
-                        &tx,
-                        &self.key,
-                        request.identity.project_id,
-                        request.identity.request_id,
-                    )?
-                    .ok_or(Error::IntegrityFailed)?;
-                    if matches!(original.provenance, RequestProvenance::Live)
-                        || (matches!(request.provenance, RequestProvenance::FrozenJournal { .. })
-                            && matches!(
-                                original.provenance,
-                                RequestProvenance::RetainedInput { .. }
-                            ))
-                    {
-                        return Err(Error::IntegrityFailed);
-                    }
-                }
-            }
-            progress.visited_identities = progress
-                .visited_identities
-                .checked_add(1)
-                .ok_or(Error::InvalidInput)?;
-        }
-        if index + u64::from(request.is_some()) == count {
-            match proof.receipt().namespace {
-                SourceNamespace::Journal => {
-                    progress.journal_after_revision = proof.receipt().revision
-                }
-                SourceNamespace::OutboxStages => {
-                    progress.outbox_after_revision = proof.receipt().revision
-                }
-            }
-            progress.source = None;
-            progress.next_identity = 0;
-        } else {
-            progress.next_identity += 1;
-        }
-        progress.identity_scan_complete = progress.source.is_none()
-            && progress.journal_after_revision == freeze.manifest.journal.through_revision
-            && progress.outbox_after_revision == freeze.manifest.outbox_stages.through_revision;
-        let new_identity = claim.is_some();
-        let claim = match claim {
-            Some(claim) => claim,
-            None => Box::new(request_claims::prepare_historical_checkpoint(
-                &tx,
-                &self.key,
-                freeze.manifest.epoch,
-                command,
-            )?),
-        };
-        let (_, previous_root, _) =
-            request_claims::historical_root_state(&tx, &self.key)?.ok_or(Error::IntegrityFailed)?;
-        let mut checkpoint = Checkpoint {
-            format: INDEXED_RECORD_FORMAT,
-            progress: progress.clone(),
-            root_revision: previous_root.checked_add(1).ok_or(Error::InvalidInput)?,
-            root_command: command,
-            body_anchor: None,
-            mac: String::new(),
-        };
-        checkpoint.mac = hex::encode(
-            checkpoint_mac(&self.key, &checkpoint)?
-                .finalize()
-                .into_bytes(),
-        );
-        let events = [claim.root_event()?];
-        let owner = application();
-        let checkpoint_inventory = CommitInventory {
-            primary: owner.clone(),
-            command: owner.clone(),
-            companions: Default::default(),
-            events: if new_identity {
-                vec![]
+        let Some(step) = step::PreparedStep::prepare(&tx, &self.key, owner)? else {
+            let freeze = if owner.is_some() {
+                super::source_owner::guarded_metadata_freeze(&tx, &self.key)?
             } else {
-                vec![owner.clone()]
-            },
-        };
-        let checkpoint_command = if new_identity {
-            Uuid::new_v4()
-        } else {
-            command
-        }
-        .to_string();
-        let checkpoint_value = serde_json::to_value(checkpoint)?;
-        let checkpoint_events = if new_identity { &[][..] } else { &events[..] };
-        let prepared = commit_engine::PreparedCommit::new(
-            KEY,
-            revision,
-            &checkpoint_command,
-            &checkpoint_value,
-            checkpoint_events,
-            &[],
-            &[],
-            Some(&checkpoint_inventory),
-            claim.additional_commit_bytes()?,
-        )?;
-        claim.validate(&tx, &self.key)?;
-        let source_commit_bytes = if new_source {
-            observations::publish(&tx, &self.key, &freeze, proof.receipt(), &mut observer)?
-        } else {
-            0
-        };
-        let claim_bytes = claim.additional_commit_bytes()?;
-        if prepared
-            .commit_bytes
-            .checked_add(claim_bytes)
-            .and_then(|n| n.checked_add(source_commit_bytes))
-            .is_none_or(|n| n > MAX_COMMIT_BYTES)
-        {
-            return Err(Error::InvalidInput);
-        }
-        if new_identity {
-            let request = request.as_ref().ok_or(Error::IntegrityFailed)?;
-            let key = request.identity.request_key();
-            let command = command.to_string();
-            let inventory = CommitInventory {
-                primary: request.attribution(),
-                command: request.attribution(),
-                companions: Default::default(),
-                events: vec![owner],
+                guarded_freeze(&tx, &self.key)?
             };
-            let value = serde_json::to_value(request)?;
-            let parent = commit_engine::PreparedCommit::new(
-                &key,
-                0,
-                &command,
-                &value,
-                &events,
-                &[],
-                &[],
-                Some(&inventory),
-                0,
-            )?;
-            if parent
-                .commit_bytes
-                .checked_add(prepared.commit_bytes)
-                .and_then(|n| n.checked_add(claim_bytes))
-                .and_then(|n| n.checked_add(source_commit_bytes))
-                .is_none_or(|n| n > MAX_COMMIT_BYTES)
-            {
-                return Err(Error::InvalidInput);
-            }
-            let receipt = parent.apply(&tx, &self.key, &mut observer)?;
-            if receipt.duplicate {
-                return Err(Error::IntegrityFailed);
-            }
-            claim.publish(&tx, &receipt)?;
-            let checkpoint_receipt = prepared.apply(&tx, &self.key, &mut observer)?;
-            if checkpoint_receipt.duplicate {
-                return Err(Error::IntegrityFailed);
-            }
-        } else {
-            let receipt = prepared.apply(&tx, &self.key, &mut observer)?;
-            if receipt.duplicate {
-                return Err(Error::IntegrityFailed);
-            }
-            claim.publish(&tx, &receipt)?;
-        }
+            return Ok(read_checkpoint(&tx, &self.key, &freeze)?.1);
+        };
+        step.apply(&tx, &self.key, &mut observer)?;
         observer(observation::CommitBoundary::BeforeCommit)?;
         tx.commit()?;
         observer(observation::CommitBoundary::Committed)?;
-        Ok(progress)
+        Ok(step.progress().clone())
     }
 }
 

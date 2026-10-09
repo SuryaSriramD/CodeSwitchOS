@@ -1100,3 +1100,6 @@ mod mutation_blob_intent_tests;
 
 #[path = "ordinary_archive_blocker_controls_tests.rs"]
 mod blocker_control_tests;
+
+#[path = "ordinary_archive_postactivation_accounting_tests.rs"]
+mod postactivation_accounting_tests;

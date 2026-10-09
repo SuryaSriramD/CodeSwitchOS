@@ -1,0 +1,483 @@
+--- a/crates/storage/src/execution_receipts.rs
++++ b/crates/storage/src/execution_receipts.rs
+@@ -754,16 +754,11 @@
+     key: &[u8; 32],
+     prepared: &PreparedCommit<'_>,
+ ) -> Result<()> {
+-    if inventory::authenticated_command_projection_in(
+-        c,
+-        HEAD,
+-        &receipt_command(prepared.command_id),
+-    )?
+-    .is_none()
+-    {
+-        return Err(Error::IntegrityFailed);
+-    }
+-    authenticate_duplicate(c, key, prepared)
++    let command = receipt_command(prepared.command_id);
++    let receipt = original_receipt(c, key, &command)?.ok_or(Error::IntegrityFailed)?;
++    let (_, anchor_digest) = anchor(c, key)?;
++    let original = original(c, prepared.command_id)?.ok_or(Error::IntegrityFailed)?;
++    validate_duplicate_receipt(c, prepared, &anchor_digest, &original, &receipt)
+ }
+ 
+ /// An exact original retry authenticates its own protected receipt and private
+@@ -777,8 +772,8 @@
+     let (anchor, anchor_digest) = anchor(c, key)?;
+     let command = receipt_command(prepared.command_id);
+     let original = original(c, prepared.command_id)?.ok_or(Error::IntegrityFailed)?;
+-    let proof = inventory::authenticated_command_projection_in(c, HEAD, &command)?;
+-    let Some(proof) = proof else {
++    let receipt = original_receipt(c, key, &command)?;
++    let Some(receipt) = receipt else {
+         // An old baseline member never had a generated Q/private source. Any
+         // surviving exact marker makes absence contradictory, not a downgrade.
+         let retained: bool = c.query_row(
+@@ -810,6 +805,15 @@
+             Err(Error::IntegrityFailed)
+         };
+     };
++    validate_duplicate_receipt(c, prepared, &anchor_digest, &original, &receipt)
++}
++
++/// Decode and authenticate one exact Q. Only callers inside the same native
++/// read transaction use this private value; it never escapes as authority.
++fn original_receipt(c: &Connection, key: &[u8; 32], command: &str) -> Result<Option<Receipt>> {
++    let Some(proof) = inventory::authenticated_command_projection_in(c, HEAD, command)? else {
++        return Ok(None);
++    };
+     if proof.ownership != application()
+         || proof.result.first_sequence.is_some()
+         || proof.result.last_sequence.is_some()
+@@ -817,22 +821,36 @@
+         return Err(Error::IntegrityFailed);
+     }
+     let receipt: Receipt = serde_json::from_value(proof.projection)?;
+-    validate_receipt(&receipt, &command, proof.result.revision, key)?;
++    validate_receipt(&receipt, command, proof.result.revision, key)?;
++    Ok(Some(receipt))
++}
++
++/// Validate borrowed evidence fetched by this invocation in its original
++/// snapshot. Reusing these local values avoids duplicate P/Q reads; every next
++/// invocation, including another tree traversal, authenticates them anew.
++fn validate_duplicate_receipt(
++    c: &Connection,
++    prepared: &PreparedCommit<'_>,
++    anchor_digest: &str,
++    original: &OriginalRow,
++    receipt: &Receipt,
++) -> Result<()> {
++    let command = receipt_command(prepared.command_id);
+     if receipt.anchor_digest != anchor_digest
+         || receipt.original.command_id != prepared.command_id
+         || receipt.original.primary_key != prepared.key
+         || receipt.original.request_fingerprint != prepared.fingerprint
+         || original.key != prepared.key
+         || original.fingerprint != prepared.fingerprint
+-        || original_digest(&original)? != receipt.original.content_digest
+-    {
+-        return Err(Error::IntegrityFailed);
+-    }
+-    let footprint = footprint::read(c, &receipt)?.ok_or(Error::IntegrityFailed)?;
++        || original_digest(original)? != receipt.original.content_digest
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let footprint = footprint::read(c, receipt)?.ok_or(Error::IntegrityFailed)?;
+     if footprint != footprint::prepare(prepared)? {
+         return Err(Error::IntegrityFailed);
+     }
+-    footprint::validate_original(&footprint, &original)?;
++    footprint::validate_original(&footprint, original)?;
+     if let Some(reference) = &receipt.content {
+         let proof = fixed(c, &reference.key, &reference.command)?.ok_or(Error::IntegrityFailed)?;
+         let value: SnapshotContent = serde_json::from_value(proof.projection)?;
+--- a/crates/storage/src/execution_receipts_guarded_budget.rs
++++ b/crates/storage/src/execution_receipts_guarded_budget.rs
+@@ -7,15 +7,14 @@
+     prepared: &PreparedCommit<'_>,
+     charge: &mut impl FnMut(usize) -> Result<()>,
+ ) -> Result<()> {
+-    original_charged(c, prepared.command_id, charge)?.ok_or(Error::IntegrityFailed)?;
++    let original =
++        original_charged(c, prepared.command_id, charge)?.ok_or(Error::IntegrityFailed)?;
+     archive_exclusion::charge_private(c, prepared.key, prepared.command_id, false, charge)?;
+     archive_exclusion::charge_private(c, ANCHOR, ANCHOR_COMMAND, true, charge)?;
++    let (_, anchor_digest) = anchor(c, key)?;
+     let command = receipt_command(prepared.command_id);
+     archive_exclusion::charge_private(c, HEAD, &command, false, charge)?;
+-    let proof = inventory::authenticated_command_projection_in(c, HEAD, &command)?
+-        .ok_or(Error::IntegrityFailed)?;
+-    let receipt: Receipt = serde_json::from_value(proof.projection)?;
+-    validate_receipt(&receipt, &command, proof.result.revision, key)?;
++    let receipt = original_receipt(c, key, &command)?.ok_or(Error::IntegrityFailed)?;
+     archive_exclusion::charge_private(
+         c,
+         &receipt.footprint.key,
+@@ -26,7 +25,9 @@
+     if let Some(content) = &receipt.content {
+         archive_exclusion::charge_private(c, &content.key, &content.command, true, charge)?;
+     }
+-    authenticate_guarded_witness(c, key, prepared)?;
++    // Keep every original charge and final validation. No cache survives this
++    // invocation; only the already-read P/Q values avoid a second fetch/parse.
++    validate_duplicate_receipt(c, prepared, &anchor_digest, &original, &receipt)?;
+     charge(0)
+ }
+ 
+@@ -40,3 +41,7 @@
+ ) -> Result<()> {
+     archive_exclusion::charge_private(c, name, command, true, charge)
+ }
++
++#[cfg(test)]
++#[path = "execution_receipts_guarded_budget_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/crates/storage/src/execution_receipts_guarded_budget_tests.rs
+@@ -0,0 +1,330 @@
++//! Actual encrypted originals. No proof cache crosses a call or snapshot; a
++//! charged historical read cannot write, adopt legacy continuity, or replay.
++use super::*;
++const KEY: [u8; 32] = [173; 32];
++const COMMAND: &str = "charged-original";
++const EVENT: &str = "chargedWitnessOriginal";
++const PROJECT: &str = "00000000-0000-4000-8000-000000000017";
++struct Fixture {
++    dir: tempfile::TempDir,
++    store: Store,
++    name: &'static str,
++    value: Value,
++    events: Vec<NewEvent>,
++    guards: Vec<ProjectionGuard>,
++    inventory: CommitInventory,
++}
++impl Fixture {
++    fn new(changed: bool) -> Self {
++        let dir = tempfile::tempdir().unwrap();
++        let store = Store::open(dir.path().join("witness.db"), &KEY).unwrap();
++        let name = if changed { EXECUTION } else { "charged.intent" };
++        let value = serde_json::json!({"format":1,"private":"original source"});
++        let events = vec![NewEvent::new(PROJECT, EVENT, value.clone())];
++        let guards = vec![ProjectionGuard {
++            key: "charged.fence".into(),
++            expected_revision: 0,
++        }];
++        let inventory = CommitInventory::project(PROJECT, events.len());
++        store
++            .commit_with_inventory(name, 0, COMMAND, &value, &events, &[], &guards, &inventory)
++            .unwrap();
++        Self {
++            dir,
++            store,
++            name,
++            value,
++            events,
++            guards,
++            inventory,
++        }
++    }
++    fn prepared(&self) -> PreparedCommit<'_> {
++        PreparedCommit::new(
++            self.name,
++            0,
++            COMMAND,
++            &self.value,
++            &self.events,
++            &[],
++            &self.guards,
++            Some(&self.inventory),
++            0,
++        )
++        .unwrap()
++    }
++    fn corruption(&self, damage: impl FnOnce(&Connection)) {
++        let c = Connection::open(self.dir.path().join("witness.db")).unwrap();
++        c.pragma_update(None, "key", format!("x'{}'", hex::encode(KEY)))
++            .unwrap();
++        c.pragma_update(None, "foreign_keys", false).unwrap();
++        damage(&c);
++        drop(c);
++        assert!(self
++            .store
++            .lock()
++            .unwrap()
++            .query_row("PRAGMA foreign_keys", [], |r| r.get::<_, bool>(0))
++            .unwrap());
++    }
++}
++fn checked(c: &Connection, prepared: &PreparedCommit<'_>) -> Result<Vec<usize>> {
++    let mut charges = vec![];
++    authenticate_guarded_witness_charged(c, &KEY, prepared, &mut |n| {
++        charges.push(n);
++        Ok(())
++    })?;
++    Ok(charges)
++}
++#[test]
++fn original_charged_read_survives_later_head_and_historical_guard_without_writes() {
++    let f = Fixture::new(false);
++    f.store
++        .commit(
++            "charged.fence",
++            0,
++            "later-fence",
++            &serde_json::json!({"later":true}),
++            &[],
++        )
++        .unwrap();
++    f.store
++        .commit(
++            f.name,
++            1,
++            "later-primary",
++            &serde_json::json!({"later":true}),
++            &[],
++        )
++        .unwrap();
++    let _gate = f.store.dispatch_guard().unwrap();
++    let mut c = f.store.lock().unwrap();
++    let tx = c
++        .transaction_with_behavior(TransactionBehavior::Deferred)
++        .unwrap();
++    let before = tx.total_changes();
++    let prepared = f.prepared();
++    assert!(checked(&tx, &prepared).unwrap().iter().sum::<usize>() > 0);
++    authenticate_guarded_witness(&tx, &KEY, &prepared).unwrap();
++    authenticate_duplicate(&tx, &KEY, &prepared).unwrap();
++    assert_eq!(tx.total_changes(), before);
++}
++#[test]
++fn every_independent_invocation_spends_the_full_original_charge() {
++    let f = Fixture::new(false);
++    let _gate = f.store.dispatch_guard().unwrap();
++    let mut c = f.store.lock().unwrap();
++    let tx = c
++        .transaction_with_behavior(TransactionBehavior::Deferred)
++        .unwrap();
++    let prepared = f.prepared();
++    let first = checked(&tx, &prepared).unwrap();
++    assert_eq!(first, checked(&tx, &prepared).unwrap());
++    let cost: usize = first.iter().sum();
++    assert!(cost > serde_json::to_vec(&f.value).unwrap().len());
++    let before = tx.total_changes();
++    let mut remaining = cost;
++    let mut charge = |n| {
++        remaining = remaining.checked_sub(n).ok_or(Error::InvalidInput)?;
++        Ok(())
++    };
++    authenticate_guarded_witness_charged(&tx, &KEY, &prepared, &mut charge).unwrap();
++    assert!(matches!(
++        authenticate_guarded_witness_charged(&tx, &KEY, &prepared, &mut charge),
++        Err(Error::InvalidInput)
++    ));
++    assert_eq!(remaining, 0);
++    assert_eq!(tx.total_changes(), before);
++}
++#[test]
++fn final_budget_refusal_is_not_lost_after_successful_authentication() {
++    let f = Fixture::new(false);
++    let _gate = f.store.dispatch_guard().unwrap();
++    let mut c = f.store.lock().unwrap();
++    let tx = c
++        .transaction_with_behavior(TransactionBehavior::Deferred)
++        .unwrap();
++    let prepared = f.prepared();
++    let count = checked(&tx, &prepared).unwrap().len();
++    let before = tx.total_changes();
++    let mut calls = 0;
++    assert!(matches!(
++        authenticate_guarded_witness_charged(&tx, &KEY, &prepared, &mut |_| {
++            calls += 1;
++            if calls == count {
++                Err(Error::InvalidInput)
++            } else {
++                Ok(())
++            }
++        }),
++        Err(Error::InvalidInput)
++    ));
++    assert_eq!(calls, count);
++    assert_eq!(tx.total_changes(), before);
++}
++#[test]
++fn missing_or_corrupt_original_q_anchor_footprint_and_schema_still_refuse() {
++    for mode in [
++        "p",
++        "q",
++        "anchor",
++        "footprint-original",
++        "footprint-head",
++        "p-bytes",
++        "q-bytes",
++        "footprint-bytes",
++        "schema",
++    ] {
++        let f = Fixture::new(false);
++        let prepared = f.prepared();
++        {
++            let _gate = f.store.dispatch_guard().unwrap();
++            let c = f.store.lock().unwrap();
++            checked(&c, &prepared).unwrap();
++        }
++        f.corruption(|c| {
++            let q = receipt_command(COMMAND);
++            let changed = match mode {
++                "p" => c.execute("DELETE FROM commands WHERE command_id=?1", [COMMAND]),
++                "q" => c.execute("DELETE FROM commands WHERE command_id=?1", [&q]),
++                "anchor" => c.execute("DELETE FROM projections WHERE projection_key=?1", [ANCHOR]),
++                "footprint-original" => c.execute("DELETE FROM commands WHERE command_id=?1", [footprint::command(COMMAND)]),
++                "footprint-head" => c.execute("DELETE FROM projections WHERE projection_key=?1", [footprint::key(COMMAND)]),
++                "p-bytes" => c.execute("UPDATE commands SET projection_json=json_set(projection_json,'$.private','changed') WHERE command_id=?1", [COMMAND]),
++                "q-bytes" => c.execute("UPDATE commands SET projection_json=json_set(projection_json,'$.sequence',999) WHERE command_id=?1", [&q]),
++                "footprint-bytes" => c.execute("UPDATE projections SET value_json=json_set(value_json,'$.format',2) WHERE projection_key=?1", [footprint::key(COMMAND)]),
++                "schema" => { c.pragma_update(None, "ignore_check_constraints", true).unwrap(); c.execute("UPDATE events SET schema_version=2 WHERE kind=?1", [EVENT]) },
++                _ => unreachable!(),
++            }.unwrap();
++            assert_eq!(changed, 1, "{mode}");
++        });
++        let _gate = f.store.dispatch_guard().unwrap();
++        let mut c = f.store.lock().unwrap();
++        let tx = c
++            .transaction_with_behavior(TransactionBehavior::Deferred)
++            .unwrap();
++        let before = tx.total_changes();
++        assert!(checked(&tx, &prepared).is_err(), "charged {mode}");
++        assert!(
++            authenticate_guarded_witness(&tx, &KEY, &prepared).is_err(),
++            "ordinary {mode}"
++        );
++        assert!(
++            authenticate_duplicate(&tx, &KEY, &prepared).is_err(),
++            "duplicate {mode}"
++        );
++        assert_eq!(tx.total_changes(), before);
++    }
++}
++#[test]
++fn same_original_receipts_do_not_authenticate_a_different_guard_event_or_inventory_recipe() {
++    let f = Fixture::new(false);
++    let _gate = f.store.dispatch_guard().unwrap();
++    let mut c = f.store.lock().unwrap();
++    let tx = c
++        .transaction_with_behavior(TransactionBehavior::Deferred)
++        .unwrap();
++    let before = tx.total_changes();
++    for mode in ["body", "event", "guard", "inventory"] {
++        let mut value = f.value.clone();
++        let mut events = f.events.clone();
++        let mut guards = f.guards.clone();
++        let mut inventory = f.inventory.clone();
++        match mode {
++            "body" => value["private"] = Value::String("different".into()),
++            "event" => events[0] = NewEvent::new(PROJECT, "differentEvent", f.value.clone()),
++            "guard" => guards[0].expected_revision = 1,
++            "inventory" => inventory
++                .command
++                .resources
++                .push(InventoryResource::blob(&BlobRef {
++                    hash: "a".repeat(64),
++                    size: 17,
++                })),
++            _ => unreachable!(),
++        }
++        let prepared = PreparedCommit::new(
++            f.name,
++            0,
++            COMMAND,
++            &value,
++            &events,
++            &[],
++            &guards,
++            Some(&inventory),
++            0,
++        )
++        .unwrap();
++        assert!(
++            matches!(checked(&tx, &prepared), Err(Error::IntegrityFailed)),
++            "{mode}"
++        );
++        assert!(
++            matches!(
++                authenticate_guarded_witness(&tx, &KEY, &prepared),
++                Err(Error::IntegrityFailed)
++            ),
++            "{mode}"
++        );
++    }
++    assert_eq!(tx.total_changes(), before);
++}
++#[test]
++fn changed_original_still_authenticates_its_exact_private_execution_source() {
++    for mode in ["missing", "changed"] {
++        let f = Fixture::new(true);
++        {
++            let _gate = f.store.dispatch_guard().unwrap();
++            let c = f.store.lock().unwrap();
++            assert!(checked(&c, &f.prepared()).unwrap().iter().sum::<usize>() > 0);
++        }
++        f.corruption(|c| {
++            let changed = if mode == "missing" {
++                c.execute("DELETE FROM projections WHERE projection_key=?1", [content_key(COMMAND)])
++            } else {
++                c.execute("UPDATE projections SET value_json=json_set(value_json,'$.execution.value.private','changed') WHERE projection_key=?1", [content_key(COMMAND)])
++            }.unwrap();
++            assert_eq!(changed, 1);
++        });
++        let _gate = f.store.dispatch_guard().unwrap();
++        let mut c = f.store.lock().unwrap();
++        let tx = c
++            .transaction_with_behavior(TransactionBehavior::Deferred)
++            .unwrap();
++        let before = tx.total_changes();
++        assert!(checked(&tx, &f.prepared()).is_err());
++        assert!(authenticate_guarded_witness(&tx, &KEY, &f.prepared()).is_err());
++        assert_eq!(tx.total_changes(), before);
++    }
++}
++#[test]
++fn legacy_membership_remains_duplicate_history_only_without_a_guarded_q_witness() {
++    let dir = tempfile::tempdir().unwrap();
++    let path = dir.path().join("legacy.db");
++    let value = serde_json::json!({"original":"legacy"});
++    let legacy = crate::commit_engine::legacy_fixture::LegacyFixture::new(&path, &KEY, 8);
++    legacy.commit("legacy.intent", 0, COMMAND, &value, &[]);
++    drop(legacy.finish());
++    let store = Store::open(&path, &KEY).unwrap();
++    let _gate = store.dispatch_guard().unwrap();
++    let mut c = store.lock().unwrap();
++    let tx = c
++        .transaction_with_behavior(TransactionBehavior::Deferred)
++        .unwrap();
++    let prepared =
++        PreparedCommit::new("legacy.intent", 0, COMMAND, &value, &[], &[], &[], None, 0).unwrap();
++    let before = tx.total_changes();
++    authenticate_duplicate(&tx, &KEY, &prepared).unwrap();
++    assert!(matches!(
++        checked(&tx, &prepared),
++        Err(Error::IntegrityFailed)
++    ));
++    assert!(matches!(
++        authenticate_guarded_witness(&tx, &KEY, &prepared),
++        Err(Error::IntegrityFailed)
++    ));
++    assert!(original_receipt(&tx, &KEY, &receipt_command(COMMAND))
++        .unwrap()
++        .is_none());
++    assert_eq!(tx.total_changes(), before);
++}
+--- /dev/null
++++ b/docs/guarded-original-proof-reads.md
+@@ -0,0 +1,11 @@
++# Same-call guarded original proof reads
++
++The guarded original reader used to load the same original command (P) and protected receipt (Q) through several nested helpers during one read. This source refactor decodes and authenticates the exact Q once, then passes the already-read P and Q by reference to the existing recipe validator. These private values do not escape the call. Every later invocation and tree traversal authenticates and charges its own reads again.
++
++The duplicate-command reader retains its separate legacy-membership fallback. Guarded witnesses still require an actual protected Q and do not adopt a legacy member. The common validator still checks the exact anchor, request fingerprint, original bytes and schema-one events, complete private projection-write footprint, saved guard and inventory recipe, and any original execution snapshot. It does not compare historical source to the current execution state or grant current execution authority.
++
++All existing charge calls, per-row bounds and final charge/check are retained. The archive replay page reader, protected-survivor union, deterministic intermediate page set and final census checks are unchanged. Neither the 32 MiB aggregate limit nor the five-second deadline changes. No cross-read, cross-snapshot or Store cache is introduced.
++
++Seven authored encrypted-Store test groups cover valid historical reads after later heads and guards, repeated full charges, final-check refusal, missing or changed P/Q/anchor/footprint/event schema, differing request recipes, private execution-source loss, and genuine pre-v9 membership without Q. Test corruption uses only a separate disposable keyed connection, with production foreign keys still enabled. The existing archive page reread and orphan-survivor tests remain required integration coverage.
++
++This is source-only reduction of known duplicate proof work. It is not a measured performance result or a demonstrated repair of the frozen mutation census failure. Those diagnostics and native qualification remain pending.

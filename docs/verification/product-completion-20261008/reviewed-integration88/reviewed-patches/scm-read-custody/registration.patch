@@ -1,0 +1,181 @@
+--- a/apps/desktop/src-tauri/src/native_activity.rs
++++ b/apps/desktop/src-tauri/src/native_activity.rs
+@@ -38,6 +38,8 @@
+ #[path = "native_activity_ide_service.rs"]
+ pub(crate) mod ide_service;
+ 
++#[path = "native_activity_scm_read.rs"]
++pub(crate) mod scm_read;
+ #[path = "native_activity_scm_task.rs"]
+ pub(crate) mod scm_task;
+ 
+@@ -106,6 +108,7 @@
+ }
+ 
+ struct Inner {
++    scm_reads: BTreeMap<Uuid, Arc<scm_read::Task>>,
+     candidate_reads: BTreeMap<(Family, Uuid), Arc<candidate_read::Task>>,
+     scm_tasks: BTreeMap<Uuid, Arc<scm_task::Task>>,
+     candidate_tasks: BTreeMap<(Family, Uuid), Arc<candidate_task::Task>>,
+@@ -164,6 +167,7 @@
+     pub(crate) fn new() -> Arc<Self> {
+         Arc::new(Self {
+             inner: Mutex::new(Inner {
++                scm_reads: BTreeMap::new(),
+                 candidate_reads: BTreeMap::new(),
+                 scm_tasks: BTreeMap::new(),
+                 candidate_tasks: BTreeMap::new(),
+--- a/apps/desktop/src-tauri/src/native_activity_workbench.rs
++++ b/apps/desktop/src-tauri/src/native_activity_workbench.rs
+@@ -117,6 +117,20 @@
+     }
+ }
+ impl Original {
++    pub(super) fn retain_scm_read(
++        mut self,
++        runtime: &Arc<Mutex<crate::DesktopRuntime>>,
++        request: super::scm_read::Request,
++    ) -> Result<Arc<super::scm_read::Task>> {
++        if !self.matches_request(Family::ScmInspection, request.project(), &request)? {
++            return Err(UNAVAILABLE.into());
++        }
++        let task = super::scm_read::Task::retain(&self.ticket, &self.resources, runtime, request)?;
++        // The ledger now owns the task/Resources; avoid a strong Ticket cycle.
++        // This suppresses only ticket Drop, not a returned/settled observation.
++        self.ticket.returned = true;
++        Ok(task)
++    }
+     /// Binds this actual mutation activity to the fixed SCM task owner.
+     /// No ID-only API can manufacture a task, work item, or launch permission.
+     pub(super) fn retain_scm_task(
+--- a/apps/desktop/src-tauri/src/source_control.rs
++++ b/apps/desktop/src-tauri/src/source_control.rs
+@@ -64,55 +64,45 @@
+             .map_err(|_| "Application ownership could not be retained")?,
+     })
+ }
++fn prepare_read(
++    state: &DesktopState,
++    request: &crate::native_activity::scm_read::Request,
++) -> Result<(workbench::Original, Arc<Mutex<DesktopRuntime>>), String> {
++    let workbench::Admission::New(pending) = workbench::admit(
++        &state.native_activity,
++        Family::ScmInspection,
++        Uuid::new_v4(),
++        request.project(),
++        request,
++    )?
++    else {
++        return Err("Original Git read is already retained".into());
++    };
++    let runtime = state.startup.runtime()?;
++    let original = pending.bind_runtime(&runtime)?;
++    Ok((original, runtime))
++}
+ #[tauri::command]
+ pub async fn get_source_control_status(
+     state: State<'_, DesktopState>,
+     request: ScmScope,
+ ) -> Result<ScmStatus, String> {
+-    let activity = prepare_activity(
++    let (original, runtime) = prepare_read(
+         &state,
+-        Family::ScmInspection,
+-        request.expected_project_id,
+-        &("status", &request),
++        &crate::native_activity::scm_read::Request::Status(request.clone()),
+     )?;
+-    tauri::async_runtime::spawn_blocking(move || {
+-        let result = (|| {
+-            let owner = activity_backend(activity.resources())?;
+-            owner
+-                .service
+-                .source_control_status(&owner.session, &request)
+-                .map_err(|e| e.to_string())
+-        })();
+-        activity.returned()?;
+-        result
+-    })
+-    .await
+-    .map_err(|_| "Git inspection was interrupted".to_string())?
++    crate::native_activity::scm_read::status(original, &runtime, request).await
+ }
+ #[tauri::command]
+ pub async fn get_source_control_diff(
+     state: State<'_, DesktopState>,
+     request: ScmDiffRequest,
+ ) -> Result<ScmDiff, String> {
+-    let activity = prepare_activity(
++    let (original, runtime) = prepare_read(
+         &state,
+-        Family::ScmInspection,
+-        request.scope.expected_project_id,
+-        &("diff", &request),
++        &crate::native_activity::scm_read::Request::Diff(request.clone()),
+     )?;
+-    tauri::async_runtime::spawn_blocking(move || {
+-        let result = (|| {
+-            let owner = activity_backend(activity.resources())?;
+-            owner
+-                .service
+-                .source_control_diff(&owner.session, &request)
+-                .map_err(|e| e.to_string())
+-        })();
+-        activity.returned()?;
+-        result
+-    })
+-    .await
+-    .map_err(|_| "Git diff inspection was interrupted".to_string())?
++    crate::native_activity::scm_read::diff(original, &runtime, request).await
+ }
+ #[tauri::command]
+ pub async fn start_source_control_operation(
+--- a/crates/orchestrator/src/source_control/tests.rs
++++ b/crates/orchestrator/src/source_control/tests.rs
+@@ -744,3 +744,6 @@
+ 
+ #[path = "retained_work_tests.rs"]
+ mod retained_work_tests;
++
++#[path = "content_read_tests.rs"]
++mod content_read_tests;
+--- a/crates/orchestrator/src/source_control.rs
++++ b/crates/orchestrator/src/source_control.rs
+@@ -1,5 +1,7 @@
+ //! Scoped human Git operations. Durable intent precedes launch; receipts never replay Git.
+ mod catalog;
++mod content_reads;
++pub use content_reads::{ScmDiffRead, ScmStatusRead};
+ mod completion;
+ mod reconciliation;
+ pub(crate) mod reservations;
+@@ -91,6 +93,14 @@
+     }
+ 
+     pub fn source_control_status(
++        &self,
++        session: &CoreSession,
++        request: &ScmScope,
++    ) -> Result<ScmStatus> {
++        self.observe_source_control_status(session, request)?
++            .deliver(self, session)
++    }
++    fn source_control_status_content(
+         &self,
+         session: &CoreSession,
+         request: &ScmScope,
+@@ -163,6 +173,14 @@
+         })
+     }
+     pub fn source_control_diff(
++        &self,
++        session: &CoreSession,
++        request: &ScmDiffRequest,
++    ) -> Result<ScmDiff> {
++        self.observe_source_control_diff(session, request)?
++            .deliver(self, session)
++    }
++    fn source_control_diff_content(
+         &self,
+         session: &CoreSession,
+         request: &ScmDiffRequest,

@@ -9,6 +9,18 @@ impl IntegrationCandidates<'_> {
         request: &ApplicationReviewRequest,
         project_content: impl FnOnce(&ApplicationReviewReceipt) -> Result<T>,
     ) -> Result<T> {
+        self.publish_application_review_content(session, request, project_content, |value| value)
+    }
+    /// Fixed response-slot publication after the complete before/after access
+    /// check. The publication callback must not wait, wake/drop executor hooks,
+    /// call Store, or acquire a blocking activity gate. No grant escapes it.
+    pub fn publish_application_review_content<T, U>(
+        &self,
+        session: &CoreSession,
+        request: &ApplicationReviewRequest,
+        project_content: impl FnOnce(&ApplicationReviewReceipt) -> Result<T>,
+        publish: impl FnOnce(T) -> U,
+    ) -> Result<U> {
         ledger::validate_request(request)?;
         let store = &self.coordinator.store;
         let _gate = store.dispatch_guard().map_err(persist)?;
@@ -29,6 +41,6 @@ impl IntegrationCandidates<'_> {
         {
             return Err(invalid());
         }
-        Ok(value)
+        Ok(publish(value))
     }
 }

@@ -1,0 +1,44 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "domain_origins::accounting::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 17 tests
+test ordinary_archive::publication::domain_origins::accounting::tests::application_ownership_is_not_allowed_for_body_or_lookalike_index_children ... ok
+test ordinary_archive::publication::domain_origins::accounting::tests::exact_source_opaque_proposal_without_parent_stays_explicitly_blocked ... ok
+test ordinary_archive::publication::domain_origins::accounting::tests::exact_uninventoried_native_core_original_is_not_an_archive_source_blocker ... ok
+test ordinary_archive::publication::domain_origins::accounting::tests::foreign_store_guard_and_blob_key_are_refused ... ok
+test ordinary_archive::publication::domain_origins::accounting::tests::frozen_source_body_loss_or_changed_exact_optional_bytes_refuses ... ok
+test ordinary_archive::publication::domain_origins::accounting::tests::full_snapshot_row_limit_is_explicit_and_never_partial_success ... ok
+test ordinary_archive::publication::domain_origins::accounting::tests::genuine_catalog_and_active_index_children_require_exact_protected_attribution ... ok
+test ordinary_archive::publication::domain_origins::accounting::tests::genuine_empty_frozen_accounting_is_read_only_and_not_activation ... ok
+test ordinary_archive::publication::domain_origins::accounting::tests::known_frozen_policy_without_child_is_accounted_as_blocker_not_omitted ... ok
+test ordinary_archive::publication::domain_origins::accounting::tests::lost_uninventoried_core_q_keeps_archive_accounting_blocked ... ok
+test ordinary_archive::publication::domain_origins::accounting::tests::no_frozen_manifest_never_becomes_empty_accounting ... ok
+test ordinary_archive::publication::domain_origins::accounting::tests::original_inventory_only_and_commit_only_survivors_never_prove_empty ... ok
+test ordinary_archive::publication::domain_origins::accounting::tests::orphan_domain_head_and_source_head_cannot_be_silent_vacancy ... ok
+test ordinary_archive::publication::domain_origins::accounting::tests::protected_discovery_exception_binds_project_format_generation_and_count ... ok
+test ordinary_archive::publication::domain_origins::accounting::tests::retained_parent_projection_and_inventory_only_are_not_omitted ... ok
+test ordinary_archive::publication::domain_origins::accounting::tests::source_changed_after_capture_and_reopened_store_cannot_reuse_owner ... ok
+test ordinary_archive::publication::domain_origins::accounting::tests::unknown_archive_namespace_remains_explicitly_unsupported ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 725 filtered out; finished in 1.62s
+

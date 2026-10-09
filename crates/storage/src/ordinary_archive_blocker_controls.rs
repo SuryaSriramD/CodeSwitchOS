@@ -376,7 +376,8 @@ pub(in crate::ordinary_archive) fn capture_blocker_controls(
                         usize::try_from(source.serialized_bytes)
                             .map_err(|_| Error::InvalidInput)?,
                     )?;
-                    let item = items::open_in(c, key, source.revision, original.item_ordinal)?;
+                    let item =
+                        items::open_for_accounting(c, key, freeze, source, original.item_ordinal)?;
                     if item.source() != source || item_digest(&item)? != original.item_digest {
                         return Err(Error::IntegrityFailed);
                     }

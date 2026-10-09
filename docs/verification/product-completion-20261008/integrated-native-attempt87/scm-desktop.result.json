@@ -1,0 +1,28 @@
+{
+  "name": "scm-desktop",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "source_control::owner_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T15:26:16.650Z",
+  "finishedAt": "2026-10-09T15:26:17.376Z",
+  "durationMs": 725,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "f40a5f4b41dcb90092194160bc82baff5cc00d0878de33b61cf593c9d014709e",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

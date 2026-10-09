@@ -1,0 +1,56 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::evaluation_read::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.33s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 8 tests
+test ordinary_history::evaluation_read::tests::exact_current_access_is_rechecked_after_native_projection ... FAILED
+test ordinary_history::evaluation_read::tests::exact_original_status_remains_read_only_on_repeated_inspection ... ok
+test ordinary_history::evaluation_read::tests::exact_read_retains_request_identity_independently_of_body_and_discovery ... ok
+test ordinary_history::evaluation_read::tests::exact_source_loss_after_projection_discards_the_entire_result ... ok
+test ordinary_history::evaluation_read::tests::old_core_foreign_project_and_closed_lifecycle_refuse_before_projection ... ok
+test ordinary_history::evaluation_read::tests::repeated_actual_metadata_reads_share_one_sticky_budget_with_original_bodies ... ok
+test ordinary_history::evaluation_read::tests::repeated_source_body_charge_precedes_missing_file_even_after_sql_reads ... FAILED
+test ordinary_history::evaluation_read::tests::unknown_request_never_enters_projection_or_returns_unused_authority ... ok
+
+failures:
+
+---- ordinary_history::evaluation_read::tests::exact_current_access_is_rechecked_after_native_projection stdout ----
+
+thread 'ordinary_history::evaluation_read::tests::exact_current_access_is_rechecked_after_native_projection' (10826739) panicked at crates/orchestrator/src/ordinary_history_evaluation_read_tests.rs:99:5:
+assertion failed: value.is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- ordinary_history::evaluation_read::tests::repeated_source_body_charge_precedes_missing_file_even_after_sql_reads stdout ----
+
+thread 'ordinary_history::evaluation_read::tests::repeated_source_body_charge_precedes_missing_file_even_after_sql_reads' (10827112) panicked at crates/orchestrator/src/ordinary_history_evaluation_read_tests.rs:256:22:
+called `Result::unwrap()` on an `Err` value: Database(InvalidQuery)
+
+
+failures:
+    ordinary_history::evaluation_read::tests::exact_current_access_is_rechecked_after_native_projection
+    ordinary_history::evaluation_read::tests::repeated_source_body_charge_precedes_missing_file_even_after_sql_reads
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 2097 filtered out; finished in 10.90s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

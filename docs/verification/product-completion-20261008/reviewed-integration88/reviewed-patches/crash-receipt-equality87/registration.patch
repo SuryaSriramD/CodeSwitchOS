@@ -1,0 +1,70 @@
+--- a/scripts/crash-campaign.mjs
++++ b/scripts/crash-campaign.mjs
+@@ -1,4 +1,5 @@
+ import { createHash } from 'node:crypto';
++import { isDeepStrictEqual } from 'node:util';
+ import { mkdir, readFile, realpath, lstat, writeFile } from 'node:fs/promises';
+ import { basename, dirname, resolve, relative, join } from 'node:path';
+ import { tmpdir } from 'node:os';
+@@ -75,6 +76,11 @@
+   if (paths.length !== 1) throw Error('One retained original fixture directory is required.');
+   return paths[0];
+ }
++export function validateTrialReceipt(trial, summary) {
++  // Rust serializes the original struct in declaration order and the summary
++  // Value map in sorted order. JSON object order is not receipt identity.
++  if (!isDeepStrictEqual(trial, summary)) throw Error('Individual trial receipt disagrees with the campaign summary.');
++}
+ async function collect(name, log, output, seed, trials) {
+   const domain = domains[name];
+   const path = originalFixturePath(name, log), canonical = await realpath(path), parent = await realpath(tmpdir());
+@@ -95,7 +101,7 @@
+   validateOriginalPlan(name, plan, seed, trials);
+   for (let n = 0; n < trials; n++) {
+     const trial = JSON.parse(await readFile(join(output, files[n + 2])));
+-    if (JSON.stringify(trial) !== JSON.stringify(summary.results[n])) throw Error('Individual trial receipt disagrees with the campaign summary.');
++    validateTrialReceipt(trial, summary.results[n]);
+     if (name === 'capture' && trial.point !== plan.schedule[n]) throw Error('Capture trial does not match its frozen schedule.');
+   }
+   return { ...validated, originalFixtureDirectory: canonical, retained, retention: 'Synthetic databases, blobs, inputs and child logs remain in the original directory. Only plan/summary/trial receipts are copied here; preserve that directory for independent replay.' };
+--- a/scripts/crash-campaign.test.mjs
++++ b/scripts/crash-campaign.test.mjs
+@@ -1,6 +1,6 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import { campaignPlan, validateCampaignSummary, validateOriginalPlan, originalFixturePath } from './crash-campaign.mjs';
++import { campaignPlan, validateCampaignSummary, validateOriginalPlan, originalFixturePath, validateTrialReceipt } from './crash-campaign.mjs';
+ 
+ const seed = 20261009;
+ function summary(domain) {
+@@ -65,3 +65,30 @@
+     ['capture', s => { s.results[6].committedBeforeRecovery = false; }],
+   ]) { const value = summary(domain); mutate(value); assert.throws(() => validateCampaignSummary(domain, value, seed, 7)); }
+ });
++
++test('native struct receipts match summary maps regardless of JSON object key order', () => {
++  for (const domain of ['claims', 'capture']) {
++    for (const original of summary(domain).results) {
++      const sorted = Object.fromEntries(Object.entries(original).sort(([a], [b]) => a.localeCompare(b)));
++      assert.notEqual(JSON.stringify(original), JSON.stringify(sorted));
++      validateTrialReceipt(JSON.parse(JSON.stringify(original)), JSON.parse(JSON.stringify(sorted)));
++    }
++  }
++});
++test('receipt equality still rejects changed values, types, missing fields and unreported fields', () => {
++  for (const domain of ['claims', 'capture']) {
++    const original = summary(domain).results[0];
++    for (const change of [
++      v => { v.exitSignal = 15; },
++      v => { v.exitSignal = '9'; },
++      v => { delete v.exitSignal; },
++      v => { v.unreported = true; },
++      v => { v.receivedAcks = 1; },
++      v => { v[domain === 'claims' ? 'originalRequest' : 'request'] = 'another'; },
++    ]) {
++      const altered = structuredClone(original); change(altered);
++      assert.throws(() => validateTrialReceipt(altered, original));
++      assert.throws(() => validateTrialReceipt(original, altered));
++    }
++  }
++});

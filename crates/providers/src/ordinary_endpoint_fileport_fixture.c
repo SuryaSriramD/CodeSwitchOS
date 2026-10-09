@@ -167,6 +167,20 @@ static int stop_and_reap(pid_t *owned) {
     }
     return 0;
 }
+/* Read-only fixed stage observation after the original receive timeout. Keep
+ * the successful fork's unreaped child owned by stop_and_reap; no identities,
+ * raw Mach errors, extra waiting or replacement child are introduced. */
+static int timeout_child_stage(pid_t child) {
+    siginfo_t info = {0};
+    if (waitid(P_PID, (id_t)child, &info, WEXITED | WNOHANG | WNOWAIT) != 0)
+        return 91;
+    if (info.si_pid == 0) return 80;
+    if (info.si_pid != child || info.si_code != CLD_EXITED) return 89;
+    if (info.si_status >= 1 && info.si_status <= 6) return 80 + info.si_status;
+    if (info.si_status == 49) return 87;
+    if (info.si_status == 50) return 88;
+    return 90;
+}
 /* The fixture owns exactly one receive right and, only after successful
  * MAKE_SEND, one local send reference. Drop the send reference before the
  * receive right so cleanup never adopts a dead-name right or destroys every
@@ -289,7 +303,7 @@ static int fileport_parent(int mode) {
     struct socket_fdinfo before, after;
     int reaped = 0;
     if (error != KERN_SUCCESS) {
-        result = error == MACH_RCV_TIMED_OUT ? 31 : 33;
+        result = error == MACH_RCV_TIMED_OUT ? timeout_child_stage(child) : 33;
         if (error == MACH_RCV_TOO_LARGE) {
             /* RCV_LARGE returns only the required inline size here; no body or
              * sender is authenticated. Never resize, retry or accept this

@@ -754,16 +754,11 @@ pub(crate) fn authenticate_guarded_witness(
     key: &[u8; 32],
     prepared: &PreparedCommit<'_>,
 ) -> Result<()> {
-    if inventory::authenticated_command_projection_in(
-        c,
-        HEAD,
-        &receipt_command(prepared.command_id),
-    )?
-    .is_none()
-    {
-        return Err(Error::IntegrityFailed);
-    }
-    authenticate_duplicate(c, key, prepared)
+    let command = receipt_command(prepared.command_id);
+    let receipt = original_receipt(c, key, &command)?.ok_or(Error::IntegrityFailed)?;
+    let (_, anchor_digest) = anchor(c, key)?;
+    let original = original(c, prepared.command_id)?.ok_or(Error::IntegrityFailed)?;
+    validate_duplicate_receipt(c, prepared, &anchor_digest, &original, &receipt)
 }
 
 /// An exact original retry authenticates its own protected receipt and private
@@ -777,8 +772,8 @@ pub(crate) fn authenticate_duplicate(
     let (anchor, anchor_digest) = anchor(c, key)?;
     let command = receipt_command(prepared.command_id);
     let original = original(c, prepared.command_id)?.ok_or(Error::IntegrityFailed)?;
-    let proof = inventory::authenticated_command_projection_in(c, HEAD, &command)?;
-    let Some(proof) = proof else {
+    let receipt = original_receipt(c, key, &command)?;
+    let Some(receipt) = receipt else {
         // An old baseline member never had a generated Q/private source. Any
         // surviving exact marker makes absence contradictory, not a downgrade.
         let retained: bool = c.query_row(
@@ -810,6 +805,15 @@ pub(crate) fn authenticate_duplicate(
             Err(Error::IntegrityFailed)
         };
     };
+    validate_duplicate_receipt(c, prepared, &anchor_digest, &original, &receipt)
+}
+
+/// Decode and authenticate one exact Q. Only callers inside the same native
+/// read transaction use this private value; it never escapes as authority.
+fn original_receipt(c: &Connection, key: &[u8; 32], command: &str) -> Result<Option<Receipt>> {
+    let Some(proof) = inventory::authenticated_command_projection_in(c, HEAD, command)? else {
+        return Ok(None);
+    };
     if proof.ownership != application()
         || proof.result.first_sequence.is_some()
         || proof.result.last_sequence.is_some()
@@ -817,22 +821,36 @@ pub(crate) fn authenticate_duplicate(
         return Err(Error::IntegrityFailed);
     }
     let receipt: Receipt = serde_json::from_value(proof.projection)?;
-    validate_receipt(&receipt, &command, proof.result.revision, key)?;
+    validate_receipt(&receipt, command, proof.result.revision, key)?;
+    Ok(Some(receipt))
+}
+
+/// Validate borrowed evidence fetched by this invocation in its original
+/// snapshot. Reusing these local values avoids duplicate P/Q reads; every next
+/// invocation, including another tree traversal, authenticates them anew.
+fn validate_duplicate_receipt(
+    c: &Connection,
+    prepared: &PreparedCommit<'_>,
+    anchor_digest: &str,
+    original: &OriginalRow,
+    receipt: &Receipt,
+) -> Result<()> {
+    let command = receipt_command(prepared.command_id);
     if receipt.anchor_digest != anchor_digest
         || receipt.original.command_id != prepared.command_id
         || receipt.original.primary_key != prepared.key
         || receipt.original.request_fingerprint != prepared.fingerprint
         || original.key != prepared.key
         || original.fingerprint != prepared.fingerprint
-        || original_digest(&original)? != receipt.original.content_digest
+        || original_digest(original)? != receipt.original.content_digest
     {
         return Err(Error::IntegrityFailed);
     }
-    let footprint = footprint::read(c, &receipt)?.ok_or(Error::IntegrityFailed)?;
+    let footprint = footprint::read(c, receipt)?.ok_or(Error::IntegrityFailed)?;
     if footprint != footprint::prepare(prepared)? {
         return Err(Error::IntegrityFailed);
     }
-    footprint::validate_original(&footprint, &original)?;
+    footprint::validate_original(&footprint, original)?;
     if let Some(reference) = &receipt.content {
         let proof = fixed(c, &reference.key, &reference.command)?.ok_or(Error::IntegrityFailed)?;
         let value: SnapshotContent = serde_json::from_value(proof.projection)?;

@@ -1,0 +1,32 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-workspace",
+    "--lib",
+    "source_control::process::owner::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.51s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_workspace-230185ed4b7acd15)
+
+running 4 tests
+test source_control::process::owner::tests::actual_final_wait_echild_fences_drop_without_a_later_successful_observation ... ok
+test source_control::process::owner::tests::fresh_unrelated_child_cannot_reauthorize_reaped_original_group ... ok
+test source_control::process::owner::tests::observed_echild_permanently_refuses_group_leader_and_drop_signals ... ok
+test source_control::process::owner::tests::unreaped_zombie_anchors_original_cleanup_but_reaped_status_never_does ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 360 filtered out; finished in 0.02s
+

@@ -14,6 +14,9 @@ use std::{
     thread::JoinHandle,
 };
 
+#[path = "native_activity_scm_inspection.rs"]
+pub(crate) mod inspection;
+
 const RETAINED: usize = 64;
 const RECOVERY: &str =
     "The original Git task is unresolved. Inspect this exact request; do not submit it again.";
@@ -41,6 +44,7 @@ pub(crate) struct Task {
     resources: Arc<Resources>,
     request: ScmOperationRequest,
     native: Mutex<Native>,
+    inspections: Mutex<Vec<Arc<inspection::Read>>>,
     state: Mutex<StateSlot>,
     #[cfg(test)]
     after_prepare: Mutex<Option<Box<dyn FnOnce() + Send>>>,
@@ -58,6 +62,7 @@ pub(crate) struct TaskView {
     pub returned: bool,
     pub joined: Option<bool>,
     pub state: State,
+    pub inspections: Vec<inspection::ReadView>,
 }
 struct Member {
     task: Arc<Task>,
@@ -109,6 +114,7 @@ impl Task {
             request: request.clone(),
             #[cfg(test)]
             after_prepare: Mutex::new(None),
+            inspections: Mutex::new(Vec::new()),
             native: Mutex::new(Native {
                 preparation_attempted: false,
                 token,
@@ -362,6 +368,7 @@ impl Task {
         result
     }
     fn observe(&self, join: bool) -> Result<TaskView> {
+        let inspections = inspection::observe(self, join)?;
         let mut state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
         let owner = self.owner.upgrade().ok_or(UNAVAILABLE)?;
         let mut inner = owner.lock()?;
@@ -387,6 +394,7 @@ impl Task {
             state.joined = Some(joined);
         }
         Ok(TaskView {
+            inspections,
             request: self.original,
             thread_attached: state.handle.is_some() || state.joined.is_some(),
             start_released: state.released,

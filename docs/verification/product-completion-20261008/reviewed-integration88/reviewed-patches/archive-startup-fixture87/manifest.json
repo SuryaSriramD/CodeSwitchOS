@@ -1,0 +1,20 @@
+{
+  "source_baseline": "ea9dfcbe14192e546ae42029941abc6102fc3542",
+  "scope": "Archive startup corrupted legacy fixture",
+  "status": "source-reviewed; tests unrun",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_service_tests.rs",
+      "base_sha256": "30f44aee498d7f5e44d3c28250f80305b9ea4ddd51bc4a520cd6900f0718bf54",
+      "edited_sha256": "a1ec486030c1439df54787c305402cf5f680481851bb50ec35db8fe3b3eba5ae",
+      "kind": "shared"
+    },
+    {
+      "path": "docs/archive-startup-fixture87-20261010.md",
+      "base_sha256": null,
+      "edited_sha256": "4f8477663b11ed38bffbaf21d38a6abc84e9b13a03b6cf1925bd11688ea3fd77",
+      "kind": "new"
+    }
+  ],
+  "patch_sha256": "4794302c293a0e348d85d28300ae6bc2d8ce8df9b2f7db18c7e4ef141bf1ada2"
+}

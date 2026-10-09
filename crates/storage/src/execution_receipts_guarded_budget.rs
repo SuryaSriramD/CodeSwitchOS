@@ -7,15 +7,14 @@ pub(crate) fn authenticate_guarded_witness_charged(
     prepared: &PreparedCommit<'_>,
     charge: &mut impl FnMut(usize) -> Result<()>,
 ) -> Result<()> {
-    original_charged(c, prepared.command_id, charge)?.ok_or(Error::IntegrityFailed)?;
+    let original =
+        original_charged(c, prepared.command_id, charge)?.ok_or(Error::IntegrityFailed)?;
     archive_exclusion::charge_private(c, prepared.key, prepared.command_id, false, charge)?;
     archive_exclusion::charge_private(c, ANCHOR, ANCHOR_COMMAND, true, charge)?;
+    let (_, anchor_digest) = anchor(c, key)?;
     let command = receipt_command(prepared.command_id);
     archive_exclusion::charge_private(c, HEAD, &command, false, charge)?;
-    let proof = inventory::authenticated_command_projection_in(c, HEAD, &command)?
-        .ok_or(Error::IntegrityFailed)?;
-    let receipt: Receipt = serde_json::from_value(proof.projection)?;
-    validate_receipt(&receipt, &command, proof.result.revision, key)?;
+    let receipt = original_receipt(c, key, &command)?.ok_or(Error::IntegrityFailed)?;
     archive_exclusion::charge_private(
         c,
         &receipt.footprint.key,
@@ -26,7 +25,9 @@ pub(crate) fn authenticate_guarded_witness_charged(
     if let Some(content) = &receipt.content {
         archive_exclusion::charge_private(c, &content.key, &content.command, true, charge)?;
     }
-    authenticate_guarded_witness(c, key, prepared)?;
+    // Keep every original charge and final validation. No cache survives this
+    // invocation; only the already-read P/Q values avoid a second fetch/parse.
+    validate_duplicate_receipt(c, prepared, &anchor_digest, &original, &receipt)?;
     charge(0)
 }
 
@@ -40,3 +41,7 @@ pub(crate) fn charge_inventoried_fixed(
 ) -> Result<()> {
     archive_exclusion::charge_private(c, name, command, true, charge)
 }
+
+#[cfg(test)]
+#[path = "execution_receipts_guarded_budget_tests.rs"]
+mod tests;

@@ -64,15 +64,29 @@ fn opened(f: &Fixture, broker: &DirectChatBroker) -> Arc<ChatService> {
 #[test]
 fn actual_archive_startup_never_reads_or_repairs_invalid_legacy_journal() {
     let f = Fixture::new();
-    f.store
-        .commit(
-            "desktop.direct-chat-journal.v1",
-            0,
-            &Uuid::new_v4().to_string(),
-            &json!({"conversations":"invalid legacy content"}),
-            &[],
+    let key = "desktop.direct-chat-journal.v1";
+    let malformed = json!({"conversations":"invalid legacy content"});
+    let pristine = counts(&f);
+    assert!(matches!(
+        f.store
+            .commit(key, 0, &Uuid::new_v4().to_string(), &malformed, &[]),
+        Err(codeswitch_storage::Error::LegacyArchiveSourceFrozen)
+    ));
+    assert!(f.store.load_projection(key).unwrap().is_none());
+    assert_eq!(counts(&f), pristine);
+    // Deliberate visible-head corruption in this keyed disposable fixture.
+    // No command, inventory, protected original or activation row is changed.
+    let c = db(&f);
+    assert_eq!(
+        c.execute(
+            "INSERT INTO projections(projection_key,revision,value_json) VALUES(?1,1,?2)",
+            rusqlite::params![key, malformed.to_string()],
         )
-        .unwrap();
+        .unwrap(),
+        1
+    );
+    drop(c);
+    assert_eq!(counts(&f), (pristine.0, pristine.1, pristine.2 + 1));
     let before = counts(&f);
     let broker = DirectChatBroker::with_activity(NativeActivity::new());
     let chat = opened(&f, &broker);

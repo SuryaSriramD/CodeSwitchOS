@@ -65,6 +65,10 @@ pub(crate) enum Scope {
         team: Uuid,
         request_digest: String,
     },
+    ArchiveIdentities {
+        epoch: Uuid,
+        manifest_digest: String,
+    },
     ArchiveBackfill {
         project: Uuid,
         epoch: Uuid,
@@ -118,6 +122,19 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (
+                Self::ArchiveIdentities {
+                    epoch,
+                    manifest_digest,
+                },
+                Family::ArchiveIdentities,
+            ) => {
+                !epoch.is_nil()
+                    && manifest_digest.len() == 64
+                    && manifest_digest
+                        .bytes()
+                        .all(|v| v.is_ascii_hexdigit() && !v.is_ascii_uppercase())
+            }
             (Self::CandidateRead { project, original }, Family::CandidateRead) => {
                 !project.is_nil() && !original.is_nil()
             }

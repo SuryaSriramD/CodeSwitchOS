@@ -1,0 +1,39 @@
+{
+  "status": "source-only; formatting/copied-base apply check only; data scoped source review clear; all eight fixtures UNRUN",
+  "patch_sha256": "817328d8ebe8a89e9d6040b891c1d2d1f767b8b6109acd30d37559a00169a495",
+  "shared_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/release_update_broker.rs",
+      "sha256": "c22e3b0794b46e779f771250166a21e98498a5b61fcb34f32a29062b07e93afc",
+      "base_sha256": "c9ef89558ebbe49f2adab173a4bf8084defa4dc6037219e29308fed4b5180fb2"
+    },
+    {
+      "path": "crates/orchestrator/src/release_update/installed_identity_commands.rs",
+      "sha256": "415bb469f60c68213a2d7cbb9f6db50569a1dfa1e39be945ee39a1cc5ff253fd",
+      "base_sha256": "496abe9ffbe9e6e379d6194a32ac600c0044e0e758691970cb0391862c8ce584"
+    }
+  ],
+  "new_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/release_update_cleanup_tests.rs",
+      "sha256": "fe0823a6157d769bcccbb1e40d93dfe8d899df223ad6f882e3b29f2f7108e78c"
+    },
+    {
+      "path": "crates/orchestrator/src/release_update/installed_identity_cleanup_tests.rs",
+      "sha256": "9815692e6408965aa018c69377d80153a2a90ebca4419bb5c9b26c5952d2c600"
+    },
+    {
+      "path": "docs/release-original-negative-cleanup.md",
+      "sha256": "4c4303d95dda701ee3aeba252a0428c5b636e5324cd158bcd804d00ec1f7e573"
+    }
+  ],
+  "selectors": [
+    "codeswitch-orchestrator release_update::installed_identity::commands::cleanup_tests::",
+    "codeswitch-desktop release_update_broker::cleanup_tests::"
+  ],
+  "limitations": [
+    "Negative cleanup only; no installation or all-writer authority",
+    "No positive installed verifier fixture, signing, app verification or network effects",
+    "Current WNOWAIT observation retains leader and can later return ECHILD; no cached cleanup success"
+  ]
+}

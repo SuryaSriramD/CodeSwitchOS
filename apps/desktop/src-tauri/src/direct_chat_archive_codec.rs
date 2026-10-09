@@ -27,6 +27,9 @@ mod preparation_tests;
 #[path = "direct_chat_archive_store_fixture.rs"]
 mod store_fixture;
 
+#[path = "direct_chat_archive_identity_migration.rs"]
+pub(super) mod identity_migration;
+
 #[path = "direct_chat_archive_append.rs"]
 pub(super) mod append;
 #[path = "direct_chat_archive_catalogue.rs"]

@@ -1,0 +1,47 @@
+{
+  "scope": "private same-invocation original P/Q validator factoring; no census fix claim",
+  "patch": "registration.patch",
+  "patch_sha256": "0619dcbf6dcb885b729aed1adef3207df02ecbf3d8b6547316902675121d07f7",
+  "files": [
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "kind": "existing",
+      "base_sha256": "250bb372b024c36f641705f67fa7e3090023ba8ef9ad8eb1030b682cbcba74dc",
+      "edited_sha256": "d547c49eda3449259915a736f5377788c00da5efa68ea1cb89c8b597478cd698"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_guarded_budget.rs",
+      "kind": "existing",
+      "base_sha256": "0d925cc92270ddd7bee71b01b36b470a4618a345b85fe213314e0e5c50f01317",
+      "edited_sha256": "95a4d4c291b80b8a005ee9d3177907aa957f03efe4220a3bee7ccea5510ace94"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_guarded_budget_tests.rs",
+      "kind": "new",
+      "base_sha256": null,
+      "edited_sha256": "3b8618d88698350fd7b50942aa15279937c359050d7d0b3ddd94c2dce1b23259"
+    },
+    {
+      "path": "docs/guarded-original-proof-reads.md",
+      "kind": "new",
+      "base_sha256": null,
+      "edited_sha256": "1800e6d679a45811a1c93015ec0f853c6b549df350664a7b1ff09317e72dd6c3"
+    }
+  ],
+  "validation": {
+    "rustfmt": "passed source parse only",
+    "native_tests": "not run; parent owns slot",
+    "review": "root, execution_continuity and connections_release scoped source review clear; no native qualification",
+    "patch_dry_run": "passed against captured base"
+  },
+  "tests": {
+    "new_groups": 7,
+    "selectors": [
+      "commit_engine::execution_receipts::guarded_budget::tests::",
+      "commit_engine::execution_receipts::tests::",
+      "ordinary_archive::migration::bodies::blockers::tests::activation_tests::blocker_control_tests::",
+      "ordinary_archive::migration::bodies::blockers::tests::activation_tests::mutation_blob_intent_tests::frozen_content_intent_preserves_manifest_original_without_live_digest"
+    ]
+  },
+  "caller_audit": "caller-audit.txt; all production invocations use existing Deferred or Immediate transactions"
+}

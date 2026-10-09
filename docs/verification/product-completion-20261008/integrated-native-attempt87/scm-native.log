@@ -1,0 +1,295 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "source_control::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 37 tests
+test source_control::tests::both_sides_exclude_prepared_worker_and_scm_but_disjoint_worker_does_not_block ... FAILED
+test source_control::tests::completion_tests::completion_cannot_upgrade_unknown_process_outcome_even_when_index_matches ... FAILED
+test source_control::tests::completion_tests::dropped_live_completion_cannot_be_reconstructed_from_matching_git_state ... FAILED
+test source_control::tests::completion_tests::failed_terminal_commit_retries_only_original_frozen_completion ... FAILED
+test source_control::tests::completion_tests::lost_terminal_ack_is_exact_read_even_after_another_owner_completed ... FAILED
+test source_control::tests::completion_tests::missing_or_rolled_back_head_cannot_settle_a_retained_completion ... FAILED
+test source_control::tests::completion_tests::missing_original_inventory_is_recovery_required_never_silently_reclassified ... FAILED
+test source_control::tests::completion_tests::original_completion_rejects_foreign_lookup_and_restarted_core ... FAILED
+test source_control::tests::completion_tests::prelaunch_failure_keeps_original_second_command_and_releases_only_its_owner ... FAILED
+test source_control::tests::completion_tests::retained_completion_cannot_write_after_original_project_deletion_fence ... FAILED
+test source_control::tests::current_project_alias_opaque_ids_diff_and_wire_contract ... FAILED
+test source_control::tests::durable_intent_and_exact_duplicate_never_issue_second_owner ... FAILED
+test source_control::tests::foreign_copy_lookup_cannot_reconcile_or_release_an_intent ... FAILED
+test source_control::tests::independent_store_race_can_reserve_only_one_scm_owner ... FAILED
+test source_control::tests::linked_worktrees_share_ownership_and_late_linked_alias_cannot_reserve ... FAILED
+test source_control::tests::lost_commit_response_and_restart_never_replay_commit ... FAILED
+test source_control::tests::metadata_catalogue_ignores_dirty_content_but_retains_agent_ownership_and_scope ... FAILED
+test source_control::tests::reconciliation_lifecycle_tests::deletion_after_original_findings_recovers_only_saved_reply_without_local_refresh ... FAILED
+test source_control::tests::reconciliation_lifecycle_tests::deletion_before_first_findings_refuses_without_changing_original_or_owner ... FAILED
+test source_control::tests::reconciliation_lifecycle_tests::missing_lifecycle_or_original_cannot_fall_back_to_saved_findings ... FAILED
+test source_control::tests::reconciliation_lifecycle_tests::old_core_cannot_recover_saved_findings_or_publish_after_revocation ... FAILED
+test source_control::tests::reconciliation_tests::reconciliation_does_not_turn_live_or_unstarted_operations_into_findings ... FAILED
+test source_control::tests::reconciliation_tests::reconciliation_findings_persist_without_replay_release_or_duplicate_events ... FAILED
+test source_control::tests::reconciliation_tests::reconciliation_rejects_wrong_revision_copy_and_project_without_persisting ... FAILED
+test source_control::tests::reconciliation_tests::reconciliation_retains_unavailable_scope_findings_without_replacing_owner ... FAILED
+test source_control::tests::reconciliation_tests::reconciliation_updated_findings_retain_original_action_and_request ... FAILED
+test source_control::tests::request_wire_uses_exact_flattened_scope_and_rejects_paths_as_authority ... FAILED
+test source_control::tests::restart_after_launch_intent_stays_unknown_and_blocks_new_writers ... FAILED
+test source_control::tests::restart_status_discovers_original_request_and_current_revision_lookup ... FAILED
+test source_control::tests::restart_unstarted_intent_is_provably_not_launched_and_old_work_is_fenced ... FAILED
+test source_control::tests::retained_work_tests::borrowed_core_failure_keeps_actual_work_spent_and_does_not_mint_replacement ... FAILED
+test source_control::tests::retained_work_tests::borrowed_original_success_cannot_execute_twice_or_follow_later_human_bytes ... FAILED
+test source_control::tests::retained_work_tests::lost_completion_does_not_reexecute_borrowed_work_with_matching_current_metadata ... FAILED
+test source_control::tests::same_core_owner_loss_is_unknown_after_started_without_replaying ... FAILED
+test source_control::tests::scope_and_state_are_rechecked_at_launch_before_mutation ... FAILED
+test source_control::tests::stale_click_has_durable_failed_receipt_and_no_reservation ... FAILED
+test source_control::tests::tampered_operation_projection_cannot_release_an_owner ... FAILED
+
+failures:
+
+---- source_control::tests::both_sides_exclude_prepared_worker_and_scm_but_disjoint_worker_does_not_block stdout ----
+
+thread 'source_control::tests::both_sides_exclude_prepared_worker_and_scm_but_disjoint_worker_does_not_block' (10829965) panicked at crates/orchestrator/src/source_control/tests.rs:394:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- source_control::tests::completion_tests::completion_cannot_upgrade_unknown_process_outcome_even_when_index_matches stdout ----
+
+thread 'source_control::tests::completion_tests::completion_cannot_upgrade_unknown_process_outcome_even_when_index_matches' (10829968) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::completion_tests::dropped_live_completion_cannot_be_reconstructed_from_matching_git_state stdout ----
+
+thread 'source_control::tests::completion_tests::dropped_live_completion_cannot_be_reconstructed_from_matching_git_state' (10829971) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::completion_tests::failed_terminal_commit_retries_only_original_frozen_completion stdout ----
+
+thread 'source_control::tests::completion_tests::failed_terminal_commit_retries_only_original_frozen_completion' (10829974) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::completion_tests::lost_terminal_ack_is_exact_read_even_after_another_owner_completed stdout ----
+
+thread 'source_control::tests::completion_tests::lost_terminal_ack_is_exact_read_even_after_another_owner_completed' (10829977) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::completion_tests::missing_or_rolled_back_head_cannot_settle_a_retained_completion stdout ----
+
+thread 'source_control::tests::completion_tests::missing_or_rolled_back_head_cannot_settle_a_retained_completion' (10829980) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::completion_tests::missing_original_inventory_is_recovery_required_never_silently_reclassified stdout ----
+
+thread 'source_control::tests::completion_tests::missing_original_inventory_is_recovery_required_never_silently_reclassified' (10829983) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::completion_tests::original_completion_rejects_foreign_lookup_and_restarted_core stdout ----
+
+thread 'source_control::tests::completion_tests::original_completion_rejects_foreign_lookup_and_restarted_core' (10829986) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::completion_tests::prelaunch_failure_keeps_original_second_command_and_releases_only_its_owner stdout ----
+
+thread 'source_control::tests::completion_tests::prelaunch_failure_keeps_original_second_command_and_releases_only_its_owner' (10829989) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::completion_tests::retained_completion_cannot_write_after_original_project_deletion_fence stdout ----
+
+thread 'source_control::tests::completion_tests::retained_completion_cannot_write_after_original_project_deletion_fence' (10829992) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::current_project_alias_opaque_ids_diff_and_wire_contract stdout ----
+
+thread 'source_control::tests::current_project_alias_opaque_ids_diff_and_wire_contract' (10829995) panicked at crates/orchestrator/src/source_control/tests.rs:178:10:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::durable_intent_and_exact_duplicate_never_issue_second_owner stdout ----
+
+thread 'source_control::tests::durable_intent_and_exact_duplicate_never_issue_second_owner' (10830000) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::foreign_copy_lookup_cannot_reconcile_or_release_an_intent stdout ----
+
+thread 'source_control::tests::foreign_copy_lookup_cannot_reconcile_or_release_an_intent' (10830003) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::independent_store_race_can_reserve_only_one_scm_owner stdout ----
+
+thread 'source_control::tests::independent_store_race_can_reserve_only_one_scm_owner' (10830006) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::linked_worktrees_share_ownership_and_late_linked_alias_cannot_reserve stdout ----
+
+thread 'source_control::tests::linked_worktrees_share_ownership_and_late_linked_alias_cannot_reserve' (10830009) panicked at crates/orchestrator/src/source_control/tests.rs:632:10:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::lost_commit_response_and_restart_never_replay_commit stdout ----
+
+thread 'source_control::tests::lost_commit_response_and_restart_never_replay_commit' (10830017) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::metadata_catalogue_ignores_dirty_content_but_retains_agent_ownership_and_scope stdout ----
+
+thread 'source_control::tests::metadata_catalogue_ignores_dirty_content_but_retains_agent_ownership_and_scope' (10830020) panicked at crates/orchestrator/src/source_control/tests.rs:148:10:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::reconciliation_lifecycle_tests::deletion_after_original_findings_recovers_only_saved_reply_without_local_refresh stdout ----
+
+thread 'source_control::tests::reconciliation_lifecycle_tests::deletion_after_original_findings_recovers_only_saved_reply_without_local_refresh' (10830025) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::reconciliation_lifecycle_tests::deletion_before_first_findings_refuses_without_changing_original_or_owner stdout ----
+
+thread 'source_control::tests::reconciliation_lifecycle_tests::deletion_before_first_findings_refuses_without_changing_original_or_owner' (10830028) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::reconciliation_lifecycle_tests::missing_lifecycle_or_original_cannot_fall_back_to_saved_findings stdout ----
+
+thread 'source_control::tests::reconciliation_lifecycle_tests::missing_lifecycle_or_original_cannot_fall_back_to_saved_findings' (10830032) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::reconciliation_lifecycle_tests::old_core_cannot_recover_saved_findings_or_publish_after_revocation stdout ----
+
+thread 'source_control::tests::reconciliation_lifecycle_tests::old_core_cannot_recover_saved_findings_or_publish_after_revocation' (10830039) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::reconciliation_tests::reconciliation_does_not_turn_live_or_unstarted_operations_into_findings stdout ----
+
+thread 'source_control::tests::reconciliation_tests::reconciliation_does_not_turn_live_or_unstarted_operations_into_findings' (10830052) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::reconciliation_tests::reconciliation_findings_persist_without_replay_release_or_duplicate_events stdout ----
+
+thread 'source_control::tests::reconciliation_tests::reconciliation_findings_persist_without_replay_release_or_duplicate_events' (10830055) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::reconciliation_tests::reconciliation_rejects_wrong_revision_copy_and_project_without_persisting stdout ----
+
+thread 'source_control::tests::reconciliation_tests::reconciliation_rejects_wrong_revision_copy_and_project_without_persisting' (10830058) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::reconciliation_tests::reconciliation_retains_unavailable_scope_findings_without_replacing_owner stdout ----
+
+thread 'source_control::tests::reconciliation_tests::reconciliation_retains_unavailable_scope_findings_without_replacing_owner' (10830063) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::reconciliation_tests::reconciliation_updated_findings_retain_original_action_and_request stdout ----
+
+thread 'source_control::tests::reconciliation_tests::reconciliation_updated_findings_retain_original_action_and_request' (10830066) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::request_wire_uses_exact_flattened_scope_and_rejects_paths_as_authority stdout ----
+
+thread 'source_control::tests::request_wire_uses_exact_flattened_scope_and_rejects_paths_as_authority' (10830069) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::restart_after_launch_intent_stays_unknown_and_blocks_new_writers stdout ----
+
+thread 'source_control::tests::restart_after_launch_intent_stays_unknown_and_blocks_new_writers' (10830073) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::restart_status_discovers_original_request_and_current_revision_lookup stdout ----
+
+thread 'source_control::tests::restart_status_discovers_original_request_and_current_revision_lookup' (10830076) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::restart_unstarted_intent_is_provably_not_launched_and_old_work_is_fenced stdout ----
+
+thread 'source_control::tests::restart_unstarted_intent_is_provably_not_launched_and_old_work_is_fenced' (10830081) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::retained_work_tests::borrowed_core_failure_keeps_actual_work_spent_and_does_not_mint_replacement stdout ----
+
+thread 'source_control::tests::retained_work_tests::borrowed_core_failure_keeps_actual_work_spent_and_does_not_mint_replacement' (10830085) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::retained_work_tests::borrowed_original_success_cannot_execute_twice_or_follow_later_human_bytes stdout ----
+
+thread 'source_control::tests::retained_work_tests::borrowed_original_success_cannot_execute_twice_or_follow_later_human_bytes' (10830088) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::retained_work_tests::lost_completion_does_not_reexecute_borrowed_work_with_matching_current_metadata stdout ----
+
+thread 'source_control::tests::retained_work_tests::lost_completion_does_not_reexecute_borrowed_work_with_matching_current_metadata' (10830091) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::same_core_owner_loss_is_unknown_after_started_without_replaying stdout ----
+
+thread 'source_control::tests::same_core_owner_loss_is_unknown_after_started_without_replaying' (10830094) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::scope_and_state_are_rechecked_at_launch_before_mutation stdout ----
+
+thread 'source_control::tests::scope_and_state_are_rechecked_at_launch_before_mutation' (10830097) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::stale_click_has_durable_failed_receipt_and_no_reservation stdout ----
+
+thread 'source_control::tests::stale_click_has_durable_failed_receipt_and_no_reservation' (10830100) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+---- source_control::tests::tampered_operation_projection_cannot_release_an_owner stdout ----
+
+thread 'source_control::tests::tampered_operation_projection_cannot_release_an_owner' (10830105) panicked at crates/orchestrator/src/source_control/tests.rs:56:14:
+called `Result::unwrap()` on an `Err` value: InvalidState("Git output or repository inspection exceeded its time or size limit.")
+
+
+failures:
+    source_control::tests::both_sides_exclude_prepared_worker_and_scm_but_disjoint_worker_does_not_block
+    source_control::tests::completion_tests::completion_cannot_upgrade_unknown_process_outcome_even_when_index_matches
+    source_control::tests::completion_tests::dropped_live_completion_cannot_be_reconstructed_from_matching_git_state
+    source_control::tests::completion_tests::failed_terminal_commit_retries_only_original_frozen_completion
+    source_control::tests::completion_tests::lost_terminal_ack_is_exact_read_even_after_another_owner_completed
+    source_control::tests::completion_tests::missing_or_rolled_back_head_cannot_settle_a_retained_completion
+    source_control::tests::completion_tests::missing_original_inventory_is_recovery_required_never_silently_reclassified
+    source_control::tests::completion_tests::original_completion_rejects_foreign_lookup_and_restarted_core
+    source_control::tests::completion_tests::prelaunch_failure_keeps_original_second_command_and_releases_only_its_owner
+    source_control::tests::completion_tests::retained_completion_cannot_write_after_original_project_deletion_fence
+    source_control::tests::current_project_alias_opaque_ids_diff_and_wire_contract
+    source_control::tests::durable_intent_and_exact_duplicate_never_issue_second_owner
+    source_control::tests::foreign_copy_lookup_cannot_reconcile_or_release_an_intent
+    source_control::tests::independent_store_race_can_reserve_only_one_scm_owner
+    source_control::tests::linked_worktrees_share_ownership_and_late_linked_alias_cannot_reserve
+    source_control::tests::lost_commit_response_and_restart_never_replay_commit
+    source_control::tests::metadata_catalogue_ignores_dirty_content_but_retains_agent_ownership_and_scope
+    source_control::tests::reconciliation_lifecycle_tests::deletion_after_original_findings_recovers_only_saved_reply_without_local_refresh
+    source_control::tests::reconciliation_lifecycle_tests::deletion_before_first_findings_refuses_without_changing_original_or_owner
+    source_control::tests::reconciliation_lifecycle_tests::missing_lifecycle_or_original_cannot_fall_back_to_saved_findings
+    source_control::tests::reconciliation_lifecycle_tests::old_core_cannot_recover_saved_findings_or_publish_after_revocation
+    source_control::tests::reconciliation_tests::reconciliation_does_not_turn_live_or_unstarted_operations_into_findings
+    source_control::tests::reconciliation_tests::reconciliation_findings_persist_without_replay_release_or_duplicate_events
+    source_control::tests::reconciliation_tests::reconciliation_rejects_wrong_revision_copy_and_project_without_persisting
+    source_control::tests::reconciliation_tests::reconciliation_retains_unavailable_scope_findings_without_replacing_owner
+    source_control::tests::reconciliation_tests::reconciliation_updated_findings_retain_original_action_and_request
+    source_control::tests::request_wire_uses_exact_flattened_scope_and_rejects_paths_as_authority
+    source_control::tests::restart_after_launch_intent_stays_unknown_and_blocks_new_writers
+    source_control::tests::restart_status_discovers_original_request_and_current_revision_lookup
+    source_control::tests::restart_unstarted_intent_is_provably_not_launched_and_old_work_is_fenced
+    source_control::tests::retained_work_tests::borrowed_core_failure_keeps_actual_work_spent_and_does_not_mint_replacement
+    source_control::tests::retained_work_tests::borrowed_original_success_cannot_execute_twice_or_follow_later_human_bytes
+    source_control::tests::retained_work_tests::lost_completion_does_not_reexecute_borrowed_work_with_matching_current_metadata
+    source_control::tests::same_core_owner_loss_is_unknown_after_started_without_replaying
+    source_control::tests::scope_and_state_are_rechecked_at_launch_before_mutation
+    source_control::tests::stale_click_has_durable_failed_receipt_and_no_reservation
+    source_control::tests::tampered_operation_projection_cannot_release_an_owner
+
+test result: FAILED. 0 passed; 37 failed; 0 ignored; 0 measured; 2068 filtered out; finished in 1.44s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

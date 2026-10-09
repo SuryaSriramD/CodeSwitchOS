@@ -162,3 +162,7 @@ pub(super) fn helper_check(binding: &Binding, source: &InstalledSource, step: u8
         .ok_or_else(|| refusal("original installed parent absent"))?;
     Check::prepare_installed_identity(binding, root, source.verification_directory()?, step)
 }
+
+#[cfg(all(test, target_os = "macos"))]
+#[path = "installed_identity_cleanup_tests.rs"]
+mod cleanup_tests;

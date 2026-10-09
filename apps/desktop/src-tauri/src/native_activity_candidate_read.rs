@@ -45,6 +45,14 @@ pub(crate) struct Task {
     owner: Weak<NativeActivity>,
     runtime: Mutex<Option<Weak<Mutex<DesktopRuntime>>>>,
     access: OnceLock<Access>,
+    broker: OnceLock<Weak<crate::integration_candidates::CandidateBroker>>,
+    deliveries: Mutex<Vec<Arc<delivery::Delivery>>>,
+    #[cfg(test)]
+    next_delivery_hooks: Mutex<delivery::Hooks>,
+    #[cfg(test)]
+    delivery_started: std::sync::atomic::AtomicUsize,
+    #[cfg(test)]
+    delivery_finished: std::sync::atomic::AtomicUsize,
     original: Uuid,
     generation: u64,
     request: Request,
@@ -68,6 +76,7 @@ pub(crate) struct TaskView {
     pub joined: Option<bool>,
     pub heavy_resources_shed: bool,
     pub original_timers_joined: bool,
+    pub deliveries: Vec<delivery::View>,
 }
 pub(crate) struct CandidateReadObservation {
     activity: Observation,
@@ -77,18 +86,7 @@ pub(crate) struct CandidateReadObservation {
 /// Fix exact request and negative control before runtime/resource extraction.
 pub(crate) fn admit(activity: &Arc<NativeActivity>, request: Request) -> Result<Admission> {
     request.validate()?;
-    // At most eight heavy originals can need observation. Completed compact
-    // identities remain occupied and are never removed by this sweep.
-    let held: Vec<_> = activity
-        .lock()?
-        .candidate_reads
-        .values()
-        .filter(|task| !task.state.try_lock().is_ok_and(|state| state.shed))
-        .cloned()
-        .collect();
-    for task in held {
-        let _ = task.observe(true);
-    }
+    // Receipt checks and joins belong to retained workers, never this adapter.
     let key = (request.family(), request.id());
     let mut inner = activity.lock()?;
     if let Some(task) = inner.candidate_reads.get(&key).cloned() {
@@ -125,6 +123,14 @@ pub(crate) fn admit(activity: &Arc<NativeActivity>, request: Request) -> Result<
         owner: Arc::downgrade(activity),
         runtime: Mutex::new(None),
         access: OnceLock::new(),
+        broker: OnceLock::new(),
+        deliveries: Mutex::new(Vec::new()),
+        #[cfg(test)]
+        next_delivery_hooks: Mutex::new(delivery::Hooks::default()),
+        #[cfg(test)]
+        delivery_started: std::sync::atomic::AtomicUsize::new(0),
+        #[cfg(test)]
+        delivery_finished: std::sync::atomic::AtomicUsize::new(0),
         original: key.1,
         generation,
         request,
@@ -233,12 +239,6 @@ impl Task {
             .cloned()
             .ok_or_else(|| UNAVAILABLE.into())
     }
-    pub(crate) fn validate_live_if_retained(&self) -> Result<()> {
-        if self.state.lock().map_err(|_| UNAVAILABLE)?.shed {
-            return Ok(());
-        }
-        self.validate_current()
-    }
     pub(crate) fn validate_current(&self) -> Result<()> {
         let resources = self.resources()?;
         let runtime = self
@@ -272,6 +272,7 @@ impl Task {
         }
         Ok(())
     }
+    #[cfg(test)]
     fn current_access(
         &self,
     ) -> Result<(
@@ -306,6 +307,7 @@ impl Task {
     }
     /// Read delivery is not authorized by a shed/status marker. Upgrade only
     /// original native allocations and use current project access for the clone.
+    #[cfg(test)]
     pub(crate) fn deliver<T>(
         &self,
         project_content: impl FnOnce(
@@ -326,13 +328,84 @@ impl Task {
         }
         Ok(result)
     }
+    pub(crate) fn bind_broker(
+        &self,
+        broker: &Arc<crate::integration_candidates::CandidateBroker>,
+    ) -> Result<()> {
+        self.broker
+            .set(Arc::downgrade(broker))
+            .map_err(|_| UNAVAILABLE.into())
+    }
+    fn matches_broker(
+        &self,
+        broker: &Arc<crate::integration_candidates::CandidateBroker>,
+    ) -> Result<()> {
+        if !self
+            .broker
+            .get()
+            .and_then(Weak::upgrade)
+            .is_some_and(|original| Arc::ptr_eq(&original, broker))
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(())
+    }
+    pub(crate) async fn content(
+        self: &Arc<Self>,
+        broker: &Arc<crate::integration_candidates::CandidateBroker>,
+    ) -> Result<Option<crate::integration_candidates::ReviewReadView>> {
+        delivery::start(self, broker)?.await
+    }
+    fn publish_content<T>(
+        &self,
+        broker: &Arc<crate::integration_candidates::CandidateBroker>,
+        publish: impl FnOnce(Option<crate::integration_candidates::ReviewReadView>) -> Result<T>,
+    ) -> Result<T> {
+        self.matches_broker(broker)?;
+        // Keep the exact runtime allocations fixed until one-use publication.
+        // All activity acquisition under this runtime/Store interval is try_lock.
+        let access = self.access.get().ok_or(UNAVAILABLE)?;
+        let runtime = self
+            .runtime
+            .lock()
+            .map_err(|_| UNAVAILABLE)?
+            .as_ref()
+            .and_then(Weak::upgrade)
+            .ok_or(UNAVAILABLE)?;
+        let current = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
+        let service = access.service.upgrade().ok_or(UNAVAILABLE)?;
+        let session = access.session.upgrade().ok_or(UNAVAILABLE)?;
+        let blobs = access.blobs.upgrade().ok_or(UNAVAILABLE)?;
+        if !Arc::ptr_eq(&service, &current.service)
+            || !Arc::ptr_eq(&session, &current.execution_session)
+            || !Arc::ptr_eq(&blobs, &current.blobs)
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        super::runtime_inspection::same_leases(&access.lease, &current._application_lock)?;
+        service
+            .integration_candidates()
+            .publish_application_review_content(
+                &session,
+                self.request.review_request(),
+                |receipt| {
+                    crate::integration_candidates::tracked_reads::project_cached(
+                        broker,
+                        &self.request,
+                        receipt,
+                    )
+                    .map_err(codeswitch_orchestrator::Error::InvalidState)
+                },
+                publish,
+            )
+            .map_err(|e| e.to_string())?
+    }
     /// Fixed adapters pass their original synchronous callback. No callback is
     /// released until this exact handle is retained under the admission gate.
     pub(crate) fn spawn(
         self: &Arc<Self>,
         work: impl FnOnce() -> (Result<()>, Option<Completion>) + Send + 'static,
     ) -> Result<()> {
-        self.validate_current()?;
         let activity = self.owner.upgrade().ok_or(UNAVAILABLE)?;
         {
             let mut inner = activity.lock()?;
@@ -352,6 +425,13 @@ impl Task {
             .spawn(move || {
                 let (result, completion) = if wait.recv().is_ok() {
                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        let current = original
+                            .upgrade()
+                            .ok_or_else(|| UNAVAILABLE.to_string())
+                            .and_then(|task| task.validate_current());
+                        if let Err(error) = current {
+                            return (Err(error), None);
+                        }
                         let _timers = match timers.enter() {
                             Ok(scope) => scope,
                             Err(error) => return (Err(error.to_string()), None),
@@ -478,6 +558,7 @@ impl Task {
             }
             self.try_shed()?;
         }
+        let deliveries = self.delivery_views(false)?;
         let state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
         Ok(TaskView {
             original: self.original,
@@ -488,7 +569,12 @@ impl Task {
             joined: state.joined,
             heavy_resources_shed: state.shed,
             original_timers_joined: state.timers_joined,
+            deliveries,
         })
+    }
+    fn delivery_views(&self, join: bool) -> Result<Vec<delivery::View>> {
+        let entries = self.deliveries.lock().map_err(|_| UNAVAILABLE)?.clone();
+        entries.iter().map(|entry| entry.observe(join)).collect()
     }
     fn try_shed(&self) -> Result<()> {
         let completion = {
@@ -614,7 +700,10 @@ impl Collection {
         };
         let members = tasks
             .into_iter()
-            .map(|task| task.observe(true).map(|view| (task, view)))
+            .map(|task| {
+                task.delivery_views(true)?;
+                task.observe(true).map(|view| (task, view))
+            })
             .collect::<Result<Vec<_>>>()?;
         let result = CandidateReadObservation {
             activity: self.observe()?,
@@ -687,3 +776,71 @@ pub(crate) fn refresh(
 #[cfg(test)]
 #[path = "native_activity_candidate_read_tests.rs"]
 mod tests;
+
+#[path = "native_activity_candidate_delivery.rs"]
+mod delivery;
+
+#[cfg(test)]
+impl Task {
+    pub(crate) fn delivery_hooks(
+        &self,
+        before: Option<Box<dyn FnOnce() + Send>>,
+        commit: Option<Box<dyn FnOnce() + Send>>,
+    ) {
+        *self.next_delivery_hooks.lock().unwrap() = delivery::Hooks { before, commit };
+    }
+    pub(crate) fn delivery_locks_free(&self) -> bool {
+        let Some(owner) = self.owner.upgrade() else {
+            return false;
+        };
+        owner.inner.try_lock().is_ok() && delivery::locks_free(self)
+    }
+    pub(crate) fn finished_deliveries(&self) -> bool {
+        self.delivery_finished
+            .load(std::sync::atomic::Ordering::Acquire)
+            == self
+                .delivery_started
+                .load(std::sync::atomic::Ordering::Acquire)
+            && delivery::finished(self)
+    }
+    pub(crate) fn refuse_delivery_schedule(
+        self: &Arc<Self>,
+        broker: &Arc<crate::integration_candidates::CandidateBroker>,
+    ) -> Result<()> {
+        delivery::scheduler_refusal(self, broker)
+    }
+    pub(crate) fn joined_deliveries(&self) -> Result<bool> {
+        // Never poll a lock that the real final publication deliberately only
+        // try-locks. This signal is after finalization and arbitrary Wake.
+        if self
+            .delivery_finished
+            .load(std::sync::atomic::Ordering::Acquire)
+            != self
+                .delivery_started
+                .load(std::sync::atomic::Ordering::Acquire)
+        {
+            return Ok(false);
+        }
+        let entries = self.deliveries.lock().map_err(|_| UNAVAILABLE)?.clone();
+        for entry in &entries {
+            if entry.observe(true)?.joined != Some(true) {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+    pub(crate) fn failed_delivery_joined(&self) -> Result<bool> {
+        // Called after the actual Wake-panic signal, so this observation cannot
+        // race the deliberate publication try_lock. It still joins the real
+        // finished handle and never invents a completion flag.
+        Ok(self
+            .delivery_views(true)?
+            .iter()
+            .any(|view| view.joined == Some(false)))
+    }
+    pub(crate) fn with_activity_for_test(&self, run: impl FnOnce()) {
+        let owner = self.owner.upgrade().unwrap();
+        let _gate = owner.inner.lock().unwrap();
+        run();
+    }
+}

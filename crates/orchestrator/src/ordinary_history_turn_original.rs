@@ -90,7 +90,11 @@ impl CoordinatorService {
                 original,
             }))
         };
-        let view = match read()? {
+        // Storage may classify unavailable content while retaining a sticky budget
+        // refusal. Preserve that refusal before mapping the observation.
+        let observed = read();
+        budget.check().map_err(persist)?;
+        let view = match observed? {
             ArchiveRecordRead::Present(value) => value,
             ArchiveRecordRead::RecoveryRequired { reason } => {
                 return Ok(ArchiveRecordRead::RecoveryRequired { reason })
@@ -99,7 +103,9 @@ impl CoordinatorService {
         budget.check().map_err(persist)?;
         let result = project_reply(&view)?;
         self.ordinary_history_scope(session, &[project])?;
-        let again = match read()? {
+        let observed = read();
+        budget.check().map_err(persist)?;
+        let again = match observed? {
             ArchiveRecordRead::Present(value) => value,
             ArchiveRecordRead::RecoveryRequired { reason } => {
                 return Ok(ArchiveRecordRead::RecoveryRequired { reason })

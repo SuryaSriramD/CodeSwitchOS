@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { mkdir, readFile, realpath, lstat, writeFile } from 'node:fs/promises';
 import { basename, dirname, resolve, relative, join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -75,6 +76,11 @@ export function originalFixturePath(name, log) {
   if (paths.length !== 1) throw Error('One retained original fixture directory is required.');
   return paths[0];
 }
+export function validateTrialReceipt(trial, summary) {
+  // Rust serializes the original struct in declaration order and the summary
+  // Value map in sorted order. JSON object order is not receipt identity.
+  if (!isDeepStrictEqual(trial, summary)) throw Error('Individual trial receipt disagrees with the campaign summary.');
+}
 async function collect(name, log, output, seed, trials) {
   const domain = domains[name];
   const path = originalFixturePath(name, log), canonical = await realpath(path), parent = await realpath(tmpdir());
@@ -95,7 +101,7 @@ async function collect(name, log, output, seed, trials) {
   validateOriginalPlan(name, plan, seed, trials);
   for (let n = 0; n < trials; n++) {
     const trial = JSON.parse(await readFile(join(output, files[n + 2])));
-    if (JSON.stringify(trial) !== JSON.stringify(summary.results[n])) throw Error('Individual trial receipt disagrees with the campaign summary.');
+    validateTrialReceipt(trial, summary.results[n]);
     if (name === 'capture' && trial.point !== plan.schedule[n]) throw Error('Capture trial does not match its frozen schedule.');
   }
   return { ...validated, originalFixtureDirectory: canonical, retained, retention: 'Synthetic databases, blobs, inputs and child logs remain in the original directory. Only plan/summary/trial receipts are copied here; preserve that directory for independent replay.' };

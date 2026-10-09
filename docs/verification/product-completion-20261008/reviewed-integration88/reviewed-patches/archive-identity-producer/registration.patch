@@ -1,0 +1,586 @@
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_codec.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_codec.rs
+@@ -26,6 +26,9 @@
+ #[cfg(test)]
+ #[path = "direct_chat_archive_store_fixture.rs"]
+ mod store_fixture;
++
++#[path = "direct_chat_archive_identity_migration.rs"]
++pub(super) mod identity_migration;
+ 
+ #[path = "direct_chat_archive_append.rs"]
+ pub(super) mod append;
+--- a/apps/desktop/src-tauri/src/native_activity.rs
++++ b/apps/desktop/src-tauri/src/native_activity.rs
+@@ -7,6 +7,9 @@
+ #[path = "native_activity_census.rs"]
+ mod census;
+ pub(crate) use census::MissingCoverage;
++#[path = "native_activity_archive_identities.rs"]
++pub(crate) mod archive_identities;
++
+ #[path = "native_activity_archive_backfill.rs"]
+ pub(crate) mod archive_backfill;
+ #[path = "native_activity_resources.rs"]
+@@ -83,6 +86,7 @@
+     ScmInspection,
+     ScmRecovery,
+     ArchiveBackfill,
++    ArchiveIdentities,
+     ArchivePublications,
+     SkillsSave,
+ }
+@@ -106,6 +110,7 @@
+ }
+ 
+ struct Inner {
++    archive_identities: BTreeMap<Uuid, Arc<archive_identities::Task>>,
+     candidate_reads: BTreeMap<(Family, Uuid), Arc<candidate_read::Task>>,
+     scm_tasks: BTreeMap<Uuid, Arc<scm_task::Task>>,
+     candidate_tasks: BTreeMap<(Family, Uuid), Arc<candidate_task::Task>>,
+@@ -164,6 +169,7 @@
+     pub(crate) fn new() -> Arc<Self> {
+         Arc::new(Self {
+             inner: Mutex::new(Inner {
++                archive_identities: BTreeMap::new(),
+                 candidate_reads: BTreeMap::new(),
+                 scm_tasks: BTreeMap::new(),
+                 candidate_tasks: BTreeMap::new(),
+@@ -262,7 +268,8 @@
+         let mut inner = self.owner.lock()?;
+         if (matches!(
+             self.family,
+-            Family::CandidateRead
++            Family::ArchiveIdentities
++                | Family::CandidateRead
+                 | Family::CandidateCreate
+                 | Family::CandidateReview
+                 | Family::IdeService
+@@ -301,6 +308,7 @@
+                     | Family::ScmInspection
+                     | Family::ScmRecovery
+                     | Family::ArchiveBackfill
++                    | Family::ArchiveIdentities
+                     | Family::ArchivePublications
+                     | Family::SkillsSave
+             ) && !inner.resources.contains_key(&(self.family, self.original)))
+--- a/apps/desktop/src-tauri/src/native_activity_resources.rs
++++ b/apps/desktop/src-tauri/src/native_activity_resources.rs
+@@ -64,6 +64,10 @@
+         project: Uuid,
+         team: Uuid,
+         request_digest: String,
++    },
++    ArchiveIdentities {
++        epoch: Uuid,
++        manifest_digest: String,
+     },
+     ArchiveBackfill {
+         project: Uuid,
+@@ -118,6 +122,19 @@
+     }
+     fn matches(&self, family: Family) -> bool {
+         match (self, family) {
++            (
++                Self::ArchiveIdentities {
++                    epoch,
++                    manifest_digest,
++                },
++                Family::ArchiveIdentities,
++            ) => {
++                !epoch.is_nil()
++                    && manifest_digest.len() == 64
++                    && manifest_digest
++                        .bytes()
++                        .all(|v| v.is_ascii_hexdigit() && !v.is_ascii_uppercase())
++            }
+             (Self::CandidateRead { project, original }, Family::CandidateRead) => {
+                 !project.is_nil() && !original.is_nil()
+             }
+--- a/crates/orchestrator/src/ordinary_history.rs
++++ b/crates/orchestrator/src/ordinary_history.rs
+@@ -18,6 +18,10 @@
+ 
+ #[path = "ordinary_history_turn_original.rs"]
+ mod turn_original;
++
++#[path = "ordinary_history_identity_migration.rs"]
++mod identity_migration;
++pub use identity_migration::OrdinaryHistoryIdentityMigration;
+ 
+ #[path = "ordinary_history_identity.rs"]
+ mod identity;
+--- a/crates/storage/src/ordinary_archive_migration_identities.rs
++++ b/crates/storage/src/ordinary_archive_migration_identities.rs
+@@ -5,6 +5,9 @@
+ #[path = "ordinary_archive_migration_identity_source.rs"]
+ mod source_owner;
+ pub use source_owner::ArchiveIdentitySourceOwner;
++#[path = "ordinary_archive_migration_identity_step.rs"]
++mod step;
++pub use step::{ArchiveIdentityMigrationRun, ArchiveIdentityRunPhase, ArchiveIdentityRunStep};
+ pub(in crate::ordinary_archive) const KEY: &str = "ordinary.archive.v1.migration-identities";
+ 
+ #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+@@ -442,225 +445,19 @@
+         let mut c = self.lock()?;
+         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+         observer(observation::CommitBoundary::TransactionOpened)?;
+-        let freeze = if owner.is_some() {
+-            super::source_owner::guarded_metadata_freeze(&tx, &self.key)?
+-        } else {
+-            guarded_freeze(&tx, &self.key)?
++        let Some(step) = step::PreparedStep::prepare(&tx, &self.key, owner)? else {
++            let freeze = if owner.is_some() {
++                super::source_owner::guarded_metadata_freeze(&tx, &self.key)?
++            } else {
++                guarded_freeze(&tx, &self.key)?
++            };
++            return Ok(read_checkpoint(&tx, &self.key, &freeze)?.1);
+         };
+-        let (revision, mut progress) = read_checkpoint(&tx, &self.key, &freeze)?;
+-        if progress.identity_scan_complete {
+-            return Ok(progress);
+-        }
+-        let new_source = progress.source.is_none();
+-        let opened;
+-        let proof = if let Some(owner) = owner {
+-            owner.validate(&tx, &self.key, &freeze, &mut progress)?;
+-            owner.proof()
+-        } else {
+-            opened = next_source(&tx, &self.key, &freeze, &mut progress)?;
+-            &opened
+-        };
+-        let index = progress.next_identity;
+-        let (source_identity, count) = if let Some(owner) = owner {
+-            owner.identity(index)?
+-        } else {
+-            let original = sources::json_in(&tx, &self.key, proof)?;
+-            identity_at(&original, proof.receipt(), &progress.manifest_digest, index)?
+-        };
+-        if let Some(owner) = owner {
+-            if index + u64::from(source_identity.is_some()) == count {
+-                owner.validate_completion(&tx, &self.key, &freeze)?;
+-            }
+-        }
+-        if index > count || (index == count && index != 0) {
+-            return Err(Error::IntegrityFailed);
+-        }
+-        let request = source_identity.map(|value| metadata(&progress, proof.receipt(), value));
+-        let command = Uuid::new_v4();
+-        let mut claim: Option<Box<PreparedHistoricalClaim>> = None;
+-        if let Some(request) = &request {
+-            match request_claims::prepare_historical_claim(
+-                &tx,
+-                &self.key,
+-                freeze.manifest.epoch,
+-                request,
+-                command,
+-            )? {
+-                HistoricalClaimPreparation::New(prepared) => {
+-                    progress.newly_reserved_identities = progress
+-                        .newly_reserved_identities
+-                        .checked_add(1)
+-                        .ok_or(Error::InvalidInput)?;
+-                    claim = Some(prepared);
+-                }
+-                HistoricalClaimPreparation::Existing(receipt) => {
+-                    if !receipt.duplicate {
+-                        return Err(Error::IntegrityFailed);
+-                    }
+-                    // Every duplicate still independently authenticates protected
+-                    // original provenance; a seed never upgrades retained input.
+-                    let original = metadata_in(
+-                        &tx,
+-                        &self.key,
+-                        request.identity.project_id,
+-                        request.identity.request_id,
+-                    )?
+-                    .ok_or(Error::IntegrityFailed)?;
+-                    if matches!(original.provenance, RequestProvenance::Live)
+-                        || (matches!(request.provenance, RequestProvenance::FrozenJournal { .. })
+-                            && matches!(
+-                                original.provenance,
+-                                RequestProvenance::RetainedInput { .. }
+-                            ))
+-                    {
+-                        return Err(Error::IntegrityFailed);
+-                    }
+-                }
+-            }
+-            progress.visited_identities = progress
+-                .visited_identities
+-                .checked_add(1)
+-                .ok_or(Error::InvalidInput)?;
+-        }
+-        if index + u64::from(request.is_some()) == count {
+-            match proof.receipt().namespace {
+-                SourceNamespace::Journal => {
+-                    progress.journal_after_revision = proof.receipt().revision
+-                }
+-                SourceNamespace::OutboxStages => {
+-                    progress.outbox_after_revision = proof.receipt().revision
+-                }
+-            }
+-            progress.source = None;
+-            progress.next_identity = 0;
+-        } else {
+-            progress.next_identity += 1;
+-        }
+-        progress.identity_scan_complete = progress.source.is_none()
+-            && progress.journal_after_revision == freeze.manifest.journal.through_revision
+-            && progress.outbox_after_revision == freeze.manifest.outbox_stages.through_revision;
+-        let new_identity = claim.is_some();
+-        let claim = match claim {
+-            Some(claim) => claim,
+-            None => Box::new(request_claims::prepare_historical_checkpoint(
+-                &tx,
+-                &self.key,
+-                freeze.manifest.epoch,
+-                command,
+-            )?),
+-        };
+-        let (_, previous_root, _) =
+-            request_claims::historical_root_state(&tx, &self.key)?.ok_or(Error::IntegrityFailed)?;
+-        let mut checkpoint = Checkpoint {
+-            format: INDEXED_RECORD_FORMAT,
+-            progress: progress.clone(),
+-            root_revision: previous_root.checked_add(1).ok_or(Error::InvalidInput)?,
+-            root_command: command,
+-            body_anchor: None,
+-            mac: String::new(),
+-        };
+-        checkpoint.mac = hex::encode(
+-            checkpoint_mac(&self.key, &checkpoint)?
+-                .finalize()
+-                .into_bytes(),
+-        );
+-        let events = [claim.root_event()?];
+-        let owner = application();
+-        let checkpoint_inventory = CommitInventory {
+-            primary: owner.clone(),
+-            command: owner.clone(),
+-            companions: Default::default(),
+-            events: if new_identity {
+-                vec![]
+-            } else {
+-                vec![owner.clone()]
+-            },
+-        };
+-        let checkpoint_command = if new_identity {
+-            Uuid::new_v4()
+-        } else {
+-            command
+-        }
+-        .to_string();
+-        let checkpoint_value = serde_json::to_value(checkpoint)?;
+-        let checkpoint_events = if new_identity { &[][..] } else { &events[..] };
+-        let prepared = commit_engine::PreparedCommit::new(
+-            KEY,
+-            revision,
+-            &checkpoint_command,
+-            &checkpoint_value,
+-            checkpoint_events,
+-            &[],
+-            &[],
+-            Some(&checkpoint_inventory),
+-            claim.additional_commit_bytes()?,
+-        )?;
+-        claim.validate(&tx, &self.key)?;
+-        let source_commit_bytes = if new_source {
+-            observations::publish(&tx, &self.key, &freeze, proof.receipt(), &mut observer)?
+-        } else {
+-            0
+-        };
+-        let claim_bytes = claim.additional_commit_bytes()?;
+-        if prepared
+-            .commit_bytes
+-            .checked_add(claim_bytes)
+-            .and_then(|n| n.checked_add(source_commit_bytes))
+-            .is_none_or(|n| n > MAX_COMMIT_BYTES)
+-        {
+-            return Err(Error::InvalidInput);
+-        }
+-        if new_identity {
+-            let request = request.as_ref().ok_or(Error::IntegrityFailed)?;
+-            let key = request.identity.request_key();
+-            let command = command.to_string();
+-            let inventory = CommitInventory {
+-                primary: request.attribution(),
+-                command: request.attribution(),
+-                companions: Default::default(),
+-                events: vec![owner],
+-            };
+-            let value = serde_json::to_value(request)?;
+-            let parent = commit_engine::PreparedCommit::new(
+-                &key,
+-                0,
+-                &command,
+-                &value,
+-                &events,
+-                &[],
+-                &[],
+-                Some(&inventory),
+-                0,
+-            )?;
+-            if parent
+-                .commit_bytes
+-                .checked_add(prepared.commit_bytes)
+-                .and_then(|n| n.checked_add(claim_bytes))
+-                .and_then(|n| n.checked_add(source_commit_bytes))
+-                .is_none_or(|n| n > MAX_COMMIT_BYTES)
+-            {
+-                return Err(Error::InvalidInput);
+-            }
+-            let receipt = parent.apply(&tx, &self.key, &mut observer)?;
+-            if receipt.duplicate {
+-                return Err(Error::IntegrityFailed);
+-            }
+-            claim.publish(&tx, &receipt)?;
+-            let checkpoint_receipt = prepared.apply(&tx, &self.key, &mut observer)?;
+-            if checkpoint_receipt.duplicate {
+-                return Err(Error::IntegrityFailed);
+-            }
+-        } else {
+-            let receipt = prepared.apply(&tx, &self.key, &mut observer)?;
+-            if receipt.duplicate {
+-                return Err(Error::IntegrityFailed);
+-            }
+-            claim.publish(&tx, &receipt)?;
+-        }
++        step.apply(&tx, &self.key, &mut observer)?;
+         observer(observation::CommitBoundary::BeforeCommit)?;
+         tx.commit()?;
+         observer(observation::CommitBoundary::Committed)?;
+-        Ok(progress)
++        Ok(step.progress().clone())
+     }
+ }
+ 
+--- a/crates/storage/src/ordinary_archive_migration_identity_source.rs
++++ b/crates/storage/src/ordinary_archive_migration_identity_source.rs
+@@ -87,7 +87,17 @@
+         Ok(())
+     }
+ }
++#[cfg(test)]
++thread_local! {
++    static INDEX_BUILDS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
++}
++#[cfg(test)]
++pub(super) fn index_builds() -> u64 {
++    INDEX_BUILDS.with(std::cell::Cell::get)
++}
+ fn index(value: &Value, manifest: &str) -> Result<Vec<RequestIdentity>> {
++    #[cfg(test)]
++    INDEX_BUILDS.with(|count| count.set(count.get() + 1));
+     let object = value.as_object().ok_or(Error::IntegrityFailed)?;
+     if object.keys().any(|key| {
+         !matches!(
+@@ -135,30 +145,37 @@
+         self.dispatch_gate.validate(dispatch)?;
+         let mut c = self.lock()?;
+         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+-        let freeze = super::super::source_owner::guarded_metadata_freeze(&tx, &self.key)?;
+-        let (_, mut progress) = read_checkpoint(&tx, &self.key, &freeze)?;
+-        if progress.journal_after_revision == freeze.manifest.journal.through_revision {
+-            tx.commit()?;
+-            return Ok(None);
+-        }
+-        let proof = next_source(&tx, &self.key, &freeze, &mut progress)?;
+-        let value = sources::json_in(&tx, &self.key, &proof)?;
+-        let identities = index(&value, &progress.manifest_digest)?;
+-        let bytes = serde_json::to_vec(&identities)?;
+-        if bytes.len() > MAX_INDEX_BYTES {
+-            return Err(Error::InvalidInput);
+-        }
+-        let mut owner = ArchiveIdentitySourceOwner {
+-            manifest_digest: progress.manifest_digest,
+-            proof,
+-            identities,
+-            index_digest: hex::encode(Sha256::digest(bytes)),
+-            seal: vec![],
+-        };
+-        owner.seal = owner.mac(&self.key)?.finalize().into_bytes().to_vec();
++        let result = open_in(&tx, &self.key)?;
+         tx.commit()?;
+-        Ok(Some(owner))
++        Ok(result)
+     }
++}
++
++pub(super) fn open_in(
++    c: &Connection,
++    key: &[u8; 32],
++) -> Result<Option<ArchiveIdentitySourceOwner>> {
++    let freeze = super::super::source_owner::guarded_metadata_freeze(c, key)?;
++    let (_, mut progress) = read_checkpoint(c, key, &freeze)?;
++    if progress.journal_after_revision == freeze.manifest.journal.through_revision {
++        return Ok(None);
++    }
++    let proof = next_source(c, key, &freeze, &mut progress)?;
++    let value = sources::json_in(c, key, &proof)?;
++    let identities = index(&value, &progress.manifest_digest)?;
++    let bytes = serde_json::to_vec(&identities)?;
++    if bytes.len() > MAX_INDEX_BYTES {
++        return Err(Error::InvalidInput);
++    }
++    let mut owner = ArchiveIdentitySourceOwner {
++        manifest_digest: progress.manifest_digest,
++        proof,
++        identities,
++        index_digest: hex::encode(Sha256::digest(bytes)),
++        seal: vec![],
++    };
++    owner.seal = owner.mac(key)?.finalize().into_bytes().to_vec();
++    Ok(Some(owner))
+ }
+ 
+ #[cfg(test)]
+--- a/crates/storage/src/ordinary_archive_migration_observations.rs
++++ b/crates/storage/src/ordinary_archive_migration_observations.rs
+@@ -73,50 +73,106 @@
+         .map_err(|_| Error::IntegrityFailed)?;
+     Ok(Some(value.source))
+ }
+-pub(super) fn publish(
+-    tx: &rusqlite::Transaction<'_>,
++pub(super) struct PreparedObservation {
++    key: String,
++    command: String,
++    value: Value,
++    inventory: CommitInventory,
++}
++impl PreparedObservation {
++    pub(super) fn new(
++        c: &Connection,
++        key_material: &[u8; 32],
++        freeze: &ArchiveMigrationFreeze,
++        source: &ArchiveSourceReceipt,
++        command: Uuid,
++    ) -> Result<Self> {
++        if command.is_nil() {
++            return Err(Error::InvalidInput);
++        }
++        let key = key(freeze, source.namespace, source.revision)?;
++        if read(c, key_material, freeze, source.namespace, source.revision)?.is_some() {
++            return Err(Error::IntegrityFailed);
++        }
++        let mut record = Observation {
++            format: INDEXED_RECORD_FORMAT,
++            manifest_digest: freeze.manifest.digest()?,
++            source: source.clone(),
++            mac: String::new(),
++        };
++        record.mac = hex::encode(mac(key_material, &record)?.finalize().into_bytes());
++        let owner = application();
++        Ok(Self {
++            key,
++            command: command.to_string(),
++            value: serde_json::to_value(record)?,
++            inventory: CommitInventory {
++                primary: owner.clone(),
++                command: owner,
++                companions: Default::default(),
++                events: vec![],
++            },
++        })
++    }
++    fn prepared(&self) -> Result<commit_engine::PreparedCommit<'_>> {
++        commit_engine::PreparedCommit::new(
++            &self.key,
++            0,
++            &self.command,
++            &self.value,
++            &[],
++            &[],
++            &[],
++            Some(&self.inventory),
++            0,
++        )
++    }
++    pub(super) fn commit_bytes(&self) -> Result<usize> {
++        Ok(self.prepared()?.commit_bytes)
++    }
++    pub(super) fn apply(
++        &self,
++        tx: &rusqlite::Transaction<'_>,
++        key: &[u8; 32],
++        observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
++    ) -> Result<()> {
++        if self.prepared()?.apply(tx, key, observer)?.duplicate {
++            return Err(Error::IntegrityFailed);
++        }
++        Ok(())
++    }
++    pub(super) fn authenticate(&self, c: &Connection, key: &[u8; 32]) -> Result<()> {
++        commit_engine::execution_receipts::authenticate_guarded_witness(c, key, &self.prepared()?)
++    }
++}
++
++pub(super) fn authenticate_original(
++    c: &Connection,
+     key_material: &[u8; 32],
+     freeze: &ArchiveMigrationFreeze,
+     source: &ArchiveSourceReceipt,
+-    observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+-) -> Result<usize> {
+-    let key = key(freeze, source.namespace, source.revision)?;
+-    if read(tx, key_material, freeze, source.namespace, source.revision)?.is_some() {
++) -> Result<()> {
++    if read(c, key_material, freeze, source.namespace, source.revision)?.as_ref() != Some(source) {
+         return Err(Error::IntegrityFailed);
+     }
+-    let mut record = Observation {
+-        format: INDEXED_RECORD_FORMAT,
+-        manifest_digest: freeze.manifest.digest()?,
+-        source: source.clone(),
+-        mac: String::new(),
+-    };
+-    record.mac = hex::encode(mac(key_material, &record)?.finalize().into_bytes());
+-    let value = serde_json::to_value(record)?;
++    let name = key(freeze, source.namespace, source.revision)?;
++    let proof =
++        inventory::authenticated_latest_projection_in(c, &name)?.ok_or(Error::IntegrityFailed)?;
+     let owner = application();
+-    let inventory = CommitInventory {
+-        primary: owner.clone(),
+-        command: owner,
+-        companions: Default::default(),
+-        events: vec![],
+-    };
+-    let command = Uuid::new_v4().to_string();
+-    let commit = commit_engine::PreparedCommit::new(
+-        &key,
+-        0,
+-        &command,
+-        &value,
+-        &[],
+-        &[],
+-        &[],
+-        Some(&inventory),
+-        0,
+-    )?;
+-    let receipt = commit.apply(tx, key_material, observer)?;
+-    if receipt.duplicate {
+-        return Err(Error::IntegrityFailed);
+-    }
+-    Ok(commit.commit_bytes)
+-}
++    PreparedObservation {
++        key: name,
++        command: proof.command_id,
++        value: proof.projection,
++        inventory: CommitInventory {
++            primary: owner.clone(),
++            command: owner,
++            companions: Default::default(),
++            events: vec![],
++        },
++    }
++    .authenticate(c, key_material)
++}
++
+ impl Store {
+     /// Reopens exactly a retained observation from the identity pass. A missing
+     /// observation is unavailable, never a new source, request, or Fresh permit.

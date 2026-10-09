@@ -1,0 +1,25 @@
+{
+  "status": "Source-only root/execution scoped review clear. Rust formatting parse only; no C build/runtime tests.",
+  "patch_sha256": "90b2cb1177be0d407f2c8f77f0380a2d1106facbe1f374aec546a9b164654874",
+  "shared_files": [
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_fixture.c",
+      "base_sha256": "ce9149decb6e82bc3b384b20e270c49769ddaa31a57bdf5af60b060f39c78b1c",
+      "sha256": "54d8470708b174645f4d991625639d3b231b0cfa113d44acdfad57b6e526c496"
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+      "base_sha256": "adf73126158bacdd51b75db9c2d1a933531bb6a5f2a2a8317cb4600889960998",
+      "sha256": "ebf3f7dd504d991e26e21f22ce1ada42a781c6315d99986f1f5d449b344e7464"
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+      "base_sha256": "751d8633ee09ada96eabdaab2a787e6c6954a83a1536373378f54533d834cf1f",
+      "sha256": "ce1a9411dd774d92e25b724d99b8238132c0af92d227ca8414a307f2606539ff"
+    }
+  ],
+  "scope": "Preserve original receive timeout while observing fixed inner-child exit stage once with WNOWAIT. Distinguish original cleanup group EPERM/EINVAL from other errors. No transfer/acceptance, retry, wait-bound, success-assertion or authority change.",
+  "selectors": [
+    "ordinary_runtime_owner::endpoint_fileport_probe::"
+  ]
+}

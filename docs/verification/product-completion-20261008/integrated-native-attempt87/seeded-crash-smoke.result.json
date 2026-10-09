@@ -1,0 +1,23 @@
+{
+  "name": "seeded-crash-smoke",
+  "command": [
+    "node",
+    "scripts/crash-campaign.mjs",
+    "--output",
+    "docs/verification/product-completion-20261008/integrated-native-attempt87-crash-smoke",
+    "--seed",
+    "20261009",
+    "--trials",
+    "7"
+  ],
+  "startedAt": "2026-10-09T15:42:29.141Z",
+  "finishedAt": "2026-10-09T15:46:28.765Z",
+  "durationMs": 239623,
+  "exitCode": 1,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "bbc01e583810abcbd2a09d883784117162a1f18daccc424bf1d9b652531ea723",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

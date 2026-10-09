@@ -10,18 +10,41 @@ use std::{
     task::{Context, Poll, Waker},
 };
 fn read_to_end<T>(future: impl Future<Output = T>) -> T {
-    let waker = Waker::noop();
-    let mut cx = Context::from_waker(waker);
+    struct Notified(std::sync::Mutex<bool>, std::sync::Condvar);
+    impl std::task::Wake for Notified {
+        fn wake(self: Arc<Self>) {
+            *self.0.lock().unwrap() = true;
+            self.1.notify_one();
+        }
+    }
+    let notified = Arc::new(Notified(
+        std::sync::Mutex::new(false),
+        std::sync::Condvar::new(),
+    ));
+    let waker = Waker::from(Arc::clone(&notified));
+    let mut cx = Context::from_waker(&waker);
     let mut future = Box::pin(future);
     let end = Instant::now() + Duration::from_secs(30);
     loop {
+        *notified.0.lock().unwrap() = false;
         if let Poll::Ready(value) = future.as_mut().poll(&mut cx) {
             return value;
         }
-        assert!(Instant::now() < end);
-        std::thread::yield_now();
+        // Real Wake drives the fixture; busy slot polling can itself cause the
+        // production Store-held try_lock to refuse. The same deadline remains.
+        let pending = notified.0.lock().unwrap();
+        let (_ready, timeout) = notified
+            .1
+            .wait_timeout_while(
+                pending,
+                end.saturating_duration_since(Instant::now()),
+                |ready| !*ready,
+            )
+            .unwrap();
+        assert!(!timeout.timed_out() && Instant::now() < end);
     }
 }
+
 fn runtime(f: &Fixture) -> (Arc<Mutex<crate::DesktopRuntime>>, ApplicationOwnership) {
     let owner = ApplicationOwnership {
         base: codeswitch_storage::RetainedApplicationLock::acquire(
@@ -254,7 +277,7 @@ fn denied_delivery_keeps_original_stop(
     let task = candidate_read::original(activity, original)
         .unwrap()
         .unwrap();
-    assert!(tracked_reads::status(activity, p, original).is_err());
+    assert!(read_to_end(tracked_reads::status(activity, p, original)).is_err());
     assert!(read_to_end(tracked_reads::read(
         activity,
         p,
@@ -265,7 +288,7 @@ fn denied_delivery_keeps_original_stop(
         || panic!("occupied original must never extract replacement resources"),
     ))
     .is_err());
-    assert!(tracked_reads::stop(activity, p, original).is_err());
+    assert!(read_to_end(tracked_reads::stop(activity, p, original)).is_err());
     assert!(task.stop.is_cancelled());
     assert!(task.requested.load(Ordering::Acquire));
     // The cache was retained for exact recovery, not exposed as permission.
@@ -447,3 +470,6 @@ fn same_gate_final_lifecycle_authentication_discards_already_cloned_cache() {
     assert!(cloned && result.is_err());
     denied_delivery_keeps_original_stop(&activity, &p, &original);
 }
+
+#[path = "integration_candidate_delivery_tests.rs"]
+mod delivery_tests;

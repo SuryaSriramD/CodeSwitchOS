@@ -1,0 +1,31 @@
+{
+  "name": "claims",
+  "command": [
+    "/usr/bin/env",
+    "CODESWITCH_REQUEST_CLAIM_CRASH_SEED=20261009",
+    "CODESWITCH_REQUEST_CLAIM_CRASH_TRIALS=7",
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "request_claims::tests::campaign::seeded_request_claim_crash_campaign",
+    "--offline",
+    "--locked",
+    "--",
+    "--ignored",
+    "--exact",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T15:43:00.528Z",
+  "finishedAt": "2026-10-09T15:43:08.713Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "status": "failed",
+  "logSha256": "6f605ccfaf089677a6d1c241d6bbba6ebfeaf44bd5fb516a878f6186c63e2a81",
+  "reason": "Individual trial receipt disagrees with the campaign summary."
+}

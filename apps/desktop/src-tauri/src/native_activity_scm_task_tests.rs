@@ -7,15 +7,15 @@ use std::{
     time::{Duration, Instant},
 };
 
-struct Fixture {
-    sources: Sources,
-    root: tempfile::TempDir,
-    activity: Arc<NativeActivity>,
+pub(super) struct Fixture {
+    pub(super) sources: Sources,
+    pub(super) root: tempfile::TempDir,
+    pub(super) activity: Arc<NativeActivity>,
     registry: owners::Registry,
-    request: ScmOperationRequest,
+    pub(super) request: ScmOperationRequest,
 }
 impl Fixture {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let sources = Sources::new();
         let root = tempfile::tempdir().unwrap();
         git2::Repository::init(root.path()).unwrap();
@@ -60,7 +60,7 @@ impl Fixture {
             registry: Arc::new(Mutex::new(owners::Owners::default())),
         }
     }
-    fn task(&self) -> Arc<Task> {
+    pub(super) fn task(&self) -> Arc<Task> {
         let workbench::Admission::New(pending) = workbench::admit(
             &self.activity,
             Family::Scm,
@@ -85,13 +85,13 @@ impl Fixture {
             .unwrap();
         task
     }
-    fn lookup(&self) -> ScmOperationLookup {
+    pub(super) fn lookup(&self) -> ScmOperationLookup {
         ScmOperationLookup {
             scope: self.request.scope.clone(),
             request_id: self.request.request_id,
         }
     }
-    fn indexed(&self) -> Option<Vec<u8>> {
+    pub(super) fn indexed(&self) -> Option<Vec<u8>> {
         let repo = git2::Repository::open(self.root.path()).unwrap();
         let index = repo.index().unwrap();
         index
@@ -99,7 +99,7 @@ impl Fixture {
             .map(|entry| repo.find_blob(entry.id).unwrap().content().to_vec())
     }
 }
-fn wait_return(task: &Task) {
+pub(super) fn wait_return(task: &Task) {
     let deadline = Instant::now() + Duration::from_secs(10);
     loop {
         if task

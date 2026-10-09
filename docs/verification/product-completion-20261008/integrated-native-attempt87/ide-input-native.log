@@ -1,0 +1,45 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "execution::direct_chat::ide_input::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 3 tests
+test execution::direct_chat::ide_input::tests::actual_human_writer_allocation_and_held_state_are_required_for_tools_input ... ok
+test execution::direct_chat::ide_input::tests::bounded_input_uses_retained_physical_identity_without_git_launch ... FAILED
+test execution::direct_chat::ide_input::tests::lifecycle_replacement_and_current_core_revocation_refuse_original_input ... ok
+
+failures:
+
+---- execution::direct_chat::ide_input::tests::bounded_input_uses_retained_physical_identity_without_git_launch stdout ----
+
+thread 'execution::direct_chat::ide_input::tests::bounded_input_uses_retained_physical_identity_without_git_launch' (10828939) panicked at crates/orchestrator/src/direct_chat_ide_input_tests.rs:69:10:
+called `Result::unwrap()` on an `Err` value: Persistence("Git output or repository inspection exceeded its time or size limit.")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    execution::direct_chat::ide_input::tests::bounded_input_uses_retained_physical_identity_without_git_launch
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 2102 filtered out; finished in 0.25s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

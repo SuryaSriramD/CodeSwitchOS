@@ -1,0 +1,22 @@
+{
+  "scope": "SCM87 original-owned zombie-only group signal classification; two existing paths; existing4 owner fixtures strengthened plus3 genuine local fixture functions authored/unrun. No deadline/assertion relaxation, new namespace or production launch authority. Release narrow source review clear; no tests run.",
+  "base_root": "ea9dfcbe14192e546ae42029941abc6102fc3542",
+  "new_files": [],
+  "central_files": [
+    {
+      "path": "crates/workspace/src/source_control_process_owner_tests.rs",
+      "base_sha256": "22b7d4200e945649a6822491ab4fd45eccd70253f648654a369c14564d12967f",
+      "sha256": "07cfc053c2c90215cd727668cb172a90d3497cb0a76d1391ab4c82ac313ff3f6"
+    },
+    {
+      "path": "crates/workspace/src/source_control_process_owner.rs",
+      "base_sha256": "61b515b35c489e62aed424d2c679d7ff71feacb2034f3fd4ac5b848903b62afa",
+      "sha256": "c7a368db4483232bc9c39b065ed917888de6c7588fc1549584716aae2125f2c2"
+    }
+  ],
+  "patch_sha256": "0d716e66694c7c4578695030542bf7ab395f6be0744ec5379937807c4796b935",
+  "selectors": [
+    "source_control::process::owner::tests::"
+  ],
+  "open": "EPERM actual branch/root runtime rerun pending; no descendant settlement or atomic foreign-reaper race exclusion. Existing command outcome/cleanup contracts unchanged."
+}

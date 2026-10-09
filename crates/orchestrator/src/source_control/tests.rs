@@ -744,3 +744,9 @@ mod reconciliation_lifecycle_tests;
 
 #[path = "retained_work_tests.rs"]
 mod retained_work_tests;
+
+#[path = "content_read_tests.rs"]
+mod content_read_tests;
+
+#[path = "receipt_publication_tests.rs"]
+mod receipt_publication_tests;

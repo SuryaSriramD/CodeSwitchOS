@@ -1,0 +1,56 @@
+{
+  "status": "source-only; root production/nine-fixture and data final ten-fixture scoped review clear; final failed-join delta root reread pending; all fixtures UNRUN",
+  "patch_sha256": "10147067fa8dac89e8aea8fd9f978c8a3c32e46ba85bd6e5f4798344f0f78602",
+  "shared": [
+    {
+      "path": "apps/desktop/src-tauri/src/integration_application_reviews.rs",
+      "sha256": "28292abe95ab46a8c020f83e8565abaf521dbc9e06943a41baf4771f6b21d4e9",
+      "base_sha256": "3848022f801aae3730d2291da3616be618bc135817e43c376e78162c5b264bfb"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_candidate_reads.rs",
+      "sha256": "8219780fd94804847c63ddd7adaf8104b8ada211fd6baa43217b4c53461b333e",
+      "base_sha256": "6c9e882dfc59615738bb81796ffcbee08de671700ffab71aa3a11d2c7b0dd5ec"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_candidate_reads_tests.rs",
+      "sha256": "dea5891858ac9f9b562f2e3d65cda46a153ed256e03d6fda1ed757134dfd4cbd",
+      "base_sha256": "2aaf48c65bb58ecb0b501f3f53b9e9f413a66abd241afe43f11d669a885f180b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_candidate_read.rs",
+      "sha256": "e9ba41116826f9834d84b838dba84663bd50472d40f66cd605f61ca4fa9333b5",
+      "base_sha256": "da6ae3e529cc91c9b8443440e69e468cd2fdd179e004e9bb3ad3778d6b71cd73"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_candidate_read_tests.rs",
+      "sha256": "74fad94aaecd6f7b438dd077b334ab8ea487350579b25f408d2752ba8b28bd15",
+      "base_sha256": "9e1407077c4557d42495d175cbfb9ce86dc368fa2d4a365f227308b5745362af"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_application_review_access.rs",
+      "sha256": "63ab264df87469c980fb30abaf6fd078c21e0289b98335f2c42f8d25416b7845",
+      "base_sha256": "9d4224cd848e944d2e455b6121e84169193f7fc9060ff5fa309c173b1f0fe5c8"
+    }
+  ],
+  "new": [
+    {
+      "path": "apps/desktop/src-tauri/src/integration_candidate_delivery_tests.rs",
+      "sha256": "13a3e8ecb343dc4ad31129cec95c2d021f39f2f1550eaba9c48a05b19054925b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_candidate_delivery.rs",
+      "sha256": "c83ff8e167063568bee686089926108ac6879fa67c41df65b1fa507a0502d3d5"
+    },
+    {
+      "path": "docs/candidate-content-delivery.md",
+      "sha256": "9a2bdd202f2a24ea48cce4d35d67f73889c0b86e55d1ec317ff7f1025efe49f1"
+    }
+  ],
+  "selectors": [
+    "codeswitch-desktop integration_candidates::application_reviews::tests::read_custody_joined::delivery_tests:: (10 new tests)",
+    "codeswitch-desktop integration_candidates::application_reviews::tests::read_custody_joined:: (existing current-access regressions)",
+    "codeswitch-desktop native_activity::candidate_read::tests:: (existing sampling custody regressions)",
+    "codeswitch-orchestrator integration_candidate::application_review::tests:: (existing native review regression scope)"
+  ]
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { campaignPlan, validateCampaignSummary, validateOriginalPlan, originalFixturePath } from './crash-campaign.mjs';
+import { campaignPlan, validateCampaignSummary, validateOriginalPlan, originalFixturePath, validateTrialReceipt } from './crash-campaign.mjs';
 
 const seed = 20261009;
 function summary(domain) {
@@ -64,4 +64,31 @@ test('cold recovery cannot be inferred from a process exit or repeated claimed t
     ['capture', s => { s.results[0].recoverable = true; }],
     ['capture', s => { s.results[6].committedBeforeRecovery = false; }],
   ]) { const value = summary(domain); mutate(value); assert.throws(() => validateCampaignSummary(domain, value, seed, 7)); }
+});
+
+test('native struct receipts match summary maps regardless of JSON object key order', () => {
+  for (const domain of ['claims', 'capture']) {
+    for (const original of summary(domain).results) {
+      const sorted = Object.fromEntries(Object.entries(original).sort(([a], [b]) => a.localeCompare(b)));
+      assert.notEqual(JSON.stringify(original), JSON.stringify(sorted));
+      validateTrialReceipt(JSON.parse(JSON.stringify(original)), JSON.parse(JSON.stringify(sorted)));
+    }
+  }
+});
+test('receipt equality still rejects changed values, types, missing fields and unreported fields', () => {
+  for (const domain of ['claims', 'capture']) {
+    const original = summary(domain).results[0];
+    for (const change of [
+      v => { v.exitSignal = 15; },
+      v => { v.exitSignal = '9'; },
+      v => { delete v.exitSignal; },
+      v => { v.unreported = true; },
+      v => { v.receivedAcks = 1; },
+      v => { v[domain === 'claims' ? 'originalRequest' : 'request'] = 'another'; },
+    ]) {
+      const altered = structuredClone(original); change(altered);
+      assert.throws(() => validateTrialReceipt(altered, original));
+      assert.throws(() => validateTrialReceipt(original, altered));
+    }
+  }
 });

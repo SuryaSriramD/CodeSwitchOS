@@ -1,0 +1,26 @@
+{
+  "source_baseline": "ea9dfcbe14192e546ae42029941abc6102fc3542",
+  "scope": "Turn original sticky budget refusal",
+  "status": "source-reviewed; tests unrun",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/ordinary_history_turn_original.rs",
+      "base_sha256": "d2da254bde338549a4d9527d7b3e3a933122f6284497c2c28972ba2e4449bc3c",
+      "edited_sha256": "eb5a83548c61be389919a61cb00c99eecdc8f37dbb8616885cbbbfba969646cf",
+      "kind": "shared"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_turn_original_tests.rs",
+      "base_sha256": "2e6e78838225f5a4efa282fb3a30b4067618066545194d435f0e9e420d2ebffa",
+      "edited_sha256": "fd42696d3c2a8714ee25925470737f928d6f110c61f506af5a68c6d0d3d7ca01",
+      "kind": "shared"
+    },
+    {
+      "path": "docs/archive-turn-budget87-20261010.md",
+      "base_sha256": null,
+      "edited_sha256": "a15781712b035550ca9e6f8f32c7f4a80da0256098bc425a08f591e8bab48196",
+      "kind": "new"
+    }
+  ],
+  "patch_sha256": "21b7b353b40a09f82fbd06024671df8805bd54ac2402e91a4affd84118452a34"
+}

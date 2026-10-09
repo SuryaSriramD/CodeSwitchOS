@@ -1,0 +1,54 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::turn_original::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 05s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 6 tests
+test ordinary_history::turn_original::tests::actual_large_sources_refuse_the_repeated_body_before_opening_it ... FAILED
+test ordinary_history::turn_original::tests::exact_scope_mismatch_unknown_turn_and_old_core_never_project ... ok
+test ordinary_history::turn_original::tests::exact_turn_resolves_protected_original_without_active_or_page_discovery ... ok
+test ordinary_history::turn_original::tests::original_receipt_loss_cannot_be_replaced_by_an_indexed_turn ... ok
+test ordinary_history::turn_original::tests::selector_body_independence_does_not_allow_bodyless_reply_projection ... ok
+test ordinary_history::turn_original::tests::source_loss_during_native_projection_discards_result ... ok
+
+failures:
+
+---- ordinary_history::turn_original::tests::actual_large_sources_refuse_the_repeated_body_before_opening_it stdout ----
+
+thread 'ordinary_history::turn_original::tests::actual_large_sources_refuse_the_repeated_body_before_opening_it' (10815723) panicked at crates/orchestrator/src/ordinary_history_turn_original_tests.rs:308:5:
+assertion failed: matches!(result, Err(Error::Persistence(message)) if message ==
+    codeswitch_storage::Error::InvalidInput.to_string())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ordinary_history::turn_original::tests::actual_large_sources_refuse_the_repeated_body_before_opening_it
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 2099 filtered out; finished in 4.86s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

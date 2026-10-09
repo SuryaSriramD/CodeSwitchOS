@@ -1,0 +1,156 @@
+--- a/crates/orchestrator/src/ordinary_history_auxiliary_read_tests.rs
++++ b/crates/orchestrator/src/ordinary_history_auxiliary_read_tests.rs
+@@ -1,8 +1,6 @@
+ use super::*;
+ use crate::ordinary_history::reads::tests::Fixture;
+-use codeswitch_storage::ordinary_archive::{
+-    ArchiveDomainRecord, ArchiveRecordChange, MAX_BODY_BYTES,
+-};
++use codeswitch_storage::ordinary_archive::{ArchiveDomainRecord, ArchiveRecordChange};
+ 
+ fn read(f: &Fixture, id: Uuid) -> Result<ArchiveRecordRead<Vec<u8>>> {
+     f.service.ordinary_history_auxiliary_read(
+@@ -170,7 +168,10 @@
+     let f = Fixture::new();
+     let (request, id) = f.live_conversation();
+     let original = source(&f, id);
+-    let mut bytes = vec![b'a'; MAX_BODY_BYTES as usize];
++    // A body at the 8 MiB per-body limit cannot fit the publication's
++    // 8 MiB aggregate with its mandatory protected metadata. Use 2 MiB and
++    // real SQL copies to exercise the unchanged 32 MiB read counter.
++    let mut bytes = vec![b'a'; 2 * 1024 * 1024];
+     bytes[0] = b'"';
+     *bytes.last_mut().unwrap() = b'"';
+     let body = f.blobs.put(&bytes).unwrap();
+@@ -207,6 +208,8 @@
+         )
+         .unwrap();
+     let mut projected = false;
++    let mut sql_reads = 0usize;
++    let started = std::time::Instant::now();
+     let result = f.service.ordinary_history_auxiliary_read(
+         &f.session,
+         &f.blobs,
+@@ -215,14 +218,22 @@
+         id,
+         |_| {
+             projected = true;
+-            // Spend the same budget on real SQL text; none of these reads opens a
+-            // second gate. Production projectors do not access Store themselves.
+-            for _ in 0..24 {
++            // One 2 MiB ciphertext plus42 actual 700 KB SQL values fit;
++            // the repeated 2 MiB ciphertext crosses the same32 MiB ceiling.
++            // Production projectors do not access Store themselves.
++            for _ in 0..42 {
+                 f.service
+                     .store
+                     .load_projection("auxiliary.read.budget")
+-                    .unwrap()
++                    .unwrap_or_else(|error| {
++                        panic!(
++                            "SQL read {} refused: {error}; elapsed_ms={}",
++                            sql_reads + 1,
++                            started.elapsed().as_millis()
++                        )
++                    })
+                     .unwrap();
++                sql_reads += 1;
+             }
+             std::fs::remove_file(
+                 f.dir
+@@ -235,8 +246,11 @@
+         },
+     );
+     assert!(projected);
++    assert_eq!(sql_reads, 42);
+     // Opening before charging would yield ContentUnavailable instead.
+     assert!(
+-        matches!(result,Err(Error::Persistence(message)) if message==codeswitch_storage::Error::InvalidInput.to_string())
+-    );
+-}
++        matches!(&result,Err(Error::Persistence(message)) if message==&codeswitch_storage::Error::InvalidInput.to_string()),
++        "SQL reads={sql_reads}; elapsed_ms={}; result={result:?}",
++        started.elapsed().as_millis()
++    );
++}
+--- a/crates/orchestrator/src/ordinary_history_evaluation_read_tests.rs
++++ b/crates/orchestrator/src/ordinary_history_evaluation_read_tests.rs
+@@ -92,7 +92,19 @@
+         f.project,
+         identity.request_id,
+         |_| {
+-            f.corrupt("UPDATE projections SET revision=revision+1 WHERE projection_key='project'");
++            // Test-only damage to the actual selected-project row. The old
++            // literal 'project' selected no row and exercised no access drift.
++            let c = rusqlite::Connection::open(f.dir.path().join("store.db")).unwrap();
++            c.pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
++                .unwrap();
++            assert_eq!(
++                c.execute(
++                    "UPDATE projections SET revision=revision+1 WHERE projection_key=?1",
++                    [crate::service::PROJECTION_KEY],
++                )
++                .unwrap(),
++                1
++            );
+             Ok("stale project scope")
+         },
+     );
+@@ -204,7 +216,7 @@
+     else {
+         panic!("header missing")
+     };
+-    let body = f.blobs.put(&vec![b'x'; 1024 * 1024]).unwrap();
++    let body = f.blobs.put(&vec![b'x'; 2 * 1024 * 1024]).unwrap();
+     let body_path = f
+         .dir
+         .path()
+@@ -240,6 +252,8 @@
+         )
+         .unwrap();
+     let mut projected = false;
++    let mut sql_reads = 0usize;
++    let started = std::time::Instant::now();
+     let value = f.service.ordinary_history_evaluation_read(
+         &f.session,
+         &f.blobs,
+@@ -247,19 +261,33 @@
+         identity.request_id,
+         |_| {
+             projected = true;
+-            // Initial header reads +44 real SQL copies leave less than its next
+-            // ciphertext. A file open before precharge would return unavailable.
+-            for _ in 0..44 {
++            // Two actual 2 MiB header reads +39 actual 700 KB SQL values
++            // leave less than the next 2 MiB ciphertext. This leaves more
++            // room for the compound reader's charged metadata than the old
++            // two 1 MiB +44-row premise, without changing either read limit.
++            for _ in 0..39 {
+                 f.service
+                     .store
+                     .load_projection("evaluation.body.budget")
+-                    .unwrap()
++                    .unwrap_or_else(|error| {
++                        panic!(
++                            "SQL read {} refused: {error}; elapsed_ms={}",
++                            sql_reads + 1,
++                            started.elapsed().as_millis()
++                        )
++                    })
+                     .unwrap();
++                sql_reads += 1;
+             }
+             std::fs::remove_file(&body_path).unwrap();
+             Ok("repeated bytes cannot bypass budget")
+         },
+     );
+     assert!(projected);
+-    assert!(matches!(value, Err(Error::Persistence(_))));
+-}
++    assert_eq!(sql_reads, 39);
++    assert!(
++        matches!(&value, Err(Error::Persistence(_))),
++        "SQL reads={sql_reads}; elapsed_ms={}; result={value:?}",
++        started.elapsed().as_millis()
++    );
++}

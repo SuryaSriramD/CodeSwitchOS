@@ -65,11 +65,23 @@ mod tests {
             66 => "standalone original reap failed",
             67 => "standalone exited unexpectedly",
             68 => "standalone original group cleanup failed",
+            80 => "receive timed out; original inner child had not exited",
+            81 => "receive timed out; original inner child rejected inherited parent right",
+            82 => "receive timed out; original inner socket creation failed",
+            83 => "receive timed out; original inner socket configuration failed",
+            84 => "receive timed out; original inner bind/listen/address observation failed",
+            85 => "receive timed out; original inner fileport conversion failed",
+            86 => "receive timed out; original inner Mach send failed",
+            87 => "receive timed out; original inner registration lookup/thread check failed",
+            88 => "receive timed out; original inner registration restoration failed",
+            89 => "receive timed out; original inner exit observation was not an exact normal exit",
+            90 => "receive timed out; original inner exit had an unexpected fixed status",
+            91 => "receive timed out; original inner wait observation failed",
             _ => "other fixed probe stage",
         }
     }
     fn diagnostic(result: i32) -> String {
-        if !(100000..168000).contains(&result) {
+        if !(100000..192000).contains(&result) {
             return stage_name(result).into();
         }
         let encoded = result - 100000;
@@ -86,6 +98,8 @@ mod tests {
             1 => "group signal sent",
             2 => "group signal reported ESRCH",
             3 => "group signal failed",
+            4 => "group signal denied (EPERM)",
+            5 => "group signal rejected (EINVAL)",
             _ => "invalid signal diagnostic",
         };
         let reap = match cleanup % 10 {
@@ -108,6 +122,8 @@ mod tests {
         assert_eq!(diagnostic(131012), "receive timed out; cleanup: retained original observed; group signal sent; reap deadline exceeded");
         assert_eq!(diagnostic(145100), "receive exceeds bound with a different declared inline size; cleanup: original observation lost or failed; group signal not attempted; reap not attempted");
         assert_eq!(diagnostic(164033), "standalone outer deadline exceeded; cleanup: retained original observed; group signal failed; reap reported ECHILD");
+        assert_eq!(diagnostic(187041), "receive timed out; original inner registration lookup/thread check failed; cleanup: retained original observed; group signal denied (EPERM); original reaped");
+        assert_eq!(diagnostic(186051), "receive timed out; original inner Mach send failed; cleanup: retained original observed; group signal rejected (EINVAL); original reaped");
     }
 
     #[test]

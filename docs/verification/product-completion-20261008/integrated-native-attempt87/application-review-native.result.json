@@ -1,0 +1,27 @@
+{
+  "name": "application-review-native",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "integration_candidate::application_review::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T15:28:05.067Z",
+  "finishedAt": "2026-10-09T15:34:42.511Z",
+  "durationMs": 397443,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "78f38fc3b4a6530d058e9de4f6e6f46ac228d3ceae146d8b6d6f85364569b6a3",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

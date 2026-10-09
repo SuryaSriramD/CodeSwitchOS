@@ -1,0 +1,12 @@
+{
+  "status": "Test-only source repair, root review; peer review requested. No test/build run.",
+  "patch_sha256": "c11663edd156290469a95e8192e95570e59d34ddfc214cda1abf8d033efb4ac2",
+  "shared_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/ide_terminal_start.rs",
+      "base_sha256": "bd9512fbe2d5e15e86ed256655f8f6ac1f2339f3a72a47625ceb0de20d5b3ca8",
+      "sha256": "f8bdcdcb5655efe8846cd93d0142ada02479531533e31d3bc7473315ea69c11c"
+    }
+  ],
+  "scope": "Actual PTY API accepted old missing-interpreter program on87. Replace that unreliable premise with real Rust/PTY spawn rejection for a NUL-containing fixture environment; no test hook or injected result. Same exact command on replay; all original writer retention, SpawnFailed, Stop, ownership, no replay and no-child-unproven assertions unchanged. This establishes attempted library-call uncertainty, not post-fork side effects."
+}

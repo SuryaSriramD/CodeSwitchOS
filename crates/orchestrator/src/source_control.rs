@@ -1,6 +1,9 @@
 //! Scoped human Git operations. Durable intent precedes launch; receipts never replay Git.
 mod catalog;
+mod content_reads;
+pub use content_reads::{ScmDiffRead, ScmStatusRead};
 mod completion;
+mod receipt_publication;
 mod reconciliation;
 pub(crate) mod reservations;
 #[cfg(test)]
@@ -95,6 +98,14 @@ impl CoordinatorService {
         session: &CoreSession,
         request: &ScmScope,
     ) -> Result<ScmStatus> {
+        self.observe_source_control_status(session, request)?
+            .deliver(self, session)
+    }
+    fn source_control_status_content(
+        &self,
+        session: &CoreSession,
+        request: &ScmScope,
+    ) -> Result<ScmStatus> {
         let project = catalog::project(self, session, request)?;
         let engine = GitEngine::discover().map_err(git_error)?;
         let (repository, mut copies) = catalog::resolve(self, session, &engine, &project, request)?;
@@ -163,6 +174,14 @@ impl CoordinatorService {
         })
     }
     pub fn source_control_diff(
+        &self,
+        session: &CoreSession,
+        request: &ScmDiffRequest,
+    ) -> Result<ScmDiff> {
+        self.observe_source_control_diff(session, request)?
+            .deliver(self, session)
+    }
+    fn source_control_diff_content(
         &self,
         session: &CoreSession,
         request: &ScmDiffRequest,

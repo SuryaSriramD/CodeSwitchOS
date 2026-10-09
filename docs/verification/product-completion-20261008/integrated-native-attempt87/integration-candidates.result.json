@@ -1,0 +1,27 @@
+{
+  "name": "integration-candidates",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "integration_candidates::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T15:26:17.378Z",
+  "finishedAt": "2026-10-09T15:28:05.065Z",
+  "durationMs": 107686,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "b1f03ce6c99f517ff4ce2f41c81dfe850b6f9e5f006de290fbd0154496fb40b2",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

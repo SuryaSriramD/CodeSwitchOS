@@ -1,0 +1,57 @@
+--- a/crates/orchestrator/src/ordinary_history_turn_original.rs
++++ b/crates/orchestrator/src/ordinary_history_turn_original.rs
+@@ -90,7 +90,11 @@
+                 original,
+             }))
+         };
+-        let view = match read()? {
++        // Storage may classify unavailable content while retaining a sticky budget
++        // refusal. Preserve that refusal before mapping the observation.
++        let observed = read();
++        budget.check().map_err(persist)?;
++        let view = match observed? {
+             ArchiveRecordRead::Present(value) => value,
+             ArchiveRecordRead::RecoveryRequired { reason } => {
+                 return Ok(ArchiveRecordRead::RecoveryRequired { reason })
+@@ -99,7 +103,9 @@
+         budget.check().map_err(persist)?;
+         let result = project_reply(&view)?;
+         self.ordinary_history_scope(session, &[project])?;
+-        let again = match read()? {
++        let observed = read();
++        budget.check().map_err(persist)?;
++        let again = match observed? {
+             ArchiveRecordRead::Present(value) => value,
+             ArchiveRecordRead::RecoveryRequired { reason } => {
+                 return Ok(ArchiveRecordRead::RecoveryRequired { reason })
+--- a/crates/orchestrator/src/ordinary_history_turn_original_tests.rs
++++ b/crates/orchestrator/src/ordinary_history_turn_original_tests.rs
+@@ -273,6 +273,7 @@
+         )
+         .unwrap();
+     let mut projected = false;
++    let mut sql_reads = 0usize;
+     let result = f.service.ordinary_history_turn_original(
+         &f.session,
+         &f.blobs,
+@@ -290,6 +291,7 @@
+                     .load_projection("turn-original.read-budget")
+                     .unwrap()
+                     .unwrap();
++                sql_reads += 1;
+             }
+             // If the final repeated turn read opens the file before budget refusal,
+             // it will return typed content-unavailable rather than the required
+@@ -305,7 +307,9 @@
+         },
+     );
+     assert!(projected);
++    assert_eq!(sql_reads, 42);
+     assert!(
+-        matches!(result, Err(Error::Persistence(message)) if message == codeswitch_storage::Error::InvalidInput.to_string())
+-    );
+-}
++        matches!(&result, Err(Error::Persistence(message)) if message == &codeswitch_storage::Error::InvalidInput.to_string()),
++        "completed SQL reads={sql_reads}; result={result:?}"
++    );
++}

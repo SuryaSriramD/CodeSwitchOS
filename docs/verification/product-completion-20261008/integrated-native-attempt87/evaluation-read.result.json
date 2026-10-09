@@ -1,0 +1,27 @@
+{
+  "name": "evaluation-read",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::evaluation_read::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T15:25:29.431Z",
+  "finishedAt": "2026-10-09T15:25:41.604Z",
+  "durationMs": 12172,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "1e82c777852fe04a56e2b5b30bbf8e3ee2cdf1cf2e4efe750935fb308dbc7dee",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

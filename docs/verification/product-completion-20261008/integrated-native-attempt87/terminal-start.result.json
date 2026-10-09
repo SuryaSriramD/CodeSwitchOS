@@ -1,0 +1,27 @@
+{
+  "name": "terminal-start",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "ide_workspace::terminal_start::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T15:26:03.112Z",
+  "finishedAt": "2026-10-09T15:26:05.340Z",
+  "durationMs": 2228,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "4159f33c9aa395de76a88bbc8aa6c8053e12c8803e2aac3b8f0606795a70b72f",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

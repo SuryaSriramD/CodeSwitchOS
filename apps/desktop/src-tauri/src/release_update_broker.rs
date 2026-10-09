@@ -237,19 +237,27 @@ impl RetainedIdentity {
         if !self.stop.is_cancelled() {
             return;
         }
-        let mut state = match self.verification.try_lock() {
-            Ok(state) => state,
-            Err(TryLockError::Poisoned(error)) => error.into_inner(),
-            Err(TryLockError::WouldBlock) => return,
+        let original = {
+            let state = match self.verification.try_lock() {
+                Ok(state) => state,
+                Err(TryLockError::Poisoned(error)) => error.into_inner(),
+                Err(TryLockError::WouldBlock) => return,
+            };
+            state.original.as_ref().cloned()
         };
         // Poison is allowed only for original negative cancellation. It never
         // reopens verification, reports success or releases any activity owner.
-        if let Some(original) = &mut state.original {
-            match original.try_lock() {
-                Ok(mut original) => original.stop(),
-                Err(TryLockError::Poisoned(error)) => error.into_inner().stop(),
-                Err(TryLockError::WouldBlock) => {}
-            }
+        // Each explicit Stop/worker cancellation makes one nonblocking cleanup
+        // observation of the same retained children. No constructor, replay,
+        // wait loop or outcome/settlement promotion follows this observation.
+        if let Some(original) = original {
+            let mut original = match original.try_lock() {
+                Ok(original) => original,
+                Err(TryLockError::Poisoned(error)) => error.into_inner(),
+                Err(TryLockError::WouldBlock) => return,
+            };
+            original.stop();
+            let _ = original.poll_cleanup(); // Errors keep exact owners unresolved.
         }
     }
     fn inspect(&self) -> Result<Status> {
@@ -423,3 +431,7 @@ mod tests;
 
 #[path = "release_update_worker.rs"]
 mod worker;
+
+#[cfg(test)]
+#[path = "release_update_cleanup_tests.rs"]
+mod cleanup_tests;

@@ -1,0 +1,112 @@
+--- a/crates/providers/src/ordinary_endpoint_fileport_fixture.c
++++ b/crates/providers/src/ordinary_endpoint_fileport_fixture.c
+@@ -166,6 +166,20 @@
+         nanosleep(&delay, NULL);
+     }
+     return 0;
++}
++/* Read-only fixed stage observation after the original receive timeout. Keep
++ * the successful fork's unreaped child owned by stop_and_reap; no identities,
++ * raw Mach errors, extra waiting or replacement child are introduced. */
++static int timeout_child_stage(pid_t child) {
++    siginfo_t info = {0};
++    if (waitid(P_PID, (id_t)child, &info, WEXITED | WNOHANG | WNOWAIT) != 0)
++        return 91;
++    if (info.si_pid == 0) return 80;
++    if (info.si_pid != child || info.si_code != CLD_EXITED) return 89;
++    if (info.si_status >= 1 && info.si_status <= 6) return 80 + info.si_status;
++    if (info.si_status == 49) return 87;
++    if (info.si_status == 50) return 88;
++    return 90;
+ }
+ /* The fixture owns exactly one receive right and, only after successful
+  * MAKE_SEND, one local send reference. Drop the send reference before the
+@@ -289,7 +303,7 @@
+     struct socket_fdinfo before, after;
+     int reaped = 0;
+     if (error != KERN_SUCCESS) {
+-        result = error == MACH_RCV_TIMED_OUT ? 31 : 33;
++        result = error == MACH_RCV_TIMED_OUT ? timeout_child_stage(child) : 33;
+         if (error == MACH_RCV_TOO_LARGE) {
+             /* RCV_LARGE returns only the required inline size here; no body or
+              * sender is authenticated. Never resize, retry or accept this
+--- a/crates/providers/src/ordinary_endpoint_fileport_probe.c
++++ b/crates/providers/src/ordinary_endpoint_fileport_probe.c
+@@ -47,7 +47,8 @@
+ }
+ /* Decimal O/S/R records fixed observation, signal and reap stages. Cleanup
+  * still attempts the same operations in the same order and with the same bound.
+- * O:0=owned,1=lost/error,2=interrupted; S:0=not attempted,1=sent,2=ESRCH,3=error.
++ * O:0=owned,1=lost/error,2=interrupted;
++ * S:0=not attempted,1=sent,2=ESRCH,3=other error,4=EPERM,5=EINVAL.
+  * R uses reap's fixed result (zero means not attempted). */
+ static int stop_group(pid_t *owned) {
+     siginfo_t info;
+@@ -55,10 +56,10 @@
+     if (observation < 0) return observation == -2 ? 200 : 100;
+     int signal_stage;
+     if (kill(-*owned, SIGKILL) == 0) signal_stage = 1;
+-    else signal_stage = errno == ESRCH ? 2 : 3;
++    else signal_stage = errno == ESRCH ? 2 : errno == EPERM ? 4 : errno == EINVAL ? 5 : 3;
+     int status = 0;
+     int reap_stage = reap(owned, &status);
+-    if (reap_stage == 1 && signal_stage != 3) return 0;
++    if (reap_stage == 1 && (signal_stage == 1 || signal_stage == 2)) return 0;
+     return signal_stage * 10 + reap_stage;
+ }
+ 
+@@ -102,7 +103,8 @@
+                 result = 66;
+                 break;
+             }
+-            result = info.si_code == CLD_EXITED && info.si_status > 0 && info.si_status < 60
++            result = info.si_code == CLD_EXITED && info.si_status > 0 &&
++                (info.si_status < 60 || (info.si_status >= 80 && info.si_status <= 91))
+                 ? info.si_status : 67;
+             break;
+         }
+--- a/crates/providers/src/ordinary_endpoint_fileport_probe.rs
++++ b/crates/providers/src/ordinary_endpoint_fileport_probe.rs
+@@ -65,11 +65,23 @@
+             66 => "standalone original reap failed",
+             67 => "standalone exited unexpectedly",
+             68 => "standalone original group cleanup failed",
++            80 => "receive timed out; original inner child had not exited",
++            81 => "receive timed out; original inner child rejected inherited parent right",
++            82 => "receive timed out; original inner socket creation failed",
++            83 => "receive timed out; original inner socket configuration failed",
++            84 => "receive timed out; original inner bind/listen/address observation failed",
++            85 => "receive timed out; original inner fileport conversion failed",
++            86 => "receive timed out; original inner Mach send failed",
++            87 => "receive timed out; original inner registration lookup/thread check failed",
++            88 => "receive timed out; original inner registration restoration failed",
++            89 => "receive timed out; original inner exit observation was not an exact normal exit",
++            90 => "receive timed out; original inner exit had an unexpected fixed status",
++            91 => "receive timed out; original inner wait observation failed",
+             _ => "other fixed probe stage",
+         }
+     }
+     fn diagnostic(result: i32) -> String {
+-        if !(100000..168000).contains(&result) {
++        if !(100000..192000).contains(&result) {
+             return stage_name(result).into();
+         }
+         let encoded = result - 100000;
+@@ -86,6 +98,8 @@
+             1 => "group signal sent",
+             2 => "group signal reported ESRCH",
+             3 => "group signal failed",
++            4 => "group signal denied (EPERM)",
++            5 => "group signal rejected (EINVAL)",
+             _ => "invalid signal diagnostic",
+         };
+         let reap = match cleanup % 10 {
+@@ -108,6 +122,8 @@
+         assert_eq!(diagnostic(131012), "receive timed out; cleanup: retained original observed; group signal sent; reap deadline exceeded");
+         assert_eq!(diagnostic(145100), "receive exceeds bound with a different declared inline size; cleanup: original observation lost or failed; group signal not attempted; reap not attempted");
+         assert_eq!(diagnostic(164033), "standalone outer deadline exceeded; cleanup: retained original observed; group signal failed; reap reported ECHILD");
++        assert_eq!(diagnostic(187041), "receive timed out; original inner registration lookup/thread check failed; cleanup: retained original observed; group signal denied (EPERM); original reaped");
++        assert_eq!(diagnostic(186051), "receive timed out; original inner Mach send failed; cleanup: retained original observed; group signal rejected (EINVAL); original reaped");
+     }
+ 
+     #[test]

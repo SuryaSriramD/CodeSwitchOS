@@ -47,7 +47,8 @@ static int reap(pid_t *owned, int *status) {
 }
 /* Decimal O/S/R records fixed observation, signal and reap stages. Cleanup
  * still attempts the same operations in the same order and with the same bound.
- * O:0=owned,1=lost/error,2=interrupted; S:0=not attempted,1=sent,2=ESRCH,3=error.
+ * O:0=owned,1=lost/error,2=interrupted;
+ * S:0=not attempted,1=sent,2=ESRCH,3=other error,4=EPERM,5=EINVAL.
  * R uses reap's fixed result (zero means not attempted). */
 static int stop_group(pid_t *owned) {
     siginfo_t info;
@@ -55,10 +56,10 @@ static int stop_group(pid_t *owned) {
     if (observation < 0) return observation == -2 ? 200 : 100;
     int signal_stage;
     if (kill(-*owned, SIGKILL) == 0) signal_stage = 1;
-    else signal_stage = errno == ESRCH ? 2 : 3;
+    else signal_stage = errno == ESRCH ? 2 : errno == EPERM ? 4 : errno == EINVAL ? 5 : 3;
     int status = 0;
     int reap_stage = reap(owned, &status);
-    if (reap_stage == 1 && signal_stage != 3) return 0;
+    if (reap_stage == 1 && (signal_stage == 1 || signal_stage == 2)) return 0;
     return signal_stage * 10 + reap_stage;
 }
 
@@ -102,7 +103,8 @@ int codeswitch_fileport_probe_parent(const char *executable, int mode) {
                 result = 66;
                 break;
             }
-            result = info.si_code == CLD_EXITED && info.si_status > 0 && info.si_status < 60
+            result = info.si_code == CLD_EXITED && info.si_status > 0 &&
+                (info.si_status < 60 || (info.si_status >= 80 && info.si_status <= 91))
                 ? info.si_status : 67;
             break;
         }

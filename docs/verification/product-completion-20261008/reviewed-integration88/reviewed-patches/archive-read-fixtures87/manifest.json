@@ -1,0 +1,25 @@
+{
+  "source_baseline": "ea9dfcbe14192e546ae42029941abc6102fc3542",
+  "patch_sha256": "6222c740109bf39d3b8baad30932361cadfaf196719bf42df382270cd5c06f1a",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/ordinary_history_auxiliary_read_tests.rs",
+      "base_sha256": "bffbb0d9c3f518a70056d2b7a06acf2a8bd3c091d661da5cd5c30c4288f59317",
+      "edited_sha256": "375c7a94b17febfa8ee934abd578a89c0d49c2c187d7ae50f09790497f7d4d0c",
+      "kind": "shared"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_evaluation_read_tests.rs",
+      "base_sha256": "3a6b41633163429d03dac4171fd45e3d778b987265eebd515381538819780a87",
+      "edited_sha256": "d51694638c3542c7c661c35b45e802a705b4342e9ff777cab3c1b364bb9b97f2",
+      "kind": "shared"
+    },
+    {
+      "path": "docs/archive-read-fixtures87.md",
+      "base_sha256": null,
+      "edited_sha256": "0a5d69f02052fd626860c749f9c8c6e8b6f24fd680a0b3bb830196bf8ccfa8ce",
+      "kind": "new"
+    }
+  ],
+  "verification": "Source reviewed by root and release; rustfmt parsed and copied-base patch dry-run passed; no builds/tests."
+}

@@ -1,0 +1,54 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "ide_workspace::terminal_start::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: ea2a452d8d29c8aa6e478814cb6c177f3edb1ef132af39c6e78082dd9970df05
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 11 tests
+test ide_workspace::terminal_start::tests::actual_attempted_spawn_error_keeps_original_writer_and_cannot_be_replayed ... FAILED
+test ide_workspace::terminal_start::tests::cached_failed_start_proof_rejects_changed_receipt_and_core ... ok
+test ide_workspace::terminal_start::tests::cancellation_at_spawn_boundary_records_no_launch_and_late_stop_owns_actual_child ... ok
+test ide_workspace::terminal_start::tests::failed_control_handoff_retains_actual_child_and_recovers_cleanup_without_reexecution ... ok
+test ide_workspace::terminal_start::tests::later_registration_cannot_preempt_original_and_settled_owners_do_not_block_new_work ... ok
+test ide_workspace::terminal_start::tests::registered_original_stop_precedes_store_wait_and_duplicate_cannot_replace_owner ... ok
+test ide_workspace::terminal_start::tests::restart_missing_original_and_provisional_historical_cancel_never_launch_or_relabel ... ok
+test ide_workspace::terminal_start::tests::settlement_cache_saturation_and_conflict_preserve_original_owner_without_launch ... ok
+test ide_workspace::terminal_start::tests::shutdown_resumes_child_when_handoff_failure_is_published_after_initial_scan ... ok
+test ide_workspace::terminal_start::tests::shutdown_waits_for_original_after_spawn_commit_and_vetoes_unattempted_os_spawn ... ok
+test ide_workspace::terminal_start::tests::unresolved_start_owners_are_bounded_and_never_evicted_to_admit_new_work ... ok
+
+failures:
+
+---- ide_workspace::terminal_start::tests::actual_attempted_spawn_error_keeps_original_writer_and_cannot_be_replayed stdout ----
+
+thread 'ide_workspace::terminal_start::tests::actual_attempted_spawn_error_keeps_original_writer_and_cannot_be_replayed' (10829030) panicked at apps/desktop/src-tauri/src/ide_terminal_start.rs:1252:14:
+called `Result::unwrap_err()` on an `Ok` value: TerminalView { project_id: 13e87fce-4b16-4269-a436-4f71ec7525e1, session_id: c4182b7a-87a3-4b8b-b948-b279868c9901, root_path: "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/.tmpiHcRqj/project", binding: WorkingCopyBinding { project_id: 13e87fce-4b16-4269-a436-4f71ec7525e1, working_copy_id: "original", root_generation: "a5b920ec74e756ffc2ed2225c8589904f8cd32e24b77bea8c894f4b516dab403" }, phase: "running", output: "", next_sequence: 0, reset: false, message: Some("Local shell in this working copy. Agent and Git writes wait until this session stops."), observation: TerminalObservation { started_at_ms: 1791559563613, ended_at_ms: None, duration_ms: None, exit_code: None, signal: None, command_coverage: "unstructured", output_coverage: "partial" }, evidence: Some(TerminalEvidenceView { request_id: 6418314f-784c-4881-8fdd-7853f1fc01e1, process_run_id: c4182b7a-87a3-4b8b-b948-b279868c9901, receipt: NativeProcessReceipt { project_id: 13e87fce-4b16-4269-a436-4f71ec7525e1, process_run_id: c4182b7a-87a3-4b8b-b948-b279868c9901, command_id: cf59567d-313a-4c31-9040-ba2b31cba7af, event_id: Some(cf59567d-313a-4c31-9040-ba2b31cba7af), revision: 2, project_sequence: 2, request_digest: "b03d8cee4f73e95af77829ef3714225f87cfd31c4f49940a993def11fc83ca95", duplicate: false, execution_available: false }, persistence: "pending", pending_observations: 1, detail: None, execution_available: false }) }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ide_workspace::terminal_start::tests::actual_attempted_spawn_error_keeps_original_writer_and_cannot_be_replayed
+
+test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 1238 filtered out; finished in 1.72s
+
+error: test failed, to rerun pass `-p codeswitch-desktop --lib`

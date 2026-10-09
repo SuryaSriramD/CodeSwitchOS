@@ -456,6 +456,36 @@ pub(in crate::ordinary_archive) fn open_in(
         return Err(Error::InvalidInput);
     }
     let freeze = super::read(c, key)?.ok_or(Error::RequestClaimArchiveUnavailable)?;
+    reconstruct_observed(c, key, &freeze, revision, ordinal)
+}
+/// Historical content reconstruction only, for authenticated blocker-control
+/// replay. Activation closes the producer but does not erase its original
+/// quarantined item. The caller still checks the owning original item digest.
+/// Any attempted producer use re-enters open_in and its activation refusal.
+pub(in crate::ordinary_archive) fn open_for_accounting(
+    c: &Connection,
+    key: &[u8; 32],
+    expected_freeze: &ArchiveMigrationFreeze,
+    expected_source: &ArchiveSourceReceipt,
+    ordinal: u64,
+) -> Result<ArchiveMigrationItem> {
+    let freeze = super::read(c, key)?.ok_or(Error::RequestClaimArchiveUnavailable)?;
+    if &freeze != expected_freeze || expected_source.namespace != SourceNamespace::Journal {
+        return Err(Error::IntegrityFailed);
+    }
+    let item = reconstruct_observed(c, key, &freeze, expected_source.revision, ordinal)?;
+    if item.source() != expected_source {
+        return Err(Error::IntegrityFailed);
+    }
+    Ok(item)
+}
+fn reconstruct_observed(
+    c: &Connection,
+    key: &[u8; 32],
+    freeze: &ArchiveMigrationFreeze,
+    revision: u64,
+    ordinal: u64,
+) -> Result<ArchiveMigrationItem> {
     verify_head(
         c,
         freeze.journal_original.as_ref(),
@@ -466,11 +496,11 @@ pub(in crate::ordinary_archive) fn open_in(
         freeze.outbox_original.as_ref(),
         SourceNamespace::OutboxStages,
     )?;
-    let (_, progress) = identities::read_checkpoint(c, key, &freeze)?;
+    let (_, progress) = identities::read_checkpoint(c, key, freeze)?;
     if !progress.identity_scan_complete {
         return Err(Error::RequestClaimArchiveUnavailable);
     }
-    let source = observations::read(c, key, &freeze, SourceNamespace::Journal, revision)?
+    let source = observations::read(c, key, freeze, SourceNamespace::Journal, revision)?
         .ok_or(Error::RequestClaimArchiveUnavailable)?;
     let proof = sources::capture_in(
         c,

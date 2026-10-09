@@ -1,0 +1,27 @@
+{
+  "name": "storage-read-budget",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "reads::budget_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T15:19:17.544Z",
+  "finishedAt": "2026-10-09T15:19:23.674Z",
+  "durationMs": 6130,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "edf5554465020441ee8a233e64cf5dd01fb7407db4c1e26791ec4c799ca9e759",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

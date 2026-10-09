@@ -1,0 +1,22 @@
+{
+  "status": "Source review root and release specialist clear on scripts before hash-binding/packaging addition; syntax checks pass. Six unit groups and optimized workload UNRUN.",
+  "patch_sha256": "64039584bc2d61c845f03352eea330fdf5a8b10790db8c8f5054f812213c62e1",
+  "shared_files": [
+    {
+      "path": "package.json",
+      "base_sha256": "7ef3fce60fc86ac78743aca896e4f4f64aa246e33e61c40fdb4c628d21308ae2",
+      "sha256": "72c9acc556760e542798affe813a2c5e0dfb1a41f684262244947fafd1a41571"
+    }
+  ],
+  "new_files": [
+    {
+      "path": "scripts/mixed-performance.mjs",
+      "sha256": "c6a6cfb6027b94de42c60cdae936ebdc2c56971efe6e28b3fa7bc83e7fcd2501"
+    },
+    {
+      "path": "scripts/mixed-performance.test.mjs",
+      "sha256": "eae359c6ad5afb1be6fae1bc2577c7b52d873103551f45f5c9b3df784c5e81b2"
+    }
+  ],
+  "limitations": "No installed, provider, cold-cache or saved-chat qualification; fixed-hash old evidence is used only in auditor units."
+}

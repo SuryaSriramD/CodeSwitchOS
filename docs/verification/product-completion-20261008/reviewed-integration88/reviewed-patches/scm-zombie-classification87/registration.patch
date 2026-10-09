@@ -1,0 +1,177 @@
+--- a/crates/workspace/src/source_control_process_owner_tests.rs
++++ b/crates/workspace/src/source_control_process_owner_tests.rs
+@@ -63,7 +63,7 @@
+     exited(&mut original);
+     let before = signal_observer::count();
+     // The kernel retains the exact original group leader even after its exit.
+-    let _ = original.signal_group();
++    original.signal_group().unwrap();
+     assert_eq!(signal_observer::count(), before + 1);
+     assert!(original.reap().unwrap().success());
+     let after = signal_observer::count();
+@@ -85,3 +85,64 @@
+     other.signal_group().unwrap();
+     let _ = other.reap().unwrap();
+ }
++
++#[test]
++fn actual_git_read_preserves_complete_original_output_after_clean_exit() {
++    let temp = tempfile::tempdir().unwrap();
++    git2::Repository::init(temp.path()).unwrap();
++    std::fs::write(temp.path().join("original.txt"), "original content\n").unwrap();
++    let engine = GitEngine::discover().unwrap();
++    // Exercise the real command -> original exit -> group cleanup -> bounded
++    // drain -> read classification, not just the negative signal primitive.
++    let output = engine
++        .read(
++            temp.path(),
++            &["status", "--porcelain=v1", "--untracked-files=all"],
++        )
++        .unwrap();
++    assert_eq!(output, b"?? original.txt\n");
++}
++
++#[cfg(target_os = "macos")]
++#[test]
++fn actual_live_group_member_cannot_classify_permission_failure_as_zombie_only() {
++    let mut original = spawn("sleep 10 & exit 0");
++    exited(&mut original);
++    let observed = group_has_no_live_members(original.child.id(), GROUP_MEMBERS);
++    let refused = original.classify_group_error(std::io::Error::from_raw_os_error(libc::EPERM));
++    // Actual negative cleanup always uses the retained original group, never
++    // the observed member PID. No escaped descendant settlement is asserted.
++    let cleanup = original.signal_group();
++    let status = original.reap();
++    assert!(!observed);
++    assert_eq!(refused.unwrap_err().raw_os_error(), Some(libc::EPERM));
++    cleanup.unwrap();
++    status.unwrap();
++}
++
++#[cfg(target_os = "macos")]
++#[test]
++fn actual_truncated_group_inventory_stays_unknown_and_never_reauthorizes_echild() {
++    let mut original = spawn("exit 0");
++    exited(&mut original);
++    assert!(!group_has_no_live_members(original.child.id(), 1));
++    assert!(group_has_no_live_members(
++        original.child.id(),
++        GROUP_MEMBERS
++    ));
++    original
++        .classify_group_error(std::io::Error::from_raw_os_error(libc::EPERM))
++        .unwrap();
++    external_wait(&original);
++    let before = signal_observer::count();
++    assert_eq!(
++        original
++            .classify_group_error(std::io::Error::from_raw_os_error(libc::EPERM))
++            .unwrap_err()
++            .raw_os_error(),
++        Some(libc::ECHILD)
++    );
++    assert!(original.signal_group().is_err());
++    drop(original);
++    assert_eq!(signal_observer::count(), before);
++}
+--- a/crates/workspace/src/source_control_process_owner.rs
++++ b/crates/workspace/src/source_control_process_owner.rs
+@@ -42,9 +42,31 @@
+         #[cfg(test)]
+         signal_observer::attempt();
+         if unsafe { libc::kill(-(self.child.id() as i32), libc::SIGKILL) } < 0 {
+-            return Err(std::io::Error::last_os_error());
++            return self.classify_group_error(std::io::Error::last_os_error());
+         }
+         Ok(())
++    }
++    fn classify_group_error(&mut self, error: std::io::Error) -> std::io::Result<()> {
++        // A missing group is not a lost original child. Still recheck its
++        // allocation: any observed ECHILD remains a sticky refusal.
++        let exited = self.original_exit()?;
++        if error.raw_os_error() == Some(libc::ESRCH) {
++            return Ok(());
++        }
++        // Darwin can report EPERM when a group's only members are zombies.
++        // This is only a signal-error classification, never descendant
++        // settlement, and never authority to signal an enumerated member PID.
++        #[cfg(target_os = "macos")]
++        if error.raw_os_error() == Some(libc::EPERM)
++            && exited
++            && group_has_no_live_members(self.child.id(), GROUP_MEMBERS)
++            && self.original_exit()?
++        {
++            return Ok(());
++        }
++        #[cfg(not(target_os = "macos"))]
++        let _ = exited;
++        Err(error)
+     }
+     fn signal_leader(&mut self) -> std::io::Result<()> {
+         self.original_exit()?;
+@@ -97,3 +119,65 @@
+ #[cfg(test)]
+ #[path = "source_control_process_owner_tests.rs"]
+ mod tests;
++
++#[cfg(target_os = "macos")]
++const GROUP_MEMBERS: usize = 65_536;
++#[cfg(target_os = "macos")]
++fn group_has_no_live_members(group: u32, capacity: usize) -> bool {
++    // Same bounded SDK observation used by NativeRunner. Missing, truncated,
++    // partial or live observations cannot turn EPERM into an accepted signal.
++    // `capacity` is private; production always uses GROUP_MEMBERS, and the
++    // actual truncation control uses a smaller bound without faking syscall data.
++    if capacity == 0 || capacity > GROUP_MEMBERS {
++        return false;
++    }
++    const PROC_PGRP_ONLY: u32 = 2;
++    let mut members = vec![0i32; capacity];
++    let bytes_capacity = (members.len() * std::mem::size_of::<i32>()) as i32;
++    let bytes = unsafe {
++        libc::proc_listpids(
++            PROC_PGRP_ONLY,
++            group,
++            members.as_mut_ptr().cast(),
++            bytes_capacity,
++        )
++    };
++    if bytes <= 0
++        || bytes >= bytes_capacity
++        || !(bytes as usize).is_multiple_of(std::mem::size_of::<i32>())
++    {
++        return false;
++    }
++    for pid in members
++        .into_iter()
++        .take(bytes as usize / std::mem::size_of::<i32>())
++    {
++        if pid <= 0 {
++            return false;
++        }
++        let mut info: libc::proc_bsdinfo = unsafe { std::mem::zeroed() };
++        let size = std::mem::size_of::<libc::proc_bsdinfo>() as i32;
++        let count = unsafe {
++            libc::proc_pidinfo(
++                pid,
++                libc::PROC_PIDTBSDINFO,
++                0,
++                (&mut info as *mut libc::proc_bsdinfo).cast(),
++                size,
++            )
++        };
++        if count == size {
++            // A raced/moved/foreign PID is not a complete observation of this
++            // original group. No signal is ever sent using this enumeration.
++            if info.pbi_pid != pid as u32
++                || info.pbi_pgid != group
++                || info.pbi_status != libc::SZOMB
++            {
++                return false;
++            }
++        } else if count > 0 || std::io::Error::last_os_error().raw_os_error() != Some(libc::ESRCH) {
++            return false;
++        }
++    }
++    true
++}

@@ -1,8 +1,6 @@
 use super::*;
 use crate::ordinary_history::reads::tests::Fixture;
-use codeswitch_storage::ordinary_archive::{
-    ArchiveDomainRecord, ArchiveRecordChange, MAX_BODY_BYTES,
-};
+use codeswitch_storage::ordinary_archive::{ArchiveDomainRecord, ArchiveRecordChange};
 
 fn read(f: &Fixture, id: Uuid) -> Result<ArchiveRecordRead<Vec<u8>>> {
     f.service.ordinary_history_auxiliary_read(
@@ -170,7 +168,10 @@ fn shared_sql_and_repeated_body_budget_refuses_before_last_file_open() {
     let f = Fixture::new();
     let (request, id) = f.live_conversation();
     let original = source(&f, id);
-    let mut bytes = vec![b'a'; MAX_BODY_BYTES as usize];
+    // A body at the 8 MiB per-body limit cannot fit the publication's
+    // 8 MiB aggregate with its mandatory protected metadata. Use 2 MiB and
+    // real SQL copies to exercise the unchanged 32 MiB read counter.
+    let mut bytes = vec![b'a'; 2 * 1024 * 1024];
     bytes[0] = b'"';
     *bytes.last_mut().unwrap() = b'"';
     let body = f.blobs.put(&bytes).unwrap();
@@ -207,6 +208,8 @@ fn shared_sql_and_repeated_body_budget_refuses_before_last_file_open() {
         )
         .unwrap();
     let mut projected = false;
+    let mut sql_reads = 0usize;
+    let started = std::time::Instant::now();
     let result = f.service.ordinary_history_auxiliary_read(
         &f.session,
         &f.blobs,
@@ -215,14 +218,22 @@ fn shared_sql_and_repeated_body_budget_refuses_before_last_file_open() {
         id,
         |_| {
             projected = true;
-            // Spend the same budget on real SQL text; none of these reads opens a
-            // second gate. Production projectors do not access Store themselves.
-            for _ in 0..24 {
+            // One 2 MiB ciphertext plus42 actual 700 KB SQL values fit;
+            // the repeated 2 MiB ciphertext crosses the same32 MiB ceiling.
+            // Production projectors do not access Store themselves.
+            for _ in 0..42 {
                 f.service
                     .store
                     .load_projection("auxiliary.read.budget")
-                    .unwrap()
+                    .unwrap_or_else(|error| {
+                        panic!(
+                            "SQL read {} refused: {error}; elapsed_ms={}",
+                            sql_reads + 1,
+                            started.elapsed().as_millis()
+                        )
+                    })
                     .unwrap();
+                sql_reads += 1;
             }
             std::fs::remove_file(
                 f.dir
@@ -235,8 +246,11 @@ fn shared_sql_and_repeated_body_budget_refuses_before_last_file_open() {
         },
     );
     assert!(projected);
+    assert_eq!(sql_reads, 42);
     // Opening before charging would yield ContentUnavailable instead.
     assert!(
-        matches!(result,Err(Error::Persistence(message)) if message==codeswitch_storage::Error::InvalidInput.to_string())
+        matches!(&result,Err(Error::Persistence(message)) if message==&codeswitch_storage::Error::InvalidInput.to_string()),
+        "SQL reads={sql_reads}; elapsed_ms={}; result={result:?}",
+        started.elapsed().as_millis()
     );
 }

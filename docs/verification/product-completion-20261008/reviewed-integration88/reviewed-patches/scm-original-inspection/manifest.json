@@ -1,0 +1,62 @@
+{
+  "scope": "Source-only ready; release desktop/task + data native source reviews clear, 8 child +2 native fixture groups UNRUN. Normal family7/reserved8, normal parent1/reserved2, actual predecessor joins on retained worker. No root/Git/jobs. Exact individually hashed frozen root base copied during85.",
+  "new_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_inspection.rs",
+      "sha256": "fb1dd56f72b4926167ebcefea8fc7966e9ae332ce8a63df93b0b36b25bf93d86"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_inspection_tests.rs",
+      "sha256": "f80243a9216ae6ba9cabef76e719ad3091a713ecd3f125c0029c388a0a0e8199"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control/receipt_publication.rs",
+      "sha256": "9571d6aa53e54113395ac1730ba99fd924b9e4a4ef8facb1d16f095c54736368"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control/receipt_publication_tests.rs",
+      "sha256": "0b2579053efd03455d964eeb5f5898132b3e16c7f6b4136f3070005f2e67734a"
+    },
+    {
+      "path": "docs/scm-original-inspection-children.md",
+      "sha256": "19d08add59153b97e76772d871bb17fce276d3f8d01866cc86198dd1b65f678e"
+    }
+  ],
+  "central_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_task.rs",
+      "sha256": "6358a5d83eb3be7064bb9f976fe60652800a3538af962949cd6c5abc0fce2edb",
+      "base_sha256": "f2af96420149abc4793f5f5a46ab16234b62660b89787ae29aede1fb887eb6d3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_task_tests.rs",
+      "sha256": "0a2ecb34ea373fcca28cd7c820df638dfd704c3f4bd70b1c2f1445687a1943bb",
+      "base_sha256": "4b0873cd79b6ab98825bf969d8bd397ea0c9a03cbe15e4710034ced26e471d54"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/source_control.rs",
+      "sha256": "1e8d8df987e973fd8acf0579ea593a13e4915c2bc1aa007ac15274cd6b7bc33d",
+      "base_sha256": "6200828e58f7e43cd2c031f83428b9bc163ceb6862c9979fdb63ab2635bcde63"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control/tests.rs",
+      "sha256": "13354370ab419ff66b49e5c40052f6bb1629c49080bf7ca8fce3ebf57ba8317d",
+      "base_sha256": "f23bc086bcf4f6fe04a213a97decd58256469e3d28606ceb2036501cd10b7021"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control.rs",
+      "sha256": "2ca41b931f46be6c6c0ab545114c518d66a34c310c09f3ebe1b5d58cec202fd4",
+      "base_sha256": "963eb0d144d8044a1ea548481add9206236d9c5dcd0f1139bbfe72166af722f3"
+    }
+  ],
+  "patch_sha256": "413ced55f0263e21b856cc1e6d2072d1bdde6395f7099d2b379be6f9b71e70c3",
+  "selectors": [
+    "native_activity::scm_task::inspection::tests::",
+    "source_control::tests::receipt_publication_tests::"
+  ],
+  "open": "Unconsumed/failed/unknown child owners stay charged. Registry-only/cold detached fallback; parent mutation lifetime64/descendants/global barrier. No namespace/schema.",
+  "reviews": {
+    "release": "Desktop/task/full8 bodies, paired-lease off executor, global+parent reserved progress and distinct ninth-parent final assertion source clear.",
+    "data": "Native receipt helper/full2 groups exact original recipe/current access/historical receipt semantics source clear."
+  }
+}

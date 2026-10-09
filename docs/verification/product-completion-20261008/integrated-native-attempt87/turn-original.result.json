@@ -1,0 +1,27 @@
+{
+  "name": "turn-original",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::turn_original::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T15:19:23.677Z",
+  "finishedAt": "2026-10-09T15:20:35.506Z",
+  "durationMs": 71828,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "987e5877677478c674d3e6162b968ef5442da715cf7f26cb3739721972bfe0a4",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

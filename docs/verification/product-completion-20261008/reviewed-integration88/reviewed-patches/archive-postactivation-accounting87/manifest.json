@@ -1,0 +1,38 @@
+{
+  "source_baseline": "ea9dfcbe14192e546ae42029941abc6102fc3542",
+  "scope": "Postactivation archive control accounting",
+  "status": "source-reviewed; tests unrun",
+  "files": [
+    {
+      "path": "crates/storage/src/ordinary_archive_activation_tests.rs",
+      "base_sha256": "a6168a0e920e925cc6ed8558ec008f3f6fc26dcd1f38cebcb3e57cd27533b69b",
+      "edited_sha256": "1ea30e57dc7fef201a397b19e4f7d1bce200ef496f55d5ba0b712747fa79e431",
+      "kind": "shared"
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_blocker_controls.rs",
+      "base_sha256": "755f378d6864fb819cfbbc04c5223c669d6c517e371c761db1abbc8e1e43a6fb",
+      "edited_sha256": "27126cacc357808f777bdeaa56cff41f6edcc4a35694313a13584356f12a1c1b",
+      "kind": "shared"
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_migration_items.rs",
+      "base_sha256": "63b9ad1200e6bf5ee7c75a574468b337d0cbe54b5f0093a731241f31a6b87f7a",
+      "edited_sha256": "ced7bd09f5d19572e4a5aa6246ca03f44bd82a80d87f3deb0aecd555a734fa09",
+      "kind": "shared"
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_postactivation_accounting_tests.rs",
+      "base_sha256": null,
+      "edited_sha256": "55575f556060e4576256f2e6322611458c28d77b41891286677f6e6d0edce207",
+      "kind": "new"
+    },
+    {
+      "path": "docs/archive-postactivation-accounting87-20261010.md",
+      "base_sha256": null,
+      "edited_sha256": "1d2fc0b8c492bd894eb5042b95e36db8455f7c98dc7d869301fa1d360ec09b32",
+      "kind": "new"
+    }
+  ],
+  "patch_sha256": "a28efd27a7833d59387670e5be3edd09aaf19fbb5cb9be664ab9b8e1b45a2440"
+}
