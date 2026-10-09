@@ -1,0 +1,27 @@
+{
+  "name": "dispatch-locks",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "dispatch_gate::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T10:00:05.062Z",
+  "finishedAt": "2026-10-09T10:00:06.320Z",
+  "durationMs": 1258,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "1c845ce2ac9d6f6e7a2f29946436ca730c92e9584f7a10bd9901733ab434934a",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

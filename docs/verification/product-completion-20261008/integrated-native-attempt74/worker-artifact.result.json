@@ -1,0 +1,27 @@
+{
+  "name": "worker-artifact",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "worker_artifact::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T10:12:22.367Z",
+  "finishedAt": "2026-10-09T10:54:00.743Z",
+  "durationMs": 2498369,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "7cdce662a56622f807f14a73ac6ff13f78e179a9981fa29f028c7b7a36d2241e",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

@@ -1,0 +1,50 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "dispatch_gate::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 23 tests
+test dispatch_gate::tests::a_symlink_at_the_lock_leaf_is_never_followed ... ok
+test dispatch_gate::tests::actual_sigkill_releases_gate_but_retains_committed_claim ... ok
+test dispatch_gate::tests::child_process ... ignored
+test dispatch_gate::tests::database_path_replacement_and_system_parent_aliases_are_detected ... ok
+test dispatch_gate::tests::explicit_lock_create_then_existing_open_preserves_bytes_and_identity ... ok
+test dispatch_gate::tests::explicit_lock_existing_fallback_never_follows_a_symlink ... ok
+test dispatch_gate::tests::explicit_lock_open_preserves_private_mode_and_hardlink_refusals ... ok
+test dispatch_gate::tests::guard_is_bound_to_exact_store_and_guarded_errors_leave_no_partial_commit ... ok
+test dispatch_gate::tests::held_gate_commits_claim_without_holding_sqlite_transaction_or_blocking_reads ... ok
+test dispatch_gate::tests::independent_store_handles_and_all_normal_commit_variants_wait_for_dispatch ... ok
+test dispatch_gate::tests::parent_directory_rebinding_cannot_split_the_database_gate ... ok
+test dispatch_gate::tests::private_lock_paths_reject_symlinks_permissions_replacement_and_hardlink_aliases ... ok
+test dispatch_gate::tests::recursive_acquisition_is_bounded_and_dropping_guard_releases_gate ... ok
+test dispatch_gate::tests::same_store_threads_and_outbox_writes_share_dispatch_exclusion ... ok
+test dispatch_gate::tests::separate_process_commit_waits_until_dispatch_finishes ... ok
+test dispatch_gate::tests::simultaneous_explicit_lock_creators_all_open_the_same_original_leaf ... ok
+test dispatch_gate::workspace_lifecycle_guard_tests::actual_sigkill_releases_owner_lock_without_resolving_durable_operation ... ok
+test dispatch_gate::workspace_lifecycle_guard_tests::child_process ... ignored
+test dispatch_gate::workspace_lifecycle_guard_tests::guard_drop_releases_only_the_advisory_lock_and_keeps_durable_reservation ... ok
+test dispatch_gate::workspace_lifecycle_guard_tests::invalid_nil_and_noncanonical_operation_ids_create_no_lock_files ... ok
+test dispatch_gate::workspace_lifecycle_guard_tests::same_operation_excludes_handles_and_threads_without_blocking_other_work ... ok
+test dispatch_gate::workspace_lifecycle_guard_tests::separate_process_conflict_is_nonblocking_and_normal_commits_still_progress ... ok
+test dispatch_gate::workspace_lifecycle_guard_tests::validation_rejects_replaced_operation_lock_directory_and_database ... ok
+
+test result: ok. 21 passed; 0 failed; 2 ignored; 0 measured; 693 filtered out; finished in 0.96s
+

@@ -1,0 +1,27 @@
+{
+  "name": "capture-library",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "capture_archive::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T10:06:46.987Z",
+  "finishedAt": "2026-10-09T10:08:53.602Z",
+  "durationMs": 126614,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "60178f33c3a1ca8dce3129d19a50fee31a11b6b3cde9804300755a523d2ff1b5",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

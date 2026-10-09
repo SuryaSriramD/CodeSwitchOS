@@ -1,0 +1,102 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--features",
+    "fixture-dispatch",
+    "--test",
+    "capture_archive",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.88s
+     Running tests/capture_archive.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/capture_archive-dbd251427e5867da)
+
+running 39 tests
+test a_second_prepare_cannot_recreate_an_unstaged_intent_or_publish_a_fenced_preparation ... ok
+test binary_capture_streams_across_chunks_and_preserves_both_historical_digests ... ok
+test capture_process_crash_child ... ok
+test commit_retry_uses_same_publication_and_restarted_core_must_prepare_again ... ok
+test concurrent_duplicate_publications_commit_once_and_changed_source_never_recaptures_original_command ... ok
+test concurrent_store_handles_cannot_select_two_captures_at_one_revision ... ok
+test corrupt_pending_archive_is_never_selected_or_recaptured_and_manifest_remains_audit_evidence ... ok
+test duplicate_reopens_exact_history_without_source_access_or_reselecting ... ok
+test failed_project_projection_read_does_not_terminalize_a_published_intent ... ok
+test failure_between_authenticated_precheck_and_decoder_preserves_original_publication ... ok
+test interrupted_later_chunk_requires_a_new_explicit_capture_and_authenticates_reused_chunks ... ok
+test inventory::discarded_final_ack_reopens_exact_mapping_without_source_access_or_new_writes ... ok
+test inventory::exact_legacy_publication_retry_remains_unmapped_and_does_not_reselect_or_reread ... FAILED
+test inventory::fabricated_pending_head_without_original_intent_receipt_cannot_be_new_owned_progress ... ok
+test inventory::fenced_publication_retains_stage_references_without_final_selection_or_receipt ... ok
+test inventory::final_commit_owns_exact_capture_selection_journal_event_and_original_commands ... ok
+test inventory::intent_owns_original_project_rows_but_pending_index_is_application_owned ... ok
+test inventory::legacy_incomplete_intent_maps_only_new_interruption_and_never_recaptures ... FAILED
+test inventory::legacy_staged_recovery_attributes_only_new_final_commit_with_exact_archive_bytes ... FAILED
+test inventory::missing_legacy_staged_blob_retains_references_in_new_interruption_without_backfill ... FAILED
+test inventory::modified_intent_head_is_not_used_to_attribute_a_new_stage_or_interruption ... ok
+test inventory::modified_staged_head_cannot_publish_or_reclassify_its_copied_archive ... ok
+test inventory::new_capture_after_legacy_selection_maps_only_new_records ... ok
+test inventory::ordinary_project_revision_and_catalog_navigation_both_supply_authenticated_source ... ok
+test inventory::selected_capture_with_no_original_publication_event_cannot_seed_new_owned_intent ... ok
+test inventory::shaped_current_project_without_original_domain_events_cannot_acquire_ownership ... ok
+test inventory::staged_manifest_owns_expected_chunks_before_their_physical_publication ... ok
+test inventory::substituted_selected_publication_rejects_new_intent_even_at_matching_selection_revision ... ok
+test inventory::supersession_and_repeated_archive_retain_exact_old_and_shared_chunk_references ... ok
+test malformed_requests_fail_before_source_or_blob_io_and_capture_limits_are_enforced ... ok
+test pending_discovery_is_bounded_and_interruption_releases_capacity_without_source_io ... ok
+test pending_metadata_is_bound_to_original_command_and_current_core ... ok
+test process_restart_recovers_last_durable_chunk_without_source_or_new_selection ... ok
+test process_restart_settles_incomplete_capture_and_requires_new_user_command ... ok
+test project_revision_and_core_changes_after_publication_leave_no_metadata_event_outbox_or_receipt ... ok
+test published_but_uncommitted_blobs_have_a_recoverable_journal_not_a_selected_baseline ... ok
+test selected_observations_bind_full_digest_even_when_baseline_content_id_is_unchanged ... ok
+test tampering_missing_chunks_wrong_key_and_manifest_changes_fail_closed ... ok
+test whole_binary_entries_are_screened_before_any_chunk_is_published_without_rewriting ... ok
+
+failures:
+
+---- inventory::exact_legacy_publication_retry_remains_unmapped_and_does_not_reselect_or_reread stdout ----
+
+thread 'inventory::exact_legacy_publication_retry_remains_unmapped_and_does_not_reselect_or_reread' (9998346) panicked at crates/orchestrator/tests/capture_archive/inventory.rs:552:5:
+assertion failed: before.records.iter().all(|r| r.ownership.is_none())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- inventory::legacy_incomplete_intent_maps_only_new_interruption_and_never_recaptures stdout ----
+
+thread 'inventory::legacy_incomplete_intent_maps_only_new_interruption_and_never_recaptures' (9998356) panicked at crates/orchestrator/tests/capture_archive/inventory.rs:41:10:
+called `Option::unwrap()` on a `None` value
+
+---- inventory::legacy_staged_recovery_attributes_only_new_final_commit_with_exact_archive_bytes stdout ----
+
+thread 'inventory::legacy_staged_recovery_attributes_only_new_final_commit_with_exact_archive_bytes' (9998357) panicked at crates/orchestrator/tests/capture_archive/inventory.rs:637:10:
+called `Result::unwrap()` on an `Err` value: InvalidState("The interrupted capture could not preserve a complete archive. Start a new capture; the original command will not reread source files.")
+
+---- inventory::missing_legacy_staged_blob_retains_references_in_new_interruption_without_backfill stdout ----
+
+thread 'inventory::missing_legacy_staged_blob_retains_references_in_new_interruption_without_backfill' (9998358) panicked at crates/orchestrator/tests/capture_archive/inventory.rs:718:10:
+called `Result::unwrap()` on an `Err` value: InvalidState("The interrupted capture could not preserve a complete archive. Start a new capture; the original command will not reread source files.")
+
+
+failures:
+    inventory::exact_legacy_publication_retry_remains_unmapped_and_does_not_reselect_or_reread
+    inventory::legacy_incomplete_intent_maps_only_new_interruption_and_never_recaptures
+    inventory::legacy_staged_recovery_attributes_only_new_final_commit_with_exact_archive_bytes
+    inventory::missing_legacy_staged_blob_retains_references_in_new_interruption_without_backfill
+
+test result: FAILED. 35 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 126.50s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --test capture_archive`

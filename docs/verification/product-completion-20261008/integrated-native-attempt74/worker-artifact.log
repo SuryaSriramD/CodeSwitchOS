@@ -1,0 +1,390 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "worker_artifact::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 328 tests
+test worker_artifact::tests::artifact_check_requests::atomic_guards_reject_changes_between_authenticated_read_and_intent_commit ... ok
+test worker_artifact::tests::artifact_check_requests::authenticated_receipts_reject_missing_changed_or_rolled_back_request_indexes ... ok
+test worker_artifact::tests::artifact_check_requests::check_intent_binds_real_published_bytes_and_exact_original_user_approval_without_execution ... ok
+test worker_artifact::tests::artifact_check_requests::committed_but_unsettled_artifact_and_rolled_back_publication_heads_are_rejected ... ok
+test worker_artifact::tests::artifact_check_requests::disabled_revoked_reapproved_and_new_definition_never_restore_old_request_eligibility ... ok
+test worker_artifact::tests::artifact_check_requests::exact_current_assignment_plan_selection_and_artifact_pins_are_all_required ... ok
+test worker_artifact::tests::artifact_check_requests::explicit_project_switch_preserves_original_receipt_without_current_eligibility ... ok
+test worker_artifact::tests::artifact_check_requests::fresh_core_can_only_read_original_history_and_reports_origin_change ... ok
+test worker_artifact::tests::artifact_check_requests::lost_ack_and_exact_retry_return_one_immutable_intent_even_after_stop ... ok
+test worker_artifact::tests::artifact_check_requests::newly_required_dependency_cannot_reuse_pre_dependency_artifact_as_consumed_output ... ok
+test worker_artifact::tests::artifact_check_requests::optional_new_artifact_version_does_not_replace_or_invalidate_pinned_old_version ... ok
+test worker_artifact::tests::artifact_check_requests::oversized_unknown_or_zero_identity_is_rejected_before_durable_intent ... ok
+test worker_artifact::tests::artifact_check_requests::request_limit_is_bounded_and_full_catalog_still_recovers_original_receipts ... ok
+test worker_artifact::tests::artifact_check_requests::unapproved_integration_target_or_arbitrary_check_identity_cannot_create_intent ... ok
+test worker_artifact::tests::artifact_consumption::active_turn_input_and_tool_guard_detects_invalidation_even_without_new_input ... ok
+test worker_artifact::tests::artifact_consumption::callback_return_is_history_and_original_job_cannot_be_relaunched ... ok
+test worker_artifact::tests::artifact_consumption::candidate_pending_commit_rechecks_withdrawal_but_prior_history_keeps_exact_proof ... ok
+test worker_artifact::tests::artifact_consumption::candidate_prepare_and_reopen_reject_missing_original_consumption_receipt ... ok
+test worker_artifact::tests::artifact_consumption::candidate_rejects_newer_producer_version_that_dependent_did_not_consume ... ok
+test worker_artifact::tests::artifact_consumption::completed_receipt_ack_after_stop_does_not_restore_execution ... ok
+test worker_artifact::tests::artifact_consumption::consumption_history_authenticates_original_selection_and_publication_after_withdrawal ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::actual_source_payload_retrieval_keeps_edge_domain_hash_and_recipient_scope ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::bounded_continuous_pump_reports_dependency_backlog_without_relabeling_project_counts ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::changed_consumer_generation_never_inherits_old_edge_updates_or_cursor ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::committed_route_and_missing_cursor_recover_after_actual_store_reopen_without_duplicate_positions ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::exact_selection_and_supersession_are_ordered_only_to_supervisor_and_consumer ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::independent_team_has_no_dependency_cursor_or_native_effect ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::invalidate_and_withdraw_are_distinct_and_retain_the_original_selected_pin ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::invalidated_consumed_owner_stays_fenced_and_immutable_pin_does_not_change_when_routed ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::lost_cursor_ack_recovers_exact_committed_checkpoint ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::optional_new_publication_is_not_an_invalidation_or_selection ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::orphan_edge_event_and_missing_original_receipt_fail_without_inbox_write ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::same_artifact_reselection_records_new_exact_pin_without_calling_it_new_output ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::same_generation_new_plan_classifies_old_source_without_routing_to_new_plan ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::status_does_not_route_and_invalid_bounds_do_not_advance ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::all_five_dependency_changes_reach_exact_review_selection_without_execution_authority ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::competing_encrypted_connections_backfill_one_original_scan_and_one_trigger ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::core_restart_preserves_dependency_history_but_refuses_original_fresh_scan_owner ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::dependency_backfill_before_commit_rolls_back_head_positions_and_membership_together ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::dependency_backfill_lost_commit_ack_and_reopened_original_command_preserve_one_membership ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::dependency_trigger_does_not_restore_invalidated_original_consumer_or_change_its_pin ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::legacy_skipped_dependency_is_backfilled_by_real_pump_without_a_new_edge_command ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::max_one_scan_alternates_legacy_and_fresh_positions_and_never_starves_new_arrivals ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::missing_original_or_previous_dependency_receipt_blocks_fresh_and_saved_trigger_reads ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::new_plan_generation_refuses_old_dependency_scan_and_keeps_original_trigger_as_history ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::shaped_or_foreign_dependency_entry_cannot_bypass_original_typed_route_authentication ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::shared_evidence_cap_bounds_both_lanes_and_sorts_new_before_old_visits ... ok
+test worker_artifact::tests::artifact_consumption::dependency_inbox::supervisor_triggers::unselected_publications_and_declared_user_plan_do_not_fabricate_dependency_triggers ... ok
+test worker_artifact::tests::artifact_consumption::dependent_output_and_exact_candidate_keep_both_lineages ... ok
+test worker_artifact::tests::artifact_consumption::encrypted_first_use_preserves_common_capture_and_actual_independent_input ... ok
+test worker_artifact::tests::artifact_consumption::exact_consumption_ack_retries_do_not_repeat_materialization ... ok
+test worker_artifact::tests::artifact_consumption::initialization_completion_after_expired_guard_cannot_publish_ready ... ok
+test worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_fresh_guard_prevents_write ... ok
+test worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_observation_prevents_new_guard_or_write ... ok
+test worker_artifact::tests::artifact_consumption::initialization_observation_stop_prevents_first_write_without_poll_lease ... ok
+test worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease ... ok
+test worker_artifact::tests::artifact_consumption::initialization_stop_during_fresh_guard_prevents_write ... ok
+test worker_artifact::tests::artifact_consumption::invalidation_after_reservation_prevents_the_exact_transport_claim ... ok
+test worker_artifact::tests::artifact_consumption::invalidation_after_setup_denies_new_admission_and_keeps_writer_unreleased ... ok
+test worker_artifact::tests::artifact_consumption::lost_selection_ack_retains_exact_command_and_changed_payload_is_rejected ... ok
+test worker_artifact::tests::artifact_consumption::mismatched_plan_generation_and_fabricated_artifact_pin_fail_closed ... ok
+test worker_artifact::tests::artifact_consumption::missing_and_rolled_back_edge_heads_cannot_hide_original_receipts ... ok
+test worker_artifact::tests::artifact_consumption::missing_consumption_projection_does_not_fall_back_to_common_capture ... ok
+test worker_artifact::tests::artifact_consumption::missing_pre_effect_journal_rejects_before_any_filesystem_mutation ... ok
+test worker_artifact::tests::artifact_consumption::no_live_source_tree_is_reopened_for_consumption ... ok
+test worker_artifact::tests::artifact_consumption::nonexecuting_retention_keeps_original_completed_resources_after_invalidation ... ok
+test worker_artifact::tests::artifact_consumption::old_core_cannot_mutate_but_new_core_can_read_original_receipt_history ... ok
+test worker_artifact::tests::artifact_consumption::optional_new_publication_preserves_old_selection_and_exact_consumed_bytes ... ok
+test worker_artifact::tests::artifact_consumption::original_deadline_is_not_restarted_on_an_explicit_retry ... ok
+test worker_artifact::tests::artifact_consumption::plain_create_and_ordinary_callback_never_implicitly_pick_dependency ... ok
+test worker_artifact::tests::artifact_consumption::real_worker_setup_pins_consumption_context_without_inference ... ok
+test worker_artifact::tests::artifact_consumption::replacement_withdrawal_and_invalidation_block_original_pin ... ok
+test worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation ... ok
+test worker_artifact::tests::artifact_consumption::stop_before_preparation_is_sticky_and_retains_owner_for_error_inspection ... ok
+test worker_artifact::tests::artifact_consumption::stopped_original_retention_does_not_rearm_execution_or_recreate_history_owner ... ok
+test worker_artifact::tests::artifact_consumption::withdrawal_after_earlier_current_check_blocks_execution_and_fresh_admission ... ok
+test worker_artifact::tests::byte_screening_rejects_output_without_redaction_or_blob_publication ... ok
+test worker_artifact::tests::competing_live_owner_nonce_cannot_acknowledge_another_original_reservation ... ok
+test worker_artifact::tests::early_lifecycle_ack_failure_cannot_reclaim_or_read_on_new_owner ... ok
+test worker_artifact::tests::failed_blob_write_retries_exact_retained_manifest_without_source_reobservation ... ok
+test worker_artifact::tests::historical_numeric_overflow_and_wrong_full_observation_identity_fail_closed ... ok
+test worker_artifact::tests::integration_candidate::approved_dependency_dag_cannot_create_ordinary_workspace_without_consumption ... ok
+test worker_artifact::tests::integration_candidate::candidate_history_capacity_and_paging_are_explicit_and_bounded ... ok
+test worker_artifact::tests::integration_candidate::changed_core_fences_original_preparation_but_fresh_core_reads_history ... ok
+test worker_artifact::tests::integration_candidate::changed_live_trees_are_never_read_by_prepare_publish_or_open ... ok
+test worker_artifact::tests::integration_candidate::competing_retained_preparations_commit_one_exact_result ... ok
+test worker_artifact::tests::integration_candidate::concurrent_same_command_produces_one_immutable_receipt ... ok
+test worker_artifact::tests::integration_candidate::deletion_untracked_binary_and_executable_bytes_survive_publication_reopen ... ok
+test worker_artifact::tests::integration_candidate::destination_tests::actual_candidate_preview_preserves_checkout_store_and_exact_pins ... ok
+test worker_artifact::tests::integration_candidate::destination_tests::cancellation_after_filesystem_observation_returns_no_core_sample ... ok
+test worker_artifact::tests::integration_candidate::destination_tests::cancelled_original_operation_cannot_return_or_read_retained_sample ... ok
+test worker_artifact::tests::integration_candidate::destination_tests::changed_core_cannot_reuse_sample_but_current_core_can_make_explicit_fresh_observation ... ok
+test worker_artifact::tests::integration_candidate::destination_tests::conflicted_candidate_requires_conflict_inspection_and_cannot_produce_apply_preview ... ok
+test worker_artifact::tests::integration_candidate::destination_tests::dirty_collision_and_real_head_index_changes_remain_read_only_evidence ... ok
+test worker_artifact::tests::integration_candidate::destination_tests::encrypted_frozen_blob_corruption_cannot_be_replaced_with_destination_claim ... ok
+test worker_artifact::tests::integration_candidate::destination_tests::every_sorted_affected_path_is_paged_once_with_exact_sample_identity ... ok
+test worker_artifact::tests::integration_candidate::destination_tests::explicit_new_observation_binds_changed_destination_without_mutating_prior_sample ... ok
+test worker_artifact::tests::integration_candidate::destination_tests::final_current_eligibility_recheck_observes_plan_stop_during_destination_read ... ok
+test worker_artifact::tests::integration_candidate::destination_tests::frozen_pages_never_reread_or_repair_later_deleted_destination ... ok
+test worker_artifact::tests::integration_candidate::destination_tests::malformed_foreign_and_stale_request_pins_are_rejected ... ok
+test worker_artifact::tests::integration_candidate::destination_tests::missing_candidate_index_capture_or_saved_receipt_rejects_history_and_fresh_preview ... ok
+test worker_artifact::tests::integration_candidate::destination_tests::source_evidence_removed_during_observation_is_not_downgraded_to_ineligible_preview ... ok
+test worker_artifact::tests::integration_candidate::destination_tests::stopped_plan_retains_authentic_preview_with_current_inputs_unavailable ... ok
+test worker_artifact::tests::integration_candidate::destination_tests::unchanged_candidate_has_complete_empty_destination_coverage_without_apply_permission ... ok
+test worker_artifact::tests::integration_candidate::exact_lost_ack_retry_returns_same_receipt_without_recomputation ... ok
+test worker_artifact::tests::integration_candidate::exact_team_baseline_pin_and_original_capture_receipt_are_required ... ok
+test worker_artifact::tests::integration_candidate::freezes_complete_conflicts_and_never_exposes_partial_candidate ... ok
+test worker_artifact::tests::integration_candidate::freezes_exact_clean_two_assignment_tree_without_execution_or_baseline_mutation ... ok
+test worker_artifact::tests::integration_candidate::frozen_blob_corruption_is_not_replaced_by_a_new_merge_claim ... ok
+test worker_artifact::tests::integration_candidate::inspection_tests::clean_inspection_preserves_exact_bom_crlf_unicode_modes_and_binary_identity ... ok
+test worker_artifact::tests::integration_candidate::inspection_tests::conflicted_inspection_retains_all_three_sides_and_never_shows_partial_merge ... ok
+test worker_artifact::tests::integration_candidate::inspection_tests::deletion_and_mode_only_changes_are_visible_without_inventing_text_edits ... ok
+test worker_artifact::tests::integration_candidate::inspection_tests::empty_candidate_has_an_explicit_complete_empty_manifest ... ok
+test worker_artifact::tests::integration_candidate::inspection_tests::fresh_reader_can_inspect_history_after_plan_stop_but_stale_core_cannot ... ok
+test worker_artifact::tests::integration_candidate::inspection_tests::frozen_inspection_never_rereads_live_sources_or_switches_to_newer_artifact ... ok
+test worker_artifact::tests::integration_candidate::inspection_tests::original_stop_revokes_all_retained_inspection_reads ... ok
+test worker_artifact::tests::integration_candidate::inspection_tests::oversized_text_is_explicit_without_truncation_and_exact_limit_is_preserved ... ok
+test worker_artifact::tests::integration_candidate::inspection_tests::paged_manifest_covers_every_sorted_change_and_rejects_unbound_reads ... ok
+test worker_artifact::tests::integration_candidate::inspection_tests::wrong_project_pins_and_tampered_saved_projection_never_produce_inspection ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::authenticated_mount_aliasing_a_source_root_is_rejected_before_intent_or_writes ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::binding_read_pass_reuses_authenticated_history_only_within_the_current_guard ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_check_reads_exact_merged_tree_and_persists_output_without_validation_or_release ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_child_gets_literal_arguments_and_only_explicit_environment ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_control_byte_capture_roundtrips_at_json_expansion_bound ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_execution_timeout_records_interruption_without_rearming ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_nonzero_command_does_not_run_next_approved_check ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::actual_output_over_cap_keeps_discard_counts_and_no_validation ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::admission_expiry_prevents_any_command_spawn ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::catalog_withdrawal_after_reservation_blocks_launch_but_preserves_receipt ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::census_tests::actual_original_check_remains_recovery_required_after_new_core ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::census_tests::actual_reserved_check_census_refuses_empty_or_released_current_owner ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::census_tests::original_check_inventory_survives_missing_body_events_head_and_reopen ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::changed_duplicate_request_and_wrong_project_cannot_read_receipt ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::changed_executable_seal_before_claim_prevents_real_launch ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::actual_command_outcomes_reach_supervisor_selector_and_normalized_wire_without_validation ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::changed_supervisor_preserves_exact_historical_ack_but_blocks_new_old_plan_route ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::competing_encrypted_connections_keep_one_route_and_trigger_membership ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::exact_observed_source_survives_finished_head_and_new_core_without_owner_restore ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::fabricated_core_summary_and_foreign_recipient_cannot_supply_check_authority ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::one_slot_immutable_key_discovery_is_fair_and_defers_new_lower_keys_to_next_pass ... FAILED
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::pending_batch_is_revisited_and_idle_restart_has_no_duplicate_route_or_scan_write ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::post_observation_catalog_revocation_does_not_rewrite_sampled_original_flags ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::replaced_check_head_is_visible_unavailable_and_does_not_starve_another_key ... FAILED
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::route_before_commit_and_lost_ack_recover_one_original_position_after_reopen ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::committed_result_ack_retry_preserves_exact_bytes_after_stop ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::equal_length_executable_edit_with_restored_mtime_rejects_old_byte_evidence ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::evidence_tests::changed_ledger_head_cannot_be_replaced_with_an_intact_search_event ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::evidence_tests::exact_reference_drift_wrong_project_and_changed_core_refuse_without_latest_fallback ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::evidence_tests::missing_output_remains_explicitly_omitted_and_deletion_blocks_both_reads ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::evidence_tests::native_check_export_retains_observation_provenance_and_explicit_output_omission ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::evidence_tests::observed_original_survives_finished_head_and_reopen_without_another_effect ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::evidence_tests::original_native_check_can_be_selected_for_a_user_proposal_without_reexecution ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::evidence_tests::oversized_nonselected_head_original_or_event_cannot_escape_the_read_budget ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::exact_claim_ack_after_admission_expiry_does_not_rearm_or_launch ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::exact_claim_ack_recovers_after_stop_without_launch ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::final_launch_guard_excludes_second_connection_revocation_until_child_is_retained ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::immutable_claim_history_rejects_rolled_back_batch_projection ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::altered_expected_output_hash_cannot_replace_original_pending_bytes ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::blob_before_final_sql_failure_keeps_expected_ref_and_reopen_history ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::corrupted_original_preparation_cannot_publish_even_with_intact_stage ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::exact_final_ack_after_stop_has_no_further_inventory_effect ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::expected_output_is_durable_before_any_blob_put_and_is_not_a_result ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::full_history_maps_direct_refs_and_keeps_shared_execution_application_owned ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::later_ordinary_shared_write_does_not_inherit_check_inventory ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::legacy_result_ack_after_stop_remains_unmapped_without_output_stage ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::lost_expected_stage_ack_reuses_one_original_expectation ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::missing_output_after_completed_ack_is_not_republished_or_relabelled_present ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::observed_output_can_settle_after_original_check_revocation_and_stop ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::pending_observation_retains_original_project_after_actual_navigation ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::replaced_stage_head_cannot_authorize_original_pending_publication ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::stale_expected_stage_guard_rolls_back_stage_and_prevents_blob_put ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::stale_final_guard_keeps_stage_blob_but_no_partial_result_inventory ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::inventory::stale_reservation_guard_rolls_back_record_companions_and_inventory ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::lost_claim_ack_then_result_ack_retries_launch_exactly_one_actual_child ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::missing_environment_or_runtime_revocation_never_hands_off ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::old_preparation_deadline_does_not_cancel_separate_one_hour_check_budget ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::original_stop_before_handoff_cannot_be_cleared_with_new_request ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::oversized_or_mismatched_request_is_rejected_before_phase_handoff ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::removing_check_family_from_current_execution_cannot_erase_durable_exclusion ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::reserved_check_excludes_real_lifecycle_and_overlapping_legacy_writer ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::restarted_core_fences_check_reservation_without_recreating_owner ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::authentic_old_or_missing_head_is_rejected_with_later_immutable_receipts_retained ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::captured_absent_selection_guard_rejects_transaction_after_first_selection ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::current_head_relabel_and_forged_binding_cannot_authorize_batch ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::empty_duplicate_mixed_catalog_and_stale_lists_write_nothing ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::exact_ack_survives_catalog_revocation_and_plan_stop_but_fresh_selection_does_not ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::explicit_full_ordered_list_maps_original_project_without_execution_or_resources ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_and_inspection_reject_shape_valid_project_relabel_but_keep_old_ack ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::fresh_selection_reauthenticates_original_selection_receipt_and_complete_event ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::inspection_distinguishes_saved_history_from_superseded_and_revoked_eligibility ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::legacy_none_preserves_original_serialization_digest_and_history_after_selection ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::lost_reservation_ack_is_historical_after_supersession_and_never_launches ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::newer_user_list_supersedes_head_but_exact_old_ack_and_bytes_remain ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::original_selected_owner_rechecks_disabled_catalog_after_reused_reservation ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::precommit_rejection_leaves_no_record_then_real_commit_lost_ack_reopens_exactly ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_first_catalog_selection_and_fence_switch_without_rewriting_receipt ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_reselected_migrated_legacy_and_preserve_original_receipt ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_cannot_survive_a_new_head_or_plan_stop_between_gates ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_preserves_exact_baseline_guards_with_fewer_original_reads ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::reused_pass_rejects_changed_candidate_binding_subset_and_order ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_full_list_survives_first_command_result_without_claiming_complete_validation ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selected_owner_requires_exact_full_order_and_rejects_legacy_bypass ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_claim_prevents_original_launch ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_after_reservation_prevents_claim ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::selection_change_before_reservation_creates_no_writer ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::supersession_during_original_process_preserves_result_but_cancels_current_eligibility ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::two_connection_duplicate_recovers_one_original_selection_and_event ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::silent_child_is_stopped_on_approval_revocation_and_writer_stays_reserved ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::source_mutation_by_real_child_is_not_eligible_check_evidence ... FAILED
+test worker_artifact::tests::integration_candidate::integration_workspace::complete_conflicts_never_reserve_destination ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::complete_original_journey_writes_exact_merge_without_execution_or_baseline_change ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::concurrent_same_candidate_has_one_original_owner_and_one_history_view ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::current_plan_stop_before_effects_keeps_history_but_blocks_preparation ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::evidence_ack_unknown_retains_output_and_started_fence_without_repeat ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::exact_delete_binary_and_executable_merge_is_preserved_on_disk ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::existing_child_fails_without_cleanup ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::final_ack_can_be_recovered_but_new_owner_is_history_only ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::lost_original_lifecycle_intent_ack_cannot_obtain_another_permit ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::mismatched_current_inputs_and_foreign_store_fail_before_intent ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::missing_archive_does_not_replace_pinned_input_or_redecode_on_retry ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::new_core_reads_history_but_cannot_restore_original_owner ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::newer_optional_artifact_does_not_replace_the_exact_older_candidate_pin ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::no_live_source_reads_and_no_new_capture_provenance ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::original_app_lock_and_mount_are_retained_after_partial_failure_without_cleanup ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::original_deadline_cannot_be_rearmed_by_retained_retry ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::original_root_replacement_prevents_effect ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::output_drift_revokes_borrowed_prepared_evidence ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::own_journal_missing_rollback_or_binding_loss_at_effect_entry_prevents_filesystem_mutation ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::plan_change_after_response_blocks_evidence_and_keeps_original_lifecycle_fence ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::preeffect_pending_sql_and_ack_retries_keep_original_bytes_and_one_binding ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::projection_rollback_missing_binding_and_later_receipts_fail_closed ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::same_volume_disjoint_sibling_is_supported_through_existing_verified_mount_boundary ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::source_receipt_drift_before_reopen_fails_without_destination_or_substitution ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::started_ack_uncertainty_never_enters_or_replays_materializer ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::stop_after_final_commit_acknowledges_history_without_prepared_availability ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::stop_after_physical_response_retains_tree_and_never_publishes_success ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::stop_after_reopen_is_sticky_and_never_starts_a_lifecycle_effect ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::store_reopen_authenticates_history_without_original_handles ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::unrelated_unreleased_writer_blocks_unknown_scope_before_any_repository_effect ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::actual_project_navigation_does_not_reassign_saved_or_pending_candidates ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::blob_missing_and_corruption_do_not_change_original_published_facts ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_first_catalog_selection_and_fences_switched_owner ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_reselected_migrated_legacy_and_keeps_original_history ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::changed_expected_stage_head_blocks_new_bytes_and_retained_final_publication ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::changed_original_capture_rejects_new_stage_before_any_blob_publication ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::clean_publication_maps_eight_rows_and_six_exact_blob_edges ... FAILED
+test worker_artifact::tests::integration_candidate::inventory_tests::conflict_candidate_keeps_expected_bytes_and_published_result_distinct ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::different_retained_result_cannot_replace_original_expected_stage ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::distinct_candidate_publishers_preserve_both_index_entries_and_atomic_mappings ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::durable_stage_precedes_blob_write_and_failure_retains_only_expected_bytes ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::exact_legacy_candidate_ack_stays_unmapped_without_creating_a_stage ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::final_ack_after_stop_ignores_later_stage_damage_without_backfill ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::inspector_rejects_missing_and_rolled_back_final_index_with_intact_candidate ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::lost_stage_ack_reuses_original_bytes_without_recomputing_or_duplicate_events ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::persisted_shape_valid_project_without_original_event_cannot_attribute_a_stage ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::real_stale_guard_refuses_expected_stage_atomically_before_blob_io ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::selection_original_evidence_corruption_views_cannot_attribute_a_stage ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::stop_after_blob_preserves_unpublished_expectation_and_does_not_resume_on_reopen ... ok
+test worker_artifact::tests::integration_candidate::inventory_tests::two_actual_candidate_ids_share_exact_blob_without_collapsing_reference_edges ... ok
+test worker_artifact::tests::integration_candidate::malformed_foreign_duplicate_or_stale_pins_fail_before_preparation ... ok
+test worker_artifact::tests::integration_candidate::ordered_inputs_change_provenance_without_changing_clean_content ... ok
+test worker_artifact::tests::integration_candidate::original_prepared_result_retries_blob_failure_with_exact_inputs ... ok
+test worker_artifact::tests::integration_candidate::original_stop_cannot_be_rearmed_by_an_unrelated_new_token ... ok
+test worker_artifact::tests::integration_candidate::pinned_older_artifact_is_preserved_after_an_optional_new_version ... ok
+test worker_artifact::tests::integration_candidate::plan_stop_between_prepare_and_publication_blocks_fresh_commit ... ok
+test worker_artifact::tests::integration_candidate::preserved_later_receipt_rejects_intact_older_index_and_absent_index ... ok
+test worker_artifact::tests::integration_candidate::preserved_receipt_detects_missing_or_tampered_candidate_projection ... ok
+test worker_artifact::tests::integration_candidate::prestart_cancellation_returns_no_preparation_or_persistence ... ok
+test worker_artifact::tests::integration_candidate::reopen_store_authenticates_exact_historical_inputs_without_execution_revival ... ok
+test worker_artifact::tests::integration_candidate::same_command_changed_payload_is_rejected_after_commit ... ok
+test worker_artifact::tests::integration_candidate::stop_after_encrypted_staging_never_commits_on_retained_retry ... ok
+test worker_artifact::tests::inventory::actual_equal_chunk_metadata_deduplicates_but_conflicting_sizes_reject ... ok
+test worker_artifact::tests::inventory::changed_original_owner_nonce_cannot_continue_prior_attribution ... ok
+test worker_artifact::tests::inventory::dependent_output_authenticates_consumption_and_settles_after_withdrawal ... ok
+test worker_artifact::tests::inventory::every_stage_maps_observation_and_exact_archive_refs_with_application_pending ... ok
+test worker_artifact::tests::inventory::exact_lost_ack_at_each_inventory_boundary_preserves_mappings_after_stop ... ok
+test worker_artifact::tests::inventory::fabricated_consumption_pin_cannot_seed_new_attribution ... ok
+test worker_artifact::tests::inventory::failed_blob_publication_keeps_all_expected_references_without_reobserving ... ok
+test worker_artifact::tests::inventory::later_settlement_uses_original_project_after_real_navigation ... ok
+test worker_artifact::tests::inventory::legacy_exact_ack_survives_unavailable_new_source_without_backfill_or_preflight ... ok
+test worker_artifact::tests::inventory::legacy_reserved_and_reading_progress_maps_only_new_manifest_and_later_receipts ... ok
+test worker_artifact::tests::inventory::maximum_worker_metadata_has_36_references_and_fits_commit_and_both_readers ... ok
+test worker_artifact::tests::inventory::missing_original_observation_command_cannot_seed_new_attribution ... ok
+test worker_artifact::tests::inventory::missing_prior_publication_head_source_rejects_new_head_inventory ... ok
+test worker_artifact::tests::inventory::new_version_after_legacy_maps_only_new_version_and_new_heads ... ok
+test worker_artifact::tests::inventory::reconstructed_legacy_stage_remains_interrupted_without_inventory_or_new_effects ... ok
+test worker_artifact::tests::inventory::reopened_store_reads_exact_artifact_mapping_without_republication ... ok
+test worker_artifact::tests::inventory::repeated_real_archives_share_chunks_and_retain_each_observation_and_old_receipt ... ok
+test worker_artifact::tests::inventory::shaped_different_project_source_cannot_own_original_workspace_rows ... ok
+test worker_artifact::tests::inventory::sql_guard_failure_leaves_no_manifest_command_event_or_inventory ... ok
+test worker_artifact::tests::inventory::substituted_original_job_fields_cannot_seed_new_attribution ... ok
+test worker_artifact::tests::inventory::unavailable_original_capture_publication_cannot_seed_new_attribution ... ok
+test worker_artifact::tests::lost_final_commit_ack_returns_original_artifact_and_settles_only_retained_claim ... ok
+test worker_artifact::tests::lost_manifest_ack_retains_exact_first_pass_bytes_after_source_changes ... ok
+test worker_artifact::tests::pending_capacity_is_bounded_and_drop_does_not_refill_or_settle ... ok
+test worker_artifact::tests::preliminary_observation_stop_returns_no_artifact_and_keeps_started_fence ... ok
+test worker_artifact::tests::preserved_later_receipts_reject_rollback_missing_journal_head_and_pending_index ... ok
+test worker_artifact::tests::progress_distinguishes_inert_pending_rejected_and_acknowledged_reservation ... ok
+test worker_artifact::tests::publishes_exact_working_bytes_and_history_without_baseline_or_execution_adoption ... ok
+test worker_artifact::tests::reconstructed_same_command_never_restarts_reserved_or_staged_source_reads ... ok
+test worker_artifact::tests::restart_history_requires_current_reader_core_and_cannot_recreate_live_owner ... ok
+test worker_artifact::tests::source_drift_after_authenticated_observation_is_terminal_for_original_command ... ok
+test worker_artifact::tests::stale_or_changed_observation_and_job_fail_before_artifact_reservation ... ok
+test worker_artifact::tests::strict_preliminary_output_observation_rejects_packs_redirects_and_case_metadata ... ok
+test worker_artifact::tests::validation_workspace::destination_collision_retains_unknown_scope_fence_and_never_cleans_existing_tree ... ok
+test worker_artifact::tests::validation_workspace::exact_history_duplicate_and_competing_command_never_recreate_an_owner ... ok
+test worker_artifact::tests::validation_workspace::final_ack_recovers_original_completed_owner_but_a_fresh_owner_is_history_only ... ok
+test worker_artifact::tests::validation_workspace::materializes_exact_published_bytes_on_distinct_original_volume_without_allocation_or_execution ... ok
+test worker_artifact::tests::validation_workspace::missing_or_corrupt_original_check_request_is_rejected_by_saved_validation_history ... ok
+test worker_artifact::tests::validation_workspace::original_app_keepalive_and_mount_survive_owner_errors_until_their_own_lifetimes_end ... ok
+test worker_artifact::tests::validation_workspace::original_mount_directory_replacement_is_rejected_before_repository_mutation ... ok
+test worker_artifact::tests::validation_workspace::plan_stop_after_materialization_blocks_evidence_publication_and_leaves_original_fence ... ok
+test worker_artifact::tests::validation_workspace::plan_stop_or_check_revocation_before_effects_cannot_create_repository_but_history_stays_readable ... ok
+test worker_artifact::tests::validation_workspace::pre_effect_ack_losses_continue_exact_retained_transitions_without_duplicate_stage_or_decode ... ok
+test worker_artifact::tests::validation_workspace::precommit_failures_keep_exact_intent_or_final_settlement_without_repeating_effects ... ok
+test worker_artifact::tests::validation_workspace::prepared_evidence_ack_loss_retains_tree_and_global_started_fence_without_replay ... ok
+test worker_artifact::tests::validation_workspace::prepared_tree_tampering_cannot_return_a_borrowed_prepared_input ... ok
+test worker_artifact::tests::validation_workspace::project_lifecycle_tests::deletion_after_materialization_blocks_publication_but_keeps_tree_and_original_fence ... ok
+test worker_artifact::tests::validation_workspace::project_lifecycle_tests::lifecycle_change_after_intent_or_decode_preserves_original_history_without_later_effects ... ok
+test worker_artifact::tests::validation_workspace::project_lifecycle_tests::project_deletion_before_original_intent_writes_neither_reservation_nor_copy ... ok
+test worker_artifact::tests::validation_workspace::reserves_before_archive_read_and_never_requires_the_live_publication_source ... ok
+test worker_artifact::tests::validation_workspace::restart_preserves_history_without_resuming_held_or_completed_preparation ... ok
+test worker_artifact::tests::validation_workspace::rollback_or_missing_request_binding_never_hides_the_original_reservation ... ok
+test worker_artifact::tests::validation_workspace::stop_after_final_commit_can_recover_receipt_but_never_prepared_authority ... ok
+test worker_artifact::tests::validation_workspace::stop_during_materialization_keeps_output_and_unknown_scope_fence_without_sealed_output ... ok
+test worker_artifact::tests::validation_workspace::the_original_total_deadline_cancels_stop_without_renewal_or_effects ... ok
+test worker_artifact::tests::validation_workspace::unavailable_blob_preserves_reservation_and_cannot_redecode_after_failure ... ok
+test worker_artifact::tests::validation_workspace::unrelated_unreleased_writer_blocks_unknown_scope_before_any_repository_effect ... ok
+
+failures:
+
+---- worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::one_slot_immutable_key_discovery_is_fair_and_defers_new_lower_keys_to_next_pass stdout ----
+
+thread 'worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::one_slot_immutable_key_discovery_is_fair_and_defers_new_lower_keys_to_next_pass' (10028529) panicked at crates/orchestrator/src/worker_artifact/../team_check_inbox_tests.rs:521:14:
+called `Result::unwrap()` on an `Err` value: InvalidInput
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::replaced_check_head_is_visible_unavailable_and_does_not_starve_another_key stdout ----
+
+thread 'worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::replaced_check_head_is_visible_unavailable_and_does_not_starve_another_key' (10029492) panicked at crates/orchestrator/src/worker_artifact/../team_check_inbox_tests.rs:582:10:
+called `Result::unwrap()` on an `Err` value: InvalidInput
+
+---- worker_artifact::tests::integration_candidate::integration_workspace::checks::source_mutation_by_real_child_is_not_eligible_check_evidence stdout ----
+
+thread 'worker_artifact::tests::integration_candidate::integration_workspace::checks::source_mutation_by_real_child_is_not_eligible_check_evidence' (10059626) panicked at crates/orchestrator/src/worker_artifact/../integration_checks_tests.rs:135:9:
+check fixture deadline
+
+---- worker_artifact::tests::integration_candidate::inventory_tests::clean_publication_maps_eight_rows_and_six_exact_blob_edges stdout ----
+
+thread 'worker_artifact::tests::integration_candidate::inventory_tests::clean_publication_maps_eight_rows_and_six_exact_blob_edges' (10081736) panicked at crates/orchestrator/src/worker_artifact/../integration_candidate_inventory_tests.rs:122:5:
+assertion `left == right` failed
+  left: {(Projection, "execution.continuity.footprint.v1.10b49d72c8a72bd18b5c1dcd6e496cbd0d07eb2770e30ade9e5f320823330c24"), (Projection, "execution.continuity.footprint.v1.ca8e6aeb645777b26b7c8b21f86d7180e8e64bce2bdec020cd033c46cacd6413"), (Projection, "integration.candidate-publication.v1.f5142de2-ba13-4ef1-999d-902d8b30d5e7.a7bd53af-e288-4542-97d5-a13e1237e8a2"), (Projection, "integration.candidate.index.v1.f5142de2-ba13-4ef1-999d-902d8b30d5e7"), (Projection, "integration.candidate.v1.f5142de2-ba13-4ef1-999d-902d8b30d5e7.a7bd53af-e288-4542-97d5-a13e1237e8a2"), (Command, "execution-continuity:footprint:v1:10b49d72c8a72bd18b5c1dcd6e496cbd0d07eb2770e30ade9e5f320823330c24"), (Command, "execution-continuity:footprint:v1:ca8e6aeb645777b26b7c8b21f86d7180e8e64bce2bdec020cd033c46cacd6413"), (Command, "execution-continuity:receipt:v1:10b49d72c8a72bd18b5c1dcd6e496cbd0d07eb2770e30ade9e5f320823330c24"), (Command, "execution-continuity:receipt:v1:ca8e6aeb645777b26b7c8b21f86d7180e8e64bce2bdec020cd033c46cacd6413"), (Command, "integration-candidate-publication:f5142de2-ba13-4ef1-999d-902d8b30d5e7:a7bd53af-e288-4542-97d5-a13e1237e8a2"), (Command, "integration-candidate:f5142de2-ba13-4ef1-999d-902d8b30d5e7:a7bd53af-e288-4542-97d5-a13e1237e8a2"), (Event, "94"), (Event, "95"), (Event, "96")}
+ right: {(Projection, "integration.candidate-publication.v1.f5142de2-ba13-4ef1-999d-902d8b30d5e7.a7bd53af-e288-4542-97d5-a13e1237e8a2"), (Projection, "integration.candidate.index.v1.f5142de2-ba13-4ef1-999d-902d8b30d5e7"), (Projection, "integration.candidate.v1.f5142de2-ba13-4ef1-999d-902d8b30d5e7.a7bd53af-e288-4542-97d5-a13e1237e8a2"), (Command, "integration-candidate-publication:f5142de2-ba13-4ef1-999d-902d8b30d5e7:a7bd53af-e288-4542-97d5-a13e1237e8a2"), (Command, "integration-candidate:f5142de2-ba13-4ef1-999d-902d8b30d5e7:a7bd53af-e288-4542-97d5-a13e1237e8a2"), (Event, "94"), (Event, "95"), (Event, "96")}
+
+
+failures:
+    worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::one_slot_immutable_key_discovery_is_fair_and_defers_new_lower_keys_to_next_pass
+    worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::replaced_check_head_is_visible_unavailable_and_does_not_starve_another_key
+    worker_artifact::tests::integration_candidate::integration_workspace::checks::source_mutation_by_real_child_is_not_eligible_check_evidence
+    worker_artifact::tests::integration_candidate::inventory_tests::clean_publication_maps_eight_rows_and_six_exact_blob_edges
+
+test result: FAILED. 324 passed; 4 failed; 0 ignored; 0 measured; 1649 filtered out; finished in 2497.90s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

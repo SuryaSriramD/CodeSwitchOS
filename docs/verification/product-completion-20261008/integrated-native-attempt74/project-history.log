@@ -1,0 +1,86 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "project_history::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 50.39s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 53 tests
+test project_history::tests::blob_intent_tests::damaged_expected_original_or_head_never_allows_put_or_replacement ... ok
+test project_history::tests::blob_intent_tests::damaged_original_q_footprint_or_event_schema_refuses_before_any_blob ... ok
+test project_history::tests::blob_intent_tests::deletion_before_import_prevents_expected_reference_and_blob_publication ... ok
+test project_history::tests::blob_intent_tests::exact_final_lost_ack_recovers_before_missing_blob_and_expected_head ... ok
+test project_history::tests::blob_intent_tests::expected_reference_survives_unknown_intent_reply_before_any_blob_or_history ... ok
+test project_history::tests::blob_intent_tests::failed_and_successful_imports_share_the_same_physical_blob_across_projects ... ok
+test project_history::tests::blob_intent_tests::failed_final_save_keeps_real_blob_referenced_and_retry_uses_same_intent ... ok
+test project_history::tests::blob_intent_tests::original_guard_recipe_is_retained_when_current_execution_revision_advances ... ok
+test project_history::tests::bom_crlf_and_multibyte_bytes_survive_export_import_exactly ... ok
+test project_history::tests::bounded_pages_pin_head_and_sections_preserve_utf8_boundaries ... ok
+test project_history::tests::concurrent_exact_import_commits_once ... ok
+test project_history::tests::corrupt_raw_blob_rejects_read_context_and_export_without_fallback ... ok
+test project_history::tests::deduplicated_import_receipt_retains_actual_new_container_provenance ... ok
+test project_history::tests::deletion_inventory_tracks_actual_shared_history_blobs_without_removing_evidence ... ok
+test project_history::tests::discovery_tests::discovered_commit_failure_requires_original_preview_and_preserves_original_bytes ... ok
+test project_history::tests::discovery_tests::discovered_import_reopens_reads_searches_and_exports_exact_original_projection ... ok
+test project_history::tests::discovery_tests::discovered_lost_ack_recovers_after_source_and_preview_loss_without_recapture ... ok
+test project_history::tests::discovery_tests::discovered_portable_metadata_is_strict_bounded_and_bound_to_projected_bytes ... ok
+test project_history::tests::discovery_tests::discovered_portable_roundtrip_preserves_claims_and_new_container_without_auto_selection ... ok
+test project_history::tests::discovery_tests::discovered_preview_preserves_projection_and_coverage_without_persistence_or_context ... ok
+test project_history::tests::discovery_tests::discovered_preview_refuses_wrong_original_query_stale_selection_and_old_core ... ok
+test project_history::tests::discovery_tests::discovered_root_is_a_scoped_saved_path_read_without_filesystem_access ... ok
+test project_history::tests::discovery_tests::discovered_sensitive_projected_text_is_rejected_before_preview_or_storage ... ok
+test project_history::tests::discovery_tests::legacy_origin_serialization_and_receipt_hashes_keep_discovery_omitted ... ok
+test project_history::tests::exact_lost_ack_retry_and_off_selected_receipt_do_not_reimport ... ok
+test project_history::tests::forged_pins_and_wrong_raw_identity_fail ... ok
+test project_history::tests::import_reopen_read_search_and_explicit_selection_are_connected ... ok
+test project_history::tests::imported_text_is_not_automatically_in_context_and_real_compiler_reports_omissions ... ok
+test project_history::tests::lifecycle_tests::deleting_empty_history_is_not_a_fresh_context_or_discovery_scope ... ok
+test project_history::tests::lifecycle_tests::exact_selection_and_import_acks_survive_deletion_without_restoring_private_body ... ok
+test project_history::tests::lifecycle_tests::missing_or_corrupt_lifecycle_is_recovery_not_content_access ... ok
+test project_history::tests::lifecycle_tests::non_active_project_refuses_all_fresh_history_content_routes_without_writes ... ok
+test project_history::tests::lifecycle_tests::retrieved_context_carries_lifecycle_guard_for_later_publication ... ok
+test project_history::tests::lost_preview_and_old_core_cannot_reconstruct_fresh_import ... ok
+test project_history::tests::malformed_saved_maximum_revision_returns_error_without_arithmetic_panic ... ok
+test project_history::tests::maximum_document_batch_commits_without_dependent_projection_overflow ... ok
+test project_history::tests::multi_document_export_roundtrips_exact_bytes_and_provenance_in_other_project ... ok
+test project_history::tests::old_authenticated_head_and_missing_head_reject_preserved_receipts ... ok
+test project_history::tests::orphan_immutable_command_without_projection_is_not_empty_history ... ok
+test project_history::tests::portable_digests_and_claimed_provider_authority_are_not_trusted ... ok
+test project_history::tests::portable_selection_imports_only_chosen_documents_and_deduplicates_bytes ... ok
+test project_history::tests::pre_inventory_history_ack_uses_legacy_receipt_and_leaves_coverage_unmapped ... ok
+test project_history::tests::preview_cancel_is_nondurable_and_preserves_literal_utf8 ... ok
+test project_history::tests::read_search_context_and_export_do_not_mutate_any_saved_fact ... ok
+test project_history::tests::repeated_context_changes_never_prevent_deselection ... ok
+test project_history::tests::same_command_changed_payload_or_cross_project_receipt_fails ... ok
+test project_history::tests::saved_metadata_tamper_does_not_match_original_receipt ... ok
+test project_history::tests::selection_lost_ack_is_idempotent_and_old_pins_do_not_mutate_new_selection ... ok
+test project_history::tests::sensitive_malformed_oversized_and_unknown_portable_fields_are_rejected_before_writes ... ok
+test project_history::tests::staged_blob_failure_retains_original_preview_and_has_no_import_until_commit ... ok
+test project_history::tests::stale_scope_and_project_isolation_cover_all_read_mutation_surfaces ... ok
+test project_history::tests::trusted_retrieval_returns_current_selection_guard_and_refuses_other_project ... ok
+test project_history::tests::wrong_projection_receipt_namespace_cannot_be_acknowledged ... ok
+
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 1924 filtered out; finished in 7.25s
+

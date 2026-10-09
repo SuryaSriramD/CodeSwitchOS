@@ -1,0 +1,27 @@
+{
+  "name": "capture-desktop-integration",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "capture_desktop",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T10:11:42.760Z",
+  "finishedAt": "2026-10-09T10:12:22.363Z",
+  "durationMs": 39603,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "aa5f8dd5050424813b3ba1e079880c20f68d30ce61c3dff2fbb70d720cfd892f",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

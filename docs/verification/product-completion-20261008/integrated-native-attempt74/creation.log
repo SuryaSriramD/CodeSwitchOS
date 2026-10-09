@@ -1,0 +1,35 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "creation::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.96s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 7 tests
+test creation::tests::changed_anchor_consumes_original_opportunity_and_cannot_remint_after_repair ... ok
+test creation::tests::competing_first_opens_cannot_both_receive_creation_provenance ... ok
+test creation::tests::copied_fresh_anchor_is_historical_and_cannot_recreate_creation ... ok
+test creation::tests::exact_store_and_current_dispatch_are_required_after_original_take ... ok
+test creation::tests::exclusive_creation_and_original_bootstrap_supply_one_current_open_witness ... ok
+test creation::tests::existing_empty_leaf_and_legacy_upgrade_never_supply_current_creation ... ok
+test creation::tests::physical_database_replacement_invalidates_original_creation_borrow ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 709 filtered out; finished in 0.14s
+

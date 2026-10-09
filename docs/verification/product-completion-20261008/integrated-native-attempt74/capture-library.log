@@ -1,0 +1,42 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "capture_archive::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 13 tests
+test capture_archive::inventory::tests::maximum_capture_reference_and_selection_metadata_fit_atomic_commit_and_both_readers ... ok
+test capture_archive::lifecycle_tests::changed_expected_chunk_refuses_before_any_blob_write ... ok
+test capture_archive::lifecycle_tests::completed_ack_recovers_after_deletion_and_content_loss_without_opening_blobs ... ok
+test capture_archive::lifecycle_tests::deleting_after_manifest_retains_expected_chunks_without_publishing_any ... ok
+test capture_archive::lifecycle_tests::deleting_between_bounded_chunks_keeps_only_original_partial_content ... ok
+test capture_archive::lifecycle_tests::deleting_or_deleted_refuses_before_intent_or_blob_publication ... ok
+test capture_archive::lifecycle_tests::final_content_return_and_commit_both_require_original_lifecycle ... ok
+test capture_archive::lifecycle_tests::legacy_missing_binding_bytes_are_preserved_but_cannot_resume_publication ... ok
+test capture_archive::lifecycle_tests::metadata_recovery_keeps_exact_live_core_and_dispatch_identity ... ok
+test capture_archive::lifecycle_tests::missing_stage_q_or_private_footprint_blocks_first_blob_even_with_intact_original ... ok
+test capture_archive::lifecycle_tests::original_active_generation_change_prevents_capture_and_stage ... ok
+test capture_archive::lifecycle_tests::resumed_manifest_uses_original_stage_recipe_after_core_restart ... ok
+test capture_archive::lifecycle_tests::writer_failure_or_observer_unwind_never_retries_a_chunk ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 1964 filtered out; finished in 125.87s
+

@@ -1,0 +1,44 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "project_capture::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.90s
+Private runner staged: fededce9522637d436b606e63fcb22b37d370e4b3e80de39ce2a53e8f7e294de
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 43s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 9 tests
+test project_capture::tests::capture_errors_are_bounded_screened_and_control_free ... ok
+test project_capture::tests::capture_retains_application_ownership_without_blocking_status_or_runtime ... ok
+test project_capture::tests::completed_retry_uses_metadata_only_after_lifecycle_fence_and_archive_loss ... ok
+test project_capture::tests::exact_pending_retry_resolves_a_project_fence_before_a_new_capture ... ok
+test project_capture::tests::fresh_desktop_owner_restores_exact_publication_after_all_memory_and_source_are_gone ... ok
+test project_capture::tests::restarted_unstaged_capture_has_a_usable_interrupted_outcome_and_new_command_path ... ok
+test project_capture::tests::slot_is_exclusive_until_work_finishes_and_releases_after_error_or_unwind ... ok
+test project_capture::tests::surviving_encrypted_storage_prevents_automatic_key_replacement ... ok
+test project_capture::tests::uncertain_commit_and_panic_retry_original_publication_without_recapture ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 1004 filtered out; finished in 2.23s
+

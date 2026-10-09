@@ -1,0 +1,38 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "source_control::tests::reconciliation",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 9 tests
+test source_control::tests::reconciliation_lifecycle_tests::deletion_after_original_findings_recovers_only_saved_reply_without_local_refresh ... ok
+test source_control::tests::reconciliation_lifecycle_tests::deletion_before_first_findings_refuses_without_changing_original_or_owner ... ok
+test source_control::tests::reconciliation_lifecycle_tests::missing_lifecycle_or_original_cannot_fall_back_to_saved_findings ... ok
+test source_control::tests::reconciliation_lifecycle_tests::old_core_cannot_recover_saved_findings_or_publish_after_revocation ... ok
+test source_control::tests::reconciliation_tests::reconciliation_does_not_turn_live_or_unstarted_operations_into_findings ... ok
+test source_control::tests::reconciliation_tests::reconciliation_findings_persist_without_replay_release_or_duplicate_events ... ok
+test source_control::tests::reconciliation_tests::reconciliation_rejects_wrong_revision_copy_and_project_without_persisting ... ok
+test source_control::tests::reconciliation_tests::reconciliation_retains_unavailable_scope_findings_without_replacing_owner ... ok
+test source_control::tests::reconciliation_tests::reconciliation_updated_findings_retain_original_action_and_request ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 1968 filtered out; finished in 17.21s
+

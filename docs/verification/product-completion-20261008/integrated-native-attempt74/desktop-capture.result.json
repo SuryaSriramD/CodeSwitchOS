@@ -1,0 +1,27 @@
+{
+  "name": "desktop-capture",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "project_capture::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T10:54:00.798Z",
+  "finishedAt": "2026-10-09T10:56:52.024Z",
+  "durationMs": 171225,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "9352aaccb257b1b06a540b6c38cfe2bdbcef0a198a1b3bc991db2c9853f0eb36",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}
