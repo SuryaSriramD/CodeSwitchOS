@@ -1,0 +1,9 @@
+{
+  "sourceCommit": "68ef1a0705143f6c89507c6a294e99a9788c5198",
+  "path": "crates/orchestrator/src/direct_chat_ide_input_tests.rs",
+  "beforeSha256": "ace4eacc41b27d3e56ea466d4afb32d93ae4f42ced599088ca3050b8bc602cd0",
+  "afterSha256": "3cee0ea56b1c65cc506024495cedacfe3d02767d7fc69dd66a7754dae6134cf6",
+  "patchSha256": "84ea240285e9be8b53d3e72cb9d8021d909c19ac9415f6e46353814697f72cbc",
+  "scope": "Test-only explicit unit output type for six panic-only rejected IDE input callbacks. Assertions, callback bodies and deadlines unchanged. Source-only until next native run.",
+  "sourceReview": "Root and execution specialist scoped source review clear; no runtime qualification yet."
+}

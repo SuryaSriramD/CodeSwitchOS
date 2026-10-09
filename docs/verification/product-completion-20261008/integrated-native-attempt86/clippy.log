@@ -1,0 +1,59 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.59s
+Private runner staged: ea2a452d8d29c8aa6e478814cb6c177f3edb1ef132af39c6e78082dd9970df05
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error[E0282]: type annotations needed for `std::result::Result<_, Error>`
+  --> crates/orchestrator/src/direct_chat_ide_input_tests.rs:81:54
+   |
+81 |         .with_slice(None, &vec![0; INPUT_SLICE + 1], |_| panic!(
+   |                                                      ^^^
+   |
+help: try giving this closure an explicit return type
+   |
+81 |         .with_slice(None, &vec![0; INPUT_SLICE + 1], |_| -> std::result::Result<T, _> panic!(
+   |                                                          ++++++++++++++++++++++++++++
+
+error[E0282]: type annotations needed for `std::result::Result<_, Error>`
+   --> crates/orchestrator/src/direct_chat_ide_input_tests.rs:103:33
+    |
+103 |         .with_slice(None, b"x", |_| panic!("missing writer ran"))
+    |                                 ^^^
+    |
+help: try giving this closure an explicit return type
+    |
+103 |         .with_slice(None, b"x", |_| -> std::result::Result<T, _> panic!("missing writer ran"))
+    |                                     ++++++++++++++++++++++++++++
+
+error[E0282]: type annotations needed for `std::result::Result<_, Error>`
+   --> crates/orchestrator/src/direct_chat_ide_input_tests.rs:135:41
+    |
+135 |                 .with_slice(None, b"x", |_| panic!("revoked input ran"))
+    |                                         ^^^
+    |
+help: try giving this closure an explicit return type
+    |
+135 |                 .with_slice(None, b"x", |_| -> std::result::Result<T, _> panic!("revoked input ran"))
+    |                                             ++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0282`.
+error: could not compile `codeswitch-orchestrator` (lib test) due to 3 previous errors

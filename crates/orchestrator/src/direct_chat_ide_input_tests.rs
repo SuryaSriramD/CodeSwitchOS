@@ -78,14 +78,14 @@ fn bounded_input_uses_retained_physical_identity_without_git_launch() {
     );
     assert!(observed.finish().is_some());
     assert!(input
-        .with_slice(None, &vec![0; INPUT_SLICE + 1], |_| panic!(
+        .with_slice::<()>(None, &vec![0; INPUT_SLICE + 1], |_| panic!(
             "oversized input ran"
         ))
         .is_err());
     std::fs::write(f.root.join(".git/commondir"), b"/foreign\n").unwrap();
     let observed = GitLaunchObservation::begin();
     assert!(input
-        .with_slice(None, b"x", |_| panic!("changed copy ran"))
+        .with_slice::<()>(None, b"x", |_| panic!("changed copy ran"))
         .is_err());
     assert!(observed.finish().is_some());
 }
@@ -100,20 +100,20 @@ fn actual_human_writer_allocation_and_held_state_are_required_for_tools_input() 
     let input = f.prepare(Some(&writer));
     assert!(input.with_slice(Some(&writer), b"x", |_| Ok(())).is_ok());
     assert!(input
-        .with_slice(None, b"x", |_| panic!("missing writer ran"))
+        .with_slice::<()>(None, b"x", |_| panic!("missing writer ran"))
         .is_err());
     let other = f
         .service
         .reserve_human_working_copy_writer(&f.session, &f.binding, Uuid::new_v4())
         .unwrap();
     assert!(input
-        .with_slice(Some(&other), b"x", |_| panic!("replacement writer ran"))
+        .with_slice::<()>(Some(&other), b"x", |_| panic!("replacement writer ran"))
         .is_err());
     f.service
         .finish_direct_chat_writer(&f.session, &writer, true)
         .unwrap();
     assert!(input
-        .with_slice(Some(&writer), b"x", |_| panic!("released writer ran"))
+        .with_slice::<()>(Some(&writer), b"x", |_| panic!("released writer ran"))
         .is_err());
 }
 #[test]
@@ -132,7 +132,7 @@ fn lifecycle_replacement_and_current_core_revocation_refuse_original_input() {
         }
         assert!(
             input
-                .with_slice(None, b"x", |_| panic!("revoked input ran"))
+                .with_slice::<()>(None, b"x", |_| panic!("revoked input ran"))
                 .is_err(),
             "{state}"
         );
