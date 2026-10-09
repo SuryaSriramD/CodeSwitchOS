@@ -582,3 +582,28 @@ fn absent_backfill_fields_preserve_existing_private_and_protected_record_bytes()
 
 #[path = "ordinary_archive_domain_backfill_driver_tests.rs"]
 mod driver_tests;
+
+#[test]
+fn historical_domain_census_preserves_protected_catalog_and_project_content_ownership() {
+    let f = Fixture::new();
+    let before = f.counts();
+    let gate = f.store.dispatch_guard().unwrap();
+    let census = f.census(&gate);
+    assert_eq!(census.records().len(), 1);
+    assert_eq!(census.records()[0].versions().len(), 2);
+    let c = f.store.lock().unwrap();
+    let catalog = inventory::authenticated_latest_projection_in(&c, &index::catalog_key(f.project))
+        .unwrap()
+        .unwrap();
+    assert_eq!(catalog.ownership, protected(f.project).ownership);
+    let body =
+        inventory::authenticated_latest_projection_in(&c, &census.records()[0].record().key())
+            .unwrap()
+            .unwrap();
+    assert_eq!(
+        body.ownership,
+        InventoryOwnership::project(f.project.to_string())
+    );
+    drop(c);
+    assert_eq!(f.counts(), before);
+}
