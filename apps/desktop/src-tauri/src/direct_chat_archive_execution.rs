@@ -37,6 +37,27 @@ impl PendingPublications {
         self.originals.retained_bytes = next;
         Ok(())
     }
+    pub(in crate::direct_chat) fn retain_guarded_send_startup(
+        &mut self,
+        key: PendingKey,
+        profile: RetainedConversationProfile,
+        launch: codeswitch_orchestrator::admission::conversation::egress::NativeGuardedLaunch,
+    ) -> Result<()> {
+        let Some(Publication::Send(owner)) = self
+            .originals
+            .entries
+            .get_mut(&key.scope())
+            .filter(|v| v.key() == key)
+        else {
+            return Err("Original Send custody is unavailable; no runtime was launched.".into());
+        };
+        let prepared = owner.prepare_guarded_startup(&self.backend, profile, launch)?;
+        let next=self.originals.retained_bytes.checked_add(prepared.retained_bytes()).filter(|v|*v<=MAX_BODY_BYTES)
+            .ok_or("Pending guarded startup exceeds the original shared byte budget; no runtime was launched.")?;
+        owner.retain_startup(prepared)?;
+        self.originals.retained_bytes = next;
+        Ok(())
+    }
     pub(in crate::direct_chat) fn advance_send_startup(
         &mut self,
         key: PendingKey,

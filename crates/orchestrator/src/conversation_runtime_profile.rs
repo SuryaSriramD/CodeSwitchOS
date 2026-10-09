@@ -65,6 +65,7 @@ impl CoordinatorService {
     }
     /// Caller holds the original Store dispatch gate through stage commit and
     /// process effect. This does not acquire/reenter the gate or spawn anything.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn validate_retained_conversation_startup(
         &self,
         _gate: &codeswitch_storage::DispatchGuard,
@@ -73,6 +74,7 @@ impl CoordinatorService {
         request: &ConversationSubmission,
         retained: &RetainedConversationProfile,
         spec: &CommandSpec,
+        guarded: Option<&codeswitch_providers::ordinary_runtime_owner::GuardedOrdinaryLaunch>,
     ) -> Result<(
         ConversationStartupBinding,
         codeswitch_storage::ProjectionGuard,
@@ -101,6 +103,20 @@ impl CoordinatorService {
             return Err(denied("Original startup run/copy/lifecycle changed"));
         }
         let profile = self.load_conversation_profile(session, request.profile_id)?;
+        let launch_runtime = if let Some(guarded) = guarded {
+            guarded.verify().map_err(persistence)?;
+            if guarded.runtime() != &profile.runtime
+                || guarded.launch_digest() != profile.launch_digest
+                || guarded.launch_digest()
+                    != codeswitch_providers::connection::ordinary::ordinary_launch_digest(spec)
+                        .map_err(persistence)?
+            {
+                return Err(denied("Original guarded runtime/configuration changed"));
+            }
+            &guarded.runtime().path
+        } else {
+            &spec.program
+        };
         if serde_json::to_vec(&profile).map_err(persistence)?
             != serde_json::to_vec(&retained.grant.evidence).map_err(persistence)?
             || !profile
@@ -108,7 +124,7 @@ impl CoordinatorService {
                 .contains(&ConversationPurpose::DirectedTurn)
             || profile.working_directory.canonical_path != owners.writer.root_path
             || profile.working_directory.canonical_path != spec.cwd
-            || profile.runtime.path != spec.program
+            || &profile.runtime.path != launch_runtime
             || profile.launch_digest
                 != codeswitch_providers::connection::ordinary::ordinary_launch_digest(spec)
                     .map_err(persistence)?

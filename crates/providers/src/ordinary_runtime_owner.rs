@@ -29,6 +29,10 @@ impl OrdinaryRuntimeIdentity {
     }
 }
 
+#[path = "ordinary_guarded_launch.rs"]
+mod guarded;
+pub use guarded::GuardedOrdinaryLaunch;
+
 #[path = "ordinary_claude_bootstrap.rs"]
 mod claude;
 #[path = "ordinary_codex_bootstrap.rs"]
@@ -95,6 +99,7 @@ pub struct OrdinaryRuntimeOwner {
     runtime: Option<MeasuredExecutable>,
     launch_digest: Option<String>,
     metadata_environment: bool,
+    guarded: Option<GuardedOrdinaryLaunch>,
     first_input: FirstInput,
     root: std::path::PathBuf,
     metadata_started: bool,
@@ -144,8 +149,33 @@ impl OrdinaryRuntimeOwner {
             runtime: Some(measurement.clone()),
             launch_digest: Some(launch_digest),
             metadata_environment: clean_metadata_environment(spec),
+            guarded: None,
             first_input: FirstInput::default(),
             root: spec.cwd.clone(),
+            metadata_started: false,
+            metadata: None,
+            observation: None,
+            thread_started: false,
+            prepared_frame: None,
+        })
+    }
+
+    /// The fixed native factory owns the wrapper/runtime/config/listener. This
+    /// still requires the coordinator's independent actual qualification and
+    /// admission; a fixed guarded recipe never supplies either on its own.
+    pub fn spawn_guarded(launch: &GuardedOrdinaryLaunch) -> io::Result<Self> {
+        let runner = launch.spawn()?;
+        Ok(Self {
+            runner,
+            identity: OrdinaryRuntimeIdentity {
+                original: Arc::new(()),
+            },
+            runtime: Some(launch.runtime().clone()),
+            launch_digest: Some(launch.launch_digest().into()),
+            metadata_environment: true,
+            guarded: Some(launch.retain()),
+            first_input: FirstInput::default(),
+            root: launch.specification().cwd.clone(),
             metadata_started: false,
             metadata: None,
             observation: None,
@@ -167,6 +197,7 @@ impl OrdinaryRuntimeOwner {
             runtime: None,
             launch_digest: None,
             metadata_environment: false,
+            guarded: None,
             first_input: FirstInput::default(),
             root: spec.cwd.clone(),
             metadata_started: false,
@@ -193,6 +224,9 @@ impl OrdinaryRuntimeOwner {
     pub fn verify_original(&self, identity: &OrdinaryRuntimeIdentity) -> io::Result<()> {
         if !self.identity.same_original(identity) {
             return Err(invalid("The original provider process owner changed"));
+        }
+        if let Some(guarded) = &self.guarded {
+            guarded.verify()?;
         }
         verify_file_identity(
             self.runtime.as_ref().ok_or_else(|| {
@@ -227,6 +261,11 @@ impl OrdinaryRuntimeOwner {
         self.verify_original(identity)?;
         if self.metadata_started || self.first_input.claimed || !self.metadata_environment {
             return Err(invalid("Original startup metadata was already claimed"));
+        }
+        if self.guarded.as_ref().is_some_and(|launch| {
+            provider != crate::ProviderKind::Codex || codex_home != launch.codex_home()
+        }) {
+            return Err(invalid("Original guarded configuration identity changed"));
         }
         self.metadata_started = true;
         let protocol: Box<dyn MetadataProtocol> = match provider {

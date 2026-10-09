@@ -299,6 +299,41 @@ impl Send {
         spec: codeswitch_providers::runner::CommandSpec,
         codex_home: PathBuf,
     ) -> Result<codeswitch_orchestrator::ordinary_history::PreparedOrdinaryStartup> {
+        let input = self.startup_input(current)?;
+        self.backend
+            .service
+            .prepare_ordinary_history_startup(
+                &self.backend.session,
+                &self.native,
+                profile,
+                spec,
+                codex_home,
+                input,
+            )
+            .map_err(|e| e.to_string())
+    }
+    pub(super) fn prepare_guarded_startup(
+        &self,
+        current: &Backend,
+        profile: codeswitch_orchestrator::admission::conversation::RetainedConversationProfile,
+        launch: codeswitch_orchestrator::admission::conversation::egress::NativeGuardedLaunch,
+    ) -> Result<codeswitch_orchestrator::ordinary_history::PreparedOrdinaryStartup> {
+        let input = self.startup_input(current)?;
+        self.backend
+            .service
+            .prepare_guarded_ordinary_history_startup(
+                &self.backend.session,
+                &self.native,
+                profile,
+                launch,
+                input,
+            )
+            .map_err(|e| e.to_string())
+    }
+    fn startup_input(
+        &self,
+        current: &Backend,
+    ) -> Result<codeswitch_providers::ordinary_runtime_owner::CodexTurnInput> {
         self.check(current)?;
         checked(
             !self.fenced
@@ -311,22 +346,14 @@ impl Send {
         if let Some(tools) = tools.as_array_mut() {
             tools.retain(|v| v["name"] != "propose_parallel_tasks");
         }
-        self.backend
-            .service
-            .prepare_ordinary_history_startup(
-                &self.backend.session,
-                &self.native,
-                profile,
-                spec,
-                codex_home,
-                codeswitch_providers::ordinary_runtime_owner::CodexTurnInput {
-                    prompt: self.prompt.context.clone(),
-                    model: self.launch_settings.model.clone(),
-                    effort: self.launch_settings.effort.clone(),
-                    coordinator_tools: tools,
-                },
-            )
-            .map_err(|e| e.to_string())
+        Ok(
+            codeswitch_providers::ordinary_runtime_owner::CodexTurnInput {
+                prompt: self.prompt.context.clone(),
+                model: self.launch_settings.model.clone(),
+                effort: self.launch_settings.effort.clone(),
+                coordinator_tools: tools,
+            },
+        )
     }
     pub(super) fn retain_startup(
         &mut self,
