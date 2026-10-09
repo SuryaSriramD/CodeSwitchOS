@@ -1,0 +1,31 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+Private runner staged: 19fb6c14c8bf793a8edc573c8b09ff9ea250a5fe7d3df763860e7dff8e0e59ab
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0433]: cannot find type `Uuid` in this scope
+  --> apps/desktop/src-tauri/src/supervisor_dispatch_tests.rs:45:60
+   |
+45 |         .admit(crate::native_activity::Family::Supervisor, Uuid::new_v4())
+   |                                                            ^^^^ use of undeclared type `Uuid`
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `codeswitch-desktop` (lib test) due to 1 previous error

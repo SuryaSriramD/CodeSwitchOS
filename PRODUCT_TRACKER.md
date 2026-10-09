@@ -6,6 +6,8 @@ Updated: 9 October 2026
 
 ## Current completion baseline
 
+Native attempt 68 on exact source `f4f5f32` passed formatting and stopped at a missing UUID import in the updated supervisor fixture. The import is corrected with all assertions intact. Source snapshots are unchanged and all runtime suites remain **not run**. [Retained compile result](docs/verification/product-completion-20261008/integrated-native-attempt68/result.json).
+
 Native attempt 67 on exact source `a544953` passed formatting and stopped compiling two older desktop fixtures: one lacked the new release broker, and one still used the prior supervisor ticket fields. Fixtures now use the same activity owner and the actual original supervisor admission; retained-loss assertions remain unchanged. Source snapshots are unchanged and all runtime suites remain **not run**. [Retained compile result](docs/verification/product-completion-20261008/integrated-native-attempt67/result.json).
 
 Native attempt 66 on exact source `1357215` passed formatting and stopped at strict Clippy on a manually implemented no-op task waker. The polling code now uses the standard no-op waker without changing task custody or settlement. Source snapshots are unchanged; all runtime scopes remain **not run**. [Retained lint result](docs/verification/product-completion-20261008/integrated-native-attempt66/result.json).

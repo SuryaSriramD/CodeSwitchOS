@@ -1,4 +1,5 @@
 use super::*;
+use uuid::Uuid;
 fn request() -> PrepareSupervisorRequest {
     serde_json::from_value(serde_json::json!({"commandId":"supervisor-original","selection":{"expectedProjectId":"00000000-0000-0000-0000-000000000001","expectedSelectionRevision":1,"expectedTeamId":"00000000-0000-0000-0000-000000000002"},"expectedTeamRevision":1,"purpose":{"type":"planning","expectedObjectiveRevision":1,"expectedDraftRevision":0}})).unwrap()
 }
