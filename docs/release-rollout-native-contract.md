@@ -1,26 +1,28 @@
 # Native release planning and cohort enrollment
 
-This is the proposed storage contract for the next release producer. It is not
-an implemented enrollment issuer, startup hook or update activation path. Store
-schema remains 9. The implemented addition in this slice is guarded original
-installed-owner revalidation and an inert manifest-planning read under the same
-Store dispatch guard. Three source fixtures exercise the guard and planning
-boundary; no native qualification or installed application operation ran here.
+The source now includes the storage enrollment and current-base borrow described
+below, alongside guarded original installed-owner revalidation and inert manifest
+planning. It has no desktop enrollment caller or update activation path. Store
+schema remains 9. The new storage slice has 14 authored metadata-only fixtures;
+none were run in this checkout. Earlier guarded verifier/planner fixtures remain
+subject to central native qualification. No installed application operation ran
+here.
 
 ## Existing evidence and its limits
 
 `execution.continuity.anchor.v1` authenticates whether the original schema-9
 bootstrap began from schema zero. That `FreshStore` value survives encrypted
 backup and restore. It cannot attest that this launch created the database.
-`DispatchGate::open` currently opens with `O_CREAT`, and `migrate` does not return
-an original-creation witness. Checking a missing enrollment projection cannot
-fill that gap.
+The centrally owned current-open `FreshStoreCreation` addition instead requires
+both exclusive database-leaf creation and this same Store's original successful
+schema-zero bootstrap. Checking a missing enrollment projection cannot replace
+that witness. This source depends on that reviewed storage addition.
 
 Native startup retains the actual base lock and, for an authenticated restored
 selection, the selected lock. `UpgradeBackupSource` already checks those exact
 descriptors, authenticated selection, original Store instance and database
 identity. Its backup authority must not be repurposed as enrollment authority.
-The planned issuer should reuse those checks with its own narrow purpose.
+`CurrentReleaseBase` reuses those checks with its own narrow purpose.
 
 The assignment is explicitly **per application profile/encryption key**, not a
 globally unique installation identifier. A versioned, domain-separated keyed
@@ -28,11 +30,12 @@ cohort identifier can remain stable when a database is deleted and recreated
 under the same key. It must not expose the key, randomly reroll on missing rows,
 or imply that the application has never been installed before.
 
-## Proposed minimal storage API
+## Storage API
 
-Names below are proposals pending the parent's storage assignment and review.
-No release-side generic trait, Boolean, path or serialized stand-in will be
-accepted while that producer is absent.
+The new files are `release_cohort.rs`, its metadata-only fixtures, and the
+`backup_live_source` child `backup_release_base.rs`. Central module/export and
+internal visibility changes are supplied separately for integration. No generic
+trait, Boolean, path or serialized stand-in constructs a current cohort.
 
 1. A private `FreshStoreCreation` witness is made only by storage's actual
    exclusive creation of the original database leaf and successful schema-zero
@@ -52,7 +55,7 @@ accepted while that producer is absent.
    first-open anchor and stable per-key cohort identifier. Both exact original
    and current head/inventory must authenticate together. Retained command-only
    or inventory-only anchors, one-sided loss, disagreement or missing bodies
-   require recovery. Ordinary schema-9 commit/P/Q machinery should perform the
+   require recovery. Ordinary schema-9 commit/P/Q machinery performs the
    atomic write; original receipts are never rewritten.
 4. A retained original enrollment read returns historical evidence only. A
    separate non-Clone `CurrentReleaseCohort` borrow requires exact current
@@ -61,6 +64,32 @@ accepted while that producer is absent.
    cohort record. Every use rechecks physical Store/selection identity and
    original enrollment evidence. It grants no inference, backup, download or
    install authority.
+
+`Store::release_base_with_dispatch` borrows the actual Store and original typed
+base lease. A stable bounded 4096-entry root listing refuses any `restored-stores`,
+`activation.enc`, `active-store.enc` or `.active-store-*` survivor, even if the
+active selection pointer was deleted. Present selection envelopes authenticate
+before refusal. The retained no-follow `projects.db` identity must equal the
+original DispatchGate database, and the lock/root/selection recheck occurs on
+every use. This is deliberately conservative: an empty restored-stores directory
+also requires recovery rather than enabling updates.
+
+`prepare_release_cohort_enrollment` consumes creation and base owners and fixes
+an internal UUID before writing. `ReleaseCohortEnrollment::persist` spends its
+single attempt before all checks and the first commit. Errors and lost replies
+allow only `inspect_original`, which performs no commit and returns historical
+metadata. A separate `current_release_cohort` call needs the live base borrow;
+an inspection value is not an input. The immutable record and exact protected Q,
+events and private write footprint authenticate in one read transaction. The
+read-only internal duplicate authenticator is reused without a duplicate commit
+or a global history scan. An unrelated later original does not replace this
+enrollment's receipt.
+
+The cohort UUID uses the first 128 bits of HMAC-SHA256 under the retained Store
+key with the fixed domain `CodeSwitchOS/release-cohort/per-profile-encryption-key/v1`
+and a trailing NUL, encoded with the UUID variant and custom version 8 bits. New
+request UUIDs do not change that assignment. The record contains only format,
+request/cohort IDs, explicit per-key semantics and original anchor digest.
 
 Missing enrollment on an ordinary reopened or legacy Store stays unavailable.
 This limited slice must not quietly enroll those stores, reopen a missed first
@@ -94,7 +123,7 @@ The new `verified_with_dispatch`, `revalidate_with_dispatch` and
 borrowed/owned verifier APIs retain their behavior. The internal
 `plan_with_dispatch` accepts only a Store-validated guard and remains inert.
 
-## Required source fixtures for the proposed producer
+## Source fixture scope
 
 Cover genuine exclusive creation versus ordinary reopen and schema upgrade;
 authenticated restored selection with copied `FreshStore`/cohort history;
@@ -105,3 +134,10 @@ created databases; and changed selection/physical database during a retained
 borrow. No test should use a fabricated positive freshness flag or an old
 serialized receipt as a replacement capability. Actual user-store backup,
 restore, signing, download and installation remain outside this source work.
+The creation/upgrade distinction belongs to the centrally owned creation suite;
+the 14 new cohort fixtures cover the live join, same-key stability, reopen and
+lost owner, before/after-commit faults, foreign Store/guard/lock, authenticated and
+orphan restore markers, database replacement, retained-only originals, missing Q
+or footprint, altered event/content and stable reads after later unrelated writes.
+The typed installed-owner/cohort planner join remains the next integration step
+after storage contract review; no desktop caller is enabled by this checkpoint.
