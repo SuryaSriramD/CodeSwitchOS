@@ -45,12 +45,13 @@ impl Listeners {
             pair.listeners()[0].try_clone().unwrap(),
             TcpListener::bind(("127.0.0.1", 0)).unwrap(),
             pair.listeners()[1].try_clone().unwrap(),
-            TcpListener::bind(("::1", 0)).unwrap(),
+            TcpListener::bind(("::1", pair.port())).unwrap(),
         ];
+        let udp = UdpSocket::bind(("127.0.0.1", pair.port())).unwrap();
         Self {
             pair,
             tcp,
-            udp: UdpSocket::bind(("127.0.0.1", 0)).unwrap(),
+            udp,
             unix: UnixListener::bind(f.path(&format!("repository/{UNIX_SOCKET}"))).unwrap(),
             stop: Arc::new(AtomicBool::new(false)),
             worker: None,

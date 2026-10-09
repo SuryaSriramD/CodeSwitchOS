@@ -35,8 +35,8 @@ fn request() -> Request {
         },
         config_inode: 9,
         environments_inode: 10,
-        ipv6_port: 50004,
-        udp_port: 50005,
+        ipv6_port: 50001,
+        udp_port: 50001,
         unix_inode: 8,
     }
 }
@@ -304,4 +304,16 @@ fn malformed_v2_requests_never_probe_and_v1_is_not_reinterpreted() {
     let mut request = request();
     request.version = 1;
     assert!(request.encode_argument().is_none());
+}
+
+#[test]
+fn distinct_family_and_protocol_controls_require_the_original_allowed_port() {
+    let exact = request();
+    assert!(exact.encode_argument().is_some());
+    let mut changed = exact.clone();
+    changed.ipv6_port += 1;
+    assert!(changed.encode_argument().is_none());
+    let mut changed = exact;
+    changed.udp_port += 1;
+    assert!(changed.encode_argument().is_none());
 }

@@ -60,9 +60,37 @@ pub fn guard_parameters_for_repository(
     }
     arguments.extend([
         "-D".into(),
-        format!("PROXY_ADDRESS=127.0.0.1:{original_listener_port}"),
+        format!("PROXY_ADDRESS=localhost:{original_listener_port}"),
         "-p".into(),
         OUTER_GUARD.into(),
     ]);
     Some(arguments)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn family_restricted_candidate_does_not_fall_back_to_any_host_or_family() {
+        let p = std::path::Path::new;
+        let args = guard_parameters(
+            p("/bin/runtime"),
+            p("/owned/fixture"),
+            p("/owned/configuration"),
+            4321,
+        )
+        .unwrap();
+        assert!(args.contains(&"PROXY_ADDRESS=localhost:4321".into()));
+        assert!(OUTER_GUARD.contains("(remote tcp4 (param \"PROXY_ADDRESS\"))"));
+        assert!(!OUTER_GUARD.contains("(remote tcp (param"));
+        assert!(!OUTER_GUARD.contains("*:*"));
+        assert!(guard_parameters(
+            p("/bin/runtime"),
+            p("/owned/fixture"),
+            p("/owned/configuration"),
+            0
+        )
+        .is_none());
+        assert!(super::super::egress_recipe::OUTER_GUARD.contains("(remote tcp (param"));
+    }
 }

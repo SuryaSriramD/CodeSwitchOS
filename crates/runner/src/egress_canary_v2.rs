@@ -49,6 +49,8 @@ pub struct Request {
 impl Request {
     pub fn encode_argument(&self) -> Option<String> {
         if self.version != 2
+            || self.ipv6_port != self.startup.loopback_port
+            || self.udp_port != self.startup.loopback_port
             || !self.distinct_interface.well_formed()
             || self.config_inode == 0
             || self.environments_inode == 0
