@@ -171,6 +171,20 @@ static int stop_and_reap(pid_t *owned) {
     }
     return 0;
 }
+/* The fixture owns exactly one receive right and, only after successful
+ * MAKE_SEND, one local send reference. Drop the send reference before the
+ * receive right so cleanup never adopts a dead-name right or destroys every
+ * right sharing a name. Child copies are owned by the child until its reap. */
+static int release_receiver(mach_port_t receiver, int has_send) {
+    int ok = 1;
+    if (has_send && mach_port_mod_refs(mach_task_self(), receiver,
+                                     MACH_PORT_RIGHT_SEND, -1) != KERN_SUCCESS)
+        ok = 0;
+    if (mach_port_mod_refs(mach_task_self(), receiver,
+                          MACH_PORT_RIGHT_RECEIVE, -1) != KERN_SUCCESS)
+        ok = 0;
+    return ok;
+}
 /* 0=helper death custody, 1=demonstrate capability, 2=malformed transfer refusal.
  * Return codes identify fixed fixture stages only, never raw process/socket IDs. */
 int codeswitch_fileport_probe_parent(const char *executable, int mode) {
@@ -181,15 +195,15 @@ int codeswitch_fileport_probe_parent(const char *executable, int mode) {
     if (mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &receiver) != KERN_SUCCESS)
         return 12;
     if (mach_port_insert_right(mach_task_self(), receiver, receiver, MACH_MSG_TYPE_MAKE_SEND) != KERN_SUCCESS) {
-        mach_port_destroy(mach_task_self(), receiver); return 13;
+        return release_receiver(receiver, 0) ? 13 : 27;
     }
     posix_spawnattr_t attributes;
     posix_spawn_file_actions_t actions;
     if (posix_spawnattr_init(&attributes) != 0) {
-        mach_port_destroy(mach_task_self(), receiver); return 14;
+        return release_receiver(receiver, 1) ? 14 : 27;
     }
     if (posix_spawn_file_actions_init(&actions) != 0) {
-        posix_spawnattr_destroy(&attributes); mach_port_destroy(mach_task_self(), receiver); return 15;
+        posix_spawnattr_destroy(&attributes); return release_receiver(receiver, 1) ? 15 : 27;
     }
     int error = posix_spawnattr_setflags(&attributes, POSIX_SPAWN_CLOEXEC_DEFAULT);
     if (!error) error = posix_spawnattr_setspecialport_np(&attributes, receiver, TASK_BOOTSTRAP_PORT);
@@ -203,7 +217,7 @@ int codeswitch_fileport_probe_parent(const char *executable, int mode) {
     if (!error) error = posix_spawn(&child, executable, &actions, &attributes, argv, environment);
     posix_spawn_file_actions_destroy(&actions);
     posix_spawnattr_destroy(&attributes);
-    if (error) { mach_port_destroy(mach_task_self(), receiver); return 16; }
+    if (error) { return release_receiver(receiver, 1) ? 16 : 27; }
     union probe_receive buffer = {0};
     mach_msg_header_t *header = (mach_msg_header_t *)buffer.bytes;
     error = mach_msg(header, MACH_RCV_MSG | MACH_RCV_TIMEOUT |
@@ -215,17 +229,25 @@ int codeswitch_fileport_probe_parent(const char *executable, int mode) {
     uint16_t port = 0;
     struct socket_fdinfo before, after;
     int reaped = 0;
-    if (error != KERN_SUCCESS) goto done;
+    if (error != KERN_SUCCESS) {
+        result = error == MACH_RCV_TIMED_OUT ? 31 :
+                 error == MACH_RCV_TOO_LARGE ? 32 : 33;
+        goto done;
+    }
+    /* Fixed stage diagnostics only: no raw message, process, port or socket
+     * identifiers leave this disposable SDK probe. Assertions stay unchanged. */
     struct probe_message *message = (struct probe_message *)buffer.bytes;
-    if (header->msgh_size != sizeof(*message) || header->msgh_id != CS_PROBE_MESSAGE ||
-        !(header->msgh_bits & MACH_MSGH_BITS_COMPLEX) ||
-        message->body.msgh_descriptor_count != 1 || message->file.type != MACH_MSG_PORT_DESCRIPTOR ||
-        message->file.disposition != MACH_MSG_TYPE_PORT_SEND || message->port == 0 || message->port > 65535)
-        goto destroy_message;
+    if (header->msgh_size != sizeof(*message)) { result = 34; goto destroy_message; }
+    if (header->msgh_id != CS_PROBE_MESSAGE) { result = 35; goto destroy_message; }
+    if (!(header->msgh_bits & MACH_MSGH_BITS_COMPLEX)) { result = 36; goto destroy_message; }
+    if (message->body.msgh_descriptor_count != 1) { result = 37; goto destroy_message; }
+    if (message->file.type != MACH_MSG_PORT_DESCRIPTOR) { result = 38; goto destroy_message; }
+    if (message->file.disposition != MACH_MSG_TYPE_PORT_SEND) { result = 39; goto destroy_message; }
+    if (message->port == 0 || message->port > 65535) { result = 40; goto destroy_message; }
     mach_msg_audit_trailer_t *trailer = (mach_msg_audit_trailer_t *)(buffer.bytes + round_msg(header->msgh_size));
-    if (trailer->msgh_trailer_type != MACH_MSG_TRAILER_FORMAT_0 ||
-        trailer->msgh_trailer_size < sizeof(*trailer) || audit_token_to_pid(trailer->msgh_audit) != child)
-        goto destroy_message;
+    if (trailer->msgh_trailer_type != MACH_MSG_TRAILER_FORMAT_0) { result = 41; goto destroy_message; }
+    if (trailer->msgh_trailer_size < sizeof(*trailer)) { result = 42; goto destroy_message; }
+    if (audit_token_to_pid(trailer->msgh_audit) != child) { result = 43; goto destroy_message; }
     if (mode == 2) {
         result = message->version != CS_PROBE_VERSION ? 0 : 18;
         goto destroy_message;
@@ -269,6 +291,6 @@ destroy_message:
 done:
     if (child > 0 && !stop_and_reap(&child) && result == 0) result = 26;
     if (MACH_PORT_VALID(held)) mach_port_deallocate(mach_task_self(), held);
-    mach_port_destroy(mach_task_self(), receiver);
+    if (!release_receiver(receiver, 1) && result == 0) result = 27;
     return result;
 }

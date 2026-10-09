@@ -27,10 +27,26 @@ mod tests {
     fn probe(mode: i32) {
         let executable = std::env::current_exe().unwrap();
         let executable = CString::new(executable.as_os_str().as_bytes()).unwrap();
+        let result = unsafe { codeswitch_fileport_probe_parent(executable.as_ptr(), mode) };
+        let stage = match result {
+            31 => "receive timed out",
+            32 => "receive message exceeds fixed bound",
+            33 => "receive failed",
+            34 => "message size differs",
+            35 => "message kind differs",
+            36 => "message lacks complex descriptor form",
+            37 => "descriptor count differs",
+            38 => "descriptor type differs",
+            39 => "received right disposition differs",
+            40 => "claimed listener port is invalid",
+            41 => "audit trailer type differs",
+            42 => "audit trailer is incomplete",
+            43 => "audit sender is not the original child",
+            _ => "other fixed probe stage",
+        };
         assert_eq!(
-            unsafe { codeswitch_fileport_probe_parent(executable.as_ptr(), mode) },
-            0,
-            "fixed fileport probe stage failed; no containment qualification"
+            result, 0,
+            "fixed fileport probe failed at {stage}; no containment qualification"
         );
     }
 
