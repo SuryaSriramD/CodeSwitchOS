@@ -161,19 +161,20 @@ fn linked_copy_added_after_original_human_admission_keeps_alias_fence() {
 #[test]
 fn human_group_view_cannot_substitute_another_snapshot_or_core() {
     let f = Fixture::new(true);
-    let binding = f
+    let resolved = f
         .service
         .resolve_working_copy(&f.session, f.project, "original")
-        .unwrap()
-        .binding;
+        .unwrap();
     let _human = f
         .service
-        .reserve_human_working_copy_writer(&f.session, &binding, Uuid::new_v4())
+        .reserve_human_working_copy_writer(&f.session, &resolved.binding, Uuid::new_v4())
         .unwrap();
     let state = ExecutionAuthority::new(&f.service.store)
         .snapshot()
         .unwrap();
-    let physical = scopes(&f.root).unwrap();
+    // Match the canonical native root used by admission. A lexical tempfile
+    // alias plus Git's canonical root would duplicate the same physical scope.
+    let physical = scopes(&resolved.root).unwrap();
     let group = HumanWorkspaceGroup::observe(&state, &f.session, f.project, &physical).unwrap();
     let original = &state.direct_chat_runs[&_human.run_id].leases[0];
     assert!(group.allows(original));
