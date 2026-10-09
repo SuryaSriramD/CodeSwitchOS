@@ -1,6 +1,23 @@
-//! Guard-bound original installed inputs for a future typed planner join.
+//! Guard-bound original installed inputs and current cohort for inert planning.
 //! This supplies no rollout enrollment, installation input or callback grant.
 use super::*;
+use codeswitch_storage::CurrentReleaseCohort;
+
+impl IdentityGate<'_> {
+    /// Joins the original current Core to storage's exact live base selection.
+    /// This check alone says nothing about installed signatures or execution.
+    fn rollout_id_with_dispatch(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        cohort: &CurrentReleaseCohort<'_, '_>,
+    ) -> Result<Uuid> {
+        self.run_with_dispatch(dispatch, || {
+            cohort
+                .cohort_id_with_dispatch(self.store.get(), dispatch)
+                .map_err(persist)
+        })
+    }
+}
 
 impl<'s> InstalledIdentityVerifier<'s> {
     /// Borrows only the original verified owner while the caller holds this
@@ -22,6 +39,45 @@ impl<'s> InstalledIdentityVerifier<'s> {
 }
 
 impl VerifiedInstalledRelease<'_, '_> {
+    /// Derives inert rollout planning inputs from the two original native
+    /// owners. Saved observations, paths and caller-built installation metadata
+    /// are not inputs. Production publisher trust remains a separate fixed gate.
+    /// No download, replacement or installation capability escapes this call.
+    pub fn plan_with_cohort(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        cohort: &CurrentReleaseCohort<'_, '_>,
+        backup: Option<&super::super::AuthenticatedBackupObservation>,
+    ) -> Result<super::super::UpdatePlan> {
+        self.revalidate_with_dispatch(dispatch)?;
+        let rollout_id = self.owner.gate.rollout_id_with_dispatch(dispatch, cohort)?;
+        let installed = super::super::NativeInstallation {
+            release_sequence: self.owner.resource.release_sequence,
+            version: self.owner.resource.version,
+            channel: self.owner.resource.channel,
+            // LoadedImage exists only after the actual current aarch64 macOS
+            // image and both held application/helper architectures agree.
+            platform: super::super::ReleasePlatform::MacosAarch64,
+            macos_version: self.owner.image.macos_version,
+            rollout_id,
+        };
+        let service =
+            super::super::ReleaseUpdateService::new(self.owner.gate.store.get(), installed);
+        let plan = service.plan_with_dispatch(dispatch, backup, super::super::now)?;
+        self.revalidate_with_dispatch(dispatch)?;
+        if self.owner.gate.rollout_id_with_dispatch(dispatch, cohort)? != rollout_id {
+            return Err(refusal("the original current rollout identity changed"));
+        }
+        // Physical owner checks can take time. Reauthenticate the same current
+        // manifest and its expiry after them, without reacquiring dispatch or
+        // accepting another manifest/plan as an implicit retry.
+        let current = service.plan_with_dispatch(dispatch, backup, super::super::now)?;
+        if current != plan || current.execution_available {
+            return Err(refusal("the original inert release plan changed"));
+        }
+        self.owner.gate.run_with_dispatch(dispatch, || Ok(current))
+    }
+
     /// Historical observation revalidation only. A separately issued live
     /// original enrollment/selection borrow remains necessary for planning.
     pub fn revalidate_with_dispatch(&self, dispatch: &DispatchGuard<'_>) -> Result<()> {
@@ -53,3 +109,7 @@ impl VerifiedInstalledRelease<'_, '_> {
         })
     }
 }
+
+#[cfg(test)]
+#[path = "installed_identity_cohort_tests.rs"]
+mod tests;
