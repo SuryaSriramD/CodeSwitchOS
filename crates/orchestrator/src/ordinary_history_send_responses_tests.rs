@@ -133,3 +133,34 @@ fn responses_gate_foreign_process_and_control_cannot_adopt_original_transmission
     activate(&mut f, &mut gate, original).unwrap();
     f.assert_held();
 }
+
+#[test]
+fn original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute() {
+    let mut f = sent();
+    let foreign = sent();
+    let mut gate = NativeResponsesGate::prepare().unwrap();
+    gate.take_configuration().unwrap();
+    let original = activation(&f, &gate);
+    activate(&mut f, &mut gate, original).unwrap();
+    let peer = gate.fixture_attach_connected_tls();
+    assert!(!peer.client_closed());
+
+    foreign.owner.cancellation_control().request_stop();
+    pump(&mut f, &mut gate).unwrap();
+    assert!(!peer.client_closed());
+    assert!(!f.owner.cancellation_control().requested());
+
+    f.owner.cancellation_control().request_stop();
+    assert!(pump(&mut f, &mut gate).is_err());
+    let deadline = Instant::now() + Duration::from_secs(1);
+    while !peer.client_closed() {
+        assert!(Instant::now() < deadline);
+        thread::yield_now();
+    }
+    assert!(!gate.complete());
+    assert!(gate.poll_cleanup().unwrap());
+    assert!(pump(&mut f, &mut gate).is_err());
+    let retry = activation(&f, &gate);
+    assert!(activate(&mut f, &mut gate, retry).is_err());
+    f.assert_held();
+}
