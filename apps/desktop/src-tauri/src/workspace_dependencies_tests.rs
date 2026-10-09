@@ -275,7 +275,7 @@ fn duplicate_native_start_keeps_original_callback_and_its_retained_resources() {
     let drop_count = Arc::clone(&held);
     let (dependency, _) = entry(false, false);
     executor
-        .launch_kind(job(), Some(dependency), move |_, _, controls, _| {
+        .launch_kind(job(), Some(dependency), None, move |_, _, controls, _| {
             let _original = Retain(drop_count);
             count.fetch_add(1, Ordering::Relaxed);
             while !controls.turn.load(Ordering::Acquire) {
@@ -291,7 +291,7 @@ fn duplicate_native_start_keeps_original_callback_and_its_retained_resources() {
     }
     let (dependency, _) = entry(false, false);
     executor
-        .launch_kind(job(), Some(dependency), |_, _, _, _| {
+        .launch_kind(job(), Some(dependency), None, |_, _, _, _| {
             panic!("duplicate owner must never launch")
         })
         .unwrap();
@@ -308,7 +308,9 @@ fn changed_selection_cannot_replace_existing_owner_request() {
     let (mut changed, _) = entry(false, false);
     changed.request.selected.artifact.revision = 2;
     assert!(executor
-        .launch_kind(job(), Some(changed), |_, _, _, _| panic!("no replacement"))
+        .launch_kind(job(), Some(changed), None, |_, _, _, _| panic!(
+            "no replacement"
+        ))
         .is_err());
     assert_eq!(
         executor.dependency_views().unwrap()[0]
@@ -644,6 +646,7 @@ fn retained_session_wait_keeps_lock_and_status_available_until_exact_stop() {
         .launch_kind(
             initial,
             Some(dependency),
+            None,
             move |executor, id, controls, _receiver| {
                 let _original_lock = lock;
                 controls.attempt.store(true, Ordering::Release);

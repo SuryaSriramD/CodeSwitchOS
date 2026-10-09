@@ -1,0 +1,170 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:184:9: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   184 |         mach_port_destroy(mach_task_self(), receiver); return 13;
+warning: codeswitch-providers@0.1.0:       |         ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:189:9: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   189 |         mach_port_destroy(mach_task_self(), receiver); return 14;
+warning: codeswitch-providers@0.1.0:       |         ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:192:47: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   192 |         posix_spawnattr_destroy(&attributes); mach_port_destroy(mach_task_self(), receiver); return 15;
+warning: codeswitch-providers@0.1.0:       |                                               ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:206:18: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   206 |     if (error) { mach_port_destroy(mach_task_self(), receiver); return 16; }
+warning: codeswitch-providers@0.1.0:       |                  ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:272:5: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   272 |     mach_port_destroy(mach_task_self(), receiver);
+warning: codeswitch-providers@0.1.0:       |     ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: 5 warnings generated.
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.66s
+Private runner staged: 47914a6ffdbf173c5986d7d3c349d078aeb8c0b634215196c1f3a21dbda397ec
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:184:9: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   184 |         mach_port_destroy(mach_task_self(), receiver); return 13;
+warning: codeswitch-providers@0.1.0:       |         ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:189:9: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   189 |         mach_port_destroy(mach_task_self(), receiver); return 14;
+warning: codeswitch-providers@0.1.0:       |         ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:192:47: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   192 |         posix_spawnattr_destroy(&attributes); mach_port_destroy(mach_task_self(), receiver); return 15;
+warning: codeswitch-providers@0.1.0:       |                                               ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:206:18: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   206 |     if (error) { mach_port_destroy(mach_task_self(), receiver); return 16; }
+warning: codeswitch-providers@0.1.0:       |                  ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: src/ordinary_endpoint_fileport_probe.c:272:5: warning: 'mach_port_destroy' is deprecated: first deprecated in macOS 12.0 - Inherently unsafe API: instead manage rights with mach_port_destruct(), mach_port_deallocate() or mach_port_mod_refs() [-Wdeprecated-declarations]
+warning: codeswitch-providers@0.1.0:   272 |     mach_port_destroy(mach_task_self(), receiver);
+warning: codeswitch-providers@0.1.0:       |     ^
+warning: codeswitch-providers@0.1.0: /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/mach/mach_port.h:150:15: note: 'mach_port_destroy' has been explicitly marked deprecated here
+warning: codeswitch-providers@0.1.0:   150 | kern_return_t mach_port_destroy
+warning: codeswitch-providers@0.1.0:       |               ^
+warning: codeswitch-providers@0.1.0: 5 warnings generated.
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0282]: type annotations needed
+   --> apps/desktop/src-tauri/src/workspace_dependencies_tests.rs:278:59
+    |
+278 |         .launch_kind(job(), Some(dependency), move |_, _, controls, _| {
+    |                                                           ^^^^^^^^
+...
+281 |             while !controls.turn.load(Ordering::Acquire) {
+    |                    -------- type must be known at this point
+    |
+help: consider giving this closure parameter an explicit type
+    |
+278 |         .launch_kind(job(), Some(dependency), move |_, _, controls: /* Type */, _| {
+    |                                                                   ++++++++++++
+
+error[E0061]: this method takes 4 arguments but 3 arguments were supplied
+   --> apps/desktop/src-tauri/src/workspace_dependencies_tests.rs:294:10
+    |
+294 |           .launch_kind(job(), Some(dependency), |_, _, _, _| {
+    |  __________^^^^^^^^^^^__________________________-
+295 | |             panic!("duplicate owner must never launch")
+296 | |         })
+    | |_________- argument #3 of type `std::option::Option<(native_activity::Ticket, std::sync::Arc<native_activity::resources::Resources>)>` is missing
+    |
+note: method defined here
+   --> apps/desktop/src-tauri/src/workspace_executor.rs:580:8
+    |
+580 |       fn launch_kind(
+    |          ^^^^^^^^^^^
+...
+584 | /         native: Option<(
+585 | |             crate::native_activity::Ticket,
+586 | |             Arc<crate::native_activity::resources::Resources>,
+587 | |         )>,
+    | |__________-
+help: provide the argument
+    |
+294 |         .launch_kind(job(), Some(dependency), /* std::option::Option<(native_activity::Ticket, std::sync::Arc<native_activity::resources::Resources>)> */, |_, _, _, _| {
+    |                                               ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0061]: this method takes 4 arguments but 3 arguments were supplied
+   --> apps/desktop/src-tauri/src/workspace_dependencies_tests.rs:311:10
+    |
+311 |         .launch_kind(job(), Some(changed), |_, _, _, _| panic!("no replacement"))
+    |          ^^^^^^^^^^^                       ------------------------------------- argument #3 of type `std::option::Option<(native_activity::Ticket, std::sync::Arc<native_activity::resources::Resources>)>` is missing
+    |
+note: method defined here
+   --> apps/desktop/src-tauri/src/workspace_executor.rs:580:8
+    |
+580 |       fn launch_kind(
+    |          ^^^^^^^^^^^
+...
+584 | /         native: Option<(
+585 | |             crate::native_activity::Ticket,
+586 | |             Arc<crate::native_activity::resources::Resources>,
+587 | |         )>,
+    | |__________-
+help: provide the argument
+    |
+311 |         .launch_kind(job(), Some(changed), /* std::option::Option<(native_activity::Ticket, std::sync::Arc<native_activity::resources::Resources>)> */, |_, _, _, _| panic!("no replacement"))
+    |                                            ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+error[E0282]: type annotations needed
+   --> apps/desktop/src-tauri/src/workspace_dependencies_tests.rs:647:33
+    |
+647 |             move |executor, id, controls, _receiver| {
+    |                                 ^^^^^^^^
+648 |                 let _original_lock = lock;
+649 |                 controls.attempt.store(true, Ordering::Release);
+    |                 -------- type must be known at this point
+    |
+help: consider giving this closure parameter an explicit type
+    |
+647 |             move |executor, id, controls: /* Type */, _receiver| {
+    |                                         ++++++++++++
+
+Some errors have detailed explanations: E0061, E0282.
+For more information about an error, try `rustc --explain E0061`.
+error: could not compile `codeswitch-desktop` (lib test) due to 4 previous errors
