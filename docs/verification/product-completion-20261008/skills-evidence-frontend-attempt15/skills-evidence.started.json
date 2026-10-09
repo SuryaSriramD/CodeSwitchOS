@@ -1,0 +1,23 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/SkillsHubSave.test.tsx",
+    "src/SkillsHub.test.tsx",
+    "src/skills-hub-api.test.ts",
+    "src/skills-hub-validation.test.ts",
+    "src/CheckpointSearch.test.tsx",
+    "src/CheckpointSearchExport.test.tsx",
+    "src/CheckpointArchiveExport.test.tsx",
+    "src/ChatArchiveExport.test.tsx",
+    "src/checkpoint-search-api.test.ts",
+    "src/ReleasePreparationPanel.test.tsx",
+    "src/ReleaseDownloadPanel.test.tsx",
+    "src/release-download-api.test.ts"
+  ],
+  "startedAt": "2026-10-09T12:04:51.441Z"
+}

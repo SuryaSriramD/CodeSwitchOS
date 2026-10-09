@@ -1,0 +1,35 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/SkillsHubSave.test.tsx",
+    "src/SkillsHub.test.tsx",
+    "src/skills-hub-api.test.ts",
+    "src/skills-hub-validation.test.ts",
+    "src/CheckpointSearch.test.tsx",
+    "src/CheckpointSearchExport.test.tsx",
+    "src/CheckpointArchiveExport.test.tsx",
+    "src/ChatArchiveExport.test.tsx",
+    "src/checkpoint-search-api.test.ts",
+    "src/ReleasePreparationPanel.test.tsx",
+    "src/ReleaseDownloadPanel.test.tsx",
+    "src/release-download-api.test.ts"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  12 passed (12)
+      Tests  132 passed (132)
+   Start at  17:34:54
+   Duration  35.41s (transform 3.44s, setup 25.01s, import 3.29s, tests 12.58s, environment 25.38s)
+

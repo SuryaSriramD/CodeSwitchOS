@@ -1,0 +1,12 @@
+{
+  "command": [
+    "pnpm",
+    "typecheck"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ pnpm --filter @codeswitchos/desktop typecheck
+$ tsc --noEmit

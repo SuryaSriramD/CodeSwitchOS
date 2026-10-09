@@ -1,7 +1,5 @@
 use super::*;
-use codeswitch_orchestrator::{
-    execution::CoreSession, service::CoordinatorService, skills::*, Actor, Command, Operation,
-};
+use codeswitch_orchestrator::{service::CoordinatorService, skills::*, Actor, Command, Operation};
 use codeswitch_storage::{BackupError, BlobStore, CommitInventory, RetainedApplicationLock, Store};
 use std::{
     fs,
