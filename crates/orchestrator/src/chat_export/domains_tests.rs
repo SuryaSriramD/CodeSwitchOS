@@ -2,6 +2,78 @@ use super::*;
 use crate::file_operations::*;
 use crate::native_process_evidence::*;
 
+#[test]
+fn original_version_two_preview_never_selects_later_added_learning_family() {
+    let f = Fixture::new();
+    f.append(1);
+    file(&f, "v2-native.txt");
+    process(&f);
+    let proposal = Uuid::new_v4();
+    let key = format!("learning-proposal:{}:{proposal}", f.project);
+    // Deliberately incomplete candidate must never reach an old v2 reader.
+    // It has a valid candidate index shape/ownership, but cannot authenticate as
+    // an actual staged proposal if v3 selection is accidentally substituted.
+    let body = json!({"request":{"reference":{"projectId":f.project,"proposalId":proposal}}});
+    f.service
+        .store
+        .commit_with_inventory(
+            &key,
+            0,
+            &Uuid::new_v4().to_string(),
+            &body,
+            &[codeswitch_storage::NewEvent::new(
+                &key,
+                "learningProposalStaged",
+                body.clone(),
+            )],
+            &[],
+            &[],
+            &codeswitch_storage::CommitInventory::project(&f.project.to_string(), 1),
+        )
+        .unwrap();
+    let fresh = f
+        .service
+        .prepare_chat_export_preview(&f.session, &f.request())
+        .unwrap();
+    let request = f.request();
+    let mut original = state::load(&f.service, fresh.operation.operation_id)
+        .unwrap()
+        .unwrap();
+    original.format = 2;
+    original.operation_id = request.request_id;
+    original.creation_digest = state::digest(&request).unwrap();
+    original.owner.id = Uuid::new_v4();
+    original
+        .coverage
+        .retain(|v| v.domain != "stagedLearningProposal");
+    let gate = f.service.store.dispatch_guard().unwrap();
+    let core = crate::working_copy::check_session(&f.service, &f.session).unwrap();
+    let lifecycle =
+        crate::project_lifecycle::active_project_fence(&f.service.store, f.project).unwrap();
+    let old = state::create(
+        &f.service,
+        &gate,
+        core,
+        lifecycle.projection_guard,
+        original,
+    )
+    .unwrap();
+    drop(gate);
+    let (ready, entries) = scan(&f, old.work.as_ref().unwrap());
+    assert_eq!(entries.len(), 6);
+    assert!(!entries
+        .iter()
+        .any(|v| v["domain"] == "stagedLearningProposal"));
+    let ArchiveExportPhase::Ready { seal } = ready.state else {
+        panic!("missing old seal")
+    };
+    assert_eq!(seal.format, state::PROJECT_FORMAT_V2);
+    assert!(f
+        .service
+        .read_chat_export_chunk(&f.session, &f.blobs, fresh.work.as_ref().unwrap())
+        .is_err());
+}
+
 fn file(f: &Fixture, path: &str) -> Uuid {
     let snapshot = f.service.snapshot().unwrap();
     let request = FileEntryRequest {

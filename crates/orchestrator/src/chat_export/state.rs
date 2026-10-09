@@ -13,11 +13,13 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 pub(super) const FORMAT: &str = "codeswitchos.ordinary-history.v1";
-pub(super) const PROJECT_FORMAT: &str = "codeswitchos.project-evidence.v2";
+pub(super) const PROJECT_FORMAT_V2: &str = "codeswitchos.project-evidence.v2";
+pub(super) const PROJECT_FORMAT: &str = "codeswitchos.project-evidence.v3";
 pub(super) fn portable_format(version: u32) -> Result<&'static str> {
     match version {
         1 => Ok(FORMAT),
-        2 => Ok(PROJECT_FORMAT),
+        2 => Ok(PROJECT_FORMAT_V2),
+        3 => Ok(PROJECT_FORMAT),
         _ => Err(invalid("Unsupported export version.")),
     }
 }
@@ -232,7 +234,7 @@ impl CoordinatorService {
         let through = self.store.event_sequence_watermark().map_err(persist)?;
         let (coverage, omissions) = coverage();
         let record = Record {
-            format: 2,
+            format: 3,
             operation_id: request.request_id,
             revision: 1,
             creation_digest: requested_digest,
@@ -543,7 +545,7 @@ pub(super) fn load(service: &CoordinatorService, id: Uuid) -> Result<Option<Reco
         revision: latest.result.revision,
     };
     let record: Record = serde_json::from_value(head.value).map_err(persist)?;
-    if ![1, 2].contains(&record.format)
+    if ![1, 2, 3].contains(&record.format)
         || record.operation_id != id
         || record.revision != head.revision
         || record.project_id.is_nil()
@@ -810,7 +812,7 @@ pub(super) fn initial_digest(record: &Record) -> Result<String> {
     )
 }
 pub(super) fn validate_seal(seal: &ArchiveExportPreviewSeal) -> Result<()> {
-    if ![FORMAT, PROJECT_FORMAT].contains(&seal.format.as_str())
+    if ![FORMAT, PROJECT_FORMAT_V2, PROJECT_FORMAT].contains(&seal.format.as_str())
         || seal.project_id.is_nil()
         || !valid_hash(&seal.evidence_digest)
         || !valid_hash(&seal.preview_digest)
@@ -830,7 +832,8 @@ fn coverage() -> (Vec<ArchiveExportCoverage>, Vec<String>) {
         ArchiveExportCoverage { domain:"nativeFileOperation".into(), status:"selected".into(), reason:"Original native Explorer intent, start and result observations with authenticated project ownership.".into() },
         ArchiveExportCoverage { domain:"nativeCheckObservation".into(), status:"selected".into(), reason:"Original single-check native observations, frozen definitions/runtime identities and retained output references.".into() },
         ArchiveExportCoverage { domain:"nativeProcessObservation".into(), status:"selected".into(), reason:"Original native terminal/task launch and leader observations; no reconstructed shell transcripts.".into() },
-        ArchiveExportCoverage { domain:"otherProjectDomains".into(), status:"notIncluded".into(), reason:"Memory versions, checkpoints outside canonical chat, imported collections, editor saves, repository contents, credentials and executable grants are omitted.".into() },
+        ArchiveExportCoverage { domain:"stagedLearningProposal".into(), status:"selected".into(), reason:"Original versioned user-staged memory and Skill proposals, authenticated candidate bodies when available, original source references and explicit omissions; no promotion or active-selection claim.".into() },
+        ArchiveExportCoverage { domain:"otherProjectDomains".into(), status:"notIncluded".into(), reason:"Active memory selections and controls, checkpoints outside canonical chat, imported collections, editor saves, repository contents, credentials and executable grants are omitted.".into() },
     ], vec![
         "Only schema-1 events with authenticated exclusive project attribution in the selected domains are included. Missing/ambiguous legacy ownership, shared events and unsupported event versions are omitted; available candidates must authenticate against their original commands.".into(),
         "Raw provider bytes are included only when originally retained as permitted redacted evidence. Native observations include explicit content/output omissions and do not assert current file state or descendant settlement.".into(),

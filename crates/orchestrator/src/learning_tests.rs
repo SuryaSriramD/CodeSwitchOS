@@ -1316,3 +1316,6 @@ fn learning_two_connections_publish_one_original_candidate_after_both_stage_blob
         .unwrap()
     );
 }
+
+#[path = "learning_export_tests.rs"]
+mod export_tests;

@@ -1,5 +1,96 @@
 use super::*;
 use serde_json::json;
+fn learning(store: &Store, project: Uuid, owner: Uuid) -> u64 {
+    let id = Uuid::new_v4();
+    let proposal = Uuid::new_v4();
+    let key = format!("learning-proposal:{project}:{proposal}");
+    let value = json!({"request":{"commandId":id,"reference":{"projectId":project,"proposalId":proposal,"version":1}}});
+    store
+        .commit_with_inventory(
+            &key,
+            0,
+            &id.to_string(),
+            &value,
+            &[NewEvent::new(&key, "learningProposalStaged", value.clone())],
+            &[],
+            &[],
+            &CommitInventory::project(&owner.to_string(), 1),
+        )
+        .unwrap()
+        .first_sequence
+        .unwrap()
+}
+
+#[test]
+fn version_three_learning_selection_scopes_before_limit_and_preserves_version_two() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(dir.path().join("learning-page.db"), &[59; 32]).unwrap();
+    let project = Uuid::new_v4();
+    let other = Uuid::new_v4();
+    for _ in 0..19 {
+        learning(&store, other, other);
+        learning(&store, project, other);
+    }
+    let first = learning(&store, project, project);
+    let chat = append(&store, project, project, "ordinaryChatEvidence", "observed");
+    let second = learning(&store, project, project);
+    let through = store.event_sequence_watermark().unwrap();
+    learning(&store, project, project);
+    let mut after = 0;
+    let mut sequences = vec![];
+    loop {
+        let page = store
+            .project_evidence_events_page_v3(&project.to_string(), after, through, 1)
+            .unwrap();
+        assert!(page.events.len() <= 1);
+        sequences.extend(page.events.into_iter().map(|v| v.sequence));
+        after = page.next_sequence;
+        if !page.has_more {
+            break;
+        }
+    }
+    assert_eq!(sequences, [first, chat, second]);
+    let old = store
+        .project_evidence_events_page(&project.to_string(), 0, through, 8)
+        .unwrap();
+    assert_eq!(
+        old.events.iter().map(|v| v.sequence).collect::<Vec<_>>(),
+        [chat]
+    );
+    assert!(!old.has_more);
+}
+
+#[test]
+fn learning_selection_rejects_mismatched_primary_and_embedded_scope() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(dir.path().join("scope.db"), &[60; 32]).unwrap();
+    let project = Uuid::new_v4();
+    let selected = learning(&store, project, project);
+    {
+        let c = store.lock().unwrap();
+        c.execute(
+            "UPDATE events SET project_id=?1 WHERE sequence=?2",
+            params![
+                format!("learning-proposal:{}:{}", Uuid::new_v4(), Uuid::new_v4()),
+                selected
+            ],
+        )
+        .unwrap();
+    }
+    let page = store
+        .project_evidence_events_page_v3(
+            &project.to_string(),
+            0,
+            store.event_sequence_watermark().unwrap(),
+            8,
+        )
+        .unwrap();
+    assert!(page.events.is_empty());
+    assert!(!page.has_more);
+    assert!(store
+        .project_evidence_events_page_v3(&project.to_string(), 0, 0, 9)
+        .is_err());
+}
 fn append(store: &Store, project: Uuid, owner: Uuid, kind: &str, check_phase: &str) -> u64 {
     let id = Uuid::new_v4().to_string();
     let label = if kind == "integrationCheckProgress" {

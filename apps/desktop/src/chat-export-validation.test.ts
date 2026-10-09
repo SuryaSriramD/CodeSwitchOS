@@ -17,6 +17,8 @@ describe("native export receipts", () => {
     value.domainCoverage.push(native);value.seal.domainCoverage.push({...native});
     expect(validate(value)).toBe(value);
     value.seal.format="codeswitchos.project-evidence.v3";
+    expect(validate(value)).toBe(value);
+    value.seal.format="codeswitchos.project-evidence.v4";
     expect(()=>validate(value)).toThrow();
   });
 

@@ -70,6 +70,20 @@ pub(super) fn read(
         .kind
         .as_str()
     {
+        "learningProposalStaged" => {
+            let value = crate::learning::export::export_observation(service, project, &row, blobs)?;
+            let reference = &value.receipt.request.reference;
+            let affected = json!({"proposalId":reference.proposal_id,"version":reference.version,"candidateDigest":reference.candidate_digest});
+            let request = value.receipt.request.command_id;
+            let omissions = value.omissions.clone();
+            (
+                "stagedLearningProposal",
+                request,
+                serde_json::to_value(value).map_err(persist)?,
+                affected,
+                omissions,
+            )
+        }
         "fileEntryOperation" => {
             let value =
                 crate::file_operations::evidence::export_observation(service, project, &row)?;

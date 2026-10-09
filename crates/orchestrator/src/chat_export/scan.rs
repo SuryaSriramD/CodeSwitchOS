@@ -67,6 +67,13 @@ impl CoordinatorService {
                 record.through_sequence,
                 ROW_LIMIT,
             )
+        } else if record.format == 3 {
+            self.store.project_evidence_events_page_v3(
+                &record.project_id.to_string(),
+                progress.view.after_sequence,
+                record.through_sequence,
+                ROW_LIMIT,
+            )
         } else {
             self.store.project_evidence_events_page(
                 &record.project_id.to_string(),

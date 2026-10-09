@@ -19,6 +19,8 @@ mod types;
 pub use types::*;
 #[path = "learning_evidence.rs"]
 mod evidence;
+#[path = "learning_export.rs"]
+pub(crate) mod export;
 #[path = "learning_ledger.rs"]
 mod ledger;
 const MAX_REV: u64 = 9_007_199_254_740_991;

@@ -415,6 +415,7 @@ impl BundleWriter {
         let (format,scope)=match selection.format.as_str() {
             "codeswitchos.ordinary-history.v1" => ("codeswitchos.ordinary-history.tar.v1","canonical ordinary chat, including recovered journal snapshots"),
             "codeswitchos.project-evidence.v2" => ("codeswitchos.project-evidence.tar.v2","selected canonical chat and native observations; exact domain coverage and omissions are frozen in selection"),
+            "codeswitchos.project-evidence.v3" => ("codeswitchos.project-evidence.tar.v3","selected canonical chat, native observations and user-staged learning proposals; original domain coverage and omissions are frozen in selection"),
             _ => return Err("Unsupported original export format.".into()),
         };
         let bytes = serde_json::to_vec_pretty(&json!({"format":format,
@@ -902,7 +903,7 @@ mod tests {
             })
             .unwrap();
         let (work, selection) = f.save();
-        assert_eq!(selection.format, "codeswitchos.project-evidence.v2");
+        assert_eq!(selection.format, "codeswitchos.project-evidence.v3");
         assert_eq!(selection.totals.events, 4);
         let dir = tempfile::tempdir().unwrap();
         let path = target(&dir, "native-evidence.tar");
@@ -953,7 +954,7 @@ mod tests {
         let manifest_json: serde_json::Value = serde_json::from_slice(&manifest.bytes).unwrap();
         assert_eq!(
             manifest_json["format"],
-            "codeswitchos.project-evidence.tar.v2"
+            "codeswitchos.project-evidence.tar.v3"
         );
         let objects: Vec<serde_json::Value> = entries
             .iter()
