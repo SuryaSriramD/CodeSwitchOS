@@ -175,6 +175,9 @@ fn human_group_view_cannot_substitute_another_snapshot_or_core() {
         .unwrap();
     let physical = scopes(&f.root).unwrap();
     let group = HumanWorkspaceGroup::observe(&state, &f.session, f.project, &physical).unwrap();
+    let original = &state.direct_chat_runs[&_human.run_id].leases[0];
+    assert!(group.allows(original));
+    assert!(!group.allows(&original.clone()));
     let other = state.clone();
     assert!(scm::check_git_alias_with_human_group(
         &other,

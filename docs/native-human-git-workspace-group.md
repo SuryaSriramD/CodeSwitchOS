@@ -12,7 +12,9 @@ original current Core, project, and the complete ordered physical scope set.
 Only unfinished, non-unknown human owners with no native-file flag and all Held,
 current-Core-generation leases over precisely that set qualify. The view is
 bound by pointer to its original snapshot and cannot be supplied with a copied
-or replacement snapshot. It is neither a live writer token nor a release proof.
+or replacement snapshot. Only the exact original lease reference is admitted;
+an equal cloned lease cannot inherit the exception. It is neither a live writer
+token nor a release proof.
 
 Synchronous file/control writes and human/native-file admission pass that view
 to both Git-alias and ordinary overlap checks. The generic Git-alias checker,

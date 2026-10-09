@@ -48,6 +48,8 @@ impl<'a> HumanWorkspaceGroup<'a> {
         Ok(())
     }
     pub(crate) fn allows(&self, lease: &DurableWriterLease) -> bool {
-        self.leases.iter().any(|original| **original == *lease)
+        self.leases
+            .iter()
+            .any(|original| std::ptr::eq(*original, lease))
     }
 }
