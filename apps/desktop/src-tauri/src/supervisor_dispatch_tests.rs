@@ -41,18 +41,32 @@ fn dropping_actual_ticket_retains_receipt_without_recreating_authority() {
         request.command_id.clone(),
         entry(request.clone(), Arc::new(AtomicBool::new(false))),
     );
-    let ticket = Ticket {
-        broker: broker.clone(),
-        command: request.command_id.clone(),
-        activity: Some(fixture.ticket(
-            &activity,
-            crate::native_activity::Family::Supervisor,
+    let mut activity_ticket = activity
+        .admit(crate::native_activity::Family::Supervisor, Uuid::new_v4())
+        .unwrap();
+    let resources = activity_ticket
+        .bind_original(
+            &fixture.service,
+            &fixture.session,
+            &fixture.blobs,
+            &fixture.lease,
             crate::native_activity::resources::Scope::supervisor(&request).unwrap(),
-        )),
+        )
+        .unwrap();
+    activity_ticket.begin().unwrap();
+    let stop = broker.inner.lock().unwrap().requests[&request.command_id]
+        .stop
+        .clone();
+    let admission = activity_ticket
+        .supervisor_task(&resources, &request, &broker.turns, &stop, &broker.shutdown)
+        .unwrap();
+    let ticket = Ticket {
+        broker: Arc::downgrade(&broker),
+        command: request.command_id.clone(),
     };
     let callback = move || {
-        let ticket = ticket;
         drop(ticket);
+        drop(admission);
     };
     drop(callback);
     let collection = activity.collect().unwrap();

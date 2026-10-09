@@ -1,0 +1,49 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+Private runner staged: 19fb6c14c8bf793a8edc573c8b09ff9ea250a5fe7d3df763860e7dff8e0e59ab
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0063]: missing field `release_updates` in initializer of `DesktopState`
+   --> apps/desktop/src-tauri/src/recovery.rs:511:21
+    |
+511 |         let state = DesktopState {
+    |                     ^^^^^^^^^^^^ missing `release_updates`
+
+error[E0308]: mismatched types
+  --> apps/desktop/src-tauri/src/supervisor_dispatch_tests.rs:45:17
+   |
+45 |         broker: broker.clone(),
+   |                 ^^^^^^^^^^^^^^ expected `Weak<SupervisorDispatch>`, found `Arc<SupervisorDispatch>`
+   |
+   = note: expected struct `std::sync::Weak<supervisor_dispatch::SupervisorDispatch>`
+              found struct `std::sync::Arc<supervisor_dispatch::SupervisorDispatch>`
+
+error[E0560]: struct `supervisor_dispatch::Ticket` has no field named `activity`
+  --> apps/desktop/src-tauri/src/supervisor_dispatch_tests.rs:47:9
+   |
+47 |         activity: Some(fixture.ticket(
+   |         ^^^^^^^^ `supervisor_dispatch::Ticket` does not have this field
+   |
+   = note: all struct fields are already assigned
+
+Some errors have detailed explanations: E0063, E0308, E0560.
+For more information about an error, try `rustc --explain E0063`.
+error: could not compile `codeswitch-desktop` (lib test) due to 3 previous errors

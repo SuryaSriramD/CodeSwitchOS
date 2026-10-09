@@ -6,6 +6,8 @@ Updated: 9 October 2026
 
 ## Current completion baseline
 
+Native attempt 67 on exact source `a544953` passed formatting and stopped compiling two older desktop fixtures: one lacked the new release broker, and one still used the prior supervisor ticket fields. Fixtures now use the same activity owner and the actual original supervisor admission; retained-loss assertions remain unchanged. Source snapshots are unchanged and all runtime suites remain **not run**. [Retained compile result](docs/verification/product-completion-20261008/integrated-native-attempt67/result.json).
+
 Native attempt 66 on exact source `1357215` passed formatting and stopped at strict Clippy on a manually implemented no-op task waker. The polling code now uses the standard no-op waker without changing task custody or settlement. Source snapshots are unchanged; all runtime scopes remain **not run**. [Retained lint result](docs/verification/product-completion-20261008/integrated-native-attempt66/result.json).
 
 Native attempt 65 on exact source `5ad9b1c` passed formatting and stopped during strict compilation because the desktop release broker could not read its original Stop token through the existing private method. The correction exposes that read-only observation on the already-public cancellation type. Source snapshots are unchanged; all runtime suites remain **not run**. [Retained compile result](docs/verification/product-completion-20261008/integrated-native-attempt65/result.json).

@@ -508,8 +508,12 @@ mod tests {
             std::thread::yield_now();
         };
         let _foreground = runtime.lock().unwrap();
+        let native_activity = crate::native_activity::NativeActivity::new();
         let state = DesktopState {
-            native_activity: crate::native_activity::NativeActivity::new(),
+            release_updates: crate::release_update_broker::ReleaseUpdateBroker::new(Arc::clone(
+                &native_activity,
+            )),
+            native_activity,
             chat_exports: crate::chat_export::ChatExportBroker::default(),
             offline_backup: Arc::new(crate::offline_backup::OfflineBackupBroker::default()),
             supervisor_dispatch: Arc::new(crate::supervisor_dispatch::SupervisorDispatch::default()),
