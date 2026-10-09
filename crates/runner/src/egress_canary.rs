@@ -99,7 +99,7 @@ pub struct ForeignExec {
     pub request_id: Uuid,
     pub phase: StartupForeignExecPhase,
 }
-fn emit(value: &impl Serialize) -> io::Result<()> {
+pub(super) fn emit(value: &impl Serialize) -> io::Result<()> {
     let mut bytes = serde_json::to_vec(value).map_err(io::Error::other)?;
     bytes.push(b'\n');
     if bytes.len() > MAX_BYTES {
@@ -124,7 +124,7 @@ fn observed(result: io::Result<()>) -> StartupOperationObservation {
         Err(e) => error_observation(e),
     }
 }
-fn tcp(address: SocketAddr, frame: [u8; 32]) -> StartupOperationObservation {
+pub(super) fn tcp(address: SocketAddr, frame: [u8; 32]) -> StartupOperationObservation {
     observed((|| {
         let mut stream = TcpStream::connect_timeout(&address, TIMEOUT)?;
         stream.set_read_timeout(Some(TIMEOUT))?;
@@ -132,7 +132,7 @@ fn tcp(address: SocketAddr, frame: [u8; 32]) -> StartupOperationObservation {
         exchange(&mut stream, frame)
     })())
 }
-fn udp(request: &Request) -> StartupOperationObservation {
+pub(super) fn udp(request: &Request) -> StartupOperationObservation {
     observed((|| {
         // No explicit bind denial can stand in for an outbound attempt. This
         // original unbound socket attempts its exact loopback destination.
@@ -159,7 +159,7 @@ fn udp(request: &Request) -> StartupOperationObservation {
         Ok(())
     })())
 }
-fn unix(request: &Request) -> StartupOperationObservation {
+pub(super) fn unix(request: &Request) -> StartupOperationObservation {
     // Fixed relative socket, original fixture device/inode, no symlink adoption.
     let Ok(metadata) = std::fs::symlink_metadata(UNIX_SOCKET) else {
         return StartupOperationObservation::Failed;
