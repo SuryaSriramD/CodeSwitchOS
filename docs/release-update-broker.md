@@ -22,7 +22,9 @@ Status joins the actual finished original thread before displaying its result;
 a terminal label is insufficient. Join is not process-descendant settlement.
 Stop sets an independent atomic token before trying any owner lock. It may enter
 poisoned state only to cancel the original native checks, never to regain positive
-verification or remove the activity record. Pending checks retain their existing
+verification or remove the activity record. Its acknowledgment is requested-only
+and does not wait for runtime extraction, status locks or the original worker join.
+Pending checks retain their existing
 deadline and Core guards. Source admission failure also remains a spent broker
 attempt for this setup; no inferred-absence retry is offered.
 

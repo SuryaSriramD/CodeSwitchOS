@@ -342,7 +342,10 @@ impl ReleaseUpdateBroker {
             }
             Err(TryLockError::WouldBlock) => {}
         }
-        self.inspect()
+        // The Stop acknowledgment is requested-only. Do not call inspect here:
+        // begin may hold the broker mutex while waiting on the native runtime,
+        // and neither status locks nor an original join may delay cancellation.
+        Ok(Status::new(self.request, Stage::StoppedRecoveryRequired))
     }
 }
 impl Drop for ReleaseUpdateBroker {
