@@ -174,7 +174,7 @@ impl DispatchGate {
         let lock_name = CString::new(format!("{}.lock", hex::encode(digest))).expect("hex path");
         #[cfg(test)]
         trace_open("dispatch open: create lock leaf");
-        let lock = open_at(&directory, &lock_name, libc::O_RDWR | libc::O_CREAT, 0o600)?;
+        let lock = open_or_create_lock(&directory, &lock_name)?;
         #[cfg(test)]
         trace_open("dispatch: validate lock leaf");
         validate_file(&lock, true)?;
@@ -217,7 +217,7 @@ impl DispatchGate {
             self.lock_name.to_string_lossy()
         ))
         .map_err(|_| Error::InvalidInput)?;
-        let lock = open_at(&self.directory, &name, libc::O_RDWR | libc::O_CREAT, 0o600)?;
+        let lock = open_or_create_lock(&self.directory, &name)?;
         #[cfg(test)]
         trace_open("dispatch: validate lock leaf");
         validate_file(&lock, true)?;
@@ -362,6 +362,25 @@ fn open_dir(path: &Path) -> Result<File> {
         .read(true)
         .custom_flags(libc::O_NOFOLLOW | libc::O_DIRECTORY | libc::O_CLOEXEC)
         .open(path)?)
+}
+// Keep creation separate from opening an existing lock. Darwin's combined
+// openat(O_CREAT) path has a reported concurrent first-create ENOENT race
+// (golang/go#81246). This avoids that path; it is not an errno retry. Only
+// EEXIST permits a second, noncreating open through the same retained directory.
+// Callers still validate type, ownership, mode, link count and exact identity.
+fn open_or_create_lock(parent: &File, name: &CString) -> Result<File> {
+    match open_at(
+        parent,
+        name,
+        libc::O_RDWR | libc::O_CREAT | libc::O_EXCL,
+        0o600,
+    ) {
+        Ok(file) => Ok(file),
+        Err(Error::Io(error)) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+            open_at(parent, name, libc::O_RDWR, 0)
+        }
+        Err(error) => Err(error),
+    }
 }
 fn open_at(parent: &File, name: &CString, flags: i32, mode: libc::mode_t) -> Result<File> {
     let fd = unsafe {

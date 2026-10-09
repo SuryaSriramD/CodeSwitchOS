@@ -549,3 +549,108 @@ fn child_process() {
         drop(guard);
     }
 }
+
+#[test]
+fn explicit_lock_create_then_existing_open_preserves_bytes_and_identity() {
+    let directory = tempfile::tempdir().unwrap();
+    let parent = open_dir(directory.path()).unwrap();
+    let name = CString::new("original.lock").unwrap();
+    let mut original = open_or_create_lock(&parent, &name).unwrap();
+    validate_file(&original, true).unwrap();
+    original.write_all(b"retained lock sentinel").unwrap();
+    let existing = open_or_create_lock(&parent, &name).unwrap();
+    validate_file(&existing, true).unwrap();
+    assert!(Identity::of(&original).unwrap() == Identity::of(&existing).unwrap());
+    assert_eq!(
+        fs::read(directory.path().join("original.lock")).unwrap(),
+        b"retained lock sentinel"
+    );
+}
+
+#[test]
+fn simultaneous_explicit_lock_creators_all_open_the_same_original_leaf() {
+    let directory = Arc::new(tempfile::tempdir().unwrap());
+    let start = Arc::new(std::sync::Barrier::new(8));
+    let threads = (0..8)
+        .map(|_| {
+            let directory = Arc::clone(&directory);
+            let start = Arc::clone(&start);
+            std::thread::spawn(move || {
+                start.wait();
+                let parent = open_dir(directory.path())?;
+                let name = CString::new("raced.lock").unwrap();
+                let lock = open_or_create_lock(&parent, &name)?;
+                validate_file(&lock, true)?;
+                Ok::<_, Error>((lock, directory))
+            })
+        })
+        .collect::<Vec<_>>();
+    // Keep every successful original descriptor and directory until every child joins.
+    let outcomes = threads
+        .into_iter()
+        .map(|thread| thread.join())
+        .collect::<Vec<_>>();
+    let owners = outcomes
+        .into_iter()
+        .map(|result| result.unwrap().unwrap())
+        .collect::<Vec<_>>();
+    let original = Identity::of(&owners[0].0).unwrap();
+    assert!(owners
+        .iter()
+        .all(|(lock, _)| Identity::of(lock).unwrap() == original));
+    assert_eq!(fs::read_dir(directory.path()).unwrap().count(), 1);
+}
+
+#[test]
+fn explicit_lock_existing_fallback_never_follows_a_symlink() {
+    let directory = tempfile::tempdir().unwrap();
+    let target = directory.path().join("sentinel");
+    fs::write(&target, b"unchanged").unwrap();
+    let before = fs::metadata(&target).unwrap();
+    symlink(&target, directory.path().join("untrusted.lock")).unwrap();
+    let parent = open_dir(directory.path()).unwrap();
+    assert!(open_or_create_lock(&parent, &CString::new("untrusted.lock").unwrap()).is_err());
+    assert_eq!(fs::read(&target).unwrap(), b"unchanged");
+    let after = fs::metadata(&target).unwrap();
+    assert_eq!(
+        (after.dev(), after.ino(), after.mode()),
+        (before.dev(), before.ino(), before.mode())
+    );
+}
+
+#[test]
+fn explicit_lock_open_preserves_private_mode_and_hardlink_refusals() {
+    let directory = tempfile::tempdir().unwrap();
+    let parent = open_dir(directory.path()).unwrap();
+    let name = CString::new("invalid.lock").unwrap();
+    let original = open_or_create_lock(&parent, &name).unwrap();
+    fs::set_permissions(
+        directory.path().join("invalid.lock"),
+        fs::Permissions::from_mode(0o644),
+    )
+    .unwrap();
+    let reopened = open_or_create_lock(&parent, &name).unwrap();
+    assert!(matches!(
+        validate_file(&reopened, true),
+        Err(Error::DispatchIdentityChanged)
+    ));
+    fs::set_permissions(
+        directory.path().join("invalid.lock"),
+        fs::Permissions::from_mode(0o600),
+    )
+    .unwrap();
+    fs::hard_link(
+        directory.path().join("invalid.lock"),
+        directory.path().join("alias.lock"),
+    )
+    .unwrap();
+    assert!(matches!(
+        validate_file(&original, true),
+        Err(Error::DispatchIdentityChanged)
+    ));
+    let reopened = open_or_create_lock(&parent, &name).unwrap();
+    assert!(matches!(
+        validate_file(&reopened, true),
+        Err(Error::DispatchIdentityChanged)
+    ));
+}
