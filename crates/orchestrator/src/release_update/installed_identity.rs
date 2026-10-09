@@ -13,6 +13,7 @@ use super::{
 };
 use crate::{
     execution::{CoreSession, ExecutionAuthority},
+    service::CoordinatorService,
     Result,
 };
 use codeswitch_providers::connection::inspection::MeasuredExecutable;
@@ -21,6 +22,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::{
     io::Read,
+    sync::Arc,
     time::{Duration, Instant},
 };
 use uuid::Uuid;
@@ -56,21 +58,34 @@ pub(super) struct Binding {
     pub tools: Vec<MeasuredExecutable>,
 }
 pub(super) struct IdentityGate<'s> {
-    store: &'s Store,
+    store: IdentityStore<'s>,
     instance: Uuid,
     generation: u64,
     stop: ArtifactStageStop,
     deadline: Instant,
 }
+enum IdentityStore<'s> {
+    Borrowed(&'s Store),
+    Owned(Arc<CoordinatorService>),
+}
+impl IdentityStore<'_> {
+    fn get(&self) -> &Store {
+        match self {
+            Self::Borrowed(store) => store,
+            Self::Owned(service) => &service.store,
+        }
+    }
+}
 impl EffectGate for IdentityGate<'_> {
     fn run<T>(&self, effect: impl FnOnce() -> Result<T>) -> Result<T> {
-        let dispatch = self.store.dispatch_guard().map_err(persist)?;
+        let store = self.store.get();
+        let dispatch = store.dispatch_guard().map_err(persist)?;
         if self.stop.is_cancelled() || Instant::now() >= self.deadline {
             return Err(refusal(
                 "original installed identity check is stopped or expired",
             ));
         }
-        let current = ExecutionAuthority::new(self.store).snapshot()?;
+        let current = ExecutionAuthority::new(store).snapshot()?;
         if current.core_instance != Some(self.instance)
             || current.core_generation != self.generation
         {
@@ -79,9 +94,7 @@ impl EffectGate for IdentityGate<'_> {
             ));
         }
         let value = effect()?;
-        self.store
-            .validate_dispatch_guard(&dispatch)
-            .map_err(persist)?;
+        store.validate_dispatch_guard(&dispatch).map_err(persist)?;
         Ok(value)
     }
 }
@@ -172,6 +185,21 @@ impl<'s> InstalledIdentityVerifier<'s> {
         request: Uuid,
         trust: NativeBundleTrust,
     ) -> Result<Self> {
+        Self::with_store(
+            IdentityStore::Borrowed(store),
+            core,
+            request,
+            trust,
+            ArtifactStageStop::default(),
+        )
+    }
+    fn with_store(
+        store: IdentityStore<'s>,
+        core: &CoreSession,
+        request: Uuid,
+        trust: NativeBundleTrust,
+        stop: ArtifactStageStop,
+    ) -> Result<Self> {
         let publisher = trust.observation()?; // Refuse unprovisioned production before reading an app.
         if request.is_nil() {
             return Err(refusal("original installed identity UUID required"));
@@ -180,7 +208,7 @@ impl<'s> InstalledIdentityVerifier<'s> {
             store,
             instance: core.instance(),
             generation: core.generation(),
-            stop: ArtifactStageStop::default(),
+            stop,
             deadline: Instant::now() + Duration::from_secs(300),
         };
         let image = gate.run(LoadedImage::capture)?;
@@ -345,6 +373,28 @@ impl<'s> InstalledIdentityVerifier<'s> {
             all &= check.cleanup()?;
         }
         Ok(all)
+    }
+}
+impl InstalledIdentityVerifier<'static> {
+    /// Retains the exact original native service/Store without a self-reference.
+    /// Used by the setup-owned desktop slot; never accepts a path or saved view.
+    pub fn prepare_owned(
+        service: Arc<CoordinatorService>,
+        core: &CoreSession,
+        request: Uuid,
+        stop: ArtifactStageStop,
+    ) -> Result<Self> {
+        Self::with_store(
+            IdentityStore::Owned(service),
+            core,
+            request,
+            PRODUCTION_BUNDLE_TRUST,
+            stop,
+        )
+    }
+    /// Readiness only. It cannot authenticate a bundle or grant a check.
+    pub fn production_publisher_provisioned() -> bool {
+        PRODUCTION_BUNDLE_TRUST.observation().is_ok()
     }
 }
 impl Drop for InstalledIdentityVerifier<'_> {

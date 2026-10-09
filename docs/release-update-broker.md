@@ -1,0 +1,43 @@
+# Native installed-release verification broker
+
+The desktop setup creates one native verification UUID and one broker. Its start,
+status and Stop commands accept no path, publisher, release metadata, rollout
+identity or serialized owner. The first start registers the fixed ReleaseIdentity
+activity family before extracting the actual service, Core, BlobStore and paired
+application-lock leases. Family-wide occupiedness includes lost scopes: creating
+another broker or UUID in the same setup ledger cannot bypass an earlier attempt.
+
+Before starting the worker, the exact activity Resources retain a sealed slot
+with those original native sources. The slot owns the actual thread handle and
+an owned installed verifier; the verifier keeps the same Arc<CoordinatorService>
+and Store, with the borrowed API still available. The verifier never moves out
+of its mutex during work. Neither the slot nor its resources refer back to the
+ticket, ledger or broker, so retaining uncertain child/process ownership does
+not introduce a permanent reference cycle. Dropping the controller records lost
+activity and cancels its original token; the ledger keeps the slot and leases.
+
+Only one thread may start. Repeated start calls read that original state. Missing
+enqueue results, poisoned state, panic or a missing handle never remint work.
+Status joins the actual finished original thread before displaying its result;
+a terminal label is insufficient. Join is not process-descendant settlement.
+Stop sets an independent atomic token before trying any owner lock. It may enter
+poisoned state only to cancel the original native checks, never to regain positive
+verification or remove the activity record. Pending checks retain their existing
+deadline and Core guards. Source admission failure also remains a spent broker
+attempt for this setup; no inferred-absence retry is offered.
+
+Production publisher trust is still absent. The default worker therefore reports
+that prerequisite without opening the installed app or launching a verification
+tool. A future successful observation remains explicitly historical and awaiting
+stable rollout provisioning. It does not construct NativeInstallation, accept a
+manifest, download, back up, replace or launch a bundle. Exact original rollout
+enrollment and restore quarantine, a complete all-writer barrier, install approval,
+compatible previous binary/verified backup and launch health remain independent
+requirements. This family has no positive activity retirement yet.
+
+Source fixtures cover native UUID/Stop correlation, the actual unprovisioned
+worker and join, duplicate starts, closed collection before runtime access,
+dropped-controller retention/new-UUID refusal, missing-handle status spoofing,
+actual worker panic/poison, pre-start cancellation, foreign native resources and
+same-value/different-Core-Arc substitution. Native tests and installed operations
+have not run in this checkout; parent integration owns qualification.
