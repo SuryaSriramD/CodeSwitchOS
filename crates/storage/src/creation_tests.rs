@@ -123,27 +123,55 @@ fn physical_database_replacement_invalidates_original_creation_borrow() {
 
 #[test]
 fn competing_first_opens_cannot_both_receive_creation_provenance() {
-    let dir = tempfile::tempdir().unwrap();
+    // Every child retains the actual directory owner, including on failure.
+    // A panic in an earlier joined child must not delete paths beneath siblings.
+    let dir = Arc::new(tempfile::tempdir().unwrap());
     let path = dir.path().join("raced.db");
     let start = Arc::new(Barrier::new(4));
     let threads = (0..4)
-        .map(|_| {
+        .map(|attempt| {
             let path = path.clone();
             let start = Arc::clone(&start);
+            let directory = Arc::clone(&dir);
             std::thread::spawn(move || {
                 start.wait();
-                let store = Store::open(&path, &KEY).unwrap();
-                let dispatch = store.dispatch_guard().unwrap();
-                store.take_fresh_creation(&dispatch).is_ok()
+                let opened = Store::open(&path, &KEY).map_err(|error| {
+                    format!(
+                        "open {attempt}: {error:?}; parent={:?}; database={:?}; dispatch={:?}",
+                        fs::symlink_metadata(directory.path()).map(|m| m.is_dir()),
+                        fs::symlink_metadata(&path).map(|m| m.is_file()),
+                        fs::read_dir(directory.path().join(".codeswitch-dispatch")).and_then(
+                            |entries| entries
+                                .take(16)
+                                .map(|entry| entry.map(|e| e.file_name()))
+                                .collect::<std::io::Result<Vec<_>>>()
+                        )
+                    )
+                })?;
+                let dispatch = opened
+                    .dispatch_guard()
+                    .map_err(|error| format!("guard {attempt}: {error:?}"))?;
+                Ok::<_, String>(opened.take_fresh_creation(&dispatch).is_ok())
             })
         })
         .collect::<Vec<_>>();
     // If a non-creator wins bootstrap before the creator acquires the guard,
     // neither qualifies. A missed creation opportunity is never reconstructed.
-    let count = threads
+    // Join every task before inspecting any failure. Otherwise the first panic
+    // detaches the remaining threads and can turn one failure into path loss.
+    let results = threads
         .into_iter()
-        .map(|thread| usize::from(thread.join().unwrap()))
-        .sum::<usize>();
+        .map(|thread| thread.join())
+        .collect::<Vec<_>>();
+    let outcomes = results
+        .into_iter()
+        .map(|result| result.expect("first-open child panicked"))
+        .collect::<Vec<_>>();
+    assert!(outcomes.iter().all(|result| result.is_ok()), "{outcomes:?}");
+    let count = outcomes
+        .into_iter()
+        .filter(|result| result.as_ref() == Ok(&true))
+        .count();
     assert!(count <= 1);
     let reopened = Store::open(&path, &KEY).unwrap();
     assert!(reopened

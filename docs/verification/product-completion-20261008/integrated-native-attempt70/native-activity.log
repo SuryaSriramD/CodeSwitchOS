@@ -1,0 +1,88 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+Private runner staged: 19fb6c14c8bf793a8edc573c8b09ff9ea250a5fe7d3df763860e7dff8e0e59ab
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 58 tests
+test direct_chat::auth::native_activity_boundary_tests::closed_app_epoch_refuses_sign_in_before_original_or_process_creation ... ok
+test direct_chat::codex_auth::native_activity_boundary_tests::closed_app_epoch_refuses_sign_in_before_original_or_process_creation ... ok
+test native_activity::archive_backfill::tests::native_backfill_collection_closes_admission_before_resource_binding ... ok
+test native_activity::archive_backfill::tests::native_backfill_descriptor_drift_and_replacement_resources_refuse_before_step ... ok
+test native_activity::archive_backfill::tests::native_backfill_drop_retains_exact_resources_and_prevents_same_project_remint ... ok
+test native_activity::archive_backfill::tests::native_backfill_step_invalidates_observation_without_store_write_or_settlement ... ok
+test native_activity::archive_backfill::tests::native_backfill_ticket_cannot_begin_without_exact_resource_binding ... ok
+test native_activity::release_update::tests::missing_slot_refuses_begin_and_equal_core_value_cannot_replace_original_arc ... ok
+test native_activity::release_update::tests::release_begin_requires_the_same_retained_slot_uuid_and_all_original_sources ... ok
+test native_activity::resources::tests::binding_rejects_wrong_family_and_invalidates_prior_collection ... ok
+test native_activity::resources::tests::closed_setup_epoch_refuses_real_recovery_and_inbox_admission_before_threads ... ok
+test native_activity::resources::tests::exact_original_binding_cannot_be_rebound_even_before_effect ... ok
+test native_activity::resources::tests::lost_handoff_retains_original_resources_and_both_locks ... ok
+test native_activity::resources::tests::request_binding_is_bounded_and_changes_with_original_request_revision ... ok
+test native_activity::resources::tests::resource_custody_revalidation_checks_original_pointer_not_only_generation ... ok
+test native_activity::resources::tests::return_keeps_custody_while_pre_effect_refusal_removes_only_its_original ... ok
+test native_activity::startup_worker::tests::collection_closes_new_startup_before_any_initializer_or_handle ... ok
+test native_activity::startup_worker::tests::failed_or_panicked_initializer_never_becomes_published_from_phase_or_thread_exit ... ok
+test native_activity::startup_worker::tests::failure_after_publication_retains_sources_without_joined_publication_success ... ok
+test native_activity::startup_worker::tests::lost_original_ticket_retains_actual_thread_and_never_counts_as_empty ... ok
+test native_activity::startup_worker::tests::missing_original_handle_is_unknown_even_after_successful_native_publication ... ok
+test native_activity::startup_worker::tests::original_handle_is_retained_before_initializer_and_joined_with_actual_published_sources ... ok
+test native_activity::startup_worker::tests::original_negative_control_does_not_wait_for_held_task_or_collection ... ok
+test native_activity::startup_worker::tests::original_published_resources_cannot_be_rebound_to_foreign_objects ... ok
+test native_activity::startup_worker::tests::published_owner_survives_lost_runtime_reply_without_activity_cycle ... ok
+test native_activity::startup_worker::tests::raw_startup_ticket_or_missing_task_cannot_prove_complete_registered_worker_coverage ... ok
+test native_activity::startup_worker::tests::ready_without_original_published_sources_is_still_recovery_only ... ok
+test native_activity::startup_worker::tests::task_poison_and_foreign_collection_refuse_instead_of_reporting_absence ... ok
+test native_activity::supervisor_task::tests::actual_handle_and_original_resources_precede_callback_and_join_never_settles ... ok
+test native_activity::supervisor_task::tests::admitted_ticket_cannot_install_task_after_collection_closed ... ok
+test native_activity::supervisor_task::tests::collection_closure_before_scheduling_never_enters_callback ... ok
+test native_activity::supervisor_task::tests::dropped_activity_owner_does_not_cycle_through_original_live_task ... ok
+test native_activity::supervisor_task::tests::error_or_panic_is_joined_recovery_with_original_sources_still_held ... ok
+test native_activity::supervisor_task::tests::foreign_collection_and_poison_never_become_empty_or_joined ... ok
+test native_activity::supervisor_task::tests::lost_actual_handle_cannot_be_repaired_by_returned_status ... ok
+test native_activity::supervisor_task::tests::lost_outer_handoff_keeps_exact_task_sources_and_cannot_remint_original ... ok
+test native_activity::supervisor_task::tests::negative_original_controls_do_not_wait_on_task_or_ledger_locks ... ok
+test native_activity::supervisor_task::tests::raw_metadata_ticket_without_actual_task_cannot_prove_family_absence ... ok
+test native_activity::supervisor_task::tests::unrelated_resource_owner_or_changed_original_request_refuses_transfer ... ok
+test native_activity::tests::abandoned_collection_never_implicitly_reopens ... ok
+test native_activity::tests::closing_admission_keeps_already_admitted_scope_visible_and_invalidates_snapshot ... ok
+test native_activity::tests::empty_ledger_never_reports_complete_live_or_resource_coverage ... ok
+test native_activity::tests::foreign_instance_or_later_capture_cannot_validate_original_observation ... ok
+test native_activity::tests::only_live_pre_effect_refusal_can_remove_a_ticket ... ok
+test native_activity::tests::original_scope_cannot_begin_twice_or_erase_first_attempt ... ok
+test native_activity::tests::original_ticket_is_held_before_first_attempt_and_duplicate_cannot_adopt ... ok
+test native_activity::tests::overflow_and_poison_refuse_instead_of_clearing_originals ... ok
+test native_activity::tests::resource_families_cannot_begin_from_unbound_ids ... ok
+test native_activity::tests::retained_unknowns_are_bounded_without_eviction ... ok
+test native_activity::tests::scope_return_and_lost_reply_never_release_original_effect ... ok
+test native_activity::workbench::tests::admission_precedes_runtime_and_lost_queue_cannot_remint_original ... ok
+test native_activity::workbench::tests::exact_native_resources_and_input_are_retained_when_outer_reply_is_lost ... ok
+test native_activity::workbench::tests::shared_terminal_original_cannot_bind_twice_or_be_recreated_after_drop ... ok
+test native_activity::workbench::tests::terminal_input_gets_its_own_scope_before_original_resource_borrow ... ok
+test native_activity::workbench::tests::unsupported_nil_or_oversized_input_never_inserts_an_activity ... ok
+test startup::native_activity_tests::closed_native_epoch_refuses_startup_before_initializer_or_phase_change ... ok
+test startup::native_activity_tests::original_startup_ticket_survives_lost_reply_and_blocks_capture_until_return ... ok
+test supervisor_dispatch::tests::lost_supervisor_outer_handoff_retains_native_activity ... ok
+
+test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 924 filtered out; finished in 0.66s
+

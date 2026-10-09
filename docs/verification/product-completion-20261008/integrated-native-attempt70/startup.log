@@ -1,0 +1,52 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "startup::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: 19fb6c14c8bf793a8edc573c8b09ff9ea250a5fe7d3df763860e7dff8e0e59ab
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 39s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 17 tests
+test startup::native_activity_tests::closed_native_epoch_refuses_startup_before_initializer_or_phase_change ... ok
+test startup::native_activity_tests::original_startup_ticket_survives_lost_reply_and_blocks_capture_until_return ... ok
+test startup::tests::blocked_initializer_keeps_status_responsive_and_concurrent_retries_share_one_attempt ... ok
+test startup::tests::concurrent_maintenance_claims_allow_only_one_actual_operation ... ok
+test startup::tests::failed_normal_initializer_remains_normal_even_when_retried ... ok
+test startup::tests::failures_require_explicit_retry_and_ready_runtime_is_never_replaced ... ok
+test startup::tests::initial_choice_has_no_runtime_or_maintenance_owner_and_exact_status_fields ... ok
+test startup::tests::maintenance_entry_is_idempotent_and_never_invokes_normal_initializer ... ok
+test startup::tests::migration_boundary_and_stop_are_exclusive_and_progress_remains_readable ... ok
+test startup::tests::normal_start_and_maintenance_race_has_exactly_one_winner ... ok
+test startup::tests::panic_becomes_failed_status_and_errors_are_bounded_screened_and_control_free ... ok
+test startup::tests::poisoned_state_never_claims_maintenance_release ... ok
+test startup::tests::stale_maintenance_ids_cannot_leave_or_acquire_a_new_session ... ok
+test startup::tests::starting_and_ready_normal_owners_cannot_enter_maintenance ... ok
+test startup::tests::startup_stop_retains_the_worker_until_return_and_cannot_cancel_a_new_attempt ... ok
+test startup::tests::worker_guard_survives_dropped_reply_waiter_and_outlives_resource_teardown ... ok
+test startup::tests::worker_panic_drops_original_operation_without_poisoning_status ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 965 filtered out; finished in 0.08s
+

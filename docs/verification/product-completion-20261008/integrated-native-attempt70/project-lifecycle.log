@@ -1,0 +1,40 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "project_lifecycle::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 04s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 7 tests
+test project_lifecycle::materialization::tests::committed_deletion_stops_actual_copy_at_next_chunk_without_dropping_partial_ownership ... ok
+test project_lifecycle::materialization::tests::original_mutation_gate_refuses_every_lifecycle_replacement_and_stale_core ... ok
+test project_lifecycle::tests::deletion_authority_stays_fenced_after_head_damage_and_restart ... ok
+test project_lifecycle::tests::deletion_malformed_and_foreign_lifecycle_records_never_become_legacy_active ... ok
+test project_lifecycle::tests::explicit_uninventoried_or_foreign_owned_lifecycle_never_grants_access ... ok
+test project_lifecycle::tests::legacy_active_and_explicit_active_retain_independent_generation_and_revision ... ok
+test project_lifecycle::tests::lifecycle_companion_cannot_replace_original_primary_authority ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1924 filtered out; finished in 1.04s
+

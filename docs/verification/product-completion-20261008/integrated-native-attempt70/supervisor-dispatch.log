@@ -1,0 +1,40 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "supervisor_dispatch::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: 19fb6c14c8bf793a8edc573c8b09ff9ea250a5fe7d3df763860e7dff8e0e59ab
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 10 tests
+test supervisor_dispatch::tests::blocked_stop_and_exact_retry_create_no_reconciliation_or_execution_authority ... ok
+test supervisor_dispatch::tests::closed_activity_refuses_new_supervisor_but_exact_original_history_remains ... ok
+test supervisor_dispatch::tests::dropping_actual_ticket_retains_receipt_without_recreating_authority ... ok
+test supervisor_dispatch::tests::duplicate_comparison_binds_selection_phase_and_current_revisions ... ok
+test supervisor_dispatch::tests::eligibility_blocked_requests_reject_oversized_review_before_retention_or_equality ... ok
+test supervisor_dispatch::tests::full_request_shape_is_checked_before_runtime_lock_access ... ok
+test supervisor_dispatch::tests::lost_supervisor_outer_handoff_retains_native_activity ... ok
+test supervisor_dispatch::tests::never_owned_blocked_history_allows_later_registration_but_owned_phases_do_not ... ok
+test supervisor_dispatch::tests::queued_stop_sets_original_token_before_any_worker_can_be_scheduled ... ok
+test supervisor_dispatch::tests::shutdown_reaches_every_original_pending_request ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 972 filtered out; finished in 0.09s
+

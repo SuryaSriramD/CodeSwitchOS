@@ -1,0 +1,27 @@
+{
+  "name": "release-update-broker",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "release_update_broker::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T08:57:59.140Z",
+  "finishedAt": "2026-10-09T08:57:59.743Z",
+  "durationMs": 603,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "fe76109f4e8dcceaac4a05b2c96a509d7181214e23e51f760f590318ebc9596f",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}
