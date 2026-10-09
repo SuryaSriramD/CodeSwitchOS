@@ -51,7 +51,7 @@ fn pump(f: &mut Fixture, gate: &mut NativeResponsesGate) -> Result<()> {
         &startup.prepared.request,
         startup.prepared.profile.account(),
         startup.transmission.as_mut().unwrap(),
-        startup.process.as_ref().unwrap(),
+        startup.process.as_mut().unwrap(),
         gate,
     )
 }
@@ -80,7 +80,7 @@ fn responses_gate_lost_activation_reply_cannot_rearm_or_replace_original() {
     f.assert_held();
 }
 #[test]
-fn responses_gate_wrong_local_peer_input_cannot_start_dns_or_retry() {
+fn responses_gate_foreign_local_client_cannot_start_dns_or_retry() {
     let mut f = sent();
     let mut gate = NativeResponsesGate::prepare().unwrap();
     gate.take_configuration().unwrap();
@@ -96,7 +96,7 @@ fn responses_gate_wrong_local_peer_input_cannot_start_dns_or_retry() {
         assert!(Instant::now() < deadline);
         thread::yield_now();
     }
-    assert_eq!(gate.fixture_observation(), (true, false, true));
+    assert_eq!(gate.fixture_observation(), (false, false, true));
     assert!(pump(&mut f, &mut gate).is_err());
     f.assert_held();
 }

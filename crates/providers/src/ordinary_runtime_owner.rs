@@ -32,6 +32,9 @@ impl OrdinaryRuntimeIdentity {
 #[path = "ordinary_guarded_launch.rs"]
 mod guarded;
 pub use guarded::GuardedOrdinaryLaunch;
+#[path = "ordinary_local_peer.rs"]
+mod local_peer;
+pub use local_peer::OriginalLocalPeer;
 
 #[path = "ordinary_claude_bootstrap.rs"]
 mod claude;
@@ -96,6 +99,7 @@ struct Metadata {
 pub struct OrdinaryRuntimeOwner {
     runner: NativeRunner,
     identity: OrdinaryRuntimeIdentity,
+    peer_birth: Option<local_peer::OriginalBirth>,
     runtime: Option<MeasuredExecutable>,
     launch_digest: Option<String>,
     metadata_environment: bool,
@@ -140,9 +144,11 @@ impl OrdinaryRuntimeOwner {
         }
         let launch_digest = ordinary_launch_digest(spec).map_err(invalid)?;
         verify_file_identity(measurement).map_err(invalid)?;
-        let runner = NativeRunner::spawn_duplex(spec)?;
+        let mut runner = NativeRunner::spawn_duplex(spec)?;
+        let peer_birth = local_peer::retain_birth(&mut runner);
         Ok(Self {
             runner,
+            peer_birth,
             identity: OrdinaryRuntimeIdentity {
                 original: Arc::new(()),
             },
@@ -164,9 +170,11 @@ impl OrdinaryRuntimeOwner {
     /// still requires the coordinator's independent actual qualification and
     /// admission; a fixed guarded recipe never supplies either on its own.
     pub fn spawn_guarded(launch: &GuardedOrdinaryLaunch) -> io::Result<Self> {
-        let runner = launch.spawn()?;
+        let mut runner = launch.spawn()?;
+        let peer_birth = local_peer::retain_birth(&mut runner);
         Ok(Self {
             runner,
+            peer_birth,
             identity: OrdinaryRuntimeIdentity {
                 original: Arc::new(()),
             },
@@ -191,6 +199,7 @@ impl OrdinaryRuntimeOwner {
         // Do not add UTF-8/measurement requirements to legacy process launch.
         Ok(Self {
             runner: NativeRunner::spawn_duplex(spec)?,
+            peer_birth: None,
             identity: OrdinaryRuntimeIdentity {
                 original: Arc::new(()),
             },

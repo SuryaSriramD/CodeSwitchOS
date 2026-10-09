@@ -2,7 +2,9 @@
 //! bounded transport, not a positive qualifier. No production activation issuer
 //! exists until same-process credential/config/confinement evidence is available.
 use super::*;
-use codeswitch_providers::ordinary_runtime_owner::{OrdinaryRuntimeIdentity, OrdinaryRuntimeOwner};
+use codeswitch_providers::ordinary_runtime_owner::{
+    OrdinaryRuntimeIdentity, OrdinaryRuntimeOwner, OriginalLocalPeer,
+};
 #[path = "responses_protocol.rs"]
 mod http;
 #[cfg(test)]
@@ -37,6 +39,17 @@ impl ResponsesActivation {
         }
         process.verify_original(&self.process).map_err(persistence)
     }
+    fn check_connection(
+        &self,
+        process: &mut OrdinaryRuntimeOwner,
+        peer: Option<&OriginalLocalPeer>,
+    ) -> Result<()> {
+        self.check_original(process)?;
+        if let Some(peer) = peer {
+            peer.verify(process).map_err(persistence)?;
+        }
+        Ok(())
+    }
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Phase {
@@ -62,6 +75,7 @@ pub struct NativeResponsesGate {
     revoked: std::sync::Arc<std::sync::atomic::AtomicBool>,
     opened: Instant,
     downstream: Option<TcpStream>,
+    local_peer: Option<OriginalLocalPeer>,
     request: Zeroizing<Vec<u8>>,
     request_offset: usize,
     response: Zeroizing<Vec<u8>>,
@@ -124,6 +138,7 @@ impl NativeResponsesGate {
             revoked: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
             opened: Instant::now(),
             downstream: None,
+            local_peer: None,
             request: Zeroizing::new(Vec::new()),
             request_offset: 0,
             response: Zeroizing::new(Vec::new()),
@@ -299,7 +314,7 @@ impl CoordinatorService {
         request: &ConversationSubmission,
         account: &str,
         transmission: &mut ConversationTransmission,
-        process: &OrdinaryRuntimeOwner,
+        process: &mut OrdinaryRuntimeOwner,
         gate: &mut NativeResponsesGate,
     ) -> Result<()> {
         if gate.fenced
@@ -338,33 +353,51 @@ impl CoordinatorService {
     }
 }
 impl NativeResponsesGate {
-    fn pump(&mut self, guard: &mut ActiveGuard<'_>, process: &OrdinaryRuntimeOwner) -> Result<()> {
+    fn pump(
+        &mut self,
+        guard: &mut ActiveGuard<'_>,
+        process: &mut OrdinaryRuntimeOwner,
+    ) -> Result<()> {
         let activation = self
             .activation
             .as_ref()
             .ok_or_else(|| denied("Responses activation missing"))?;
-        // No idle/complete pass silently ignores revocation.
-        guard.effect(|| activation.check_original(process))?;
+        if self.phase == Phase::Complete {
+            // There are no socket effects after the original full reply. Its
+            // client may close normally; that does not recreate a connection or
+            // imply provider completion. Current policy/Stop still rechecks.
+            return guard.effect(|| activation.check_original(process));
+        }
+        if self.phase != Phase::Accept && self.local_peer.is_none() {
+            return Err(denied("Original Responses local process binding lost"));
+        }
+        let local_peer = self.local_peer.as_ref();
+        // No idle/complete pass silently ignores revocation or socket drift.
+        guard.effect(|| activation.check_connection(process, local_peer))?;
         match self.phase {
             Phase::Inert => return Err(denied("Responses gate is inert")),
             Phase::Accept => {
                 let accepted = guard.effect(|| {
-                    activation.check_original(process)?;
+                    activation.check_connection(process, local_peer)?;
                     match self.listener.accept() {
                         Ok((stream, address))
                             if address.ip()
                                 == std::net::IpAddr::V4(std::net::Ipv4Addr::LOCALHOST) =>
                         {
                             stream.set_nonblocking(true).map_err(persistence)?;
-                            Ok(Some(stream))
+                            let peer = process
+                                .bind_original_local_peer(&activation.process, &stream)
+                                .map_err(persistence)?;
+                            Ok(Some((stream, peer)))
                         }
                         Ok(_) => Err(denied("Responses non-loopback peer refused")),
                         Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => Ok(None),
                         Err(_) => Err(denied("Responses accept failed")),
                     }
                 })?;
-                if let Some(stream) = accepted {
+                if let Some((stream, peer)) = accepted {
                     self.downstream = Some(stream);
+                    self.local_peer = Some(peer);
                     self.phase = Phase::Request;
                 }
             }
@@ -374,7 +407,7 @@ impl NativeResponsesGate {
                     .as_mut()
                     .ok_or_else(|| denied("Responses peer lost"))?;
                 if let Some(bytes) = guard.effect(|| {
-                    activation.check_original(process)?;
+                    activation.check_connection(process, local_peer)?;
                     read_chunk(stream)
                 })? {
                     let bytes = Zeroizing::new(bytes);
@@ -398,7 +431,7 @@ impl NativeResponsesGate {
                             guard,
                         )?);
                         guard.effect(|| {
-                            activation.check_original(process)?;
+                            activation.check_connection(process, local_peer)?;
                             self.resolver
                                 .as_mut()
                                 .ok_or_else(|| denied("Responses resolver lost"))?
@@ -409,7 +442,7 @@ impl NativeResponsesGate {
             }
             Phase::Resolving => {
                 let peer = guard.effect(|| {
-                    activation.check_original(process)?;
+                    activation.check_connection(process, local_peer)?;
                     self.resolver
                         .as_mut()
                         .ok_or_else(|| denied("Responses resolver lost"))?
@@ -419,7 +452,7 @@ impl NativeResponsesGate {
                     self.peer = Some(peer);
                     self.phase = Phase::Connecting;
                     self.socket = Some(guard.effect(|| {
-                        activation.check_original(process)?;
+                        activation.check_connection(process, local_peer)?;
                         socket::connect(peer)
                     })?);
                 }
@@ -433,7 +466,7 @@ impl NativeResponsesGate {
                     .as_ref()
                     .ok_or_else(|| denied("Responses socket lost"))?;
                 if guard.effect(|| {
-                    activation.check_original(process)?;
+                    activation.check_connection(process, local_peer)?;
                     socket::connected(stream, peer)
                 })? {
                     let stream = self
@@ -450,7 +483,7 @@ impl NativeResponsesGate {
                     .as_mut()
                     .ok_or_else(|| denied("Responses TLS owner lost"))?;
                 guard.effect(|| {
-                    activation.check_original(process)?;
+                    activation.check_connection(process, local_peer)?;
                     tls.read()
                 })?;
                 if tls.handshake_complete() && self.request_offset < self.request.len() {
@@ -462,7 +495,7 @@ impl NativeResponsesGate {
                         .ok_or_else(|| denied("Responses request cursor invalid"))?;
                 }
                 guard.effect(|| {
-                    activation.check_original(process)?;
+                    activation.check_connection(process, local_peer)?;
                     tls.write()
                 })?;
                 match tls.plaintext()? {
@@ -494,7 +527,7 @@ impl NativeResponsesGate {
                     .as_mut()
                     .ok_or_else(|| denied("Responses peer lost"))?;
                 let count = guard.effect(|| {
-                    activation.check_original(process)?;
+                    activation.check_connection(process, local_peer)?;
                     let end = self
                         .reply_offset
                         .saturating_add(CHUNK)

@@ -193,6 +193,27 @@ impl NativeRunner {
         self.child.id()
     }
 
+    /// Read-only liveness of this original child, without reaping or draining.
+    /// WNOWAIT preserves its numeric identity; external reaping refuses rather
+    /// than adopting any subsequently recycled process. No signaling authority.
+    pub(crate) fn verify_unreaped_running(&mut self) -> io::Result<()> {
+        if self.reaped {
+            return Err(io::Error::other("Original child is no longer running"));
+        }
+        match peek_exit(self.child.id()) {
+            Ok(None) => Ok(()),
+            Ok(Some(_)) => Err(io::Error::other("Original child is no longer running")),
+            Err(error) => {
+                if error.raw_os_error() == Some(libc::ECHILD) {
+                    // Match poll(): a foreign reaper invalidates later numeric
+                    // signaling, including Drop cleanup.
+                    self.reaped = true;
+                }
+                Err(error)
+            }
+        }
+    }
+
     /// One nonblocking OS write only. WouldBlock and partial writes leave the
     /// byte offset with the caller; this function never waits on the child.
     pub fn try_write_stdin(&mut self, bytes: &[u8]) -> io::Result<usize> {
