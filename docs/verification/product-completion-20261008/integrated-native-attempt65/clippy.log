@@ -1,0 +1,75 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.50s
+Private runner staged: 19fb6c14c8bf793a8edc573c8b09ff9ea250a5fe7d3df763860e7dff8e0e59ab
+    Checking codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0624]: method `is_cancelled` is private
+   --> apps/desktop/src-tauri/src/release_update_broker.rs:168:22
+    |
+168 |         if self.stop.is_cancelled() {
+    |                      ^^^^^^^^^^^^ private method
+    |
+   ::: crates/orchestrator/src/release_update/staging.rs:137:5
+    |
+137 |     pub(super) fn is_cancelled(&self) -> bool {
+    |     ----------------------------------------- private method defined here
+
+error[E0624]: method `is_cancelled` is private
+   --> apps/desktop/src-tauri/src/release_update_broker.rs:214:23
+    |
+214 |         if !self.stop.is_cancelled() {
+    |                       ^^^^^^^^^^^^ private method
+    |
+   ::: crates/orchestrator/src/release_update/staging.rs:137:5
+    |
+137 |     pub(super) fn is_cancelled(&self) -> bool {
+    |     ----------------------------------------- private method defined here
+
+error[E0624]: method `is_cancelled` is private
+   --> apps/desktop/src-tauri/src/release_update_broker.rs:250:41
+    |
+250 |             status.stage = if self.stop.is_cancelled() {
+    |                                         ^^^^^^^^^^^^ private method
+    |
+   ::: crates/orchestrator/src/release_update/staging.rs:137:5
+    |
+137 |     pub(super) fn is_cancelled(&self) -> bool {
+    |     ----------------------------------------- private method defined here
+
+error[E0624]: method `is_cancelled` is private
+   --> apps/desktop/src-tauri/src/release_update_broker.rs:256:29
+    |
+256 |         } else if self.stop.is_cancelled() && status.stage == Stage::VerifiedAwaitingRollout {
+    |                             ^^^^^^^^^^^^ private method
+    |
+   ::: crates/orchestrator/src/release_update/staging.rs:137:5
+    |
+137 |     pub(super) fn is_cancelled(&self) -> bool {
+    |     ----------------------------------------- private method defined here
+
+For more information about this error, try `rustc --explain E0624`.
+error: could not compile `codeswitch-desktop` (lib) due to 4 previous errors

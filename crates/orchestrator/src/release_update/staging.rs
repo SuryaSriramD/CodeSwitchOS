@@ -134,7 +134,8 @@ impl ArtifactStageStop {
     pub fn cancel(&self) {
         self.0.store(true, Ordering::Release);
     }
-    pub(super) fn is_cancelled(&self) -> bool {
+    /// Read-only observation of the same sticky original cancellation token.
+    pub fn is_cancelled(&self) -> bool {
         self.0.load(Ordering::Acquire)
     }
 }

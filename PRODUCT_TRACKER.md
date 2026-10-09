@@ -6,6 +6,8 @@ Updated: 9 October 2026
 
 ## Current completion baseline
 
+Native attempt 65 on exact source `5ad9b1c` passed formatting and stopped during strict compilation because the desktop release broker could not read its original Stop token through the existing private method. The correction exposes that read-only observation on the already-public cancellation type. Source snapshots are unchanged; all runtime suites remain **not run**. [Retained compile result](docs/verification/product-completion-20261008/integrated-native-attempt65/result.json).
+
 Native attempt 64 on exact source `65b49f8` stopped at formatting: the merged Claude/Responses test-module registrations needed canonical ordering. The correction changes no tests or behavior. Source snapshots are unchanged; strict Clippy and all runtime scopes remain **not run**. [Retained formatting result](docs/verification/product-completion-20261008/integrated-native-attempt64/result.json).
 
 The next integrated source increment retains actual startup and supervisor task owners, adds a durable release-verification broker with explicit status/Stop UI, and binds Claude startup input to its original process/account evidence. A new one-use native store-creation witness requires both exclusive file creation and this invocation’s successful bootstrap; historical fresh-store anchors alone cannot recreate it. Existing fixture repairs preserve the original checks. These source changes and their authored regressions await native attempt 64; no current-store enrollment, inference, migration activation, app installation or acceptance gate is authorized by this integration. [Creation witness](docs/native-store-creation.md), [installed identity](docs/release-installed-identity.md).
