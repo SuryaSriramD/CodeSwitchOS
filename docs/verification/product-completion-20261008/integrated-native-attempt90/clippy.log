@@ -1,0 +1,43 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+Private runner staged: b8d122b9eec76196344c38019693beb41ac63c7f2caa93a1f7f48a85f22f7c15
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+error[E0603]: function `projection_revision_with_ownership_in` is private
+   --> crates/storage/src/ordinary_archive_census_pages.rs:384:31
+    |
+384 |                 || inventory::projection_revision_with_ownership_in(c, &update.key)?
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ private function
+    |
+note: the function `projection_revision_with_ownership_in` is defined here
+   --> crates/storage/src/inventory.rs:386:1
+    |
+386 | / fn projection_revision_with_ownership_in(
+387 | |     tx: &Connection,
+388 | |     key: &str,
+389 | | ) -> Result<Option<(u64, InventoryOwnership)>> {
+...   |
+421 | |     Ok(Some((revision, attribution.ownership)))
+422 | | }
+    | |_^
+
+For more information about this error, try `rustc --explain E0603`.
+error: could not compile `codeswitch-storage` (lib) due to 1 previous error

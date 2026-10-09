@@ -1,0 +1,18 @@
+{
+  "recordedAt": "2026-10-09T17:21:33.780264+00:00",
+  "reason": "Clippy misnamed getter: rename receipt-chain terminal sequence getter to distinguish it from event watermark through field.",
+  "before": {
+    "crates/storage/src/execution_receipts_census_range.rs": "223f39595c7cdffe42476129dbf78efc07ca637893d637dc155bb01be1406998",
+    "crates/storage/src/ordinary_archive_census_originals.rs": "dbaeabe3068dd6149a9d45635974fd7fa0236920eb3791c941e36da81b17e4f9",
+    "crates/storage/src/ordinary_archive_census_originals_tests.rs": "008dfa20ceff5d06e96ac8e370054665b6730614cf8b5cb8a9664942fc6f5ec6",
+    "crates/storage/src/ordinary_archive_census_run.rs": "39fca5159980a482b17aaa7d33c6dda1cb024852f532b67fd03e9fd8981995d9"
+  },
+  "after": {
+    "crates/storage/src/execution_receipts_census_range.rs": "16a8cf7d72498cdbe8d0a539742ce65e9c59d7160c936aa4d5e2ef530dafc521",
+    "crates/storage/src/ordinary_archive_census_originals.rs": "32180eefd7f0b9fe34034eb4f917996b6a93111d6e4d9db309b5a280f1c093e4",
+    "crates/storage/src/ordinary_archive_census_originals_tests.rs": "0f3f4ad94fbe03d3b969a5080a386565264a604795afa7d7241cbc7fbebdeb01",
+    "crates/storage/src/ordinary_archive_census_run.rs": "c27fb8dfaa7ba7f2d5afe12def9b4b9574eca6c71677c0c95b9e608f3a03ab82"
+  },
+  "semantics": "Names only. No changed values, assertions, deadlines or allow attributes.",
+  "qualification": "Pending"
+}

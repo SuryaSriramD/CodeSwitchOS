@@ -64,20 +64,11 @@ fn backend(runtime: &Arc<Mutex<DesktopRuntime>>) -> Result<Backend, String> {
             .map_err(|_| "Application ownership could not be retained")?,
     })
 }
-fn prepare_read(
+pub(crate) fn prepare_read(
     state: &DesktopState,
     request: &crate::native_activity::scm_read::Request,
 ) -> Result<(workbench::Original, Arc<Mutex<DesktopRuntime>>), String> {
-    let workbench::Admission::New(pending) = workbench::admit(
-        &state.native_activity,
-        Family::ScmInspection,
-        Uuid::new_v4(),
-        request.project(),
-        request,
-    )?
-    else {
-        return Err("Original Git read is already retained".into());
-    };
+    let pending = workbench::admit_scm_read(&state.native_activity, request)?;
     let runtime = state.startup.runtime()?;
     let original = pending.bind_runtime(&runtime)?;
     Ok((original, runtime))

@@ -121,6 +121,14 @@ impl CoordinatorService {
     ) -> Result<ResolvedWorkingCopy> {
         self.resolve_working_copy_reader(session, project_id, working_copy_id, false)
     }
+    pub(crate) fn resolve_working_copy_process_free(
+        &self,
+        session: &CoreSession,
+        project_id: Uuid,
+        working_copy_id: &str,
+    ) -> Result<ResolvedWorkingCopy> {
+        self.resolve_working_copy_reader(session, project_id, working_copy_id, true)
+    }
     fn resolve_working_copy_reader(
         &self,
         session: &CoreSession,

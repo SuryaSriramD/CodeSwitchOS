@@ -1,0 +1,27 @@
+{
+  "name": "archive-codec",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T17:35:38.063Z",
+  "finishedAt": "2026-10-09T17:40:45.722Z",
+  "durationMs": 307658,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "077033cb5e044ccb395fd8c4686c68a24a328840e5d5caf9ec3ade5bb0a567e2",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

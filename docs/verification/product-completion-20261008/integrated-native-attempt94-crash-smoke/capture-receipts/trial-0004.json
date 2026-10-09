@@ -1,0 +1,1 @@
+{"trial":4,"point":"ack_sent","request":"4e291f77-3f83-478d-9922-7d1b962d3faa","receivedAcks":1,"exitSignal":9,"recoverable":true,"committedBeforeRecovery":true,"coldReopens":3,"originalEvents":1,"originalSha256":"0333228af7636eebd265348ce7f8c7e2e02b6fdb848df6f0f281f2b0813c052e","recoveredReceiptSha256":"7076161f6c82665a00e1a68b5815447f6278eba1a921374b9b3d5225db9ee822"}

@@ -1,7 +1,10 @@
 //! Scoped human Git operations. Durable intent precedes launch; receipts never replay Git.
 mod catalog;
 mod content_reads;
-pub use content_reads::{ProcessFreeScmRead, ScmDiffRead, ScmStatusRead};
+pub use content_reads::{
+    ProcessFreeScmRead, ScmDiffRead, ScmStatusRead, ScmWorkingCopies, ScmWorkingCopiesRead,
+    ScmWorkingCopiesRequest,
+};
 mod completion;
 mod receipt_publication;
 mod reconciliation;
@@ -72,16 +75,25 @@ impl CoordinatorService {
         session: &CoreSession,
         request: &ScmScope,
     ) -> Result<Vec<codeswitch_workspace::source_control::ScmWorkingCopy>> {
-        let project = catalog::project(self, session, request)?;
+        catalog::project(self, session, request)?;
         let engine = GitEngine::discover().map_err(git_error)?;
-        let (_, mut copies) = catalog::resolve(self, session, &engine, &project, request)?;
+        self.working_copies_content(session, request, &engine)
+    }
+    fn working_copies_content(
+        &self,
+        session: &CoreSession,
+        request: &ScmScope,
+        engine: &impl catalog::Reader,
+    ) -> Result<Vec<codeswitch_workspace::source_control::ScmWorkingCopy>> {
+        let project = catalog::project(self, session, request)?;
+        let (_, mut copies) = catalog::resolve(self, session, engine, &project, request)?;
         let execution = current(&self.store, session)?;
         for copy in &mut copies {
             if copy.blocked_reason.is_some() {
                 continue;
             }
             copy.blocked_reason = match engine.open(std::path::Path::new(&copy.path)) {
-                Ok(repo) => match catalog::scopes(&engine, &repo) {
+                Ok(repo) => match catalog::scopes(engine, &repo) {
                     Ok(scopes) => catalog::blocked(&self.store, &execution, &scopes),
                     Err(_) => Some("A related working copy cannot be verified.".into()),
                 },

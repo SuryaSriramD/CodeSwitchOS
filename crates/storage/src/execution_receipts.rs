@@ -1136,3 +1136,6 @@ pub(crate) use guarded_budget::{authenticate_guarded_witness_charged, charge_inv
 #[path = "execution_receipts_archive_controls.rs"]
 mod archive_controls;
 pub(crate) use archive_controls::retained_archive_blocker_pages;
+
+#[path = "execution_receipts_census_range.rs"]
+pub(crate) mod census_range;

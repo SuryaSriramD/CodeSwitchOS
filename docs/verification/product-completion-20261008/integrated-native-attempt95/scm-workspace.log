@@ -1,0 +1,78 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-workspace",
+    "--lib",
+    "source_control::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.99s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_workspace-230185ed4b7acd15)
+
+running 50 tests
+test source_control::launch_observation::tests::actual_fixed_launcher_marks_success_and_failed_spawn_attempts ... ok
+test source_control::launch_observation::tests::exhausted_counter_never_reacquires_absence ... ok
+test source_control::launch_observation::tests::nested_attempt_stays_visible_after_inner_finishes_or_is_dropped ... ok
+test source_control::launch_observation::tests::no_attempt_is_local_to_original_synchronous_interval ... ok
+test source_control::launch_observation::tests::panic_does_not_reset_the_original_attempt ... ok
+test source_control::native_read::tests::actual_unborn_and_layered_content_launch_nothing_and_leave_metadata_exact ... ok
+test source_control::native_read::tests::deletion_and_binary_keep_original_side_presence_without_writing_index ... ok
+test source_control::native_read::tests::entries::all_real_index_stage_tuples_preserve_conflicts_and_unrelated_file_reads ... ok
+test source_control::native_read::tests::entries::edited_and_ambiguous_pairs_remain_independent_truthful_entries_and_diffs ... ok
+test source_control::native_read::tests::entries::exact_rename_both_layers_and_canonical_unstage_keep_original_paths ... ok
+test source_control::native_read::tests::entries::human_resolution_uses_native_token_and_stale_conflict_tuple_cannot_authorize_stage ... ok
+test source_control::native_read::tests::exact_linked_worktree_and_locked_catalog_need_no_git_process ... ok
+test source_control::native_read::tests::exact_rename_and_large_preview_preserve_bounded_native_semantics ... ok
+test source_control::native_read::tests::external_filter_hook_pager_and_credentials_never_run_or_gain_a_cli_fallback ... ok
+test source_control::native_read::tests::native_tokens_and_legacy_tokens_both_reach_exact_existing_mutation_guard ... ok
+test source_control::process::owner::tests::actual_final_wait_echild_fences_drop_without_a_later_successful_observation ... ok
+test source_control::process::owner::tests::actual_git_read_preserves_complete_original_output_after_clean_exit ... ok
+test source_control::process::owner::tests::actual_live_group_member_cannot_classify_permission_failure_as_zombie_only ... ok
+test source_control::process::owner::tests::actual_truncated_group_inventory_stays_unknown_and_never_reauthorizes_echild ... ok
+test source_control::process::owner::tests::fresh_unrelated_child_cannot_reauthorize_reaped_original_group ... ok
+test source_control::process::owner::tests::observed_echild_permanently_refuses_group_leader_and_drop_signals ... ok
+test source_control::process::owner::tests::unreaped_zombie_anchors_original_cleanup_but_reaped_status_never_does ... ok
+test source_control::tests::branches_clean_switch_and_original_root_replacement ... ok
+test source_control::tests::explicit_stage_of_human_resolved_conflict_and_commit ... ok
+test source_control::tests::hooks_signing_failures_timeout_and_output_limit_are_visible ... ok
+test source_control::tests::interrupted_worktree_intent_is_inspectable_and_never_replayed ... ok
+test source_control::tests::linked_worktrees_share_lock_and_independent_identity ... ok
+test source_control::tests::local_bare_remote_shallow_fetch_fast_forward_pull_and_ordinary_push ... ok
+test source_control::tests::managed_worktree_removal_preserves_dirty_ignored_and_external_directories ... ok
+test source_control::tests::metadata_history_and_worktrees_never_request_status_or_hash_dirty_files ... ok
+test source_control::tests::metadata_history_keeps_detached_shallow_and_unborn_ref_history ... ok
+test source_control::tests::reconciliation_tests::corrupt_packed_tail_cannot_satisfy_original_branch_reconciliation ... ok
+test source_control::tests::reconciliation_tests::reconciliation_branch_create_and_switch_use_captured_refs ... ok
+test source_control::tests::reconciliation_tests::reconciliation_commit_requires_original_parent_tree_message_and_ref ... ok
+test source_control::tests::reconciliation_tests::reconciliation_create_branch_observes_packed_absence_then_exact_packed_target ... ok
+test source_control::tests::reconciliation_tests::reconciliation_missing_historical_preimage_remote_and_packed_are_unavailable ... ok
+test source_control::tests::reconciliation_tests::reconciliation_replaced_root_is_unavailable ... ok
+test source_control::tests::reconciliation_tests::reconciliation_stage_observes_index_without_executing_hooks_or_filters ... ok
+test source_control::tests::reconciliation_tests::reconciliation_switch_uses_packed_target_then_observes_newer_loose_override ... ok
+test source_control::tests::reconciliation_tests::reconciliation_unborn_unstage_observes_absent_head_entries ... ok
+test source_control::tests::reconciliation_tests::reconciliation_unstage_checks_original_head_and_unselected_index ... ok
+test source_control::tests::reconciliation_tests::reconciliation_worktree_create_remove_observes_packed_branch_without_process_settlement ... ok
+test source_control::tests::reconciliation_tests::reconciliation_worktree_create_remove_tracks_private_receipt_and_branch ... ok
+test source_control::tests::rename_binary_packed_refs_and_objects ... ok
+test source_control::tests::stale_content_index_head_and_denied_preflight_never_dispatch ... ok
+test source_control::tests::structured_history_pages_parent_diffs_and_stale_refs_are_verified ... ok
+test source_control::tests::symlink_content_is_target_text_and_external_diff_is_disabled ... ok
+test source_control::tests::synthetic_ssh_authentication_rejection_is_confirmed_failure_without_network ... ok
+test source_control::tests::tracked_deletion_working_and_staged_diffs_then_unstage ... ok
+test source_control::tests::unborn_literal_stage_unstage_commit_and_layered_diff ... ok
+
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 327 filtered out; finished in 110.39s
+

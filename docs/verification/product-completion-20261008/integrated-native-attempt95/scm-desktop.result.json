@@ -1,0 +1,27 @@
+{
+  "name": "scm-desktop",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "source_control::owner_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T18:04:09.333Z",
+  "finishedAt": "2026-10-09T18:04:14.888Z",
+  "durationMs": 5554,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "d105e0d50d669d42141c84dd716e7f90a00424c266b10f36dbca246ce2618f3b",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

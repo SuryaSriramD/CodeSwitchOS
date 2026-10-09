@@ -1,0 +1,22 @@
+{
+  "command": [
+    "node",
+    "scripts/crash-campaign.mjs",
+    "--output",
+    "docs/verification/product-completion-20261008/integrated-native-attempt94-crash-smoke",
+    "--seed",
+    "20261010",
+    "--trials",
+    "7"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Running claims crash campaign (7 trials)
+claims: passed
+Running capture crash campaign (7 trials)
+capture: passed
+Running files crash campaign (7 trials)
+files: passed

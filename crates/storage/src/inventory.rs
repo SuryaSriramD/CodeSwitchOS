@@ -383,7 +383,7 @@ pub(super) fn authenticated_latest_projection_bounded_in(
     Ok(value)
 }
 
-fn projection_revision_with_ownership_in(
+pub(super) fn projection_revision_with_ownership_in(
     tx: &Connection,
     key: &str,
 ) -> Result<Option<(u64, InventoryOwnership)>> {

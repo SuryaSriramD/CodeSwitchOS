@@ -6,7 +6,7 @@ use super::*;
 use crate::project_lifecycle::{active_project_fence, ActiveProjectFence};
 use codeswitch_workspace::source_control::{GitLaunchObservation, NoGitLaunches};
 
-/// A fixed native status/diff call graph completed without entering the Git
+/// A fixed native status/diff/working-copy call graph completed without entering the Git
 /// launcher on this original thread. Not a generic process/descendant proof.
 /// No public constructor, Clone, Send or persistence representation.
 pub struct ProcessFreeScmRead {
@@ -249,3 +249,7 @@ impl CoordinatorService {
         })
     }
 }
+
+#[path = "../source_control_worktree_read.rs"]
+mod working_copies;
+pub use working_copies::{ScmWorkingCopies, ScmWorkingCopiesRead, ScmWorkingCopiesRequest};

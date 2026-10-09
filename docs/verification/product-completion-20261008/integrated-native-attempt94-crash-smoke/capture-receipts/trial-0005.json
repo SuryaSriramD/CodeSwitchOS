@@ -1,0 +1,1 @@
+{"trial":5,"point":"authenticated","request":"eabf5b90-3d95-4504-8b92-756962a43b26","receivedAcks":0,"exitSignal":9,"recoverable":true,"committedBeforeRecovery":false,"coldReopens":3,"originalEvents":1,"originalSha256":"f03201455053770b84603789034263cc45663854265e2b428e8e2c681991a5ed","recoveredReceiptSha256":"ba1cbc98bcfa9eeca809b832d2bbe47596b3124437c48a1342e84a055cf38e30"}

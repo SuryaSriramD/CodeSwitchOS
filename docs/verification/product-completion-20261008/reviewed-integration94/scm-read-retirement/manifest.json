@@ -1,0 +1,59 @@
+{
+  "status": "READY source-only; root and release scoped review clear; seven new groups UNRUN",
+  "prerequisites": [
+    "scm-process-free-20261010 patch 8b28a5e10df364fa6792795ece7badb49c684c8998823edcc5e898ebbd372c55",
+    "scm-read-resource-shedding-native-20261010 patch b78c0ffa827e3cc537f19af4f70fcd316d0a2a6f054c27df87eb40503030eec8"
+  ],
+  "new_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_read_retirement.rs",
+      "sha256": "13a825d68b7db5c1ab8dc9c5f3d70311f3bd54b3301b714bc7c5e6712036cbb2"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_read_retirement_tests.rs",
+      "sha256": "0a4e1839f6bf8e0865f71fe164dbf26be2ac332d7b85318a482dbcf81b3baf3a"
+    },
+    {
+      "path": "docs/scm-read-retirement.md",
+      "sha256": "aef77042c368c0e4d241867d1f6c9a4b82340b593867762b468f7ab90f1bb2e7"
+    }
+  ],
+  "central_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity.rs",
+      "base_sha256": "dc09500805dbe1643899f373139dd6289e973c0e9f6a403422def2bab87f98e8",
+      "edited_sha256": "e2aa5ae9c081210538bc62b2cb748e51c6ff2d00ad7d40a562d0b2e872d477b7"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_workbench.rs",
+      "base_sha256": "e1444d71be8182c248b5eb4e184e121b8e994388dde250746df40a43a0e5a999",
+      "edited_sha256": "49740be2a92d6ad5ce861b6e103de9b1db0fb297b36f5754c1311409c2d7c239"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_read.rs",
+      "base_sha256": "3ff310db145c4a3632ea2ecb4e24e6fa697999ee065fc42d06d749e84fd8ad53",
+      "edited_sha256": "84f20f03a8d4c0d6a26597c5af5bbd501850447bc331d6ad53231302163494a2"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs",
+      "base_sha256": "d97fc3c75016cf077199fdcd7db8bcde3c1c300e2c15273f92267816fb1b65f0",
+      "edited_sha256": "c039213ba60172deb7be7f30b214a328d25e4230df9de9d072d6a160d2d2d909"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_read_shedding_tests.rs",
+      "base_sha256": "77bd0b71d783202adde8444fd32156b6e08fb7a853ec210faff59a577163cced",
+      "edited_sha256": "6d6b9613fe21e3655aa0c68a3bd5e5c71543fc42a313e473f1f1b6df4cc17ab3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/source_control.rs",
+      "base_sha256": "650e87c5ed3e455cae7cfd449c8cc464631254b1c9ed7bc484af5b830c2c68d9",
+      "edited_sha256": "135bb89345d6267a0ca30f236e8640e48cbb613fdc8725942c11746221df9bab"
+    }
+  ],
+  "patch_sha256": "770c7157f311ff1a7186a6c91c24c91af852f6e7267988d677a8512fd21684df",
+  "reviews": {
+    "root": "production + seven fixture groups, source-only clear",
+    "connections_release": "private ScmRead separation, actual predecessor joins, exact consumed/joined/process-free retirement and seven groups clear",
+    "data_context": "preceding private process-free marker/resource-shedding scope reviewed separately"
+  }
+}

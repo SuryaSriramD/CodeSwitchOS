@@ -1,6 +1,6 @@
 use super::*;
 
-fn wait_finished(task: &Task) {
+pub(super) fn wait_finished(task: &Task) {
     let deadline = Instant::now() + Duration::from_secs(10);
     // Keep fixture observation from contending with guarded try-lock publication.
     while !task.publication_finished.load(Ordering::Acquire) {
@@ -28,7 +28,7 @@ fn wait_finished(task: &Task) {
         std::thread::yield_now();
     }
 }
-fn resources_weak(task: &Task) -> Weak<Resources> {
+pub(super) fn resources_weak(task: &Task) -> Weak<Resources> {
     Arc::downgrade(&task.resources().unwrap())
 }
 fn held(f: &Fixture, task: &Task, weak: &Weak<Resources>) {
@@ -37,11 +37,11 @@ fn held(f: &Fixture, task: &Task, weak: &Weak<Resources>) {
     let ledger = f.activity.lock().unwrap();
     assert!(ledger
         .resources
-        .contains_key(&(Family::ScmInspection, task.original)));
+        .contains_key(&(Family::ScmRead, task.original)));
     assert!(ledger.scm_reads.contains_key(&task.original));
     assert!(ledger
         .entries
-        .contains_key(&(Family::ScmInspection, task.original)));
+        .contains_key(&(Family::ScmRead, task.original)));
 }
 
 #[test]
@@ -71,20 +71,18 @@ fn actual_successful_consumed_joined_read_sheds_both_resources_but_not_original(
     assert_eq!(serde_json::to_value(&task.request).unwrap(), request);
     assert!(Arc::ptr_eq(&ledger.scm_reads[&original], &task));
     assert_eq!(
-        ledger.entries[&(Family::ScmInspection, original)].state,
+        ledger.entries[&(Family::ScmRead, original)].state,
         State::ReturnedRecoveryRequired
     );
     drop(ledger);
-    assert!(matches!(
-        workbench::admit(
-            &f.activity,
-            Family::ScmInspection,
-            original,
-            task.request.project(),
-            &task.request
-        ),
-        Ok(workbench::Admission::Existing)
-    ));
+    assert!(workbench::admit(
+        &f.activity,
+        Family::ScmRead,
+        original,
+        task.request.project(),
+        &task.request
+    )
+    .is_err());
 }
 
 #[test]
@@ -169,7 +167,11 @@ fn shedding_invalidates_old_collection_and_cannot_replace_its_original_resources
     let old = capture.observe_scm_reads().unwrap();
     assert!(matches!(poll(&mut reply), Poll::Ready(Ok(_))));
     let new = capture.observe_scm_reads().unwrap();
-    assert!(new.members[0].1.resources_shed);
+    assert!(new.members.is_empty());
+    assert_eq!(new.retired, (1, task.generation));
+    assert!(task.resources_shed.load(Ordering::Acquire));
+    assert!(task.retired.load(Ordering::Acquire));
+    assert_eq!(task.slot.lock().unwrap().joined, Some(true));
     assert!(capture.revalidate_scm_reads(&old).is_err());
     capture.revalidate_scm_reads(&new).unwrap();
     assert!(weak.upgrade().is_some()); // Exact old snapshot still retains its Arc.

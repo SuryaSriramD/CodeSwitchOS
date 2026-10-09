@@ -1,0 +1,27 @@
+{
+  "name": "scm-native",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "source_control::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T18:01:46.360Z",
+  "finishedAt": "2026-10-09T18:03:46.053Z",
+  "durationMs": 119692,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "6d809b4c683d2dc748d1bed84b201ff594f8388c1febcf3cc6765778e4881eff",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

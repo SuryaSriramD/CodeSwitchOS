@@ -1,0 +1,51 @@
+{
+  "recordedAt": "2026-10-09T17:32:27.019148+00:00",
+  "status": "Source integrated; new runtime qualification pending",
+  "baseRevision": "f816cb8f275d4180806e4dd1af1550b6a71cb103",
+  "reviews": {
+    "scm-read-retirement": "Root and release source review clear; seven authored groups unrun.",
+    "scm-native-conflicts-renames": "Root and data source review clear; release supplemental source review pending; four authored groups unrun."
+  },
+  "changedPaths": [
+    "apps/desktop/src-tauri/src/native_activity.rs",
+    "apps/desktop/src-tauri/src/native_activity_workbench.rs",
+    "apps/desktop/src-tauri/src/native_activity_scm_read.rs",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_shedding_tests.rs",
+    "apps/desktop/src-tauri/src/source_control.rs",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_retirement.rs",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_retirement_tests.rs",
+    "docs/scm-read-retirement.md",
+    "crates/workspace/src/source_control_native_read.rs",
+    "crates/workspace/src/source_control_native_read_metadata.rs",
+    "crates/workspace/src/source_control_native_read_diff.rs",
+    "crates/workspace/src/source_control_native_read_tests.rs",
+    "crates/workspace/src/source_control_native_read_entries.rs",
+    "crates/workspace/src/source_control_native_read_entries_tests.rs",
+    "docs/scm-native-conflicts-renames.md",
+    "PRODUCT_TRACKER.md",
+    "crates/orchestrator/src/file_operation_crash_tests.rs"
+  ],
+  "additionalRepair": "Constant chunks_exact(7) \u2192 as_chunks::<7>().0, equivalent assertions and ignored remainder; no allow attribute",
+  "activation": "None. Uncertain owners remain retained. No user repository, credential, external service, provider or installation action.",
+  "outputSha256": {
+    "apps/desktop/src-tauri/src/native_activity.rs": "e2aa5ae9c081210538bc62b2cb748e51c6ff2d00ad7d40a562d0b2e872d477b7",
+    "apps/desktop/src-tauri/src/native_activity_workbench.rs": "49740be2a92d6ad5ce861b6e103de9b1db0fb297b36f5754c1311409c2d7c239",
+    "apps/desktop/src-tauri/src/native_activity_scm_read.rs": "84f20f03a8d4c0d6a26597c5af5bbd501850447bc331d6ad53231302163494a2",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs": "c039213ba60172deb7be7f30b214a328d25e4230df9de9d072d6a160d2d2d909",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_shedding_tests.rs": "6d6b9613fe21e3655aa0c68a3bd5e5c71543fc42a313e473f1f1b6df4cc17ab3",
+    "apps/desktop/src-tauri/src/source_control.rs": "135bb89345d6267a0ca30f236e8640e48cbb613fdc8725942c11746221df9bab",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_retirement.rs": "13a825d68b7db5c1ab8dc9c5f3d70311f3bd54b3301b714bc7c5e6712036cbb2",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_retirement_tests.rs": "0a4e1839f6bf8e0865f71fe164dbf26be2ac332d7b85318a482dbcf81b3baf3a",
+    "docs/scm-read-retirement.md": "aef77042c368c0e4d241867d1f6c9a4b82340b593867762b468f7ab90f1bb2e7",
+    "crates/workspace/src/source_control_native_read.rs": "2ceeb041fa0967c737235ee0b81f24f839d4b43c89f79a29081e68e061573f2d",
+    "crates/workspace/src/source_control_native_read_metadata.rs": "01ba869705dc7672a4a8e26f75c4758f2327297cc934ce966841ee94aa03ce80",
+    "crates/workspace/src/source_control_native_read_diff.rs": "6835f28ee0ed15b7d509c2fef7239b8bdb70fc13f615140179e2f2e8bfa7f9aa",
+    "crates/workspace/src/source_control_native_read_tests.rs": "4630ed37d9e144b20cacb6b48ede10df3e75c2275ce70d3d70c5e52ea9605218",
+    "crates/workspace/src/source_control_native_read_entries.rs": "856d547b7f5be4000cc2b250875ed176f8f3703d9937019b317fb2cc13991e52",
+    "crates/workspace/src/source_control_native_read_entries_tests.rs": "fbe3d1fa1e25bebe8ffc4fffcb6dc8081dfbeffb7e1b960ddae2b3b4cfeb4119",
+    "docs/scm-native-conflicts-renames.md": "760f1ef978f409640430670b1e867d6a1fbf4ff620d4ae54f1db222400da6983",
+    "PRODUCT_TRACKER.md": "665caedf32ab4e744480ddefd3ab6e32c9c6a30e0ca702adf20f35e51c0970f4",
+    "crates/orchestrator/src/file_operation_crash_tests.rs": "f7792648164dd2b1aa01dd34036660bacfcf74fb52ad7481bd6153182e4a725f"
+  }
+}

@@ -1,0 +1,1 @@
+{"trial":6,"point":"transaction_opened","originalRequest":"0008d076-929c-4c7a-8124-e18c01c605ec","priorClaims":3,"receivedAcks":0,"exitSignal":9,"committedBeforeRecovery":false,"historicalRetries":2,"recoveredOriginalEventCount":1}

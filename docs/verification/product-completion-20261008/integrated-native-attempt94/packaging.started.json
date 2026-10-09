@@ -1,0 +1,21 @@
+{
+  "command": [
+    "pnpm",
+    "test:packaging"
+  ],
+  "startedAt": "2026-10-09T17:34:53.057Z",
+  "host": {
+    "loadAverage": [
+      3.798828125,
+      4.048828125,
+      4.14453125
+    ],
+    "freeMemoryBytes": 199327744
+  },
+  "diagnosticEnvironment": {
+    "CODESWITCH_INTEGRATION_AUTH_TIMING": null,
+    "CODESWITCH_REQUEST_CLAIM_CRASH_TRIALS": null,
+    "CODESWITCH_REQUEST_CLAIM_CRASH_SEED": null
+  },
+  "launch": "caffeinate -i; temporary idle sleep inhibition only"
+}

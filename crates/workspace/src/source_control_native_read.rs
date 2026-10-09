@@ -5,6 +5,8 @@ use git2::{BranchType, ErrorCode, Repository, Status, StatusOptions};
 use std::{collections::BTreeSet, time::Instant};
 #[path = "source_control_native_read_diff.rs"]
 mod diff;
+#[path = "source_control_native_read_entries.rs"]
+mod entry_states;
 #[path = "source_control_native_read_metadata.rs"]
 mod metadata;
 
@@ -86,6 +88,7 @@ fn text(bytes: &[u8]) -> ScmResult<String> {
 fn observe(repository: &GitRepository, deadline: Instant) -> ScmResult<ScmStatus> {
     let repo = metadata::repository(repository)?;
     metadata::preflight(&repo, repository, deadline)?;
+    let mut conflicts = entry_states::conflicts(&repo, deadline)?;
     let mut options = StatusOptions::new();
     options
         .include_untracked(true)
@@ -116,9 +119,9 @@ fn observe(repository: &GitRepository, deadline: Instant) -> ScmResult<ScmStatus
         let path = text(item.path_bytes())?;
         valid_path(&path)?;
         let (index_status, worktree_status) = if flags.contains(Status::CONFLICTED) {
-            // A conflict's stage tuple is needed to preserve exact porcelain
-            // semantics. Do not guess it from a summary conflict bit.
-            return Err(unsupported());
+            conflicts.remove(&path).ok_or_else(unsupported)?
+        } else if conflicts.contains_key(&path) {
+            return Err(ScmError::Changed);
         } else if flags.contains(Status::WT_NEW) {
             ("?", "?")
         } else {
@@ -129,14 +132,15 @@ fn observe(repository: &GitRepository, deadline: Instant) -> ScmResult<ScmStatus
             old_path: None,
             index_status: index_status.into(),
             worktree_status: worktree_status.into(),
-            conflicted: false,
+            conflicted: flags.contains(Status::CONFLICTED),
         });
     }
-    // Rename detection is deliberately not an unbounded similarity pass. A
-    // possible staged rename is unavailable, not misrepresented as add/delete.
-    if files.iter().any(|e| e.index_status == "A") && files.iter().any(|e| e.index_status == "D") {
-        return Err(unsupported());
+    if !conflicts.is_empty() {
+        return Err(ScmError::Changed);
     }
+    // Unique exact object/mode pairs only. Edited or ambiguous pairs remain
+    // truthful separate entries instead of making the whole repository fail.
+    entry_states::exact_renames(&repo, &mut files, deadline)?;
     files.sort_by(|a, b| a.path.cmp(&b.path));
     let head_ref = match repo.head() {
         Ok(head) => Some(head),

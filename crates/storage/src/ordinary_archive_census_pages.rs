@@ -209,6 +209,14 @@ pub(super) struct Record {
     pub previous_command: Option<String>,
     pub cursor: Cursor,
     pub page: Option<Page>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub originals: Option<originals::Stage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub original_page: Option<originals::Page>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub surfaces: Option<surfaces::Stage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub surface_page: Option<surfaces::Page>,
 }
 impl Record {
     pub fn command(&self) -> String {
@@ -243,6 +251,38 @@ impl Record {
                     .checked_mul(PAGE_FACTS as u64)
                     .ok_or(Error::InvalidInput)?
         {
+            return Err(Error::IntegrityFailed);
+        }
+        if let Some(stage) = &self.originals {
+            stage.validate()?;
+            if self.cursor.next(&self.manifest).is_some()
+                || self.page.is_some()
+                || self.revision == 1
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            if let Some(page) = &self.original_page {
+                page.validate(&self.manifest, stage)?;
+            }
+        } else if self.original_page.is_some() {
+            return Err(Error::IntegrityFailed);
+        }
+        if let Some(stage) = &self.surfaces {
+            stage.validate()?;
+            if !self
+                .originals
+                .as_ref()
+                .ok_or(Error::IntegrityFailed)?
+                .complete()?
+                || self.original_page.is_some()
+                || self.page.is_some()
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            if let Some(page) = &self.surface_page {
+                page.validate(&self.manifest, stage)?;
+            }
+        } else if self.surface_page.is_some() {
             return Err(Error::IntegrityFailed);
         }
         if let Some(page) = &self.page {
@@ -285,7 +325,7 @@ pub(super) struct Recipe {
 impl Recipe {
     pub fn new(record: Record) -> Result<Self> {
         record.validate()?;
-        let updates = record
+        let mut updates = record
             .page
             .as_ref()
             .map(|page| -> Result<ProjectionUpdate> {
@@ -298,7 +338,21 @@ impl Recipe {
             .transpose()?
             .into_iter()
             .collect::<Vec<_>>();
+        if let Some(page) = &record.original_page {
+            updates.push(ProjectionUpdate {
+                key: page.key()?,
+                expected_revision: 0,
+                value: serde_json::to_value(page)?,
+            });
+        }
         let owner = application();
+        if let Some(page) = &record.surface_page {
+            updates.push(ProjectionUpdate {
+                key: page.key()?,
+                expected_revision: 0,
+                value: serde_json::to_value(page)?,
+            });
+        }
         let inventory = CommitInventory {
             primary: owner.clone(),
             command: owner.clone(),

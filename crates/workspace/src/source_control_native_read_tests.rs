@@ -269,7 +269,7 @@ fn native_tokens_and_legacy_tokens_both_reach_exact_existing_mutation_guard() {
     assert!(!entered.load(Ordering::SeqCst));
 }
 #[test]
-fn unsupported_possible_rename_and_large_preview_are_not_silent_substitutions() {
+fn exact_rename_and_large_preview_preserve_bounded_native_semantics() {
     let f = Fixture::new();
     f.write("old", "base\n");
     f.stage("old");
@@ -281,10 +281,17 @@ fn unsupported_possible_rename_and_large_preview_are_not_silent_substitutions() 
     index.add_path(Path::new("new")).unwrap();
     index.write().unwrap();
     let interval = GitLaunchObservation::begin();
-    assert!(matches!(
-        NativeGitRead.status(&f.native()),
-        Err(ScmError::Invalid(_))
-    ));
+    let repository = f.native();
+    let status = NativeGitRead.status(&repository).unwrap();
+    assert_eq!(status.entries.len(), 1);
+    assert_eq!(status.entries[0].path, "new");
+    assert_eq!(status.entries[0].old_path.as_deref(), Some("old"));
+    assert_eq!(status.entries[0].index_status, "R");
+    let diff = NativeGitRead
+        .diff(&repository, &status.state_token, "new", ScmLayer::Staged)
+        .unwrap();
+    assert_eq!(diff.before, diff.after);
+    assert!(diff.patch.contains("rename from old"));
     assert!(interval.finish().is_some());
     let f = Fixture::new();
     f.write("large", vec![b'x'; MAX_PREVIEW + 1]);
@@ -326,3 +333,6 @@ fn deletion_and_binary_keep_original_side_presence_without_writing_index() {
     assert!(interval.finish().is_some());
     assert_eq!(files(&f.root), before);
 }
+
+#[path = "source_control_native_read_entries_tests.rs"]
+mod entries;

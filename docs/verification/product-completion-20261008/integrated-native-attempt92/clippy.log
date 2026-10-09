@@ -1,0 +1,37 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.51s
+Private runner staged: b8d122b9eec76196344c38019693beb41ac63c7f2caa93a1f7f48a85f22f7c15
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+error: getter function appears to return the wrong field
+  --> crates/storage/src/execution_receipts_census_range.rs:70:5
+   |
+70 | /     pub(crate) fn through(&self) -> u64 {
+71 | |         self.terminal.sequence
+   | |         ---------------------- help: consider using: `self.terminal.through`
+72 | |     }
+   | |_____^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#misnamed_getters
+   = note: `-D clippy::misnamed-getters` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::misnamed_getters)]`
+
+error: could not compile `codeswitch-storage` (lib) due to 1 previous error

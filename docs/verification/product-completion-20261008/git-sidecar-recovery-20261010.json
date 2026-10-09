@@ -1,0 +1,10 @@
+{
+  "recordedAt": "2026-10-09T17:32:26.334996+00:00",
+  "original": ".git/objects/pack/._pack-88e18e2735cfbe8452019cf351a791c81bbbf900.idx",
+  "retainedAt": ".git/codex-sidecar-recovery-20261010/pack-88e18e2735cfbe8452019cf351a791c81bbbf900.idx.appledouble",
+  "bytes": 4096,
+  "appleDoubleMagicVersion": "0005160700020000",
+  "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+  "realIndexSha256Unchanged": "93874781fdea3fc55dd8ad2de01ca5d7b8894ad2d3b506036a48819b853ea4b3",
+  "reason": "Git scanned an AppleDouble filesystem sidecar as a pack index and repeatedly reported non-monotonic index. Only verified 4096-byte sidecar moved; original .idx and .pack retained."
+}

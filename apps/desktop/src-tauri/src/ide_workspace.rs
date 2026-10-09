@@ -684,12 +684,7 @@ pub struct GitHistoryRequest {
     #[serde(default)]
     cursor: Option<codeswitch_workspace::source_control::HistoryCursor>,
 }
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct WorktreesView {
-    project_id: Uuid,
-    working_copies: Vec<codeswitch_workspace::source_control::ScmWorkingCopy>,
-}
+pub type WorktreesView = codeswitch_orchestrator::source_control::ScmWorkingCopies;
 fn history(
     root: &Path,
     cursor: Option<&codeswitch_workspace::source_control::HistoryCursor>,
@@ -740,55 +735,39 @@ pub async fn ide_git_history(
     .await
     .map_err(err)?
 }
+fn worktree_request(
+    request: &Scope,
+) -> codeswitch_orchestrator::source_control::ScmWorkingCopiesRequest {
+    codeswitch_orchestrator::source_control::ScmWorkingCopiesRequest {
+        scope: codeswitch_orchestrator::source_control::ScmScope {
+            expected_project_id: request.expected_project_id,
+            expected_project_revision: request.expected_project_revision,
+            repository_id: "original".into(),
+        },
+        working_copy: request.working_copy.clone(),
+    }
+}
 #[tauri::command]
 pub async fn ide_worktrees(
     state: State<'_, DesktopState>,
     request: Scope,
 ) -> Result<WorktreesView, String> {
-    let workbench::Admission::New(pending) = workbench::admit(
-        &state.native_activity,
-        Family::ScmInspection,
-        Uuid::new_v4(),
-        request.expected_project_id,
-        &("worktrees", &request),
-    )?
-    else {
-        return Err("Original Git inspection is already retained".into());
-    };
-    let activity = pending.bind_runtime(&state.startup.runtime()?)?;
-    tauri::async_runtime::spawn_blocking(move || {
-        let result = (|| {
-            let backend = Backend::from_activity(activity.resources())?;
-            bound_worktrees(&backend, &request)
-        })();
-        activity.returned()?;
-        result
-    })
-    .await
-    .map_err(err)?
+    let request = worktree_request(&request);
+    let (original, runtime) = crate::source_control::prepare_read(
+        &state,
+        &crate::native_activity::scm_read::Request::WorkingCopies(request.clone()),
+    )?;
+    crate::native_activity::scm_read::working_copies(original, &runtime, request).await
 }
 
+#[cfg(test)]
 fn bound_worktrees(backend: &Backend, request: &Scope) -> Result<WorktreesView, String> {
-    let resolved = backend.resolve(request)?;
-    let working_copies = backend
+    backend
         .service
-        .source_control_working_copies(
-            &backend.session,
-            &codeswitch_orchestrator::source_control::ScmScope {
-                expected_project_id: request.expected_project_id,
-                expected_project_revision: request.expected_project_revision,
-                repository_id: "original".into(),
-            },
-        )
-        .map_err(err)?;
-    let current = backend.resolve(request)?;
-    if current.binding != resolved.binding || current.root != resolved.root {
-        return Err("Working copy changed. Refresh working copies before continuing.".into());
-    }
-    Ok(WorktreesView {
-        project_id: request.expected_project_id,
-        working_copies,
-    })
+        .observe_source_control_working_copies(&backend.session, &worktree_request(request))
+        .map_err(err)?
+        .publish_process_free(&backend.service, &backend.session, |value, _proof| value)
+        .map_err(err)
 }
 
 #[derive(Clone, Deserialize, Serialize)]

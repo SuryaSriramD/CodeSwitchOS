@@ -1,0 +1,63 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "ordinary_archive::migration::census::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 21 tests
+test ordinary_archive::migration::census::tests::cold_inspection_is_revalidating_only_and_requires_original_intent_plus_latest_page ... ok
+test ordinary_archive::migration::census::tests::durable_intent_precedes_source_loading_and_actual_pages_remain_global_blockers ... ok
+test ordinary_archive::migration::census::tests::failed_first_write_keeps_one_original_recipe_and_cannot_replay_from_absence ... ok
+test ordinary_archive::migration::census::tests::lost_intent_ack_recovers_before_private_source_loss_without_replacement ... ok
+test ordinary_archive::migration::census::tests::lost_page_ack_recovers_exact_companion_and_does_not_advance_a_second_page ... ok
+test ordinary_archive::migration::census::tests::missing_original_or_q_never_reapplies_the_attempted_run_intent ... ok
+test ordinary_archive::migration::census::tests::original_boundary_requires_protected_footprint_and_exact_event_schema ... ok
+test ordinary_archive::migration::census::tests::originals_tests::actual_driver_publishes_stage_intent_then_multiple_exact_original_pages ... ok
+test ordinary_archive::migration::census::tests::originals_tests::changed_execution_source_is_required_and_unknown_stage_write_never_retries ... ok
+test ordinary_archive::migration::census::tests::originals_tests::empty_or_legacy_chain_preserves_original_anchor_kind_without_global_readiness ... FAILED
+test ordinary_archive::migration::census::tests::originals_tests::every_selected_original_requires_q_p_footprint_and_unchanged_event_schema ... ok
+test ordinary_archive::migration::census::tests::originals_tests::exact_terminal_original_and_duplicate_sequence_cannot_be_replaced_by_latest ... ok
+test ordinary_archive::migration::census::tests::originals_tests::historical_cut_does_not_adopt_later_originals_or_continue_after_foreign_write ... ok
+test ordinary_archive::migration::census::tests::originals_tests::lost_stage_or_page_ack_recovers_before_missing_original_source_without_remint ... ok
+test ordinary_archive::migration::census::tests::originals_tests::repeated_exact_range_reads_charge_again_and_final_zero_refuses_without_writes ... ok
+test ordinary_archive::migration::census::tests::originals_tests::source_only_record_bytes_omit_new_fields_and_old_receipt_stays_exact ... ok
+test ordinary_archive::migration::census::tests::outbox_fact_requires_retained_original_inventory_not_only_source_observation ... ok
+test ordinary_archive::migration::census::tests::repeated_actual_root_read_and_orphan_head_are_charged_before_allocation ... ok
+test ordinary_archive::migration::census::tests::repeated_real_source_slice_spends_aggregate_before_second_allocation ... ok
+test ordinary_archive::migration::census::tests::root_original_q_cannot_be_replaced_by_the_completed_identity_checkpoint ... ok
+test ordinary_archive::migration::census::tests::same_connection_or_external_source_drift_interrupts_without_new_control_write ... ok
+
+failures:
+
+---- ordinary_archive::migration::census::tests::originals_tests::empty_or_legacy_chain_preserves_original_anchor_kind_without_global_readiness stdout ----
+
+thread 'ordinary_archive::migration::census::tests::originals_tests::empty_or_legacy_chain_preserves_original_anchor_kind_without_global_readiness' (11242576) panicked at crates/storage/src/ordinary_archive_census_originals_tests.rs:346:9:
+assertion `left == right` failed
+  left: String("freshStore")
+ right: "FreshStore"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ordinary_archive::migration::census::tests::originals_tests::empty_or_legacy_chain_preserves_original_anchor_kind_without_global_readiness
+
+test result: FAILED. 20 passed; 1 failed; 0 ignored; 0 measured; 769 filtered out; finished in 8.33s
+
+error: test failed, to rerun pass `-p codeswitch-storage --lib`

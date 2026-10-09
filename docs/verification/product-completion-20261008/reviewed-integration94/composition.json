@@ -1,0 +1,83 @@
+{
+  "rootRevision": "f816cb8f275d4180806e4dd1af1550b6a71cb103",
+  "inputs": {
+    "apps/desktop/src-tauri/src/native_activity.rs": "dc09500805dbe1643899f373139dd6289e973c0e9f6a403422def2bab87f98e8",
+    "apps/desktop/src-tauri/src/native_activity_workbench.rs": "e1444d71be8182c248b5eb4e184e121b8e994388dde250746df40a43a0e5a999",
+    "apps/desktop/src-tauri/src/native_activity_scm_read.rs": "3ff310db145c4a3632ea2ecb4e24e6fa697999ee065fc42d06d749e84fd8ad53",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs": "d97fc3c75016cf077199fdcd7db8bcde3c1c300e2c15273f92267816fb1b65f0",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_shedding_tests.rs": "77bd0b71d783202adde8444fd32156b6e08fb7a853ec210faff59a577163cced",
+    "apps/desktop/src-tauri/src/source_control.rs": "650e87c5ed3e455cae7cfd449c8cc464631254b1c9ed7bc484af5b830c2c68d9",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_retirement.rs": null,
+    "apps/desktop/src-tauri/src/native_activity_scm_read_retirement_tests.rs": null,
+    "docs/scm-read-retirement.md": null,
+    "crates/workspace/src/source_control_native_read.rs": "158d971d454e1a95d02e0558f14218ac026abb2ecf2c04b6b197538ec9ff52dc",
+    "crates/workspace/src/source_control_native_read_metadata.rs": "33ae2552ee39ef7c6c8236237f08e4c8c5845b72c0ec6b8873711a3cb56a1588",
+    "crates/workspace/src/source_control_native_read_diff.rs": "664d8c2d303ecf32bffed3eceff8df06a07fd1835760eeed81d3be591a1a6c75",
+    "crates/workspace/src/source_control_native_read_tests.rs": "07e942309e9e3f03eab2c404bf12b90f80f73a15436ce91d398b4b54b554ef41",
+    "crates/workspace/src/source_control_native_read_entries.rs": null,
+    "crates/workspace/src/source_control_native_read_entries_tests.rs": null,
+    "docs/scm-native-conflicts-renames.md": null
+  },
+  "outputs": {
+    "apps/desktop/src-tauri/src/native_activity.rs": "e2aa5ae9c081210538bc62b2cb748e51c6ff2d00ad7d40a562d0b2e872d477b7",
+    "apps/desktop/src-tauri/src/native_activity_workbench.rs": "49740be2a92d6ad5ce861b6e103de9b1db0fb297b36f5754c1311409c2d7c239",
+    "apps/desktop/src-tauri/src/native_activity_scm_read.rs": "84f20f03a8d4c0d6a26597c5af5bbd501850447bc331d6ad53231302163494a2",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs": "c039213ba60172deb7be7f30b214a328d25e4230df9de9d072d6a160d2d2d909",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_shedding_tests.rs": "6d6b9613fe21e3655aa0c68a3bd5e5c71543fc42a313e473f1f1b6df4cc17ab3",
+    "apps/desktop/src-tauri/src/source_control.rs": "135bb89345d6267a0ca30f236e8640e48cbb613fdc8725942c11746221df9bab",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_retirement.rs": "13a825d68b7db5c1ab8dc9c5f3d70311f3bd54b3301b714bc7c5e6712036cbb2",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_retirement_tests.rs": "0a4e1839f6bf8e0865f71fe164dbf26be2ac332d7b85318a482dbcf81b3baf3a",
+    "docs/scm-read-retirement.md": "aef77042c368c0e4d241867d1f6c9a4b82340b593867762b468f7ab90f1bb2e7",
+    "crates/workspace/src/source_control_native_read.rs": "2ceeb041fa0967c737235ee0b81f24f839d4b43c89f79a29081e68e061573f2d",
+    "crates/workspace/src/source_control_native_read_metadata.rs": "01ba869705dc7672a4a8e26f75c4758f2327297cc934ce966841ee94aa03ce80",
+    "crates/workspace/src/source_control_native_read_diff.rs": "6835f28ee0ed15b7d509c2fef7239b8bdb70fc13f615140179e2f2e8bfa7f9aa",
+    "crates/workspace/src/source_control_native_read_tests.rs": "4630ed37d9e144b20cacb6b48ede10df3e75c2275ce70d3d70c5e52ea9605218",
+    "crates/workspace/src/source_control_native_read_entries.rs": "856d547b7f5be4000cc2b250875ed176f8f3703d9937019b317fb2cc13991e52",
+    "crates/workspace/src/source_control_native_read_entries_tests.rs": "fbe3d1fa1e25bebe8ffc4fffcb6dc8081dfbeffb7e1b960ddae2b3b4cfeb4119",
+    "docs/scm-native-conflicts-renames.md": "760f1ef978f409640430670b1e867d6a1fbf4ff620d4ae54f1db222400da6983"
+  },
+  "patches": [
+    {
+      "name": "scm-read-retirement",
+      "path": "/private/tmp/scm-read-retirement-20261010",
+      "patchSha256": "770c7157f311ff1a7186a6c91c24c91af852f6e7267988d677a8512fd21684df",
+      "manifestSha256": "01ef4e910b61026df5489d43741d28a971c1cd384850ddff49a6f66a16fa4496",
+      "modified": [
+        "apps/desktop/src-tauri/src/native_activity.rs",
+        "apps/desktop/src-tauri/src/native_activity_workbench.rs",
+        "apps/desktop/src-tauri/src/native_activity_scm_read.rs",
+        "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs",
+        "apps/desktop/src-tauri/src/native_activity_scm_read_shedding_tests.rs",
+        "apps/desktop/src-tauri/src/source_control.rs"
+      ],
+      "new": [
+        "apps/desktop/src-tauri/src/native_activity_scm_read_retirement.rs",
+        "apps/desktop/src-tauri/src/native_activity_scm_read_retirement_tests.rs",
+        "docs/scm-read-retirement.md"
+      ]
+    },
+    {
+      "name": "scm-native-conflicts-renames",
+      "path": "/private/tmp/scm-native-conflicts-renames-20261010",
+      "patchSha256": "f12632ff0492266a57b72060b830f898818eeb265cdd1dd86d7706f20f8fd9f0",
+      "manifestSha256": "7836fa22b9e3df62772530fdba4f3cd744809098a2c7bcc85c7fbf6ed6861192",
+      "modified": [
+        "crates/workspace/src/source_control_native_read.rs",
+        "crates/workspace/src/source_control_native_read_metadata.rs",
+        "crates/workspace/src/source_control_native_read_diff.rs",
+        "crates/workspace/src/source_control_native_read_tests.rs"
+      ],
+      "new": [
+        "crates/workspace/src/source_control_native_read_entries.rs",
+        "crates/workspace/src/source_control_native_read_entries_tests.rs",
+        "docs/scm-native-conflicts-renames.md"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "scope": "Temporary source composition; no root changes or tests.",
+  "reviews": {
+    "scm-read-retirement": "Root and release source review clear; seven authored groups unrun.",
+    "scm-native-conflicts-renames": "Root and data source review clear; release supplemental source review pending; four authored groups unrun."
+  }
+}

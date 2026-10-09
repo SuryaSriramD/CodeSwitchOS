@@ -1,0 +1,37 @@
+{
+  "command": [
+    "/usr/bin/env",
+    "CODESWITCH_FILE_ENTRY_CRASH_SEED=20261010",
+    "CODESWITCH_FILE_ENTRY_CRASH_TRIALS=7",
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "file_operations::crash_campaign::seeded_file_entry_crash_campaign",
+    "--offline",
+    "--locked",
+    "--",
+    "--ignored",
+    "--exact",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.23s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 1 test
+test file_operations::crash_campaign::seeded_file_entry_crash_campaign ... File-entry crash evidence: /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-file-entry-campaign-20261010-72637d72-2b8a-4370-b9b2-165a3f723de7
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2134 filtered out; finished in 1.42s
+

@@ -1,0 +1,27 @@
+{
+  "name": "scm-workspace",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-workspace",
+    "--lib",
+    "source_control::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T17:59:30.687Z",
+  "finishedAt": "2026-10-09T18:01:46.336Z",
+  "durationMs": 135648,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "057a803b0a5fdf83072bd0ae0f09f9d5b7189a9b2101f786ab0aa34f733cf93f",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

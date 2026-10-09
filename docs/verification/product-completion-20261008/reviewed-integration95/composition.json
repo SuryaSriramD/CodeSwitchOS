@@ -1,0 +1,166 @@
+{
+  "rootRevision": "f816cb8f275d4180806e4dd1af1550b6a71cb103",
+  "inputs": {
+    "apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs": "518150c6cf2a31d0b1b7b59adf5753bae2cf2903c1d4840289a9934c1a2f86ee",
+    "crates/storage/src/execution_receipts_census_range.rs": "16a8cf7d72498cdbe8d0a539742ce65e9c59d7160c936aa4d5e2ef530dafc521",
+    "crates/storage/src/ordinary_archive_census_originals_tests.rs": "0f3f4ad94fbe03d3b969a5080a386565264a604795afa7d7241cbc7fbebdeb01",
+    "crates/storage/src/ordinary_archive_census_pages.rs": "a97f049818ee0d26a56b9aac613925349527e2195f36933e86b918485605a234",
+    "crates/storage/src/ordinary_archive_census_run.rs": "c27fb8dfaa7ba7f2d5afe12def9b4b9574eca6c71677c0c95b9e608f3a03ab82",
+    "crates/storage/src/ordinary_archive_census_run_tests.rs": "2a0719e730f27088ca360a2140cb8692dc1614a73ad19c4a7f7d0d7ca4d3f1d9",
+    "crates/storage/src/execution_receipts_census_surfaces.rs": null,
+    "crates/storage/src/ordinary_archive_census_surfaces.rs": null,
+    "crates/storage/src/ordinary_archive_census_surfaces_tests.rs": null,
+    "docs/archive-command-surface-census.md": null,
+    "crates/orchestrator/src/source_control.rs": "e8203ed3bb1ad9239374ee3940c680847ca4caea6c1fc6fc4ff6273661378902",
+    "crates/orchestrator/src/source_control/content_reads.rs": "44a3af264c7eba47520021f4c7b3f04aa3c7d887fdee9c2b3edc4540582cfa1c",
+    "crates/orchestrator/src/working_copy.rs": "45452a522546f0d3b3db8b9aa2672110141cefda48425a69b37a5f26bfb576b3",
+    "crates/orchestrator/src/source_control/tests.rs": "7b0ec942d82d17a425fd78b513307f2d881fdc8ac4a83d6b6e3b98476113b0c3",
+    "apps/desktop/src-tauri/src/ide_workspace.rs": "3492c53fad7df9c2b3f0a00c52c19d08c6facad8bace89936e415f31c1407545",
+    "apps/desktop/src-tauri/src/source_control.rs": "135bb89345d6267a0ca30f236e8640e48cbb613fdc8725942c11746221df9bab",
+    "apps/desktop/src-tauri/src/native_activity_scm_read.rs": "84f20f03a8d4c0d6a26597c5af5bbd501850447bc331d6ad53231302163494a2",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs": "c039213ba60172deb7be7f30b214a328d25e4230df9de9d072d6a160d2d2d909",
+    "crates/orchestrator/src/source_control_worktree_read.rs": null,
+    "crates/orchestrator/src/source_control_worktree_read_tests.rs": null,
+    "apps/desktop/src-tauri/src/native_activity_scm_worktree_read_tests.rs": null,
+    "docs/scm-native-worktree-read.md": null,
+    "crates/workspace/src/source_control_native_read_entries_tests.rs": "fbe3d1fa1e25bebe8ffc4fffcb6dc8081dfbeffb7e1b960ddae2b3b4cfeb4119",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_shedding_tests.rs": "6d6b9613fe21e3655aa0c68a3bd5e5c71543fc42a313e473f1f1b6df4cc17ab3",
+    "apps/desktop/src-tauri/src/native_activity_chat_export.rs": "8f084cd46883f7d6903d4e82896f69fc6482798294d4a611a05df11ce30114d7",
+    "apps/desktop/src-tauri/src/native_activity_chat_export_tests.rs": "06aea60e33bac8d89f7c1217b00a17850933fad7689ca11dd409d38da974e128"
+  },
+  "outputs": {
+    "apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs": "7cc31b118610aeaebade614374eb3a381eb3cf3bb63482edb4f2f9cfd0be663c",
+    "crates/storage/src/execution_receipts_census_range.rs": "6b351062ad774cc12c5408483c9dd1c3bb3e35697290b5ea81d214e7b55ab572",
+    "crates/storage/src/ordinary_archive_census_originals_tests.rs": "1b3bd3d871ff6d1e7e280d0656227dcf5fc6aa06221eafd8370dafbff35f36d2",
+    "crates/storage/src/ordinary_archive_census_pages.rs": "6a9013894477f27aa969313ade80f17464d4106bb36b84e7e1b2dffea773c976",
+    "crates/storage/src/ordinary_archive_census_run.rs": "fabb764a17b5534804c2f5fa88e398c5473489d0ecfab2678b7023bbe923c261",
+    "crates/storage/src/ordinary_archive_census_run_tests.rs": "da6832bf0c231dc51b671ad125dcc2cd736037355fc7efad410f85f88353bd58",
+    "crates/storage/src/execution_receipts_census_surfaces.rs": "bf059b6269335cac32b0ae5e6698575088353132ed766c6165297f75f3fd39d3",
+    "crates/storage/src/ordinary_archive_census_surfaces.rs": "67824da15fa317e2cf018750d7bdc95650ebd3faa024f65cbe419887eb337873",
+    "crates/storage/src/ordinary_archive_census_surfaces_tests.rs": "a3aa68667c718c226f716eca949a9fc2c2fb1f956dfc7de3967985cc8e57e35b",
+    "docs/archive-command-surface-census.md": "7907a1be637c11c2335ad8fabac5364dc94bbecc544af27bb5041b4fc7a58f85",
+    "crates/orchestrator/src/source_control.rs": "c3c0317921243d4a67fe1e0608272df4b8bb68bc8f5bb21ce34a4256ed02408c",
+    "crates/orchestrator/src/source_control/content_reads.rs": "4aef1738b3084f1cf7f3c52fc850223c815930096b79f8781059839a3860d99a",
+    "crates/orchestrator/src/working_copy.rs": "24494f10ddf925f1a0ebbcf6aa1bac3b9f0778f4c2ad5d4b375b8f4c8b96651a",
+    "crates/orchestrator/src/source_control/tests.rs": "b2cb8dab2a654957aa30daaecdd619aa268f5743eeffad7fac445cc367e77cb3",
+    "apps/desktop/src-tauri/src/ide_workspace.rs": "a0b42bcedc9f2dbbf29deb382a3f96105d1aba3380639f640cc15f257ba327f5",
+    "apps/desktop/src-tauri/src/source_control.rs": "c42e97fda1cbd3e32ee3a8d5fef556b11dfe96a2d9ae21d3dc7b145975e93436",
+    "apps/desktop/src-tauri/src/native_activity_scm_read.rs": "8898d9876d91590fd14e8c7a2562de91f6fd361af693d866ac057636a17c7cee",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs": "3b5f4980662d0a1cf3b975a512136eca649cc307e6f31d682ad7389aa92018a1",
+    "crates/orchestrator/src/source_control_worktree_read.rs": "db9aee24c28c96e12d62e232915b988f20f9b45fefa22311f91cdc3e17fd81dc",
+    "crates/orchestrator/src/source_control_worktree_read_tests.rs": "65ccccf4728e930849e11d0533e9985fa259fe80604b6eb2ef6b8ff72f5540a2",
+    "apps/desktop/src-tauri/src/native_activity_scm_worktree_read_tests.rs": "74b280ef7ed986552aaa1cd31ea4ef019139b383ecb6d68825dbf15b6d6f1414",
+    "docs/scm-native-worktree-read.md": "9761a379083b5b9f9f732e55effde999e5e9cf52a3974645d7ff9c219122e67b",
+    "crates/workspace/src/source_control_native_read_entries_tests.rs": "50ce4b5dbedd4ec68b50fa2e4190cb5433e0b625147472017b3fe4c55a3c2a57",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_shedding_tests.rs": "d27f2601b4b46ff7ece49fc620567efafc59d174d4b4fdb47b8d2e4a49cc072b",
+    "apps/desktop/src-tauri/src/native_activity_chat_export.rs": "c50fd2e7d3c4af335a0c1c7de5b513101c009118cb76a8e49e7c895a18092f41",
+    "apps/desktop/src-tauri/src/native_activity_chat_export_tests.rs": "03ba3f642df0951d2d38976aea8443750cbfaa9aa9ae8177dc76e4042284fe7b"
+  },
+  "patches": [
+    {
+      "name": "archive-census-command-surfaces",
+      "path": "/private/tmp/archive-census-command-surfaces-20261010",
+      "patchSha256": "34e09fb916084bd87c660b5f5d34e4d9570bbf6e5bec9fec36ea7c72e296bb72",
+      "manifestSha256": "d1ba6ab7537baefd0f25a5c85fa01bbbc53efb9fdb5bd4a5ff001ee902f6dee8",
+      "modified": [
+        "apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs",
+        "crates/storage/src/execution_receipts_census_range.rs",
+        "crates/storage/src/ordinary_archive_census_originals_tests.rs",
+        "crates/storage/src/ordinary_archive_census_pages.rs",
+        "crates/storage/src/ordinary_archive_census_run.rs",
+        "crates/storage/src/ordinary_archive_census_run_tests.rs"
+      ],
+      "new": [
+        "crates/storage/src/execution_receipts_census_surfaces.rs",
+        "crates/storage/src/ordinary_archive_census_surfaces.rs",
+        "crates/storage/src/ordinary_archive_census_surfaces_tests.rs",
+        "docs/archive-command-surface-census.md"
+      ]
+    },
+    {
+      "name": "scm-native-worktrees",
+      "path": "/private/tmp/scm-native-worktrees-20261010",
+      "patchSha256": "f470292cf1a3b879cb1b6cebdfb66e78725db2bdce884bc61e0b1fad02a4b385",
+      "manifestSha256": "f94c74e6b4adfd549c1d979a587fbb69e251e74f54a2cc5d691bb11144b77b81",
+      "modified": [
+        "crates/orchestrator/src/source_control.rs",
+        "crates/orchestrator/src/source_control/content_reads.rs",
+        "crates/orchestrator/src/working_copy.rs",
+        "crates/orchestrator/src/source_control/tests.rs",
+        "apps/desktop/src-tauri/src/ide_workspace.rs",
+        "apps/desktop/src-tauri/src/source_control.rs",
+        "apps/desktop/src-tauri/src/native_activity_scm_read.rs",
+        "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs"
+      ],
+      "new": [
+        "crates/orchestrator/src/source_control_worktree_read.rs",
+        "crates/orchestrator/src/source_control_worktree_read_tests.rs",
+        "apps/desktop/src-tauri/src/native_activity_scm_worktree_read_tests.rs",
+        "docs/scm-native-worktree-read.md"
+      ]
+    },
+    {
+      "name": "census-anchor-fixture94",
+      "path": "/private/tmp/census-anchor-fixture94-20261010",
+      "patchSha256": "40221b890dc9beecf04a051b0acbfffad77c6d7ee3bbdadd334d9476337dde50",
+      "manifestSha256": "11852f0f8f214d48ef955967c698bd342dda510c13caee37d8ced4a6f97919de",
+      "modified": [
+        "crates/storage/src/ordinary_archive_census_originals_tests.rs"
+      ],
+      "new": []
+    },
+    {
+      "name": "scm-fixture-repair94",
+      "path": "/private/tmp/scm-fixture-repair94-20261010",
+      "patchSha256": "45c8b81b5a3a1438cd17e96c574c02cfea8b72b0f61de8a67a1e066141d14e23",
+      "manifestSha256": "f3af6b14245967e14201703bf7d591ec6c400b3c49868c0bf7052e188bbb78f5",
+      "modified": [
+        "crates/workspace/src/source_control_native_read_entries_tests.rs",
+        "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs",
+        "apps/desktop/src-tauri/src/native_activity_scm_read_shedding_tests.rs"
+      ],
+      "new": []
+    },
+    {
+      "name": "export-tls-fixture94",
+      "path": "/private/tmp/export-tls-fixture94-20261010",
+      "patchSha256": "7ee11341b580bfe0d5c1693a481033a2a1369a723219898418c5fd2d550a6585",
+      "manifestSha256": "b5015d91bdbe82a064475de2d9bbe98705b2a3dfbebf217bd25243b79892ef34",
+      "modified": [
+        "apps/desktop/src-tauri/src/native_activity_chat_export.rs",
+        "apps/desktop/src-tauri/src/native_activity_chat_export_tests.rs"
+      ],
+      "new": []
+    }
+  ],
+  "conflicts": [],
+  "scope": "Temporary source composition; no root changes or tests.",
+  "formattedOutputs": {
+    "apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs": "7cc31b118610aeaebade614374eb3a381eb3cf3bb63482edb4f2f9cfd0be663c",
+    "crates/storage/src/execution_receipts_census_range.rs": "6b351062ad774cc12c5408483c9dd1c3bb3e35697290b5ea81d214e7b55ab572",
+    "crates/storage/src/ordinary_archive_census_originals_tests.rs": "1b3bd3d871ff6d1e7e280d0656227dcf5fc6aa06221eafd8370dafbff35f36d2",
+    "crates/storage/src/ordinary_archive_census_pages.rs": "6a9013894477f27aa969313ade80f17464d4106bb36b84e7e1b2dffea773c976",
+    "crates/storage/src/ordinary_archive_census_run.rs": "fabb764a17b5534804c2f5fa88e398c5473489d0ecfab2678b7023bbe923c261",
+    "crates/storage/src/ordinary_archive_census_run_tests.rs": "da6832bf0c231dc51b671ad125dcc2cd736037355fc7efad410f85f88353bd58",
+    "crates/storage/src/execution_receipts_census_surfaces.rs": "bf059b6269335cac32b0ae5e6698575088353132ed766c6165297f75f3fd39d3",
+    "crates/storage/src/ordinary_archive_census_surfaces.rs": "67824da15fa317e2cf018750d7bdc95650ebd3faa024f65cbe419887eb337873",
+    "crates/storage/src/ordinary_archive_census_surfaces_tests.rs": "a3aa68667c718c226f716eca949a9fc2c2fb1f956dfc7de3967985cc8e57e35b",
+    "docs/archive-command-surface-census.md": "7907a1be637c11c2335ad8fabac5364dc94bbecc544af27bb5041b4fc7a58f85",
+    "crates/orchestrator/src/source_control.rs": "c3c0317921243d4a67fe1e0608272df4b8bb68bc8f5bb21ce34a4256ed02408c",
+    "crates/orchestrator/src/source_control/content_reads.rs": "4aef1738b3084f1cf7f3c52fc850223c815930096b79f8781059839a3860d99a",
+    "crates/orchestrator/src/working_copy.rs": "24494f10ddf925f1a0ebbcf6aa1bac3b9f0778f4c2ad5d4b375b8f4c8b96651a",
+    "crates/orchestrator/src/source_control/tests.rs": "b2cb8dab2a654957aa30daaecdd619aa268f5743eeffad7fac445cc367e77cb3",
+    "apps/desktop/src-tauri/src/ide_workspace.rs": "a0b42bcedc9f2dbbf29deb382a3f96105d1aba3380639f640cc15f257ba327f5",
+    "apps/desktop/src-tauri/src/source_control.rs": "c42e97fda1cbd3e32ee3a8d5fef556b11dfe96a2d9ae21d3dc7b145975e93436",
+    "apps/desktop/src-tauri/src/native_activity_scm_read.rs": "8898d9876d91590fd14e8c7a2562de91f6fd361af693d866ac057636a17c7cee",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs": "3b5f4980662d0a1cf3b975a512136eca649cc307e6f31d682ad7389aa92018a1",
+    "crates/orchestrator/src/source_control_worktree_read.rs": "db9aee24c28c96e12d62e232915b988f20f9b45fefa22311f91cdc3e17fd81dc",
+    "crates/orchestrator/src/source_control_worktree_read_tests.rs": "65ccccf4728e930849e11d0533e9985fa259fe80604b6eb2ef6b8ff72f5540a2",
+    "apps/desktop/src-tauri/src/native_activity_scm_worktree_read_tests.rs": "74b280ef7ed986552aaa1cd31ea4ef019139b383ecb6d68825dbf15b6d6f1414",
+    "docs/scm-native-worktree-read.md": "9761a379083b5b9f9f732e55effde999e5e9cf52a3974645d7ff9c219122e67b",
+    "crates/workspace/src/source_control_native_read_entries_tests.rs": "50ce4b5dbedd4ec68b50fa2e4190cb5433e0b625147472017b3fe4c55a3c2a57",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_shedding_tests.rs": "d27f2601b4b46ff7ece49fc620567efafc59d174d4b4fdb47b8d2e4a49cc072b",
+    "apps/desktop/src-tauri/src/native_activity_chat_export.rs": "c50fd2e7d3c4af335a0c1c7de5b513101c009118cb76a8e49e7c895a18092f41",
+    "apps/desktop/src-tauri/src/native_activity_chat_export_tests.rs": "03ba3f642df0951d2d38976aea8443750cbfaa9aa9ae8177dc76e4042284fe7b"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "status": "source-only; root whole-change and data native semantics/token reviews clear; four new groups UNRUN",
+  "prerequisite": "scm-process-free-20261010 patch 8b28a5e10df364fa6792795ece7badb49c684c8998823edcc5e898ebbd372c55",
+  "new_files": [
+    {
+      "path": "crates/workspace/src/source_control_native_read_entries.rs",
+      "sha256": "856d547b7f5be4000cc2b250875ed176f8f3703d9937019b317fb2cc13991e52"
+    },
+    {
+      "path": "crates/workspace/src/source_control_native_read_entries_tests.rs",
+      "sha256": "fbe3d1fa1e25bebe8ffc4fffcb6dc8081dfbeffb7e1b960ddae2b3b4cfeb4119"
+    },
+    {
+      "path": "docs/scm-native-conflicts-renames.md",
+      "sha256": "760f1ef978f409640430670b1e867d6a1fbf4ff620d4ae54f1db222400da6983"
+    }
+  ],
+  "central_files": [
+    {
+      "path": "crates/workspace/src/source_control_native_read.rs",
+      "base_sha256": "158d971d454e1a95d02e0558f14218ac026abb2ecf2c04b6b197538ec9ff52dc",
+      "edited_sha256": "2ceeb041fa0967c737235ee0b81f24f839d4b43c89f79a29081e68e061573f2d"
+    },
+    {
+      "path": "crates/workspace/src/source_control_native_read_metadata.rs",
+      "base_sha256": "33ae2552ee39ef7c6c8236237f08e4c8c5845b72c0ec6b8873711a3cb56a1588",
+      "edited_sha256": "01ba869705dc7672a4a8e26f75c4758f2327297cc934ce966841ee94aa03ce80"
+    },
+    {
+      "path": "crates/workspace/src/source_control_native_read_diff.rs",
+      "base_sha256": "664d8c2d303ecf32bffed3eceff8df06a07fd1835760eeed81d3be591a1a6c75",
+      "edited_sha256": "6835f28ee0ed15b7d509c2fef7239b8bdb70fc13f615140179e2f2e8bfa7f9aa"
+    },
+    {
+      "path": "crates/workspace/src/source_control_native_read_tests.rs",
+      "base_sha256": "07e942309e9e3f03eab2c404bf12b90f80f73a15436ce91d398b4b54b554ef41",
+      "edited_sha256": "4630ed37d9e144b20cacb6b48ede10df3e75c2275ce70d3d70c5e52ea9605218"
+    }
+  ],
+  "patch_sha256": "f12632ff0492266a57b72060b830f898818eeb265cdd1dd86d7706f20f8fd9f0",
+  "reviews": {
+    "root": "whole-change source review clear",
+    "data_context": "native semantics, exact tuples/rename, canonical token and four fixture groups source review clear",
+    "connections_release": "lower-library follow-up pending; not required for this checkpoint per root"
+  }
+}

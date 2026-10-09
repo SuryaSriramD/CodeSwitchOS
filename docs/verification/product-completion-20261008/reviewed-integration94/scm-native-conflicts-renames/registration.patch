@@ -1,0 +1,191 @@
+--- a/crates/workspace/src/source_control_native_read.rs
++++ b/crates/workspace/src/source_control_native_read.rs
+@@ -5,6 +5,8 @@
+ use std::{collections::BTreeSet, time::Instant};
+ #[path = "source_control_native_read_diff.rs"]
+ mod diff;
++#[path = "source_control_native_read_entries.rs"]
++mod entry_states;
+ #[path = "source_control_native_read_metadata.rs"]
+ mod metadata;
+ 
+@@ -86,6 +88,7 @@
+ fn observe(repository: &GitRepository, deadline: Instant) -> ScmResult<ScmStatus> {
+     let repo = metadata::repository(repository)?;
+     metadata::preflight(&repo, repository, deadline)?;
++    let mut conflicts = entry_states::conflicts(&repo, deadline)?;
+     let mut options = StatusOptions::new();
+     options
+         .include_untracked(true)
+@@ -116,9 +119,9 @@
+         let path = text(item.path_bytes())?;
+         valid_path(&path)?;
+         let (index_status, worktree_status) = if flags.contains(Status::CONFLICTED) {
+-            // A conflict's stage tuple is needed to preserve exact porcelain
+-            // semantics. Do not guess it from a summary conflict bit.
+-            return Err(unsupported());
++            conflicts.remove(&path).ok_or_else(unsupported)?
++        } else if conflicts.contains_key(&path) {
++            return Err(ScmError::Changed);
+         } else if flags.contains(Status::WT_NEW) {
+             ("?", "?")
+         } else {
+@@ -129,14 +132,15 @@
+             old_path: None,
+             index_status: index_status.into(),
+             worktree_status: worktree_status.into(),
+-            conflicted: false,
++            conflicted: flags.contains(Status::CONFLICTED),
+         });
+     }
+-    // Rename detection is deliberately not an unbounded similarity pass. A
+-    // possible staged rename is unavailable, not misrepresented as add/delete.
+-    if files.iter().any(|e| e.index_status == "A") && files.iter().any(|e| e.index_status == "D") {
+-        return Err(unsupported());
+-    }
++    if !conflicts.is_empty() {
++        return Err(ScmError::Changed);
++    }
++    // Unique exact object/mode pairs only. Edited or ambiguous pairs remain
++    // truthful separate entries instead of making the whole repository fail.
++    entry_states::exact_renames(&repo, &mut files, deadline)?;
+     files.sort_by(|a, b| a.path.cmp(&b.path));
+     let head_ref = match repo.head() {
+         Ok(head) => Some(head),
+--- a/crates/workspace/src/source_control_native_read_metadata.rs
++++ b/crates/workspace/src/source_control_native_read_metadata.rs
+@@ -142,7 +142,7 @@
+         }
+     }
+     let index = repo.index().map_err(git)?;
+-    if index.len() > MAX_FILES || index.has_conflicts() {
++    if index.len() > MAX_FILES {
+         return Err(unsupported());
+     }
+     let mut tracked = BTreeSet::new();
+--- a/crates/workspace/src/source_control_native_read_diff.rs
++++ b/crates/workspace/src/source_control_native_read_diff.rs
+@@ -27,15 +27,19 @@
+         .iter()
+         .find(|e| e.path == path)
+         .ok_or_else(unsupported)?;
+-    if entry.conflicted || entry.old_path.is_some() {
+-        return Err(unsupported());
++    if entry.conflicted {
++        return Err(ScmError::Invalid(
++            "Resolve the index conflict before opening a two-sided diff".into(),
++        ));
+     }
++    let old_path = entry.old_path.as_deref().unwrap_or(path);
++    let renamed = entry.old_path.is_some() && matches!(layer, ScmLayer::Staged);
+     let repo = metadata::repository(repository)?;
+     let index = repo.index().map_err(git)?;
+     let index_entry = index.get_path(Path::new(path), 0);
+     let before = match layer {
+         ScmLayer::Staged => match repo.head().and_then(|h| h.peel_to_tree()) {
+-            Ok(tree) => match tree.get_path(Path::new(path)) {
++            Ok(tree) => match tree.get_path(Path::new(old_path)) {
+                 Ok(value) => Some(blob(&repo, value.id())?),
+                 Err(e) if e.code() == ErrorCode::NotFound => None,
+                 Err(e) => return Err(git(e)),
+@@ -80,23 +84,55 @@
+         .recurse_untracked_dirs(true)
+         .show_untracked_content(true)
+         .max_size(MAX_PREVIEW as i64);
++    if renamed {
++        options.pathspec(old_path);
++    }
+     let tree = match repo.head().and_then(|h| h.peel_to_tree()) {
+         Ok(tree) => Some(tree),
+         Err(e) if matches!(e.code(), ErrorCode::UnbornBranch | ErrorCode::NotFound) => None,
+         Err(e) => return Err(git(e)),
+     };
+-    let diff = match layer {
++    let mut diff = match layer {
+         ScmLayer::Staged => {
+             repo.diff_tree_to_index(tree.as_ref(), Some(&index), Some(&mut options))
+         }
+         ScmLayer::Working => repo.diff_index_to_workdir(Some(&index), Some(&mut options)),
+     }
+     .map_err(git)?;
+-    if diff.deltas().len() > 1
+-        || diff.deltas().any(|d| {
+-            [d.old_file(), d.new_file()]
++    if renamed {
++        // Exactly the two already-authorized paths, exact OID matching only;
++        // never a repository-wide similarity scan or external diff driver.
++        if diff.deltas().len() != 2
++            || diff.deltas().any(|delta| {
++                [delta.old_file(), delta.new_file()]
++                    .iter()
++                    .filter_map(|file| file.path_bytes())
++                    .any(|p| p != path.as_bytes() && p != old_path.as_bytes())
++            })
++        {
++            return Err(ScmError::Changed);
++        }
++        let mut find = git2::DiffFindOptions::new();
++        find.renames(true)
++            .exact_match_only(true)
++            .rename_threshold(100)
++            .rename_limit(1);
++        diff.find_similar(Some(&mut find)).map_err(git)?;
++        if diff.deltas().len() != 1
++            || diff.deltas().any(|delta| {
++                delta.status() != git2::Delta::Renamed
++                    || delta.old_file().path_bytes() != Some(old_path.as_bytes())
++                    || delta.new_file().path_bytes() != Some(path.as_bytes())
++                    || delta.old_file().id() != delta.new_file().id()
++            })
++        {
++            return Err(ScmError::Changed);
++        }
++    } else if diff.deltas().len() > 1
++        || diff.deltas().any(|delta| {
++            [delta.old_file(), delta.new_file()]
+                 .iter()
+-                .filter_map(|f| f.path_bytes())
++                .filter_map(|file| file.path_bytes())
+                 .any(|p| p != path.as_bytes())
+         })
+     {
+--- a/crates/workspace/src/source_control_native_read_tests.rs
++++ b/crates/workspace/src/source_control_native_read_tests.rs
+@@ -269,7 +269,7 @@
+     assert!(!entered.load(Ordering::SeqCst));
+ }
+ #[test]
+-fn unsupported_possible_rename_and_large_preview_are_not_silent_substitutions() {
++fn exact_rename_and_large_preview_preserve_bounded_native_semantics() {
+     let f = Fixture::new();
+     f.write("old", "base\n");
+     f.stage("old");
+@@ -281,10 +281,17 @@
+     index.add_path(Path::new("new")).unwrap();
+     index.write().unwrap();
+     let interval = GitLaunchObservation::begin();
+-    assert!(matches!(
+-        NativeGitRead.status(&f.native()),
+-        Err(ScmError::Invalid(_))
+-    ));
++    let repository = f.native();
++    let status = NativeGitRead.status(&repository).unwrap();
++    assert_eq!(status.entries.len(), 1);
++    assert_eq!(status.entries[0].path, "new");
++    assert_eq!(status.entries[0].old_path.as_deref(), Some("old"));
++    assert_eq!(status.entries[0].index_status, "R");
++    let diff = NativeGitRead
++        .diff(&repository, &status.state_token, "new", ScmLayer::Staged)
++        .unwrap();
++    assert_eq!(diff.before, diff.after);
++    assert!(diff.patch.contains("rename from old"));
+     assert!(interval.finish().is_some());
+     let f = Fixture::new();
+     f.write("large", vec![b'x'; MAX_PREVIEW + 1]);
+@@ -326,3 +333,6 @@
+     assert!(interval.finish().is_some());
+     assert_eq!(files(&f.root), before);
+ }
++
++#[path = "source_control_native_read_entries_tests.rs"]
++mod entries;

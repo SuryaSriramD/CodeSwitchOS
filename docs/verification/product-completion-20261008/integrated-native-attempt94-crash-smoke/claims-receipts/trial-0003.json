@@ -1,0 +1,1 @@
+{"trial":3,"point":"ack_sent","originalRequest":"8bcc6782-ba2b-4872-a145-1a600cd19128","priorClaims":2,"receivedAcks":1,"exitSignal":9,"committedBeforeRecovery":true,"historicalRetries":3,"recoveredOriginalEventCount":1}

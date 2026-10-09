@@ -230,3 +230,125 @@ fn poisoned_slot_precedes_native_open_and_failed_postcheck_retains_actual_origin
         assert!(OriginBackfillDriver::open_source_pages(&s.backend, &ledger, s.project).is_err());
     }
 }
+
+#[test]
+fn same_original_driver_continues_into_durable_q_range_without_new_activity_owner() {
+    let s = Setup::new();
+    let ledger = NativeActivity::new();
+    let mut driver =
+        OriginBackfillDriver::open_source_pages(&s.backend, &ledger, s.project).unwrap();
+    let original_slot = Arc::clone(&driver.native);
+    for _ in 0..12 {
+        if driver.source_progress().unwrap().phase == ArchiveSourceCensusPhase::SourceFactsCollected
+        {
+            break;
+        }
+        driver.step_source_pages().unwrap();
+    }
+    let source = driver.source_progress().unwrap();
+    assert_eq!(source.phase, ArchiveSourceCensusPhase::SourceFactsCollected);
+    let collection = ledger.collect().unwrap();
+    let before = collection.observe().unwrap();
+    driver.step_source_pages().unwrap();
+    assert!(collection.revalidate(&before).is_err());
+    assert_eq!(
+        driver.source_progress().unwrap().phase,
+        ArchiveSourceCensusPhase::CollectingOriginals
+    );
+    assert!(Arc::ptr_eq(&original_slot, &driver.native));
+    for _ in 0..256 {
+        if driver.source_progress().unwrap().phase
+            == ArchiveSourceCensusPhase::OriginalChainCollected
+        {
+            break;
+        }
+        driver.step_source_pages().unwrap();
+    }
+    let completed = driver.source_progress().unwrap();
+    assert_eq!(
+        completed.phase,
+        ArchiveSourceCensusPhase::OriginalChainCollected
+    );
+    assert_eq!(completed.run_id, source.run_id);
+    assert!(completed.originals > 0);
+    assert_eq!(
+        collection.observe().unwrap().entries().len(),
+        before.entries().len()
+    );
+    assert!(OriginBackfillDriver::open_source_pages(&s.backend, &ledger, s.project).is_err());
+    let historical =
+        s.f.service
+            .inspect_ordinary_history_source_census(
+                &s.f.session,
+                s.project,
+                completed.epoch,
+                completed.run_id,
+            )
+            .unwrap();
+    assert_eq!(historical.phase, ArchiveSourceCensusPhase::Revalidating);
+    assert_eq!(historical.originals, completed.originals);
+    let _new_core = s.f.service.begin_execution_lifecycle().unwrap();
+    assert!(driver.step_source_pages().is_err());
+    drop(driver);
+    assert!(original_slot.lock().unwrap().is_some());
+    assert!(!collection.observe().unwrap().missing_coverage().is_empty());
+}
+
+#[test]
+fn same_original_driver_collects_command_surfaces_without_retiring_its_native_obligation() {
+    let s = Setup::new();
+    let ledger = NativeActivity::new();
+    let mut driver =
+        OriginBackfillDriver::open_source_pages(&s.backend, &ledger, s.project).unwrap();
+    let original_slot = Arc::clone(&driver.native);
+    let original = driver.source_progress().unwrap().run_id;
+    for _ in 0..256 {
+        if driver.source_progress().unwrap().phase
+            == ArchiveSourceCensusPhase::OriginalChainCollected
+        {
+            break;
+        }
+        driver.step_source_pages().unwrap();
+    }
+    assert_eq!(
+        driver.source_progress().unwrap().phase,
+        ArchiveSourceCensusPhase::OriginalChainCollected
+    );
+    let collection = ledger.collect().unwrap();
+    let before = collection.observe().unwrap();
+    driver.step_source_pages().unwrap();
+    assert!(collection.revalidate(&before).is_err());
+    assert_eq!(
+        driver.source_progress().unwrap().phase,
+        ArchiveSourceCensusPhase::CollectingCommandSurfaces
+    );
+    for _ in 0..4096 {
+        if driver.source_progress().unwrap().phase
+            == ArchiveSourceCensusPhase::CommandSurfacesCollected
+        {
+            break;
+        }
+        driver.step_source_pages().unwrap();
+    }
+    let complete = driver.source_progress().unwrap();
+    assert_eq!(
+        complete.phase,
+        ArchiveSourceCensusPhase::CommandSurfacesCollected
+    );
+    assert_eq!(complete.run_id, original);
+    assert!(complete.command_surface_rows > 0);
+    assert!(complete.deferred_inventory_rows > 0);
+    assert!(Arc::ptr_eq(&original_slot, &driver.native));
+    assert_eq!(
+        collection.observe().unwrap().entries().len(),
+        before.entries().len()
+    );
+    assert!(OriginBackfillDriver::open_source_pages(&s.backend, &ledger, s.project).is_err());
+    let cold = s
+        .f
+        .service
+        .inspect_ordinary_history_source_census(&s.f.session, s.project, complete.epoch, original)
+        .unwrap();
+    assert_eq!(cold.phase, ArchiveSourceCensusPhase::Revalidating);
+    assert_eq!(cold.command_surface_rows, complete.command_surface_rows);
+}

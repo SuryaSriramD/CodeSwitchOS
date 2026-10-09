@@ -142,7 +142,7 @@ pub(super) fn preflight(
         }
     }
     let index = repo.index().map_err(git)?;
-    if index.len() > MAX_FILES || index.has_conflicts() {
+    if index.len() > MAX_FILES {
         return Err(unsupported());
     }
     let mut tracked = BTreeSet::new();

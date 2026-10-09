@@ -1,0 +1,35 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "inventory::original_companion::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 8 tests
+test inventory::original_companion::tests::exact_original_page_survives_later_parent_and_execution_without_latest_substitution ... ok
+test inventory::original_companion::tests::exact_original_parent_q_and_full_private_footprint_are_mandatory ... ok
+test inventory::original_companion::tests::foreign_primary_page_or_dispatch_cannot_substitute ... ok
+test inventory::original_companion::tests::legitimate_replacement_origin_cannot_be_read_as_the_old_page ... ok
+test inventory::original_companion::tests::missing_changed_or_uninventoried_page_refuses ... ok
+test inventory::original_companion::tests::missing_or_uninventoried_parent_never_means_empty_page ... ok
+test inventory::original_companion::tests::original_changed_execution_snapshot_is_required_but_not_current_authority ... ok
+test inventory::original_companion::tests::original_event_schema_tamper_cannot_hide_behind_unchanged_payload_and_inventory ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 782 filtered out; finished in 0.27s
+

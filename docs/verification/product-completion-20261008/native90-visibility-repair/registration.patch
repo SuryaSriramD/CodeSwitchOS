@@ -1,0 +1,11 @@
+--- a/crates/storage/src/inventory.rs
++++ b/crates/storage/src/inventory.rs
+@@ -383,7 +383,7 @@
+     Ok(value)
+ }
+ 
+-fn projection_revision_with_ownership_in(
++pub(super) fn projection_revision_with_ownership_in(
+     tx: &Connection,
+     key: &str,
+ ) -> Result<Option<(u64, InventoryOwnership)>> {

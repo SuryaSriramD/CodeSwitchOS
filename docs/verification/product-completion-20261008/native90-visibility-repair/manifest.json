@@ -1,0 +1,12 @@
+{
+  "scope": "native90 compile visibility repair only",
+  "shared": [
+    {
+      "path": "crates/storage/src/inventory.rs",
+      "base": "f0123310b5849a7a6bc765ae1d39ecd00cd716cf74100121d67686b2a7b95a59",
+      "edited": "8b1a69b6ba89d22bbdf7004a1646714c23087dd8b65332ad1ea1fdd769efc537"
+    }
+  ],
+  "patchSha256": "b33a4448dba770d11cb617d85f92af932ca5f9ba0aafb51130d93e9193bd4247",
+  "validation": "Source-only, no jobs. No validator or caller change."
+}

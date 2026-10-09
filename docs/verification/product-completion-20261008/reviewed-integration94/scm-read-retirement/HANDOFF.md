@@ -1,0 +1,11 @@
+# SCM native-only read entry retirement
+
+Layer this package after the process-free read and corrected resource-shedding packages; exact hashes and base paths are in manifest.json. Six central files and three new files. No root/Git changes or native jobs. Root and release scoped reviews are clear; all seven new fixture groups and existing controls are UNRUN.
+
+Dedicated typed internal-UUID ScmRead admission prevents caller-ID recreation of a retired read. Seven ordinary originals plus a reserved eighth only for an exact successfully consumed finished predecessor; the actual retained eighth worker joins eligible predecessors before reading. No ninth, no OS join in admission, no live/unknown owner eviction. Successful join + private process-free consumed publication + both Resources removals allow exact Task/Entry retirement with collection generation change. Mutation/recovery and legacy ScmInspection history/worktree originals stay unchanged. Added real legacy bind/return/collection regression. Historical counters do not imply a settled prefix or global quiescence.
+
+New selector: native_activity::scm_read::tests::retirement:: (7 groups). Existing native_activity::scm_read::tests:: and ::shedding:: remain relevant. Fixtures include 48 real native reads, held saturation, seven consumed handles/eighth cleanup/ninth refusal, concurrent admission/retirement/stale ticket, unknown/poisoned/abandoned/failed joins and collection invalidation preserving a separate mutation owner. Existing collection success now asserts retired original/count rather than a permanently retained read entry; existing TLS and failure assertions remain.
+
+Only rustfmt and copied-base patch dry-run performed. The separate native conflict/rename compatibility follow-up is not included. Remaining global retained-owner cap, unknown saturation and libgit2 internal allocation/non-preemption are explicit in docs/scm-read-retirement.md.
+
+Ready after source-only root and independent release review. Parent owns integration and all native execution. No code/fixture changes were made while finalizing these review notes. The data peer separately cleared the preceding process-free publication/resource-shedding proof; this package’s complete admission/retirement review is root + release.

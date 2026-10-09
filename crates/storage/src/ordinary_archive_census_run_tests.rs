@@ -487,3 +487,9 @@ fn root_original_q_cannot_be_replaced_by_the_completed_identity_checkpoint() {
         .identity_scan_complete
     );
 }
+
+#[path = "ordinary_archive_census_originals_tests.rs"]
+mod originals_tests;
+
+#[path = "ordinary_archive_census_surfaces_tests.rs"]
+mod surfaces_tests;

@@ -86,6 +86,7 @@ pub(crate) enum Family {
     TerminalInput,
     Scm,
     ScmInspection,
+    ScmRead,
     ScmRecovery,
     ArchiveBackfill,
     ArchiveIdentities,
@@ -113,6 +114,8 @@ pub(crate) struct Entry {
 
 struct Inner {
     scm_reads: BTreeMap<Uuid, Arc<scm_read::Task>>,
+    scm_reads_retired: u64,
+    scm_reads_latest_retired_generation: u64,
     archive_identities: BTreeMap<Uuid, Arc<archive_identities::Task>>,
     candidate_reads: BTreeMap<(Family, Uuid), Arc<candidate_read::Task>>,
     scm_tasks: BTreeMap<Uuid, Arc<scm_task::Task>>,
@@ -173,6 +176,8 @@ impl NativeActivity {
         Arc::new(Self {
             inner: Mutex::new(Inner {
                 scm_reads: BTreeMap::new(),
+                scm_reads_retired: 0,
+                scm_reads_latest_retired_generation: 0,
                 archive_identities: BTreeMap::new(),
                 candidate_reads: BTreeMap::new(),
                 scm_tasks: BTreeMap::new(),
@@ -204,7 +209,8 @@ impl NativeActivity {
 
     pub(crate) fn admit(self: &Arc<Self>, family: Family, original: Uuid) -> Result<Ticket> {
         let mut inner = self.lock()?;
-        if original.is_nil()
+        if family == Family::ScmRead
+            || original.is_nil()
             || inner.capture.is_some()
             || inner.entries.len() >= LIMIT
             || inner.entries.contains_key(&(family, original))
@@ -273,6 +279,7 @@ impl Ticket {
         if (matches!(
             self.family,
             Family::ArchiveIdentities
+                | Family::ScmRead
                 | Family::CandidateRead
                 | Family::CandidateCreate
                 | Family::CandidateReview
@@ -310,6 +317,7 @@ impl Ticket {
                     | Family::TerminalInput
                     | Family::Scm
                     | Family::ScmInspection
+                    | Family::ScmRead
                     | Family::ScmRecovery
                     | Family::ArchiveBackfill
                     | Family::ArchiveIdentities

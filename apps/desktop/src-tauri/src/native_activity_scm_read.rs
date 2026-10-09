@@ -1,4 +1,4 @@
-//! Original status/diff threads, not mutation or descendant-settlement owners.
+//! Original fixed Git read threads, not mutation or descendant-settlement owners.
 //! The actual handle precedes release. The worker checks current access and
 //! publishes one reply under Store/runtime guards, then releases all before wake.
 //! Poll does no Store work; payloads may be shed after consumption and real join.
@@ -6,6 +6,7 @@ use super::{resources::Resources, *};
 use crate::DesktopRuntime;
 use codeswitch_orchestrator::source_control::{
     ProcessFreeScmRead, ScmDiff, ScmDiffRead, ScmDiffRequest, ScmScope, ScmStatus, ScmStatusRead,
+    ScmWorkingCopies, ScmWorkingCopiesRead, ScmWorkingCopiesRequest,
 };
 use std::{
     future::Future,
@@ -18,27 +19,37 @@ use std::{
     thread::JoinHandle,
 };
 const ACTIVE: usize = 8;
+const ORDINARY: usize = ACTIVE - 1;
+#[path = "native_activity_scm_read_retirement.rs"]
+mod retirement;
+pub(super) fn admission_available(inner: &Inner) -> bool {
+    retirement::admission_available(inner)
+}
 const RECOVERY: &str = "Original Git read is unavailable; its native work remains unresolved";
 #[derive(Clone, serde::Serialize)]
 pub(crate) enum Request {
     Status(ScmScope),
     Diff(ScmDiffRequest),
+    WorkingCopies(ScmWorkingCopiesRequest),
 }
 impl Request {
     pub(crate) fn project(&self) -> Uuid {
         match self {
             Self::Status(r) => r.expected_project_id,
             Self::Diff(r) => r.scope.expected_project_id,
+            Self::WorkingCopies(r) => r.scope.expected_project_id,
         }
     }
 }
 enum Content {
     Status(Box<ScmStatusRead>),
     Diff(Box<ScmDiffRead>),
+    WorkingCopies(Box<ScmWorkingCopiesRead>),
 }
 enum Delivered {
     Status(Box<ScmStatus>),
     Diff(Box<ScmDiff>),
+    WorkingCopies(Box<ScmWorkingCopies>),
 }
 // Constructed only at successful exact runtime/Store-guarded publication
 // consuming the original fixed process-free read proof.
@@ -68,6 +79,7 @@ pub(crate) struct Task {
     resources: Mutex<Option<Arc<Resources>>>,
     resource_original: Weak<Resources>,
     resources_shed: AtomicBool,
+    retired: AtomicBool,
     runtime: Weak<Mutex<DesktopRuntime>>,
     request: Request,
     cancelled: AtomicBool,
@@ -96,6 +108,8 @@ pub(crate) struct ReadView {
 pub(crate) struct ReadObservation {
     activity: Observation,
     members: Vec<(Arc<Task>, ReadView)>,
+    // Aggregate historical observation only, never contiguous-range authority.
+    retired: (u64, u64),
 }
 
 pub(crate) async fn status(
@@ -120,6 +134,17 @@ pub(crate) async fn diff(
         _ => Err(RECOVERY.into()),
     }
 }
+pub(crate) async fn working_copies(
+    original: workbench::Original,
+    runtime: &Arc<Mutex<DesktopRuntime>>,
+    request: ScmWorkingCopiesRequest,
+) -> Result<ScmWorkingCopies> {
+    let task = original.retain_scm_read(runtime, Request::WorkingCopies(request))?;
+    match task.spawn()?.await? {
+        Delivered::WorkingCopies(value) => Ok(*value),
+        _ => Err(RECOVERY.into()),
+    }
+}
 impl Task {
     pub(super) fn retain(
         ticket: &Ticket,
@@ -127,19 +152,10 @@ impl Task {
         runtime: &Arc<Mutex<DesktopRuntime>>,
         request: Request,
     ) -> Result<Arc<Self>> {
-        if ticket.family != Family::ScmInspection {
+        if ticket.family != Family::ScmRead {
             return Err(UNAVAILABLE.into());
         }
         let owner = &ticket.owner;
-        let prior = owner
-            .lock()?
-            .scm_reads
-            .values()
-            .cloned()
-            .collect::<Vec<_>>();
-        for task in prior {
-            let _ = task.observe(true);
-        }
         let task = Arc::new(Self {
             owner: Arc::downgrade(owner),
             original: ticket.original,
@@ -147,6 +163,7 @@ impl Task {
             resources: Mutex::new(Some(Arc::clone(resources))),
             resource_original: Arc::downgrade(resources),
             resources_shed: AtomicBool::new(false),
+            retired: AtomicBool::new(false),
             runtime: Arc::downgrade(runtime),
             request,
             cancelled: AtomicBool::new(false),
@@ -172,25 +189,21 @@ impl Task {
                 waiter: None,
             }),
         });
-        task.current()?;
+        task.current_arcs()?;
         let mut inner = owner.lock()?;
         if inner.capture.is_some()
             || !ticket.exact(&mut inner)?.attempted
             || inner.scm_reads.contains_key(&ticket.original)
             || !inner
                 .resources
-                .get(&(Family::ScmInspection, ticket.original))
+                .get(&(Family::ScmRead, ticket.original))
                 .is_some_and(|r| Arc::ptr_eq(r, resources))
             || inner
-                .scm_reads
-                .values()
-                .filter(|t| {
-                    !t.slot
-                        .try_lock()
-                        .is_ok_and(|s| s.joined == Some(true) && s.reply.is_none())
-                })
+                .entries
+                .keys()
+                .filter(|(family, _)| *family == Family::ScmRead)
                 .count()
-                >= ACTIVE
+                > ACTIVE
         {
             return Err(UNAVAILABLE.into());
         }
@@ -205,16 +218,16 @@ impl Task {
             .is_some_and(|t| std::ptr::eq(t.as_ref(), self))
             || !inner
                 .entries
-                .get(&(Family::ScmInspection, self.original))
+                .get(&(Family::ScmRead, self.original))
                 .is_some_and(|e| e.generation == self.generation && e.attempted)
             || if self.resources_shed.load(Ordering::Acquire) {
                 inner
                     .resources
-                    .contains_key(&(Family::ScmInspection, self.original))
+                    .contains_key(&(Family::ScmRead, self.original))
             } else {
                 !inner
                     .resources
-                    .get(&(Family::ScmInspection, self.original))
+                    .get(&(Family::ScmRead, self.original))
                     .is_some_and(|held| {
                         self.resource_original
                             .upgrade()
@@ -233,6 +246,18 @@ impl Task {
             .as_ref()
             .cloned()
             .ok_or_else(|| RECOVERY.into())
+    }
+    fn current_arcs(&self) -> Result<()> {
+        let resources = self.resources()?;
+        let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
+        let current = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
+        if !Arc::ptr_eq(resources.service(), &current.service)
+            || !Arc::ptr_eq(resources.session(), &current.execution_session)
+            || !Arc::ptr_eq(resources.blobs(), &current.blobs)
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(())
     }
     fn current(&self) -> Result<()> {
         let resources = self.resources()?;
@@ -263,7 +288,7 @@ impl Task {
         self: &Arc<Self>,
         spawn: impl FnOnce(Box<dyn FnOnce() + Send>) -> std::io::Result<JoinHandle<()>>,
     ) -> Result<Reply> {
-        self.current()?;
+        self.current_arcs()?;
         let mut slot = self.slot.lock().map_err(|_| UNAVAILABLE)?;
         let owner = self.owner.upgrade().ok_or(UNAVAILABLE)?;
         let mut inner = owner.lock()?;
@@ -277,8 +302,11 @@ impl Task {
         let task = Arc::clone(self);
         let handle = spawn(Box::new(move || {
             let result = if wait.recv().is_ok() {
-                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| task.read()))
-                    .unwrap_or_else(|_| Err(RECOVERY.into()))
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    task.join_predecessors()?;
+                    task.read()
+                }))
+                .unwrap_or_else(|_| Err(RECOVERY.into()))
             } else {
                 Err(RECOVERY.into())
             };
@@ -327,6 +355,9 @@ impl Task {
             Request::Diff(r) => service
                 .observe_source_control_diff(session, r)
                 .map(|v| Content::Diff(Box::new(v))),
+            Request::WorkingCopies(request) => service
+                .observe_source_control_working_copies(session, request)
+                .map(|value| Content::WorkingCopies(Box::new(value))),
         }
         .map_err(|e| e.to_string())
     }
@@ -350,7 +381,7 @@ impl Task {
         next(&mut inner)?;
         inner
             .entries
-            .get_mut(&(Family::ScmInspection, self.original))
+            .get_mut(&(Family::ScmRead, self.original))
             .ok_or(UNAVAILABLE)?
             .state = State::ReturnedRecoveryRequired;
         slot.returned = true;
@@ -417,6 +448,11 @@ impl Task {
             Content::Diff(value) => value.publish_process_free(service, session, |value, proof| {
                 self.publish_value(Delivered::Diff(Box::new(value)), proof)
             }),
+            Content::WorkingCopies(value) => {
+                value.publish_process_free(service, session, |value, proof| {
+                    self.publish_value(Delivered::WorkingCopies(Box::new(value)), proof)
+                })
+            }
         }
         .map_err(|error| error.to_string())?
         // The current-runtime guard and native Store guard are gone on return;
@@ -451,7 +487,7 @@ impl Task {
         if !eligible {
             return Ok(None);
         }
-        let key = (Family::ScmInspection, self.original);
+        let key = (Family::ScmRead, self.original);
         if inner
             .entries
             .get(&key)
@@ -514,7 +550,7 @@ impl Task {
         }
         let state = inner
             .entries
-            .get(&(Family::ScmInspection, self.original))
+            .get(&(Family::ScmRead, self.original))
             .ok_or(UNAVAILABLE)?
             .state;
         let retired = if join {
@@ -594,7 +630,7 @@ impl Collection {
             let entries = inner
                 .entries
                 .values()
-                .filter(|e| e.family == Family::ScmInspection)
+                .filter(|e| e.family == Family::ScmRead)
                 .collect::<Vec<_>>();
             if entries.len() != inner.scm_reads.len()
                 || entries
@@ -606,19 +642,47 @@ impl Collection {
             inner.scm_reads.values().cloned().collect::<Vec<_>>()
         };
         for task in &tasks {
-            task.observe(true)?;
+            if !task.retired.load(Ordering::Acquire) {
+                task.observe(true)?;
+                task.retire_success()?;
+            }
         }
         let activity = self.observe()?;
+        let (tasks, retired) = {
+            let inner = self.owner.lock()?;
+            (
+                inner.scm_reads.values().cloned().collect::<Vec<_>>(),
+                (
+                    inner.scm_reads_retired,
+                    inner.scm_reads_latest_retired_generation,
+                ),
+            )
+        };
         let mut members = Vec::new();
         for task in tasks {
             let view = task.observe(false)?;
             members.push((task, view));
         }
         self.revalidate(&activity)?;
-        Ok(ReadObservation { activity, members })
+        Ok(ReadObservation {
+            activity,
+            members,
+            retired,
+        })
     }
     pub(crate) fn revalidate_scm_reads(&self, view: &ReadObservation) -> Result<()> {
         self.revalidate(&view.activity)?;
+        {
+            let inner = self.owner.lock()?;
+            if view.retired
+                != (
+                    inner.scm_reads_retired,
+                    inner.scm_reads_latest_retired_generation,
+                )
+            {
+                return Err(UNAVAILABLE.into());
+            }
+        }
         for (task, observed) in &view.members {
             if &task.observe(false)? != observed {
                 return Err(UNAVAILABLE.into());

@@ -490,6 +490,8 @@ impl Task {
             state.joining = true;
             drop(inner);
             drop(state);
+            #[cfg(test)]
+            tests::notify_join_unlocked();
             let joined = handle.join().is_ok();
             state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
             inner = owner.lock()?;

@@ -1,0 +1,49 @@
+{
+  "rootRevision": "f816cb8f275d4180806e4dd1af1550b6a71cb103",
+  "inputs": {
+    "apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs": "fc91167e510e221cf159b0ce9d1dd8ddc7ccc3f6adeb5a3228084155ba848e49",
+    "crates/storage/src/execution_receipts.rs": "d547c49eda3449259915a736f5377788c00da5efa68ea1cb89c8b597478cd698",
+    "crates/storage/src/ordinary_archive_census_pages.rs": "347bab023f9c90a79511c0f4e141be7214d87b54271f8074f504fe0a44222bfd",
+    "crates/storage/src/ordinary_archive_census_run.rs": "e145f48b9d6a28948e72461214c8fd3ec4361b0aa108176ed084942fdfac501f",
+    "crates/storage/src/ordinary_archive_census_run_tests.rs": "932d45299e8c6c051f56267094aadcf2a3ebc66758b3beb8ec2454cd5d3f3f53",
+    "crates/storage/src/execution_receipts_census_range.rs": null,
+    "crates/storage/src/ordinary_archive_census_originals.rs": null,
+    "crates/storage/src/ordinary_archive_census_originals_tests.rs": null,
+    "docs/archive-original-chain-census.md": null
+  },
+  "outputs": {
+    "apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs": "518150c6cf2a31d0b1b7b59adf5753bae2cf2903c1d4840289a9934c1a2f86ee",
+    "crates/storage/src/execution_receipts.rs": "a0f6320dc9e79af70e551322cdf29d29affe56af0f8bce79677de497895c5327",
+    "crates/storage/src/ordinary_archive_census_pages.rs": "a97f049818ee0d26a56b9aac613925349527e2195f36933e86b918485605a234",
+    "crates/storage/src/ordinary_archive_census_run.rs": "39fca5159980a482b17aaa7d33c6dda1cb024852f532b67fd03e9fd8981995d9",
+    "crates/storage/src/ordinary_archive_census_run_tests.rs": "2a0719e730f27088ca360a2140cb8692dc1614a73ad19c4a7f7d0d7ca4d3f1d9",
+    "crates/storage/src/execution_receipts_census_range.rs": "223f39595c7cdffe42476129dbf78efc07ca637893d637dc155bb01be1406998",
+    "crates/storage/src/ordinary_archive_census_originals.rs": "dbaeabe3068dd6149a9d45635974fd7fa0236920eb3791c941e36da81b17e4f9",
+    "crates/storage/src/ordinary_archive_census_originals_tests.rs": "008dfa20ceff5d06e96ac8e370054665b6730614cf8b5cb8a9664942fc6f5ec6",
+    "docs/archive-original-chain-census.md": "c864ae825829812b51380810f08cd9c42df5f72b58876a635b229960806ab3e2"
+  },
+  "patches": [
+    {
+      "name": "archive-census-original-chain",
+      "path": "/private/tmp/archive-census-original-chain-20261010",
+      "patchSha256": "b6953fc5b75b0de6a3babaee385153fc79ae75151f3a83da98191793d2ce7d76",
+      "manifestSha256": "f78416bcf0c671009a6945a6cc64fc982dab989ae415a41d2129e7f7c10b05b8",
+      "modified": [
+        "apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs",
+        "crates/storage/src/execution_receipts.rs",
+        "crates/storage/src/ordinary_archive_census_pages.rs",
+        "crates/storage/src/ordinary_archive_census_run.rs",
+        "crates/storage/src/ordinary_archive_census_run_tests.rs"
+      ],
+      "new": [
+        "crates/storage/src/execution_receipts_census_range.rs",
+        "crates/storage/src/ordinary_archive_census_originals.rs",
+        "crates/storage/src/ordinary_archive_census_originals_tests.rs",
+        "docs/archive-original-chain-census.md"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "scope": "Temporary source composition; no root changes or tests.",
+  "sourceReview": "Root, execution receipt proof, and release Stage/Recipe/native driver reviewed clear; runtime unrun."
+}

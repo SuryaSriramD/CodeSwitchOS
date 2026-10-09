@@ -1,0 +1,35 @@
+{
+  "command": [
+    "/usr/bin/env",
+    "CODESWITCH_REQUEST_CLAIM_CRASH_SEED=20261010",
+    "CODESWITCH_REQUEST_CLAIM_CRASH_TRIALS=7",
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "request_claims::tests::campaign::seeded_request_claim_crash_campaign",
+    "--offline",
+    "--locked",
+    "--",
+    "--ignored",
+    "--exact",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 1 test
+test request_claims::tests::campaign::seeded_request_claim_crash_campaign ... Request-claim crash evidence: /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-request-claims-20261010-d36365f3-9e3c-425e-8ede-7bf3e5eaeb7c
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 789 filtered out; finished in 2.28s
+

@@ -1,0 +1,36 @@
+{
+  "recordedAt": "2026-10-09T17:19:01.343165+00:00",
+  "baseRevision": "f816cb8f275d4180806e4dd1af1550b6a71cb103",
+  "status": "Source integrated; new qualification pending",
+  "review": "Root, execution receipt proof, and release Stage/Recipe/native driver reviewed clear; runtime unrun.",
+  "changedPaths": [
+    "apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs",
+    "crates/storage/src/execution_receipts.rs",
+    "crates/storage/src/ordinary_archive_census_pages.rs",
+    "crates/storage/src/ordinary_archive_census_run.rs",
+    "crates/storage/src/ordinary_archive_census_run_tests.rs",
+    "crates/storage/src/execution_receipts_census_range.rs",
+    "crates/storage/src/ordinary_archive_census_originals.rs",
+    "crates/storage/src/ordinary_archive_census_originals_tests.rs",
+    "docs/archive-original-chain-census.md",
+    "PRODUCT_TRACKER.md",
+    "crates/storage/src/inventory.rs",
+    "crates/storage/src/external_credential_macos.rs"
+  ],
+  "repairs": "One internal helper visibility fix and equivalent !CFData.is_empty(); no validator or test weakening",
+  "activation": "None; exact Q-chain facts remain separate from global survivor and own-control obligations.",
+  "outputSha256": {
+    "apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs": "518150c6cf2a31d0b1b7b59adf5753bae2cf2903c1d4840289a9934c1a2f86ee",
+    "crates/storage/src/execution_receipts.rs": "a0f6320dc9e79af70e551322cdf29d29affe56af0f8bce79677de497895c5327",
+    "crates/storage/src/ordinary_archive_census_pages.rs": "a97f049818ee0d26a56b9aac613925349527e2195f36933e86b918485605a234",
+    "crates/storage/src/ordinary_archive_census_run.rs": "39fca5159980a482b17aaa7d33c6dda1cb024852f532b67fd03e9fd8981995d9",
+    "crates/storage/src/ordinary_archive_census_run_tests.rs": "2a0719e730f27088ca360a2140cb8692dc1614a73ad19c4a7f7d0d7ca4d3f1d9",
+    "crates/storage/src/execution_receipts_census_range.rs": "223f39595c7cdffe42476129dbf78efc07ca637893d637dc155bb01be1406998",
+    "crates/storage/src/ordinary_archive_census_originals.rs": "dbaeabe3068dd6149a9d45635974fd7fa0236920eb3791c941e36da81b17e4f9",
+    "crates/storage/src/ordinary_archive_census_originals_tests.rs": "008dfa20ceff5d06e96ac8e370054665b6730614cf8b5cb8a9664942fc6f5ec6",
+    "docs/archive-original-chain-census.md": "c864ae825829812b51380810f08cd9c42df5f72b58876a635b229960806ab3e2",
+    "PRODUCT_TRACKER.md": "e3dea4b6686e5e19f6cf77412df5b09ea059157319bba1180aa69e6df4ee01ab",
+    "crates/storage/src/inventory.rs": "8b1a69b6ba89d22bbdf7004a1646714c23087dd8b65332ad1ea1fdd769efc537",
+    "crates/storage/src/external_credential_macos.rs": "60465baa3a6114a244b6e5d854160adf6ab27190c5e3ec7db0d4f3a2f0bd7483"
+  }
+}

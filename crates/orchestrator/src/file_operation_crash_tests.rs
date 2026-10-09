@@ -144,7 +144,7 @@ fn schedule(seed: u64, count: usize) -> Vec<&'static str> {
 fn seeded_schedule_covers_every_real_boundary_and_preserves_originals() {
     let a = schedule(7, 17);
     assert_eq!(a, schedule(7, 17));
-    for cycle in a.chunks_exact(7) {
+    for cycle in a.as_chunks::<7>().0 {
         assert!(POINTS.iter().all(|point| cycle.contains(point)));
     }
     let ids: std::collections::BTreeSet<_> = (0..1024).map(|n| seeded_id(7, n)).collect();

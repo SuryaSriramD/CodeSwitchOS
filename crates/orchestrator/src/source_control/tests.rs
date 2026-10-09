@@ -753,3 +753,6 @@ mod receipt_publication_tests;
 
 #[path = "native_read_tests.rs"]
 mod native_read_tests;
+
+#[path = "../source_control_worktree_read_tests.rs"]
+mod worktree_read_tests;

@@ -1,0 +1,1 @@
+{"childBoundaryTimeoutSeconds":10,"childTest":"request_claims::tests::campaign::request_claim_crash_child","points":["transaction_opened","event_staged","events_staged","projection_staged","before_commit","committed","ack_sent"],"schemaVersion":1,"scope":"synthetic dormant authenticated request claims; no provider dispatch or activated archive","seed":20261010,"trials":7}

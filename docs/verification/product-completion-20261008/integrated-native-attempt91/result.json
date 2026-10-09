@@ -1,0 +1,68 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-09T17:15:32.141Z",
+      "finishedAt": "2026-10-09T17:15:52.393Z",
+      "durationMs": 20251,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-09T17:15:52.402Z",
+      "finishedAt": "2026-10-09T17:15:59.096Z",
+      "durationMs": 6694,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "1c8a9add8e43aab718cd5e2e2116d66d648827793f79b079fa54cc5252f3a113",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": [
+    "capture-clippy",
+    "packaging",
+    "external-credential",
+    "experiment-key",
+    "storage-original-companion",
+    "storage-source-census",
+    "archive-codec",
+    "file-operations",
+    "scm-workspace",
+    "scm-native",
+    "native-activity",
+    "scm-desktop",
+    "crash-smoke"
+  ]
+}

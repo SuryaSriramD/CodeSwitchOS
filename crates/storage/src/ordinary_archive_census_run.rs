@@ -1,12 +1,16 @@
 //! First consumable paged census lane. Source facts alone never authorize old
 //! backfill, body publication, activation, cleanup or removal of a lifetime cap.
 use super::*;
+#[path = "ordinary_archive_census_originals.rs"]
+mod originals;
 #[path = "ordinary_archive_census_pages.rs"]
 mod pages;
 #[path = "ordinary_archive_census_proof.rs"]
 mod proof;
 #[path = "ordinary_archive_census_source.rs"]
 mod source;
+#[path = "ordinary_archive_census_surfaces.rs"]
+mod surfaces;
 use pages::{Cursor, Manifest, Recipe, Record};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -14,6 +18,10 @@ pub enum ArchiveSourceCensusPhase {
     IntentPending,
     CollectingSources,
     SourceFactsCollected,
+    CollectingOriginals,
+    OriginalChainCollected,
+    CollectingCommandSurfaces,
+    CommandSurfacesCollected,
     Revalidating,
     Interrupted,
 }
@@ -27,6 +35,11 @@ pub struct ArchiveSourceCensusProgress {
     pub pages: u64,
     pub facts: u64,
     pub sources: u64,
+    pub originals: u64,
+    pub original_pages: u64,
+    pub command_surface_rows: u64,
+    pub command_surface_blockers: u64,
+    pub deferred_inventory_rows: u64,
     pub phase: ArchiveSourceCensusPhase,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -61,8 +74,35 @@ impl ArchiveSourceCensusRun {
         self.progress.pages = record.cursor.page_count;
         self.progress.facts = record.cursor.item_count;
         self.progress.sources = record.cursor.observed_sources;
+        self.progress.originals = record.originals.as_ref().map_or(0, originals::Stage::count);
+        self.progress.original_pages = record
+            .originals
+            .as_ref()
+            .map_or(0, originals::Stage::page_count);
+        self.progress.command_surface_rows =
+            record.surfaces.as_ref().map_or(0, surfaces::Stage::count);
+        self.progress.command_surface_blockers = record
+            .surfaces
+            .as_ref()
+            .map_or(0, surfaces::Stage::blockers);
+        self.progress.deferred_inventory_rows = record
+            .surfaces
+            .as_ref()
+            .map_or(0, surfaces::Stage::deferred);
         if self.progress.phase != ArchiveSourceCensusPhase::Interrupted {
-            self.progress.phase = if record.cursor.next(&self.manifest).is_none() {
+            self.progress.phase = if let Some(stage) = &record.surfaces {
+                if stage.complete() {
+                    ArchiveSourceCensusPhase::CommandSurfacesCollected
+                } else {
+                    ArchiveSourceCensusPhase::CollectingCommandSurfaces
+                }
+            } else if let Some(stage) = &record.originals {
+                if stage.count() == stage.terminal_sequence() {
+                    ArchiveSourceCensusPhase::OriginalChainCollected
+                } else {
+                    ArchiveSourceCensusPhase::CollectingOriginals
+                }
+            } else if record.cursor.next(&self.manifest).is_none() {
                 ArchiveSourceCensusPhase::SourceFactsCollected
             } else {
                 ArchiveSourceCensusPhase::CollectingSources
@@ -86,6 +126,11 @@ fn progress(m: &Manifest, phase: ArchiveSourceCensusPhase) -> Result<ArchiveSour
         pages: 0,
         facts: 0,
         sources: 0,
+        originals: 0,
+        original_pages: 0,
+        command_surface_rows: 0,
+        command_surface_blockers: 0,
+        deferred_inventory_rows: 0,
         phase,
     })
 }
@@ -103,6 +148,10 @@ fn next_record(
         previous_command: Some(old.command()),
         cursor,
         page,
+        originals: run.record.as_ref().and_then(|v| v.originals.clone()),
+        original_page: None,
+        surfaces: run.record.as_ref().and_then(|v| v.surfaces.clone()),
+        surface_page: None,
     })
 }
 fn first_command(c: &Connection, name: &str, b: &mut proof::Budget) -> Result<String> {
@@ -141,6 +190,10 @@ impl Store {
             previous_command: None,
             cursor: pages::initial(&manifest)?,
             page: None,
+            originals: None,
+            original_page: None,
+            surfaces: None,
+            surface_page: None,
         };
         let pending = Recipe::new(record)?;
         b.add(0)?;
@@ -191,6 +244,31 @@ impl Store {
         result.pages = current.record.cursor.page_count;
         result.facts = current.record.cursor.item_count;
         result.sources = current.record.cursor.observed_sources;
+        result.originals = current
+            .record
+            .originals
+            .as_ref()
+            .map_or(0, originals::Stage::count);
+        result.original_pages = current
+            .record
+            .originals
+            .as_ref()
+            .map_or(0, originals::Stage::page_count);
+        result.command_surface_rows = current
+            .record
+            .surfaces
+            .as_ref()
+            .map_or(0, surfaces::Stage::count);
+        result.command_surface_blockers = current
+            .record
+            .surfaces
+            .as_ref()
+            .map_or(0, surfaces::Stage::blockers);
+        result.deferred_inventory_rows = current
+            .record
+            .surfaces
+            .as_ref()
+            .map_or(0, surfaces::Stage::deferred);
         b.add(0)?;
         tx.commit()?;
         Ok(result)
@@ -329,6 +407,14 @@ impl Store {
                     cursor.last_page = Some(page.digest()?);
                     run.pending = Some(Recipe::new(next_record(run, cursor, Some(page))?)?);
                 }
+            } else if run.record.as_ref().is_some_and(|v| v.originals.is_none()) {
+                run.pending = Some(Recipe::new(originals::begin(&tx, &self.key, run, &mut b)?)?);
+            } else if let Some(record) = originals::next(&tx, &self.key, run, &mut b)? {
+                run.pending = Some(Recipe::new(record)?);
+            } else if run.record.as_ref().is_some_and(|v| v.surfaces.is_none()) {
+                run.pending = Some(Recipe::new(surfaces::begin(&tx, &self.key, run, &mut b)?)?);
+            } else if let Some(record) = surfaces::next(&tx, &self.key, run, &mut b)? {
+                run.pending = Some(Recipe::new(record)?);
             }
         }
         if run.pending.is_none() {

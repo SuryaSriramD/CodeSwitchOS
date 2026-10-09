@@ -27,15 +27,19 @@ pub(super) fn read(
         .iter()
         .find(|e| e.path == path)
         .ok_or_else(unsupported)?;
-    if entry.conflicted || entry.old_path.is_some() {
-        return Err(unsupported());
+    if entry.conflicted {
+        return Err(ScmError::Invalid(
+            "Resolve the index conflict before opening a two-sided diff".into(),
+        ));
     }
+    let old_path = entry.old_path.as_deref().unwrap_or(path);
+    let renamed = entry.old_path.is_some() && matches!(layer, ScmLayer::Staged);
     let repo = metadata::repository(repository)?;
     let index = repo.index().map_err(git)?;
     let index_entry = index.get_path(Path::new(path), 0);
     let before = match layer {
         ScmLayer::Staged => match repo.head().and_then(|h| h.peel_to_tree()) {
-            Ok(tree) => match tree.get_path(Path::new(path)) {
+            Ok(tree) => match tree.get_path(Path::new(old_path)) {
                 Ok(value) => Some(blob(&repo, value.id())?),
                 Err(e) if e.code() == ErrorCode::NotFound => None,
                 Err(e) => return Err(git(e)),
@@ -80,23 +84,55 @@ pub(super) fn read(
         .recurse_untracked_dirs(true)
         .show_untracked_content(true)
         .max_size(MAX_PREVIEW as i64);
+    if renamed {
+        options.pathspec(old_path);
+    }
     let tree = match repo.head().and_then(|h| h.peel_to_tree()) {
         Ok(tree) => Some(tree),
         Err(e) if matches!(e.code(), ErrorCode::UnbornBranch | ErrorCode::NotFound) => None,
         Err(e) => return Err(git(e)),
     };
-    let diff = match layer {
+    let mut diff = match layer {
         ScmLayer::Staged => {
             repo.diff_tree_to_index(tree.as_ref(), Some(&index), Some(&mut options))
         }
         ScmLayer::Working => repo.diff_index_to_workdir(Some(&index), Some(&mut options)),
     }
     .map_err(git)?;
-    if diff.deltas().len() > 1
-        || diff.deltas().any(|d| {
-            [d.old_file(), d.new_file()]
+    if renamed {
+        // Exactly the two already-authorized paths, exact OID matching only;
+        // never a repository-wide similarity scan or external diff driver.
+        if diff.deltas().len() != 2
+            || diff.deltas().any(|delta| {
+                [delta.old_file(), delta.new_file()]
+                    .iter()
+                    .filter_map(|file| file.path_bytes())
+                    .any(|p| p != path.as_bytes() && p != old_path.as_bytes())
+            })
+        {
+            return Err(ScmError::Changed);
+        }
+        let mut find = git2::DiffFindOptions::new();
+        find.renames(true)
+            .exact_match_only(true)
+            .rename_threshold(100)
+            .rename_limit(1);
+        diff.find_similar(Some(&mut find)).map_err(git)?;
+        if diff.deltas().len() != 1
+            || diff.deltas().any(|delta| {
+                delta.status() != git2::Delta::Renamed
+                    || delta.old_file().path_bytes() != Some(old_path.as_bytes())
+                    || delta.new_file().path_bytes() != Some(path.as_bytes())
+                    || delta.old_file().id() != delta.new_file().id()
+            })
+        {
+            return Err(ScmError::Changed);
+        }
+    } else if diff.deltas().len() > 1
+        || diff.deltas().any(|delta| {
+            [delta.old_file(), delta.new_file()]
                 .iter()
-                .filter_map(|f| f.path_bytes())
+                .filter_map(|file| file.path_bytes())
                 .any(|p| p != path.as_bytes())
         })
     {

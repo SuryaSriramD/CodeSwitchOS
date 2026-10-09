@@ -1,0 +1,517 @@
+--- a/apps/desktop/src-tauri/src/native_activity.rs
++++ b/apps/desktop/src-tauri/src/native_activity.rs
+@@ -86,6 +86,7 @@
+     TerminalInput,
+     Scm,
+     ScmInspection,
++    ScmRead,
+     ScmRecovery,
+     ArchiveBackfill,
+     ArchiveIdentities,
+@@ -113,6 +114,8 @@
+ 
+ struct Inner {
+     scm_reads: BTreeMap<Uuid, Arc<scm_read::Task>>,
++    scm_reads_retired: u64,
++    scm_reads_latest_retired_generation: u64,
+     archive_identities: BTreeMap<Uuid, Arc<archive_identities::Task>>,
+     candidate_reads: BTreeMap<(Family, Uuid), Arc<candidate_read::Task>>,
+     scm_tasks: BTreeMap<Uuid, Arc<scm_task::Task>>,
+@@ -173,6 +176,8 @@
+         Arc::new(Self {
+             inner: Mutex::new(Inner {
+                 scm_reads: BTreeMap::new(),
++                scm_reads_retired: 0,
++                scm_reads_latest_retired_generation: 0,
+                 archive_identities: BTreeMap::new(),
+                 candidate_reads: BTreeMap::new(),
+                 scm_tasks: BTreeMap::new(),
+@@ -204,7 +209,8 @@
+ 
+     pub(crate) fn admit(self: &Arc<Self>, family: Family, original: Uuid) -> Result<Ticket> {
+         let mut inner = self.lock()?;
+-        if original.is_nil()
++        if family == Family::ScmRead
++            || original.is_nil()
+             || inner.capture.is_some()
+             || inner.entries.len() >= LIMIT
+             || inner.entries.contains_key(&(family, original))
+@@ -273,6 +279,7 @@
+         if (matches!(
+             self.family,
+             Family::ArchiveIdentities
++                | Family::ScmRead
+                 | Family::CandidateRead
+                 | Family::CandidateCreate
+                 | Family::CandidateReview
+@@ -310,6 +317,7 @@
+                     | Family::TerminalInput
+                     | Family::Scm
+                     | Family::ScmInspection
++                    | Family::ScmRead
+                     | Family::ScmRecovery
+                     | Family::ArchiveBackfill
+                     | Family::ArchiveIdentities
+--- a/apps/desktop/src-tauri/src/native_activity_workbench.rs
++++ b/apps/desktop/src-tauri/src/native_activity_workbench.rs
+@@ -38,6 +38,7 @@
+             | Family::TerminalInput
+             | Family::Scm
+             | Family::ScmInspection
++            | Family::ScmRead
+             | Family::ScmRecovery
+     )
+ }
+@@ -51,7 +52,7 @@
+     project: Uuid,
+     request: &impl serde::Serialize,
+ ) -> Result<Admission> {
+-    if !family_supported(family) || id.is_nil() || project.is_nil() {
++    if !family_supported(family) || family == Family::ScmRead || id.is_nil() || project.is_nil() {
+         return Err(UNAVAILABLE.into());
+     }
+     let scope = descriptor(family, project, request)?;
+@@ -86,6 +87,52 @@
+         scope,
+     }))
+ }
++/// The read original is native-only. There is no caller-ID replay or recovery
++/// constructor for a retired read, unlike mutation/recovery request identities.
++pub(crate) fn admit_scm_read(
++    owner: &Arc<NativeActivity>,
++    request: &super::scm_read::Request,
++) -> Result<Pending> {
++    let project = request.project();
++    if project.is_nil() {
++        return Err(UNAVAILABLE.into());
++    }
++    let family = Family::ScmRead;
++    let scope = descriptor(family, project, request)?;
++    let mut inner = owner.lock()?;
++    if inner.capture.is_some()
++        || inner.entries.len() >= LIMIT
++        || !super::scm_read::admission_available(&inner)
++    {
++        return Err(UNAVAILABLE.into());
++    }
++    let id = Uuid::new_v4();
++    if inner.entries.contains_key(&(family, id)) {
++        return Err(UNAVAILABLE.into());
++    }
++    let generation = next(&mut inner)?;
++    inner.entries.insert(
++        (family, id),
++        Entry {
++            family,
++            original: id,
++            generation,
++            state: State::Held,
++            attempted: false,
++        },
++    );
++    Ok(Pending {
++        ticket: Ticket {
++            owner: Arc::clone(owner),
++            family,
++            original: id,
++            generation,
++            returned: false,
++        },
++        scope,
++    })
++}
++
+ impl Pending {
+     pub(crate) fn bind_runtime(
+         mut self,
+@@ -122,7 +169,7 @@
+         runtime: &Arc<Mutex<crate::DesktopRuntime>>,
+         request: super::scm_read::Request,
+     ) -> Result<Arc<super::scm_read::Task>> {
+-        if !self.matches_request(Family::ScmInspection, request.project(), &request)? {
++        if !self.matches_request(Family::ScmRead, request.project(), &request)? {
+             return Err(UNAVAILABLE.into());
+         }
+         let task = super::scm_read::Task::retain(&self.ticket, &self.resources, runtime, request)?;
+--- a/apps/desktop/src-tauri/src/native_activity_scm_read.rs
++++ b/apps/desktop/src-tauri/src/native_activity_scm_read.rs
+@@ -18,6 +18,12 @@
+     thread::JoinHandle,
+ };
+ const ACTIVE: usize = 8;
++const ORDINARY: usize = ACTIVE - 1;
++#[path = "native_activity_scm_read_retirement.rs"]
++mod retirement;
++pub(super) fn admission_available(inner: &Inner) -> bool {
++    retirement::admission_available(inner)
++}
+ const RECOVERY: &str = "Original Git read is unavailable; its native work remains unresolved";
+ #[derive(Clone, serde::Serialize)]
+ pub(crate) enum Request {
+@@ -68,6 +74,7 @@
+     resources: Mutex<Option<Arc<Resources>>>,
+     resource_original: Weak<Resources>,
+     resources_shed: AtomicBool,
++    retired: AtomicBool,
+     runtime: Weak<Mutex<DesktopRuntime>>,
+     request: Request,
+     cancelled: AtomicBool,
+@@ -96,6 +103,8 @@
+ pub(crate) struct ReadObservation {
+     activity: Observation,
+     members: Vec<(Arc<Task>, ReadView)>,
++    // Aggregate historical observation only, never contiguous-range authority.
++    retired: (u64, u64),
+ }
+ 
+ pub(crate) async fn status(
+@@ -127,19 +136,10 @@
+         runtime: &Arc<Mutex<DesktopRuntime>>,
+         request: Request,
+     ) -> Result<Arc<Self>> {
+-        if ticket.family != Family::ScmInspection {
++        if ticket.family != Family::ScmRead {
+             return Err(UNAVAILABLE.into());
+         }
+         let owner = &ticket.owner;
+-        let prior = owner
+-            .lock()?
+-            .scm_reads
+-            .values()
+-            .cloned()
+-            .collect::<Vec<_>>();
+-        for task in prior {
+-            let _ = task.observe(true);
+-        }
+         let task = Arc::new(Self {
+             owner: Arc::downgrade(owner),
+             original: ticket.original,
+@@ -147,6 +147,7 @@
+             resources: Mutex::new(Some(Arc::clone(resources))),
+             resource_original: Arc::downgrade(resources),
+             resources_shed: AtomicBool::new(false),
++            retired: AtomicBool::new(false),
+             runtime: Arc::downgrade(runtime),
+             request,
+             cancelled: AtomicBool::new(false),
+@@ -172,25 +173,21 @@
+                 waiter: None,
+             }),
+         });
+-        task.current()?;
++        task.current_arcs()?;
+         let mut inner = owner.lock()?;
+         if inner.capture.is_some()
+             || !ticket.exact(&mut inner)?.attempted
+             || inner.scm_reads.contains_key(&ticket.original)
+             || !inner
+                 .resources
+-                .get(&(Family::ScmInspection, ticket.original))
++                .get(&(Family::ScmRead, ticket.original))
+                 .is_some_and(|r| Arc::ptr_eq(r, resources))
+             || inner
+-                .scm_reads
+-                .values()
+-                .filter(|t| {
+-                    !t.slot
+-                        .try_lock()
+-                        .is_ok_and(|s| s.joined == Some(true) && s.reply.is_none())
+-                })
++                .entries
++                .keys()
++                .filter(|(family, _)| *family == Family::ScmRead)
+                 .count()
+-                >= ACTIVE
++                > ACTIVE
+         {
+             return Err(UNAVAILABLE.into());
+         }
+@@ -205,16 +202,16 @@
+             .is_some_and(|t| std::ptr::eq(t.as_ref(), self))
+             || !inner
+                 .entries
+-                .get(&(Family::ScmInspection, self.original))
++                .get(&(Family::ScmRead, self.original))
+                 .is_some_and(|e| e.generation == self.generation && e.attempted)
+             || if self.resources_shed.load(Ordering::Acquire) {
+                 inner
+                     .resources
+-                    .contains_key(&(Family::ScmInspection, self.original))
++                    .contains_key(&(Family::ScmRead, self.original))
+             } else {
+                 !inner
+                     .resources
+-                    .get(&(Family::ScmInspection, self.original))
++                    .get(&(Family::ScmRead, self.original))
+                     .is_some_and(|held| {
+                         self.resource_original
+                             .upgrade()
+@@ -234,6 +231,18 @@
+             .cloned()
+             .ok_or_else(|| RECOVERY.into())
+     }
++    fn current_arcs(&self) -> Result<()> {
++        let resources = self.resources()?;
++        let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
++        let current = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
++        if !Arc::ptr_eq(resources.service(), &current.service)
++            || !Arc::ptr_eq(resources.session(), &current.execution_session)
++            || !Arc::ptr_eq(resources.blobs(), &current.blobs)
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        Ok(())
++    }
+     fn current(&self) -> Result<()> {
+         let resources = self.resources()?;
+         let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
+@@ -263,7 +272,7 @@
+         self: &Arc<Self>,
+         spawn: impl FnOnce(Box<dyn FnOnce() + Send>) -> std::io::Result<JoinHandle<()>>,
+     ) -> Result<Reply> {
+-        self.current()?;
++        self.current_arcs()?;
+         let mut slot = self.slot.lock().map_err(|_| UNAVAILABLE)?;
+         let owner = self.owner.upgrade().ok_or(UNAVAILABLE)?;
+         let mut inner = owner.lock()?;
+@@ -277,8 +286,11 @@
+         let task = Arc::clone(self);
+         let handle = spawn(Box::new(move || {
+             let result = if wait.recv().is_ok() {
+-                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| task.read()))
+-                    .unwrap_or_else(|_| Err(RECOVERY.into()))
++                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++                    task.join_predecessors()?;
++                    task.read()
++                }))
++                .unwrap_or_else(|_| Err(RECOVERY.into()))
+             } else {
+                 Err(RECOVERY.into())
+             };
+@@ -350,7 +362,7 @@
+         next(&mut inner)?;
+         inner
+             .entries
+-            .get_mut(&(Family::ScmInspection, self.original))
++            .get_mut(&(Family::ScmRead, self.original))
+             .ok_or(UNAVAILABLE)?
+             .state = State::ReturnedRecoveryRequired;
+         slot.returned = true;
+@@ -451,7 +463,7 @@
+         if !eligible {
+             return Ok(None);
+         }
+-        let key = (Family::ScmInspection, self.original);
++        let key = (Family::ScmRead, self.original);
+         if inner
+             .entries
+             .get(&key)
+@@ -514,7 +526,7 @@
+         }
+         let state = inner
+             .entries
+-            .get(&(Family::ScmInspection, self.original))
++            .get(&(Family::ScmRead, self.original))
+             .ok_or(UNAVAILABLE)?
+             .state;
+         let retired = if join {
+@@ -594,7 +606,7 @@
+             let entries = inner
+                 .entries
+                 .values()
+-                .filter(|e| e.family == Family::ScmInspection)
++                .filter(|e| e.family == Family::ScmRead)
+                 .collect::<Vec<_>>();
+             if entries.len() != inner.scm_reads.len()
+                 || entries
+@@ -606,19 +618,47 @@
+             inner.scm_reads.values().cloned().collect::<Vec<_>>()
+         };
+         for task in &tasks {
+-            task.observe(true)?;
++            if !task.retired.load(Ordering::Acquire) {
++                task.observe(true)?;
++                task.retire_success()?;
++            }
+         }
+         let activity = self.observe()?;
++        let (tasks, retired) = {
++            let inner = self.owner.lock()?;
++            (
++                inner.scm_reads.values().cloned().collect::<Vec<_>>(),
++                (
++                    inner.scm_reads_retired,
++                    inner.scm_reads_latest_retired_generation,
++                ),
++            )
++        };
+         let mut members = Vec::new();
+         for task in tasks {
+             let view = task.observe(false)?;
+             members.push((task, view));
+         }
+         self.revalidate(&activity)?;
+-        Ok(ReadObservation { activity, members })
++        Ok(ReadObservation {
++            activity,
++            members,
++            retired,
++        })
+     }
+     pub(crate) fn revalidate_scm_reads(&self, view: &ReadObservation) -> Result<()> {
+         self.revalidate(&view.activity)?;
++        {
++            let inner = self.owner.lock()?;
++            if view.retired
++                != (
++                    inner.scm_reads_retired,
++                    inner.scm_reads_latest_retired_generation,
++                )
++            {
++                return Err(UNAVAILABLE.into());
++            }
++        }
+         for (task, observed) in &view.members {
+             if &task.observe(false)? != observed {
+                 return Err(UNAVAILABLE.into());
+--- a/apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs
+@@ -48,16 +48,7 @@
+         self.task_request(Request::Status(self.scope.clone()))
+     }
+     fn task_request(&self, request: Request) -> Arc<Task> {
+-        let workbench::Admission::New(pending) = workbench::admit(
+-            &self.activity,
+-            Family::ScmInspection,
+-            Uuid::new_v4(),
+-            request.project(),
+-            &request,
+-        )
+-        .unwrap() else {
+-            panic!("new read")
+-        };
++        let pending = workbench::admit_scm_read(&self.activity, &request).unwrap();
+         pending
+             .bind_runtime(&self.runtime)
+             .unwrap()
+@@ -143,9 +134,10 @@
+     assert!(matches!(poll(&mut reply), Poll::Ready(Err(_))));
+     let capture = f.activity.collect().unwrap();
+     let observed = capture.observe_scm_reads().unwrap();
+-    assert_eq!(observed.members.len(), 1);
+-    assert_eq!(observed.members[0].1.state, State::ReturnedRecoveryRequired);
+-    assert!(!observed.members[0].1.content_retained);
++    assert!(observed.members.is_empty());
++    assert_eq!(observed.retired, (1, task.generation));
++    assert!(task.retired.load(Ordering::Acquire));
++    assert!(task.observe(false).is_err());
+     capture.revalidate_scm_reads(&observed).unwrap();
+ }
+ #[test]
+@@ -311,7 +303,7 @@
+     drop(reply);
+     assert!(task.slot.lock().unwrap().reply.is_none());
+     assert!(Arc::ptr_eq(
+-        &f.activity.lock().unwrap().resources[&(Family::ScmInspection, task.original)],
++        &f.activity.lock().unwrap().resources[&(Family::ScmRead, task.original)],
+         &resources
+     ));
+     assert!(task.spawn().is_err());
+@@ -563,10 +555,13 @@
+     let ledger = f.activity.inner.lock().unwrap_or_else(|p| p.into_inner());
+     assert!(Arc::ptr_eq(&ledger.scm_reads[&task.original], &task));
+     assert_eq!(
+-        ledger.entries[&(Family::ScmInspection, task.original)].state,
++        ledger.entries[&(Family::ScmRead, task.original)].state,
+         State::Held
+     );
+ }
+ 
+ #[path = "native_activity_scm_read_shedding_tests.rs"]
+ mod shedding;
++
++#[path = "native_activity_scm_read_retirement_tests.rs"]
++mod retirement;
+--- a/apps/desktop/src-tauri/src/native_activity_scm_read_shedding_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_scm_read_shedding_tests.rs
+@@ -1,6 +1,6 @@
+ use super::*;
+ 
+-fn wait_finished(task: &Task) {
++pub(super) fn wait_finished(task: &Task) {
+     let deadline = Instant::now() + Duration::from_secs(10);
+     // Keep fixture observation from contending with guarded try-lock publication.
+     while !task.publication_finished.load(Ordering::Acquire) {
+@@ -28,7 +28,7 @@
+         std::thread::yield_now();
+     }
+ }
+-fn resources_weak(task: &Task) -> Weak<Resources> {
++pub(super) fn resources_weak(task: &Task) -> Weak<Resources> {
+     Arc::downgrade(&task.resources().unwrap())
+ }
+ fn held(f: &Fixture, task: &Task, weak: &Weak<Resources>) {
+@@ -37,11 +37,11 @@
+     let ledger = f.activity.lock().unwrap();
+     assert!(ledger
+         .resources
+-        .contains_key(&(Family::ScmInspection, task.original)));
++        .contains_key(&(Family::ScmRead, task.original)));
+     assert!(ledger.scm_reads.contains_key(&task.original));
+     assert!(ledger
+         .entries
+-        .contains_key(&(Family::ScmInspection, task.original)));
++        .contains_key(&(Family::ScmRead, task.original)));
+ }
+ 
+ #[test]
+@@ -71,20 +71,18 @@
+     assert_eq!(serde_json::to_value(&task.request).unwrap(), request);
+     assert!(Arc::ptr_eq(&ledger.scm_reads[&original], &task));
+     assert_eq!(
+-        ledger.entries[&(Family::ScmInspection, original)].state,
++        ledger.entries[&(Family::ScmRead, original)].state,
+         State::ReturnedRecoveryRequired
+     );
+     drop(ledger);
+-    assert!(matches!(
+-        workbench::admit(
+-            &f.activity,
+-            Family::ScmInspection,
+-            original,
+-            task.request.project(),
+-            &task.request
+-        ),
+-        Ok(workbench::Admission::Existing)
+-    ));
++    assert!(workbench::admit(
++        &f.activity,
++        Family::ScmRead,
++        original,
++        task.request.project(),
++        &task.request
++    )
++    .is_err());
+ }
+ 
+ #[test]
+--- a/apps/desktop/src-tauri/src/source_control.rs
++++ b/apps/desktop/src-tauri/src/source_control.rs
+@@ -68,16 +68,7 @@
+     state: &DesktopState,
+     request: &crate::native_activity::scm_read::Request,
+ ) -> Result<(workbench::Original, Arc<Mutex<DesktopRuntime>>), String> {
+-    let workbench::Admission::New(pending) = workbench::admit(
+-        &state.native_activity,
+-        Family::ScmInspection,
+-        Uuid::new_v4(),
+-        request.project(),
+-        request,
+-    )?
+-    else {
+-        return Err("Original Git read is already retained".into());
+-    };
++    let pending = workbench::admit_scm_read(&state.native_activity, request)?;
+     let runtime = state.startup.runtime()?;
+     let original = pending.bind_runtime(&runtime)?;
+     Ok((original, runtime))

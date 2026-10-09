@@ -1,0 +1,249 @@
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs
+@@ -230,3 +230,66 @@
+         assert!(OriginBackfillDriver::open_source_pages(&s.backend, &ledger, s.project).is_err());
+     }
+ }
++
++#[test]
++fn same_original_driver_continues_into_durable_q_range_without_new_activity_owner() {
++    let s = Setup::new();
++    let ledger = NativeActivity::new();
++    let mut driver =
++        OriginBackfillDriver::open_source_pages(&s.backend, &ledger, s.project).unwrap();
++    let original_slot = Arc::clone(&driver.native);
++    for _ in 0..12 {
++        if driver.source_progress().unwrap().phase == ArchiveSourceCensusPhase::SourceFactsCollected
++        {
++            break;
++        }
++        driver.step_source_pages().unwrap();
++    }
++    let source = driver.source_progress().unwrap();
++    assert_eq!(source.phase, ArchiveSourceCensusPhase::SourceFactsCollected);
++    let collection = ledger.collect().unwrap();
++    let before = collection.observe().unwrap();
++    driver.step_source_pages().unwrap();
++    assert!(collection.revalidate(&before).is_err());
++    assert_eq!(
++        driver.source_progress().unwrap().phase,
++        ArchiveSourceCensusPhase::CollectingOriginals
++    );
++    assert!(Arc::ptr_eq(&original_slot, &driver.native));
++    for _ in 0..256 {
++        if driver.source_progress().unwrap().phase
++            == ArchiveSourceCensusPhase::OriginalChainCollected
++        {
++            break;
++        }
++        driver.step_source_pages().unwrap();
++    }
++    let completed = driver.source_progress().unwrap();
++    assert_eq!(
++        completed.phase,
++        ArchiveSourceCensusPhase::OriginalChainCollected
++    );
++    assert_eq!(completed.run_id, source.run_id);
++    assert!(completed.originals > 0);
++    assert_eq!(
++        collection.observe().unwrap().entries().len(),
++        before.entries().len()
++    );
++    assert!(OriginBackfillDriver::open_source_pages(&s.backend, &ledger, s.project).is_err());
++    let historical =
++        s.f.service
++            .inspect_ordinary_history_source_census(
++                &s.f.session,
++                s.project,
++                completed.epoch,
++                completed.run_id,
++            )
++            .unwrap();
++    assert_eq!(historical.phase, ArchiveSourceCensusPhase::Revalidating);
++    assert_eq!(historical.originals, completed.originals);
++    let _new_core = s.f.service.begin_execution_lifecycle().unwrap();
++    assert!(driver.step_source_pages().is_err());
++    drop(driver);
++    assert!(original_slot.lock().unwrap().is_some());
++    assert!(!collection.observe().unwrap().missing_coverage().is_empty());
++}
+--- a/crates/storage/src/execution_receipts.rs
++++ b/crates/storage/src/execution_receipts.rs
+@@ -1136,3 +1136,6 @@
+ #[path = "execution_receipts_archive_controls.rs"]
+ mod archive_controls;
+ pub(crate) use archive_controls::retained_archive_blocker_pages;
++
++#[path = "execution_receipts_census_range.rs"]
++pub(crate) mod census_range;
+--- a/crates/storage/src/ordinary_archive_census_pages.rs
++++ b/crates/storage/src/ordinary_archive_census_pages.rs
+@@ -209,6 +209,10 @@
+     pub previous_command: Option<String>,
+     pub cursor: Cursor,
+     pub page: Option<Page>,
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub originals: Option<originals::Stage>,
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub original_page: Option<originals::Page>,
+ }
+ impl Record {
+     pub fn command(&self) -> String {
+@@ -243,6 +247,20 @@
+                     .checked_mul(PAGE_FACTS as u64)
+                     .ok_or(Error::InvalidInput)?
+         {
++            return Err(Error::IntegrityFailed);
++        }
++        if let Some(stage) = &self.originals {
++            stage.validate()?;
++            if self.cursor.next(&self.manifest).is_some()
++                || self.page.is_some()
++                || self.revision == 1
++            {
++                return Err(Error::IntegrityFailed);
++            }
++            if let Some(page) = &self.original_page {
++                page.validate(&self.manifest, stage)?;
++            }
++        } else if self.original_page.is_some() {
+             return Err(Error::IntegrityFailed);
+         }
+         if let Some(page) = &self.page {
+@@ -285,7 +303,7 @@
+ impl Recipe {
+     pub fn new(record: Record) -> Result<Self> {
+         record.validate()?;
+-        let updates = record
++        let mut updates = record
+             .page
+             .as_ref()
+             .map(|page| -> Result<ProjectionUpdate> {
+@@ -298,6 +316,13 @@
+             .transpose()?
+             .into_iter()
+             .collect::<Vec<_>>();
++        if let Some(page) = &record.original_page {
++            updates.push(ProjectionUpdate {
++                key: page.key()?,
++                expected_revision: 0,
++                value: serde_json::to_value(page)?,
++            });
++        }
+         let owner = application();
+         let inventory = CommitInventory {
+             primary: owner.clone(),
+--- a/crates/storage/src/ordinary_archive_census_run.rs
++++ b/crates/storage/src/ordinary_archive_census_run.rs
+@@ -1,6 +1,8 @@
+ //! First consumable paged census lane. Source facts alone never authorize old
+ //! backfill, body publication, activation, cleanup or removal of a lifetime cap.
+ use super::*;
++#[path = "ordinary_archive_census_originals.rs"]
++mod originals;
+ #[path = "ordinary_archive_census_pages.rs"]
+ mod pages;
+ #[path = "ordinary_archive_census_proof.rs"]
+@@ -14,6 +16,8 @@
+     IntentPending,
+     CollectingSources,
+     SourceFactsCollected,
++    CollectingOriginals,
++    OriginalChainCollected,
+     Revalidating,
+     Interrupted,
+ }
+@@ -27,6 +31,8 @@
+     pub pages: u64,
+     pub facts: u64,
+     pub sources: u64,
++    pub originals: u64,
++    pub original_pages: u64,
+     pub phase: ArchiveSourceCensusPhase,
+ }
+ #[derive(Clone, Debug, PartialEq, Eq)]
+@@ -61,8 +67,19 @@
+         self.progress.pages = record.cursor.page_count;
+         self.progress.facts = record.cursor.item_count;
+         self.progress.sources = record.cursor.observed_sources;
++        self.progress.originals = record.originals.as_ref().map_or(0, originals::Stage::count);
++        self.progress.original_pages = record
++            .originals
++            .as_ref()
++            .map_or(0, originals::Stage::page_count);
+         if self.progress.phase != ArchiveSourceCensusPhase::Interrupted {
+-            self.progress.phase = if record.cursor.next(&self.manifest).is_none() {
++            self.progress.phase = if let Some(stage) = &record.originals {
++                if stage.count() == stage.through() {
++                    ArchiveSourceCensusPhase::OriginalChainCollected
++                } else {
++                    ArchiveSourceCensusPhase::CollectingOriginals
++                }
++            } else if record.cursor.next(&self.manifest).is_none() {
+                 ArchiveSourceCensusPhase::SourceFactsCollected
+             } else {
+                 ArchiveSourceCensusPhase::CollectingSources
+@@ -86,6 +103,8 @@
+         pages: 0,
+         facts: 0,
+         sources: 0,
++        originals: 0,
++        original_pages: 0,
+         phase,
+     })
+ }
+@@ -103,6 +122,8 @@
+         previous_command: Some(old.command()),
+         cursor,
+         page,
++        originals: run.record.as_ref().and_then(|v| v.originals.clone()),
++        original_page: None,
+     })
+ }
+ fn first_command(c: &Connection, name: &str, b: &mut proof::Budget) -> Result<String> {
+@@ -141,6 +162,8 @@
+             previous_command: None,
+             cursor: pages::initial(&manifest)?,
+             page: None,
++            originals: None,
++            original_page: None,
+         };
+         let pending = Recipe::new(record)?;
+         b.add(0)?;
+@@ -191,6 +214,16 @@
+         result.pages = current.record.cursor.page_count;
+         result.facts = current.record.cursor.item_count;
+         result.sources = current.record.cursor.observed_sources;
++        result.originals = current
++            .record
++            .originals
++            .as_ref()
++            .map_or(0, originals::Stage::count);
++        result.original_pages = current
++            .record
++            .originals
++            .as_ref()
++            .map_or(0, originals::Stage::page_count);
+         b.add(0)?;
+         tx.commit()?;
+         Ok(result)
+@@ -329,6 +362,10 @@
+                     cursor.last_page = Some(page.digest()?);
+                     run.pending = Some(Recipe::new(next_record(run, cursor, Some(page))?)?);
+                 }
++            } else if run.record.as_ref().is_some_and(|v| v.originals.is_none()) {
++                run.pending = Some(Recipe::new(originals::begin(&tx, &self.key, run, &mut b)?)?);
++            } else if let Some(record) = originals::next(&tx, &self.key, run, &mut b)? {
++                run.pending = Some(Recipe::new(record)?);
+             }
+         }
+         if run.pending.is_none() {
+--- a/crates/storage/src/ordinary_archive_census_run_tests.rs
++++ b/crates/storage/src/ordinary_archive_census_run_tests.rs
+@@ -487,3 +487,6 @@
+         .identity_scan_complete
+     );
+ }
++
++#[path = "ordinary_archive_census_originals_tests.rs"]
++mod originals_tests;

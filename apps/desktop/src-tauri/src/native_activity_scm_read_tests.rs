@@ -48,16 +48,7 @@ impl Fixture {
         self.task_request(Request::Status(self.scope.clone()))
     }
     fn task_request(&self, request: Request) -> Arc<Task> {
-        let workbench::Admission::New(pending) = workbench::admit(
-            &self.activity,
-            Family::ScmInspection,
-            Uuid::new_v4(),
-            request.project(),
-            &request,
-        )
-        .unwrap() else {
-            panic!("new read")
-        };
+        let pending = workbench::admit_scm_read(&self.activity, &request).unwrap();
         pending
             .bind_runtime(&self.runtime)
             .unwrap()
@@ -143,9 +134,10 @@ fn actual_read_retains_original_handle_and_only_delivers_once() {
     assert!(matches!(poll(&mut reply), Poll::Ready(Err(_))));
     let capture = f.activity.collect().unwrap();
     let observed = capture.observe_scm_reads().unwrap();
-    assert_eq!(observed.members.len(), 1);
-    assert_eq!(observed.members[0].1.state, State::ReturnedRecoveryRequired);
-    assert!(!observed.members[0].1.content_retained);
+    assert!(observed.members.is_empty());
+    assert_eq!(observed.retired, (1, task.generation));
+    assert!(task.retired.load(Ordering::Acquire));
+    assert!(task.observe(false).is_err());
     capture.revalidate_scm_reads(&observed).unwrap();
 }
 #[test]
@@ -311,7 +303,7 @@ fn dropped_ready_reply_sheds_content_but_keeps_resources_and_recovery_identity()
     drop(reply);
     assert!(task.slot.lock().unwrap().reply.is_none());
     assert!(Arc::ptr_eq(
-        &f.activity.lock().unwrap().resources[&(Family::ScmInspection, task.original)],
+        &f.activity.lock().unwrap().resources[&(Family::ScmRead, task.original)],
         &resources
     ));
     assert!(task.spawn().is_err());
@@ -319,19 +311,39 @@ fn dropped_ready_reply_sheds_content_but_keeps_resources_and_recovery_identity()
 #[test]
 fn joined_and_delivered_stack_does_not_exhaust_outstanding_read_slots() {
     let f = Fixture::new();
+    let mut completed = Vec::new();
     for _ in 0..ACTIVE + 2 {
         let task = f.task();
         let mut reply = task.spawn().unwrap();
         join(&task);
         assert!(matches!(poll(&mut reply), Poll::Ready(Ok(_))));
+        drop(reply);
+        completed.push(task);
     }
+    let last = completed.last().unwrap();
     let inner = f.activity.lock().unwrap();
-    assert_eq!(inner.scm_reads.len(), ACTIVE + 2);
-    assert_eq!(inner.entries.len(), ACTIVE + 2);
-    assert!(inner
-        .entries
-        .values()
-        .all(|e| e.state == State::ReturnedRecoveryRequired));
+    assert_eq!(inner.scm_reads.len(), 1);
+    assert_eq!(inner.entries.len(), 1);
+    assert_eq!(inner.scm_reads_retired, (ACTIVE + 1) as u64);
+    assert!(Arc::ptr_eq(&inner.scm_reads[&last.original], last));
+    assert_eq!(
+        inner.entries[&(Family::ScmRead, last.original)].state,
+        State::ReturnedRecoveryRequired
+    );
+    drop(inner);
+    for old in &completed[..completed.len() - 1] {
+        assert!(old.retired.load(Ordering::Acquire));
+        assert!(old.resources_shed.load(Ordering::Acquire));
+        assert_eq!(old.slot.lock().unwrap().joined, Some(true));
+        assert!(old.observe(false).is_err());
+        assert!(old.spawn().is_err());
+    }
+    let capture = f.activity.collect().unwrap();
+    let observed = capture.observe_scm_reads().unwrap();
+    assert!(observed.members.is_empty());
+    assert_eq!(observed.retired, ((ACTIVE + 2) as u64, last.generation));
+    assert!(last.retired.load(Ordering::Acquire));
+    capture.revalidate_scm_reads(&observed).unwrap();
 }
 #[test]
 fn custom_waker_drop_reenters_without_custody_lock_and_is_not_awakened() {
@@ -563,10 +575,16 @@ fn poisoned_activity_still_finishes_waiting_reply_negatively_and_keeps_original(
     let ledger = f.activity.inner.lock().unwrap_or_else(|p| p.into_inner());
     assert!(Arc::ptr_eq(&ledger.scm_reads[&task.original], &task));
     assert_eq!(
-        ledger.entries[&(Family::ScmInspection, task.original)].state,
+        ledger.entries[&(Family::ScmRead, task.original)].state,
         State::Held
     );
 }
 
 #[path = "native_activity_scm_read_shedding_tests.rs"]
 mod shedding;
+
+#[path = "native_activity_scm_read_retirement_tests.rs"]
+mod retirement;
+
+#[path = "native_activity_scm_worktree_read_tests.rs"]
+mod worktree_reads;

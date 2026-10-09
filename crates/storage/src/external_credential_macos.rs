@@ -193,7 +193,7 @@ impl Boundary for Keychain {
         };
         // Security may allocate its result before this check. We never copy an
         // unbounded returned value into Rust, and do not claim an OS heap cap.
-        data.len() > 0
+        !data.is_empty()
             && data.len() as usize == secret.len()
             && data.len() as usize <= MAX_EXTERNAL_TOKEN_BYTES
             && data.bytes() == secret

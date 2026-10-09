@@ -38,6 +38,7 @@ pub(super) fn family_supported(family: Family) -> bool {
             | Family::TerminalInput
             | Family::Scm
             | Family::ScmInspection
+            | Family::ScmRead
             | Family::ScmRecovery
     )
 }
@@ -51,7 +52,7 @@ pub(crate) fn admit(
     project: Uuid,
     request: &impl serde::Serialize,
 ) -> Result<Admission> {
-    if !family_supported(family) || id.is_nil() || project.is_nil() {
+    if !family_supported(family) || family == Family::ScmRead || id.is_nil() || project.is_nil() {
         return Err(UNAVAILABLE.into());
     }
     let scope = descriptor(family, project, request)?;
@@ -86,6 +87,52 @@ pub(crate) fn admit(
         scope,
     }))
 }
+/// The read original is native-only. There is no caller-ID replay or recovery
+/// constructor for a retired read, unlike mutation/recovery request identities.
+pub(crate) fn admit_scm_read(
+    owner: &Arc<NativeActivity>,
+    request: &super::scm_read::Request,
+) -> Result<Pending> {
+    let project = request.project();
+    if project.is_nil() {
+        return Err(UNAVAILABLE.into());
+    }
+    let family = Family::ScmRead;
+    let scope = descriptor(family, project, request)?;
+    let mut inner = owner.lock()?;
+    if inner.capture.is_some()
+        || inner.entries.len() >= LIMIT
+        || !super::scm_read::admission_available(&inner)
+    {
+        return Err(UNAVAILABLE.into());
+    }
+    let id = Uuid::new_v4();
+    if inner.entries.contains_key(&(family, id)) {
+        return Err(UNAVAILABLE.into());
+    }
+    let generation = next(&mut inner)?;
+    inner.entries.insert(
+        (family, id),
+        Entry {
+            family,
+            original: id,
+            generation,
+            state: State::Held,
+            attempted: false,
+        },
+    );
+    Ok(Pending {
+        ticket: Ticket {
+            owner: Arc::clone(owner),
+            family,
+            original: id,
+            generation,
+            returned: false,
+        },
+        scope,
+    })
+}
+
 impl Pending {
     pub(crate) fn bind_runtime(
         mut self,
@@ -122,7 +169,7 @@ impl Original {
         runtime: &Arc<Mutex<crate::DesktopRuntime>>,
         request: super::scm_read::Request,
     ) -> Result<Arc<super::scm_read::Task>> {
-        if !self.matches_request(Family::ScmInspection, request.project(), &request)? {
+        if !self.matches_request(Family::ScmRead, request.project(), &request)? {
             return Err(UNAVAILABLE.into());
         }
         let task = super::scm_read::Task::retain(&self.ticket, &self.resources, runtime, request)?;

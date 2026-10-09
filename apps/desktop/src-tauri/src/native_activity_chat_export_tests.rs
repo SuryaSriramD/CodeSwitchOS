@@ -384,6 +384,15 @@ impl Drop for Teardown {
     }
 }
 thread_local! { static TEARDOWN: std::cell::RefCell<Option<Teardown>> = const { std::cell::RefCell::new(None) }; }
+thread_local! {
+    static JOIN_UNLOCKED: std::cell::RefCell<Option<mpsc::SyncSender<()>>> = const { std::cell::RefCell::new(None) };
+}
+pub(super) fn notify_join_unlocked() {
+    let notify = JOIN_UNLOCKED.with(|slot| slot.borrow_mut().take());
+    if let Some(notify) = notify {
+        let _ = notify.send(());
+    }
+}
 #[test]
 fn actual_tls_join_drops_task_and_ledger_locks() {
     let f = ExportFixture::new();
@@ -420,16 +429,16 @@ fn actual_tls_join_drops_task_and_ledger_locks() {
     }
     let collection = Arc::new(f.activity.collect().unwrap());
     let reader = Arc::clone(&collection);
-    let observing = std::thread::spawn(move || reader.observe_chat_exports());
-    let unlocked = loop {
-        if task.state.try_lock().is_ok_and(|s| s.joining) {
-            break true;
-        }
-        if Instant::now() >= until {
-            break false;
-        }
-        std::thread::yield_now();
-    };
+    let (notify, join_unlocked) = mpsc::sync_channel(1);
+    let observing = std::thread::spawn(move || {
+        JOIN_UNLOCKED.with(|slot| *slot.borrow_mut() = Some(notify));
+        reader.observe_chat_exports()
+    });
+    // Observe the actual post-guard boundary without taking the try-lock that
+    // this collector must acquire. The original absolute deadline is unchanged.
+    let unlocked = join_unlocked
+        .recv_timeout(until.saturating_duration_since(Instant::now()))
+        .is_ok();
     let task_free = task.state.try_lock().is_ok();
     let ledger_free = f.activity.inner.try_lock().is_ok();
     let _ = release.send(());
