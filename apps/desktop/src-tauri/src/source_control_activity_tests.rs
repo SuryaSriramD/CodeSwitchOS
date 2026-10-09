@@ -2,9 +2,13 @@ use super::*;
 use crate::application_lock::ApplicationOwnership;
 use crate::native_activity::{NativeActivity, State as ActivityState};
 use codeswitch_storage::{BlobStore, RetainedApplicationLock};
+use std::os::unix::fs::PermissionsExt;
 
 fn activity(f: &Fixture, ledger: &Arc<NativeActivity>) -> workbench::Original {
     let root = f.dir.path().canonicalize().unwrap();
+    // The original storage lock requires a private native application root.
+    // tempfile's default permissions depend on umask; do not weaken that check.
+    std::fs::set_permissions(&root, std::fs::Permissions::from_mode(0o700)).unwrap();
     let owner = ApplicationOwnership {
         base: RetainedApplicationLock::acquire(&root).unwrap(),
         selected: None,
