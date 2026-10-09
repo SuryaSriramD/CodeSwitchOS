@@ -133,6 +133,7 @@ fn unknown_fields_and_non_auxiliary_kind_are_never_backfilled() {
 
 struct Joined {
     _native: crate::native_activity::resources::tests::Fixture,
+    activity: Arc<crate::native_activity::NativeActivity>,
     _project_root: tempfile::TempDir,
     backend: Backend,
     store: codeswitch_storage::Store,
@@ -257,6 +258,7 @@ impl Joined {
         };
         Self {
             _native: native,
+            activity: crate::native_activity::NativeActivity::new(),
             _project_root: project_root,
             backend,
             store,
@@ -389,6 +391,7 @@ impl Joined {
     fn driver(&self) -> super::super::domain_backfill::driver::OriginBackfillDriver {
         super::super::domain_backfill::driver::OriginBackfillDriver::open(
             &self.backend,
+            &self.activity,
             self.project,
         )
         .unwrap()
@@ -413,7 +416,15 @@ fn actual_desktop_driver_witnesses_auxiliary_once_and_resumes_from_original_rece
         f.store.load_projection("execution.authority.v1").unwrap(),
         before
     );
-    let mut resumed = f.driver();
+    // A new app-instance census can recover historical receipts; it cannot
+    // recreate the old live ticket. Same-app reminting is separately refused.
+    let reopened_activity = crate::native_activity::NativeActivity::new();
+    let mut resumed = super::super::domain_backfill::driver::OriginBackfillDriver::open(
+        &f.backend,
+        &reopened_activity,
+        f.project,
+    )
+    .unwrap();
     assert_eq!(resumed.progress().epoch, epoch);
     assert!(
         resumed
@@ -459,4 +470,152 @@ fn actual_auxiliary_driver_interrupts_on_unrelated_original_store_write() {
         ArchiveDomainBackfillPhase::Interrupted
     );
     assert_eq!(driver.progress().visited_records, 0);
+}
+
+#[test]
+fn closed_app_collection_refuses_real_backfill_before_census_or_publication() {
+    let f = Joined::with_handoff(true);
+    f.original_native_activity();
+    let capture = f.activity.collect().unwrap();
+    let before = f.store.load_projection("execution.authority.v1").unwrap();
+    assert!(
+        super::super::domain_backfill::driver::OriginBackfillDriver::open(
+            &f.backend,
+            &f.activity,
+            f.project,
+        )
+        .is_err()
+    );
+    assert!(capture.observe().unwrap().entries().is_empty());
+    assert_eq!(
+        f.store.load_projection("execution.authority.v1").unwrap(),
+        before
+    );
+    assert!(f
+        .backend
+        .service
+        .ordinary_history_auxiliary_origin_receipt(&f.backend.session, f.project, f.kind, f.domain,)
+        .is_err());
+}
+#[test]
+fn failed_original_census_retains_activity_and_cannot_reopen_as_an_empty_pass() {
+    let f = Joined::new();
+    // No original native activity anchor was produced in this fixture.
+    assert!(
+        super::super::domain_backfill::driver::OriginBackfillDriver::open(
+            &f.backend,
+            &f.activity,
+            f.project,
+        )
+        .is_err()
+    );
+    let capture = f.activity.collect().unwrap();
+    let observed = capture.observe().unwrap();
+    assert_eq!(observed.entries().len(), 1);
+    assert_eq!(
+        observed.entries()[0].family,
+        crate::native_activity::Family::ArchiveBackfill
+    );
+    assert_eq!(observed.entries()[0].original, f.project);
+    assert!(observed.entries()[0].attempted);
+    assert_eq!(
+        observed.entries()[0].state,
+        crate::native_activity::State::LostRecoveryRequired
+    );
+    assert!(!observed.missing_coverage().is_empty());
+    capture.reopen().unwrap();
+    f.original_native_activity();
+    assert!(
+        super::super::domain_backfill::driver::OriginBackfillDriver::open(
+            &f.backend,
+            &f.activity,
+            f.project,
+        )
+        .is_err()
+    );
+}
+#[test]
+fn actual_committed_backfill_lost_reply_keeps_activity_and_reads_only_original_receipt() {
+    let f = Joined::with_handoff(true);
+    f.original_native_activity();
+    let mut driver = f.driver();
+    let capture = f.activity.collect().unwrap();
+    let before = capture.observe().unwrap();
+    let receipt = driver.step().unwrap().auxiliary_receipt.unwrap();
+    assert!(!receipt.receipt.duplicate);
+    assert!(capture.revalidate(&before).is_err());
+    assert_eq!(
+        capture.observe().unwrap().entries()[0].state,
+        crate::native_activity::State::Held
+    );
+    let original_publication = receipt.original_publication_id;
+    let original_result = receipt.receipt;
+    // The outward reply and its live driver are lost after the exact commit.
+    drop(driver);
+    assert_eq!(
+        capture.observe().unwrap().entries()[0].state,
+        crate::native_activity::State::LostRecoveryRequired
+    );
+    let original = f
+        .backend
+        .service
+        .ordinary_history_auxiliary_origin_receipt(&f.backend.session, f.project, f.kind, f.domain)
+        .unwrap();
+    assert!(original.receipt.duplicate);
+    assert_eq!(original.original_publication_id, original_publication);
+    assert_eq!(original.receipt.revision, original_result.revision);
+    assert_eq!(
+        original.receipt.first_sequence,
+        original_result.first_sequence
+    );
+    assert_eq!(
+        original.receipt.last_sequence,
+        original_result.last_sequence
+    );
+    capture.reopen().unwrap();
+    assert!(
+        super::super::domain_backfill::driver::OriginBackfillDriver::open(
+            &f.backend,
+            &f.activity,
+            f.project,
+        )
+        .is_err()
+    );
+    let gate = f.store.dispatch_guard().unwrap();
+    assert!(f
+        .store
+        .read_archive_activation_with_dispatch(&gate)
+        .unwrap()
+        .is_none());
+}
+#[test]
+fn interrupted_real_step_remains_held_and_invalidates_prior_activity_capture() {
+    use codeswitch_storage::ordinary_archive::ArchiveDomainBackfillPhase;
+    let f = Joined::new();
+    f.original_native_activity();
+    let mut driver = f.driver();
+    let capture = f.activity.collect().unwrap();
+    let before = capture.observe().unwrap();
+    f.store
+        .commit(
+            "unrelated.activity-backfill",
+            0,
+            "unrelated-activity-backfill",
+            &json!({"unrelated":true}),
+            &[],
+        )
+        .unwrap();
+    assert!(driver.step().is_err());
+    assert!(capture.revalidate(&before).is_err());
+    assert_eq!(
+        driver.progress().phase,
+        ArchiveDomainBackfillPhase::Interrupted
+    );
+    let observed = capture.observe().unwrap();
+    assert_eq!(observed.entries()[0].original, f.project);
+    assert_eq!(
+        observed.entries()[0].state,
+        crate::native_activity::State::Held
+    );
+    assert!(!observed.missing_coverage().is_empty());
 }
