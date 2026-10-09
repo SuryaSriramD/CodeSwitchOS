@@ -1,0 +1,11 @@
+{
+  "failedSource": "b37b8fe2c41915bd8a05ffe99857d56f1eeb24aa",
+  "patchSha256": "d5707cf9279d559534c950f1c08213677c4d80d396496765319e9c93783ea685",
+  "scope": "Test-only fixture access, exact deletion/old assertions unchanged; no production changes.",
+  "sourceReview": "Root scoped source review clear; new native qualification pending.",
+  "sourceSha256": {
+    "apps/desktop/src-tauri/src/direct_chat_archive_evaluation_read_tests.rs": "d6518ff2d7ecc309cc3b4180a3a50d2ca07215bb0cc68063ab2cb6e5e705f2f9",
+    "apps/desktop/src-tauri/src/direct_chat_archive_store_fixture.rs": "2c9995575d3f5400ad0b36d1a48aa4e925bf82bd4651da591159390114b4bb9c",
+    "PRODUCT_TRACKER.md": "8095485c815fb520fe8ae34aa059120b254a70918c6b8edd8e8048786410154e"
+  }
+}

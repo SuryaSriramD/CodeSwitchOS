@@ -1,0 +1,31 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.55s
+Private runner staged: ea2a452d8d29c8aa6e478814cb6c177f3edb1ef132af39c6e78082dd9970df05
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0616]: field `temp` of struct `direct_chat::archive_codec::store_fixture::Fixture` is private
+  --> apps/desktop/src-tauri/src/direct_chat_archive_evaluation_read_tests.rs:78:54
+   |
+78 |                 let c = rusqlite::Connection::open(f.temp.path().join("state.db")).unwrap();
+   |                                                      ^^^^ private field
+
+For more information about this error, try `rustc --explain E0616`.
+error: could not compile `codeswitch-desktop` (lib test) due to 1 previous error

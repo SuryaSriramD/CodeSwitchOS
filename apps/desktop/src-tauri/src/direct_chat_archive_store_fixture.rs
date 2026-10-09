@@ -484,6 +484,23 @@ impl Fixture {
             provider: ChatProvider::Codex,
         }
     }
+    pub(super) fn remove_exact_projection(&self, key: &str) {
+        let connection = rusqlite::Connection::open(self.temp.path().join("state.db")).unwrap();
+        connection
+            .pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
+            .unwrap();
+        // Deliberate corruption of this disposable fixture only. Keep the
+        // authenticated originals/inventory as independent retained evidence.
+        connection
+            .pragma_update(None, "foreign_keys", false)
+            .unwrap();
+        assert_eq!(
+            connection
+                .execute("DELETE FROM projections WHERE projection_key=?1", [key])
+                .unwrap(),
+            1
+        );
+    }
     pub(super) fn remove_active_and_latest_discovery(&self) {
         let connection = rusqlite::Connection::open(self.temp.path().join("state.db")).unwrap();
         connection

@@ -75,15 +75,7 @@ fn projected_evaluation_status_does_not_survive_source_header_loss() {
                 let value = project(&grant, source)
                     .map_err(codeswitch_orchestrator::Error::InvalidInput)?;
                 assert!(value.status.conversation.is_some());
-                let c = rusqlite::Connection::open(f.temp.path().join("state.db")).unwrap();
-                c.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
-                    .unwrap();
-                c.pragma_update(None, "foreign_keys", false).unwrap();
-                assert_eq!(
-                    c.execute("DELETE FROM projections WHERE projection_key=?1", [key])
-                        .unwrap(),
-                    1
-                );
+                f.remove_exact_projection(&key);
                 Ok(value)
             },
         )
