@@ -47,7 +47,12 @@ export function ReleaseIdentityPanel({ api = nativeApi }: { api?: ReleaseIdentit
     setAction("reading"); setError(null);
     try {
       const next = await api.status();
-      if (mounted.current && ticket === serial.current) accept(next);
+      if (mounted.current && ticket === serial.current) {
+        accept(next);
+        // A fresh original status may show that a lost cancellation never
+        // arrived. Re-enable only another explicit negative request, never start.
+        if (next.stage === "verifying" || next.stage === "recovery_required") stopped.current = false;
+      }
     } catch {
       if (mounted.current && ticket === serial.current) setError(unavailable);
     } finally {
