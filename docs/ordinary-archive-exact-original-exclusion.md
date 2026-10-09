@@ -1,0 +1,11 @@
+# Exact unrelated-original accounting
+
+The archive domain census enumerates retained command names, including native Core startup originals. Some genuine originals predate inventory-aware native producers even though schema9 records their actual commit in an authenticated continuity receipt. A missing inventory proof is not a namespace-based permission to omit that original.
+
+The private storage fallback authenticates the exact original P bytes, fingerprint, result and schema1 event rows against its fixed post-anchor Q. It reauthenticates the original continuity anchor, Q attribution/seal and complete private projection-write footprint. Changed execution also requires its exact authenticated private snapshot. The census binds the resulting commitment in its same-snapshot capture. The source bytes and original receipts are not changed or backfilled.
+
+The fallback applies only when neither original command inventory nor an inventory-commit proof exists. Failed retained inventory remains unproven. Any archive/source primary, archive/source companion or archive publication event refuses exclusion, including a companion whose mutable head has disappeared. Old baseline membership, an unrelated current head or a key name alone never qualifies. Missing/tampered Q, footprint, snapshot or original body/event cannot qualify. A failed fallback remains a typed blocker (or a hard bounded-read error), never request vacancy.
+
+This is a source-accounting classification only. It does not prove global P/Q completeness, writer settlement, native association, freshness across backup rollback, cleanup permission or activation. Existing global UUID collision handling and protected occupied requests are unchanged. The existing4096-name/32MiB/five-second full-snapshot bounds still apply; this is not the paged production history path. Private evidence sizes/events share the enclosing census budget before JSON interpretation.
+
+Source-only validation: eleven exact-proof fixtures and two joined storage census fixtures were authored, retaining the three genuine desktop auxiliary regressions and their bounded diagnostic output. Formatting and diff checks passed. Native compilation/execution remains assigned to the root integration candidate; no live stores, backups or activation were used.
