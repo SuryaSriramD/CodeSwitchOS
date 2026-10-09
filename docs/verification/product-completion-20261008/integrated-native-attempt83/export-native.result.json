@@ -1,0 +1,27 @@
+{
+  "name": "export-native",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "chat_export::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T14:30:10.566Z",
+  "finishedAt": "2026-10-09T14:30:17.874Z",
+  "durationMs": 7308,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "95b034298f52442b2cdff13e6cdd1c329fb9a3ef3c3e201cbf11bdb330784dac",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

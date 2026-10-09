@@ -1,0 +1,27 @@
+{
+  "name": "skills",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "skills::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T14:23:21.170Z",
+  "finishedAt": "2026-10-09T14:24:33.202Z",
+  "durationMs": 72031,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "3ceadf78ca443b7fb1dcc875b581d0402e698dfde1ff23e550be06f1bb28e496",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

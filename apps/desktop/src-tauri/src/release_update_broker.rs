@@ -69,6 +69,7 @@ struct ThreadState {
     attempted: bool,
     original: Option<JoinHandle<()>>,
     joined: bool,
+    joining: bool,
     failed: bool,
 }
 #[derive(Default)]
@@ -124,22 +125,33 @@ impl RetainedIdentity {
             && Arc::ptr_eq(&self.core, core)
             && Arc::ptr_eq(&self._blobs, blobs)
     }
-    fn start(self: &Arc<Self>) -> Result<()> {
+    pub(crate) fn start(self: &Arc<Self>) -> Result<()> {
         let mut thread = self.thread.lock().map_err(|_| UNAVAILABLE)?;
         if thread.attempted {
             return Err(UNAVAILABLE.into());
         }
         thread.attempted = true; // Before queue/spawn; no lost handoff can retry.
         let original = Arc::downgrade(self);
+        let (release, wait) = std::sync::mpsc::sync_channel(0);
         match thread::Builder::new()
             .name("release-identity-original".into())
-            .spawn(move || Self::work(original))
-        {
+            .spawn(move || {
+                if wait.recv().is_ok() {
+                    Self::work(original);
+                }
+            }) {
             Ok(handle) => thread.original = Some(handle),
             Err(_) => {
                 thread.failed = true;
                 return Err(UNAVAILABLE.into());
             }
+        }
+        // Caller retains the original activity gate through this latch. Store
+        // and runtime guards are absent; native verification has not run yet.
+        worker::before_release(&thread);
+        if release.send(()).is_err() {
+            thread.failed = true;
+            return Err(UNAVAILABLE.into());
         }
         Ok(())
     }
@@ -243,22 +255,13 @@ impl RetainedIdentity {
     fn inspect(&self) -> Result<Status> {
         // Completion metadata cannot substitute for the actual retained handle.
         // Only is_finished permits join; never wait for running native work here.
-        let mut thread = self.thread.lock().map_err(|_| UNAVAILABLE)?;
-        if thread
-            .original
-            .as_ref()
-            .is_some_and(JoinHandle::is_finished)
-        {
-            let original = thread.original.take().ok_or(UNAVAILABLE)?;
-            thread.joined = true;
-            if original.join().is_err() {
-                thread.failed = true;
-                self.stop.cancel();
-            }
+        let thread = worker::observe(&self.thread)?;
+        if thread.failed {
+            self.stop.cancel();
         }
         let mut status = self.status.lock().map_err(|_| UNAVAILABLE)?.clone();
         status.original_thread_joined = thread.joined;
-        if thread.failed || (thread.attempted && thread.original.is_none() && !thread.joined) {
+        if !thread.attempted || thread.failed || (!thread.present && !thread.joined) {
             status.stage = Stage::RecoveryRequired;
             status.observation = None;
         } else if !thread.joined {
@@ -326,18 +329,27 @@ impl ReleaseUpdateBroker {
                 runtime,
                 self.stop.clone(),
             )?);
-            state.original.as_ref().ok_or(UNAVAILABLE)?.slot().start()?;
+            state.original.as_ref().ok_or(UNAVAILABLE)?.start()?;
         }
         drop(state);
         self.inspect()
     }
     fn inspect(&self) -> Result<Status> {
-        let state = self.state.lock().map_err(|_| UNAVAILABLE)?;
-        match &state.original {
-            Some(original) => original.slot().inspect(),
+        let (slot, attempted) = {
+            let state = self.state.lock().map_err(|_| UNAVAILABLE)?;
+            (
+                state
+                    .original
+                    .as_ref()
+                    .map(|original| Arc::clone(original.slot())),
+                state.attempted,
+            )
+        };
+        match slot {
+            Some(slot) => slot.inspect(),
             None => Ok(Status::new(
                 self.request,
-                if state.attempted {
+                if attempted {
                     Stage::RecoveryRequired
                 } else {
                     Stage::NotStarted
@@ -408,3 +420,6 @@ pub(crate) fn stop_release_identity_verification(
 #[cfg(test)]
 #[path = "release_update_broker_tests.rs"]
 mod tests;
+
+#[path = "release_update_worker.rs"]
+mod worker;

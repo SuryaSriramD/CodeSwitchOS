@@ -1,0 +1,45 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::joined_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+Private runner staged: 07afa597e7babc1c1d959de05c1bb063b67501c6207121e66d15a16d9d7cfd8b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.39s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 15 tests
+test direct_chat::archive_codec::joined_tests::activated_cached_broker_refuses_legacy_open_without_replacing_original ... ok
+test direct_chat::archive_codec::joined_tests::activated_question_route_works_without_any_chat_service_or_broker_entry ... ok
+test direct_chat::archive_codec::joined_tests::activated_route_checks_current_core_and_lifecycle_without_a_chat_service ... ok
+test direct_chat::archive_codec::joined_tests::activated_route_does_not_create_a_legacy_fallback_after_original_body_loss ... ok
+test direct_chat::archive_codec::joined_tests::archived_question_page_and_read_use_original_without_legacy_cache ... ok
+test direct_chat::archive_codec::joined_tests::changed_native_core_invalidates_previously_read_archived_question ... ok
+test direct_chat::archive_codec::joined_tests::command_only_archived_status_uses_protected_identity_without_opening_chat_service ... ok
+test direct_chat::archive_codec::joined_tests::lifecycle_revocation_invalidates_previously_read_archived_question ... ok
+test direct_chat::archive_codec::joined_tests::malformed_legacy_cache_cannot_change_authenticated_archived_question ... ok
+test direct_chat::archive_codec::joined_tests::missing_active_and_latest_discovery_do_not_hide_exact_original_questions ... ok
+test direct_chat::archive_codec::joined_tests::missing_original_body_refuses_question_read_even_with_matching_legacy_body ... ok
+test direct_chat::archive_codec::joined_tests::missing_protected_original_proof_is_recovery_and_never_catalog_fallback ... ok
+test direct_chat::archive_codec::joined_tests::original_status_rejects_wrong_scope_and_unknown_command_never_selects_latest ... ok
+test direct_chat::archive_codec::joined_tests::question_page_resolves_adjacent_raw_evidence_across_page_boundary ... ok
+test direct_chat::archive_codec::joined_tests::selected_status_preserves_held_original_identity_after_body_loss ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 1146 filtered out; finished in 29.30s
+

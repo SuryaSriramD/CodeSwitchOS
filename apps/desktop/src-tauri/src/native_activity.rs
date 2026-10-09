@@ -32,6 +32,18 @@ pub(crate) mod runtime_inspection;
 #[path = "native_activity_experiment_task.rs"]
 pub(crate) mod experiment_task;
 
+#[path = "native_activity_candidate_task.rs"]
+pub(crate) mod candidate_task;
+
+#[path = "native_activity_ide_service.rs"]
+pub(crate) mod ide_service;
+
+#[path = "native_activity_scm_task.rs"]
+pub(crate) mod scm_task;
+
+#[path = "native_activity_candidate_read.rs"]
+pub(crate) mod candidate_read;
+
 #[path = "native_activity_chat_export.rs"]
 pub(crate) mod chat_export;
 
@@ -44,6 +56,10 @@ type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Family {
+    CandidateRead,
+    CandidateCreate,
+    CandidateReview,
+    IdeService,
     ChatExport,
     ProjectCapture,
     ManagedProbe,
@@ -90,6 +106,10 @@ pub(crate) struct Entry {
 }
 
 struct Inner {
+    candidate_reads: BTreeMap<(Family, Uuid), Arc<candidate_read::Task>>,
+    scm_tasks: BTreeMap<Uuid, Arc<scm_task::Task>>,
+    candidate_tasks: BTreeMap<(Family, Uuid), Arc<candidate_task::Task>>,
+    ide_services: BTreeMap<Uuid, Arc<crate::ide_workspace::services::owner::Owner>>,
     export_tasks: BTreeMap<Uuid, Arc<chat_export::Task>>,
     export_controls: BTreeMap<Uuid, chat_export::Control>,
     capture_active: Option<Uuid>,
@@ -144,6 +164,10 @@ impl NativeActivity {
     pub(crate) fn new() -> Arc<Self> {
         Arc::new(Self {
             inner: Mutex::new(Inner {
+                candidate_reads: BTreeMap::new(),
+                scm_tasks: BTreeMap::new(),
+                candidate_tasks: BTreeMap::new(),
+                ide_services: BTreeMap::new(),
                 export_tasks: BTreeMap::new(),
                 export_controls: BTreeMap::new(),
                 capture_active: None,
@@ -238,7 +262,11 @@ impl Ticket {
         let mut inner = self.owner.lock()?;
         if (matches!(
             self.family,
-            Family::ChatExport
+            Family::CandidateRead
+                | Family::CandidateCreate
+                | Family::CandidateReview
+                | Family::IdeService
+                | Family::ChatExport
                 | Family::ProjectCapture
                 | Family::ManagedProbe
                 | Family::WorkspacePreparation
@@ -249,7 +277,11 @@ impl Ticket {
             || self.exact(&mut inner)?.attempted
             || (matches!(
                 self.family,
-                Family::ChatExport
+                Family::CandidateRead
+                    | Family::CandidateCreate
+                    | Family::CandidateReview
+                    | Family::IdeService
+                    | Family::ChatExport
                     | Family::ProjectCapture
                     | Family::ManagedProbe
                     | Family::Experiment

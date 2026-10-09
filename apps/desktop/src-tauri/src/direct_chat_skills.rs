@@ -88,6 +88,7 @@ impl ChatService {
         turn_id: &str,
         writer: &DirectChatWriter,
     ) -> Result<String> {
+        self.require_legacy_source()?;
         let selected = {
             let inner = self
                 .inner

@@ -515,6 +515,20 @@ impl Drop for Teardown {
     }
 }
 thread_local! { static TEARDOWN: std::cell::RefCell<Option<Teardown>> = const { std::cell::RefCell::new(None) }; }
+// Exact test-only handoff after the collector has released both guards. A
+// concurrent poll of Task.state would itself race the production try_lock.
+thread_local! {
+    static JOIN_UNLOCKED: std::cell::RefCell<Option<mpsc::SyncSender<()>>> = const {
+        std::cell::RefCell::new(None)
+    };
+}
+pub(super) fn notify_join_unlocked() {
+    JOIN_UNLOCKED.with(|slot| {
+        if let Some(notify) = slot.borrow_mut().take() {
+            let _ = notify.send(());
+        }
+    });
+}
 #[test]
 fn actual_tls_teardown_joins_outside_task_and_ledger_locks() {
     let f = CaptureFixture::new();
@@ -553,22 +567,24 @@ fn actual_tls_teardown_joins_outside_task_and_ledger_locks() {
     }
     let collection = Arc::new(f.activity.collect().unwrap());
     let reader = Arc::clone(&collection);
-    let worker = std::thread::spawn(move || reader.observe_project_captures());
-    let unlocked = loop {
-        if task.state.try_lock().is_ok_and(|state| state.joining) {
-            break true;
-        }
-        if Instant::now() >= until {
-            break false;
-        }
-        std::thread::yield_now();
-    };
+    let (joining, join_ready) = mpsc::sync_channel(1);
+    let worker = std::thread::spawn(move || {
+        JOIN_UNLOCKED.with(|slot| *slot.borrow_mut() = Some(joining));
+        reader.observe_project_captures()
+    });
+    // Do not touch Task.state until the observer has passed its fallible
+    // try_lock acquisition. The real TLS destructor still blocks the join.
+    let signalled = join_ready
+        .recv_timeout(until.saturating_duration_since(Instant::now()))
+        .is_ok();
+    let unlocked = task.state.try_lock().is_ok_and(|state| state.joining);
     let task_free = task.state.try_lock().is_ok();
     let ledger_free = f.activity.inner.try_lock().is_ok();
     let _ = release.send(());
-    let observed = worker.join().unwrap().unwrap();
+    let observed = worker.join().unwrap();
     drop(reply);
-    assert!(unlocked && task_free && ledger_free);
+    assert!(signalled && unlocked && task_free && ledger_free);
+    let observed = observed.unwrap();
     assert_eq!(observed.members[0].view.original_thread_joined, Some(true));
     assert_eq!(
         observed.members[0].view.state,
@@ -674,4 +690,91 @@ fn cancelled_reply_releases_waker_outside_locks_and_lost_handle_stays_unknown() 
         .unwrap()
         .observe_project_captures()
         .is_err());
+}
+
+#[test]
+fn replaced_capture_reply_wakers_reenter_after_task_and_ledger_guards_drop() {
+    struct WakeOwner {
+        task: Weak<Task>,
+        owner: Weak<NativeActivity>,
+        dropped: Arc<AtomicUsize>,
+        unlocked: Arc<AtomicBool>,
+        reentered: Arc<AtomicUsize>,
+        awakened: Arc<AtomicUsize>,
+    }
+    impl std::task::Wake for WakeOwner {
+        fn wake(self: Arc<Self>) {
+            self.awakened.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+    impl Drop for WakeOwner {
+        fn drop(&mut self) {
+            let task = self.task.upgrade().unwrap();
+            let owner = self.owner.upgrade().unwrap();
+            let task_free = task.state.try_lock().is_ok();
+            let ledger_free = owner.inner.try_lock().is_ok();
+            if task_free && ledger_free {
+                // The actual original observer is safe to reenter; an old
+                // under-lock replacement records failure without wedging tests.
+                if task.observe(false).is_ok() {
+                    self.reentered.fetch_add(1, Ordering::SeqCst);
+                } else {
+                    self.unlocked.store(false, Ordering::SeqCst);
+                }
+            } else {
+                self.unlocked.store(false, Ordering::SeqCst);
+            }
+            self.dropped.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+    let f = CaptureFixture::new();
+    let admission = f.admission();
+    let task = Arc::clone(&admission.task);
+    let (entered, ready) = mpsc::sync_channel(1);
+    let (release, wait) = mpsc::sync_channel(1);
+    let mut reply = admission
+        .spawn(move |job| {
+            entered.send(()).unwrap();
+            wait.recv_timeout(Duration::from_secs(5)).unwrap();
+            job.run()
+        })
+        .unwrap();
+    ready.recv_timeout(Duration::from_secs(5)).unwrap();
+    let dropped = Arc::new(AtomicUsize::new(0));
+    let reentered = Arc::new(AtomicUsize::new(0));
+    let awakened = Arc::new(AtomicUsize::new(0));
+    let unlocked = Arc::new(AtomicBool::new(true));
+    let mut pending = true;
+    let mut drop_counts = Vec::new();
+    for _ in 0..2 {
+        let wake = Waker::from(Arc::new(WakeOwner {
+            task: Arc::downgrade(&task),
+            owner: Arc::downgrade(&f.activity),
+            dropped: Arc::clone(&dropped),
+            unlocked: Arc::clone(&unlocked),
+            reentered: Arc::clone(&reentered),
+            awakened: Arc::clone(&awakened),
+        }));
+        pending &= Pin::new(&mut reply)
+            .poll(&mut Context::from_waker(&wake))
+            .is_pending();
+        drop(wake);
+        drop_counts.push(dropped.load(Ordering::SeqCst));
+    }
+    drop(reply);
+    let observed_drops = dropped.load(Ordering::SeqCst);
+    let observed_reentries = reentered.load(Ordering::SeqCst);
+    let observed_unlocked = unlocked.load(Ordering::SeqCst);
+    release.send(()).unwrap();
+    let view = joined(&task);
+    assert!(pending && observed_unlocked);
+    assert_eq!(drop_counts, vec![0, 1]);
+    assert_eq!(observed_drops, 2);
+    assert_eq!(observed_reentries, 2);
+    assert_eq!(awakened.load(Ordering::SeqCst), 0);
+    assert_eq!(view.original_thread_joined, Some(true));
+    assert_eq!(view.state, State::ReturnedRecoveryRequired);
+    assert_eq!(view.attempts, 1);
+    assert!(task.state.lock().unwrap().result.as_ref().unwrap().is_ok());
+    assert!(Arc::ptr_eq(task.resources.service(), &f.native.service));
 }

@@ -1,0 +1,1043 @@
+--- a/apps/desktop/src-tauri/src/ide_services.rs
++++ b/apps/desktop/src-tauri/src/ide_services.rs
+@@ -5,13 +5,17 @@
+     io::{BufRead, BufReader},
+     os::unix::process::CommandExt,
+     process::{ChildStdin, Command, Stdio},
+-    sync::{atomic::AtomicU64, mpsc},
++    sync::{atomic::AtomicU64, mpsc, Weak},
+ };
+ use tauri::Manager;
++#[path = "ide_service_owner.rs"]
++pub(crate) mod owner;
+ #[path = "ide_task_evidence.rs"]
+ mod task_evidence;
++#[path = "ide_service_tasks.rs"]
++mod tasks;
+ pub use task_evidence::{TaskStartRequest, TaskStartView};
+-#[derive(Deserialize)]
++#[derive(Clone, Deserialize, Serialize)]
+ #[serde(rename_all = "camelCase")]
+ pub struct ServiceStart {
+     #[serde(flatten)]
+@@ -41,6 +45,16 @@
+     pub error: Option<String>,
+ }
+ struct Service {
++    original: Arc<owner::Owner>,
++    state: Arc<ServiceState>,
++}
++impl std::ops::Deref for Service {
++    type Target = ServiceState;
++    fn deref(&self) -> &ServiceState {
++        &self.state
++    }
++}
++struct ServiceState {
+     id: Uuid,
+     core_instance: Uuid,
+     core_generation: u64,
+@@ -48,11 +62,11 @@
+     task_delivery: Mutex<Option<task_evidence::TaskDelivery>>,
+     binding: WorkingCopyBinding,
+     mode: String,
+-    input: Mutex<ChildStdin>,
++    input: Mutex<Option<ChildStdin>>,
+     pending: Mutex<BTreeMap<u64, mpsc::SyncSender<Result<serde_json::Value, String>>>>,
+     sequence: AtomicU64,
+-    stop: AtomicBool,
+-    done: AtomicBool,
++    stop: Arc<AtomicBool>,
++    done: Arc<AtomicBool>,
+     error: Mutex<Option<String>>,
+ }
+ impl Service {
+@@ -81,7 +95,12 @@
+                 .and_then(|v| v.clone())
+                 .unwrap_or("Development service exited. Restart it before continuing.".into()));
+         }
+-        let id = self.sequence.fetch_add(1, Ordering::SeqCst) + 1;
++        self.original.before_effect(true)?;
++        let id = self
++            .sequence
++            .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_add(1))
++            .map_err(|_| "Development request counter exhausted")?
++            + 1;
+         let bytes =
+             serde_json::to_vec(&serde_json::json!({"id":id,"payload":payload})).map_err(err)?;
+         if bytes.len() > 4 * 1024 * 1024 {
+@@ -98,14 +117,18 @@
+             }
+             pending.insert(id, sender);
+         }
+-        let write = (|| {
++        let write: Result<(), String> = (|| {
+             let mut input = self.input.lock().map_err(|_| "Service input unavailable")?;
++            let input = input.as_mut().ok_or("Original IDE input is closed")?;
+             let mut bytes = bytes;
+             bytes.push(b'\n');
+             let mut offset = 0;
+             let started = Instant::now();
+             while offset < bytes.len() {
+-                match input.write(&bytes[offset..]) {
++                match self.original.write_input(
++                    &bytes[offset..bytes.len().min(offset + 16 * 1024)],
++                    |slice| input.write(slice),
++                )? {
+                     Ok(0) => return Err("Development input closed".into()),
+                     Ok(count) => offset += count,
+                     Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+@@ -128,20 +151,27 @@
+             Ok(())
+         })();
+         if let Err(error) = write {
++            self.stop.store(true, Ordering::SeqCst);
++            if let Ok(mut saved) = self.error.lock() {
++                *saved = Some(error.clone());
++            }
+             self.pending.lock().ok().map(|mut p| p.remove(&id));
+             return Err(error);
+         }
+         match receiver.recv_timeout(Duration::from_secs(35)) {
+             Ok(value) => value,
+             Err(_) => {
+-                self.pending.lock().ok().map(|mut p| p.remove(&id));
++                // Retain the exact serial until its original reply arrives.
++                // A lost waiter is not evidence that the effect did not occur.
+                 Err("Development service did not acknowledge the request. Inspect its output before trying again.".into())
+             }
+         }
+     }
+ }
+-#[derive(Default)]
++#[cfg_attr(test, derive(Default))]
+ pub struct IdeServiceBroker {
++    activity: Weak<crate::native_activity::NativeActivity>,
++    controls: Mutex<BTreeMap<Uuid, Arc<owner::Owner>>>,
+     services: Mutex<BTreeMap<Uuid, Arc<Service>>>,
+     closing: AtomicBool,
+ }
+@@ -191,13 +221,91 @@
+     require_service_resources(&resources)?;
+     Ok(resources)
+ }
++impl Drop for Service {
++    fn drop(&mut self) {
++        self.stop.store(true, Ordering::SeqCst);
++    }
++}
++impl Drop for IdeServiceBroker {
++    fn drop(&mut self) {
++        self.closing.store(true, Ordering::SeqCst);
++        let controls = self.controls.get_mut().unwrap_or_else(|p| p.into_inner());
++        for original in controls.values() {
++            original.stop.store(true, Ordering::SeqCst);
++        }
++    }
++}
+ impl IdeServiceBroker {
++    pub(crate) fn with_activity(activity: &Arc<crate::native_activity::NativeActivity>) -> Self {
++        Self {
++            activity: Arc::downgrade(activity),
++            controls: Mutex::default(),
++            services: Mutex::default(),
++            closing: AtomicBool::new(false),
++        }
++    }
++    #[cfg(test)]
+     fn start(
+         &self,
+         backend: Backend,
+         request: ServiceStart,
+         resources: PathBuf,
+     ) -> Result<ServiceView, String> {
++        self.start_original(owner::Owner::fixture(backend, request), resources)
++    }
++    fn retain_control(&self, original: &Arc<owner::Owner>) -> Result<(), String> {
++        let mut controls = self.controls.lock().map_err(err)?;
++        if self.closing.load(Ordering::SeqCst) {
++            return Err("CodeSwitchOS is closing".into());
++        }
++        if let Some(prior) = controls.get(&original.id) {
++            return if Arc::ptr_eq(prior, original) {
++                Ok(())
++            } else {
++                Err("Original IDE control changed".into())
++            };
++        }
++        if controls.len() >= 12 || controls.values().any(|prior| prior.same_scope(original)) {
++            return Err("Original IDE control remains retained for recovery".into());
++        }
++        controls.insert(original.id, Arc::clone(original));
++        Ok(())
++    }
++    fn stop_original(&self, request: ServiceStop) -> Result<ServiceView, String> {
++        let original = {
++            // Negative-only access survives poison and does not acquire the
++            // start map, activity ledger, current runtime or child mutex.
++            let controls = self.controls.lock().unwrap_or_else(|p| p.into_inner());
++            let original = controls
++                .get(&request.session_id)
++                .ok_or("Original IDE control is unavailable")?;
++            if original.binding.get() != Some(&request.binding) {
++                return Err("Original IDE control scope changed".into());
++            }
++            original.stop.store(true, Ordering::SeqCst);
++            Arc::clone(original)
++        };
++        let error = original
++            .state
++            .get()
++            .and_then(|s| s.error.try_lock().ok().and_then(|e| e.clone()));
++        Ok(ServiceView {
++            session_id: original.id,
++            binding: request.binding,
++            mode: original.request.mode.clone(),
++            phase: "stopping".into(),
++            error,
++        })
++    }
++    fn start_original(
++        &self,
++        original: Arc<owner::Owner>,
++        resources: PathBuf,
++    ) -> Result<ServiceView, String> {
++        self.retain_control(&original)?;
++        original.before_effect(true)?;
++        let backend = &original.backend;
++        let request = original.request.clone();
+         if !["language", "tools"].contains(&request.mode.as_str()) {
+             return Err("Unknown development service".into());
+         }
+@@ -218,26 +326,33 @@
+         }) {
+             return Ok(service.view());
+         }
+-        registry.retain(|_, s| !s.done.load(Ordering::SeqCst));
++        if registry
++            .values()
++            .any(|s| s.binding == resolved.binding && s.mode == request.mode)
++        {
++            return Err("The original development service remains retained for recovery".into());
++        }
++        original
++            .binding
++            .set(resolved.binding.clone())
++            .map_err(|_| "Original IDE binding already exists")?;
+         if registry.len() >= 12 {
+-            return Err("Close another project's development services first".into());
++            return Err("Development-service recovery capacity is full".into());
+         }
+         let script = resources.join("service.cjs");
+         require_service_resources(&resources)?;
+         let node = installed_node()?;
+-        let writer = if request.mode == "tools" {
+-            Some(backend.reserve(&request.scope)?)
+-        } else {
+-            None
+-        };
++        original.before_effect(true)?;
++        if request.mode == "tools" {
++            original.reserve_writer(&request.scope)?;
++        }
+         let spawn = (|| {
+-            if let Some(writer) = &writer {
++            if let Some(writer) = original.writer.lock().map_err(err)?.as_ref() {
+                 writer.verify().map_err(err)?;
+             }
+-            backend
+-                .service
+-                .verify_working_copy(&backend.session, &resolved.binding)
+-                .map_err(err)?;
++            // Slow Git discovery belongs to the retained startup owner. Actual
++            // spawn and later slices recheck the same snapshot under Store.
++            original.prepare_input(&resolved.binding)?;
+             let mut command = Command::new(node);
+             command
+                 .args([
+@@ -260,193 +375,194 @@
+                     Ok(())
+                 });
+             }
+-            command.spawn().map_err(err)
++            original.spawn_process(&mut command)
+         })();
+-        let mut child = match spawn {
+-            Ok(child) => child,
++        if let Err(error) = spawn {
++            // A spawn Err may follow real fork/pre_exec effects. Only proven
++            // refusal before the attempt may settle this original writer.
++            original.finish_before_attempt()?;
++            return Err(error);
++        }
++        let pipes = (|| {
++            let mut process = original.process.lock().map_err(err)?;
++            let child = process
++                .child
++                .as_mut()
++                .ok_or("Original IDE child unavailable")?;
++            let input = child.stdin.take().ok_or("Service input unavailable")?;
++            let output = child.stdout.take().ok_or("Service output unavailable")?;
++            let stderr = child.stderr.take().ok_or("Service errors unavailable")?;
++            let flags = unsafe { libc::fcntl(input.as_raw_fd(), libc::F_GETFL) };
++            if flags < 0
++                || unsafe {
++                    libc::fcntl(input.as_raw_fd(), libc::F_SETFL, flags | libc::O_NONBLOCK)
++                } < 0
++            {
++                return Err("Development service input could not be bounded".to_string());
++            }
++            Ok((input, output, stderr))
++        })();
++        let (input, output, stderr) = match pipes {
++            Ok(pipes) => pipes,
+             Err(error) => {
+-                if let Some(writer) = &writer {
+-                    backend.finish(writer, true)?;
+-                }
++                original.stop.store(true, Ordering::SeqCst);
++                let _ = original.cleanup();
+                 return Err(error);
+             }
+         };
+-        let pid = child.id() as i32;
+-        let input = child.stdin.take().ok_or("Service input unavailable")?;
+-        let output = child.stdout.take().ok_or("Service output unavailable")?;
+-        let stderr = child.stderr.take().ok_or("Service errors unavailable")?;
+-        let flags = unsafe { libc::fcntl(input.as_raw_fd(), libc::F_GETFL) };
+-        if flags < 0
+-            || unsafe { libc::fcntl(input.as_raw_fd(), libc::F_SETFL, flags | libc::O_NONBLOCK) }
+-                < 0
+-        {
+-            let _ = child.kill();
+-            let _ = child.wait();
+-            if let Some(writer) = &writer {
+-                backend.finish(writer, true)?;
+-            }
+-            return Err("Development service input could not be bounded".into());
+-        }
+-        let service = Arc::new(Service {
+-            id: Uuid::new_v4(),
++        let state = Arc::new(ServiceState {
++            id: original.id,
+             core_instance: backend.session.instance(),
+             core_generation: backend.session.generation(),
+             task_start_gate: Mutex::new(()),
+             task_delivery: Mutex::new(None),
+             binding: resolved.binding,
+             mode: request.mode,
+-            input: Mutex::new(input),
++            input: Mutex::new(Some(input)),
+             pending: Mutex::new(BTreeMap::new()),
+             sequence: AtomicU64::new(0),
+-            stop: AtomicBool::new(false),
+-            done: AtomicBool::new(false),
++            stop: Arc::clone(&original.stop),
++            done: Arc::clone(&original.done),
+             error: Mutex::new(None),
+         });
+-        let (task_sender, task_receiver) = mpsc::sync_channel::<task_evidence::TaskFrame>(8);
+-        let task_owner = Arc::clone(&service);
+-        let task_coordinator = Arc::clone(&backend.service);
+-        let task_session = Arc::clone(&backend.session);
+-        std::thread::spawn(move || {
+-            task_evidence::consume(task_owner, task_coordinator, task_session, task_receiver)
++        original
++            .state
++            .set(Arc::clone(&state))
++            .map_err(|_| "Original IDE state already exists")?;
++        let service = Arc::new(Service {
++            original: Arc::clone(&original),
++            state,
+         });
+-        let reader = Arc::clone(&service);
+-        std::thread::spawn(move || {
+-            let mut stream = BufReader::new(output);
+-            loop {
+-                let mut bytes = Vec::new();
+-                match stream
+-                    .by_ref()
+-                    .take((8 * 1024 * 1024 + 1) as u64)
+-                    .read_until(b'\n', &mut bytes)
+-                {
+-                    Ok(0) | Err(_) => break,
+-                    _ => {}
+-                }
+-                if bytes.len() > 8 * 1024 * 1024 {
+-                    reader.stop.store(true, Ordering::SeqCst);
+-                    break;
+-                }
+-                if let Ok(value) = serde_json::from_slice::<serde_json::Value>(&bytes) {
+-                    if value.get("control").is_some() {
+-                        if bytes.len() > 16384 {
+-                            task_evidence::pending(&reader, "Task metadata exceeds its bound");
+-                            continue;
++        let weak_owner = Arc::downgrade(&original);
++        let cleanup = original
++            .tasks
++            .spawn(&original, tasks::Kind::Cleanup, false, move || {
++                let original = weak_owner.upgrade().ok_or("Original IDE owner was lost")?;
++                let result = original.cleanup();
++                original.done.store(true, Ordering::SeqCst);
++                if let Some(service) = original.state.get() {
++                    if let Err(error) = &result {
++                        if let Ok(mut saved) = service.error.lock() {
++                            *saved = Some(error.clone());
+                         }
+-                        match serde_json::from_value::<task_evidence::TaskFrame>(value) {
+-                            Ok(frame) => {
+-                                if task_sender.try_send(frame).is_err() {
+-                                    task_evidence::pending(&reader, "Task metadata queue is full");
+-                                }
+-                            }
+-                            Err(error) => task_evidence::pending(&reader, error),
+-                        }
+-                        continue;
+                     }
+-                    if let Some(id) = value["id"].as_u64() {
+-                        if let Some(sender) =
+-                            reader.pending.lock().ok().and_then(|mut p| p.remove(&id))
+-                        {
+-                            let _ = sender.send(if let Some(error) = value["error"].as_str() {
+-                                Err(error.into())
+-                            } else {
+-                                Ok(value["result"].clone())
+-                            });
++                    if let Ok(mut input) = service.input.lock() {
++                        input.take();
++                    }
++                    if let Ok(mut pending) = service.pending.lock() {
++                        for (_, sender) in std::mem::take(&mut *pending) {
++                            let _ = sender.send(Err("Development service exited".into()));
+                         }
+                     }
+                 }
+-            }
+-            reader.stop.store(true, Ordering::SeqCst);
+-            drop(task_sender);
+-        });
+-        let error_owner = Arc::clone(&service);
+-        std::thread::spawn(move || {
+-            let mut bytes = Vec::new();
+-            let _ = stderr.take(65536).read_to_end(&mut bytes);
+-            if !bytes.is_empty() {
+-                if let Ok(mut error) = error_owner.error.lock() {
+-                    *error = Some(String::from_utf8_lossy(&bytes).into_owned());
+-                }
+-            }
+-        });
+-        let owner = Arc::clone(&service);
+-        std::thread::spawn(move || {
+-            let mut stopping = None;
+-            let mut uncertain = false;
+-            loop {
+-                if owner.stop.load(Ordering::SeqCst) && stopping.is_none() {
+-                    stopping = Some(Instant::now());
+-                    signal_session(pid, libc::SIGTERM);
+-                }
+-                if stopping.is_some_and(|t| t.elapsed() > Duration::from_millis(500)) {
+-                    signal_session(pid, libc::SIGKILL);
+-                }
+-                let mut info: libc::siginfo_t = unsafe { std::mem::zeroed() };
+-                if unsafe {
+-                    libc::waitid(
+-                        libc::P_PID,
+-                        pid as u32,
+-                        &mut info,
+-                        libc::WEXITED | libc::WNOHANG | libc::WNOWAIT,
+-                    )
+-                } < 0
+-                {
+-                    uncertain = true;
+-                    break;
+-                }
+-                if info.si_signo != 0 {
+-                    break;
+-                }
+-                if stopping.is_some_and(|t| t.elapsed() > Duration::from_secs(4)) {
+-                    uncertain = true;
+-                    break;
+-                }
+-                std::thread::sleep(Duration::from_millis(25));
+-            }
+-            let start = Instant::now();
+-            loop {
+-                match session_pids(pid) {
+-                    Ok(pids) => {
+-                        let children = pids.into_iter().filter(|p| *p != pid).collect::<Vec<_>>();
+-                        if children.is_empty() {
++                result
++            });
++        if let Err(error) = cleanup {
++            original.stop.store(true, Ordering::SeqCst);
++            let _ = original.cleanup();
++            return Err(error);
++        }
++        let workers = (|| {
++            let (task_sender, task_receiver) = mpsc::sync_channel::<task_evidence::TaskFrame>(8);
++            let task_owner = Arc::downgrade(&service);
++            let task_coordinator = Arc::clone(&backend.service);
++            let task_session = Arc::clone(&backend.session);
++            original
++                .tasks
++                .spawn(&original, tasks::Kind::Evidence, false, move || {
++                    task_evidence::consume(
++                        task_owner,
++                        task_coordinator,
++                        task_session,
++                        task_receiver,
++                    );
++                    Ok(())
++                })?;
++            let reader = Arc::downgrade(&service);
++            original
++                .tasks
++                .spawn(&original, tasks::Kind::Stdout, false, move || {
++                    let mut stream = BufReader::new(output);
++                    loop {
++                        let mut bytes = Vec::new();
++                        match stream
++                            .by_ref()
++                            .take((8 * 1024 * 1024 + 1) as u64)
++                            .read_until(b'\n', &mut bytes)
++                        {
++                            Ok(0) | Err(_) => break,
++                            _ => {}
++                        }
++                        let Some(reader) = reader.upgrade() else {
++                            break;
++                        };
++                        if bytes.len() > 8 * 1024 * 1024 {
++                            reader.stop.store(true, Ordering::SeqCst);
+                             break;
+                         }
+-                        for p in children {
+-                            unsafe {
+-                                libc::kill(p, libc::SIGKILL);
++                        if let Ok(value) = serde_json::from_slice::<serde_json::Value>(&bytes) {
++                            if value.get("control").is_some() {
++                                if bytes.len() > 16384 {
++                                    task_evidence::pending(
++                                        &reader,
++                                        "Task metadata exceeds its bound",
++                                    );
++                                    continue;
++                                }
++                                match serde_json::from_value::<task_evidence::TaskFrame>(value) {
++                                    Ok(frame) => {
++                                        if task_sender.try_send(frame).is_err() {
++                                            task_evidence::pending(
++                                                &reader,
++                                                "Task metadata queue is full",
++                                            );
++                                        }
++                                    }
++                                    Err(error) => task_evidence::pending(&reader, error),
++                                }
++                                continue;
++                            }
++                            if let Some(id) = value["id"].as_u64() {
++                                if let Some(sender) =
++                                    reader.pending.lock().ok().and_then(|mut p| p.remove(&id))
++                                {
++                                    let _ =
++                                        sender.send(if let Some(error) = value["error"].as_str() {
++                                            Err(error.into())
++                                        } else {
++                                            Ok(value["result"].clone())
++                                        });
++                                }
+                             }
+                         }
+                     }
+-                    Err(_) => {
+-                        uncertain = true;
+-                        break;
++                    if let Some(reader) = reader.upgrade() {
++                        reader.stop.store(true, Ordering::SeqCst);
+                     }
+-                }
+-                if start.elapsed() > Duration::from_secs(2) {
+-                    uncertain = true;
+-                    break;
+-                }
+-                std::thread::sleep(Duration::from_millis(25));
+-            }
+-            if !uncertain && child.wait().is_err() {
+-                uncertain = true;
+-            }
+-            if let Some(writer) = writer {
+-                if backend.finish(&writer, !uncertain).is_err() {
+-                    uncertain = true;
+-                }
+-            }
+-            if uncertain {
+-                if let Ok(mut error) = owner.error.lock() {
+-                    *error=Some("Development process cleanup is uncertain. Project writes remain fenced for recovery.".into());
+-                }
+-            }
+-            owner.done.store(true, Ordering::SeqCst);
+-            if let Ok(mut pending) = owner.pending.lock() {
+-                for (_, sender) in std::mem::take(&mut *pending) {
+-                    let _ = sender.send(Err("Development service exited".into()));
+-                }
+-            }
+-        });
++                    drop(task_sender);
++                    Ok(())
++                })?;
++            let error_owner = Arc::downgrade(&service);
++            original
++                .tasks
++                .spawn(&original, tasks::Kind::Stderr, false, move || {
++                    let mut bytes = Vec::new();
++                    let _ = stderr.take(65536).read_to_end(&mut bytes);
++                    if !bytes.is_empty() {
++                        if let Some(owner) = error_owner.upgrade() {
++                            if let Ok(mut error) = owner.error.lock() {
++                                *error = Some(String::from_utf8_lossy(&bytes).into_owned());
++                            }
++                        }
++                    }
++                    Ok(())
++                })?;
++            Ok::<(), String>(())
++        })();
++        if let Err(error) = workers {
++            original.stop.store(true, Ordering::SeqCst);
++            return Err(error);
++        }
+         let view = service.view();
+         registry.insert(service.id, service);
+         Ok(view)
+@@ -463,16 +579,23 @@
+     pub fn shutdown(&self) {
+         self.closing.store(true, Ordering::SeqCst);
+         let all = self
+-            .services
++            .controls
+             .lock()
+-            .map(|r| r.values().cloned().collect::<Vec<_>>())
+-            .unwrap_or_default();
+-        for service in &all {
+-            service.stop.store(true, Ordering::SeqCst);
++            .unwrap_or_else(|p| p.into_inner())
++            .values()
++            .cloned()
++            .collect::<Vec<_>>();
++        for original in &all {
++            original.stop.store(true, Ordering::SeqCst);
+         }
+         let start = Instant::now();
+-        while all.iter().any(|s| !s.done.load(Ordering::SeqCst))
+-            && start.elapsed() < Duration::from_secs(7)
++        while all.iter().any(|o| {
++            !o.done.load(Ordering::SeqCst)
++                && (o.state.get().is_some()
++                    || o.process
++                        .try_lock()
++                        .map_or(true, |p| p.child.is_some() && !p.reaped))
++        }) && start.elapsed() < Duration::from_secs(7)
+         {
+             std::thread::sleep(Duration::from_millis(25));
+         }
+@@ -494,11 +617,58 @@
+         development_resources.as_deref(),
+         || app.path().resource_dir().map_err(err),
+     )?;
+-    tauri::async_runtime::spawn_blocking(move || {
+-        broker.start(Backend::open(&runtime)?, request, resources)
+-    })
+-    .await
+-    .map_err(err)?
++    if broker.closing.load(Ordering::SeqCst) {
++        return Err("CodeSwitchOS is closing".into());
++    }
++    // Re-observe the actual still-running owner; never mint a new ID merely
++    // because a first start reply was lost. Pending/uncertain start is refused
++    // by the activity's exact native scope exclusion below.
++    let backend = Backend::open(&runtime)?;
++    let existing = broker
++        .services
++        .lock()
++        .map_err(err)?
++        .values()
++        .find(|service| {
++            service.mode == request.mode
++                && service.binding.project_id == request.scope.expected_project_id
++                && service.binding.working_copy_id
++                    == request
++                        .scope
++                        .working_copy
++                        .as_ref()
++                        .map_or("original", |b| b.working_copy_id.as_str())
++        })
++        .cloned();
++    if let Some(service) = existing {
++        if !Arc::ptr_eq(&backend.service, &service.original.backend.service)
++            || !Arc::ptr_eq(&backend.session, &service.original.backend.session)
++        {
++            return Err("Development service belongs to a different native runtime".into());
++        }
++        let original = Arc::clone(&service.original);
++        return original
++            .call(move || {
++                let resolved = backend.resolve(&request.scope)?;
++                if resolved.binding != service.binding {
++                    return Err("Original IDE working copy changed".into());
++                }
++                Ok(service.view())
++            })?
++            .await;
++    }
++    let activity = broker
++        .activity
++        .upgrade()
++        .ok_or("Original IDE activity is unavailable")?;
++    let original = crate::native_activity::ide_service::admit(&activity, &runtime, request)?;
++    let worker = Arc::clone(&original);
++    original
++        .tasks
++        .spawn(&original, tasks::Kind::Start, true, move || {
++            broker.start_original(worker, resources)
++        })?
++        .await
+ }
+ #[tauri::command]
+ pub async fn ide_service_request(
+@@ -511,16 +681,22 @@
+     }
+     let runtime = state.startup.runtime()?;
+     let service = broker.service(request.session_id, &request.binding)?;
+-    tauri::async_runtime::spawn_blocking(move || {
+-        let backend = Backend::open(&runtime)?;
+-        backend
+-            .service
+-            .verify_working_copy(&backend.session, &request.binding)
+-            .map_err(err)?;
+-        service.request(request.payload)
+-    })
+-    .await
+-    .map_err(err)?
++    let backend = Backend::open(&runtime)?;
++    if !Arc::ptr_eq(&backend.service, &service.original.backend.service)
++        || !Arc::ptr_eq(&backend.session, &service.original.backend.session)
++    {
++        return Err("Development service belongs to a different native runtime".into());
++    }
++    let original = Arc::clone(&service.original);
++    original
++        .call(move || {
++            backend
++                .service
++                .verify_working_copy(&backend.session, &request.binding)
++                .map_err(err)?;
++            service.request(request.payload)
++        })?
++        .await
+ }
+ #[tauri::command]
+ pub async fn ide_task_start(
+@@ -530,28 +706,26 @@
+ ) -> Result<TaskStartView, String> {
+     let runtime = state.startup.runtime()?;
+     let service = broker.service(request.session_id, &request.binding)?;
+-    tauri::async_runtime::spawn_blocking(move || {
+-        task_evidence::start_task(&service, &Backend::open(&runtime)?, request)
+-    })
+-    .await
+-    .map_err(err)?
++    let backend = Backend::open(&runtime)?;
++    if !Arc::ptr_eq(&backend.service, &service.original.backend.service)
++        || !Arc::ptr_eq(&backend.session, &service.original.backend.session)
++    {
++        return Err("Task belongs to a different native runtime".into());
++    }
++    let original = Arc::clone(&service.original);
++    original
++        .tasks
++        .spawn(&original, tasks::Kind::Call, false, move || {
++            task_evidence::start_task(&service, &backend, request)
++        })?
++        .await
+ }
+ #[tauri::command]
+ pub async fn ide_service_stop(
+     broker: State<'_, Arc<IdeServiceBroker>>,
+     request: ServiceStop,
+ ) -> Result<ServiceView, String> {
+-    let service = broker.service(request.session_id, &request.binding)?;
+-    service.stop.store(true, Ordering::SeqCst);
+-    tauri::async_runtime::spawn_blocking(move || {
+-        let start = Instant::now();
+-        while !service.done.load(Ordering::SeqCst) && start.elapsed() < Duration::from_secs(7) {
+-            std::thread::sleep(Duration::from_millis(25));
+-        }
+-        service.view()
+-    })
+-    .await
+-    .map_err(err)
++    broker.stop_original(request)
+ }
+ 
+ #[cfg(test)]
+@@ -671,7 +845,7 @@
+         assert_eq!(service.view().phase, "exited");
+     }
+     #[test]
+-    fn tools_share_human_editor_access_but_exclude_agents_until_process_cleanup() {
++    fn tools_share_human_editor_access_but_unqualified_cleanup_retains_writer() {
+         let fixture = Fixture::new();
+         let broker = IdeServiceBroker::default();
+         let view = broker
+@@ -713,8 +887,13 @@
+             .is_err());
+         broker.shutdown();
+         assert!(service.done.load(Ordering::SeqCst));
+-        assert!(service.view().error.is_none(), "{:?}", service.view().error);
+-        let writer = fixture
++        assert!(service
++            .view()
++            .error
++            .as_deref()
++            .is_some_and(|e| e.contains("descendant")));
++        assert!(service.original.writer.lock().unwrap().is_some());
++        assert!(fixture
+             .backend
+             .service
+             .reserve_direct_chat_writer(
+@@ -723,8 +902,7 @@
+                 fixture.scope.expected_project_revision,
+                 Uuid::new_v4(),
+             )
+-            .unwrap();
+-        fixture.backend.finish(&writer, true).unwrap();
++            .is_err());
+     }
+     #[test]
+     fn actual_language_services_read_the_selected_managed_copy() {
+@@ -970,3 +1148,7 @@
+         broker.shutdown();
+     }
+ }
++
++#[cfg(test)]
++#[path = "ide_service_custody_tests.rs"]
++mod custody_tests;
+--- a/apps/desktop/src-tauri/src/ide_task_evidence.rs
++++ b/apps/desktop/src-tauri/src/ide_task_evidence.rs
+@@ -192,6 +192,7 @@
+             );
+         }
+     }
++    service.original.before_effect(true)?;
+     let scope = Scope {
+         expected_project_id: request.expected_project_id,
+         expected_project_revision: request.expected_project_revision,
+@@ -338,6 +339,7 @@
+             )
+         })?;
+     if original.ack_pending
++        && service.original.before_effect(true).is_ok()
+         && !service.stop.load(Ordering::SeqCst)
+         && !service.done.load(Ordering::SeqCst)
+     {
+@@ -382,25 +384,33 @@
+ }
+ 
+ pub(super) fn consume(
+-    service: Arc<Service>,
++    service: Weak<Service>,
+     coordinator: Arc<CoordinatorService>,
+     session: Arc<CoreSession>,
+     receiver: mpsc::Receiver<TaskFrame>,
+ ) {
+     while let Ok(frame) = receiver.recv() {
++        let Some(service) = service.upgrade() else {
++            break;
++        };
+         if let Err(error) = retain_and_ack(&service, &coordinator, &session, frame.clone()) {
+             pending_frame(&service, &frame, error);
+         }
+     }
+     // A closed private control stream cannot later deliver authoritative task
+     // metadata. Retain uncertainty, never infer a child result or settlement.
++    let Some(service) = service.upgrade() else {
++        return;
++    };
+     let current = service.task_delivery.lock().ok().and_then(|s| s.clone());
+     if let Some(current) = current.filter(|s| !s.terminal_retained) {
+         pending(&service, "The original task service control stream closed");
+         if current.receipt.revision >= 2 {
+             if let Ok(observed_at_ms) = terminal_timestamp_ms() {
+                 let input=AppendNativeProcessObservation{event_id:Uuid::new_v4(),project_id:service.binding.project_id,process_run_id:current.receipt.process_run_id,expected_revision:current.receipt.revision,observed_at_ms,data:NativeProcessData::ObservationUnknown{detail:"Original native task service control stream closed before a retained terminal observation".into()}};
+-                let _ = coordinator.append_native_launcher_observation(&session, &input);
++                if service.original.before_effect(false).is_ok() {
++                    let _ = coordinator.append_native_launcher_observation(&session, &input);
++                }
+             }
+         }
+     }
+@@ -427,6 +437,7 @@
+     if frame.run_id != current.receipt.process_run_id {
+         return Err("Task metadata belongs to a different native run".into());
+     }
++    service.original.before_effect(false)?;
+     let receipt = coordinator
+         .append_packaged_task_observation(
+             session,
+@@ -516,11 +527,14 @@
+             _ => return Err("Task acknowledgment input is unavailable".into()),
+         }
+     };
++    let input = input.as_mut().ok_or("Original task input is closed")?;
+     let mut offset = 0;
+     while offset < bytes.len() {
+         if Instant::now() >= deadline {
+             return Err("Task acknowledgment delivery is pending".into());
+         }
++        // Fixed original metadata ACK only; no positive process request.
++        service.original.before_effect(false)?;
+         match input.write(&bytes[offset..]) {
+             Ok(0) => return Err("Task control stream closed".into()),
+             Ok(n) => offset += n,
+--- a/apps/desktop/src-tauri/src/ide_workspace.rs
++++ b/apps/desktop/src-tauri/src/ide_workspace.rs
+@@ -53,7 +53,7 @@
+ mod watch;
+ pub use watch::*;
+ #[path = "ide_services.rs"]
+-mod services;
++pub(crate) mod services;
+ pub use services::*;
+ 
+ const FILE_LIMIT: usize = 1024 * 1024;
+--- a/apps/desktop/src-tauri/src/lib.rs
++++ b/apps/desktop/src-tauri/src/lib.rs
+@@ -1164,7 +1164,7 @@
+             app.manage(Arc::new(direct_chat::ClaudeLoginBroker::with_activity(Arc::clone(&native_activity))));
+             app.manage(Arc::new(direct_chat::CodexLoginBroker::with_activity(Arc::clone(&native_activity))));
+             app.manage(Arc::new(ide_workspace::IdeWorkspaceBroker::with_activity(Arc::clone(&native_activity))));
+-            app.manage(Arc::new(ide_workspace::IdeServiceBroker::default()));
++            app.manage(Arc::new(ide_workspace::IdeServiceBroker::with_activity(&native_activity)));
+             app.manage(editor_lifecycle::EditorLifecycle::default());
+             app.manage(support_bundle::SupportBroker::default());
+             app.manage(DesktopState {
+--- a/apps/desktop/src-tauri/src/native_activity.rs
++++ b/apps/desktop/src-tauri/src/native_activity.rs
+@@ -40,6 +40,7 @@
+ pub(crate) enum Family {
+     Experiment,
+     RuntimeInspection,
++    IdeService,
+     ReleaseIdentity,
+     ReleaseDownload,
+     Startup,
+@@ -80,6 +81,7 @@
+ }
+ 
+ struct Inner {
++    ide_services: BTreeMap<Uuid, Arc<crate::ide_workspace::services::owner::Owner>>,
+     experiment_tasks: BTreeMap<Uuid, Arc<experiment_task::Task>>,
+     runtime_inspections: BTreeMap<Uuid, Arc<runtime_inspection::Task>>,
+     workspace_tasks: BTreeMap<Uuid, Arc<workspace_task::Task>>,
+@@ -127,6 +129,7 @@
+     pub(crate) fn new() -> Arc<Self> {
+         Arc::new(Self {
+             inner: Mutex::new(Inner {
++                ide_services: BTreeMap::new(),
+                 experiment_tasks: BTreeMap::new(),
+                 runtime_inspections: BTreeMap::new(),
+                 workspace_tasks: BTreeMap::new(),
+@@ -207,13 +210,17 @@
+         let mut inner = self.owner.lock()?;
+         if (matches!(
+             self.family,
+-            Family::WorkspacePreparation | Family::RuntimeInspection | Family::Experiment
++            Family::WorkspacePreparation
++                | Family::RuntimeInspection
++                | Family::Experiment
++                | Family::IdeService
+         ) && inner.capture.is_some())
+             || self.exact(&mut inner)?.attempted
+             || (matches!(
+                 self.family,
+                 Family::Experiment
+                     | Family::RuntimeInspection
++                    | Family::IdeService
+                     | Family::ReleaseIdentity
+                     | Family::ReleaseDownload
+                     | Family::Recovery
+@@ -415,3 +422,6 @@
+ 
+ #[path = "native_activity_release_download.rs"]
+ pub(crate) mod release_download;
++
++#[path = "native_activity_ide_service.rs"]
++pub(crate) mod ide_service;
+--- a/apps/desktop/src-tauri/src/native_activity_resources.rs
++++ b/apps/desktop/src-tauri/src/native_activity_resources.rs
+@@ -8,6 +8,10 @@
+ 
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub(crate) enum Scope {
++    IdeService {
++        project: Uuid,
++        request_digest: String,
++    },
+     Experiment {
+         command: Uuid,
+         experiment: Uuid,
+@@ -46,6 +50,12 @@
+     },
+ }
+ impl Scope {
++    pub(crate) fn ide_service(request: &crate::ide_workspace::ServiceStart) -> Result<Self> {
++        Ok(Self::IdeService {
++            project: request.scope.expected_project_id,
++            request_digest: digest(request)?,
++        })
++    }
+     pub(crate) fn workspace(
+         request: &codeswitch_orchestrator::workspace_jobs::PrepareAssignmentWorkspaceRequest,
+     ) -> Result<Self> {
+@@ -73,6 +83,13 @@
+     }
+     fn matches(&self, family: Family) -> bool {
+         match (self, family) {
++            (
++                Self::IdeService {
++                    project,
++                    request_digest,
++                },
++                Family::IdeService,
++            ) => !project.is_nil() && request_digest.len() == 64,
+             (
+                 Self::Experiment {
+                     command,
+@@ -157,6 +174,12 @@
+         std::sync::OnceLock<Arc<Mutex<crate::direct_chat::ArchivePendingPublications>>>,
+ }
+ impl Resources {
++    pub(super) fn ide_request_matches(
++        &self,
++        request: &crate::ide_workspace::ServiceStart,
++    ) -> Result<bool> {
++        Ok(self._scope == Scope::ide_service(request)?)
++    }
+     pub(super) fn experiment_matches(&self, command: Uuid, experiment: Uuid) -> bool {
+         self._scope
+             == Scope::Experiment {
+--- a/crates/orchestrator/src/direct_chat.rs
++++ b/crates/orchestrator/src/direct_chat.rs
+@@ -5,6 +5,10 @@
+ use codeswitch_workspace::source_control::GitEngine;
+ use serde_json::Value;
+ use std::collections::BTreeSet;
++#[path = "direct_chat_ide_input.rs"]
++mod ide_input;
++pub use ide_input::IdeServiceInput;
++
+ const RESERVATIONS: &str = "application:direct-chat-reservations";
+ const JOURNAL: &str = "desktop.direct-chat-journal.v1";
+ const MAX_RUNS: usize = 4096;

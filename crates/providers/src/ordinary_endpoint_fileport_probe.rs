@@ -13,7 +13,30 @@ mod tests {
         // bootstrap remains intact and no app/Rust registered table changes.
         let executable = CString::new(env!("CODESWITCH_FILEPORT_PROBE_FIXTURE")).unwrap();
         let result = unsafe { codeswitch_fileport_probe_parent(executable.as_ptr(), mode) };
-        let stage = match result {
+        let stage = diagnostic(result);
+        assert_eq!(
+            result, 0,
+            "fixed fileport probe failed at {stage}; no containment qualification"
+        );
+    }
+
+    fn stage_name(result: i32) -> &'static str {
+        match result {
+            10 => "standalone initial mode/thread check failed",
+            11 => "assigned IPv4 control unavailable",
+            12 => "fixture receive-right allocation failed",
+            13 => "fixture send-reference creation failed",
+            17 => "original transfer version validation failed",
+            18 => "malformed transfer unexpectedly had the accepted version",
+            19 => "original fileport socket validation failed",
+            20 => "original inner child kill/reap failed",
+            21 => "original socket identity after inner child exit differed",
+            22 => "occupied-port competitor control failed",
+            23 => "original fileport descriptor conversion failed",
+            24 => "converted original socket identity differed",
+            25 => "released-port competitor control failed",
+            26 => "inner child cleanup failed",
+            27 => "fixture receive/send reference cleanup failed",
             31 => "receive timed out",
             32 => "receive message exceeds fixed bound",
             33 => "receive failed",
@@ -43,11 +66,48 @@ mod tests {
             67 => "standalone exited unexpectedly",
             68 => "standalone original group cleanup failed",
             _ => "other fixed probe stage",
+        }
+    }
+    fn diagnostic(result: i32) -> String {
+        if !(100000..168000).contains(&result) {
+            return stage_name(result).into();
+        }
+        let encoded = result - 100000;
+        let original = encoded / 1000;
+        let cleanup = encoded % 1000;
+        let observation = match cleanup / 100 {
+            0 => "retained original observed",
+            1 => "original observation lost or failed",
+            2 => "original observation interrupted",
+            _ => "invalid observation diagnostic",
         };
-        assert_eq!(
-            result, 0,
-            "fixed fileport probe failed at {stage}; no containment qualification"
-        );
+        let signal = match cleanup % 100 / 10 {
+            0 => "group signal not attempted",
+            1 => "group signal sent",
+            2 => "group signal reported ESRCH",
+            3 => "group signal failed",
+            _ => "invalid signal diagnostic",
+        };
+        let reap = match cleanup % 10 {
+            0 => "reap not attempted",
+            1 => "original reaped",
+            2 => "reap deadline exceeded",
+            3 => "reap reported ECHILD",
+            4 => "reap failed",
+            5 => "reap clock unavailable",
+            _ => "invalid reap diagnostic",
+        };
+        format!(
+            "{}; cleanup: {observation}; {signal}; {reap}",
+            stage_name(original)
+        )
+    }
+
+    #[test]
+    fn cleanup_diagnostic_preserves_the_original_failure_and_fixed_substages() {
+        assert_eq!(diagnostic(131012), "receive timed out; cleanup: retained original observed; group signal sent; reap deadline exceeded");
+        assert_eq!(diagnostic(145100), "receive exceeds bound with a different declared inline size; cleanup: original observation lost or failed; group signal not attempted; reap not attempted");
+        assert_eq!(diagnostic(164033), "standalone outer deadline exceeded; cleanup: retained original observed; group signal failed; reap reported ECHILD");
     }
 
     #[test]

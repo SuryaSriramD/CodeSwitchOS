@@ -1,0 +1,14 @@
+{
+  "scope": "Read-only validation of retained native80 receipts, no new fault trials",
+  "recordedAt": "2026-10-09T14:22:31.854745+00:00",
+  "domain": "claims",
+  "seed": 20261009,
+  "trials": 7,
+  "distinctRequests": 7,
+  "outcome": "passed",
+  "inputs": {
+    "plan.json": "6ec780c0323fb00b2123d49dc1797be639ab25bf582e8efde620f51868259e91",
+    "summary.json": "2ae67a491e27fbe78fded65b51c995004f553925905742fa882a32c0e49bf0cf"
+  },
+  "validatorSha256": "9c1e79bef98fe87f4d49d7191bd98b9f1ab33497d8832ba9dfd2b4c90f0c5192"
+}

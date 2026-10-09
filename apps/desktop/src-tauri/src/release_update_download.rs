@@ -102,7 +102,7 @@ impl RetainedDownload {
             && Arc::ptr_eq(&self.blobs, blobs)
             && self.identity.matches_sources(service, core, blobs)
     }
-    fn start(self: &Arc<Self>) -> Result<()> {
+    pub(crate) fn start(self: &Arc<Self>) -> Result<()> {
         let mut thread = self.thread.lock().map_err(|_| UNAVAILABLE)?;
         if thread.attempted {
             return Err(UNAVAILABLE.into());
@@ -124,6 +124,7 @@ impl RetainedDownload {
                 UNAVAILABLE
             })?;
         thread.original = Some(handle); // Actual handle retained before worker entry.
+        worker::before_release(&thread);
         if permit.send(()).is_err() {
             thread.failed = true;
             return Err(UNAVAILABLE.into());
@@ -262,22 +263,13 @@ impl RetainedDownload {
         }
     }
     fn inspect(&self) -> Result<DownloadStatus> {
-        let mut thread = self.thread.lock().map_err(|_| UNAVAILABLE)?;
-        if thread
-            .original
-            .as_ref()
-            .is_some_and(JoinHandle::is_finished)
-        {
-            let original = thread.original.take().ok_or(UNAVAILABLE)?;
-            thread.joined = true;
-            if original.join().is_err() {
-                thread.failed = true;
-                self.stop.cancel();
-            }
+        let thread = worker::observe(&self.thread)?;
+        if thread.failed {
+            self.stop.cancel();
         }
         let mut value = self.status.lock().map_err(|_| UNAVAILABLE)?.clone();
         value.original_thread_joined = thread.joined;
-        if thread.failed || (thread.attempted && !thread.joined && thread.original.is_none()) {
+        if !thread.attempted || thread.failed || (!thread.joined && !thread.present) {
             value.stage = DownloadStage::RecoveryRequired;
             if let Some(preparation) = value.preparation.as_mut() {
                 preparation.original_thread_unavailable();
@@ -313,12 +305,7 @@ impl ReleaseUpdateBroker {
                 self.download_stop.clone(),
             )?;
             download.original = Some(original);
-            download
-                .original
-                .as_ref()
-                .ok_or(UNAVAILABLE)?
-                .slot()
-                .start()?;
+            download.original.as_ref().ok_or(UNAVAILABLE)?.start()?;
         }
         drop(download);
         self.inspect_download()
@@ -334,12 +321,21 @@ impl ReleaseUpdateBroker {
         }
     }
     fn inspect_download(&self) -> Result<DownloadStatus> {
-        let state = self.download.lock().map_err(|_| UNAVAILABLE)?;
-        match &state.original {
-            Some(original) => original.slot().inspect(),
+        let (slot, attempted) = {
+            let state = self.download.lock().map_err(|_| UNAVAILABLE)?;
+            (
+                state
+                    .original
+                    .as_ref()
+                    .map(|original| Arc::clone(original.slot())),
+                state.attempted,
+            )
+        };
+        match slot {
+            Some(slot) => slot.inspect(),
             None => Ok(DownloadStatus::new(
                 self.download_request,
-                if state.attempted {
+                if attempted {
                     DownloadStage::RecoveryRequired
                 } else {
                     DownloadStage::NotStarted
@@ -406,3 +402,7 @@ pub(crate) fn recover_release_candidate_download(
 #[cfg(test)]
 #[path = "release_update_download_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "release_update_worker_download_tests.rs"]
+mod worker_custody_tests;

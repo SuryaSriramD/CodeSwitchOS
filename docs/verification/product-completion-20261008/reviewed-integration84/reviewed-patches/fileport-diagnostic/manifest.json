@@ -1,0 +1,15 @@
+{
+  "scope": "Source only; authored fixtures UNRUN",
+  "patch_sha256": "14d8ac3e8fb9e49ab2c0287c4eae5f0de7a00e805c0f17b6ad44fbd1ed8595b7",
+  "new_files": [],
+  "central_files": [
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.c",
+      "sha256": "adf73126158bacdd51b75db9c2d1a933531bb6a5f2a2a8317cb4600889960998"
+    },
+    {
+      "path": "crates/providers/src/ordinary_endpoint_fileport_probe.rs",
+      "sha256": "751d8633ee09ada96eabdaab2a787e6c6954a83a1536373378f54533d834cf1f"
+    }
+  ]
+}

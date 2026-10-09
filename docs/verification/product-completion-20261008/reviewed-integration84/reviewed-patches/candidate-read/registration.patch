@@ -1,0 +1,287 @@
+--- a/apps/desktop/src-tauri/src/integration_application_reviews.rs
++++ b/apps/desktop/src-tauri/src/integration_application_reviews.rs
+@@ -20,6 +20,8 @@
+ #[path = "integration_application_runs.rs"]
+ mod runs;
+ pub(crate) use runs::*;
++#[path = "integration_candidate_reads.rs"]
++pub(crate) mod tracked_reads;
+ const FAILED: &str = "The original saved review or its authenticated source is unavailable. Recover its exact receipt; no application was performed.";
+ const BUSY: &str = "Another original review or read is still retained. Finish it or request Stop.";
+ const SMALL: usize = 64 * 1024;
+@@ -729,9 +731,24 @@
+         }
+         Ok(Some(r.view.clone()))
+     }
++    fn has_read(&self, request: &ReviewReadRequest) -> Result<bool, String> {
++        request_ok(&request.request)?;
++        let reads = self.reads.lock().map_err(|_| FAILED)?;
++        match reads.get(&request.read_id) {
++            None => Ok(false),
++            Some(read) if read.view.request == request.request => Ok(true),
++            Some(_) => Err(FAILED.into()),
++        }
++    }
++    #[cfg(test)]
+     fn stop_read(&self, request: &ReviewReadRequest) -> Result<ReviewReadView, String> {
++        self.request_read_stop(request)?;
++        self.read_view(request)?.ok_or_else(|| FAILED.into())
++    }
++    // Negative-only control: never clone a content response outside its gate.
++    fn request_read_stop(&self, request: &ReviewReadRequest) -> Result<(), String> {
+         request_ok(&request.request)?;
+-        let mut reads = self.reads.lock().map_err(|_| FAILED)?;
++        let mut reads = self.reads.try_lock().map_err(|_| FAILED)?;
+         let r = reads.get_mut(&request.read_id).ok_or(FAILED)?;
+         if r.view.request != request.request {
+             return Err(FAILED.into());
+@@ -743,7 +760,7 @@
+         if changed {
+             r.view.revision = r.view.revision.checked_add(1).ok_or(FAILED)?;
+         }
+-        Ok(r.view.clone())
++        Ok(())
+     }
+     fn finish_read(
+         &self,
+@@ -906,13 +923,12 @@
+ ) -> Result<BeginRead, String> {
+     begin_read_with_pins(parent, request, kind, manifest, None)
+ }
+-fn begin_read_with_pins(
+-    parent: &Arc<CandidateBroker>,
+-    request: ReviewReadRequest,
++fn validate_read(
++    request: &ReviewReadRequest,
+     kind: ReadKind,
+-    manifest: Option<String>,
+-    run_pins: Option<runs::RunPins>,
+-) -> Result<BeginRead, String> {
++    manifest: &Option<String>,
++    run_pins: &Option<runs::RunPins>,
++) -> Result<(), String> {
+     request_ok(&request.request)?;
+     if request.read_id.is_nil()
+         || manifest.as_ref().is_some_and(|m| !valid_hash(m))
+@@ -929,6 +945,27 @@
+     {
+         return Err(FAILED.into());
+     }
++    Ok(())
++}
++#[cfg(test)]
++fn begin_read_with_pins(
++    parent: &Arc<CandidateBroker>,
++    request: ReviewReadRequest,
++    kind: ReadKind,
++    manifest: Option<String>,
++    run_pins: Option<runs::RunPins>,
++) -> Result<BeginRead, String> {
++    begin_read_with_owner(parent, request, kind, manifest, run_pins, None)
++}
++fn begin_read_with_owner(
++    parent: &Arc<CandidateBroker>,
++    request: ReviewReadRequest,
++    kind: ReadKind,
++    manifest: Option<String>,
++    run_pins: Option<runs::RunPins>,
++    owner: Option<(VolumeCancellation, Instant, Arc<AtomicBool>)>,
++) -> Result<BeginRead, String> {
++    validate_read(&request, kind, &manifest, &run_pins)?;
+     let broker = &parent.reviews;
+     {
+         let reads = broker.reads.lock().map_err(|_| FAILED)?;
+@@ -951,7 +988,19 @@
+         }
+     }
+     let read = ReadPermit::acquire(Arc::clone(&parent.read_busy))?;
+-    let stop = VolumeCancellation::default();
++    let (stop, end, requested) = owner.map_or_else(
++        || {
++            Ok::<_, String>((
++                VolumeCancellation::default(),
++                Instant::now().checked_add(READ_BUDGET).ok_or(FAILED)?,
++                Arc::new(AtomicBool::new(false)),
++            ))
++        },
++        Ok,
++    )?;
++    if stop.is_cancelled() || Instant::now() >= end {
++        return Err(FAILED.into());
++    }
+     let inspection = if matches!(
+         kind,
+         ReadKind::Inspect | ReadKind::RunHistory | ReadKind::RunSteps | ReadKind::RunInspect
+@@ -960,7 +1009,7 @@
+     } else {
+         Some(InspectionPermit::acquire(parent, &stop)?)
+     };
+-    let deadline = Deadline::new(stop.clone(), READ_BUDGET)?;
++    let deadline = Deadline::at(stop.clone(), end, requested)?;
+     {
+         let mut reads = broker.reads.lock().map_err(|_| FAILED)?;
+         if broker.shutting_down.load(Ordering::Acquire) {
+@@ -1023,29 +1072,18 @@
+     manifest: Option<String>,
+     run_pins: Option<runs::RunPins>,
+ ) -> Result<ReviewReadView, String> {
+-    let parent = Arc::clone(&state.candidates);
+-    let work = match begin_read_with_pins(&parent, request.clone(), kind, manifest, run_pins)? {
+-        BeginRead::Cached(view) => return Ok(view),
+-        BeginRead::Work(work) => work,
+-    };
+-    // Registration is above the first await, including queued worker time.
+-    let runtime = match state.startup.runtime() {
+-        Ok(runtime) => runtime,
+-        Err(e) => return parent.reviews.finish_work(work, Err(e)),
+-    };
+-    tauri::async_runtime::spawn_blocking(move || {
+-        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+-            let held = Held::capture(&runtime)?;
+-            parent.reviews.run_read(&held, &work)
+-        }))
+-        .unwrap_or_else(|_| Err(FAILED.into()));
+-        // Original reservations remain in this actual worker even if its IPC
+-        // future is dropped. A later request cannot overlap the observation.
+-        parent.reviews.finish_work(work, outcome)
+-    })
++    tracked_reads::read(
++        &state.native_activity,
++        &state.candidates,
++        request,
++        kind,
++        manifest,
++        run_pins,
++        || state.startup.runtime(),
++    )
+     .await
+-    .map_err(|_| FAILED.to_string())?
+-}
++}
++
+ #[tauri::command]
+ pub(crate) async fn inspect_application_review(
+     state: State<'_, DesktopState>,
+@@ -1081,14 +1119,14 @@
+     state: State<'_, DesktopState>,
+     request: ReviewReadRequest,
+ ) -> Result<Option<ReviewReadView>, String> {
+-    state.candidates.reviews.read_view(&request)
++    tracked_reads::status(&state.native_activity, &state.candidates, &request)
+ }
+ #[tauri::command]
+ pub(crate) fn stop_application_review_read(
+     state: State<'_, DesktopState>,
+     request: ReviewReadRequest,
+ ) -> Result<ReviewReadView, String> {
+-    state.candidates.reviews.stop_read(&request)
++    tracked_reads::stop(&state.native_activity, &state.candidates, &request)
+ }
+ #[tauri::command]
+ pub(crate) async fn get_application_review_page(
+--- a/apps/desktop/src-tauri/src/integration_application_reviews_tests.rs
++++ b/apps/desktop/src-tauri/src/integration_application_reviews_tests.rs
+@@ -1260,3 +1260,6 @@
+ 
+ #[path = "integration_candidate_custody_joined_tests.rs"]
+ mod custody_joined;
++
++#[path = "integration_candidate_reads_tests.rs"]
++mod read_custody_joined;
+--- a/apps/desktop/src-tauri/src/integration_candidates.rs
++++ b/apps/desktop/src-tauri/src/integration_candidates.rs
+@@ -26,6 +26,7 @@
+ 
+ #[path = "integration_application_reviews.rs"]
+ mod application_reviews;
++pub(crate) use application_reviews::tracked_reads;
+ pub(crate) use application_reviews::*;
+ 
+ #[path = "integration_candidate_custody.rs"]
+--- a/apps/desktop/src-tauri/src/native_activity.rs
++++ b/apps/desktop/src-tauri/src/native_activity.rs
+@@ -35,12 +35,16 @@
+ #[path = "native_activity_candidate_task.rs"]
+ pub(crate) mod candidate_task;
+ 
++#[path = "native_activity_candidate_read.rs"]
++pub(crate) mod candidate_read;
++
+ const LIMIT: usize = 4096;
+ const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
+ type Result<T> = std::result::Result<T, String>;
+ 
+ #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+ pub(crate) enum Family {
++    CandidateRead,
+     CandidateCreate,
+     CandidateReview,
+     Experiment,
+@@ -85,6 +89,7 @@
+ }
+ 
+ struct Inner {
++    candidate_reads: BTreeMap<(Family, Uuid), Arc<candidate_read::Task>>,
+     candidate_tasks: BTreeMap<(Family, Uuid), Arc<candidate_task::Task>>,
+     experiment_tasks: BTreeMap<Uuid, Arc<experiment_task::Task>>,
+     runtime_inspections: BTreeMap<Uuid, Arc<runtime_inspection::Task>>,
+@@ -133,6 +138,7 @@
+     pub(crate) fn new() -> Arc<Self> {
+         Arc::new(Self {
+             inner: Mutex::new(Inner {
++                candidate_reads: BTreeMap::new(),
+                 candidate_tasks: BTreeMap::new(),
+                 experiment_tasks: BTreeMap::new(),
+                 runtime_inspections: BTreeMap::new(),
+@@ -214,7 +220,8 @@
+         let mut inner = self.owner.lock()?;
+         if (matches!(
+             self.family,
+-            Family::CandidateCreate
++            Family::CandidateRead
++                | Family::CandidateCreate
+                 | Family::CandidateReview
+                 | Family::WorkspacePreparation
+                 | Family::RuntimeInspection
+@@ -223,7 +230,8 @@
+             || self.exact(&mut inner)?.attempted
+             || (matches!(
+                 self.family,
+-                Family::CandidateCreate
++                Family::CandidateRead
++                    | Family::CandidateCreate
+                     | Family::CandidateReview
+                     | Family::Experiment
+                     | Family::RuntimeInspection
+--- a/apps/desktop/src-tauri/src/native_activity_resources.rs
++++ b/apps/desktop/src-tauri/src/native_activity_resources.rs
+@@ -8,6 +8,10 @@
+ 
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub(crate) enum Scope {
++    CandidateRead {
++        project: Uuid,
++        original: Uuid,
++    },
+     CandidateTask {
+         project: Uuid,
+         original: Uuid,
+@@ -78,6 +82,9 @@
+     }
+     fn matches(&self, family: Family) -> bool {
+         match (self, family) {
++            (Self::CandidateRead { project, original }, Family::CandidateRead) => {
++                !project.is_nil() && !original.is_nil()
++            }
+             (
+                 Self::CandidateTask {
+                     project,
+--- a/crates/orchestrator/src/integration_application_review.rs
++++ b/crates/orchestrator/src/integration_application_review.rs
+@@ -840,3 +840,6 @@
+         pub(super) static LOSE_ACK:Cell<u64>=const{Cell::new(0)};
+     }
+ }
++
++#[path = "integration_application_review_access.rs"]
++mod content_access;

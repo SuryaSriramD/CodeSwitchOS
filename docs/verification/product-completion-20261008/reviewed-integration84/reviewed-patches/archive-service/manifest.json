@@ -1,0 +1,98 @@
+{
+  "status": "source-only; root limited-scope and release final paired-lease/source reviews clear; rustfmt and patch dry-run only; no builds or tests",
+  "dependency": {
+    "path": "/private/tmp/archive-submit-recovery-20261010",
+    "patch_sha256": "3f996f192b43f2a33dd2cb2ad903c41bb1ef6e9ac8ed2092926d027433dbe544"
+  },
+  "patch_sha256": "55c2be8220392d5248fa10136d0ef097552b2fc4d0a7a561420b12fa15ebc1c3",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat.rs",
+      "new": false,
+      "base_sha256": "1f986c82be547579acdbc57602625fdf8a27830d8dca695a1c8cc0df7158c7f9",
+      "sha256": "034b77ef6e53afec83eb8736d266d938f5739c986b75bafe7dd86d3878fc88b3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_codec.rs",
+      "new": false,
+      "base_sha256": "8d3b422c8ebb872d4ebd283a615e3aa3f22262fe2ca192560074b00722fd7669",
+      "sha256": "f859a31a02711afbaa334b6c353e67cfb0813f5bf1b28de4d99042d2b46fbeaa"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_controls.rs",
+      "new": false,
+      "base_sha256": "b7ee0109a1e53aaa7e463a16ef534c00ecb11f6fe96ffd151f173ad494c102ae",
+      "sha256": "8af130950cc6bde9ce2a0bce21dfcd3b1bf64ab590823adb2a8229ad00cd0e94"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_runtime.rs",
+      "new": false,
+      "base_sha256": "c6f5f53e0d5c5bd7e57173761a1e09292fe247f03cd33f1a937b4f351399f95c",
+      "sha256": "53607593d4936fbeaaaccb7cc821abc1c469ea1a4745e569c4513e4d8d31ece3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_service.rs",
+      "new": true,
+      "base_sha256": null,
+      "sha256": "36e7c19d868db1a773da4d9666caf95924c78161cbf8712389b5e26fdf0a896e"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_service_tests.rs",
+      "new": true,
+      "base_sha256": null,
+      "sha256": "30f44aee498d7f5e44d3c28250f80305b9ea4ddd51bc4a520cd6900f0718bf54"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_store_fixture.rs",
+      "new": false,
+      "base_sha256": "2f508f92f0b533c158fd7d17a20486f4aa91128fa12e370f70c962f5fc0b741c",
+      "sha256": "60a5fbf68ac30af8c2ee6cc3c451dd4d6f0ba5f3cca3ffd7b248c6b18616cb95"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_continuation.rs",
+      "new": false,
+      "base_sha256": "5cadb083182aaf655e1933a6444d5b56b376118cf4d699d81ca09d46d947dcb9",
+      "sha256": "34dceedda246a7617ca2d0a2a033c29832b9848b9f23216e1c258c1f80585349"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_evidence.rs",
+      "new": false,
+      "base_sha256": "c4edc10326608afdfd088e4ae77a0265b768aca24d451449598bd26b3a7c88df",
+      "sha256": "057140d070fbed291b1ec413aacf98ddc8132fcba4e200d8115b9c8cc7b3c33d"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_models.rs",
+      "new": false,
+      "base_sha256": "acadc7fef42ece239df6f1de3ae63cad2439a8fc41f81839103f58ba0557e189",
+      "sha256": "693e502a42fbc27aa33f8dcb882cec228e590757461a555529c878c48b3d7222"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_parallel.rs",
+      "new": false,
+      "base_sha256": "69d03b262e9dc4dbc5ff5c1d951601bf8a8ce5012177af1696961cd597231f47",
+      "sha256": "51006336fc82ed198fc186131806b15c7ec05b061e2af92fcacf6f3136185ab8"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_preparation.rs",
+      "new": false,
+      "base_sha256": "7e33d3892b99900591ee2546c2e5a2e3b0e35fd215f77b9c92dd10236efb57b3",
+      "sha256": "f260f4cb1fa8d0e11d406e42532862f641fdff1c9e0b5583840423e7d3ea7101"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_skills.rs",
+      "new": false,
+      "base_sha256": "663b3bf7e41d02baeed2c48194c8de05724bec6efdf6a4b523ece489a6959b3b",
+      "sha256": "23eeb0abb69c220a495e07091e89fe79b633a13e67ab3d94b06cb32e74214f1f"
+    },
+    {
+      "path": "docs/archive-native-service-startup.md",
+      "new": true,
+      "base_sha256": null,
+      "sha256": "2e95a2d56f7708d9221e7eaf72821d3916fbf96703305ace12998c5f421aff1f"
+    }
+  ],
+  "authored_tests": 10,
+  "test_selectors": [
+    "direct_chat::archive_codec::store_fixture::service_tests::"
+  ]
+}

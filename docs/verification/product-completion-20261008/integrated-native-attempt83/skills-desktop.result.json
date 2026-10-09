@@ -1,0 +1,27 @@
+{
+  "name": "skills-desktop",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "skills_hub::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T14:29:43.808Z",
+  "finishedAt": "2026-10-09T14:29:55.575Z",
+  "durationMs": 11766,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "719374e2548a9de47116c0c1808e5ecaf517fe96caccfbff35b544455a2378b2",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

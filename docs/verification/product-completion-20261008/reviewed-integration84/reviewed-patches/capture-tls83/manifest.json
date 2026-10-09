@@ -1,0 +1,22 @@
+{
+  "status": "source-only; root and execution scoped source reviews clear; no tests/builds run",
+  "description": "Test-only precise post-guards/pre-join signal eliminates fixture polling contention; real TLS/actual join and original 5s bound remain.",
+  "patch_sha256": "1d61278ae492563c7ee5f0dc7a4754acf58f81e6caeae0efb95ff0c8e5ed1099",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_project_capture.rs",
+      "base_sha256": "98c75ed9923263f5c7317d2b06ffff70237524e1c3ca160cb9f972221f8af248",
+      "edited_sha256": "a8b45f45349f0a06ad0b345fc98facfe050ce0092312c4cafe3f5c0fe1073814"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_project_capture_tests.rs",
+      "base_sha256": "268731f75c96e8e40a6d99d5f0cfba15f07686779c5896854d53c0ea9793a6b4",
+      "edited_sha256": "b2edf3a403a04ec7651cb076d669a08c22d15ba6d74ea6b8d966f53e9c27cf84"
+    }
+  ],
+  "selector": "codeswitch-desktop native_activity::project_capture::tests::",
+  "reviews": [
+    "Root scoped production/fixture review clear",
+    "Execution scoped production/fixture review clear"
+  ]
+}

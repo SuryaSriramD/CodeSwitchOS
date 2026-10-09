@@ -1,0 +1,8 @@
+Archive auxiliary compound read — source only
+
+Actual native/desktop auxiliary and parallel duplicate routes now project under existing dispatch+shared budget, then exact source/access revalidation. No aliases/newchildren/owners/activation/schema.
+Patch SHA256: bc3a7a23d78604270b7e4b29bfb9e7e09c864586db00bfa1c6f7033b5600c1b2
+4 new files and4central edits;6native+4desktop tests unrun.
+Fixture-registration dependency: source-bound archive startup55c2be82 (production read files independent).
+Root, release and execution scoped source reviews clear. Rustfmt + patch dry-run only. Root owns all native qualification.
+Selectors: ordinary_history::reads::auxiliary_read::tests::, direct_chat::archive_codec::store_fixture::auxiliary_read_tests::, ordinary_history::reads::tests::, direct_chat::archive_codec::store_fixture::auxiliary_joined_tests::

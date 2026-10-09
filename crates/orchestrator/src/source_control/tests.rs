@@ -741,3 +741,6 @@ mod reconciliation_tests;
 
 #[path = "reconciliation_lifecycle_tests.rs"]
 mod reconciliation_lifecycle_tests;
+
+#[path = "retained_work_tests.rs"]
+mod retained_work_tests;

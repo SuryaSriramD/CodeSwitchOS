@@ -1,0 +1,27 @@
+{
+  "name": "archive-original-controls",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::controls::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T14:22:06.400Z",
+  "finishedAt": "2026-10-09T14:22:23.667Z",
+  "durationMs": 17266,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "4920cab5352ca6d7c9e0f991ed3892847fd433a1c1098043a9ecbea9da765b9a",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

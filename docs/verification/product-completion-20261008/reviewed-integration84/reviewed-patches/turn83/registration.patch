@@ -1,0 +1,166 @@
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_submit_recovery_tests.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_submit_recovery_tests.rs
+@@ -185,6 +185,31 @@
+         .unwrap(),
+         1
+     );
++    // The protected claim leaf still authenticates the original command after
++    // mutable-head loss. Recover only the saved reply; no sender is recreated.
++    let before = counts(&f);
++    let status =
++        serde_json::to_value(reply(&f.chat.backend, &request, no_legacy).unwrap()).unwrap();
++    assert_eq!(
++        status["viewState"]["requested"]["commandId"],
++        f.identity.request_id.to_string()
++    );
++    assert_eq!(
++        status["viewState"]["requested"]["turn"]["requests"][0]["commandId"],
++        request.command_id
++    );
++    assert!(!status["runtimeAvailable"].as_bool().unwrap());
++    assert_eq!(counts(&f), before);
++    // Delete the actual protected original receipt, retaining indexed turn,
++    // immutable inventory/Q survivors and stale legacy content as adversaries.
++    assert_eq!(
++        c.execute(
++            "DELETE FROM commands WHERE projection_key=?1 AND command_id=?2",
++            [f.identity.request_key(), f.identity.request_id.to_string()],
++        )
++        .unwrap(),
++        1
++    );
+     drop(c);
+     let before = counts(&f);
+     assert!(reply(&f.chat.backend, &request, no_legacy).is_err());
+--- a/crates/orchestrator/src/ordinary_history_turn_original_tests.rs
++++ b/crates/orchestrator/src/ordinary_history_turn_original_tests.rs
+@@ -94,13 +94,62 @@
+     assert!(result.is_err());
+ }
+ #[test]
+-fn original_head_loss_cannot_be_replaced_by_an_indexed_turn() {
+-    let f = Fixture::new();
+-    let (id, _) = f.live_conversation();
++fn original_receipt_loss_cannot_be_replaced_by_an_indexed_turn() {
++    let f = Fixture::new();
++    let (id, _) = f.live_conversation();
++    let command = id.request_id.to_string();
++    let original = f
++        .service
++        .store
++        .authenticated_command_projection(&id.request_key(), &command)
++        .unwrap()
++        .unwrap();
+     f.corrupt(&format!(
+         "DELETE FROM projections WHERE projection_key='{}'",
+         id.request_key()
+     ));
++    // A mutable head is not the protected original. The authenticated claim
++    // leaf and immutable receipt still prove exact historical content.
++    let recovered = f
++        .service
++        .ordinary_history_turn_original(
++            &f.session,
++            &f.blobs,
++            f.project,
++            id.conversation_id,
++            id.turn_id,
++            |view| {
++                let ExactRequestRead::Present { request, .. } = &view.original else {
++                    panic!("original missing")
++                };
++                assert_eq!(request.identity, id);
++                Ok(request.identity.clone())
++            },
++        )
++        .unwrap();
++    assert!(matches!(recovered, ArchiveRecordRead::Present(value) if value == id));
++    assert_eq!(
++        f.service
++            .store
++            .authenticated_command_projection(&id.request_key(), &command)
++            .unwrap()
++            .unwrap()
++            .projection,
++        original.projection
++    );
++    // Now remove the actual original only, keeping the indexed turn, protected
++    // root, inventory and continuity survivors to prove they cannot substitute.
++    f.corrupt(&format!(
++        "DELETE FROM commands WHERE projection_key='{}' AND command_id='{}'",
++        id.request_key(),
++        command
++    ));
++    assert!(f
++        .service
++        .store
++        .load_command_projection(&id.request_key(), &command)
++        .unwrap()
++        .is_none());
+     let result: Result<ArchiveRecordRead<()>> = f.service.ordinary_history_turn_original(
+         &f.session,
+         &f.blobs,
+@@ -111,6 +160,7 @@
+     );
+     assert!(!matches!(result, Ok(ArchiveRecordRead::Present(_))));
+ }
++
+ #[test]
+ fn source_loss_during_native_projection_discards_result() {
+     for header in [true, false] {
+@@ -155,7 +205,7 @@
+ #[test]
+ fn actual_large_sources_refuse_the_repeated_body_before_opening_it() {
+     use codeswitch_storage::ordinary_archive::{
+-        ArchiveRecordChange, IndexedConversationRecord, IndexedTurnRecord, MAX_BODY_BYTES,
++        ArchiveRecordChange, IndexedConversationRecord, IndexedTurnRecord,
+     };
+     let f = Fixture::new();
+     let (id, _) = f.live_conversation();
+@@ -178,9 +228,9 @@
+     let mut header_record: IndexedConversationRecord =
+         serde_json::from_value(header.value).unwrap();
+     let mut turn_record: IndexedTurnRecord = serde_json::from_value(turn.value).unwrap();
+-    // The native reader projects opaque authenticated source bodies. These are
+-    // valid bounded JSON, deliberately larger than the final repeat can afford.
+-    let mut raw = vec![b'a'; MAX_BODY_BYTES as usize];
++    // Two real 1 MiB JSON bodies fit the existing publication aggregate bound.
++    // Actual SQL copies below spend the rest of the original read's budget.
++    let mut raw = vec![b'a'; 1024 * 1024];
+     raw[0] = b'"';
+     *raw.last_mut().unwrap() = b'"';
+     header_record.body = f.blobs.put(&raw).unwrap();
+@@ -212,6 +262,16 @@
+             )
+             .unwrap();
+     }
++    f.service
++        .store
++        .commit(
++            "turn-original.read-budget",
++            0,
++            "turn-original.read-budget",
++            &serde_json::json!({"value":"x".repeat(700_000)}),
++            &[],
++        )
++        .unwrap();
+     let mut projected = false;
+     let result = f.service.ordinary_history_turn_original(
+         &f.session,
+@@ -221,6 +281,16 @@
+         id.turn_id,
+         |_| {
+             projected = true;
++            // Two source bodies plus 42 real 700 KB SQL values permit the
++            // repeated header, but not the repeated turn's ciphertext. This
++            // tests the same 32 MiB ceiling and unchanged five-second fence.
++            for _ in 0..42 {
++                f.service
++                    .store
++                    .load_projection("turn-original.read-budget")
++                    .unwrap()
++                    .unwrap();
++            }
+             // If the final repeated turn read opens the file before budget refusal,
+             // it will return typed content-unavailable rather than the required
+             // budget error. Never remove a production source from a pure callback.

@@ -75,6 +75,27 @@ impl Original {
             slot,
         })
     }
+    /// Retain and release the actual original worker while collection is closed
+    /// against this admission. No status or reconstructed slot can call this.
+    pub(crate) fn start(&self) -> Result<()> {
+        let mut inner = self._ticket.owner.lock()?;
+        if inner.capture.is_some()
+            || !self._ticket.exact(&mut inner)?.attempted
+            || inner
+                .resources
+                .get(&(Family::ReleaseIdentity, self._ticket.original))
+                .is_none_or(|held| !Arc::ptr_eq(held, &self._resources))
+            || self
+                ._resources
+                .release_identity
+                .get()
+                .is_none_or(|slot| !Arc::ptr_eq(slot, &self.slot))
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        next(&mut inner)?;
+        self.slot.start()
+    }
     pub(crate) fn slot(&self) -> &Arc<RetainedIdentity> {
         &self.slot
     }

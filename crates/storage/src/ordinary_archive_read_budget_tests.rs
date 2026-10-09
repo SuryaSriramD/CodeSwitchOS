@@ -42,7 +42,7 @@ fn actual_sql_text_and_body_reads_spend_one_shared_budget() {
     let key = [192; 32];
     let store = Store::open(dir.path().join("store.db"), &key).unwrap();
     let blobs = BlobStore::open(dir.path().join("blobs"), &key).unwrap();
-    let bytes = vec![b'y'; 7 * 1024 * 1024];
+    let bytes = vec![b'y'; 1024 * 1024];
     let reference = blobs.put(&bytes).unwrap();
     drop(bytes);
     // Current SQL text is read through the same pre-copy scope, even without
@@ -58,16 +58,28 @@ fn actual_sql_text_and_body_reads_spend_one_shared_budget() {
         .unwrap();
     let gate = store.dispatch_guard().unwrap();
     let budget = store.evidence_read_budget(&gate).unwrap();
-    for _ in 0..4 {
-        authenticated_body(&blobs, &reference).unwrap();
+    let started = std::time::Instant::now();
+    for index in 0..4 {
+        authenticated_body(&blobs, &reference).unwrap_or_else(|error| {
+            panic!(
+                "actual body read {} refused: {error}; elapsed_ms={}, cumulative_ciphertext_bytes={}",
+                index + 1,
+                started.elapsed().as_millis(),
+                (index + 1) as u64 * (reference.size + 36),
+            )
+        });
     }
-    for _ in 0..5 {
+    for _ in 0..41 {
         store
             .load_projection("read-budget.fixture")
             .unwrap()
             .unwrap();
     }
-    // 28 MiB body reads + 3.5 MB SQL text leave less than the sixth SQL value.
+    // Four actual 1 MiB body reads + 41 actual 700 KB SQL values fit; the
+    // 42nd crosses the unchanged shared 32 MiB ceiling. Use SQL for most of
+    // this counter fixture's bytes so debug AES work does not consume its
+    // unchanged five-second deadline before exercising mixed accounting.
+    // The separate large-body fixture retains its three real 8 MiB reads.
     assert!(store.load_projection("read-budget.fixture").is_err());
     assert!(budget.check().is_err());
 }

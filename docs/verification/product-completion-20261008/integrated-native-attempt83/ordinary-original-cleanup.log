@@ -1,0 +1,29 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-providers",
+    "--lib",
+    "ordinary_runtime_owner::cleanup_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_providers-9c59a650770eb83f)
+
+running 2 tests
+test ordinary_runtime_owner::cleanup_tests::ordinary_stop_after_original_poll_echild_never_signals_or_reports_clean_completion ... ok
+test ordinary_runtime_owner::cleanup_tests::ordinary_stop_detects_unreported_external_reaping_before_any_cleanup_signal ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 138 filtered out; finished in 0.01s
+

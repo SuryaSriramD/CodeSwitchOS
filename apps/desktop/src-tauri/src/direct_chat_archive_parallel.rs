@@ -52,28 +52,49 @@ pub(in crate::direct_chat) fn read_original(
     parent: Uuid,
     arguments: &serde_json::Value,
 ) -> Result<serde_json::Value> {
-    let proposal: Proposal =
-        serde_json::from_value(arguments.clone()).map_err(|_| "Invalid parallel task proposal")?;
+    // Bound canonical arguments before any duplicate DTO/string allocation.
+    // Three existing 16,000-byte task objectives can require JSON escaping.
+    let encoded = bounded_arguments(arguments)?;
+    let proposal =
+        Proposal::deserialize(arguments).map_err(|_| "Invalid parallel task proposal")?;
     validate(&proposal)?;
-    let body = archive_codec::auxiliary::read(
+    let digest = format!("{:x}", Sha256::digest(&encoded));
+    archive_codec::auxiliary::read_projected(
         backend,
         project,
         archive_codec::auxiliary::Selector::Proposal {
             parent,
             native_request: &proposal.native_request_id,
         },
-    )?;
-    let archive_codec::HistoricalDomain::ParallelProposal(receipt) = body.decoded() else {
-        return Err("The original parallel proposal has a different record kind.".into());
-    };
-    let digest = format!(
-        "{:x}",
-        Sha256::digest(serde_json::to_vec(arguments).map_err(|e| e.to_string())?)
-    );
-    if receipt.digest != digest {
-        return Err("This provider tool request already proposed different tasks.".into());
+        |body| {
+            let archive_codec::HistoricalDomain::ParallelProposal(receipt) = body.decoded() else {
+                return Err("The original parallel proposal has a different record kind.".into());
+            };
+            if receipt.digest != digest {
+                return Err("This provider tool request already proposed different tasks.".into());
+            }
+            // Exact original bytes/order are historical output, not child owners.
+            serde_json::from_slice(body.original_bytes()).map_err(|e| e.to_string())
+        },
+    )
+}
+fn bounded_arguments(value: &serde_json::Value) -> Result<Vec<u8>> {
+    struct Bounded(Vec<u8>);
+    impl std::io::Write for Bounded {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            if bytes.len() > (320 * 1024usize).saturating_sub(self.0.len()) {
+                return Err(std::io::Error::other(
+                    "Parallel proposal arguments exceed their bound",
+                ));
+            }
+            self.0.extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
     }
-    // Preserve the exact original body, including opaque identity and order.
-    // Deserialization is for the historical reply only; it is not a run owner.
-    serde_json::from_slice(body.original_bytes()).map_err(|e| e.to_string())
+    let mut encoded = Bounded(Vec::new());
+    serde_json::to_writer(&mut encoded, value).map_err(|e| e.to_string())?;
+    Ok(encoded.0)
 }

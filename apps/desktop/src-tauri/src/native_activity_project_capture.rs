@@ -520,6 +520,8 @@ impl Task {
             next(&mut inner)?;
             drop(inner);
             drop(state);
+            #[cfg(test)]
+            tests::notify_join_unlocked();
             let joined = handle.join().is_ok();
             state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
             inner = owner.lock()?;
@@ -550,15 +552,22 @@ impl Task {
 impl Future for Reply {
     type Output = CaptureResult;
     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {
-        let mut state = match self.task.state.lock() {
-            Ok(s) => s,
-            Err(_) => return Poll::Ready(Err(UNAVAILABLE.into())),
+        // Executor clone/drop hooks may reenter observation. Neither may run
+        // while holding the original task mutex, including replacement polls.
+        let next = cx.waker().clone();
+        let (result, previous) = {
+            let mut state = match self.task.state.lock() {
+                Ok(s) => s,
+                Err(_) => return Poll::Ready(Err(UNAVAILABLE.into())),
+            };
+            if let Some(result) = &state.result {
+                (Poll::Ready(result.clone()), None)
+            } else {
+                (Poll::Pending, state.waiter.replace(next))
+            }
         };
-        if let Some(result) = &state.result {
-            return Poll::Ready(result.clone());
-        }
-        state.waiter = Some(cx.waker().clone());
-        Poll::Pending
+        drop(previous);
+        result
     }
 }
 impl Drop for Reply {

@@ -623,6 +623,7 @@ impl ChatService {
     }
 
     fn handoff_request(&self, request: &CreateRequest) -> Result<HandoffRecord> {
+        self.require_legacy_source()?;
         uuid(&request.project_id)?;
         uuid(&request.conversation_id)?;
         uuid(&request.command_id)?;

@@ -1,0 +1,19 @@
+{
+  "scope": "Temporary reviewed source collector unit tests only; no native jobs or crash campaign executed",
+  "command": [
+    "node",
+    "--test",
+    "/private/tmp/crash-orchestration-unit-fixture-20261009/crash-campaign.test.mjs"
+  ],
+  "startedAt": "2026-10-09T14:18:53.579257+00:00",
+  "finishedAt": "2026-10-09T14:18:53.838271+00:00",
+  "exitCode": 0,
+  "sourceFiles": {
+    "crash-campaign.mjs": "9c1e79bef98fe87f4d49d7191bd98b9f1ab33497d8832ba9dfd2b4c90f0c5192",
+    "crash-campaign.test.mjs": "69153e4e7879b5eff3679cfa7b5f0ed9394ab9482424ee0f74eb22bdc062b52e",
+    "qualification-run.mjs": "b2af19d7630ab26d14e3b268b4aa43e0016127092291711189ae4ccb33fb8ba4",
+    "release-evidence.mjs": "47346ca56c49c05ba1e56c950c66210de6debdd90927314e6c2429a4d2563ee5"
+  },
+  "logSha256": "f7f60f8d142aa26342e78703d388b9b898bf2e7d9b95b1839c30de393945640f",
+  "sourceStable": true
+}

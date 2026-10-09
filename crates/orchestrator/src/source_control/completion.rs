@@ -2,7 +2,7 @@
 //! This token cannot be reconstructed from IPC, journal rows or matching Git state.
 use super::*;
 
-/// Issued only by consuming the original native work. Not Clone or Deserialize.
+/// Issued only by the original one-shot native work. Not Clone or Deserialize.
 /// The terminal command identity, timestamp and observation bytes are frozen.
 pub struct SourceControlCompletion {
     record: Record,
@@ -21,8 +21,22 @@ impl CoordinatorService {
     pub fn observe_source_control_completion(
         &self,
         session: &CoreSession,
-        work: SourceControlWork,
+        mut work: SourceControlWork,
     ) -> Result<SourceControlCompletion> {
+        self.observe_source_control_completion_retained(session, &mut work)
+    }
+
+    /// Borrows the actual one-shot work so errors cannot discard native custody.
+    /// A spent work item never executes again, even if its Store reply was lost.
+    pub fn observe_source_control_completion_retained(
+        &self,
+        session: &CoreSession,
+        work: &mut SourceControlWork,
+    ) -> Result<SourceControlCompletion> {
+        if work.attempted {
+            return Err(invalid());
+        }
+        work.attempted = true;
         current(&self.store, session)?;
         let mut claimed = false;
         let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -32,7 +46,7 @@ impl CoordinatorService {
                 &work.record.request.action,
                 || {
                     let guard = self
-                        .claim_source_control(session, &work)
+                        .claim_source_control(session, work)
                         .map_err(|e| e.to_string())?;
                     claimed = true;
                     Ok(guard)
@@ -74,7 +88,7 @@ impl CoordinatorService {
                 }
             }
         };
-        let mut record = work.record;
+        let mut record = work.record.clone();
         record.revision = match prior_stage {
             Stage::Intent => 1,
             Stage::Started => 2,

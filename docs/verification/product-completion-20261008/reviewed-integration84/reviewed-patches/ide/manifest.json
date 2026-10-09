@@ -1,0 +1,40 @@
+{
+  "new_files": [
+    "apps/desktop/src-tauri/src/ide_service_custody_tests.rs",
+    "apps/desktop/src-tauri/src/ide_service_owner.rs",
+    "apps/desktop/src-tauri/src/ide_service_owner_tests.rs",
+    "apps/desktop/src-tauri/src/ide_service_tasks.rs",
+    "apps/desktop/src-tauri/src/native_activity_ide_service.rs",
+    "crates/orchestrator/src/direct_chat_ide_input.rs",
+    "crates/orchestrator/src/direct_chat_ide_input_tests.rs"
+  ],
+  "central_files": [
+    "apps/desktop/src-tauri/src/ide_services.rs",
+    "apps/desktop/src-tauri/src/ide_task_evidence.rs",
+    "apps/desktop/src-tauri/src/ide_workspace.rs",
+    "apps/desktop/src-tauri/src/lib.rs",
+    "apps/desktop/src-tauri/src/native_activity.rs",
+    "apps/desktop/src-tauri/src/native_activity_resources.rs",
+    "crates/orchestrator/src/direct_chat.rs"
+  ],
+  "patch_sha256": "2156990424e452807e87dc36601896efc61a894a0fb7e1a5120273262547bc09",
+  "source_sha256": {
+    "apps/desktop/src-tauri/src/ide_service_custody_tests.rs": "6ac21a1cbecbdeb0b8925395d8f2b4c20392be8f1ed781e2240b1ef20a1d0a67",
+    "apps/desktop/src-tauri/src/ide_service_owner.rs": "9d294ba8bd76ab3d402395d4d0d85ace53c5b56b053527a3d8b8e7e321ef9e21",
+    "apps/desktop/src-tauri/src/ide_service_owner_tests.rs": "dbd14f3463faa0227ef2be8a58a39d6313ff37f2e1be1f6c51c53bac7d3ead37",
+    "apps/desktop/src-tauri/src/ide_service_tasks.rs": "18ab152adf493c5d6ffc3571eec8ac24344869d914d1c860a2ce6118dfe86075",
+    "apps/desktop/src-tauri/src/ide_services.rs": "37e844d63a0d59de6606b6c25eb0d1b78c773cea5a4299e6c0671fb2df20cf8a",
+    "apps/desktop/src-tauri/src/ide_task_evidence.rs": "3aeb8f8b2b5c45c9f52c07a9e4943eb07a202ec41fb9d8279e45cea225663da1",
+    "apps/desktop/src-tauri/src/ide_workspace.rs": "5692309de30e83e30c6f0b2986d17fc3470fd28b495e0df74ae327debaeac431",
+    "apps/desktop/src-tauri/src/lib.rs": "c994ce60968a5a43c11cce24c7332e12912903a11eb071de031b9399d714a00f",
+    "apps/desktop/src-tauri/src/native_activity.rs": "f7f16cbc514f06d3c012a31fb8ee9a8c257eeb69e2cfd987fb45a68eb0cbde11",
+    "apps/desktop/src-tauri/src/native_activity_ide_service.rs": "90b4e146601cfd33043258a1ebcbb6d018ae30f6e024c014855c4377c6295685",
+    "apps/desktop/src-tauri/src/native_activity_resources.rs": "3af9773e50ce4a3fad0794314a91bab3b8b67a77b4dca277217ac0b3d99d8990",
+    "crates/orchestrator/src/direct_chat.rs": "3ff46cfe9c46fbcac0dc30c8cd749dc91d7e150d870b564130b25dbb0c76f42f",
+    "crates/orchestrator/src/direct_chat_ide_input.rs": "c0bf3a8e7252ea64b26ed49964905e6ab2729969057846a026551408844cae33",
+    "crates/orchestrator/src/direct_chat_ide_input_tests.rs": "ace4eacc41b27d3e56ea466d4afb32d93ae4f42ced599088ca3050b8bc602cd0"
+  },
+  "source_only": true,
+  "tests_run": false,
+  "new_test_functions": 23
+}

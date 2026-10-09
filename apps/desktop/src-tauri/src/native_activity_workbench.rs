@@ -117,6 +117,21 @@ impl Pending {
     }
 }
 impl Original {
+    /// Binds this actual mutation activity to the fixed SCM task owner.
+    /// No ID-only API can manufacture a task, work item, or launch permission.
+    pub(super) fn retain_scm_task(
+        &self,
+        request: &codeswitch_orchestrator::source_control::ScmOperationRequest,
+        token: crate::source_control::owners::LiveOwner,
+    ) -> Result<Arc<super::scm_task::Task>> {
+        if !self.matches_request(Family::Scm, request.scope.expected_project_id, request)?
+            || self.id() != request.request_id
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        super::scm_task::Task::retain(&self.ticket, &self.resources, request, token)
+    }
+
     pub(crate) fn resources(&self) -> &Arc<Resources> {
         &self.resources
     }

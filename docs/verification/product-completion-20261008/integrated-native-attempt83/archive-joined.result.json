@@ -1,0 +1,27 @@
+{
+  "name": "archive-joined",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::joined_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T14:22:50.609Z",
+  "finishedAt": "2026-10-09T14:23:21.167Z",
+  "durationMs": 30558,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "32763c1a726e3f29472d2d064040558e794ff1dbb7775c3bb0d11cfb7f39b061",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

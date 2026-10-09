@@ -1,47 +1,50 @@
 //! Live native originals only. Unresolved outcomes are retained, never evicted.
 use super::*;
 use std::collections::BTreeMap;
-use std::sync::{MutexGuard, OnceLock};
+use std::sync::{MutexGuard, OnceLock, Weak};
 
 const MAX_OWNERS: usize = 64;
 enum Entry {
     Running(Option<workbench::Original>),
     Completion {
-        completion: Box<SourceControlCompletion>,
+        completion: Arc<SourceControlCompletion>,
         activity: Option<workbench::Original>,
     },
 }
 #[derive(Default)]
-pub(super) struct Owners {
+pub(crate) struct Owners {
     entries: BTreeMap<Uuid, Entry>,
 }
-pub(super) type Registry = Arc<Mutex<Owners>>;
+pub(crate) type Registry = Arc<Mutex<Owners>>;
 static LIVE: OnceLock<Registry> = OnceLock::new();
-pub(super) fn registry() -> Registry {
+pub(crate) fn registry() -> Registry {
     Arc::clone(LIVE.get_or_init(|| Arc::new(Mutex::new(Owners::default()))))
 }
 fn locked(registry: &Registry) -> MutexGuard<'_, Owners> {
     // Poison is not permission to discard a retained original observation.
     registry.lock().unwrap_or_else(|poison| poison.into_inner())
 }
-pub(super) enum Admission {
+pub(crate) enum Admission {
     Existing,
     Full,
     New(LiveOwner),
 }
-pub(super) struct LiveOwner {
+pub(crate) struct LiveOwner {
     id: Uuid,
-    registry: Registry,
+    registry: Weak<Mutex<Owners>>,
 }
 impl Drop for LiveOwner {
     fn drop(&mut self) {
-        let mut owners = locked(&self.registry);
+        let Some(registry) = self.registry.upgrade() else {
+            return;
+        };
+        let mut owners = locked(&registry);
         if matches!(owners.entries.get(&self.id), Some(Entry::Running(_))) {
             owners.entries.remove(&self.id);
         }
     }
 }
-pub(super) fn admit(registry: &Registry, id: Uuid) -> Admission {
+pub(crate) fn admit(registry: &Registry, id: Uuid) -> Admission {
     let mut owners = locked(registry);
     if owners.entries.contains_key(&id) {
         return Admission::Existing;
@@ -52,15 +55,19 @@ pub(super) fn admit(registry: &Registry, id: Uuid) -> Admission {
     owners.entries.insert(id, Entry::Running(None));
     Admission::New(LiveOwner {
         id,
-        registry: Arc::clone(registry),
+        registry: Arc::downgrade(registry),
     })
 }
 impl LiveOwner {
-    pub(super) fn attach_activity(&self, activity: workbench::Original) -> Result<(), String> {
+    pub(crate) fn attach_activity(&self, activity: workbench::Original) -> Result<(), String> {
         if activity.id() != self.id {
             return Err("Git activity identity changed".into());
         }
-        let mut owners = locked(&self.registry);
+        let registry = self
+            .registry
+            .upgrade()
+            .ok_or("Original Git registry was lost")?;
+        let mut owners = locked(&registry);
         let Some(Entry::Running(slot)) = owners.entries.get_mut(&self.id) else {
             return Err("Original Git owner changed".into());
         };
@@ -71,12 +78,54 @@ impl LiveOwner {
         Ok(())
     }
 
-    pub(super) fn complete(
+    #[cfg(test)]
+    pub(crate) fn complete(
         &self,
         completion: SourceControlCompletion,
         persist: impl FnOnce(&SourceControlCompletion) -> Result<ScmOperation, String>,
     ) -> Result<ScmOperation, String> {
-        let mut owners = locked(&self.registry);
+        self.complete_shared(Arc::new(completion), persist)
+    }
+    /// Retry only this exact retained completion allocation. Map absence never
+    /// creates work or releases an owner; the original receipt is authenticated.
+    pub(crate) fn retry_shared(
+        &self,
+        completion: &Arc<SourceControlCompletion>,
+        persist: impl FnOnce(&SourceControlCompletion) -> Result<ScmOperation, String>,
+    ) -> Result<ScmOperation, String> {
+        let registry = self
+            .registry
+            .upgrade()
+            .ok_or("Original Git registry was lost")?;
+        let mut owners = locked(&registry);
+        match owners.entries.get(&self.id) {
+            Some(Entry::Completion {
+                completion: retained,
+                ..
+            }) if Arc::ptr_eq(retained, completion) => {}
+            None => {} // Already saved; only exact retained receipt replay below.
+            _ => return Err("Original Git completion allocation changed".into()),
+        }
+        let result = persist(completion)?;
+        if let Some(Entry::Completion {
+            activity: Some(activity),
+            ..
+        }) = owners.entries.remove(&self.id)
+        {
+            activity.returned()?;
+        }
+        Ok(result)
+    }
+    pub(crate) fn complete_shared(
+        &self,
+        completion: Arc<SourceControlCompletion>,
+        persist: impl FnOnce(&SourceControlCompletion) -> Result<ScmOperation, String>,
+    ) -> Result<ScmOperation, String> {
+        let registry = self
+            .registry
+            .upgrade()
+            .ok_or("Original Git registry was lost")?;
+        let mut owners = locked(&registry);
         if completion.request_id() != self.id
             || !matches!(owners.entries.get(&self.id), Some(Entry::Running(_)))
         {
@@ -88,7 +137,7 @@ impl LiveOwner {
         owners.entries.insert(
             self.id,
             Entry::Completion {
-                completion: Box::new(completion),
+                completion,
                 activity,
             },
         );
@@ -109,7 +158,7 @@ impl LiveOwner {
 }
 /// Hold exclusion through no-owner settlement, or retry the retained completion.
 /// An error leaves the original observation present for a later exact poll.
-pub(super) fn inspect(
+pub(crate) fn inspect(
     registry: &Registry,
     id: Uuid,
     persist: impl FnOnce(&SourceControlCompletion) -> Result<ScmOperation, String>,
@@ -137,17 +186,17 @@ pub(super) fn inspect(
 }
 
 #[cfg(test)]
-pub(super) fn contains(registry: &Registry, id: Uuid) -> bool {
+pub(crate) fn contains(registry: &Registry, id: Uuid) -> bool {
     locked(registry).entries.contains_key(&id)
 }
 
 #[cfg(test)]
-pub(super) fn capacity() -> usize {
+pub(crate) fn capacity() -> usize {
     MAX_OWNERS
 }
 
 /// Borrow exact original resources only; no token/work/child can be reconstructed.
-pub(super) fn resources(
+pub(crate) fn resources(
     registry: &Registry,
     id: Uuid,
 ) -> Option<Arc<crate::native_activity::resources::Resources>> {

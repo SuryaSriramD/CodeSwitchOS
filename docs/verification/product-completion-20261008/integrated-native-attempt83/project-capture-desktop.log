@@ -1,0 +1,52 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "project_capture::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+Private runner staged: 07afa597e7babc1c1d959de05c1bb063b67501c6207121e66d15a16d9d7cfd8b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 22 tests
+test native_activity::project_capture::tests::absent_original_after_preparation_failure_stays_spent ... ok
+test native_activity::project_capture::tests::actual_tls_teardown_joins_outside_task_and_ledger_locks ... ok
+test native_activity::project_capture::tests::cancelled_reply_releases_waker_outside_locks_and_lost_handle_stays_unknown ... ok
+test native_activity::project_capture::tests::collection_refuses_before_resources_and_after_original_handle_install ... ok
+test native_activity::project_capture::tests::duplicate_cannot_steal_live_reply_or_wake_another_attempt ... ok
+test native_activity::project_capture::tests::lost_ipc_reply_keeps_same_worker_resources_and_exact_original_result ... ok
+test native_activity::project_capture::tests::missing_pending_publication_never_recaptures_even_on_explicit_retry ... ok
+test native_activity::project_capture::tests::request_and_lifetime_capacity_bounds_cannot_evict_uncertain_originals ... ok
+test native_activity::project_capture::tests::service_core_blob_base_or_capture_state_replacement_refuses_original_start ... ok
+test native_activity::project_capture::tests::spawn_failure_and_callback_panic_remain_original_recovery ... ok
+test native_activity::project_capture::tests::task_custody_has_no_runtime_or_ledger_cycle_and_pending_bytes_survive ... ok
+test native_activity::project_capture::tests::uncertain_commit_or_unwind_retries_only_same_publication_without_recapture ... ok
+test native_activity::project_capture::tests::wrong_request_or_lost_registration_cannot_remint_original ... ok
+test project_capture::tests::capture_errors_are_bounded_screened_and_control_free ... ok
+test project_capture::tests::capture_retains_application_ownership_without_blocking_status_or_runtime ... ok
+test project_capture::tests::completed_retry_uses_metadata_only_after_lifecycle_fence_and_archive_loss ... ok
+test project_capture::tests::exact_pending_retry_resolves_a_project_fence_before_a_new_capture ... ok
+test project_capture::tests::fresh_desktop_owner_restores_exact_publication_after_all_memory_and_source_are_gone ... ok
+test project_capture::tests::restarted_unstaged_capture_has_a_usable_interrupted_outcome_and_new_command_path ... ok
+test project_capture::tests::slot_is_exclusive_until_work_finishes_and_releases_after_error_or_unwind ... ok
+test project_capture::tests::surviving_encrypted_storage_prevents_automatic_key_replacement ... ok
+test project_capture::tests::uncertain_commit_and_panic_retry_original_publication_without_recapture ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 1139 filtered out; finished in 6.13s
+

@@ -1,0 +1,39 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "managed_runtime_probe::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.39s
+Private runner staged: 07afa597e7babc1c1d959de05c1bb063b67501c6207121e66d15a16d9d7cfd8b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.59s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 9 tests
+test managed_runtime_probe::tests::control_schema_has_no_renderer_launch_or_actor_fields ... ok
+test managed_runtime_probe::tests::delayed_history_cannot_erase_a_concurrent_original_stop_or_newer_observation ... ok
+test managed_runtime_probe::tests::dropping_an_uninvoked_queued_task_preserves_uncertainty_and_pending_stop ... ok
+test managed_runtime_probe::tests::helper_resolution_has_one_bundle_path_and_rejects_missing_aliases_and_foreign_locations ... ok
+test managed_runtime_probe::tests::new_core_stops_retained_owner_without_reconstructing_or_claiming_its_result ... ok
+test managed_runtime_probe::tests::pre_intent_failure_stays_read_only_and_new_core_still_refuses_history ... ok
+test managed_runtime_probe::tests::receipt_revisions_merge_independently_but_never_cross_original_identity ... ok
+test managed_runtime_probe::tests::shutdown_signals_both_native_preflight_and_turn_controls_without_joining ... ok
+test managed_runtime_probe::tests::transient_commit_failure_retains_same_owner_until_its_exact_completion ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 1152 filtered out; finished in 0.20s
+

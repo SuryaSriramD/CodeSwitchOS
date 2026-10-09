@@ -1,0 +1,12 @@
+Archive storage attempt83 repair and diagnostics — source only
+
+Patch SHA256: 9fee526b6e34e7ec7851ad841f0bf5b6e15f83063386bd49778118796f4a0518
+Five existing files captured from frozen root; no new modules/schema/namespaces.
+Root and execution scoped source reviews clear. Rustfmt and source review only, no jobs/Git/root changes.
+
+Seven raw corruption failures: helper supplied a hex passphrase instead of actual raw SQLCipher key. Changed only disposable connection to x'raw-key' syntax; original tamper/refusal assertions preserved.
+Lost-Q fixture: new full protected-survivor join refuses IntegrityFailed before census; require exact error + no database writes + no activation (earlier view-with-UnprovenOriginal result contract changed conservatively).
+Mixed SQL/body counter: attempt83 hit deadline in four real7MiB reads before SQL. Four real1MiB reads plus41 actual700KB SQL values preserve the shared32MiB threshold;42nd refuses. Five-second limit unchanged; separate large-body fixture unchanged. Runtime performance not qualified.
+Frozen mutation census: remains unresolved and failing until central rerun. Added only bounded cfg(test) charged-byte/elapsed/control-stage diagnostics and fixture row counts before unchanged panic/readiness assertions. No production authentication or bounds weakened.
+
+Selectors recorded in manifest.json.

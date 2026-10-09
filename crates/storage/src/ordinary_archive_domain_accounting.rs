@@ -210,6 +210,11 @@ impl Budget {
     fn charge(&mut self, bytes: usize) -> Result<()> {
         self.bytes = self.bytes.checked_add(bytes).ok_or(Error::InvalidInput)?;
         if self.bytes > BYTES || self.started.elapsed() > std::time::Duration::from_secs(5) {
+            #[cfg(test)]
+            eprintln!(
+                "archive origin census budget refused: charged_bytes={}, maximum_bytes={}, elapsed_ms={}",
+                self.bytes, BYTES, self.started.elapsed().as_millis()
+            );
             return Err(Error::InvalidInput);
         }
         Ok(())
@@ -427,10 +432,17 @@ pub(super) fn capture(
     let mut budget = Budget::new();
     let frozen = migration::domain_accounting_sources::capture(c, key, &mut |n| budget.charge(n))?;
     budget.bind(&frozen)?;
-    let (blocker_controls, blocker_control_digest) =
-        migration::bodies::capture_blocker_controls(c, key, &frozen.freeze, &mut |n| {
-            budget.charge(n)
-        })?;
+    let controls = migration::bodies::capture_blocker_controls(c, key, &frozen.freeze, &mut |n| {
+        budget.charge(n)
+    });
+    #[cfg(test)]
+    if let Err(error) = &controls {
+        eprintln!(
+            "archive origin census blocker-control capture refused: {error}; charged_bytes={}, elapsed_ms={}",
+            budget.bytes, budget.started.elapsed().as_millis()
+        );
+    }
+    let (blocker_controls, blocker_control_digest) = controls?;
     budget.bind(&blocker_control_digest)?;
     let (claim_root, identities) =
         request_claims::domain_census::occupied_domain_identities(c, key, &mut |n| {

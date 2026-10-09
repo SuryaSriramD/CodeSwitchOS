@@ -1,0 +1,70 @@
+{
+  "status": "source-only; root, execution and release scoped reviews clear; rustfmt and patch dry-run only; all authored fixtures unrun",
+  "dependency": {
+    "patch_sha256": "bc3a7a23d78604270b7e4b29bfb9e7e09c864586db00bfa1c6f7033b5600c1b2",
+    "path": "/private/tmp/archive-auxiliary-read-20261010",
+    "scope": "ordinary_history_reads.rs base; other existing files copied frozen root"
+  },
+  "patch_sha256": "6fb588d34e0fdf82831023d6a934135c0970c3e30b5ab3a6283b014c060f8bd3",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_evaluation.rs",
+      "new": false,
+      "base_sha256": "66c045fc9d128289cb822eeb3261977e20afa799128a4e1a63e8f9ba9d9fffae",
+      "sha256": "be76ff43dbb21e4c6c12e3bb9366d35b7085296fab192dc4b39a38e41a24f221"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_evaluation_read_tests.rs",
+      "new": true,
+      "base_sha256": null,
+      "sha256": "810073651b3b58feaef56a6b903ea2fea543d7867a8ec2a09fe1383c065b010c"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history.rs",
+      "new": false,
+      "base_sha256": "b6dff011000673f3aa69755ffa42f86ebf140f19e7837cffceef72cc3d1ed540",
+      "sha256": "09047bd1fd4a726155dccd1a6e383001b04fb1deb81d3aaf156fcf0433eb73c7"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_evaluation_read.rs",
+      "new": true,
+      "base_sha256": null,
+      "sha256": "1119537be6102d22676ec50a7217ca4b7ea9a23765f08c79f6d559617094ae29"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_evaluation_read_tests.rs",
+      "new": true,
+      "base_sha256": null,
+      "sha256": "3a6b41633163429d03dac4171fd45e3d778b987265eebd515381538819780a87"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_identity.rs",
+      "new": false,
+      "base_sha256": "f8df8627f8e35a7c6c74469d14c127c642af2972c51fcdd9a34440a6d57b2554",
+      "sha256": "8280be641559e51fb624c0e60a21c8e75d4ae34cd080814481e16c30f3bcf6e7"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_reads.rs",
+      "new": false,
+      "base_sha256": "a84728dab464e159bcc67bc1123c05152b590ad65fbbda4390ed5a5f6f9aa272",
+      "sha256": "0a9007efa68083ad54733fc9b611f2760fd1ed8c796f7ea8d6f721ff59c33538"
+    },
+    {
+      "path": "docs/archive-evaluation-compound-read.md",
+      "new": true,
+      "base_sha256": null,
+      "sha256": "ba4518bedea270237838d61b4a439f3bbf6b0bc8d06ba518345a904d82d12f81"
+    }
+  ],
+  "authored_tests": 12,
+  "test_selectors": [
+    "ordinary_history::evaluation_read::tests::",
+    "direct_chat::archive_codec::evaluation::read_tests::",
+    "direct_chat::archive_codec::evaluation::tests::"
+  ],
+  "reviews": {
+    "root": "production and eight native/four desktop fixture shapes clear at 6fb588d",
+    "execution": "compound native/actual caller, full fingerprint and sticky budget source review clear at 6fb588d",
+    "release": "compound native/actual caller, bodyless occupied identity and no legacy/owner fallback source review clear at 6fb588d"
+  }
+}

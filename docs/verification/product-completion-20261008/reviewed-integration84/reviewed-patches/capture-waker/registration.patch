@@ -1,0 +1,126 @@
+--- a/apps/desktop/src-tauri/src/native_activity_project_capture.rs
++++ b/apps/desktop/src-tauri/src/native_activity_project_capture.rs
+@@ -552,15 +552,22 @@
+ impl Future for Reply {
+     type Output = CaptureResult;
+     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {
+-        let mut state = match self.task.state.lock() {
+-            Ok(s) => s,
+-            Err(_) => return Poll::Ready(Err(UNAVAILABLE.into())),
++        // Executor clone/drop hooks may reenter observation. Neither may run
++        // while holding the original task mutex, including replacement polls.
++        let next = cx.waker().clone();
++        let (result, previous) = {
++            let mut state = match self.task.state.lock() {
++                Ok(s) => s,
++                Err(_) => return Poll::Ready(Err(UNAVAILABLE.into())),
++            };
++            if let Some(result) = &state.result {
++                (Poll::Ready(result.clone()), None)
++            } else {
++                (Poll::Pending, state.waiter.replace(next))
++            }
+         };
+-        if let Some(result) = &state.result {
+-            return Poll::Ready(result.clone());
+-        }
+-        state.waiter = Some(cx.waker().clone());
+-        Poll::Pending
++        drop(previous);
++        result
+     }
+ }
+ impl Drop for Reply {
+--- a/apps/desktop/src-tauri/src/native_activity_project_capture_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_project_capture_tests.rs
+@@ -691,3 +691,90 @@
+         .observe_project_captures()
+         .is_err());
+ }
++
++#[test]
++fn replaced_capture_reply_wakers_reenter_after_task_and_ledger_guards_drop() {
++    struct WakeOwner {
++        task: Weak<Task>,
++        owner: Weak<NativeActivity>,
++        dropped: Arc<AtomicUsize>,
++        unlocked: Arc<AtomicBool>,
++        reentered: Arc<AtomicUsize>,
++        awakened: Arc<AtomicUsize>,
++    }
++    impl std::task::Wake for WakeOwner {
++        fn wake(self: Arc<Self>) {
++            self.awakened.fetch_add(1, Ordering::SeqCst);
++        }
++    }
++    impl Drop for WakeOwner {
++        fn drop(&mut self) {
++            let task = self.task.upgrade().unwrap();
++            let owner = self.owner.upgrade().unwrap();
++            let task_free = task.state.try_lock().is_ok();
++            let ledger_free = owner.inner.try_lock().is_ok();
++            if task_free && ledger_free {
++                // The actual original observer is safe to reenter; an old
++                // under-lock replacement records failure without wedging tests.
++                if task.observe(false).is_ok() {
++                    self.reentered.fetch_add(1, Ordering::SeqCst);
++                } else {
++                    self.unlocked.store(false, Ordering::SeqCst);
++                }
++            } else {
++                self.unlocked.store(false, Ordering::SeqCst);
++            }
++            self.dropped.fetch_add(1, Ordering::SeqCst);
++        }
++    }
++    let f = CaptureFixture::new();
++    let admission = f.admission();
++    let task = Arc::clone(&admission.task);
++    let (entered, ready) = mpsc::sync_channel(1);
++    let (release, wait) = mpsc::sync_channel(1);
++    let mut reply = admission
++        .spawn(move |job| {
++            entered.send(()).unwrap();
++            wait.recv_timeout(Duration::from_secs(5)).unwrap();
++            job.run()
++        })
++        .unwrap();
++    ready.recv_timeout(Duration::from_secs(5)).unwrap();
++    let dropped = Arc::new(AtomicUsize::new(0));
++    let reentered = Arc::new(AtomicUsize::new(0));
++    let awakened = Arc::new(AtomicUsize::new(0));
++    let unlocked = Arc::new(AtomicBool::new(true));
++    let mut pending = true;
++    let mut drop_counts = Vec::new();
++    for _ in 0..2 {
++        let wake = Waker::from(Arc::new(WakeOwner {
++            task: Arc::downgrade(&task),
++            owner: Arc::downgrade(&f.activity),
++            dropped: Arc::clone(&dropped),
++            unlocked: Arc::clone(&unlocked),
++            reentered: Arc::clone(&reentered),
++            awakened: Arc::clone(&awakened),
++        }));
++        pending &= Pin::new(&mut reply)
++            .poll(&mut Context::from_waker(&wake))
++            .is_pending();
++        drop(wake);
++        drop_counts.push(dropped.load(Ordering::SeqCst));
++    }
++    drop(reply);
++    let observed_drops = dropped.load(Ordering::SeqCst);
++    let observed_reentries = reentered.load(Ordering::SeqCst);
++    let observed_unlocked = unlocked.load(Ordering::SeqCst);
++    release.send(()).unwrap();
++    let view = joined(&task);
++    assert!(pending && observed_unlocked);
++    assert_eq!(drop_counts, vec![0, 1]);
++    assert_eq!(observed_drops, 2);
++    assert_eq!(observed_reentries, 2);
++    assert_eq!(awakened.load(Ordering::SeqCst), 0);
++    assert_eq!(view.original_thread_joined, Some(true));
++    assert_eq!(view.state, State::ReturnedRecoveryRequired);
++    assert_eq!(view.attempts, 1);
++    assert!(task.state.lock().unwrap().result.as_ref().unwrap().is_ok());
++    assert!(Arc::ptr_eq(task.resources.service(), &f.native.service));
++}

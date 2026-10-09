@@ -1,0 +1,68 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "chat_export::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+Private runner staged: 07afa597e7babc1c1d959de05c1bb063b67501c6207121e66d15a16d9d7cfd8b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 38 tests
+test chat_export::activity::tests::active_capacity_refusal_keeps_actual_fresh_work_before_failure_bookkeeping ... ok
+test chat_export::activity::tests::occupied_work_slot_cannot_commit_another_original_or_drop_existing_work ... ok
+test chat_export::activity::tests::original_native_work_is_retained_before_reply_and_second_prepare_is_spent ... ok
+test chat_export::activity::tests::poisoned_original_slot_refuses_before_actual_native_prepare ... ok
+test chat_export::custody_tests::actual_save_retains_output_and_duplicate_native_receipt_cannot_reopen_chooser ... ok
+test chat_export::custody_tests::lost_destination_ack_preserves_exact_ancestor_without_creating_or_adopting_output ... ok
+test chat_export::custody_tests::stopped_fixed_save_preserves_original_created_fd_and_partial_result_without_replay ... ok
+test chat_export::tests::capacity_failure_and_lost_worker_remain_durable_and_do_not_replay ... ok
+test chat_export::tests::committed_intent_cannot_be_observed_before_its_worker_reservation ... ok
+test chat_export::tests::terminal_commit_cannot_reclassify_a_previous_active_snapshot_as_interrupted ... ok
+test chat_export::writer::checkpoints::tests::checkpoint_parts_have_separate_identity_and_manifest_is_last ... ok
+test chat_export::writer::checkpoints::tests::invalid_index_or_byte_budget_refuses_before_first_checkpoint_write ... ok
+test chat_export::writer::checkpoints::tests::legacy_manifest_cannot_claim_selected_bytes_and_changed_prefix_refuses_final_seal ... ok
+test chat_export::writer::retained_tests::failed_and_panicked_postcreate_steps_retain_original_fd_and_ancestor ... ok
+test chat_export::writer::retained_tests::failed_bounded_write_retains_exact_descriptor_partial_progress_and_no_new_file ... ok
+test chat_export::writer::retained_tests::final_identity_failure_keeps_original_fd_after_visible_path_replacement ... ok
+test chat_export::writer::retained_tests::refused_or_reentered_fence_cannot_create_a_second_original ... ok
+test chat_export::writer::tests::altered_prefix_cannot_be_sealed_and_changed_prepared_output_cannot_be_retried ... ok
+test chat_export::writer::tests::bounded_writes_stop_at_fence_and_keep_truthful_partial_archive_bytes ... ok
+test chat_export::writer::tests::canonical_tar_manifest_is_last_with_independent_member_and_archive_accounting ... ok
+test chat_export::writer::tests::exclusive_archive_refuses_existing_file_directory_and_symlink_without_overwrite ... ok
+test chat_export::writer::tests::member_streaming_has_no_aggregate_24mib_export_limit ... ok
+test chat_export::writer::tests::native_file_rows_write_versioned_objects_with_exact_original_identity ... ok
+test chat_export::writer::tests::path_replacement_between_bounded_writes_preserves_the_replacement ... ok
+test chat_export::writer::tests::replacement_after_exclusive_create_never_becomes_the_output_descriptor ... ok
+test chat_export::writer::tests::same_length_final_region_mutations_never_receive_a_saved_receipt ... ok
+test native_activity::chat_export::tests::actual_tls_join_drops_task_and_ledger_locks ... ok
+test native_activity::chat_export::tests::bounded_requests_and_session_originals_cannot_be_evicted_or_bypassed ... ok
+test native_activity::chat_export::tests::changed_kind_scope_or_request_cannot_reuse_original_and_lost_map_blocks ... ok
+test native_activity::chat_export::tests::collection_closes_preextraction_and_postspawn_start_without_losing_handle ... ok
+test native_activity::chat_export::tests::fresh_native_ledger_reads_completed_original_without_recreating_native_work ... ok
+test native_activity::chat_export::tests::lost_reply_keeps_actual_worker_work_and_same_original_receipt ... ok
+test native_activity::chat_export::tests::original_stop_is_independent_of_runtime_slot_and_poisoned_ledger ... ok
+test native_activity::chat_export::tests::reservation_precedes_extraction_and_absent_attempt_cannot_remint ... ok
+test native_activity::chat_export::tests::retained_task_has_no_runtime_or_ledger_cycle ... ok
+test native_activity::chat_export::tests::same_original_service_core_blob_base_and_runtime_are_required ... ok
+test native_activity::chat_export::tests::spawn_failure_and_unwind_keep_unknown_originals_without_replay ... ok
+test native_activity::chat_export::tests::stop_reaches_original_before_runtime_extraction_without_waiting_or_minting_receipt ... ok
+
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 1123 filtered out; finished in 7.06s
+

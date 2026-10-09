@@ -1,0 +1,25 @@
+{
+  "status": "source-only; data peer source review clear; no runtime qualification",
+  "patchSha256": "02c451a187704c5e343ccde0984f1f6a3096f9f0373596052c97ca4d8a564c2c",
+  "newFiles": [
+    {
+      "path": "crates/orchestrator/tests/capture_archive/campaign.rs",
+      "sha256": "19711ac1bd3828eea3d177c1a1eb229e26062204e359e3db8e85f9f894a204f0"
+    },
+    {
+      "path": "docs/capture-crash-campaign.md",
+      "sha256": "49eabba07481c3ecebd96e98607d89a936452059ddaa9f867e9375328641776f"
+    }
+  ],
+  "centralFiles": [
+    {
+      "path": "crates/orchestrator/tests/capture_archive.rs",
+      "baseSha256": "b508979e8bc226b2d774e8ab259e12fc539a97f451ff4d55660a346e00f30f50",
+      "editedSha256": "fe47b50679804c4570426d368ded6d2a368778865dd15621f882687e2657f15a"
+    }
+  ],
+  "testSelectors": [
+    "crash_campaign::seeded_capture_crash_campaign"
+  ],
+  "scope": "Seven controlled original capture SIGKILL boundaries only; no full cross-domain release gate"
+}

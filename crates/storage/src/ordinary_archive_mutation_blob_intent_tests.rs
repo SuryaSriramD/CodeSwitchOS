@@ -227,7 +227,15 @@ fn frozen_content_intent_preserves_manifest_original_without_live_digest() {
         .unwrap()
         .unwrap();
     assert_eq!(first.projection["original"], original_before.projection);
-    assert!(f.store.observe_archive_domain_origins(&gate,&blobs).unwrap().blockers().iter().any(|v|matches!(v,ArchiveDomainAccountingBlocker::UnpublishedMutationBlobIntent{publication_id,..} if *publication_id==publication)));
+    let pending_census = f.store.observe_archive_domain_origins(&gate, &blobs).unwrap_or_else(|error| {
+        let c = f.store.lock().unwrap();
+        let counts: (u64, u64, u64) = c.query_row(
+            "SELECT (SELECT count(*) FROM commands), (SELECT count(*) FROM commands WHERE projection_key='execution.continuity.head.v1'), (SELECT count(*) FROM commands WHERE projection_key LIKE 'ordinary.archive.v1.blocker-page.%')",
+            [], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        ).unwrap();
+        panic!("frozen mutation pending census refused: {error}; original_count={}, receipt_count={}, blocker_page_count={}", counts.0, counts.1, counts.2)
+    });
+    assert!(pending_census.blockers().iter().any(|v| matches!(v, ArchiveDomainAccountingBlocker::UnpublishedMutationBlobIntent { publication_id, .. } if *publication_id == publication)));
     assert_eq!(blobs.put(bytes).unwrap(), expected);
     let receipt = f
         .store

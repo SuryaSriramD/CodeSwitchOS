@@ -1,0 +1,48 @@
+{
+  "scope": "Source only; authored fixtures UNRUN",
+  "patch_sha256": "cb4cb6514fe8a4fab8974f5c2b5d68b4790876c93b273c9d3d4306792f67548c",
+  "new_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_task.rs",
+      "sha256": "f2af96420149abc4793f5f5a46ab16234b62660b89787ae29aede1fb887eb6d3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_task_tests.rs",
+      "sha256": "4b0873cd79b6ab98825bf969d8bd397ea0c9a03cbe15e4710034ced26e471d54"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control/retained_work_tests.rs",
+      "sha256": "725896eff6a3fe394de62fa0d7e67395e0134ddb1c09b4437563b055afd032ca"
+    }
+  ],
+  "central_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity.rs",
+      "sha256": "ee6992dd861b22a2c82b1a24d4ad969d12bc07d48c95c36c4206e732d821e0a0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_workbench.rs",
+      "sha256": "31645c3c1a4bfb56fa5d0d27d2e5edf396cfcf192ffda5413726f96676f4b918"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/source_control.rs",
+      "sha256": "6200828e58f7e43cd2c031f83428b9bc163ceb6862c9979fdb63ab2635bcde63"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/source_control_owner.rs",
+      "sha256": "20bc7df9cbbc52be75c7b85268999476272f98aa69427b277ee0c8be5e787a37"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control/completion.rs",
+      "sha256": "beed78c01de8bc9c2c1b46b1559cd0bd28d2407865a55e45f33797f7972a4179"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control/tests.rs",
+      "sha256": "f23bc086bcf4f6fe04a213a97decd58256469e3d28606ceb2036501cd10b7021"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control.rs",
+      "sha256": "963eb0d144d8044a1ea548481add9206236d9c5dcd0f1139bbfe72166af722f3"
+    }
+  ]
+}

@@ -192,6 +192,7 @@ pub(super) fn start_task(
             );
         }
     }
+    service.original.before_effect(true)?;
     let scope = Scope {
         expected_project_id: request.expected_project_id,
         expected_project_revision: request.expected_project_revision,
@@ -338,6 +339,7 @@ fn recover_original_task(
             )
         })?;
     if original.ack_pending
+        && service.original.before_effect(true).is_ok()
         && !service.stop.load(Ordering::SeqCst)
         && !service.done.load(Ordering::SeqCst)
     {
@@ -382,25 +384,33 @@ fn recover_original_task(
 }
 
 pub(super) fn consume(
-    service: Arc<Service>,
+    service: Weak<Service>,
     coordinator: Arc<CoordinatorService>,
     session: Arc<CoreSession>,
     receiver: mpsc::Receiver<TaskFrame>,
 ) {
     while let Ok(frame) = receiver.recv() {
+        let Some(service) = service.upgrade() else {
+            break;
+        };
         if let Err(error) = retain_and_ack(&service, &coordinator, &session, frame.clone()) {
             pending_frame(&service, &frame, error);
         }
     }
     // A closed private control stream cannot later deliver authoritative task
     // metadata. Retain uncertainty, never infer a child result or settlement.
+    let Some(service) = service.upgrade() else {
+        return;
+    };
     let current = service.task_delivery.lock().ok().and_then(|s| s.clone());
     if let Some(current) = current.filter(|s| !s.terminal_retained) {
         pending(&service, "The original task service control stream closed");
         if current.receipt.revision >= 2 {
             if let Ok(observed_at_ms) = terminal_timestamp_ms() {
                 let input=AppendNativeProcessObservation{event_id:Uuid::new_v4(),project_id:service.binding.project_id,process_run_id:current.receipt.process_run_id,expected_revision:current.receipt.revision,observed_at_ms,data:NativeProcessData::ObservationUnknown{detail:"Original native task service control stream closed before a retained terminal observation".into()}};
-                let _ = coordinator.append_native_launcher_observation(&session, &input);
+                if service.original.before_effect(false).is_ok() {
+                    let _ = coordinator.append_native_launcher_observation(&session, &input);
+                }
             }
         }
     }
@@ -427,6 +437,7 @@ fn retain_and_ack(
     if frame.run_id != current.receipt.process_run_id {
         return Err("Task metadata belongs to a different native run".into());
     }
+    service.original.before_effect(false)?;
     let receipt = coordinator
         .append_packaged_task_observation(
             session,
@@ -516,11 +527,14 @@ fn write_ack(service: &Service, value: &serde_json::Value) -> Result<(), String>
             _ => return Err("Task acknowledgment input is unavailable".into()),
         }
     };
+    let input = input.as_mut().ok_or("Original task input is closed")?;
     let mut offset = 0;
     while offset < bytes.len() {
         if Instant::now() >= deadline {
             return Err("Task acknowledgment delivery is pending".into());
         }
+        // Fixed original metadata ACK only; no positive process request.
+        service.original.before_effect(false)?;
         match input.write(&bytes[offset..]) {
             Ok(0) => return Err("Task control stream closed".into()),
             Ok(n) => offset += n,

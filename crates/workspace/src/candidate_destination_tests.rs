@@ -624,3 +624,31 @@ fn unsupported_node_substitution_between_passes_returns_no_sample() {
     });
     assert!(matches!(f.observe(&m), Err(Error::SourceChanged)));
 }
+
+#[test]
+fn actual_application_git_binding_retains_nested_deadline_and_refuses_untracked_overflow() {
+    let f = Fixture::new();
+    let root = Root::open(&f.root).unwrap();
+    let owner = crate::NativeReviewTimers::new();
+    let scope = owner.enter().unwrap();
+    let options = VolumeOperationOptions::default();
+    let expected = application_git_binding(&root, &options).unwrap();
+    assert_eq!(owner.retained_timer_count(), 1);
+    assert_eq!(expected.len(), 64);
+    assert!(!owner.join_finished().unwrap());
+    // Each finished nested read still has its exact original timer handle in
+    // this collector; capacity never falls back to an untracked spawn.
+    for count in 2..=64 {
+        assert_eq!(application_git_binding(&root, &options).unwrap(), expected);
+        assert_eq!(owner.retained_timer_count(), count);
+    }
+    assert!(application_git_binding(&root, &options).is_err());
+    assert_eq!(owner.retained_timer_count(), 64);
+    drop(scope);
+    let end = Instant::now() + Duration::from_secs(3);
+    while !owner.join_finished().unwrap() {
+        assert!(Instant::now() < end);
+        std::thread::yield_now();
+    }
+    assert!(!options.cancellation.is_cancelled());
+}

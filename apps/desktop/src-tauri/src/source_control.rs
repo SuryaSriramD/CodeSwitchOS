@@ -1,6 +1,6 @@
 //! Native Git jobs retain application ownership independently of renderer futures.
 use super::{DesktopRuntime, DesktopState};
-use crate::native_activity::{workbench, Family};
+use crate::native_activity::{scm_task, workbench, Family};
 use codeswitch_orchestrator::{
     execution::CoreSession, service::CoordinatorService, source_control::*,
 };
@@ -10,7 +10,7 @@ use uuid::Uuid;
 #[path = "source_control_owner_tests.rs"]
 mod owner_tests;
 #[path = "source_control_owner.rs"]
-mod owners;
+pub(crate) mod owners;
 #[path = "source_control_recovery_completion.rs"]
 mod recovery_completion;
 pub(crate) use recovery_completion::NativeScmRecoveryCompletion;
@@ -135,10 +135,7 @@ pub async fn start_source_control_operation(
         }).await.map_err(|_| "Original Git inspection was interrupted".to_string())?,
         workbench::Admission::New(pending) => {
             let activity = pending.bind_runtime(&runtime)?;
-            tauri::async_runtime::spawn_blocking(move || {
-                let owner = activity_backend(activity.resources())?;
-                start_with_activity(owner, request, owners::registry(), Some(activity))
-            }).await.map_err(|_| "Git start reply was interrupted. Poll the original request ID; do not start it again.".to_string())?
+            scm_task::start(activity, request).await
         }
     }
 }
@@ -150,6 +147,7 @@ fn start_with_registry(
 ) -> Result<ScmOperation, String> {
     start_with_activity(owner, request, registry, None)
 }
+#[cfg(test)]
 fn start_with_activity(
     owner: Backend,
     request: ScmOperationRequest,
@@ -229,6 +227,13 @@ pub async fn get_source_control_operation(
     state: State<'_, DesktopState>,
     request: ScmOperationLookup,
 ) -> Result<Option<ScmOperation>, String> {
+    if let Some(task) = scm_task::original(&state.native_activity, request.request_id)? {
+        // The exact original retains Work/completion/thread independently of IPC.
+        // Never reconstruct or resubmit it from saved phase or current Git state.
+        // This bounded original receipt call is synchronous: cancellation of the
+        // IPC waiter cannot detach another Store writer with no retained handle.
+        return task.inspect(&request);
+    }
     let registry = owners::registry();
     if let Some(resources) = owners::resources(&registry, request.request_id) {
         // Original evidence/cleanup stays available while new admission is closed.

@@ -1,0 +1,30 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-providers",
+    "--lib",
+    "runner::retained_cleanup::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_providers-9c59a650770eb83f)
+
+running 3 tests
+test runner::retained_cleanup::tests::borrowed_success_keeps_original_child_record_and_exact_drained_output ... ok
+test runner::retained_cleanup::tests::grace_read_failure_still_kills_ignoring_original_and_preserves_first_error ... ok
+test runner::retained_cleanup::tests::read_failure_after_wait_keeps_reaped_original_and_never_reopens_signaling ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 137 filtered out; finished in 0.02s
+

@@ -1,0 +1,20 @@
+{
+  "scope": "source-only; tests authored and UNRUN",
+  "central_patch_sha256": "a2dfce8727b807f14c0c51bbbed7999a82fdba3bb6b745f0fe4967c1c0153a51",
+  "new_files": [
+    {
+      "path": "crates/workspace/src/source_control_process_owner.rs",
+      "sha256": "61b515b35c489e62aed424d2c679d7ff71feacb2034f3fd4ac5b848903b62afa"
+    },
+    {
+      "path": "crates/workspace/src/source_control_process_owner_tests.rs",
+      "sha256": "22b7d4200e945649a6822491ab4fd45eccd70253f648654a369c14564d12967f"
+    }
+  ],
+  "central_files": [
+    {
+      "path": "crates/workspace/src/source_control_process.rs",
+      "sha256": "6e2f306ffc9100bf8da7e4b2778bd7db278d14be5915900f52407d86a4b65c1a"
+    }
+  ]
+}

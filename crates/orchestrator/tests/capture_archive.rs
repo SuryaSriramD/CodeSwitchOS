@@ -1085,3 +1085,7 @@ fn malformed_requests_fail_before_source_or_blob_io_and_capture_limits_are_enfor
 
 #[path = "capture_archive/inventory.rs"]
 mod inventory;
+
+#[cfg(feature = "fixture-dispatch")]
+#[path = "capture_archive/campaign.rs"]
+mod crash_campaign;

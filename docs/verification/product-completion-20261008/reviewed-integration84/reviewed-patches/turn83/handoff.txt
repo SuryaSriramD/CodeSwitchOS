@@ -1,0 +1,6 @@
+Archive turn/reply attempt83 fixture repair — source only
+Patch SHA256: 04cc96bf780e8bcf70e6666151e0f37785661a12d58c45dc927a8f51c5a4248e
+Two existing test files only. Native hunk root-reviewed; final native+desktop package execution-reviewed; rustfmt + dry-run, no native jobs.
+Actual original83failure preserved in central logs. Oversized setup published two8MiB blobs under an8MiB aggregate; now two1MiB source bodies fit,42real700KB SQL reads spend the same read32MiB counter before deleted repeatedturn. Five-second budget and final exact error/no-file-open assertion unchanged.
+Mutable request head loss is not original receipt loss: protected claim tree points to immutable command. Both native and actual desktop Reply now positively recover that unchanged original without writes/provider ownership; then delete actual original command while retaining turn/index/legacy/inventory/Q and preserve negative projection/refusal assertions.
+Selectors in manifest. Runtime results still pending central job.

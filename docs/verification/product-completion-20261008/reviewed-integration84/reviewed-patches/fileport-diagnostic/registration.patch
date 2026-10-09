@@ -1,0 +1,157 @@
+--- a/crates/providers/src/ordinary_endpoint_fileport_probe.c
++++ b/crates/providers/src/ordinary_endpoint_fileport_probe.c
+@@ -28,26 +28,38 @@
+     if (info->si_pid == 0) return 0;
+     return info->si_pid == *owned ? 1 : -1;
+ }
++/* Fixed diagnostic values only: 1=reaped, 2=deadline, 3=ECHILD,
++ * 4=other wait error, 5=clock unavailable. No identities leave this function. */
+ static int reap(pid_t *owned, int *status) {
+     uint64_t start = now_ms();
+-    while (*owned > 0 && start != 0 && now_ms() - start < CS_PROBE_WAIT_MS) {
++    if (start == 0) return 5;
++    while (*owned > 0 && now_ms() - start < CS_PROBE_WAIT_MS) {
+         pid_t got = waitpid(*owned, status, WNOHANG);
+         if (got == *owned) { *owned = -1; return 1; }
+         if (got < 0 && errno != EINTR) {
+-            if (errno == ECHILD) *owned = -1;
+-            return 0;
++            if (errno == ECHILD) { *owned = -1; return 3; }
++            return 4;
+         }
+         struct timespec delay = {0, 1000000};
+         nanosleep(&delay, NULL);
+     }
+-    return 0;
++    return 2;
+ }
++/* Decimal O/S/R records fixed observation, signal and reap stages. Cleanup
++ * still attempts the same operations in the same order and with the same bound.
++ * O:0=owned,1=lost/error,2=interrupted; S:0=not attempted,1=sent,2=ESRCH,3=error.
++ * R uses reap's fixed result (zero means not attempted). */
+ static int stop_group(pid_t *owned) {
+     siginfo_t info;
+-    if (owned_exit(owned, &info) < 0) return 0;
+-    int signalled = kill(-*owned, SIGKILL) == 0 || errno == ESRCH;
++    int observation = owned_exit(owned, &info);
++    if (observation < 0) return observation == -2 ? 200 : 100;
++    int signal_stage;
++    if (kill(-*owned, SIGKILL) == 0) signal_stage = 1;
++    else signal_stage = errno == ESRCH ? 2 : 3;
+     int status = 0;
+-    return reap(owned, &status) && signalled;
++    int reap_stage = reap(owned, &status);
++    if (reap_stage == 1 && signal_stage != 3) return 0;
++    return signal_stage * 10 + reap_stage;
+ }
+ 
+ int codeswitch_fileport_probe_parent(const char *executable, int mode) {
+@@ -85,7 +97,7 @@
+                 // reaped on every successful branch; no descendant is inferred
+                 // settled from an arbitrary process's exit code.
+                 int status = 0;
+-                if (reap(&child, &status) && WIFEXITED(status) && WEXITSTATUS(status) == 0)
++                if (reap(&child, &status) == 1 && WIFEXITED(status) && WEXITSTATUS(status) == 0)
+                     return 0;
+                 result = 66;
+                 break;
+@@ -99,6 +111,11 @@
+     }
+     // Unexpected exit/timeout stays failure. Clean the retained original group
+     // before reaping the leader, and never signal a lost/reaped numeric PID.
+-    if (child > 0 && !stop_group(&child)) return 68;
++    if (child > 0) {
++        int cleanup = stop_group(&child);
++        // Preserve the original failure and fixed cleanup substages together.
++        // This cannot convert any unsuccessful branch into a passing probe.
++        if (cleanup != 0) return 100000 + result * 1000 + cleanup;
++    }
+     return result;
+ }
+--- a/crates/providers/src/ordinary_endpoint_fileport_probe.rs
++++ b/crates/providers/src/ordinary_endpoint_fileport_probe.rs
+@@ -13,7 +13,30 @@
+         // bootstrap remains intact and no app/Rust registered table changes.
+         let executable = CString::new(env!("CODESWITCH_FILEPORT_PROBE_FIXTURE")).unwrap();
+         let result = unsafe { codeswitch_fileport_probe_parent(executable.as_ptr(), mode) };
+-        let stage = match result {
++        let stage = diagnostic(result);
++        assert_eq!(
++            result, 0,
++            "fixed fileport probe failed at {stage}; no containment qualification"
++        );
++    }
++
++    fn stage_name(result: i32) -> &'static str {
++        match result {
++            10 => "standalone initial mode/thread check failed",
++            11 => "assigned IPv4 control unavailable",
++            12 => "fixture receive-right allocation failed",
++            13 => "fixture send-reference creation failed",
++            17 => "original transfer version validation failed",
++            18 => "malformed transfer unexpectedly had the accepted version",
++            19 => "original fileport socket validation failed",
++            20 => "original inner child kill/reap failed",
++            21 => "original socket identity after inner child exit differed",
++            22 => "occupied-port competitor control failed",
++            23 => "original fileport descriptor conversion failed",
++            24 => "converted original socket identity differed",
++            25 => "released-port competitor control failed",
++            26 => "inner child cleanup failed",
++            27 => "fixture receive/send reference cleanup failed",
+             31 => "receive timed out",
+             32 => "receive message exceeds fixed bound",
+             33 => "receive failed",
+@@ -43,11 +66,48 @@
+             67 => "standalone exited unexpectedly",
+             68 => "standalone original group cleanup failed",
+             _ => "other fixed probe stage",
++        }
++    }
++    fn diagnostic(result: i32) -> String {
++        if !(100000..168000).contains(&result) {
++            return stage_name(result).into();
++        }
++        let encoded = result - 100000;
++        let original = encoded / 1000;
++        let cleanup = encoded % 1000;
++        let observation = match cleanup / 100 {
++            0 => "retained original observed",
++            1 => "original observation lost or failed",
++            2 => "original observation interrupted",
++            _ => "invalid observation diagnostic",
+         };
+-        assert_eq!(
+-            result, 0,
+-            "fixed fileport probe failed at {stage}; no containment qualification"
+-        );
++        let signal = match cleanup % 100 / 10 {
++            0 => "group signal not attempted",
++            1 => "group signal sent",
++            2 => "group signal reported ESRCH",
++            3 => "group signal failed",
++            _ => "invalid signal diagnostic",
++        };
++        let reap = match cleanup % 10 {
++            0 => "reap not attempted",
++            1 => "original reaped",
++            2 => "reap deadline exceeded",
++            3 => "reap reported ECHILD",
++            4 => "reap failed",
++            5 => "reap clock unavailable",
++            _ => "invalid reap diagnostic",
++        };
++        format!(
++            "{}; cleanup: {observation}; {signal}; {reap}",
++            stage_name(original)
++        )
++    }
++
++    #[test]
++    fn cleanup_diagnostic_preserves_the_original_failure_and_fixed_substages() {
++        assert_eq!(diagnostic(131012), "receive timed out; cleanup: retained original observed; group signal sent; reap deadline exceeded");
++        assert_eq!(diagnostic(145100), "receive exceeds bound with a different declared inline size; cleanup: original observation lost or failed; group signal not attempted; reap not attempted");
++        assert_eq!(diagnostic(164033), "standalone outer deadline exceeded; cleanup: retained original observed; group signal failed; reap reported ECHILD");
+     }
+ 
+     #[test]

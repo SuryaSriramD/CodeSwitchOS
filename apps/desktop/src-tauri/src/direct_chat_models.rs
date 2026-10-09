@@ -141,6 +141,7 @@ fn identity_stamp(tools: &Tools, provider: ChatProvider) -> String {
 }
 impl ChatService {
     pub(super) fn models(&self, request: ModelsRequest) -> Result<Models> {
+        self.require_legacy_source()?;
         let mut cache = self
             .model_cache
             .lock()
@@ -498,6 +499,7 @@ pub struct Catalogue {
 }
 impl ChatService {
     pub(super) fn catalogue(&self, request: CatalogueRequest) -> Result<Catalogue> {
+        self.require_legacy_source()?;
         if let Some(id) = &request.conversation_id {
             uuid(id)?;
         }

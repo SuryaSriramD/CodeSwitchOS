@@ -256,6 +256,7 @@ impl ChatService {
         &self,
         key: pending::PendingKey,
     ) -> Result<()> {
+        self.require_archive_current()?;
         let mut runtime = self
             .archive_runtime
             .lock()
@@ -283,6 +284,7 @@ impl ChatService {
         turn: &str,
         change: impl FnOnce(&mut Turn),
     ) -> Result<()> {
+        self.require_archive_current()?;
         // This independent metadata map contains original evidence provenance,
         // not a history fallback. Release Inner before archive -> pending locks.
         let inherited = self
@@ -317,6 +319,7 @@ impl ChatService {
         conversation: &str,
         turn: &str,
     ) -> Result<()> {
+        self.require_archive_current()?;
         let mut runtime = self
             .archive_runtime
             .lock()

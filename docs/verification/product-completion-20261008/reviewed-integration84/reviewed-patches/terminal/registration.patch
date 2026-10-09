@@ -1,0 +1,127 @@
+--- a/apps/desktop/src-tauri/src/ide_terminal_start.rs
++++ b/apps/desktop/src-tauri/src/ide_terminal_start.rs
+@@ -1226,6 +1226,89 @@
+         }
+     }
+     #[test]
++    fn actual_attempted_spawn_error_keeps_original_writer_and_cannot_be_replayed() {
++        use std::os::unix::fs::PermissionsExt;
++        let f = Fixture::new();
++        let broker = IdeWorkspaceBroker::default();
++        let request = request(&f);
++        let program = f.root.join("unstartable-terminal");
++        std::fs::write(
++            &program,
++            "#!/codeswitch-disposable-missing-interpreter\nexit 0\n",
++        )
++        .unwrap();
++        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o700)).unwrap();
++        let command = CommandBuilder::new(&program);
++        let argv = command_argv(&command).unwrap();
++        let (original, fresh) = broker.register_start(&request, Some(argv.clone())).unwrap();
++        let error = broker
++            .start_registered(
++                f.backend(),
++                request.clone(),
++                Arc::clone(&original),
++                fresh,
++                Some(command),
++            )
++            .unwrap_err();
++        assert!(error.contains("cleanup is unproven"), "{error}");
++        assert_eq!(original.gate.load(Ordering::SeqCst), SPAWN_COMMITTED);
++        {
++            let retained = original.retained.lock().unwrap();
++            let retained = retained.as_ref().unwrap();
++            assert!(
++                !retained.no_child_proven && retained.child.is_none() && retained.writer.is_some()
++            );
++        }
++        assert!(!original.failed_start_settled() && !original.evictable());
++        let observed = broker.recover_request(&f.backend, request.clone()).unwrap();
++        assert!(!observed.failed_start_settled);
++        assert!(observed
++            .history
++            .unwrap()
++            .observations
++            .iter()
++            .any(|entry| matches!(entry.data, NativeProcessData::SpawnFailed { .. })));
++        assert!(original
++            .retained
++            .lock()
++            .unwrap()
++            .as_ref()
++            .unwrap()
++            .writer
++            .is_some());
++        let (again, fresh) = broker.register_start(&request, Some(argv)).unwrap();
++        assert!(!fresh && Arc::ptr_eq(&again, &original));
++        assert!(broker
++            .start_registered(
++                f.backend(),
++                request.clone(),
++                again,
++                fresh,
++                Some(CommandBuilder::new(&program))
++            )
++            .is_err());
++        assert!(f
++            .backend
++            .service
++            .reserve_direct_chat_writer(
++                &f.backend.session,
++                f.scope.expected_project_id,
++                f.scope.expected_project_revision,
++                Uuid::new_v4()
++            )
++            .is_err());
++        assert!(stop(&broker, &request).stop_requested);
++        assert!(original
++            .retained
++            .lock()
++            .unwrap()
++            .as_ref()
++            .unwrap()
++            .writer
++            .is_some());
++    }
++
++    #[test]
+     fn shutdown_waits_for_original_after_spawn_commit_and_vetoes_unattempted_os_spawn() {
+         let f = Fixture::new();
+         let broker = Arc::new(IdeWorkspaceBroker::default());
+--- a/apps/desktop/src-tauri/src/ide_workspace.rs
++++ b/apps/desktop/src-tauri/src/ide_workspace.rs
+@@ -1640,6 +1640,11 @@
+         let child = match spawned {
+             Ok(child) => child,
+             Err(error) => {
++                let error = if spawn_attempted {
++                    format!("{error}. Terminal spawn was attempted; cleanup is unproven. The original writer remains held for recovery.")
++                } else {
++                    error
++                };
+                 let data = if spawn_attempted {
+                     NativeProcessData::SpawnFailed {
+                         detail: error.clone(),
+@@ -1651,14 +1656,17 @@
+                 };
+                 let _ = metadata.observe(data);
+                 let _ = metadata.finish_before_launch();
+-                let settled = backend.finish(&writer, true);
++                // A library Err may follow fork/TTY/startup effects. No Child
++                // result is not proof of no effect. Only the explicit native
++                // pre-attempt branch may settle this writer.
++                let released = !spawn_attempted && backend.finish(&writer, true).is_ok();
+                 terminal.done.store(true, Ordering::SeqCst);
+                 original.retain_failure(FailedStart {
+                     backend,
+                     evidence: None,
+-                    writer: settled.is_err().then_some(writer),
++                    writer: (!released).then_some(writer),
+                     child: None,
+-                    no_child_proven: true,
++                    no_child_proven: !spawn_attempted,
+                     detail: error.clone(),
+                 });
+                 return Err(error);

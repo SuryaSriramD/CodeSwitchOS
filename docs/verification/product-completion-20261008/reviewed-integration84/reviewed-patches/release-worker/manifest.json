@@ -1,0 +1,71 @@
+{
+  "status": "source-only; root and data scoped source reviews clear; seven authored tests UNRUN",
+  "base": "root3a83ca1 files read directly during native83 freeze; no Git",
+  "patch_sha256": "a6c4e352af279739a3d828b99089aac95bc71c97702008a953aab0364fa86fdb",
+  "new_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/release_update_worker.rs",
+      "sha256": "d190d31c85aedc7362d39e3fddb20fc5f9943f4b685226f6ab4dd2afe628727f"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_update_worker_download_tests.rs",
+      "sha256": "ba913f9843f7f5db40f005864d9e01bc0dc22b9c95c9ce1ce52ba647641e5832"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_update_worker_tests.rs",
+      "sha256": "7eeca1e21951f4ea5a8dbc39885249aac6fcb5d612ff111de4b9f235d86fc21a"
+    },
+    {
+      "path": "docs/release-original-worker-handoffs.md",
+      "sha256": "231cdb96ab59789d2a878a61bab7757b89a42e55a78ccba82da0c8396423a4f6"
+    }
+  ],
+  "shared_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_release_download.rs",
+      "base_sha256": "d2bfc7ea7b913163328e71d4e089c281eece5d41b4ca95997a80aae6d9fb9677",
+      "sha256": "77fbc185bac5fca3ed201d55e2c3f3d595826ee31246b6b2d6ef75ae3384af32"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_release_update.rs",
+      "base_sha256": "b2811df71571461932d82f79e98d2538ba052d156507fa5c1ff9247b5deb70e5",
+      "sha256": "b24d05f7e1b77b5cf618207c55db7689785c94663eb40ab66f07e3c3bb72dce9"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_update_broker.rs",
+      "base_sha256": "0da14f7962f85371fa66fb75a1b31b1e5746097278d02a9a11b11c59c3ac0c67",
+      "sha256": "c9ef89558ebbe49f2adab173a4bf8084defa4dc6037219e29308fed4b5180fb2"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_update_download.rs",
+      "base_sha256": "c411b0fb9735b8e8da593003809565ea03df3a15ec095fba62e3a6573815d7b6",
+      "sha256": "4f71b3885ec25f49be4308f91aefcc4955bfc1debc1674cfe0fe17bcc4893337"
+    }
+  ],
+  "selectors": [
+    {
+      "package": "codeswitch-desktop",
+      "selector": "release_update_broker::worker::tests::",
+      "authored": 4
+    },
+    {
+      "package": "codeswitch-desktop",
+      "selector": "release_update_broker::download::worker_custody_tests::",
+      "authored": 3
+    },
+    {
+      "package": "codeswitch-desktop",
+      "selector": "release_update_broker::",
+      "compatibility": true
+    },
+    {
+      "package": "codeswitch-desktop",
+      "selector": "native_activity::release_update::",
+      "compatibility": true
+    }
+  ],
+  "reviews": [
+    "Root: exact original gate spans handle retention/latch; join outside broker/thread locks; no scoped blocker.",
+    "Data: exact attempted ticket/resources/slot, spent spawn, handle-before-latch, joining state, independent Stop and seven fixture bodies; no scoped blocker."
+  ]
+}

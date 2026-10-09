@@ -51,6 +51,7 @@ struct Record {
 }
 /// Owned work is issued once after durable reservation. No Clone/Deserialize.
 pub struct SourceControlWork {
+    attempted: bool,
     engine: GitEngine,
     repository: GitRepository,
     record: Record,
@@ -391,6 +392,7 @@ impl CoordinatorService {
         Ok(SourceControlPrepared {
             operation: view,
             work: Some(SourceControlWork {
+                attempted: false,
                 engine,
                 repository,
                 record,

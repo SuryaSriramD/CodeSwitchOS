@@ -1,0 +1,27 @@
+{
+  "scope": "Source-only production; five collector unit fixtures passed on exact temporary copies; no native campaign run",
+  "dependency": "capture-crash-campaign02c451a1 plus existing claims campaign",
+  "patch_sha256": "d306784f0d787c61968a16b2b17d4f2bdb541bc27f293c920fdf6014dcd3e69a",
+  "new_files": [
+    {
+      "path": "scripts/crash-campaign.mjs",
+      "sha256": "9c1e79bef98fe87f4d49d7191bd98b9f1ab33497d8832ba9dfd2b4c90f0c5192"
+    },
+    {
+      "path": "scripts/crash-campaign.test.mjs",
+      "sha256": "69153e4e7879b5eff3679cfa7b5f0ed9394ab9482424ee0f74eb22bdc062b52e"
+    },
+    {
+      "path": "docs/crash-campaign-orchestration.md",
+      "sha256": "2f6f269ea9c67cef046553dba7e666570ca22f3e51055c1afb5c1039095665cf"
+    }
+  ],
+  "central_files": [
+    {
+      "path": "package.json",
+      "sha256": "7ef3fce60fc86ac78743aca896e4f4f64aa246e33e61c40fdb4c628d21308ae2"
+    }
+  ],
+  "test_selector": "node --test scripts/crash-campaign.test.mjs",
+  "review": "Root and data source reviews clear; original native80 seven-claim plan/summary validated without rerun"
+}

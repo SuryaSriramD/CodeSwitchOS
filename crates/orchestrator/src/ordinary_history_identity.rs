@@ -24,7 +24,7 @@ impl CoordinatorService {
         observed
     }
 }
-fn identity(
+pub(super) fn identity(
     project: Uuid,
     selected: Uuid,
     read: RequestClaimInspection,

@@ -1,0 +1,27 @@
+{
+  "name": "archive-submit-desktop",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::store_fixture::submit_recovery_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T14:18:46.244Z",
+  "finishedAt": "2026-10-09T14:22:06.380Z",
+  "durationMs": 200135,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "2396bb84ee2761507ee99dfc3bcc2d8abff9de5723617b088086612905eb9421",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

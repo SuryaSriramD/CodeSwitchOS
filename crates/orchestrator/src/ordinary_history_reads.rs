@@ -176,17 +176,9 @@ impl CoordinatorService {
         kind: ArchiveDomainKind,
         id: Uuid,
     ) -> Result<ArchiveRecordRead<ArchiveDomainView>> {
-        if id.is_nil() {
-            return Err(invalid("Choose an exact history record."));
-        }
-        let gate = self.store.dispatch_guard().map_err(persist)?;
-        self.ordinary_history_scope(session, &[project])?;
-        let value = self
-            .store
-            .read_archive_domain(&gate, blobs, kind, project, id)
-            .map_err(persist)?;
-        self.ordinary_history_scope(session, &[project])?;
-        Ok(value)
+        self.ordinary_history_auxiliary_read(session, blobs, project, kind, id, |value| {
+            Ok(value.clone())
+        })
     }
 
     /// Reading an older question's original cannot depend on the current latest
@@ -205,10 +197,30 @@ impl CoordinatorService {
             ));
         }
         let gate = self.store.dispatch_guard().map_err(persist)?;
+        self.ordinary_history_original_view_with_dispatch(
+            &gate,
+            session,
+            blobs,
+            project,
+            conversation,
+            request,
+        )
+    }
+
+    pub(super) fn ordinary_history_original_view_with_dispatch(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard,
+        session: &CoreSession,
+        blobs: &BlobStore,
+        project: Uuid,
+        conversation: Uuid,
+        request: Uuid,
+    ) -> Result<ArchiveRecordRead<OrdinaryHistoryOriginalView>> {
+        self.store.validate_dispatch_guard(gate).map_err(persist)?;
         self.ordinary_history_scope(session, &[project])?;
         let header = match self
             .store
-            .read_archive_conversation(&gate, blobs, project, conversation)
+            .read_archive_conversation(gate, blobs, project, conversation)
             .map_err(persist)?
         {
             ArchiveRecordRead::Present(value) => value,
@@ -218,7 +230,7 @@ impl CoordinatorService {
         };
         let original = self
             .store
-            .read_ordinary_archive_request_with_dispatch(&gate, blobs, project, request)
+            .read_ordinary_archive_request_with_dispatch(gate, blobs, project, request)
             .map_err(persist)?;
         let identity = match &original {
             ExactRequestRead::Present { request, turn, .. }
@@ -339,3 +351,6 @@ impl CoordinatorService {
 #[cfg(test)]
 #[path = "ordinary_history_reads_tests.rs"]
 pub(super) mod tests;
+
+#[path = "ordinary_history_auxiliary_read.rs"]
+mod auxiliary_read;

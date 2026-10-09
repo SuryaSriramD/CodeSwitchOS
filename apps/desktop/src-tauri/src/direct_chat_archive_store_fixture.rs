@@ -275,7 +275,14 @@ impl Fixture {
             blobs,
         };
         let pending_publications = pending::PendingPublications::new(&backend).unwrap();
+        let storage_source = super::service::StorageSource::Archive(
+            backend
+                .service
+                .ordinary_history_mode(&backend.session)
+                .unwrap(),
+        );
         let chat = ChatService {
+            storage_source,
             backend,
             pending_publications: Arc::new(Mutex::new(pending_publications)),
             _publication_owner: crate::native_activity::archive_publications::Owner::fixture(),
@@ -700,3 +707,9 @@ mod checkpoint_search_tests;
 
 #[path = "direct_chat_archive_submit_recovery_tests.rs"]
 mod submit_recovery_tests;
+
+#[path = "direct_chat_archive_service_tests.rs"]
+mod service_tests;
+
+#[path = "direct_chat_archive_auxiliary_read_tests.rs"]
+mod auxiliary_read_tests;

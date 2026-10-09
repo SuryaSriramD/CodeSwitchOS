@@ -28,26 +28,38 @@ static int owned_exit(pid_t *owned, siginfo_t *info) {
     if (info->si_pid == 0) return 0;
     return info->si_pid == *owned ? 1 : -1;
 }
+/* Fixed diagnostic values only: 1=reaped, 2=deadline, 3=ECHILD,
+ * 4=other wait error, 5=clock unavailable. No identities leave this function. */
 static int reap(pid_t *owned, int *status) {
     uint64_t start = now_ms();
-    while (*owned > 0 && start != 0 && now_ms() - start < CS_PROBE_WAIT_MS) {
+    if (start == 0) return 5;
+    while (*owned > 0 && now_ms() - start < CS_PROBE_WAIT_MS) {
         pid_t got = waitpid(*owned, status, WNOHANG);
         if (got == *owned) { *owned = -1; return 1; }
         if (got < 0 && errno != EINTR) {
-            if (errno == ECHILD) *owned = -1;
-            return 0;
+            if (errno == ECHILD) { *owned = -1; return 3; }
+            return 4;
         }
         struct timespec delay = {0, 1000000};
         nanosleep(&delay, NULL);
     }
-    return 0;
+    return 2;
 }
+/* Decimal O/S/R records fixed observation, signal and reap stages. Cleanup
+ * still attempts the same operations in the same order and with the same bound.
+ * O:0=owned,1=lost/error,2=interrupted; S:0=not attempted,1=sent,2=ESRCH,3=error.
+ * R uses reap's fixed result (zero means not attempted). */
 static int stop_group(pid_t *owned) {
     siginfo_t info;
-    if (owned_exit(owned, &info) < 0) return 0;
-    int signalled = kill(-*owned, SIGKILL) == 0 || errno == ESRCH;
+    int observation = owned_exit(owned, &info);
+    if (observation < 0) return observation == -2 ? 200 : 100;
+    int signal_stage;
+    if (kill(-*owned, SIGKILL) == 0) signal_stage = 1;
+    else signal_stage = errno == ESRCH ? 2 : 3;
     int status = 0;
-    return reap(owned, &status) && signalled;
+    int reap_stage = reap(owned, &status);
+    if (reap_stage == 1 && signal_stage != 3) return 0;
+    return signal_stage * 10 + reap_stage;
 }
 
 int codeswitch_fileport_probe_parent(const char *executable, int mode) {
@@ -85,7 +97,7 @@ int codeswitch_fileport_probe_parent(const char *executable, int mode) {
                 // reaped on every successful branch; no descendant is inferred
                 // settled from an arbitrary process's exit code.
                 int status = 0;
-                if (reap(&child, &status) && WIFEXITED(status) && WEXITSTATUS(status) == 0)
+                if (reap(&child, &status) == 1 && WIFEXITED(status) && WEXITSTATUS(status) == 0)
                     return 0;
                 result = 66;
                 break;
@@ -99,6 +111,11 @@ int codeswitch_fileport_probe_parent(const char *executable, int mode) {
     }
     // Unexpected exit/timeout stays failure. Clean the retained original group
     // before reaping the leader, and never signal a lost/reaped numeric PID.
-    if (child > 0 && !stop_group(&child)) return 68;
+    if (child > 0) {
+        int cleanup = stop_group(&child);
+        // Preserve the original failure and fixed cleanup substages together.
+        // This cannot convert any unsuccessful branch into a passing probe.
+        if (cleanup != 0) return 100000 + result * 1000 + cleanup;
+    }
     return result;
 }

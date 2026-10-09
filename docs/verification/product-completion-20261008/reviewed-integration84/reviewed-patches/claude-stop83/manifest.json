@@ -1,0 +1,11 @@
+{
+  "new_files": [],
+  "central_files": [
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_claude_tests.rs",
+      "base_sha256": "b058cd05959c17a012ed26d2203f3315594fa39f0c991ea1a4f269997e84bac2",
+      "edited_sha256": "1f76ea736e2b47c904d6313b00961b2a87ce0280fc040816c6d65fe0e7e940d3"
+    }
+  ],
+  "patch_sha256": "1e238402c7518c4e1cde35ae277639b4904db2e0ea17928114ea3324469fc08e"
+}

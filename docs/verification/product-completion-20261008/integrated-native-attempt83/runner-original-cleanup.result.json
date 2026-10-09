@@ -1,0 +1,27 @@
+{
+  "name": "runner-original-cleanup",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-providers",
+    "--lib",
+    "runner::original_cleanup::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T14:05:17.406Z",
+  "finishedAt": "2026-10-09T14:05:17.841Z",
+  "durationMs": 434,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "5bd40903010066dcfde053075ab8fa608b3f57b9bdadec889a2c01802b3ed1b5",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

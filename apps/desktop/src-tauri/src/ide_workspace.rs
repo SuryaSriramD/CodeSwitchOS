@@ -53,7 +53,7 @@ use terminal_start::{FailedStart, OriginalStart, SettledFailure};
 mod watch;
 pub use watch::*;
 #[path = "ide_services.rs"]
-mod services;
+pub(crate) mod services;
 pub use services::*;
 
 const FILE_LIMIT: usize = 1024 * 1024;
@@ -1640,6 +1640,11 @@ impl IdeWorkspaceBroker {
         let child = match spawned {
             Ok(child) => child,
             Err(error) => {
+                let error = if spawn_attempted {
+                    format!("{error}. Terminal spawn was attempted; cleanup is unproven. The original writer remains held for recovery.")
+                } else {
+                    error
+                };
                 let data = if spawn_attempted {
                     NativeProcessData::SpawnFailed {
                         detail: error.clone(),
@@ -1651,14 +1656,17 @@ impl IdeWorkspaceBroker {
                 };
                 let _ = metadata.observe(data);
                 let _ = metadata.finish_before_launch();
-                let settled = backend.finish(&writer, true);
+                // A library Err may follow fork/TTY/startup effects. No Child
+                // result is not proof of no effect. Only the explicit native
+                // pre-attempt branch may settle this writer.
+                let released = !spawn_attempted && backend.finish(&writer, true).is_ok();
                 terminal.done.store(true, Ordering::SeqCst);
                 original.retain_failure(FailedStart {
                     backend,
                     evidence: None,
-                    writer: settled.is_err().then_some(writer),
+                    writer: (!released).then_some(writer),
                     child: None,
-                    no_child_proven: true,
+                    no_child_proven: !spawn_attempted,
                     detail: error.clone(),
                 });
                 return Err(error);

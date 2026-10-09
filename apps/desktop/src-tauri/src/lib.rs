@@ -1159,7 +1159,7 @@ pub fn run() {
             app.manage(Arc::new(direct_chat::ClaudeLoginBroker::with_activity(Arc::clone(&native_activity))));
             app.manage(Arc::new(direct_chat::CodexLoginBroker::with_activity(Arc::clone(&native_activity))));
             app.manage(Arc::new(ide_workspace::IdeWorkspaceBroker::with_activity(Arc::clone(&native_activity))));
-            app.manage(Arc::new(ide_workspace::IdeServiceBroker::default()));
+            app.manage(Arc::new(ide_workspace::IdeServiceBroker::with_activity(&native_activity)));
             app.manage(editor_lifecycle::EditorLifecycle::default());
             app.manage(support_bundle::SupportBroker::default());
             app.manage(DesktopState {

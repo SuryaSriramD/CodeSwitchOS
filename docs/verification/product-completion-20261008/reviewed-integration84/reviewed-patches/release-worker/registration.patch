@@ -1,0 +1,268 @@
+--- a/apps/desktop/src-tauri/src/native_activity_release_download.rs
++++ b/apps/desktop/src-tauri/src/native_activity_release_download.rs
+@@ -75,6 +75,27 @@
+             slot,
+         })
+     }
++    /// Retain and release the actual original worker while collection is closed
++    /// against this admission. No status or reconstructed slot can call this.
++    pub(crate) fn start(&self) -> Result<()> {
++        let mut inner = self._ticket.owner.lock()?;
++        if inner.capture.is_some()
++            || !self._ticket.exact(&mut inner)?.attempted
++            || inner
++                .resources
++                .get(&(Family::ReleaseDownload, self._ticket.original))
++                .is_none_or(|held| !Arc::ptr_eq(held, &self._resources))
++            || self
++                ._resources
++                .release_download
++                .get()
++                .is_none_or(|slot| !Arc::ptr_eq(slot, &self.slot))
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        next(&mut inner)?;
++        self.slot.start()
++    }
+     pub(crate) fn slot(&self) -> &Arc<RetainedDownload> {
+         &self.slot
+     }
+--- a/apps/desktop/src-tauri/src/native_activity_release_update.rs
++++ b/apps/desktop/src-tauri/src/native_activity_release_update.rs
+@@ -75,6 +75,27 @@
+             slot,
+         })
+     }
++    /// Retain and release the actual original worker while collection is closed
++    /// against this admission. No status or reconstructed slot can call this.
++    pub(crate) fn start(&self) -> Result<()> {
++        let mut inner = self._ticket.owner.lock()?;
++        if inner.capture.is_some()
++            || !self._ticket.exact(&mut inner)?.attempted
++            || inner
++                .resources
++                .get(&(Family::ReleaseIdentity, self._ticket.original))
++                .is_none_or(|held| !Arc::ptr_eq(held, &self._resources))
++            || self
++                ._resources
++                .release_identity
++                .get()
++                .is_none_or(|slot| !Arc::ptr_eq(slot, &self.slot))
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        next(&mut inner)?;
++        self.slot.start()
++    }
+     pub(crate) fn slot(&self) -> &Arc<RetainedIdentity> {
+         &self.slot
+     }
+--- a/apps/desktop/src-tauri/src/release_update_broker.rs
++++ b/apps/desktop/src-tauri/src/release_update_broker.rs
+@@ -69,6 +69,7 @@
+     attempted: bool,
+     original: Option<JoinHandle<()>>,
+     joined: bool,
++    joining: bool,
+     failed: bool,
+ }
+ #[derive(Default)]
+@@ -124,22 +125,33 @@
+             && Arc::ptr_eq(&self.core, core)
+             && Arc::ptr_eq(&self._blobs, blobs)
+     }
+-    fn start(self: &Arc<Self>) -> Result<()> {
++    pub(crate) fn start(self: &Arc<Self>) -> Result<()> {
+         let mut thread = self.thread.lock().map_err(|_| UNAVAILABLE)?;
+         if thread.attempted {
+             return Err(UNAVAILABLE.into());
+         }
+         thread.attempted = true; // Before queue/spawn; no lost handoff can retry.
+         let original = Arc::downgrade(self);
++        let (release, wait) = std::sync::mpsc::sync_channel(0);
+         match thread::Builder::new()
+             .name("release-identity-original".into())
+-            .spawn(move || Self::work(original))
+-        {
++            .spawn(move || {
++                if wait.recv().is_ok() {
++                    Self::work(original);
++                }
++            }) {
+             Ok(handle) => thread.original = Some(handle),
+             Err(_) => {
+                 thread.failed = true;
+                 return Err(UNAVAILABLE.into());
+             }
++        }
++        // Caller retains the original activity gate through this latch. Store
++        // and runtime guards are absent; native verification has not run yet.
++        worker::before_release(&thread);
++        if release.send(()).is_err() {
++            thread.failed = true;
++            return Err(UNAVAILABLE.into());
+         }
+         Ok(())
+     }
+@@ -243,22 +255,13 @@
+     fn inspect(&self) -> Result<Status> {
+         // Completion metadata cannot substitute for the actual retained handle.
+         // Only is_finished permits join; never wait for running native work here.
+-        let mut thread = self.thread.lock().map_err(|_| UNAVAILABLE)?;
+-        if thread
+-            .original
+-            .as_ref()
+-            .is_some_and(JoinHandle::is_finished)
+-        {
+-            let original = thread.original.take().ok_or(UNAVAILABLE)?;
+-            thread.joined = true;
+-            if original.join().is_err() {
+-                thread.failed = true;
+-                self.stop.cancel();
+-            }
++        let thread = worker::observe(&self.thread)?;
++        if thread.failed {
++            self.stop.cancel();
+         }
+         let mut status = self.status.lock().map_err(|_| UNAVAILABLE)?.clone();
+         status.original_thread_joined = thread.joined;
+-        if thread.failed || (thread.attempted && thread.original.is_none() && !thread.joined) {
++        if !thread.attempted || thread.failed || (!thread.present && !thread.joined) {
+             status.stage = Stage::RecoveryRequired;
+             status.observation = None;
+         } else if !thread.joined {
+@@ -326,18 +329,27 @@
+                 runtime,
+                 self.stop.clone(),
+             )?);
+-            state.original.as_ref().ok_or(UNAVAILABLE)?.slot().start()?;
++            state.original.as_ref().ok_or(UNAVAILABLE)?.start()?;
+         }
+         drop(state);
+         self.inspect()
+     }
+     fn inspect(&self) -> Result<Status> {
+-        let state = self.state.lock().map_err(|_| UNAVAILABLE)?;
+-        match &state.original {
+-            Some(original) => original.slot().inspect(),
++        let (slot, attempted) = {
++            let state = self.state.lock().map_err(|_| UNAVAILABLE)?;
++            (
++                state
++                    .original
++                    .as_ref()
++                    .map(|original| Arc::clone(original.slot())),
++                state.attempted,
++            )
++        };
++        match slot {
++            Some(slot) => slot.inspect(),
+             None => Ok(Status::new(
+                 self.request,
+-                if state.attempted {
++                if attempted {
+                     Stage::RecoveryRequired
+                 } else {
+                     Stage::NotStarted
+@@ -408,3 +420,6 @@
+ #[cfg(test)]
+ #[path = "release_update_broker_tests.rs"]
+ mod tests;
++
++#[path = "release_update_worker.rs"]
++mod worker;
+--- a/apps/desktop/src-tauri/src/release_update_download.rs
++++ b/apps/desktop/src-tauri/src/release_update_download.rs
+@@ -102,7 +102,7 @@
+             && Arc::ptr_eq(&self.blobs, blobs)
+             && self.identity.matches_sources(service, core, blobs)
+     }
+-    fn start(self: &Arc<Self>) -> Result<()> {
++    pub(crate) fn start(self: &Arc<Self>) -> Result<()> {
+         let mut thread = self.thread.lock().map_err(|_| UNAVAILABLE)?;
+         if thread.attempted {
+             return Err(UNAVAILABLE.into());
+@@ -124,6 +124,7 @@
+                 UNAVAILABLE
+             })?;
+         thread.original = Some(handle); // Actual handle retained before worker entry.
++        worker::before_release(&thread);
+         if permit.send(()).is_err() {
+             thread.failed = true;
+             return Err(UNAVAILABLE.into());
+@@ -262,22 +263,13 @@
+         }
+     }
+     fn inspect(&self) -> Result<DownloadStatus> {
+-        let mut thread = self.thread.lock().map_err(|_| UNAVAILABLE)?;
+-        if thread
+-            .original
+-            .as_ref()
+-            .is_some_and(JoinHandle::is_finished)
+-        {
+-            let original = thread.original.take().ok_or(UNAVAILABLE)?;
+-            thread.joined = true;
+-            if original.join().is_err() {
+-                thread.failed = true;
+-                self.stop.cancel();
+-            }
++        let thread = worker::observe(&self.thread)?;
++        if thread.failed {
++            self.stop.cancel();
+         }
+         let mut value = self.status.lock().map_err(|_| UNAVAILABLE)?.clone();
+         value.original_thread_joined = thread.joined;
+-        if thread.failed || (thread.attempted && !thread.joined && thread.original.is_none()) {
++        if !thread.attempted || thread.failed || (!thread.joined && !thread.present) {
+             value.stage = DownloadStage::RecoveryRequired;
+             if let Some(preparation) = value.preparation.as_mut() {
+                 preparation.original_thread_unavailable();
+@@ -313,12 +305,7 @@
+                 self.download_stop.clone(),
+             )?;
+             download.original = Some(original);
+-            download
+-                .original
+-                .as_ref()
+-                .ok_or(UNAVAILABLE)?
+-                .slot()
+-                .start()?;
++            download.original.as_ref().ok_or(UNAVAILABLE)?.start()?;
+         }
+         drop(download);
+         self.inspect_download()
+@@ -334,12 +321,21 @@
+         }
+     }
+     fn inspect_download(&self) -> Result<DownloadStatus> {
+-        let state = self.download.lock().map_err(|_| UNAVAILABLE)?;
+-        match &state.original {
+-            Some(original) => original.slot().inspect(),
++        let (slot, attempted) = {
++            let state = self.download.lock().map_err(|_| UNAVAILABLE)?;
++            (
++                state
++                    .original
++                    .as_ref()
++                    .map(|original| Arc::clone(original.slot())),
++                state.attempted,
++            )
++        };
++        match slot {
++            Some(slot) => slot.inspect(),
+             None => Ok(DownloadStatus::new(
+                 self.download_request,
+-                if state.attempted {
++                if attempted {
+                     DownloadStage::RecoveryRequired
+                 } else {
+                     DownloadStage::NotStarted
+@@ -406,3 +402,7 @@
+ #[cfg(test)]
+ #[path = "release_update_download_tests.rs"]
+ mod tests;
++
++#[cfg(test)]
++#[path = "release_update_worker_download_tests.rs"]
++mod worker_custody_tests;

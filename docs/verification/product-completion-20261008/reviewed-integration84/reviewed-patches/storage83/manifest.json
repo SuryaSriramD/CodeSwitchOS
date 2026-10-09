@@ -1,0 +1,38 @@
+{
+  "status": "source-only; root and execution scoped source reviews clear; rustfmt only; all runtime assertions unrun",
+  "patch_sha256": "9fee526b6e34e7ec7851ad841f0bf5b6e15f83063386bd49778118796f4a0518",
+  "files": [
+    {
+      "path": "crates/storage/src/ordinary_archive_blocker_controls_tests.rs",
+      "base_sha256": "a1e61277255d5fab8e8ee62e8424a2d25b072188a3d4e9b810520df356369d25",
+      "sha256": "6e8f706d02343102d2eed306374e061f6b83cba203b2cba09320c81a08613f84"
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_domain_accounting.rs",
+      "base_sha256": "eb386b9d8a6442d9c1c7acc1f1ac6284442f381e158ea96fa1a41d9cc9658f59",
+      "sha256": "21a8f2ecbf9ef0d589838c86f12263d0c0979844b0b012a6c2dca5b0ff1b8e5a"
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_domain_accounting_tests.rs",
+      "base_sha256": "83cd175e5a1377a27503f17e88cbda5a1ad935f65d2f77b496dd9f110e7ab775",
+      "sha256": "702def0c295d6e90b26fad2e3d796bd49269c2eee6f901f9d1409b9d006ca58a"
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_mutation_blob_intent_tests.rs",
+      "base_sha256": "d85a3b914d41e07c27b1b8e78c759676cb9cbbe57036090e4ea92f3b76fe992d",
+      "sha256": "9d790398db3ba9ad01c6e3bb2ed5600975304ad6ce3d3aac2644fc5cf85ed71f"
+    },
+    {
+      "path": "crates/storage/src/ordinary_archive_read_budget_tests.rs",
+      "base_sha256": "e806bacbc698152e1d99a37f285f74079c4e89abb46f0977f6afd7158ac0c8b6",
+      "sha256": "75ae21fd5a770cc12e53acbacb9f3a25fba5d1be09b01ca63b3535aa972a982c"
+    }
+  ],
+  "unresolved": "Frozen mutation census InvalidInput remains unqualified. Only bounded failure diagnostics are added; no production size/time limits change.",
+  "test_selectors": [
+    "ordinary_archive::migration::bodies::blockers::tests::activation_tests::blocker_control_tests::",
+    "ordinary_archive::migration::bodies::blockers::tests::activation_tests::mutation_blob_intent_tests::frozen_content_intent_preserves_manifest_original_without_live_digest",
+    "ordinary_archive::publication::domain_origins::accounting::tests::lost_uninventoried_core_q_keeps_archive_accounting_blocked",
+    "ordinary_archive::reads::budget_tests::"
+  ]
+}

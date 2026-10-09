@@ -411,9 +411,16 @@ fn lost_uninventoried_core_q_keeps_archive_accounting_blocked() {
         1
     );
     drop(c);
-    let view = f.observe().unwrap();
-    assert!(view
-        .blockers()
-        .iter()
-        .any(|b| matches!(b, ArchiveDomainAccountingBlocker::UnprovenOriginal { .. })));
+    // The full protected-survivor join now refuses this corrupt original before
+    // constructing any census, rather than returning an UnprovenOriginal row.
+    // Both contracts prohibit accounting; require the stronger exact refusal.
+    let before = f.store.lock().unwrap().total_changes();
+    assert!(matches!(f.observe(), Err(Error::IntegrityFailed)));
+    assert_eq!(f.store.lock().unwrap().total_changes(), before);
+    let dispatch = f.store.dispatch_guard().unwrap();
+    assert!(f
+        .store
+        .read_archive_activation_with_dispatch(&dispatch)
+        .unwrap()
+        .is_none());
 }

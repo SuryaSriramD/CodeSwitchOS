@@ -1,0 +1,20 @@
+{
+  "status": "source-only; root native-hunk and execution final scoped source reviews clear; rustfmt/dry-run only; no tests",
+  "patch_sha256": "04cc96bf780e8bcf70e6666151e0f37785661a12d58c45dc927a8f51c5a4248e",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_submit_recovery_tests.rs",
+      "base_sha256": "e0aa8202133d794174c86af9404eae667ab296b4c988b0c8700d1775c7070c11",
+      "sha256": "8fd0379098057d88e670f911624fa428d251059c848078698c65ca8821272ab1"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_turn_original_tests.rs",
+      "base_sha256": "2cb1f011fdb5661e571589335e2f317e410ea85bb073a807d98a1add2308807a",
+      "sha256": "2e6e78838225f5a4efa282fb3a30b4067618066545194d435f0e9e420d2ebffa"
+    }
+  ],
+  "test_selectors": [
+    "ordinary_history::turn_original::tests::",
+    "direct_chat::archive_codec::store_fixture::submit_recovery_tests::"
+  ]
+}

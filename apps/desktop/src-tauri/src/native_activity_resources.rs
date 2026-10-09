@@ -8,6 +8,19 @@ use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scope {
+    CandidateRead {
+        project: Uuid,
+        original: Uuid,
+    },
+    CandidateTask {
+        project: Uuid,
+        original: Uuid,
+        family: Family,
+    },
+    IdeService {
+        project: Uuid,
+        request_digest: String,
+    },
     ChatExport {
         project: Uuid,
         original: Uuid,
@@ -64,6 +77,12 @@ pub(crate) enum Scope {
     },
 }
 impl Scope {
+    pub(crate) fn ide_service(request: &crate::ide_workspace::ServiceStart) -> Result<Self> {
+        Ok(Self::IdeService {
+            project: request.scope.expected_project_id,
+            request_digest: digest(request)?,
+        })
+    }
     pub(crate) fn skills_save(
         request: &codeswitch_orchestrator::skills::SkillSaveRequest,
     ) -> Result<Self> {
@@ -99,6 +118,29 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (Self::CandidateRead { project, original }, Family::CandidateRead) => {
+                !project.is_nil() && !original.is_nil()
+            }
+            (
+                Self::CandidateTask {
+                    project,
+                    original,
+                    family: original_family,
+                },
+                family,
+            ) => {
+                !project.is_nil()
+                    && !original.is_nil()
+                    && *original_family == family
+                    && matches!(family, Family::CandidateCreate | Family::CandidateReview)
+            }
+            (
+                Self::IdeService {
+                    project,
+                    request_digest,
+                },
+                Family::IdeService,
+            ) => !project.is_nil() && request_digest.len() == 64,
             (Self::ChatExport { project, original }, Family::ChatExport) => {
                 !project.is_nil() && !original.is_nil()
             }
@@ -205,6 +247,12 @@ pub(crate) struct Resources {
         std::sync::OnceLock<Arc<Mutex<crate::direct_chat::ArchivePendingPublications>>>,
 }
 impl Resources {
+    pub(super) fn ide_request_matches(
+        &self,
+        request: &crate::ide_workspace::ServiceStart,
+    ) -> Result<bool> {
+        Ok(self._scope == Scope::ide_service(request)?)
+    }
     pub(super) fn capture_matches(&self, project: Uuid, original: Uuid) -> bool {
         self._scope == Scope::ProjectCapture { project, original }
     }

@@ -1,0 +1,129 @@
+{
+  "source_only": true,
+  "tests_run": false,
+  "source_review": "root production/12 desktop fixtures and data scoped production/16 prior fixtures clear; data nested candidate_destination timer and genuine binding bound/join regression clear; source-only/unrun",
+  "new_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/integration_candidate_custody.rs",
+      "sha256": "1fb3058cc4fdb38648672316304797e992294adb77ad63610073be63179ff631"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_candidate_custody_joined_tests.rs",
+      "sha256": "fc00663c1435642124243a989996cec586d15be8e01b31773ea1e5ed1d11f5f9"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_candidate_task.rs",
+      "sha256": "ce32f8061450196f7299450eed8d13dd8516e094283b6bdd297c69937e881e71"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_candidate_task_tests.rs",
+      "sha256": "e9adda405f5c088ff3631fd28e9ab2d6b706263e8d9093ab25344695f9938274"
+    },
+    {
+      "path": "crates/workspace/src/review_timers.rs",
+      "sha256": "62494ed193bbb314d8f1b4ff821d68e9992a8f362d991bb8c245eb6d2300f768"
+    },
+    {
+      "path": "crates/workspace/src/review_timers_tests.rs",
+      "sha256": "751ceee6157355d10a08b26a167cb61c07456a7aaf40029fd896219c09cf3228"
+    },
+    {
+      "path": "docs/candidate-review-native-custody.md",
+      "sha256": "2dc6727bf0e3e1efb1559cbc2b696222d588f711a2c6d2639611de5e2c1fafdb"
+    }
+  ],
+  "shared_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/integration_application_reviews.rs",
+      "base_sha256": "b44593f1b3cbb4f14880eff4ad18166bea63aefbd96cd6dc73e95b756dc6ec42",
+      "edited_sha256": "3b9a3b9953692e6bcd2299cb9179416fd53ae1f03f529d019ce4fc3f68e3ecac"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_application_reviews_tests.rs",
+      "base_sha256": "68f4a821f48a678f79d5a80a6bbebd08eb065e094749f8ee14393d1ef812ddf9",
+      "edited_sha256": "11fab515a24bab5555237a61971a35a3c9eeab3e9e480be50c97006368f16a4b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_candidates.rs",
+      "base_sha256": "616151d54f7010d5e3965dbe9f8ccb16e4e9788f5ca41fb7bb2bfeccfdc4eaad",
+      "edited_sha256": "2ccef59ad9ef394cb4fc065870e1ae103a37e24c65acd206f5b1e450a9be8d9b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity.rs",
+      "base_sha256": "4bc8f9e541c1f74de5d4912e445d16d4b2036264d6a2bf817eed0b0c8ece3794",
+      "edited_sha256": "29b106184b1b98c3d81842b7a8e7ff30149f5c9981a90a6590144dd09b642399"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_resources.rs",
+      "base_sha256": "babc26cfeff80c955c0adcfe7621eb3ef76cd9eb5b745178e0b1e251c35de2d0",
+      "edited_sha256": "a7e535eaf096400ae867d4f36e0b72ac969300129611fe20270e78761d3a09b9"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_runtime_inspection.rs",
+      "base_sha256": "c61095b88fc7a817a0b66d7cb3b180407590087414d23207889b0ed772cbd41f",
+      "edited_sha256": "b7d3a5958a4ee0cfad2cba52dd8cf0d1a184cd40542c61f6d1195aff940d50c6"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_application_review.rs",
+      "base_sha256": "0292f1ca9a97f28efcb1e99cbbf5bca5fa8e8186d8d86d4a794a5242598460aa",
+      "edited_sha256": "f02ad3c0011f9f8e6b5efa7706619425e8786306d479f11173965b0d34b9d944"
+    },
+    {
+      "path": "crates/workspace/src/candidate_application.rs",
+      "base_sha256": "35704ee3892fd34b2e7d5aef8ac5efecefc84421ee283c02b9c2a62d258c229a",
+      "edited_sha256": "1b2d3c55691f539a35dbf6924462731c9e5b54d847505466e1200ae2b9d2e8e7"
+    },
+    {
+      "path": "crates/workspace/src/lib.rs",
+      "base_sha256": "4829b8ce5d3084d86a6d733a04a2073b95e7a249d07e9091983a2073f4d45339",
+      "edited_sha256": "0bb03b56571542dcf4965be7226fee3282df8cad78b4ac389db823c3ecbe3472"
+    },
+    {
+      "path": "crates/workspace/src/candidate_destination.rs",
+      "base_sha256": "36de5c1633a93323fbc95192fb6651058584355ee52555ed6e53f94d356ece5b",
+      "edited_sha256": "66f563f13a9fcca713150a8b794db2eb48fe770b05d9cf6fcd04e44243140678"
+    },
+    {
+      "path": "crates/workspace/src/candidate_destination_tests.rs",
+      "base_sha256": "b0eb3fea0c0a888a6a95ecc04ac86f9f999aaacd426c41a70c36007ec96b3b7c",
+      "edited_sha256": "58c44db904182d6cba33f1b8c43e42fa5afd928c7faf72194353664fff33f720"
+    }
+  ],
+  "patch_sha256": "1c325975376f6089168957ed58f2c2041158d89cfc69766ba396691414bbc2a4",
+  "selectors": [
+    {
+      "package": "codeswitch-workspace",
+      "selector": "review_timers::tests::",
+      "authored": 4
+    },
+    {
+      "package": "codeswitch-desktop",
+      "selector": "native_activity::candidate_task::tests::",
+      "authored": 9
+    },
+    {
+      "package": "codeswitch-desktop",
+      "selector": "integration_candidates::application_reviews::tests::custody_joined::",
+      "authored": 3
+    },
+    {
+      "package": "codeswitch-desktop",
+      "selector": "integration_candidates::",
+      "existing_compatibility": true
+    },
+    {
+      "package": "codeswitch-orchestrator",
+      "selector": "integration_candidate::application_review::",
+      "existing_compatibility": true
+    },
+    {
+      "package": "codeswitch-workspace",
+      "selector": "snapshot::candidate_application::",
+      "existing_compatibility": true
+    },
+    {
+      "package": "codeswitch-workspace",
+      "selector": "snapshot::candidate_destination::tests::actual_application_git_binding_retains_nested_deadline_and_refuses_untracked_overflow"
+    }
+  ]
+}

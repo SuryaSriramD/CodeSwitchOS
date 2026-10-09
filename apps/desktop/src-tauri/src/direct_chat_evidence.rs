@@ -310,6 +310,7 @@ impl ChatService {
         self.retain_input(c, t, false)
     }
     fn retain_input(&self, c: &Conversation, t: &Turn, historical: bool) -> Result<()> {
+        self.require_legacy_source()?;
         let command = input_id(&t.command_id);
         let mut provenance = identity(c, t, None)?;
         if historical {
@@ -361,6 +362,7 @@ impl ChatService {
         reply: &ReplyRequest,
         recorded: bool,
     ) -> Result<()> {
+        self.require_legacy_source()?;
         let command = stable_id(&reply.command_id, "accepted-reply");
         // A durable stage without the corresponding journal acceptance is an
         // uncertain original operation, never permission to re-arm its answer.
@@ -402,6 +404,7 @@ impl ChatService {
         c: &Conversation,
         command: &str,
     ) -> Result<()> {
+        self.require_legacy_source()?;
         let turn = c
             .turns
             .iter()
@@ -476,6 +479,7 @@ impl ChatService {
         Ok(())
     }
     pub(super) fn recover_pending_chat_evidence(&self) -> Result<()> {
+        self.require_legacy_source()?;
         let mut through = None;
         loop {
             if self.lifecycle.closing.load(Ordering::Acquire) {

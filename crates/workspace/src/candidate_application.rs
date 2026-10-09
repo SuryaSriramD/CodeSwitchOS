@@ -10,7 +10,6 @@ use std::{
         unix::fs::MetadataExt,
     },
     panic::{catch_unwind, AssertUnwindSafe},
-    sync::mpsc,
     time::Instant,
 };
 
@@ -229,16 +228,10 @@ fn error_label(e: &Error) -> String {
         _ => "integrityOrReconciliation".into(),
     }
 }
-struct DeadlineWake(Option<mpsc::SyncSender<()>>);
-impl Drop for DeadlineWake {
-    fn drop(&mut self) {
-        self.0.take();
-    }
-}
 struct Control {
     stop: VolumeCancellation,
     deadline: Instant,
-    _wake: DeadlineWake,
+    _wake: crate::ReviewDeadline,
 }
 impl Control {
     fn new(options: &VolumeOperationOptions) -> Result<Self> {
@@ -249,22 +242,10 @@ impl Control {
             .checked_add(options.timeout)
             .ok_or(Error::SizeLimit)?;
         let stop = options.cancellation.clone();
-        let wake_stop = stop.clone();
-        let (send, recv) = mpsc::sync_channel(0);
-        std::thread::Builder::new()
-            .name("candidate-application-deadline".into())
-            .spawn(move || {
-                if matches!(
-                    recv.recv_timeout(deadline.saturating_duration_since(Instant::now())),
-                    Err(mpsc::RecvTimeoutError::Timeout)
-                ) {
-                    wake_stop.cancel();
-                }
-            })?;
         Ok(Self {
             stop,
             deadline,
-            _wake: DeadlineWake(Some(send)),
+            _wake: crate::ReviewDeadline::new(deadline, options.cancellation.clone(), None)?,
         })
     }
 

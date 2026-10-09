@@ -5,6 +5,10 @@ use crate::service::CoordinatorService;
 use codeswitch_workspace::source_control::GitEngine;
 use serde_json::Value;
 use std::collections::BTreeSet;
+#[path = "direct_chat_ide_input.rs"]
+mod ide_input;
+pub use ide_input::IdeServiceInput;
+
 const RESERVATIONS: &str = "application:direct-chat-reservations";
 const JOURNAL: &str = "desktop.direct-chat-journal.v1";
 const MAX_RUNS: usize = 4096;

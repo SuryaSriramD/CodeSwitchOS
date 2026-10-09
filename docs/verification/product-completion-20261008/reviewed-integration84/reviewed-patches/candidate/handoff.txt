@@ -1,0 +1,41 @@
+Candidate creation / saved review native custody — SOURCE ONLY
+
+Patch SHA256: 1c325975376f6089168957ed58f2c2041158d89cfc69766ba396691414bbc2a4
+Copy the seven new files (six Rust plus doc) listed with hashes in manifest.json;
+then apply registration.patch, mechanically merging additive shared NativeActivity
+families/maps/scope and preserving all already-integrated producer registrations.
+The base is captured root205f293; no root, Git or native jobs were performed.
+Resources::blobs pub(crate) and runtime_inspection::same_leases pub(super) are
+already supplied by the reviewed Skills/Capture/Export composition: retain once.
+
+Actual create/review IPCs now reserve exact immutable request+independent Stop
+before runtime/Held/Inputs; actual worker handle installed before start release.
+Original preparation remains on the same worker during explicit persistence retry.
+All four desktop/native/workspace sampler + nested Git-binding timers use ReviewDeadline; tracked handles are
+installed before release and collected on the same original outer worker.
+Inner Drop only wakes; every actual join is outside Store/runtime/ledger locks.
+
+Fixed synchronous callback success is only one condition. Heavy resources shed
+only after exact current owners, actual worker+all timer joins and original receipt
+reread. Unknown, panic, partial or damaged original keeps resource custody. Exact
+request/activity remains occupied after shedding; no remint or phase-only release.
+Eight active heavy originals; no new family terminal lifetime cap. Existing global
+4096 identity cap, old restart/Q-only absence proof and all-writer gaps remain open.
+Legacy untracked timer/read paths are explicitly not qualified by this slice.
+
+Source review: parent read production+12 task/joined tests clear. Data read scoped
+production, all3 joined and representative9 task/4 timer cases clear; requested
+raw corruption FK setup is now explicitly disabled only on disposable SQL handle.
+Final extra source validation only bounds request before its first clone; existing
+validation still repeats inside admission. No accepting/migration/install changes.
+
+17 authored UNRUN cases:9 original task/real Store/thread,3 actual existing native
+project/capture/jobs/artifacts -> candidate/review,4 retained timer +1 genuine nested Git-binding timer. Existing
+candidate/review and workspace sampler compatibility scopes should also run.
+Exact package selectors are in manifest.json. rustfmt parsed changed Rust;
+patch --dry-run passed against captured base. Neither counts as native validation.
+
+Supersedes65adc0c4: the previously missed reachable candidate_destination Control
+now uses the same retained timer scope. Data read the correction/actual binding
+regression clear; scoped reachable-helper audit is in the doc. Additional shared
+files: candidate_destination.rs and candidate_destination_tests.rs. No new jobs.

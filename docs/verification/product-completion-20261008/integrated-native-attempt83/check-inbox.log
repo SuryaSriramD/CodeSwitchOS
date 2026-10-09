@@ -1,0 +1,39 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "check_inbox::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 10 tests
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::actual_command_outcomes_reach_supervisor_selector_and_normalized_wire_without_validation ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::changed_supervisor_preserves_exact_historical_ack_but_blocks_new_old_plan_route ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::competing_encrypted_connections_keep_one_route_and_trigger_membership ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::exact_observed_source_survives_finished_head_and_new_core_without_owner_restore ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::fabricated_core_summary_and_foreign_recipient_cannot_supply_check_authority ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::one_slot_immutable_key_discovery_is_fair_and_defers_new_lower_keys_to_next_pass ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::pending_batch_is_revisited_and_idle_restart_has_no_duplicate_route_or_scan_write ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::post_observation_catalog_revocation_does_not_rewrite_sampled_original_flags ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::replaced_check_head_is_visible_unavailable_and_does_not_starve_another_key ... ok
+test worker_artifact::tests::integration_candidate::integration_workspace::checks::check_inbox::route_before_commit_and_lost_ack_recover_one_original_position_after_reopen ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 2075 filtered out; finished in 287.71s
+

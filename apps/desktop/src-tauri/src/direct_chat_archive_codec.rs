@@ -636,3 +636,6 @@ pub(super) mod handoff;
 
 #[path = "direct_chat_archive_auxiliary_origins.rs"]
 pub(super) mod auxiliary_origins;
+
+#[path = "direct_chat_archive_service.rs"]
+pub(in crate::direct_chat) mod service;

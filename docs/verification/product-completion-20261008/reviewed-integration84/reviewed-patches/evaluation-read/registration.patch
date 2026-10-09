@@ -1,0 +1,959 @@
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_evaluation.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_evaluation.rs
+@@ -3,7 +3,9 @@
+ use super::*;
+ use codeswitch_orchestrator::{
+     learning_evaluation::EvaluationRunGrant,
+-    ordinary_history::{OrdinaryHistoryOriginalView, OrdinaryHistoryRequest},
++    ordinary_history::{
++        OrdinaryHistoryEvaluationSource, OrdinaryHistoryOriginalView, OrdinaryHistoryRequest,
++    },
+ };
+ use codeswitch_storage::ordinary_archive::{
+     ArchiveRecordRead, ExactRequestRead, RequestProvenance,
+@@ -87,33 +89,46 @@
+     backend: &Backend,
+     grant: &EvaluationRunGrant,
+ ) -> Result<ArchivedEvaluationObservation> {
+-    let identity = backend
++    match backend
+         .service
+-        .ordinary_history_request_identity(&backend.session, grant.project_id(), grant.command_id())
+-        .map_err(|e| e.to_string())?;
+-    let mut status = Status {
++        .ordinary_history_evaluation_read(
++            &backend.session,
++            &backend.blobs,
++            grant.project_id(),
++            grant.command_id(),
++            |source| project(grant, source).map_err(codeswitch_orchestrator::Error::InvalidInput),
++        )
++        .map_err(|error| error.to_string())?
++    {
++        ArchiveRecordRead::Present(observation) => Ok(observation),
++        ArchiveRecordRead::RecoveryRequired { .. } => Ok(ArchivedEvaluationObservation {
++            status: initial_status(grant),
++            original_conversation: None,
++        }),
++    }
++}
++fn initial_status(grant: &EvaluationRunGrant) -> Status {
++    Status {
+         provider: provider(grant),
+         capabilities: provider::Capabilities::for_provider(provider(grant)),
+         error: Some(RECOVERY.into()),
+         ..Status::default()
+-    };
+-    let ArchiveRecordRead::Present(identity) = identity else {
+-        return Ok(ArchivedEvaluationObservation {
+-            status,
+-            original_conversation: None,
+-        });
+-    };
++    }
++}
++fn project(
++    grant: &EvaluationRunGrant,
++    source: OrdinaryHistoryEvaluationSource,
++) -> Result<ArchivedEvaluationObservation> {
++    let OrdinaryHistoryEvaluationSource {
++        identity,
++        original,
++        view,
++    } = source;
++    let mut status = initial_status(grant);
+     checked(
+         identity.project_id == grant.project_id() && identity.request_id == grant.command_id(),
+     )?;
+     let original_conversation = Some(identity.conversation_id.to_string());
+-    let original = backend.service.ordinary_history_original_view(
+-        &backend.session,
+-        &backend.blobs,
+-        identity.project_id,
+-        identity.conversation_id,
+-        identity.request_id,
+-    );
+     let exact = match &original {
+         Ok(ArchiveRecordRead::Present(value))
+             if exact_original(value, &identity, grant).is_ok() =>
+@@ -129,14 +144,10 @@
+         limit: 1,
+         cursor: None,
+     };
+-    let view = backend
+-        .service
+-        .ordinary_history_view(&backend.session, &backend.blobs, &query)
+-        .map_err(|e| e.to_string())?;
+     let mut projected = projection::project(&query, view)?;
+-    // Separate reads may fail independently. A newer/mixed header must not be
+-    // treated as the exact one-turn original inspected above. Native owner
+-    // identity remains independently visible even when content is unavailable.
++    // Independent content failures cannot erase occupied identity. The native
++    // compound reader withholds this entire projection unless its exact source,
++    // current access and activation still match after DTO validation.
+     let consistent = exact.is_some_and(|value| {
+         let active_matches = match &projected.active {
+             projection::Observation::Available(active) => {
+@@ -169,15 +180,6 @@
+     // grant above discards that content while preserving independent ownership.
+     status = wire::into_status(status, projected)?;
+     status.error = Some(if consistent { READ_ONLY } else { RECOVERY }.into());
+-    // Recheck current access/occupied identity after all separate body reads.
+-    match backend
+-        .service
+-        .ordinary_history_request_identity(&backend.session, grant.project_id(), grant.command_id())
+-        .map_err(|e| e.to_string())?
+-    {
+-        ArchiveRecordRead::Present(current) if current == identity => {}
+-        _ => return Err(RECOVERY.into()),
+-    }
+     Ok(ArchivedEvaluationObservation {
+         status,
+         original_conversation,
+@@ -187,3 +189,7 @@
+ #[cfg(test)]
+ #[path = "direct_chat_archive_evaluation_tests.rs"]
+ mod tests;
++
++#[cfg(test)]
++#[path = "direct_chat_archive_evaluation_read_tests.rs"]
++mod read_tests;
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_evaluation_read_tests.rs
+@@ -0,0 +1,113 @@
++//! Genuine activated Store and actual evaluation DTO, no provider qualification.
++use super::super::store_fixture::Fixture;
++use super::*;
++
++#[test]
++fn actual_evaluation_inspection_uses_no_legacy_or_pending_lock_and_writes_nothing() {
++    let f = Fixture::new();
++    let (grant, _) = f.historical_evaluation(|_| {});
++    let original = f.evaluation_ledger();
++    let _legacy = f.chat.inner.lock().unwrap();
++    let _pending = f.chat.pending_publications.lock().unwrap();
++    let observed = read(&f.chat.backend, &grant).unwrap();
++    assert_eq!(observed.recovery_reason(), READ_ONLY);
++    assert!(observed.status.conversation.is_some());
++    assert!(!observed.status.runtime_available && !observed.status.signed_in);
++    assert_eq!(f.evaluation_ledger(), original);
++}
++#[test]
++fn fully_projected_evaluation_status_is_withheld_if_original_body_disappears() {
++    let f = Fixture::new();
++    let (grant, _) = f.historical_evaluation(|_| {});
++    let mut projected = false;
++    let observed = f
++        .chat
++        .backend
++        .service
++        .ordinary_history_evaluation_read(
++            &f.chat.backend.session,
++            &f.chat.backend.blobs,
++            grant.project_id(),
++            grant.command_id(),
++            |source| {
++                let value = project(&grant, source)
++                    .map_err(codeswitch_orchestrator::Error::InvalidInput)?;
++                assert!(value.status.conversation.is_some());
++                projected = true;
++                // Deliberately violate the pure callback contract to test final read.
++                f.remove_original_body();
++                Ok(value)
++            },
++        )
++        .unwrap();
++    assert!(projected);
++    assert!(matches!(
++        observed,
++        ArchiveRecordRead::RecoveryRequired { .. }
++    ));
++    let bodyless = read(&f.chat.backend, &grant).unwrap();
++    assert_eq!(
++        bodyless.conversation_id(),
++        Some(f.identity.conversation_id.to_string().as_str())
++    );
++    assert!(bodyless.status.conversation.is_none());
++    let operation = serde_json::to_value(&bodyless.status).unwrap();
++    assert_eq!(operation["viewState"]["active"]["state"], "held");
++}
++#[test]
++fn projected_evaluation_status_does_not_survive_source_header_loss() {
++    let f = Fixture::new();
++    let (grant, _) = f.historical_evaluation(|_| {});
++    let observed = f
++        .chat
++        .backend
++        .service
++        .ordinary_history_evaluation_read(
++            &f.chat.backend.session,
++            &f.chat.backend.blobs,
++            grant.project_id(),
++            grant.command_id(),
++            |source| {
++                let key = match &source.original {
++                    Ok(ArchiveRecordRead::Present(original)) => original.conversation.record.key(),
++                    _ => panic!("fixture original missing"),
++                };
++                let value = project(&grant, source)
++                    .map_err(codeswitch_orchestrator::Error::InvalidInput)?;
++                assert!(value.status.conversation.is_some());
++                let c = rusqlite::Connection::open(f.temp.path().join("state.db")).unwrap();
++                c.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
++                    .unwrap();
++                c.pragma_update(None, "foreign_keys", false).unwrap();
++                assert_eq!(
++                    c.execute("DELETE FROM projections WHERE projection_key=?1", [key])
++                        .unwrap(),
++                    1
++                );
++                Ok(value)
++            },
++        )
++        .unwrap();
++    assert!(matches!(
++        observed,
++        ArchiveRecordRead::RecoveryRequired { .. }
++    ));
++}
++#[test]
++fn bodyless_evaluation_retains_selector_but_never_capture_or_new_owner() {
++    let f = Fixture::new();
++    let (grant, _) = f.historical_evaluation(|_| {});
++    f.remove_original_body();
++    f.remove_active_and_latest_discovery();
++    let ledger = f.evaluation_ledger();
++    let _legacy = f.chat.inner.lock().unwrap();
++    let _pending = f.chat.pending_publications.lock().unwrap();
++    let value = read(&f.chat.backend, &grant).unwrap();
++    assert_eq!(
++        value.conversation_id(),
++        Some(f.identity.conversation_id.to_string().as_str())
++    );
++    assert!(value.status.conversation.is_none());
++    assert_eq!(value.recovery_reason(), RECOVERY);
++    assert_eq!(f.evaluation_ledger(), ledger);
++}
+--- a/crates/orchestrator/src/ordinary_history.rs
++++ b/crates/orchestrator/src/ordinary_history.rs
+@@ -21,6 +21,10 @@
+ 
+ #[path = "ordinary_history_identity.rs"]
+ mod identity;
++
++#[path = "ordinary_history_evaluation_read.rs"]
++mod evaluation_read;
++pub use evaluation_read::OrdinaryHistoryEvaluationSource;
+ 
+ #[path = "ordinary_history_domains.rs"]
+ mod domains;
+@@ -173,17 +177,28 @@
+             ));
+         }
+         let gate = self.store.dispatch_guard().map_err(persist)?;
++        self.ordinary_history_view_with_dispatch(&gate, session, blobs, request)
++    }
++
++    fn ordinary_history_view_with_dispatch(
++        &self,
++        gate: &codeswitch_storage::DispatchGuard,
++        session: &CoreSession,
++        blobs: &BlobStore,
++        request: &OrdinaryHistoryRequest,
++    ) -> Result<OrdinaryHistoryView> {
++        self.store.validate_dispatch_guard(gate).map_err(persist)?;
+         self.ordinary_history_scope(session, &[request.project_id])?;
+         let active = self
+             .store
+-            .read_archive_active_turn(&gate, request.project_id, request.conversation_id)
++            .read_archive_active_turn(gate, request.project_id, request.conversation_id)
+             .map_err(persist)?;
+         let active_request = match &active {
+             ArchiveRecordRead::Present(view) => view.record.identity.as_ref().map(|identity| {
+                 let value = self
+                     .store
+                     .read_ordinary_archive_request_with_dispatch(
+-                        &gate,
++                        gate,
+                         blobs,
+                         request.project_id,
+                         identity.request_id,
+@@ -205,7 +220,7 @@
+             ArchiveRecordRead::RecoveryRequired { .. } => None,
+         };
+         let requested = request.original_request_id.map(|id| {
+-            let value = self.store.read_ordinary_archive_request_with_dispatch(&gate, blobs, request.project_id, id).map_err(persist)?;
++            let value = self.store.read_ordinary_archive_request_with_dispatch(gate, blobs, request.project_id, id).map_err(persist)?;
+             if matches!(&value, ExactRequestRead::Present { request: original, .. } | ExactRequestRead::Redacted { request: original, .. } if original.identity.conversation_id != request.conversation_id) {
+                 return Ok(ExactRequestRead::RecoveryRequired { reason: RecoveryReason::AuthenticationUnavailable });
+             }
+@@ -223,13 +238,13 @@
+                 };
+             }
+             let conversation = read!(self.store.read_archive_conversation(
+-                &gate,
++                gate,
+                 blobs,
+                 request.project_id,
+                 request.conversation_id
+             ));
+             let latest = read!(self.store.read_archive_latest_turn(
+-                &gate,
++                gate,
+                 blobs,
+                 request.project_id,
+                 request.conversation_id
+@@ -242,7 +257,7 @@
+                 return Ok(unavailable());
+             }
+             let history = read!(self.store.archive_turn_page(
+-                &gate,
++                gate,
+                 blobs,
+                 &ArchiveTurnPageRequest {
+                     project_id: request.project_id,
+--- /dev/null
++++ b/crates/orchestrator/src/ordinary_history_evaluation_read.rs
+@@ -0,0 +1,304 @@
++//! Exact historical evaluation content and independent operation observations.
++//! A saved evaluation selector does not authorize capture, dispatch or settlement.
++use super::*;
++use codeswitch_storage::{ordinary_archive::RequestIdentity, DispatchGuard, ProjectionGuard};
++use serde::Serialize;
++use sha2::{Digest, Sha256};
++use std::io::Write;
++
++/// The native caller validates its actual immutable evaluation input inside the
++/// read. Body failure remains separate from occupied identity and active status.
++pub struct OrdinaryHistoryEvaluationSource {
++    pub identity: RequestIdentity,
++    pub original: Result<ArchiveRecordRead<OrdinaryHistoryOriginalView>>,
++    pub view: OrdinaryHistoryView,
++}
++
++#[derive(PartialEq, Eq)]
++struct Scope {
++    core: u64,
++    catalog: u64,
++    project: u64,
++    generation: u64,
++    lifecycle: ProjectionGuard,
++}
++fn scope(service: &CoordinatorService, session: &CoreSession, project: Uuid) -> Result<Scope> {
++    let core = working_copy::check_session(service, session)?;
++    let catalog = service.project_catalog(session)?;
++    if project.is_nil() || !catalog.projects.iter().any(|p| p.id == project.to_string()) {
++        return Err(Error::Permission(
++            "This project is no longer available.".into(),
++        ));
++    }
++    let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;
++    Ok(Scope {
++        core,
++        catalog: catalog.revision,
++        project: catalog.project_revision,
++        generation: lifecycle.generation,
++        lifecycle: lifecycle.projection_guard,
++    })
++}
++fn read(
++    service: &CoordinatorService,
++    gate: &DispatchGuard,
++    session: &CoreSession,
++    blobs: &BlobStore,
++    project: Uuid,
++    request: Uuid,
++) -> Result<ArchiveRecordRead<OrdinaryHistoryEvaluationSource>> {
++    let identity = match identity::identity(
++        project,
++        request,
++        service
++            .store
++            .inspect_request_claim(project, request)
++            .map_err(persist)?,
++    )? {
++        ArchiveRecordRead::Present(value) => value,
++        ArchiveRecordRead::RecoveryRequired { reason } => {
++            return Ok(ArchiveRecordRead::RecoveryRequired { reason })
++        }
++    };
++    let original = service.ordinary_history_original_view_with_dispatch(
++        gate,
++        session,
++        blobs,
++        project,
++        identity.conversation_id,
++        request,
++    );
++    let view = service.ordinary_history_view_with_dispatch(
++        gate,
++        session,
++        blobs,
++        &OrdinaryHistoryRequest {
++            project_id: project,
++            conversation_id: identity.conversation_id,
++            original_request_id: Some(request),
++            limit: 1,
++            cursor: None,
++        },
++    )?;
++    Ok(ArchiveRecordRead::Present(
++        OrdinaryHistoryEvaluationSource {
++            identity,
++            original,
++            view,
++        },
++    ))
++}
++
++// The projector consumes its observation. Keep a private comparison commitment,
++// not a second copy of all bodies or a serialized capability. Each JSON value
++// ends with a newline (escaped inside JSON strings), so fields cannot coalesce.
++struct Fingerprint(Sha256);
++impl Write for Fingerprint {
++    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
++        self.0.update(bytes);
++        Ok(bytes.len())
++    }
++    fn flush(&mut self) -> std::io::Result<()> {
++        Ok(())
++    }
++}
++impl Fingerprint {
++    fn value(&mut self, value: &impl Serialize) -> Result<()> {
++        serde_json::to_writer(&mut *self, value).map_err(persist)?;
++        self.0.update(b"\n");
++        Ok(())
++    }
++    fn body(&mut self, value: &[u8]) -> Result<()> {
++        self.value(&(value.len(), format!("{:x}", Sha256::digest(value))))
++    }
++    fn record<T>(
++        &mut self,
++        value: &ArchiveRecordRead<T>,
++        present: impl FnOnce(&mut Self, &T) -> Result<()>,
++    ) -> Result<()> {
++        match value {
++            ArchiveRecordRead::Present(value) => {
++                self.value(&"present")?;
++                present(self, value)
++            }
++            ArchiveRecordRead::RecoveryRequired { reason } => {
++                self.value(&("recovery", format!("{reason:?}")))
++            }
++        }
++    }
++    fn result<T>(
++        &mut self,
++        value: &Result<T>,
++        ok: impl FnOnce(&mut Self, &T) -> Result<()>,
++    ) -> Result<()> {
++        match value {
++            Ok(value) => {
++                self.value(&"ok")?;
++                ok(self, value)
++            }
++            Err(error) => self.value(&("error", error.to_string())),
++        }
++    }
++    fn header(&mut self, value: &ArchiveConversationView) -> Result<()> {
++        self.value(&(
++            &value.record,
++            value.revision,
++            value.epoch,
++            value.lifecycle_revision,
++        ))?;
++        self.body(&value.body)
++    }
++    fn exact(&mut self, value: &ExactRequestRead) -> Result<()> {
++        match value {
++            ExactRequestRead::Present {
++                request,
++                turn,
++                body,
++            } => {
++                self.value(&("present", request, turn))?;
++                self.body(body)
++            }
++            ExactRequestRead::Redacted { request, tombstone } => {
++                self.value(&("redacted", request, tombstone))
++            }
++            ExactRequestRead::RecoveryRequired { reason } => {
++                self.value(&("recovery", format!("{reason:?}")))
++            }
++        }
++    }
++    fn optional(&mut self, value: &Option<Result<ExactRequestRead>>) -> Result<()> {
++        self.value(&value.is_some())?;
++        if let Some(value) = value {
++            self.result(value, Self::exact)?;
++        }
++        Ok(())
++    }
++    fn turn(
++        &mut self,
++        value: &codeswitch_storage::ordinary_archive::ArchiveTurnView,
++    ) -> Result<()> {
++        self.value(&(&value.record, value.revision))?;
++        self.body(&value.body)
++    }
++}
++fn fingerprint(source: &OrdinaryHistoryEvaluationSource) -> Result<[u8; 32]> {
++    let mut digest = Fingerprint(Sha256::new());
++    digest.value(&("ordinary-evaluation-read-v1", &source.identity))?;
++    digest.result(&source.original, |d, original| {
++        d.record(original, |d, original| {
++            d.header(&original.conversation)?;
++            d.exact(&original.original)
++        })
++    })?;
++    let view = &source.view;
++    digest.value(&(view.project_id, view.conversation_id))?;
++    digest.record(&view.active, |d, active| {
++        d.value(&(
++            &active.record,
++            active.revision,
++            active.epoch,
++            active.lifecycle_revision,
++        ))
++    })?;
++    digest.optional(&view.active_request)?;
++    digest.optional(&view.requested)?;
++    digest.result(&view.content, |d, content| {
++        d.record(content, |d, content| {
++            d.header(&content.conversation)?;
++            let latest = &content.latest;
++            d.value(&(
++                latest.epoch,
++                latest.lifecycle_revision,
++                latest.conversation_revision,
++                latest.turn.is_some(),
++            ))?;
++            if let Some(turn) = &latest.turn {
++                d.turn(turn)?;
++            }
++            let history = &content.history;
++            d.value(&(
++                history.through_ordinal,
++                &history.next_cursor,
++                history.turns.len(),
++            ))?;
++            for turn in &history.turns {
++                d.turn(turn)?;
++            }
++            Ok(())
++        })
++    })?;
++    Ok(digest.0.finalize().into())
++}
++
++impl CoordinatorService {
++    /// Fixed one-turn historical evaluation observation. The native projector
++    /// must be pure and expose nothing until return. All SQL/body reads,
++    /// including repeated reads, share the existing 32 MiB / five-second fence.
++    pub fn ordinary_history_evaluation_read<T>(
++        &self,
++        session: &CoreSession,
++        blobs: &BlobStore,
++        project: Uuid,
++        request: Uuid,
++        project_status: impl FnOnce(OrdinaryHistoryEvaluationSource) -> Result<T>,
++    ) -> Result<ArchiveRecordRead<T>> {
++        if project.is_nil() || request.is_nil() {
++            return Err(invalid("Choose the exact original evaluation request."));
++        }
++        let gate = self.store.dispatch_guard().map_err(persist)?;
++        let budget = self.store.evidence_read_budget(&gate).map_err(persist)?;
++        let result = (|| {
++            let original_scope = scope(self, session, project)?;
++            let Some(activation) = self
++                .store
++                .read_archive_activation_with_dispatch(&gate)
++                .map_err(persist)?
++            else {
++                return Ok(unavailable());
++            };
++            let source = read(self, &gate, session, blobs, project, request)?;
++            let output = match source {
++                ArchiveRecordRead::Present(source) => {
++                    budget.check().map_err(persist)?;
++                    let expected = fingerprint(&source)?;
++                    let projected = project_status(source)?;
++                    budget.check().map_err(persist)?;
++                    match read(self, &gate, session, blobs, project, request)? {
++                        ArchiveRecordRead::Present(current)
++                            if fingerprint(&current)? == expected =>
++                        {
++                            ArchiveRecordRead::Present(projected)
++                        }
++                        _ => unavailable(),
++                    }
++                }
++                ArchiveRecordRead::RecoveryRequired { reason } => {
++                    ArchiveRecordRead::RecoveryRequired { reason }
++                }
++            };
++            if scope(self, session, project)? != original_scope {
++                return Err(Error::Permission(
++                    "Evaluation history access changed during this read.".into(),
++                ));
++            }
++            if !self
++                .store
++                .read_archive_activation_with_dispatch(&gate)
++                .map_err(persist)?
++                .is_some_and(|current| {
++                    current.epoch() == activation.epoch()
++                        && current.activation_id() == activation.activation_id()
++                })
++            {
++                return Ok(unavailable());
++            }
++            Ok(output)
++        })();
++        budget.check().map_err(persist)?;
++        result
++    }
++}
++
++#[cfg(test)]
++#[path = "ordinary_history_evaluation_read_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/crates/orchestrator/src/ordinary_history_evaluation_read_tests.rs
+@@ -0,0 +1,265 @@
++use super::*;
++use crate::ordinary_history::reads::tests::Fixture;
++
++fn read_identity(f: &Fixture, request: Uuid) -> Result<ArchiveRecordRead<RequestIdentity>> {
++    f.service
++        .ordinary_history_evaluation_read(&f.session, &f.blobs, f.project, request, |source| {
++            Ok(source.identity)
++        })
++}
++fn body_path(f: &Fixture, identity: &RequestIdentity) -> std::path::PathBuf {
++    let ExactRequestRead::Present { turn, .. } = f
++        .service
++        .ordinary_history_request(&f.session, &f.blobs, f.project, identity.request_id)
++        .unwrap()
++    else {
++        panic!("fixture original missing")
++    };
++    f.dir
++        .path()
++        .join("blobs")
++        .join(format!("{}.blob", turn.body.hash))
++}
++#[test]
++fn exact_read_retains_request_identity_independently_of_body_and_discovery() {
++    for missing_body in [false, true] {
++        let f = Fixture::new();
++        let (identity, _) = f.live_conversation();
++        if missing_body {
++            std::fs::remove_file(body_path(&f, &identity)).unwrap();
++        }
++        let result = f.service.ordinary_history_evaluation_read(&f.session, &f.blobs, f.project, identity.request_id, |source| {
++            assert_eq!(source.identity, identity);
++            assert!(matches!(source.view.active, ArchiveRecordRead::Present(active) if active.record.identity == Some(identity.clone())));
++            assert_eq!(matches!(source.original, Ok(ArchiveRecordRead::Present(_))), !missing_body);
++            Ok(source.identity)
++        }).unwrap();
++        assert!(matches!(result, ArchiveRecordRead::Present(current) if current == identity));
++    }
++}
++#[test]
++fn unknown_request_never_enters_projection_or_returns_unused_authority() {
++    let f = Fixture::new();
++    f.live_conversation();
++    let value: ArchiveRecordRead<()> = f
++        .service
++        .ordinary_history_evaluation_read(&f.session, &f.blobs, f.project, Uuid::new_v4(), |_| {
++            panic!("unknown request cannot project")
++        })
++        .unwrap();
++    assert!(matches!(value, ArchiveRecordRead::RecoveryRequired { .. }));
++}
++#[test]
++fn exact_source_loss_after_projection_discards_the_entire_result() {
++    for body in [false, true] {
++        let f = Fixture::new();
++        let (identity, _) = f.live_conversation();
++        let path = body_path(&f, &identity);
++        let mut projected = false;
++        let value = f
++            .service
++            .ordinary_history_evaluation_read(
++                &f.session,
++                &f.blobs,
++                f.project,
++                identity.request_id,
++                |_| {
++                    projected = true;
++                    // Test-only violation of the pure callback contract.
++                    if body {
++                        std::fs::remove_file(&path).unwrap();
++                    } else {
++                        f.corrupt(&format!(
++                            "DELETE FROM projections WHERE projection_key='{}'",
++                            identity.turn_key()
++                        ));
++                    }
++                    Ok("must not escape")
++                },
++            )
++            .unwrap();
++        assert!(projected);
++        assert!(matches!(value, ArchiveRecordRead::RecoveryRequired { .. }));
++    }
++}
++#[test]
++fn exact_current_access_is_rechecked_after_native_projection() {
++    let f = Fixture::new();
++    let (identity, _) = f.live_conversation();
++    let value = f.service.ordinary_history_evaluation_read(
++        &f.session,
++        &f.blobs,
++        f.project,
++        identity.request_id,
++        |_| {
++            f.corrupt("UPDATE projections SET revision=revision+1 WHERE projection_key='project'");
++            Ok("stale project scope")
++        },
++    );
++    assert!(value.is_err());
++}
++#[test]
++fn old_core_foreign_project_and_closed_lifecycle_refuse_before_projection() {
++    for variant in 0..3 {
++        let f = Fixture::new();
++        let (identity, _) = f.live_conversation();
++        let project = if variant == 0 {
++            Uuid::new_v4()
++        } else {
++            f.project
++        };
++        if variant == 1 {
++            let _new = f.service.begin_execution_lifecycle().unwrap();
++        }
++        if variant == 2 {
++            f.service.store.commit_with_inventory(
++                &crate::project_lifecycle::project_lifecycle_key(f.project), 0,
++                &Uuid::new_v4().to_string(),
++                &serde_json::json!({"schema_version":1,"project_id":f.project,"generation":1,"state":"deleting"}),
++                &[], &[], &[], &codeswitch_storage::CommitInventory::project(&f.project.to_string(), 0),
++            ).unwrap();
++        }
++        let value: Result<ArchiveRecordRead<()>> = f.service.ordinary_history_evaluation_read(
++            &f.session,
++            &f.blobs,
++            project,
++            identity.request_id,
++            |_| panic!("revoked scope cannot project"),
++        );
++        assert!(value.is_err());
++    }
++}
++#[test]
++fn repeated_actual_metadata_reads_share_one_sticky_budget_with_original_bodies() {
++    let f = Fixture::new();
++    let (identity, _) = f.live_conversation();
++    f.service
++        .store
++        .commit(
++            "evaluation.read.budget",
++            0,
++            "evaluation.read.budget",
++            &serde_json::json!({"body":"x".repeat(700_000)}),
++            &[],
++        )
++        .unwrap();
++    let mut projected = false;
++    let value = f.service.ordinary_history_evaluation_read(
++        &f.session,
++        &f.blobs,
++        f.project,
++        identity.request_id,
++        |_| {
++            projected = true;
++            // Actual Store copies spend the same budget; even a callback swallowing
++            // the refusal cannot publish its partially produced result.
++            let mut refused = false;
++            for _ in 0..64 {
++                if f.service
++                    .store
++                    .load_projection("evaluation.read.budget")
++                    .is_err()
++                {
++                    refused = true;
++                    break;
++                }
++            }
++            assert!(refused);
++            Ok("over budget result")
++        },
++    );
++    assert!(projected);
++    assert!(matches!(value, Err(Error::Persistence(_))));
++}
++#[test]
++fn exact_original_status_remains_read_only_on_repeated_inspection() {
++    let f = Fixture::new();
++    let (identity, _) = f.live_conversation();
++    for _ in 0..3 {
++        assert!(
++            matches!(read_identity(&f, identity.request_id).unwrap(), ArchiveRecordRead::Present(current) if current == identity)
++        );
++    }
++    let guard = f.service.store.dispatch_guard().unwrap();
++    assert!(matches!(
++        f.service
++            .store
++            .inspect_request_claim(f.project, identity.request_id)
++            .unwrap(),
++        codeswitch_storage::RequestClaimInspection::Occupied { .. }
++    ));
++    f.service.store.validate_dispatch_guard(&guard).unwrap();
++}
++#[test]
++fn repeated_source_body_charge_precedes_missing_file_even_after_sql_reads() {
++    use codeswitch_storage::ordinary_archive::ArchiveRecordChange;
++    let f = Fixture::new();
++    let (identity, _) = f.live_conversation();
++    let gate = f.service.store.dispatch_guard().unwrap();
++    let ArchiveRecordRead::Present(header) = f
++        .service
++        .store
++        .read_archive_conversation(&gate, &f.blobs, f.project, identity.conversation_id)
++        .unwrap()
++    else {
++        panic!("header missing")
++    };
++    let body = f.blobs.put(&vec![b'x'; 1024 * 1024]).unwrap();
++    let body_path = f
++        .dir
++        .path()
++        .join("blobs")
++        .join(format!("{}.blob", body.hash));
++    f.service
++        .store
++        .publish_archive_update(
++            &gate,
++            &f.blobs,
++            Uuid::new_v4(),
++            identity.request_id,
++            f.project,
++            &[ArchiveRecordChange::Conversation {
++                expected_revision: header.revision,
++                record: codeswitch_storage::ordinary_archive::IndexedConversationRecord {
++                    body,
++                    ..header.record
++                },
++            }],
++            &[],
++        )
++        .unwrap();
++    drop(gate);
++    f.service
++        .store
++        .commit(
++            "evaluation.body.budget",
++            0,
++            "evaluation.body.budget",
++            &serde_json::json!({"body":"x".repeat(700_000)}),
++            &[],
++        )
++        .unwrap();
++    let mut projected = false;
++    let value = f.service.ordinary_history_evaluation_read(
++        &f.session,
++        &f.blobs,
++        f.project,
++        identity.request_id,
++        |_| {
++            projected = true;
++            // Initial header reads +44 real SQL copies leave less than its next
++            // ciphertext. A file open before precharge would return unavailable.
++            for _ in 0..44 {
++                f.service
++                    .store
++                    .load_projection("evaluation.body.budget")
++                    .unwrap()
++                    .unwrap();
++            }
++            std::fs::remove_file(&body_path).unwrap();
++            Ok("repeated bytes cannot bypass budget")
++        },
++    );
++    assert!(projected);
++    assert!(matches!(value, Err(Error::Persistence(_))));
++}
+--- a/crates/orchestrator/src/ordinary_history_identity.rs
++++ b/crates/orchestrator/src/ordinary_history_identity.rs
+@@ -24,7 +24,7 @@
+         observed
+     }
+ }
+-fn identity(
++pub(super) fn identity(
+     project: Uuid,
+     selected: Uuid,
+     read: RequestClaimInspection,
+--- a/crates/orchestrator/src/ordinary_history_reads.rs
++++ b/crates/orchestrator/src/ordinary_history_reads.rs
+@@ -197,10 +197,30 @@
+             ));
+         }
+         let gate = self.store.dispatch_guard().map_err(persist)?;
++        self.ordinary_history_original_view_with_dispatch(
++            &gate,
++            session,
++            blobs,
++            project,
++            conversation,
++            request,
++        )
++    }
++
++    pub(super) fn ordinary_history_original_view_with_dispatch(
++        &self,
++        gate: &codeswitch_storage::DispatchGuard,
++        session: &CoreSession,
++        blobs: &BlobStore,
++        project: Uuid,
++        conversation: Uuid,
++        request: Uuid,
++    ) -> Result<ArchiveRecordRead<OrdinaryHistoryOriginalView>> {
++        self.store.validate_dispatch_guard(gate).map_err(persist)?;
+         self.ordinary_history_scope(session, &[project])?;
+         let header = match self
+             .store
+-            .read_archive_conversation(&gate, blobs, project, conversation)
++            .read_archive_conversation(gate, blobs, project, conversation)
+             .map_err(persist)?
+         {
+             ArchiveRecordRead::Present(value) => value,
+@@ -210,7 +230,7 @@
+         };
+         let original = self
+             .store
+-            .read_ordinary_archive_request_with_dispatch(&gate, blobs, project, request)
++            .read_ordinary_archive_request_with_dispatch(gate, blobs, project, request)
+             .map_err(persist)?;
+         let identity = match &original {
+             ExactRequestRead::Present { request, turn, .. }
+--- /dev/null
++++ b/docs/archive-evaluation-compound-read.md
+@@ -0,0 +1,13 @@
++# Archived evaluation status reads
++
++The actual archived `inspect_evaluation` route now reads its protected original request, exact original conversation/turn and independent active/latest/history observations under one retained dispatch guard. The existing current Core, catalog membership and active lifecycle checks precede source reads; their exact revisions/generation and activation are checked again before returning projected status. A saved evaluation grant remains only an exact historical selector.
++
++The native callback performs the existing provider, working-copy, sole first-turn, immutable prompt/settings and reply DTO checks inside that read. A private streaming commitment covers every observation supplied to the callback, including failed/recovery fields and body digests. The same sources are read again after the callback. Changed, missing or newly available sources discard the produced result. This commitment is neither persisted nor an execution capability.
++
++SQL text is charged before copying and blob ciphertext before opening through the existing shared 32 MiB/five-second `EvidenceReadBudget`, installed before scope/activation/identity lookup. Every repeated source read consumes the same counter; hashing does not duplicate whole bodies. Native response bounds and existing DTO validation remain in effect. Oversized/expired reads refuse rather than truncate.
++
++A missing body still permits the independently authenticated occupied request and active identity to be displayed as recovery-only; missing active/latest discovery is not an empty or settled evaluation. An immutable request receipt remains distinct from a mutable projection. No lookup opens legacy conversation state, captures evaluation output, creates a child or restores a writer/process. Original negative Stop is unchanged.
++
++Normal archive preparation still refuses before minting a submit-ready handle until an actual qualified startup producer is available. This source conversion does not close provider launch, effect-loop integration, all-writer collection, archive activation or migration capacity gates.
++
++Eight native and four actual Store/desktop fixture cases are authored, not executed. Existing evaluation read cases remain unchanged. Central qualification must run the selectors in the handoff manifest.

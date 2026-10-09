@@ -1257,3 +1257,9 @@ fn saved_review_desktop_history_shutdown_between_preflight_and_registration_reje
     assert!(p.reviews.history_stop.lock().unwrap().is_none());
     assert_eq!(deadline.end, original_end);
 }
+
+#[path = "integration_candidate_custody_joined_tests.rs"]
+mod custody_joined;
+
+#[path = "integration_candidate_reads_tests.rs"]
+mod read_custody_joined;

@@ -1,0 +1,249 @@
+use super::super::resources::tests::Fixture;
+use super::*;
+use codeswitch_orchestrator::integration_candidate::ApplicationReviewRequest;
+use std::{
+    sync::atomic::{AtomicUsize, Ordering},
+    time::{Duration, Instant},
+};
+fn request() -> Request {
+    Request::Review(ApplicationReviewRequest {
+        command_id: Uuid::new_v4(),
+        project_id: Uuid::new_v4(),
+        candidate_id: Uuid::new_v4(),
+        expected_revision: 1,
+        expected_merge_digest: "a".repeat(64),
+    })
+}
+fn fresh(activity: &Arc<NativeActivity>, request: Request) -> Arc<Task> {
+    match admit(activity, request).unwrap() {
+        Admission::New(task) => task,
+        _ => panic!("not fresh"),
+    }
+}
+fn joined(task: &Task) -> TaskView {
+    let end = Instant::now() + Duration::from_secs(5);
+    loop {
+        if let Ok(view) = task.observe(true) {
+            if view.joined.is_some() {
+                return view;
+            }
+        }
+        assert!(Instant::now() < end);
+        std::thread::yield_now();
+    }
+}
+#[test]
+fn original_registration_precedes_resources_and_absent_followup_cannot_remint() {
+    let activity = NativeActivity::new();
+    let r = request();
+    let task = fresh(&activity, r.clone());
+    assert!(task.resources().is_err());
+    cancel(&activity, &r).unwrap();
+    assert!(task.stop.is_cancelled());
+    assert!(matches!(
+        admit(&activity, r.clone()).unwrap(),
+        Admission::Existing(_)
+    ));
+    let Request::Review(mut changed) = r else {
+        unreachable!()
+    };
+    changed.project_id = Uuid::new_v4();
+    assert!(admit(&activity, Request::Review(changed)).is_err());
+    activity
+        .inner
+        .lock()
+        .unwrap()
+        .candidate_tasks
+        .remove(&task.key());
+    assert!(admit(&activity, task.request.clone()).is_err());
+}
+#[test]
+fn actual_worker_handle_precedes_callback_and_lost_reply_keeps_original() {
+    let f = Fixture::new();
+    let runtime = f.runtime();
+    let activity = NativeActivity::new();
+    let r = request();
+    let task = fresh(&activity, r.clone());
+    task.bind(&runtime).unwrap();
+    let (send, recv) = mpsc::sync_channel(1);
+    let (release, wait) = mpsc::sync_channel(1);
+    let observed = Arc::downgrade(&task);
+    task.spawn(move || {
+        let task = observed.upgrade().unwrap();
+        assert!(task.state.lock().unwrap().handle.is_some());
+        send.send(()).unwrap();
+        wait.recv_timeout(Duration::from_secs(3)).unwrap();
+        Ok(None)
+    })
+    .unwrap();
+    recv.recv_timeout(Duration::from_secs(3)).unwrap();
+    let duplicate = match admit(&activity, r).unwrap() {
+        Admission::Existing(t) => t,
+        _ => panic!("reminted"),
+    };
+    assert!(Arc::ptr_eq(&duplicate, &task));
+    let collection = activity.collect().unwrap();
+    assert!(admit(&activity, request()).is_err());
+    release.send(()).unwrap();
+    let view = joined(&task);
+    assert!(!view.heavy_resources_shed);
+    assert!(task.resources().is_ok());
+    assert_eq!(
+        collection
+            .observe_candidate_tasks()
+            .unwrap()
+            .owners()
+            .count(),
+        1
+    );
+}
+#[test]
+fn collection_after_binding_refuses_actual_callback_and_keeps_original_resources() {
+    let f = Fixture::new();
+    let runtime = f.runtime();
+    let activity = NativeActivity::new();
+    let task = fresh(&activity, request());
+    task.bind(&runtime).unwrap();
+    let _collection = activity.collect().unwrap();
+    let called = Arc::new(AtomicUsize::new(0));
+    let count = Arc::clone(&called);
+    assert!(task
+        .spawn(move || {
+            count.fetch_add(1, Ordering::SeqCst);
+            Ok(None)
+        })
+        .is_err());
+    assert_eq!(called.load(Ordering::SeqCst), 0);
+    assert!(task.resources().is_ok());
+}
+#[test]
+fn stop_does_not_need_runtime_broker_or_poisoned_ledger_status() {
+    let f = Fixture::new();
+    let runtime = f.runtime();
+    let activity = NativeActivity::new();
+    let r = request();
+    let task = fresh(&activity, r.clone());
+    task.bind(&runtime).unwrap();
+    let _runtime = runtime.lock().unwrap();
+    let broken = Arc::clone(&activity);
+    assert!(std::thread::spawn(move || {
+        let _guard = broken.inner.lock().unwrap();
+        panic!("fixture poison");
+    })
+    .join()
+    .is_err());
+    assert!(cancel(&activity, &r).unwrap());
+    assert!(task.stop.is_cancelled());
+    assert!(admit(&activity, r).is_err());
+}
+#[test]
+fn source_replacement_refuses_before_callback_and_never_rebinds() {
+    for kind in 0..4 {
+        let f = Fixture::new();
+        let other = Fixture::new();
+        let runtime = f.runtime();
+        let activity = NativeActivity::new();
+        let task = fresh(&activity, request());
+        task.bind(&runtime).unwrap();
+        {
+            let mut r = runtime.lock().unwrap();
+            match kind {
+                0 => r.service = Arc::clone(&other.service),
+                1 => r.execution_session = Arc::clone(&other.session),
+                2 => r.blobs = Arc::clone(&other.blobs),
+                _ => r._application_lock = other.lease.try_clone().unwrap(),
+            }
+        }
+        assert!(task
+            .spawn(|| panic!("foreign resources cannot run"))
+            .is_err());
+        assert!(task.bind(&runtime).is_err());
+        assert!(task.resources().is_ok());
+    }
+}
+#[test]
+fn panic_is_recovery_even_after_actual_join_and_never_a_completion_marker() {
+    let f = Fixture::new();
+    let runtime = f.runtime();
+    let activity = NativeActivity::new();
+    let task = fresh(&activity, request());
+    task.bind(&runtime).unwrap();
+    task.spawn(|| panic!("original failed")).unwrap();
+    let view = joined(&task);
+    assert!(view.returned);
+    assert!(!view.heavy_resources_shed);
+    assert!(task.resources().is_ok());
+    assert!(task.spawn(|| Ok(None)).is_err());
+}
+#[test]
+fn active_owner_bound_counts_unbound_unknown_and_no_second_registration() {
+    let activity = NativeActivity::new();
+    for _ in 0..ACTIVE_LIMIT {
+        fresh(&activity, request());
+    }
+    assert!(admit(&activity, request()).is_err());
+    assert_eq!(
+        activity.inner.lock().unwrap().candidate_tasks.len(),
+        ACTIVE_LIMIT
+    );
+}
+#[test]
+fn worker_and_timer_join_happen_outside_task_and_ledger_locks() {
+    struct OnExit(Weak<Task>);
+    impl Drop for OnExit {
+        fn drop(&mut self) {
+            if let Some(task) = self.0.upgrade() {
+                task.observe(false).unwrap();
+            }
+        }
+    }
+    thread_local! {static EXIT: std::cell::RefCell<Option<OnExit>>=const{std::cell::RefCell::new(None)};}
+    let f = Fixture::new();
+    let runtime = f.runtime();
+    let activity = NativeActivity::new();
+    let task = fresh(&activity, request());
+    task.bind(&runtime).unwrap();
+    let original = Arc::downgrade(&task);
+    task.spawn(move || {
+        EXIT.with_borrow_mut(|v| *v = Some(OnExit(original)));
+        let _timer = codeswitch_workspace::ReviewDeadline::new(
+            Instant::now() + Duration::from_secs(30),
+            VolumeCancellation::default(),
+            None,
+        )
+        .unwrap();
+        Ok(None)
+    })
+    .unwrap();
+    assert_eq!(joined(&task).joined, Some(true));
+    // No positive publication marker: timers/resources stay retained even when
+    // their threads ended. A generic return cannot shed this owner.
+    assert!(task.resources().is_ok());
+}
+
+#[test]
+fn orphan_entry_remains_a_collection_blocker_and_no_resource_cycle_survives() {
+    let f = Fixture::new();
+    let runtime = f.runtime();
+    let activity = NativeActivity::new();
+    let task = fresh(&activity, request());
+    task.bind(&runtime).unwrap();
+    let weak = Arc::downgrade(&task);
+    let key = task.key();
+    drop(task);
+    let retained = activity
+        .inner
+        .lock()
+        .unwrap()
+        .candidate_tasks
+        .remove(&key)
+        .unwrap();
+    assert!(activity
+        .collect()
+        .unwrap()
+        .observe_candidate_tasks()
+        .is_err());
+    drop(retained);
+    drop(activity);
+    assert!(weak.upgrade().is_none());
+}

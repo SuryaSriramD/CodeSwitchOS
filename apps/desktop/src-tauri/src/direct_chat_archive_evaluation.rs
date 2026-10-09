@@ -3,7 +3,9 @@
 use super::*;
 use codeswitch_orchestrator::{
     learning_evaluation::EvaluationRunGrant,
-    ordinary_history::{OrdinaryHistoryOriginalView, OrdinaryHistoryRequest},
+    ordinary_history::{
+        OrdinaryHistoryEvaluationSource, OrdinaryHistoryOriginalView, OrdinaryHistoryRequest,
+    },
 };
 use codeswitch_storage::ordinary_archive::{
     ArchiveRecordRead, ExactRequestRead, RequestProvenance,
@@ -87,33 +89,46 @@ pub(in crate::direct_chat) fn read(
     backend: &Backend,
     grant: &EvaluationRunGrant,
 ) -> Result<ArchivedEvaluationObservation> {
-    let identity = backend
+    match backend
         .service
-        .ordinary_history_request_identity(&backend.session, grant.project_id(), grant.command_id())
-        .map_err(|e| e.to_string())?;
-    let mut status = Status {
+        .ordinary_history_evaluation_read(
+            &backend.session,
+            &backend.blobs,
+            grant.project_id(),
+            grant.command_id(),
+            |source| project(grant, source).map_err(codeswitch_orchestrator::Error::InvalidInput),
+        )
+        .map_err(|error| error.to_string())?
+    {
+        ArchiveRecordRead::Present(observation) => Ok(observation),
+        ArchiveRecordRead::RecoveryRequired { .. } => Ok(ArchivedEvaluationObservation {
+            status: initial_status(grant),
+            original_conversation: None,
+        }),
+    }
+}
+fn initial_status(grant: &EvaluationRunGrant) -> Status {
+    Status {
         provider: provider(grant),
         capabilities: provider::Capabilities::for_provider(provider(grant)),
         error: Some(RECOVERY.into()),
         ..Status::default()
-    };
-    let ArchiveRecordRead::Present(identity) = identity else {
-        return Ok(ArchivedEvaluationObservation {
-            status,
-            original_conversation: None,
-        });
-    };
+    }
+}
+fn project(
+    grant: &EvaluationRunGrant,
+    source: OrdinaryHistoryEvaluationSource,
+) -> Result<ArchivedEvaluationObservation> {
+    let OrdinaryHistoryEvaluationSource {
+        identity,
+        original,
+        view,
+    } = source;
+    let mut status = initial_status(grant);
     checked(
         identity.project_id == grant.project_id() && identity.request_id == grant.command_id(),
     )?;
     let original_conversation = Some(identity.conversation_id.to_string());
-    let original = backend.service.ordinary_history_original_view(
-        &backend.session,
-        &backend.blobs,
-        identity.project_id,
-        identity.conversation_id,
-        identity.request_id,
-    );
     let exact = match &original {
         Ok(ArchiveRecordRead::Present(value))
             if exact_original(value, &identity, grant).is_ok() =>
@@ -129,14 +144,10 @@ pub(in crate::direct_chat) fn read(
         limit: 1,
         cursor: None,
     };
-    let view = backend
-        .service
-        .ordinary_history_view(&backend.session, &backend.blobs, &query)
-        .map_err(|e| e.to_string())?;
     let mut projected = projection::project(&query, view)?;
-    // Separate reads may fail independently. A newer/mixed header must not be
-    // treated as the exact one-turn original inspected above. Native owner
-    // identity remains independently visible even when content is unavailable.
+    // Independent content failures cannot erase occupied identity. The native
+    // compound reader withholds this entire projection unless its exact source,
+    // current access and activation still match after DTO validation.
     let consistent = exact.is_some_and(|value| {
         let active_matches = match &projected.active {
             projection::Observation::Available(active) => {
@@ -169,15 +180,6 @@ pub(in crate::direct_chat) fn read(
     // grant above discards that content while preserving independent ownership.
     status = wire::into_status(status, projected)?;
     status.error = Some(if consistent { READ_ONLY } else { RECOVERY }.into());
-    // Recheck current access/occupied identity after all separate body reads.
-    match backend
-        .service
-        .ordinary_history_request_identity(&backend.session, grant.project_id(), grant.command_id())
-        .map_err(|e| e.to_string())?
-    {
-        ArchiveRecordRead::Present(current) if current == identity => {}
-        _ => return Err(RECOVERY.into()),
-    }
     Ok(ArchivedEvaluationObservation {
         status,
         original_conversation,
@@ -187,3 +189,7 @@ pub(in crate::direct_chat) fn read(
 #[cfg(test)]
 #[path = "direct_chat_archive_evaluation_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "direct_chat_archive_evaluation_read_tests.rs"]
+mod read_tests;

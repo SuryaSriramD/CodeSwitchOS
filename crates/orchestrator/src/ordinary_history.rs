@@ -22,6 +22,10 @@ mod turn_original;
 #[path = "ordinary_history_identity.rs"]
 mod identity;
 
+#[path = "ordinary_history_evaluation_read.rs"]
+mod evaluation_read;
+pub use evaluation_read::OrdinaryHistoryEvaluationSource;
+
 #[path = "ordinary_history_domains.rs"]
 mod domains;
 pub use domains::{
@@ -173,17 +177,28 @@ impl CoordinatorService {
             ));
         }
         let gate = self.store.dispatch_guard().map_err(persist)?;
+        self.ordinary_history_view_with_dispatch(&gate, session, blobs, request)
+    }
+
+    fn ordinary_history_view_with_dispatch(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard,
+        session: &CoreSession,
+        blobs: &BlobStore,
+        request: &OrdinaryHistoryRequest,
+    ) -> Result<OrdinaryHistoryView> {
+        self.store.validate_dispatch_guard(gate).map_err(persist)?;
         self.ordinary_history_scope(session, &[request.project_id])?;
         let active = self
             .store
-            .read_archive_active_turn(&gate, request.project_id, request.conversation_id)
+            .read_archive_active_turn(gate, request.project_id, request.conversation_id)
             .map_err(persist)?;
         let active_request = match &active {
             ArchiveRecordRead::Present(view) => view.record.identity.as_ref().map(|identity| {
                 let value = self
                     .store
                     .read_ordinary_archive_request_with_dispatch(
-                        &gate,
+                        gate,
                         blobs,
                         request.project_id,
                         identity.request_id,
@@ -205,7 +220,7 @@ impl CoordinatorService {
             ArchiveRecordRead::RecoveryRequired { .. } => None,
         };
         let requested = request.original_request_id.map(|id| {
-            let value = self.store.read_ordinary_archive_request_with_dispatch(&gate, blobs, request.project_id, id).map_err(persist)?;
+            let value = self.store.read_ordinary_archive_request_with_dispatch(gate, blobs, request.project_id, id).map_err(persist)?;
             if matches!(&value, ExactRequestRead::Present { request: original, .. } | ExactRequestRead::Redacted { request: original, .. } if original.identity.conversation_id != request.conversation_id) {
                 return Ok(ExactRequestRead::RecoveryRequired { reason: RecoveryReason::AuthenticationUnavailable });
             }
@@ -223,13 +238,13 @@ impl CoordinatorService {
                 };
             }
             let conversation = read!(self.store.read_archive_conversation(
-                &gate,
+                gate,
                 blobs,
                 request.project_id,
                 request.conversation_id
             ));
             let latest = read!(self.store.read_archive_latest_turn(
-                &gate,
+                gate,
                 blobs,
                 request.project_id,
                 request.conversation_id
@@ -242,7 +257,7 @@ impl CoordinatorService {
                 return Ok(unavailable());
             }
             let history = read!(self.store.archive_turn_page(
-                &gate,
+                gate,
                 blobs,
                 &ArchiveTurnPageRequest {
                     project_id: request.project_id,

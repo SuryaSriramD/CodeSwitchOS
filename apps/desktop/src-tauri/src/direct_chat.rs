@@ -298,6 +298,7 @@ impl Lifecycle {
     }
 }
 struct ChatService {
+    storage_source: archive_codec::service::StorageSource,
     backend: Backend,
     tools: Tools,
     inner: Mutex<Inner>,
@@ -391,8 +392,15 @@ impl DirectChatBroker {
             .lock()
             .map_err(|_| "Conversation connection is unavailable")?;
         if let Some(service) = &*slot {
+            service.require_legacy_source()?;
+            archive_codec::service::same_application_lock(
+                &service.backend._application_lock,
+                &backend._application_lock,
+            )?;
             if !Arc::ptr_eq(&service.backend.service, &backend.service)
                 || !Arc::ptr_eq(&service.backend.session, &backend.session)
+                || !Arc::ptr_eq(&service.backend.blobs, &backend.blobs)
+                || service.backend.workspace_root != backend.workspace_root
             {
                 return Err("The original conversation connection needs recovery before it can be reopened.".into());
             }
@@ -499,6 +507,7 @@ impl ChatService {
             }
         }
         let service = Self {
+            storage_source: archive_codec::service::StorageSource::Legacy,
             backend,
             pending_publications,
             _publication_owner: publication_owner,
@@ -543,6 +552,7 @@ impl ChatService {
         Ok(service)
     }
     fn save(&self, inner: &mut Inner) -> Result<()> {
+        self.require_legacy_source()?;
         let value = serde_json::to_value(&inner.journal)
             .map_err(|_| "Conversation history could not be encoded")?;
         match self.backend.service.save_direct_chat_journal(
@@ -572,6 +582,7 @@ impl ChatService {
     // Publish only after the candidate has a durable journal receipt. Unknown
     // commits retain the old visible state and stop transport until recovery.
     fn save_candidate(&self, inner: &mut Inner, candidate: Journal) -> Result<()> {
+        self.require_legacy_source()?;
         if inner.storage_failed {
             return Err(
                 "Conversation persistence needs recovery. No new response was sent.".into(),
@@ -598,6 +609,7 @@ impl ChatService {
         }
     }
     fn project(&self, project_id: &str, require_selected: bool) -> Result<(PathBuf, u64)> {
+        self.require_legacy_source()?;
         uuid(project_id)?;
         // A writer can settle while this optimistic catalog read is in flight.
         // Retry only the read; never replay a send or a filesystem operation.
@@ -639,6 +651,7 @@ impl ChatService {
         Ok((path, catalog.project_revision))
     }
     fn inspect(&self, provider: ChatProvider, force: bool) -> Result<()> {
+        self.require_legacy_source()?;
         let _lane = self
             .inspection
             .lock()
@@ -817,6 +830,7 @@ impl ChatService {
         evaluation: Option<codeswitch_orchestrator::learning_evaluation::EvaluationRunGrant>,
         effects_possible: Option<&mut bool>,
     ) -> Result<Status> {
+        self.require_legacy_source()?;
         uuid(&request.project_id)?;
         uuid(&request.command_id)?;
         if let Some(id) = &request.conversation_id {
@@ -1361,6 +1375,7 @@ impl ChatService {
                 return self.update_archive(conversation_id, turn_id, update);
             }
         }
+        self.require_legacy_source()?;
         let mut inner = self
             .inner
             .lock()
@@ -1414,6 +1429,10 @@ impl ChatService {
         stop: &AtomicBool,
         connection_fence: connection::ConnectionFence,
     ) {
+        if self.require_legacy_source().is_err() {
+            stop.store(true, Ordering::Release);
+            return; // Unknown original owners remain held; no legacy effects.
+        }
         let mut settled = true;
         let result = (|| -> Result<provider::Outcome> {
             connection_fence.check()?;
@@ -1597,9 +1616,11 @@ impl ChatService {
             codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode::Activated {
                 ..
             } => {
-                return self.record_archive_effect(conversation_id, turn_id, run, manifest, effect)
+                self.require_archive_current()?;
+                return self.record_archive_effect(conversation_id, turn_id, run, manifest, effect);
             }
         }
+        self.require_legacy_source()?;
         self.retain_effect(conversation_id, turn_id, run.run_id, &effect)?;
         match effect {
             Effect::ProtocolObservation { .. } => Ok(()),
@@ -1790,6 +1811,7 @@ impl ChatService {
         run: &ProjectRunHandle,
         turn_id: &str,
     ) -> Result<Option<provider::ContextUpdate>> {
+        self.require_legacy_source()?;
         if !matches!(
             self.backend
                 .service
@@ -1854,6 +1876,7 @@ impl ChatService {
         name: &str,
         args: &serde_json::Value,
     ) -> Result<serde_json::Value> {
+        self.require_legacy_source()?;
         let object = args
             .as_object()
             .ok_or("Project tool arguments must be an object")?;
@@ -1935,6 +1958,7 @@ impl ChatService {
         conversation_id: &str,
         turn_id: &str,
     ) -> Result<Vec<(String, RequestReply)>> {
+        self.require_legacy_source()?;
         archive_codec::controls::require_legacy_reply(&self.backend)?;
         let mut inner = self
             .inner
@@ -2002,6 +2026,7 @@ impl ChatService {
         Ok(replies)
     }
     fn reply(&self, request: ReplyRequest) -> Result<Status> {
+        self.require_legacy_source()?;
         archive_codec::controls::require_legacy_reply(&self.backend)?;
         uuid(&request.project_id)?;
         uuid(&request.conversation_id)?;
@@ -2456,12 +2481,9 @@ pub async fn prepare_direct_chat_message(
 ) -> Result<preparation::PreparedMessage> {
     let runtime = state.startup.runtime()?;
     let broker = Arc::clone(broker.inner());
-    tauri::async_runtime::spawn_blocking(move || {
-        let service = broker.open(&runtime)?;
-        service.prepare_message(&broker.prepared, request)
-    })
-    .await
-    .map_err(|_| "Message preparation was interrupted. Your message has not been submitted.")?
+    tauri::async_runtime::spawn_blocking(move || broker.prepare_from_source(&runtime, request))
+        .await
+        .map_err(|_| "Message preparation was interrupted. Your message has not been submitted.")?
 }
 #[tauri::command]
 pub async fn send_direct_chat_message(

@@ -1,0 +1,367 @@
+--- a/apps/desktop/src-tauri/src/native_activity.rs
++++ b/apps/desktop/src-tauri/src/native_activity.rs
+@@ -37,6 +37,9 @@
+ 
+ #[path = "native_activity_project_capture.rs"]
+ pub(crate) mod project_capture;
++
++#[path = "native_activity_scm_task.rs"]
++pub(crate) mod scm_task;
+ 
+ const LIMIT: usize = 4096;
+ const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
+@@ -90,6 +93,7 @@
+ }
+ 
+ struct Inner {
++    scm_tasks: BTreeMap<Uuid, Arc<scm_task::Task>>,
+     export_tasks: BTreeMap<Uuid, Arc<chat_export::Task>>,
+     export_controls: BTreeMap<Uuid, chat_export::Control>,
+     capture_active: Option<Uuid>,
+@@ -144,6 +148,7 @@
+     pub(crate) fn new() -> Arc<Self> {
+         Arc::new(Self {
+             inner: Mutex::new(Inner {
++                scm_tasks: BTreeMap::new(),
+                 export_tasks: BTreeMap::new(),
+                 export_controls: BTreeMap::new(),
+                 capture_active: None,
+--- a/apps/desktop/src-tauri/src/native_activity_workbench.rs
++++ b/apps/desktop/src-tauri/src/native_activity_workbench.rs
+@@ -117,6 +117,21 @@
+     }
+ }
+ impl Original {
++    /// Binds this actual mutation activity to the fixed SCM task owner.
++    /// No ID-only API can manufacture a task, work item, or launch permission.
++    pub(super) fn retain_scm_task(
++        &self,
++        request: &codeswitch_orchestrator::source_control::ScmOperationRequest,
++        token: crate::source_control::owners::LiveOwner,
++    ) -> Result<Arc<super::scm_task::Task>> {
++        if !self.matches_request(Family::Scm, request.scope.expected_project_id, request)?
++            || self.id() != request.request_id
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        super::scm_task::Task::retain(&self.ticket, &self.resources, request, token)
++    }
++
+     pub(crate) fn resources(&self) -> &Arc<Resources> {
+         &self.resources
+     }
+--- a/apps/desktop/src-tauri/src/source_control.rs
++++ b/apps/desktop/src-tauri/src/source_control.rs
+@@ -1,6 +1,6 @@
+ //! Native Git jobs retain application ownership independently of renderer futures.
+ use super::{DesktopRuntime, DesktopState};
+-use crate::native_activity::{workbench, Family};
++use crate::native_activity::{scm_task, workbench, Family};
+ use codeswitch_orchestrator::{
+     execution::CoreSession, service::CoordinatorService, source_control::*,
+ };
+@@ -10,7 +10,7 @@
+ #[path = "source_control_owner_tests.rs"]
+ mod owner_tests;
+ #[path = "source_control_owner.rs"]
+-mod owners;
++pub(crate) mod owners;
+ #[path = "source_control_recovery_completion.rs"]
+ mod recovery_completion;
+ pub(crate) use recovery_completion::NativeScmRecoveryCompletion;
+@@ -135,10 +135,7 @@
+         }).await.map_err(|_| "Original Git inspection was interrupted".to_string())?,
+         workbench::Admission::New(pending) => {
+             let activity = pending.bind_runtime(&runtime)?;
+-            tauri::async_runtime::spawn_blocking(move || {
+-                let owner = activity_backend(activity.resources())?;
+-                start_with_activity(owner, request, owners::registry(), Some(activity))
+-            }).await.map_err(|_| "Git start reply was interrupted. Poll the original request ID; do not start it again.".to_string())?
++            scm_task::start(activity, request).await
+         }
+     }
+ }
+@@ -150,6 +147,7 @@
+ ) -> Result<ScmOperation, String> {
+     start_with_activity(owner, request, registry, None)
+ }
++#[cfg(test)]
+ fn start_with_activity(
+     owner: Backend,
+     request: ScmOperationRequest,
+@@ -229,6 +227,13 @@
+     state: State<'_, DesktopState>,
+     request: ScmOperationLookup,
+ ) -> Result<Option<ScmOperation>, String> {
++    if let Some(task) = scm_task::original(&state.native_activity, request.request_id)? {
++        // The exact original retains Work/completion/thread independently of IPC.
++        // Never reconstruct or resubmit it from saved phase or current Git state.
++        // This bounded original receipt call is synchronous: cancellation of the
++        // IPC waiter cannot detach another Store writer with no retained handle.
++        return task.inspect(&request);
++    }
+     let registry = owners::registry();
+     if let Some(resources) = owners::resources(&registry, request.request_id) {
+         // Original evidence/cleanup stays available while new admission is closed.
+--- a/apps/desktop/src-tauri/src/source_control_owner.rs
++++ b/apps/desktop/src-tauri/src/source_control_owner.rs
+@@ -1,47 +1,50 @@
+ //! Live native originals only. Unresolved outcomes are retained, never evicted.
+ use super::*;
+ use std::collections::BTreeMap;
+-use std::sync::{MutexGuard, OnceLock};
++use std::sync::{MutexGuard, OnceLock, Weak};
+ 
+ const MAX_OWNERS: usize = 64;
+ enum Entry {
+     Running(Option<workbench::Original>),
+     Completion {
+-        completion: Box<SourceControlCompletion>,
++        completion: Arc<SourceControlCompletion>,
+         activity: Option<workbench::Original>,
+     },
+ }
+ #[derive(Default)]
+-pub(super) struct Owners {
++pub(crate) struct Owners {
+     entries: BTreeMap<Uuid, Entry>,
+ }
+-pub(super) type Registry = Arc<Mutex<Owners>>;
++pub(crate) type Registry = Arc<Mutex<Owners>>;
+ static LIVE: OnceLock<Registry> = OnceLock::new();
+-pub(super) fn registry() -> Registry {
++pub(crate) fn registry() -> Registry {
+     Arc::clone(LIVE.get_or_init(|| Arc::new(Mutex::new(Owners::default()))))
+ }
+ fn locked(registry: &Registry) -> MutexGuard<'_, Owners> {
+     // Poison is not permission to discard a retained original observation.
+     registry.lock().unwrap_or_else(|poison| poison.into_inner())
+ }
+-pub(super) enum Admission {
++pub(crate) enum Admission {
+     Existing,
+     Full,
+     New(LiveOwner),
+ }
+-pub(super) struct LiveOwner {
++pub(crate) struct LiveOwner {
+     id: Uuid,
+-    registry: Registry,
++    registry: Weak<Mutex<Owners>>,
+ }
+ impl Drop for LiveOwner {
+     fn drop(&mut self) {
+-        let mut owners = locked(&self.registry);
++        let Some(registry) = self.registry.upgrade() else {
++            return;
++        };
++        let mut owners = locked(&registry);
+         if matches!(owners.entries.get(&self.id), Some(Entry::Running(_))) {
+             owners.entries.remove(&self.id);
+         }
+     }
+ }
+-pub(super) fn admit(registry: &Registry, id: Uuid) -> Admission {
++pub(crate) fn admit(registry: &Registry, id: Uuid) -> Admission {
+     let mut owners = locked(registry);
+     if owners.entries.contains_key(&id) {
+         return Admission::Existing;
+@@ -52,15 +55,19 @@
+     owners.entries.insert(id, Entry::Running(None));
+     Admission::New(LiveOwner {
+         id,
+-        registry: Arc::clone(registry),
++        registry: Arc::downgrade(registry),
+     })
+ }
+ impl LiveOwner {
+-    pub(super) fn attach_activity(&self, activity: workbench::Original) -> Result<(), String> {
++    pub(crate) fn attach_activity(&self, activity: workbench::Original) -> Result<(), String> {
+         if activity.id() != self.id {
+             return Err("Git activity identity changed".into());
+         }
+-        let mut owners = locked(&self.registry);
++        let registry = self
++            .registry
++            .upgrade()
++            .ok_or("Original Git registry was lost")?;
++        let mut owners = locked(&registry);
+         let Some(Entry::Running(slot)) = owners.entries.get_mut(&self.id) else {
+             return Err("Original Git owner changed".into());
+         };
+@@ -71,12 +78,54 @@
+         Ok(())
+     }
+ 
+-    pub(super) fn complete(
++    #[cfg(test)]
++    pub(crate) fn complete(
+         &self,
+         completion: SourceControlCompletion,
+         persist: impl FnOnce(&SourceControlCompletion) -> Result<ScmOperation, String>,
+     ) -> Result<ScmOperation, String> {
+-        let mut owners = locked(&self.registry);
++        self.complete_shared(Arc::new(completion), persist)
++    }
++    /// Retry only this exact retained completion allocation. Map absence never
++    /// creates work or releases an owner; the original receipt is authenticated.
++    pub(crate) fn retry_shared(
++        &self,
++        completion: &Arc<SourceControlCompletion>,
++        persist: impl FnOnce(&SourceControlCompletion) -> Result<ScmOperation, String>,
++    ) -> Result<ScmOperation, String> {
++        let registry = self
++            .registry
++            .upgrade()
++            .ok_or("Original Git registry was lost")?;
++        let mut owners = locked(&registry);
++        match owners.entries.get(&self.id) {
++            Some(Entry::Completion {
++                completion: retained,
++                ..
++            }) if Arc::ptr_eq(retained, completion) => {}
++            None => {} // Already saved; only exact retained receipt replay below.
++            _ => return Err("Original Git completion allocation changed".into()),
++        }
++        let result = persist(completion)?;
++        if let Some(Entry::Completion {
++            activity: Some(activity),
++            ..
++        }) = owners.entries.remove(&self.id)
++        {
++            activity.returned()?;
++        }
++        Ok(result)
++    }
++    pub(crate) fn complete_shared(
++        &self,
++        completion: Arc<SourceControlCompletion>,
++        persist: impl FnOnce(&SourceControlCompletion) -> Result<ScmOperation, String>,
++    ) -> Result<ScmOperation, String> {
++        let registry = self
++            .registry
++            .upgrade()
++            .ok_or("Original Git registry was lost")?;
++        let mut owners = locked(&registry);
+         if completion.request_id() != self.id
+             || !matches!(owners.entries.get(&self.id), Some(Entry::Running(_)))
+         {
+@@ -88,7 +137,7 @@
+         owners.entries.insert(
+             self.id,
+             Entry::Completion {
+-                completion: Box::new(completion),
++                completion,
+                 activity,
+             },
+         );
+@@ -109,7 +158,7 @@
+ }
+ /// Hold exclusion through no-owner settlement, or retry the retained completion.
+ /// An error leaves the original observation present for a later exact poll.
+-pub(super) fn inspect(
++pub(crate) fn inspect(
+     registry: &Registry,
+     id: Uuid,
+     persist: impl FnOnce(&SourceControlCompletion) -> Result<ScmOperation, String>,
+@@ -137,17 +186,17 @@
+ }
+ 
+ #[cfg(test)]
+-pub(super) fn contains(registry: &Registry, id: Uuid) -> bool {
++pub(crate) fn contains(registry: &Registry, id: Uuid) -> bool {
+     locked(registry).entries.contains_key(&id)
+ }
+ 
+ #[cfg(test)]
+-pub(super) fn capacity() -> usize {
++pub(crate) fn capacity() -> usize {
+     MAX_OWNERS
+ }
+ 
+ /// Borrow exact original resources only; no token/work/child can be reconstructed.
+-pub(super) fn resources(
++pub(crate) fn resources(
+     registry: &Registry,
+     id: Uuid,
+ ) -> Option<Arc<crate::native_activity::resources::Resources>> {
+--- a/crates/orchestrator/src/source_control/completion.rs
++++ b/crates/orchestrator/src/source_control/completion.rs
+@@ -2,7 +2,7 @@
+ //! This token cannot be reconstructed from IPC, journal rows or matching Git state.
+ use super::*;
+ 
+-/// Issued only by consuming the original native work. Not Clone or Deserialize.
++/// Issued only by the original one-shot native work. Not Clone or Deserialize.
+ /// The terminal command identity, timestamp and observation bytes are frozen.
+ pub struct SourceControlCompletion {
+     record: Record,
+@@ -21,8 +21,22 @@
+     pub fn observe_source_control_completion(
+         &self,
+         session: &CoreSession,
+-        work: SourceControlWork,
++        mut work: SourceControlWork,
+     ) -> Result<SourceControlCompletion> {
++        self.observe_source_control_completion_retained(session, &mut work)
++    }
++
++    /// Borrows the actual one-shot work so errors cannot discard native custody.
++    /// A spent work item never executes again, even if its Store reply was lost.
++    pub fn observe_source_control_completion_retained(
++        &self,
++        session: &CoreSession,
++        work: &mut SourceControlWork,
++    ) -> Result<SourceControlCompletion> {
++        if work.attempted {
++            return Err(invalid());
++        }
++        work.attempted = true;
+         current(&self.store, session)?;
+         let mut claimed = false;
+         let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+@@ -32,7 +46,7 @@
+                 &work.record.request.action,
+                 || {
+                     let guard = self
+-                        .claim_source_control(session, &work)
++                        .claim_source_control(session, work)
+                         .map_err(|e| e.to_string())?;
+                     claimed = true;
+                     Ok(guard)
+@@ -74,7 +88,7 @@
+                 }
+             }
+         };
+-        let mut record = work.record;
++        let mut record = work.record.clone();
+         record.revision = match prior_stage {
+             Stage::Intent => 1,
+             Stage::Started => 2,
+--- a/crates/orchestrator/src/source_control/tests.rs
++++ b/crates/orchestrator/src/source_control/tests.rs
+@@ -741,3 +741,6 @@
+ 
+ #[path = "reconciliation_lifecycle_tests.rs"]
+ mod reconciliation_lifecycle_tests;
++
++#[path = "retained_work_tests.rs"]
++mod retained_work_tests;
+--- a/crates/orchestrator/src/source_control.rs
++++ b/crates/orchestrator/src/source_control.rs
+@@ -51,6 +51,7 @@
+ }
+ /// Owned work is issued once after durable reservation. No Clone/Deserialize.
+ pub struct SourceControlWork {
++    attempted: bool,
+     engine: GitEngine,
+     repository: GitRepository,
+     record: Record,
+@@ -391,6 +392,7 @@
+         Ok(SourceControlPrepared {
+             operation: view,
+             work: Some(SourceControlWork {
++                attempted: false,
+                 engine,
+                 repository,
+                 record,

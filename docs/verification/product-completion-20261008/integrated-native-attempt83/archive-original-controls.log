@@ -1,0 +1,40 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::controls::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.46s
+Private runner staged: 07afa597e7babc1c1d959de05c1bb063b67501c6207121e66d15a16d9d7cfd8b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.65s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 10 tests
+test direct_chat::archive_codec::controls::tests::body_failure_during_attachment_keeps_stop_registered_before_any_cache_read ... ok
+test direct_chat::archive_codec::controls::tests::cancellation_does_not_wait_for_pending_cache_inner_or_broker_service_locks ... ok
+test direct_chat::archive_codec::controls::tests::deletion_revoked_core_and_missing_body_cannot_remove_retained_negative_control ... ok
+test direct_chat::archive_codec::controls::tests::evaluation_stop_tests::evaluation_original_signal_precedes_failed_history_core_and_source_loading ... ok
+test direct_chat::archive_codec::controls::tests::evaluation_stop_tests::evaluation_selectors_must_match_all_retained_original_fields ... ok
+test direct_chat::archive_codec::controls::tests::evaluation_stop_tests::restarted_negative_registry_cannot_reconstruct_control_from_grant_ids ... ok
+test direct_chat::archive_codec::controls::tests::original_stop_never_invokes_startup_and_absent_control_cannot_open_activated_legacy ... ok
+test direct_chat::archive_codec::controls::tests::registered_original_stop_precedes_native_effects_and_is_not_reset_by_retry ... ok
+test direct_chat::archive_codec::controls::tests::scope_mismatch_and_restarted_registry_do_not_adopt_original_by_ids ... ok
+test direct_chat::archive_codec::controls::tests::shutdown_signals_all_originals_without_body_or_pending_access ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 1151 filtered out; finished in 15.60s
+

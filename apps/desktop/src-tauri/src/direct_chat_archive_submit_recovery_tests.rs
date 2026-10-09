@@ -185,6 +185,31 @@ fn missing_protected_original_refuses_even_when_exact_turn_and_legacy_body_survi
         .unwrap(),
         1
     );
+    // The protected claim leaf still authenticates the original command after
+    // mutable-head loss. Recover only the saved reply; no sender is recreated.
+    let before = counts(&f);
+    let status =
+        serde_json::to_value(reply(&f.chat.backend, &request, no_legacy).unwrap()).unwrap();
+    assert_eq!(
+        status["viewState"]["requested"]["commandId"],
+        f.identity.request_id.to_string()
+    );
+    assert_eq!(
+        status["viewState"]["requested"]["turn"]["requests"][0]["commandId"],
+        request.command_id
+    );
+    assert!(!status["runtimeAvailable"].as_bool().unwrap());
+    assert_eq!(counts(&f), before);
+    // Delete the actual protected original receipt, retaining indexed turn,
+    // immutable inventory/Q survivors and stale legacy content as adversaries.
+    assert_eq!(
+        c.execute(
+            "DELETE FROM commands WHERE projection_key=?1 AND command_id=?2",
+            [f.identity.request_key(), f.identity.request_id.to_string()],
+        )
+        .unwrap(),
+        1
+    );
     drop(c);
     let before = counts(&f);
     assert!(reply(&f.chat.backend, &request, no_legacy).is_err());

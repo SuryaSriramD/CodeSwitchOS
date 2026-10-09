@@ -26,7 +26,8 @@ fn first_page(f: &Fixture) -> (String, String) {
 fn corrupt(f: &Fixture, action: impl FnOnce(&Connection)) {
     // Deliberate disposable damage, never relaxing the production connection.
     let c = Connection::open(f.dir.path().join("blockers.db")).unwrap();
-    c.pragma_update(None, "key", hex::encode(APP_KEY)).unwrap();
+    c.pragma_update(None, "key", format!("x'{}'", hex::encode(APP_KEY)))
+        .unwrap();
     c.pragma_update(None, "foreign_keys", false).unwrap();
     action(&c);
     drop(c);

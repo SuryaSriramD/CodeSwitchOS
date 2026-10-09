@@ -138,6 +138,14 @@ fn claude_original_stop_before_spawn_and_after_core_revocation_retains_fresh_and
         if spawned {
             assert_eq!(f.advance().unwrap(), OrdinaryStartupProgress::Metadata);
         }
+        let original = f
+            .owner
+            .startup
+            .as_ref()
+            .unwrap()
+            .process
+            .as_ref()
+            .map(|process| process.identity());
         f.owner.control.request_stop();
         let revision = f.owner.journal_revision;
         let _new_core = f.service.begin_execution_lifecycle().unwrap();
@@ -150,8 +158,18 @@ fn claude_original_stop_before_spawn_and_after_core_revocation_retains_fresh_and
         assert!(f.advance().is_err() && f.admit().is_err() && f.write().is_err());
         assert_eq!(f.owner.journal_revision, revision);
         let startup = f.owner.startup.as_ref().unwrap();
-        assert!(startup.process.is_none() && startup.shutdown_attempted);
+        assert_eq!(startup.process.is_some(), spawned);
+        assert!(startup.shutdown_attempted);
+        assert_eq!(startup.progress, OrdinaryStartupProgress::RecoveryRequired);
         assert_eq!(startup.shutdown.is_some(), spawned);
+        // Cleanup borrows the original process: neither a successful drain nor
+        // an uncertain result can discard it or create replacement custody.
+        if let Some(original) = original {
+            assert!(original.same_original(&startup.process.as_ref().unwrap().identity()));
+            assert!(original.same_original(startup.process_identity.as_ref().unwrap()));
+        } else {
+            assert!(startup.process_identity.is_none());
+        }
         assert!(f.owner.fresh.is_some() && f.owner.writer.is_some() && f.owner.run.is_some());
     }
 }

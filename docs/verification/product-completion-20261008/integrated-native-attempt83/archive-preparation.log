@@ -1,0 +1,40 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::preparation_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+Private runner staged: 07afa597e7babc1c1d959de05c1bb063b67501c6207121e66d15a16d9d7cfd8b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 10 tests
+test direct_chat::archive_codec::preparation_tests::archive_preparation_mints_exact_native_ids_retains_original_owners_and_writes_nothing ... ok
+test direct_chat::archive_codec::preparation_tests::capacity_expiry_restart_and_lost_consumption_cannot_reconstruct_native_preparation ... ok
+test direct_chat::archive_codec::preparation_tests::different_blob_or_service_owner_cannot_take_a_prepared_request_even_on_same_files ... ok
+test direct_chat::archive_codec::preparation_tests::every_renderer_input_change_refuses_without_consuming_the_exact_original ... ok
+test direct_chat::archive_codec::preparation_tests::final_take_rechecks_ttl_and_recovery_requires_protected_original_not_a_blank_selection ... ok
+test direct_chat::archive_codec::preparation_tests::opposite_mode_consumer_never_unwraps_a_foreign_preparation ... ok
+test direct_chat::archive_codec::preparation_tests::original_core_lifecycle_closing_and_mode_changes_remove_unsubmitted_authority ... ok
+test direct_chat::archive_codec::preparation_tests::saved_disconnect_account_or_runtime_change_is_a_negative_fence_before_and_after_consume ... ok
+test direct_chat::archive_codec::preparation_tests::selected_header_is_exact_and_held_owner_never_becomes_settled_from_preparation ... ok
+test direct_chat::archive_codec::preparation_tests::simultaneous_archive_consumers_have_only_one_retained_native_owner ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 1151 filtered out; finished in 26.01s
+

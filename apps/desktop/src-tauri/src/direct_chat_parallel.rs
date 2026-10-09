@@ -56,6 +56,7 @@ impl ChatService {
         if let Some(receipt) = archive::existing(self, parent, arguments)? {
             return Ok(receipt);
         }
+        self.require_legacy_source()?;
         let original = self
             .backend
             .service

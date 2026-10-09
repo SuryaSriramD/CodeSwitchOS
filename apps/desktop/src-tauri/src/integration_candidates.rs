@@ -26,7 +26,11 @@ pub(crate) use check_selection::*;
 
 #[path = "integration_application_reviews.rs"]
 mod application_reviews;
+pub(crate) use application_reviews::tracked_reads;
 pub(crate) use application_reviews::*;
+
+#[path = "integration_candidate_custody.rs"]
+pub(crate) mod custody;
 
 const FAILED: &str = "Candidate data is unavailable or its exact project, plan or version changed. Refresh the originating project or recover the original receipt.";
 const BUSY: &str = "Another candidate operation retains its original input. Finish it or request Stop before opening another candidate.";
@@ -357,17 +361,18 @@ impl CandidateBroker {
         }
         Ok(())
     }
-    fn start(
+    fn start_retained(
         self: &Arc<Self>,
         held: Held,
         request: IntegrationCandidateRequest,
+        original_task: Arc<crate::native_activity::candidate_task::Task>,
     ) -> Result<CreationView, String> {
         bounded(&request)?;
         if request.command_id.is_nil() {
             return Err(FAILED.into());
         }
         let (send, recv) = mpsc::sync_channel(1);
-        let stop = VolumeCancellation::default();
+        let stop = original_task.stop.clone();
         let view = CreationView {
             request: request.clone(),
             revision: 1,
@@ -437,16 +442,21 @@ impl CandidateBroker {
         }
         let broker = Arc::clone(self);
         let command = request.command_id;
-        let worker = std::thread::Builder::new()
-            .name("integration-candidate".into())
-            .spawn(move || {
-                let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    broker.create(&held, &request, &stop, recv)
-                }));
-                if !matches!(outcome, Ok(Ok(()))) {
-                    broker.finish(command, None, Some(FAILED.into()));
-                }
-            });
+        let thread_request = request.clone();
+        let worker = original_task.spawn(move || {
+            if let Err(error) = broker.create(&held, &thread_request, &stop, recv) {
+                broker.finish(command, None, Some(FAILED.into()));
+                return Err(error);
+            }
+            // The exact fixed synchronous publication callback has returned;
+            // no prepared object or sampler escapes this stack. Receipt alone
+            // never sheds the task: its actual joins are checked independently.
+            let view = broker.view(command)?;
+            view.receipt
+                .as_ref()
+                .map(|receipt| custody::completed_candidate(&thread_request, receipt))
+                .transpose()
+        });
         if worker.is_err() {
             self.finish(command, None, Some(FAILED.into()));
         }
@@ -476,7 +486,16 @@ impl CandidateBroker {
                             v.in_flight = false;
                             v.error = Some(PENDING.into());
                         })?;
-                        match receiver.recv() {
+                        let message = loop {
+                            if stop.is_cancelled() {
+                                break Ok(Control::Stop);
+                            }
+                            match receiver.recv_timeout(std::time::Duration::from_millis(100)) {
+                                Err(mpsc::RecvTimeoutError::Timeout) => continue,
+                                result => break result,
+                            }
+                        };
+                        match message {
                             Ok(Control::Retry) if !stop.is_cancelled() => continue,
                             _ => {
                                 self.finish(request.command_id, None, None);
@@ -538,7 +557,11 @@ impl CandidateBroker {
         stop: bool,
     ) -> Result<CreationView, String> {
         bounded(request)?;
-        let mut entries = self.entries.lock().map_err(|_| FAILED)?;
+        let mut entries = if stop {
+            self.entries.try_lock().map_err(|_| FAILED)?
+        } else {
+            self.entries.lock().map_err(|_| FAILED)?
+        };
         let e = entries.get_mut(&request.command_id).ok_or(FAILED)?;
         if !same(&e.view.request, request)? {
             return Err(FAILED.into());
@@ -709,7 +732,9 @@ pub(crate) async fn create_integration_candidate(
     state: State<'_, DesktopState>,
     request: IntegrationCandidateRequest,
 ) -> Result<CreationView, String> {
-    run(state, move |held, broker| broker.start(held, request)).await
+    custody::create(&state.native_activity, &state.candidates, request, || {
+        state.startup.runtime()
+    })
 }
 #[tauri::command]
 pub(crate) fn retry_integration_candidate(
@@ -723,6 +748,10 @@ pub(crate) fn stop_integration_candidate(
     state: State<'_, DesktopState>,
     request: IntegrationCandidateRequest,
 ) -> Result<CreationView, String> {
+    crate::native_activity::candidate_task::cancel(
+        &state.native_activity,
+        &custody::Request::Candidate(request.clone()),
+    )?;
     state.candidates.control(&request, true)
 }
 #[tauri::command]

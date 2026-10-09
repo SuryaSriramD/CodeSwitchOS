@@ -20,6 +20,8 @@ pub(crate) use types::*;
 #[path = "integration_application_runs.rs"]
 mod runs;
 pub(crate) use runs::*;
+#[path = "integration_candidate_reads.rs"]
+pub(crate) mod tracked_reads;
 const FAILED: &str = "The original saved review or its authenticated source is unavailable. Recover its exact receipt; no application was performed.";
 const BUSY: &str = "Another original review or read is still retained. Finish it or request Stop.";
 const SMALL: usize = 64 * 1024;
@@ -86,32 +88,29 @@ struct Deadline {
     end: Instant,
     stop: VolumeCancellation,
     requested: Arc<AtomicBool>,
-    wake: Option<SyncSender<()>>,
+    _timer: codeswitch_workspace::ReviewDeadline,
 }
 impl Deadline {
     fn new(stop: VolumeCancellation, duration: Duration) -> Result<Self, String> {
         let end = Instant::now().checked_add(duration).ok_or(FAILED)?;
-        let (send, recv) = mpsc::sync_channel(0);
-        let original = stop.clone();
-        let requested = Arc::new(AtomicBool::new(false));
-        let timer_requested = Arc::clone(&requested);
-        std::thread::Builder::new()
-            .name("saved-review-deadline".into())
-            .spawn(move || {
-                if matches!(
-                    recv.recv_timeout(end.saturating_duration_since(Instant::now())),
-                    Err(mpsc::RecvTimeoutError::Timeout)
-                ) {
-                    timer_requested.store(true, Ordering::Release);
-                    original.cancel();
-                }
-            })
-            .map_err(|_| FAILED)?;
+        Self::at(stop, end, Arc::new(AtomicBool::new(false)))
+    }
+    fn at(
+        stop: VolumeCancellation,
+        end: Instant,
+        requested: Arc<AtomicBool>,
+    ) -> Result<Self, String> {
+        let timer = codeswitch_workspace::ReviewDeadline::new(
+            end,
+            stop.clone(),
+            Some(Arc::clone(&requested)),
+        )
+        .map_err(|_| FAILED)?;
         Ok(Self {
             end,
             stop,
             requested,
-            wake: Some(send),
+            _timer: timer,
         })
     }
     fn remaining(&self) -> Duration {
@@ -133,18 +132,13 @@ impl Deadline {
         }
     }
 }
-impl Drop for Deadline {
-    fn drop(&mut self) {
-        self.wake.take();
-    }
-}
 fn valid_hash(value: &str) -> bool {
     value.len() == 64
         && value
             .bytes()
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
-fn request_ok(r: &ApplicationReviewRequest) -> Result<(), String> {
+pub(super) fn request_ok(r: &ApplicationReviewRequest) -> Result<(), String> {
     if r.command_id.is_nil()
         || r.project_id.is_nil()
         || r.candidate_id.is_nil()
@@ -214,7 +208,7 @@ impl ReviewBroker {
     }
     #[cfg(not(test))]
     fn at(&self, _: &str) {}
-    fn view(
+    pub(super) fn view(
         &self,
         request: &ApplicationReviewRequest,
     ) -> Result<Option<ReviewOperationView>, String> {
@@ -317,7 +311,16 @@ impl ReviewBroker {
             return false;
         }
         self.at("persistencePending");
-        match receiver.recv_timeout(deadline.remaining()) {
+        let message = loop {
+            if deadline.stop.is_cancelled() || deadline.remaining().is_zero() {
+                break Ok(Control::Stop);
+            }
+            match receiver.recv_timeout(deadline.remaining().min(Duration::from_millis(100))) {
+                Err(mpsc::RecvTimeoutError::Timeout) => continue,
+                result => break result,
+            }
+        };
+        match message {
             Ok(Control::Retry) if !deadline.stop.is_cancelled() => true,
             _ => {
                 deadline.requested.store(true, Ordering::Release);
@@ -420,7 +423,11 @@ impl ReviewBroker {
         stop: bool,
     ) -> Result<ReviewOperationView, String> {
         request_ok(request)?;
-        let mut entries = self.entries.lock().map_err(|_| FAILED)?;
+        let mut entries = if stop {
+            self.entries.try_lock().map_err(|_| FAILED)?
+        } else {
+            self.entries.lock().map_err(|_| FAILED)?
+        };
         let e = entries.get_mut(&request.command_id).ok_or(FAILED)?;
         if e.view.request != *request {
             return Err(FAILED.into());
@@ -486,10 +493,27 @@ impl ReviewBroker {
         }
     }
 }
+#[cfg(test)]
 fn start(
     parent: &Arc<CandidateBroker>,
     runtime: Arc<Mutex<super::DesktopRuntime>>,
     request: ApplicationReviewRequest,
+) -> Result<ReviewOperationView, String> {
+    start_inner(parent, request, None, move || Held::capture(&runtime))
+}
+pub(super) fn start_retained(
+    parent: &Arc<CandidateBroker>,
+    held: Held,
+    request: ApplicationReviewRequest,
+    task: Arc<crate::native_activity::candidate_task::Task>,
+) -> Result<ReviewOperationView, String> {
+    start_inner(parent, request, Some(task), move || Ok(held))
+}
+fn start_inner(
+    parent: &Arc<CandidateBroker>,
+    request: ApplicationReviewRequest,
+    task: Option<Arc<crate::native_activity::candidate_task::Task>>,
+    held: impl FnOnce() -> Result<Held, String> + Send + 'static,
 ) -> Result<ReviewOperationView, String> {
     request_ok(&request)?;
     let broker = Arc::clone(&parent.reviews);
@@ -497,9 +521,12 @@ fn start(
         return Ok(view);
     }
     let read = ReadPermit::acquire(Arc::clone(&parent.read_busy))?;
-    let stop = VolumeCancellation::default();
+    let stop = task
+        .as_ref()
+        .map_or_else(VolumeCancellation::default, |task| task.stop.clone());
     let permit = InspectionPermit::acquire(parent, &stop)?;
-    let deadline = Deadline::new(stop.clone(), PREPARE_BUDGET)?;
+    let fixed_end = Instant::now().checked_add(PREPARE_BUDGET).ok_or(FAILED)?;
+    let requested = Arc::new(AtomicBool::new(false));
     let (sender, receiver) = mpsc::sync_channel(1);
     {
         let mut entries = broker.entries.lock().map_err(|_| FAILED)?;
@@ -530,8 +557,8 @@ fn start(
                     error_code: None,
                     application_available: false,
                 },
-                stop,
-                requested: Arc::clone(&deadline.requested),
+                stop: stop.clone(),
+                requested: Arc::clone(&requested),
                 sender,
                 resume: OperationPhase::Preparing,
                 created: Instant::now(),
@@ -553,27 +580,52 @@ fn start(
     drop(read);
     let original = Arc::clone(&broker);
     let thread_request = request.clone();
-    let spawned = std::thread::Builder::new()
-        .name("saved-application-review".into())
-        .spawn(move || {
-            let held_permit = permit;
-            let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                let held = Held::capture(&runtime)?;
-                Ok::<Completion, String>(original.execute(
-                    &held,
-                    &thread_request,
-                    receiver,
-                    &deadline,
-                ))
-            }));
-            drop(held_permit);
-            // Inputs, borrowing sampler and Held/app-lock have all left their scope
-            // before publishing terminal state. History is not a retained owner.
-            match outcome {
-                Ok(Ok(done)) => original.finish(&thread_request, done.receipt, done.error),
-                _ => original.finish(&thread_request, None, true),
+    let work = move || {
+        let held_permit = permit;
+        let outcome = (|| {
+            let deadline = Deadline::at(stop, fixed_end, requested)?;
+            let held = held()?;
+            let done = original.execute(&held, &thread_request, receiver, &deadline);
+            let completion = done
+                .receipt
+                .as_ref()
+                .filter(|receipt| receipt.phase == ApplicationReviewPhase::Ready && !done.error)
+                .map(|receipt| super::custody::completed_review(&thread_request, receipt))
+                .transpose()?;
+            Ok::<_, String>((done, completion))
+        })();
+        drop(held_permit);
+        match outcome {
+            Ok((done, completion)) => {
+                original.finish(&thread_request, done.receipt, done.error);
+                Ok(completion)
             }
-        });
+            Err(error) => {
+                original.finish(&thread_request, None, true);
+                Err(error)
+            }
+        }
+    };
+    let spawned = match task {
+        Some(task) => task.spawn(work),
+        None => {
+            #[cfg(test)]
+            {
+                std::thread::Builder::new()
+                    .name("saved-review-legacy-fixture".into())
+                    .spawn(move || {
+                        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(work));
+                    })
+                    .map(|_| ())
+                    .map_err(|_| FAILED.to_string())
+            }
+            #[cfg(not(test))]
+            {
+                let _ = work;
+                Err(FAILED.to_string())
+            }
+        }
+    };
     if spawned.is_err() {
         broker.finish(&request, None, true);
     }
@@ -585,13 +637,19 @@ pub(crate) fn prepare_application_review(
     state: State<'_, DesktopState>,
     request: ApplicationReviewRequest,
 ) -> Result<ReviewOperationView, String> {
-    start(&state.candidates, state.startup.runtime()?, request)
+    super::custody::review(&state.native_activity, &state.candidates, request, || {
+        state.startup.runtime()
+    })
 }
 #[tauri::command]
 pub(crate) fn get_application_review_status(
     state: State<'_, DesktopState>,
     request: ApplicationReviewRequest,
 ) -> Result<Option<ReviewOperationView>, String> {
+    crate::native_activity::candidate_task::refresh(
+        &state.native_activity,
+        &super::custody::Request::Review(request.clone()),
+    )?;
     state.candidates.reviews.view(&request)
 }
 #[tauri::command]
@@ -606,6 +664,10 @@ pub(crate) fn stop_application_review(
     state: State<'_, DesktopState>,
     request: ApplicationReviewRequest,
 ) -> Result<ReviewOperationView, String> {
+    crate::native_activity::candidate_task::cancel(
+        &state.native_activity,
+        &super::custody::Request::Review(request.clone()),
+    )?;
     state.candidates.reviews.control(&request, true)
 }
 #[tauri::command]
@@ -669,9 +731,24 @@ impl ReviewBroker {
         }
         Ok(Some(r.view.clone()))
     }
-    fn stop_read(&self, request: &ReviewReadRequest) -> Result<ReviewReadView, String> {
+    fn has_read(&self, request: &ReviewReadRequest) -> Result<bool, String> {
         request_ok(&request.request)?;
-        let mut reads = self.reads.lock().map_err(|_| FAILED)?;
+        let reads = self.reads.lock().map_err(|_| FAILED)?;
+        match reads.get(&request.read_id) {
+            None => Ok(false),
+            Some(read) if read.view.request == request.request => Ok(true),
+            Some(_) => Err(FAILED.into()),
+        }
+    }
+    #[cfg(test)]
+    fn stop_read(&self, request: &ReviewReadRequest) -> Result<ReviewReadView, String> {
+        self.request_read_stop(request)?;
+        self.read_view(request)?.ok_or_else(|| FAILED.into())
+    }
+    // Negative-only control: never clone a content response outside its gate.
+    fn request_read_stop(&self, request: &ReviewReadRequest) -> Result<(), String> {
+        request_ok(&request.request)?;
+        let mut reads = self.reads.try_lock().map_err(|_| FAILED)?;
         let r = reads.get_mut(&request.read_id).ok_or(FAILED)?;
         if r.view.request != request.request {
             return Err(FAILED.into());
@@ -683,7 +760,7 @@ impl ReviewBroker {
         if changed {
             r.view.revision = r.view.revision.checked_add(1).ok_or(FAILED)?;
         }
-        Ok(r.view.clone())
+        Ok(())
     }
     fn finish_read(
         &self,
@@ -846,13 +923,12 @@ fn begin_read(
 ) -> Result<BeginRead, String> {
     begin_read_with_pins(parent, request, kind, manifest, None)
 }
-fn begin_read_with_pins(
-    parent: &Arc<CandidateBroker>,
-    request: ReviewReadRequest,
+fn validate_read(
+    request: &ReviewReadRequest,
     kind: ReadKind,
-    manifest: Option<String>,
-    run_pins: Option<runs::RunPins>,
-) -> Result<BeginRead, String> {
+    manifest: &Option<String>,
+    run_pins: &Option<runs::RunPins>,
+) -> Result<(), String> {
     request_ok(&request.request)?;
     if request.read_id.is_nil()
         || manifest.as_ref().is_some_and(|m| !valid_hash(m))
@@ -869,6 +945,27 @@ fn begin_read_with_pins(
     {
         return Err(FAILED.into());
     }
+    Ok(())
+}
+#[cfg(test)]
+fn begin_read_with_pins(
+    parent: &Arc<CandidateBroker>,
+    request: ReviewReadRequest,
+    kind: ReadKind,
+    manifest: Option<String>,
+    run_pins: Option<runs::RunPins>,
+) -> Result<BeginRead, String> {
+    begin_read_with_owner(parent, request, kind, manifest, run_pins, None)
+}
+fn begin_read_with_owner(
+    parent: &Arc<CandidateBroker>,
+    request: ReviewReadRequest,
+    kind: ReadKind,
+    manifest: Option<String>,
+    run_pins: Option<runs::RunPins>,
+    owner: Option<(VolumeCancellation, Instant, Arc<AtomicBool>)>,
+) -> Result<BeginRead, String> {
+    validate_read(&request, kind, &manifest, &run_pins)?;
     let broker = &parent.reviews;
     {
         let reads = broker.reads.lock().map_err(|_| FAILED)?;
@@ -891,7 +988,19 @@ fn begin_read_with_pins(
         }
     }
     let read = ReadPermit::acquire(Arc::clone(&parent.read_busy))?;
-    let stop = VolumeCancellation::default();
+    let (stop, end, requested) = owner.map_or_else(
+        || {
+            Ok::<_, String>((
+                VolumeCancellation::default(),
+                Instant::now().checked_add(READ_BUDGET).ok_or(FAILED)?,
+                Arc::new(AtomicBool::new(false)),
+            ))
+        },
+        Ok,
+    )?;
+    if stop.is_cancelled() || Instant::now() >= end {
+        return Err(FAILED.into());
+    }
     let inspection = if matches!(
         kind,
         ReadKind::Inspect | ReadKind::RunHistory | ReadKind::RunSteps | ReadKind::RunInspect
@@ -900,7 +1009,7 @@ fn begin_read_with_pins(
     } else {
         Some(InspectionPermit::acquire(parent, &stop)?)
     };
-    let deadline = Deadline::new(stop.clone(), READ_BUDGET)?;
+    let deadline = Deadline::at(stop.clone(), end, requested)?;
     {
         let mut reads = broker.reads.lock().map_err(|_| FAILED)?;
         if broker.shutting_down.load(Ordering::Acquire) {
@@ -963,29 +1072,18 @@ async fn read_command_with_pins(
     manifest: Option<String>,
     run_pins: Option<runs::RunPins>,
 ) -> Result<ReviewReadView, String> {
-    let parent = Arc::clone(&state.candidates);
-    let work = match begin_read_with_pins(&parent, request.clone(), kind, manifest, run_pins)? {
-        BeginRead::Cached(view) => return Ok(view),
-        BeginRead::Work(work) => work,
-    };
-    // Registration is above the first await, including queued worker time.
-    let runtime = match state.startup.runtime() {
-        Ok(runtime) => runtime,
-        Err(e) => return parent.reviews.finish_work(work, Err(e)),
-    };
-    tauri::async_runtime::spawn_blocking(move || {
-        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            let held = Held::capture(&runtime)?;
-            parent.reviews.run_read(&held, &work)
-        }))
-        .unwrap_or_else(|_| Err(FAILED.into()));
-        // Original reservations remain in this actual worker even if its IPC
-        // future is dropped. A later request cannot overlap the observation.
-        parent.reviews.finish_work(work, outcome)
-    })
+    tracked_reads::read(
+        &state.native_activity,
+        &state.candidates,
+        request,
+        kind,
+        manifest,
+        run_pins,
+        || state.startup.runtime(),
+    )
     .await
-    .map_err(|_| FAILED.to_string())?
 }
+
 #[tauri::command]
 pub(crate) async fn inspect_application_review(
     state: State<'_, DesktopState>,
@@ -1021,14 +1119,14 @@ pub(crate) fn get_application_review_read_status(
     state: State<'_, DesktopState>,
     request: ReviewReadRequest,
 ) -> Result<Option<ReviewReadView>, String> {
-    state.candidates.reviews.read_view(&request)
+    tracked_reads::status(&state.native_activity, &state.candidates, &request)
 }
 #[tauri::command]
 pub(crate) fn stop_application_review_read(
     state: State<'_, DesktopState>,
     request: ReviewReadRequest,
 ) -> Result<ReviewReadView, String> {
-    state.candidates.reviews.stop_read(&request)
+    tracked_reads::stop(&state.native_activity, &state.candidates, &request)
 }
 #[tauri::command]
 pub(crate) async fn get_application_review_page(

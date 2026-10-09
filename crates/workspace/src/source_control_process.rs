@@ -15,21 +15,9 @@ pub(super) struct Output {
     pub uncertain: bool,
 }
 
-struct OwnedChild(Child, bool);
-impl Drop for OwnedChild {
-    fn drop(&mut self) {
-        if self.1 {
-            return;
-        }
-        // Only the original unreaped child/group. Escaped descendants are not
-        // contained by process groups; do not claim hostile quiescence here.
-        unsafe {
-            libc::kill(-(self.0.id() as i32), libc::SIGKILL);
-        }
-        let _ = self.0.kill();
-        let _ = self.0.wait();
-    }
-}
+#[path = "source_control_process_owner.rs"]
+mod owner;
+use owner::OwnedChild;
 
 fn nonblocking(fd: i32) -> ScmResult<()> {
     let flags = unsafe { libc::fcntl(fd, libc::F_GETFL) };
@@ -148,7 +136,7 @@ impl GitEngine {
         super::launch_observation::note_attempt();
         let child = command.spawn();
         drop(guard); // Preserve caller's admission gate through the actual spawn.
-        let mut child = OwnedChild(child.map_err(ScmError::Io)?, false);
+        let mut child = OwnedChild::new(child.map_err(ScmError::Io)?);
         // Every error after successful spawn is uncertain: Git could already
         // have changed the index, refs or a remote.
         let mut result = Output {
@@ -157,7 +145,8 @@ impl GitEngine {
             stderr: Vec::new(),
             uncertain: false,
         };
-        let (Some(mut stdout), Some(mut stderr)) = (child.0.stdout.take(), child.0.stderr.take())
+        let (Some(mut stdout), Some(mut stderr)) =
+            (child.child.stdout.take(), child.child.stderr.take())
         else {
             result.uncertain = true;
             return Ok(result);
@@ -166,7 +155,7 @@ impl GitEngine {
             result.uncertain = true;
             return Ok(result);
         }
-        let mut stdin = child.0.stdin.take();
+        let mut stdin = child.child.stdin.take();
         if let Some(pipe) = &stdin {
             if nonblocking(pipe.as_raw_fd()).is_err() {
                 result.uncertain = true;
@@ -214,23 +203,18 @@ impl GitEngine {
                     break;
                 }
             }
-            // Peek without reaping so group cleanup cannot target a reused PID.
-            let mut info: libc::siginfo_t = unsafe { std::mem::zeroed() };
-            let observed = unsafe {
-                libc::waitid(
-                    libc::P_PID,
-                    child.0.id(),
-                    &mut info,
-                    libc::WEXITED | libc::WNOHANG | libc::WNOWAIT,
-                )
+            // Keep the original leader unreaped through group cleanup. An
+            // externally reaped/lost child permanently forbids numeric signals.
+            let exited = match child.original_exit() {
+                Ok(exited) => exited,
+                Err(_) => {
+                    result.uncertain = true;
+                    break;
+                }
             };
-            if observed < 0 {
-                result.uncertain = true;
-                break;
-            }
-            if info.si_signo != 0 {
-                unsafe {
-                    libc::kill(-(child.0.id() as i32), libc::SIGKILL);
+            if exited {
+                if child.signal_group().is_err() {
+                    result.uncertain = true;
                 }
                 let drain_deadline = Instant::now() + Duration::from_millis(300);
                 while !(out_closed && err_closed) && Instant::now() < drain_deadline {
@@ -253,10 +237,9 @@ impl GitEngine {
                     }
                 }
                 result.uncertain |= !out_closed || !err_closed || sent != input.len();
-                match child.0.wait() {
+                match child.reap() {
                     Ok(status) => {
                         result.code = status.code();
-                        child.1 = true;
                     }
                     Err(_) => {
                         result.uncertain = true;
@@ -267,7 +250,8 @@ impl GitEngine {
             }
             thread::sleep(Duration::from_millis(3));
         }
-        // Original child is still unreaped. Drop performs bounded-group cleanup.
+        // Cleanup rechecks the retained original; observed ECHILD forbids signals.
+        // A cleanup attempt is not proof that descendants have settled.
         drop(child);
         Ok(result)
     }

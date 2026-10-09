@@ -1,0 +1,10 @@
+--- a/crates/orchestrator/tests/capture_archive.rs
++++ b/crates/orchestrator/tests/capture_archive.rs
+@@ -1085,3 +1085,7 @@
+ 
+ #[path = "capture_archive/inventory.rs"]
+ mod inventory;
++
++#[cfg(feature = "fixture-dispatch")]
++#[path = "capture_archive/campaign.rs"]
++mod crash_campaign;

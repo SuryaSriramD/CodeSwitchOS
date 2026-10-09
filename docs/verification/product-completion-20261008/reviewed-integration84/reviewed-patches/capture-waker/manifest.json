@@ -1,0 +1,22 @@
+{
+  "status": "source-only; root and execution scoped source reviews clear; no tests/builds run",
+  "description": "Clone executor waker before task lock, replace/take inside, drop after lock; one new actual-worker reentrant replacement/drop regression, unrun. Layers after capture TLS repair.",
+  "patch_sha256": "3d40389552030429f7e664c829f8c5ca8729c00a6eec6662703aac8966fc8b4d",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_project_capture.rs",
+      "base_sha256": "a8b45f45349f0a06ad0b345fc98facfe050ce0092312c4cafe3f5c0fe1073814",
+      "edited_sha256": "d3cc35d7b7767940866e15d37dd77a8be69875f9808cda144449611539e669bf"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_project_capture_tests.rs",
+      "base_sha256": "b2edf3a403a04ec7651cb076d669a08c22d15ba6d74ea6b8d966f53e9c27cf84",
+      "edited_sha256": "63279e2282479df54cc46d77e1614285b597687501c26710c65bb2bae8d9a203"
+    }
+  ],
+  "selector": "codeswitch-desktop native_activity::project_capture::tests::",
+  "reviews": [
+    "Root scoped production/fixture review clear",
+    "Execution scoped production/fixture review clear"
+  ]
+}

@@ -1,0 +1,30 @@
+Saved review read custody — source only; all18 authored tests UNRUN
+
+Patch SHA256 927aa05976824bde023721afef61fbd6586593b34bc9ab2bb3db55d4a1a1dc29
+Supersedes withheld33a8658. Layer after corrected candidate-worker1c325975.
+Copy6 new files (5 Rust+doc); apply6 shared deltas additively, preserving current
+NativeActivity families. Exact files/hashes/selectors in manifest.json.
+
+Data final current-content-delivery rereview clear. This correction gates every
+initial/Existing/status/Stop content reply under the original runtime allocations
+and paired lease, then one dispatch across current Core/catalog/active lifecycle,
+exact receipt and cache clone, then runtime identity again. No locks cross joins
+or executor waker/destructor calls. Stop signals before current access checks.
+Shed Arcs cannot grant content; a weak identity plus original paired lease remains.
+Candidate mutation status/receipt DTOs remain historical hashes/counts/pins only.
+
+Actual7 existing read kinds retain exact occupied readUUID+full selector before
+Inputs/ReadPermit and original actual worker/all deadline layers before effects.
+Unknown/failed/panic stays held; heavy shedding needs fixed synchronous read return,
+exact receipt/current resources and actual worker/timer joins. No all-writer grant,
+restart freshness, effect settlement or new durable namespace. Global4096 bound
+and other generic page/history/cache workers remain explicit interim gaps.
+
+Five new actual joined controls cover after-shed deletion/deleted, exact resource
+and Core replacement, deletion before initial reply, post-clone runtime change,
+and final lifecycle authentication after disposable raw corruption. Earlier
+custom-waker replacement/Drop and real join tests remain intact.
+
+Rustfmt parses source and patch dry-run against base only; no builds/native jobs,
+Git/root writes or user effects. Native full saved-review compatibility selector
+is included alongside the18 new tests. Root owns integration/qualification.

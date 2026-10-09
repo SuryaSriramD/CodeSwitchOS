@@ -1,0 +1,136 @@
+--- a/crates/storage/src/ordinary_archive_blocker_controls_tests.rs
++++ b/crates/storage/src/ordinary_archive_blocker_controls_tests.rs
+@@ -26,7 +26,8 @@
+ fn corrupt(f: &Fixture, action: impl FnOnce(&Connection)) {
+     // Deliberate disposable damage, never relaxing the production connection.
+     let c = Connection::open(f.dir.path().join("blockers.db")).unwrap();
+-    c.pragma_update(None, "key", hex::encode(APP_KEY)).unwrap();
++    c.pragma_update(None, "key", format!("x'{}'", hex::encode(APP_KEY)))
++        .unwrap();
+     c.pragma_update(None, "foreign_keys", false).unwrap();
+     action(&c);
+     drop(c);
+--- a/crates/storage/src/ordinary_archive_domain_accounting.rs
++++ b/crates/storage/src/ordinary_archive_domain_accounting.rs
+@@ -210,6 +210,11 @@
+     fn charge(&mut self, bytes: usize) -> Result<()> {
+         self.bytes = self.bytes.checked_add(bytes).ok_or(Error::InvalidInput)?;
+         if self.bytes > BYTES || self.started.elapsed() > std::time::Duration::from_secs(5) {
++            #[cfg(test)]
++            eprintln!(
++                "archive origin census budget refused: charged_bytes={}, maximum_bytes={}, elapsed_ms={}",
++                self.bytes, BYTES, self.started.elapsed().as_millis()
++            );
+             return Err(Error::InvalidInput);
+         }
+         Ok(())
+@@ -427,10 +432,17 @@
+     let mut budget = Budget::new();
+     let frozen = migration::domain_accounting_sources::capture(c, key, &mut |n| budget.charge(n))?;
+     budget.bind(&frozen)?;
+-    let (blocker_controls, blocker_control_digest) =
+-        migration::bodies::capture_blocker_controls(c, key, &frozen.freeze, &mut |n| {
+-            budget.charge(n)
+-        })?;
++    let controls = migration::bodies::capture_blocker_controls(c, key, &frozen.freeze, &mut |n| {
++        budget.charge(n)
++    });
++    #[cfg(test)]
++    if let Err(error) = &controls {
++        eprintln!(
++            "archive origin census blocker-control capture refused: {error}; charged_bytes={}, elapsed_ms={}",
++            budget.bytes, budget.started.elapsed().as_millis()
++        );
++    }
++    let (blocker_controls, blocker_control_digest) = controls?;
+     budget.bind(&blocker_control_digest)?;
+     let (claim_root, identities) =
+         request_claims::domain_census::occupied_domain_identities(c, key, &mut |n| {
+--- a/crates/storage/src/ordinary_archive_domain_accounting_tests.rs
++++ b/crates/storage/src/ordinary_archive_domain_accounting_tests.rs
+@@ -411,9 +411,16 @@
+         1
+     );
+     drop(c);
+-    let view = f.observe().unwrap();
+-    assert!(view
+-        .blockers()
+-        .iter()
+-        .any(|b| matches!(b, ArchiveDomainAccountingBlocker::UnprovenOriginal { .. })));
+-}
++    // The full protected-survivor join now refuses this corrupt original before
++    // constructing any census, rather than returning an UnprovenOriginal row.
++    // Both contracts prohibit accounting; require the stronger exact refusal.
++    let before = f.store.lock().unwrap().total_changes();
++    assert!(matches!(f.observe(), Err(Error::IntegrityFailed)));
++    assert_eq!(f.store.lock().unwrap().total_changes(), before);
++    let dispatch = f.store.dispatch_guard().unwrap();
++    assert!(f
++        .store
++        .read_archive_activation_with_dispatch(&dispatch)
++        .unwrap()
++        .is_none());
++}
+--- a/crates/storage/src/ordinary_archive_mutation_blob_intent_tests.rs
++++ b/crates/storage/src/ordinary_archive_mutation_blob_intent_tests.rs
+@@ -227,7 +227,15 @@
+         .unwrap()
+         .unwrap();
+     assert_eq!(first.projection["original"], original_before.projection);
+-    assert!(f.store.observe_archive_domain_origins(&gate,&blobs).unwrap().blockers().iter().any(|v|matches!(v,ArchiveDomainAccountingBlocker::UnpublishedMutationBlobIntent{publication_id,..} if *publication_id==publication)));
++    let pending_census = f.store.observe_archive_domain_origins(&gate, &blobs).unwrap_or_else(|error| {
++        let c = f.store.lock().unwrap();
++        let counts: (u64, u64, u64) = c.query_row(
++            "SELECT (SELECT count(*) FROM commands), (SELECT count(*) FROM commands WHERE projection_key='execution.continuity.head.v1'), (SELECT count(*) FROM commands WHERE projection_key LIKE 'ordinary.archive.v1.blocker-page.%')",
++            [], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
++        ).unwrap();
++        panic!("frozen mutation pending census refused: {error}; original_count={}, receipt_count={}, blocker_page_count={}", counts.0, counts.1, counts.2)
++    });
++    assert!(pending_census.blockers().iter().any(|v| matches!(v, ArchiveDomainAccountingBlocker::UnpublishedMutationBlobIntent { publication_id, .. } if *publication_id == publication)));
+     assert_eq!(blobs.put(bytes).unwrap(), expected);
+     let receipt = f
+         .store
+--- a/crates/storage/src/ordinary_archive_read_budget_tests.rs
++++ b/crates/storage/src/ordinary_archive_read_budget_tests.rs
+@@ -42,7 +42,7 @@
+     let key = [192; 32];
+     let store = Store::open(dir.path().join("store.db"), &key).unwrap();
+     let blobs = BlobStore::open(dir.path().join("blobs"), &key).unwrap();
+-    let bytes = vec![b'y'; 7 * 1024 * 1024];
++    let bytes = vec![b'y'; 1024 * 1024];
+     let reference = blobs.put(&bytes).unwrap();
+     drop(bytes);
+     // Current SQL text is read through the same pre-copy scope, even without
+@@ -58,16 +58,28 @@
+         .unwrap();
+     let gate = store.dispatch_guard().unwrap();
+     let budget = store.evidence_read_budget(&gate).unwrap();
+-    for _ in 0..4 {
+-        authenticated_body(&blobs, &reference).unwrap();
++    let started = std::time::Instant::now();
++    for index in 0..4 {
++        authenticated_body(&blobs, &reference).unwrap_or_else(|error| {
++            panic!(
++                "actual body read {} refused: {error}; elapsed_ms={}, cumulative_ciphertext_bytes={}",
++                index + 1,
++                started.elapsed().as_millis(),
++                (index + 1) as u64 * (reference.size + 36),
++            )
++        });
+     }
+-    for _ in 0..5 {
++    for _ in 0..41 {
+         store
+             .load_projection("read-budget.fixture")
+             .unwrap()
+             .unwrap();
+     }
+-    // 28 MiB body reads + 3.5 MB SQL text leave less than the sixth SQL value.
++    // Four actual 1 MiB body reads + 41 actual 700 KB SQL values fit; the
++    // 42nd crosses the unchanged shared 32 MiB ceiling. Use SQL for most of
++    // this counter fixture's bytes so debug AES work does not consume its
++    // unchanged five-second deadline before exercising mixed accounting.
++    // The separate large-body fixture retains its three real 8 MiB reads.
+     assert!(store.load_projection("read-budget.fixture").is_err());
+     assert!(budget.check().is_err());
+ }

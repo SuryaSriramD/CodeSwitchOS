@@ -1,0 +1,15 @@
+Archived evaluation compound read — source only; root, execution and release scoped reviews clear
+
+Patch SHA256: 6fb588d34e0fdf82831023d6a934135c0970c3e30b5ab3a6283b014c060f8bd3
+Four new files + four narrow existing-file changes. Existing ordinary_history_reads.rs base is the reviewed auxiliarybc3a edited source; other bases copied frozen root. Manifest binds all exact bytes.
+
+Actual archived evaluation inspection now supplies its original existing DTO/grant checks to one dispatch-held native compound reader. Scope/activation/protected identity, exact header/turn, independent active/request/history reads and final reauthentication share the unchanged32MiB/five-second EvidenceReadBudget. Private streaming fingerprints preserve full comparison without retaining a second whole source copy. Every body/SQL repeat is charged before copy/open.
+Missing body still permits protected occupied identity and independent held operation status; unknown request never becomes unused. Missing discovery does not become an empty/settled evaluation. Actual provider/copy/prompt/settings/singleturn requirements remain unchanged. Pure native callback results are withheld on source/access/activation drift.
+
+No archive activation, schema, namespace, positive admission/capture/evaluation producer, provider startup or negative Stop changes. Normal preparation still refuses before PreparedMessage mint while genuine startup authority is unavailable.
+
+Eight native and four actual desktop Store fixtures authored; existing evaluation fixtures retained unchanged. Rustfmt + patch dry-run only. Parent owns all compile/native qualification.
+Selectors:
+ordinary_history::evaluation_read::tests::
+direct_chat::archive_codec::evaluation::read_tests::
+direct_chat::archive_codec::evaluation::tests::

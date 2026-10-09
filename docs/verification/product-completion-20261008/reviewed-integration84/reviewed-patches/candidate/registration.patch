@@ -1,0 +1,717 @@
+--- a/apps/desktop/src-tauri/src/integration_application_reviews.rs
++++ b/apps/desktop/src-tauri/src/integration_application_reviews.rs
+@@ -86,32 +86,29 @@
+     end: Instant,
+     stop: VolumeCancellation,
+     requested: Arc<AtomicBool>,
+-    wake: Option<SyncSender<()>>,
++    _timer: codeswitch_workspace::ReviewDeadline,
+ }
+ impl Deadline {
+     fn new(stop: VolumeCancellation, duration: Duration) -> Result<Self, String> {
+         let end = Instant::now().checked_add(duration).ok_or(FAILED)?;
+-        let (send, recv) = mpsc::sync_channel(0);
+-        let original = stop.clone();
+-        let requested = Arc::new(AtomicBool::new(false));
+-        let timer_requested = Arc::clone(&requested);
+-        std::thread::Builder::new()
+-            .name("saved-review-deadline".into())
+-            .spawn(move || {
+-                if matches!(
+-                    recv.recv_timeout(end.saturating_duration_since(Instant::now())),
+-                    Err(mpsc::RecvTimeoutError::Timeout)
+-                ) {
+-                    timer_requested.store(true, Ordering::Release);
+-                    original.cancel();
+-                }
+-            })
+-            .map_err(|_| FAILED)?;
++        Self::at(stop, end, Arc::new(AtomicBool::new(false)))
++    }
++    fn at(
++        stop: VolumeCancellation,
++        end: Instant,
++        requested: Arc<AtomicBool>,
++    ) -> Result<Self, String> {
++        let timer = codeswitch_workspace::ReviewDeadline::new(
++            end,
++            stop.clone(),
++            Some(Arc::clone(&requested)),
++        )
++        .map_err(|_| FAILED)?;
+         Ok(Self {
+             end,
+             stop,
+             requested,
+-            wake: Some(send),
++            _timer: timer,
+         })
+     }
+     fn remaining(&self) -> Duration {
+@@ -133,18 +130,13 @@
+         }
+     }
+ }
+-impl Drop for Deadline {
+-    fn drop(&mut self) {
+-        self.wake.take();
+-    }
+-}
+ fn valid_hash(value: &str) -> bool {
+     value.len() == 64
+         && value
+             .bytes()
+             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+ }
+-fn request_ok(r: &ApplicationReviewRequest) -> Result<(), String> {
++pub(super) fn request_ok(r: &ApplicationReviewRequest) -> Result<(), String> {
+     if r.command_id.is_nil()
+         || r.project_id.is_nil()
+         || r.candidate_id.is_nil()
+@@ -214,7 +206,7 @@
+     }
+     #[cfg(not(test))]
+     fn at(&self, _: &str) {}
+-    fn view(
++    pub(super) fn view(
+         &self,
+         request: &ApplicationReviewRequest,
+     ) -> Result<Option<ReviewOperationView>, String> {
+@@ -317,7 +309,16 @@
+             return false;
+         }
+         self.at("persistencePending");
+-        match receiver.recv_timeout(deadline.remaining()) {
++        let message = loop {
++            if deadline.stop.is_cancelled() || deadline.remaining().is_zero() {
++                break Ok(Control::Stop);
++            }
++            match receiver.recv_timeout(deadline.remaining().min(Duration::from_millis(100))) {
++                Err(mpsc::RecvTimeoutError::Timeout) => continue,
++                result => break result,
++            }
++        };
++        match message {
+             Ok(Control::Retry) if !deadline.stop.is_cancelled() => true,
+             _ => {
+                 deadline.requested.store(true, Ordering::Release);
+@@ -420,7 +421,11 @@
+         stop: bool,
+     ) -> Result<ReviewOperationView, String> {
+         request_ok(request)?;
+-        let mut entries = self.entries.lock().map_err(|_| FAILED)?;
++        let mut entries = if stop {
++            self.entries.try_lock().map_err(|_| FAILED)?
++        } else {
++            self.entries.lock().map_err(|_| FAILED)?
++        };
+         let e = entries.get_mut(&request.command_id).ok_or(FAILED)?;
+         if e.view.request != *request {
+             return Err(FAILED.into());
+@@ -486,20 +491,40 @@
+         }
+     }
+ }
++#[cfg(test)]
+ fn start(
+     parent: &Arc<CandidateBroker>,
+     runtime: Arc<Mutex<super::DesktopRuntime>>,
+     request: ApplicationReviewRequest,
+ ) -> Result<ReviewOperationView, String> {
++    start_inner(parent, request, None, move || Held::capture(&runtime))
++}
++pub(super) fn start_retained(
++    parent: &Arc<CandidateBroker>,
++    held: Held,
++    request: ApplicationReviewRequest,
++    task: Arc<crate::native_activity::candidate_task::Task>,
++) -> Result<ReviewOperationView, String> {
++    start_inner(parent, request, Some(task), move || Ok(held))
++}
++fn start_inner(
++    parent: &Arc<CandidateBroker>,
++    request: ApplicationReviewRequest,
++    task: Option<Arc<crate::native_activity::candidate_task::Task>>,
++    held: impl FnOnce() -> Result<Held, String> + Send + 'static,
++) -> Result<ReviewOperationView, String> {
+     request_ok(&request)?;
+     let broker = Arc::clone(&parent.reviews);
+     if let Some(view) = broker.view(&request)? {
+         return Ok(view);
+     }
+     let read = ReadPermit::acquire(Arc::clone(&parent.read_busy))?;
+-    let stop = VolumeCancellation::default();
++    let stop = task
++        .as_ref()
++        .map_or_else(VolumeCancellation::default, |task| task.stop.clone());
+     let permit = InspectionPermit::acquire(parent, &stop)?;
+-    let deadline = Deadline::new(stop.clone(), PREPARE_BUDGET)?;
++    let fixed_end = Instant::now().checked_add(PREPARE_BUDGET).ok_or(FAILED)?;
++    let requested = Arc::new(AtomicBool::new(false));
+     let (sender, receiver) = mpsc::sync_channel(1);
+     {
+         let mut entries = broker.entries.lock().map_err(|_| FAILED)?;
+@@ -530,8 +555,8 @@
+                     error_code: None,
+                     application_available: false,
+                 },
+-                stop,
+-                requested: Arc::clone(&deadline.requested),
++                stop: stop.clone(),
++                requested: Arc::clone(&requested),
+                 sender,
+                 resume: OperationPhase::Preparing,
+                 created: Instant::now(),
+@@ -553,27 +578,52 @@
+     drop(read);
+     let original = Arc::clone(&broker);
+     let thread_request = request.clone();
+-    let spawned = std::thread::Builder::new()
+-        .name("saved-application-review".into())
+-        .spawn(move || {
+-            let held_permit = permit;
+-            let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+-                let held = Held::capture(&runtime)?;
+-                Ok::<Completion, String>(original.execute(
+-                    &held,
+-                    &thread_request,
+-                    receiver,
+-                    &deadline,
+-                ))
+-            }));
+-            drop(held_permit);
+-            // Inputs, borrowing sampler and Held/app-lock have all left their scope
+-            // before publishing terminal state. History is not a retained owner.
+-            match outcome {
+-                Ok(Ok(done)) => original.finish(&thread_request, done.receipt, done.error),
+-                _ => original.finish(&thread_request, None, true),
+-            }
+-        });
++    let work = move || {
++        let held_permit = permit;
++        let outcome = (|| {
++            let deadline = Deadline::at(stop, fixed_end, requested)?;
++            let held = held()?;
++            let done = original.execute(&held, &thread_request, receiver, &deadline);
++            let completion = done
++                .receipt
++                .as_ref()
++                .filter(|receipt| receipt.phase == ApplicationReviewPhase::Ready && !done.error)
++                .map(|receipt| super::custody::completed_review(&thread_request, receipt))
++                .transpose()?;
++            Ok::<_, String>((done, completion))
++        })();
++        drop(held_permit);
++        match outcome {
++            Ok((done, completion)) => {
++                original.finish(&thread_request, done.receipt, done.error);
++                Ok(completion)
++            }
++            Err(error) => {
++                original.finish(&thread_request, None, true);
++                Err(error)
++            }
++        }
++    };
++    let spawned = match task {
++        Some(task) => task.spawn(work),
++        None => {
++            #[cfg(test)]
++            {
++                std::thread::Builder::new()
++                    .name("saved-review-legacy-fixture".into())
++                    .spawn(move || {
++                        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(work));
++                    })
++                    .map(|_| ())
++                    .map_err(|_| FAILED.to_string())
++            }
++            #[cfg(not(test))]
++            {
++                let _ = work;
++                Err(FAILED.to_string())
++            }
++        }
++    };
+     if spawned.is_err() {
+         broker.finish(&request, None, true);
+     }
+@@ -585,13 +635,19 @@
+     state: State<'_, DesktopState>,
+     request: ApplicationReviewRequest,
+ ) -> Result<ReviewOperationView, String> {
+-    start(&state.candidates, state.startup.runtime()?, request)
++    super::custody::review(&state.native_activity, &state.candidates, request, || {
++        state.startup.runtime()
++    })
+ }
+ #[tauri::command]
+ pub(crate) fn get_application_review_status(
+     state: State<'_, DesktopState>,
+     request: ApplicationReviewRequest,
+ ) -> Result<Option<ReviewOperationView>, String> {
++    crate::native_activity::candidate_task::refresh(
++        &state.native_activity,
++        &super::custody::Request::Review(request.clone()),
++    )?;
+     state.candidates.reviews.view(&request)
+ }
+ #[tauri::command]
+@@ -606,6 +662,10 @@
+     state: State<'_, DesktopState>,
+     request: ApplicationReviewRequest,
+ ) -> Result<ReviewOperationView, String> {
++    crate::native_activity::candidate_task::cancel(
++        &state.native_activity,
++        &super::custody::Request::Review(request.clone()),
++    )?;
+     state.candidates.reviews.control(&request, true)
+ }
+ #[tauri::command]
+--- a/apps/desktop/src-tauri/src/integration_application_reviews_tests.rs
++++ b/apps/desktop/src-tauri/src/integration_application_reviews_tests.rs
+@@ -1257,3 +1257,6 @@
+     assert!(p.reviews.history_stop.lock().unwrap().is_none());
+     assert_eq!(deadline.end, original_end);
+ }
++
++#[path = "integration_candidate_custody_joined_tests.rs"]
++mod custody_joined;
+--- a/apps/desktop/src-tauri/src/integration_candidates.rs
++++ b/apps/desktop/src-tauri/src/integration_candidates.rs
+@@ -27,6 +27,9 @@
+ #[path = "integration_application_reviews.rs"]
+ mod application_reviews;
+ pub(crate) use application_reviews::*;
++
++#[path = "integration_candidate_custody.rs"]
++pub(crate) mod custody;
+ 
+ const FAILED: &str = "Candidate data is unavailable or its exact project, plan or version changed. Refresh the originating project or recover the original receipt.";
+ const BUSY: &str = "Another candidate operation retains its original input. Finish it or request Stop before opening another candidate.";
+@@ -357,17 +360,18 @@
+         }
+         Ok(())
+     }
+-    fn start(
++    fn start_retained(
+         self: &Arc<Self>,
+         held: Held,
+         request: IntegrationCandidateRequest,
++        original_task: Arc<crate::native_activity::candidate_task::Task>,
+     ) -> Result<CreationView, String> {
+         bounded(&request)?;
+         if request.command_id.is_nil() {
+             return Err(FAILED.into());
+         }
+         let (send, recv) = mpsc::sync_channel(1);
+-        let stop = VolumeCancellation::default();
++        let stop = original_task.stop.clone();
+         let view = CreationView {
+             request: request.clone(),
+             revision: 1,
+@@ -437,16 +441,21 @@
+         }
+         let broker = Arc::clone(self);
+         let command = request.command_id;
+-        let worker = std::thread::Builder::new()
+-            .name("integration-candidate".into())
+-            .spawn(move || {
+-                let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+-                    broker.create(&held, &request, &stop, recv)
+-                }));
+-                if !matches!(outcome, Ok(Ok(()))) {
+-                    broker.finish(command, None, Some(FAILED.into()));
+-                }
+-            });
++        let thread_request = request.clone();
++        let worker = original_task.spawn(move || {
++            if let Err(error) = broker.create(&held, &thread_request, &stop, recv) {
++                broker.finish(command, None, Some(FAILED.into()));
++                return Err(error);
++            }
++            // The exact fixed synchronous publication callback has returned;
++            // no prepared object or sampler escapes this stack. Receipt alone
++            // never sheds the task: its actual joins are checked independently.
++            let view = broker.view(command)?;
++            view.receipt
++                .as_ref()
++                .map(|receipt| custody::completed_candidate(&thread_request, receipt))
++                .transpose()
++        });
+         if worker.is_err() {
+             self.finish(command, None, Some(FAILED.into()));
+         }
+@@ -476,7 +485,16 @@
+                             v.in_flight = false;
+                             v.error = Some(PENDING.into());
+                         })?;
+-                        match receiver.recv() {
++                        let message = loop {
++                            if stop.is_cancelled() {
++                                break Ok(Control::Stop);
++                            }
++                            match receiver.recv_timeout(std::time::Duration::from_millis(100)) {
++                                Err(mpsc::RecvTimeoutError::Timeout) => continue,
++                                result => break result,
++                            }
++                        };
++                        match message {
+                             Ok(Control::Retry) if !stop.is_cancelled() => continue,
+                             _ => {
+                                 self.finish(request.command_id, None, None);
+@@ -538,7 +556,11 @@
+         stop: bool,
+     ) -> Result<CreationView, String> {
+         bounded(request)?;
+-        let mut entries = self.entries.lock().map_err(|_| FAILED)?;
++        let mut entries = if stop {
++            self.entries.try_lock().map_err(|_| FAILED)?
++        } else {
++            self.entries.lock().map_err(|_| FAILED)?
++        };
+         let e = entries.get_mut(&request.command_id).ok_or(FAILED)?;
+         if !same(&e.view.request, request)? {
+             return Err(FAILED.into());
+@@ -709,7 +731,9 @@
+     state: State<'_, DesktopState>,
+     request: IntegrationCandidateRequest,
+ ) -> Result<CreationView, String> {
+-    run(state, move |held, broker| broker.start(held, request)).await
++    custody::create(&state.native_activity, &state.candidates, request, || {
++        state.startup.runtime()
++    })
+ }
+ #[tauri::command]
+ pub(crate) fn retry_integration_candidate(
+@@ -723,6 +747,10 @@
+     state: State<'_, DesktopState>,
+     request: IntegrationCandidateRequest,
+ ) -> Result<CreationView, String> {
++    crate::native_activity::candidate_task::cancel(
++        &state.native_activity,
++        &custody::Request::Candidate(request.clone()),
++    )?;
+     state.candidates.control(&request, true)
+ }
+ #[tauri::command]
+--- a/apps/desktop/src-tauri/src/native_activity.rs
++++ b/apps/desktop/src-tauri/src/native_activity.rs
+@@ -32,12 +32,17 @@
+ #[path = "native_activity_experiment_task.rs"]
+ pub(crate) mod experiment_task;
+ 
++#[path = "native_activity_candidate_task.rs"]
++pub(crate) mod candidate_task;
++
+ const LIMIT: usize = 4096;
+ const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
+ type Result<T> = std::result::Result<T, String>;
+ 
+ #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+ pub(crate) enum Family {
++    CandidateCreate,
++    CandidateReview,
+     Experiment,
+     RuntimeInspection,
+     ReleaseIdentity,
+@@ -80,6 +85,7 @@
+ }
+ 
+ struct Inner {
++    candidate_tasks: BTreeMap<(Family, Uuid), Arc<candidate_task::Task>>,
+     experiment_tasks: BTreeMap<Uuid, Arc<experiment_task::Task>>,
+     runtime_inspections: BTreeMap<Uuid, Arc<runtime_inspection::Task>>,
+     workspace_tasks: BTreeMap<Uuid, Arc<workspace_task::Task>>,
+@@ -127,6 +133,7 @@
+     pub(crate) fn new() -> Arc<Self> {
+         Arc::new(Self {
+             inner: Mutex::new(Inner {
++                candidate_tasks: BTreeMap::new(),
+                 experiment_tasks: BTreeMap::new(),
+                 runtime_inspections: BTreeMap::new(),
+                 workspace_tasks: BTreeMap::new(),
+@@ -207,12 +214,18 @@
+         let mut inner = self.owner.lock()?;
+         if (matches!(
+             self.family,
+-            Family::WorkspacePreparation | Family::RuntimeInspection | Family::Experiment
++            Family::CandidateCreate
++                | Family::CandidateReview
++                | Family::WorkspacePreparation
++                | Family::RuntimeInspection
++                | Family::Experiment
+         ) && inner.capture.is_some())
+             || self.exact(&mut inner)?.attempted
+             || (matches!(
+                 self.family,
+-                Family::Experiment
++                Family::CandidateCreate
++                    | Family::CandidateReview
++                    | Family::Experiment
+                     | Family::RuntimeInspection
+                     | Family::ReleaseIdentity
+                     | Family::ReleaseDownload
+--- a/apps/desktop/src-tauri/src/native_activity_resources.rs
++++ b/apps/desktop/src-tauri/src/native_activity_resources.rs
+@@ -8,6 +8,11 @@
+ 
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub(crate) enum Scope {
++    CandidateTask {
++        project: Uuid,
++        original: Uuid,
++        family: Family,
++    },
+     Experiment {
+         command: Uuid,
+         experiment: Uuid,
+@@ -73,6 +78,19 @@
+     }
+     fn matches(&self, family: Family) -> bool {
+         match (self, family) {
++            (
++                Self::CandidateTask {
++                    project,
++                    original,
++                    family: original_family,
++                },
++                family,
++            ) => {
++                !project.is_nil()
++                    && !original.is_nil()
++                    && *original_family == family
++                    && matches!(family, Family::CandidateCreate | Family::CandidateReview)
++            }
+             (
+                 Self::Experiment {
+                     command,
+@@ -204,7 +222,7 @@
+     pub(crate) fn session(&self) -> &Arc<CoreSession> {
+         &self.session
+     }
+-    pub(super) fn blobs(&self) -> &Arc<BlobStore> {
++    pub(crate) fn blobs(&self) -> &Arc<BlobStore> {
+         &self._blobs
+     }
+     pub(crate) fn application_lock(&self) -> &ApplicationLockLease {
+--- a/apps/desktop/src-tauri/src/native_activity_runtime_inspection.rs
++++ b/apps/desktop/src-tauri/src/native_activity_runtime_inspection.rs
+@@ -498,7 +498,7 @@
+             .waiter = None;
+     }
+ }
+-fn same_leases(original: &ApplicationLockLease, current: &ApplicationLockLease) -> Result<()> {
++pub(super) fn same_leases(original: &ApplicationLockLease, current: &ApplicationLockLease) -> Result<()> {
+     match (original, current) {
+         (
+             ApplicationLockLease::Retained {
+--- a/crates/orchestrator/src/integration_application_review.rs
++++ b/crates/orchestrator/src/integration_application_review.rs
+@@ -7,7 +7,6 @@
+ };
+ use std::{
+     cell::Cell,
+-    sync::mpsc,
+     time::{Duration, Instant},
+ };
+ 
+@@ -138,7 +137,7 @@
+ struct Budget {
+     stop: VolumeCancellation,
+     deadline: Instant,
+-    wake: Option<mpsc::SyncSender<()>>,
++    _timer: codeswitch_workspace::ReviewDeadline,
+ }
+ impl Budget {
+     fn new(options: &VolumeOperationOptions, ceiling: Duration) -> Result<Self> {
+@@ -148,23 +147,15 @@
+         let duration = options.timeout.min(ceiling);
+         let deadline = Instant::now().checked_add(duration).ok_or_else(invalid)?;
+         let stop = options.cancellation.clone();
+-        let timer_stop = stop.clone();
+-        let (send, recv) = mpsc::sync_channel(0);
+-        std::thread::Builder::new()
+-            .name("application-review-deadline".into())
+-            .spawn(move || {
+-                if matches!(
+-                    recv.recv_timeout(deadline.saturating_duration_since(Instant::now())),
+-                    Err(mpsc::RecvTimeoutError::Timeout)
+-                ) {
+-                    timer_stop.cancel();
+-                }
+-            })
+-            .map_err(persist)?;
+         let result = Self {
+             stop,
+             deadline,
+-            wake: Some(send),
++            _timer: codeswitch_workspace::ReviewDeadline::new(
++                deadline,
++                options.cancellation.clone(),
++                None,
++            )
++            .map_err(persist)?,
+         };
+         result.check()?;
+         Ok(result)
+@@ -189,12 +180,6 @@
+         })
+     }
+ }
+-impl Drop for Budget {
+-    fn drop(&mut self) {
+-        self.wake.take();
+-    }
+-}
+-
+ impl<'s> IntegrationCandidates<'s> {
+     /// Explicit trusted Rust user operation. Exact old ACK precedes Stop, decode
+     /// and any fresh checkout observation. Incomplete history cannot be resumed.
+--- a/crates/workspace/src/candidate_application.rs
++++ b/crates/workspace/src/candidate_application.rs
+@@ -10,7 +10,6 @@
+         unix::fs::MetadataExt,
+     },
+     panic::{catch_unwind, AssertUnwindSafe},
+-    sync::mpsc,
+     time::Instant,
+ };
+ 
+@@ -229,16 +228,10 @@
+         _ => "integrityOrReconciliation".into(),
+     }
+ }
+-struct DeadlineWake(Option<mpsc::SyncSender<()>>);
+-impl Drop for DeadlineWake {
+-    fn drop(&mut self) {
+-        self.0.take();
+-    }
+-}
+ struct Control {
+     stop: VolumeCancellation,
+     deadline: Instant,
+-    _wake: DeadlineWake,
++    _wake: crate::ReviewDeadline,
+ }
+ impl Control {
+     fn new(options: &VolumeOperationOptions) -> Result<Self> {
+@@ -249,22 +242,10 @@
+             .checked_add(options.timeout)
+             .ok_or(Error::SizeLimit)?;
+         let stop = options.cancellation.clone();
+-        let wake_stop = stop.clone();
+-        let (send, recv) = mpsc::sync_channel(0);
+-        std::thread::Builder::new()
+-            .name("candidate-application-deadline".into())
+-            .spawn(move || {
+-                if matches!(
+-                    recv.recv_timeout(deadline.saturating_duration_since(Instant::now())),
+-                    Err(mpsc::RecvTimeoutError::Timeout)
+-                ) {
+-                    wake_stop.cancel();
+-                }
+-            })?;
+         Ok(Self {
+             stop,
+             deadline,
+-            _wake: DeadlineWake(Some(send)),
++            _wake: crate::ReviewDeadline::new(deadline, options.cancellation.clone(), None)?,
+         })
+     }
+ 
+--- a/crates/workspace/src/lib.rs
++++ b/crates/workspace/src/lib.rs
+@@ -23,6 +23,8 @@
+     EXPERIMENT_RUNTIME_MAX_DEPTH, EXPERIMENT_RUNTIME_MAX_NODES, EXPERIMENT_RUNTIME_MAX_PATH_BYTES,
+     METADATA_CONFIGURATION_CHILD,
+ };
++mod review_timers;
++pub use review_timers::{NativeReviewTimers, ReviewDeadline, ReviewTimerScope};
+ mod safe_fs;
+ mod snapshot;
+ mod volume;
+--- a/crates/workspace/src/candidate_destination.rs
++++ b/crates/workspace/src/candidate_destination.rs
+@@ -9,7 +9,6 @@
+         fd::{AsRawFd, FromRawFd},
+         unix::fs::MetadataExt,
+     },
+-    sync::mpsc,
+     time::{Duration, Instant},
+ };
+ #[path = "candidate_destination_git.rs"]
+@@ -125,13 +124,7 @@
+ struct Control {
+     stop: VolumeCancellation,
+     deadline: Instant,
+-    _wake: DeadlineWake,
+-}
+-struct DeadlineWake(Option<mpsc::SyncSender<()>>);
+-impl Drop for DeadlineWake {
+-    fn drop(&mut self) {
+-        self.0.take();
+-    }
++    _wake: crate::ReviewDeadline,
+ }
+ impl Control {
+     fn new(options: &VolumeOperationOptions) -> Result<Self> {
+@@ -143,22 +136,11 @@
+         let deadline = Instant::now()
+             .checked_add(duration)
+             .ok_or(Error::SizeLimit)?;
+-        let (send, recv) = mpsc::sync_channel(0);
+-        let wake_stop = stop.clone();
+-        std::thread::Builder::new()
+-            .name("candidate-preview-deadline".into())
+-            .spawn(move || {
+-                if matches!(
+-                    recv.recv_timeout(duration),
+-                    Err(mpsc::RecvTimeoutError::Timeout)
+-                ) {
+-                    wake_stop.cancel();
+-                }
+-            })?;
++        let wake = crate::ReviewDeadline::new(deadline, stop.clone(), None)?;
+         let control = Self {
+             stop,
+             deadline,
+-            _wake: DeadlineWake(Some(send)),
++            _wake: wake,
+         };
+         control.check("begin")?;
+         Ok(control)
+--- a/crates/workspace/src/candidate_destination_tests.rs
++++ b/crates/workspace/src/candidate_destination_tests.rs
+@@ -624,3 +624,31 @@
+     });
+     assert!(matches!(f.observe(&m), Err(Error::SourceChanged)));
+ }
++
++#[test]
++fn actual_application_git_binding_retains_nested_deadline_and_refuses_untracked_overflow() {
++    let f = Fixture::new();
++    let root = Root::open(&f.root).unwrap();
++    let owner = crate::NativeReviewTimers::new();
++    let scope = owner.enter().unwrap();
++    let options = VolumeOperationOptions::default();
++    let expected = application_git_binding(&root, &options).unwrap();
++    assert_eq!(owner.retained_timer_count(), 1);
++    assert_eq!(expected.len(), 64);
++    assert!(!owner.join_finished().unwrap());
++    // Each finished nested read still has its exact original timer handle in
++    // this collector; capacity never falls back to an untracked spawn.
++    for count in 2..=64 {
++        assert_eq!(application_git_binding(&root, &options).unwrap(), expected);
++        assert_eq!(owner.retained_timer_count(), count);
++    }
++    assert!(application_git_binding(&root, &options).is_err());
++    assert_eq!(owner.retained_timer_count(), 64);
++    drop(scope);
++    let end = Instant::now() + Duration::from_secs(3);
++    while !owner.join_finished().unwrap() {
++        assert!(Instant::now() < end);
++        std::thread::yield_now();
++    }
++    assert!(!options.cancellation.is_cancelled());
++}

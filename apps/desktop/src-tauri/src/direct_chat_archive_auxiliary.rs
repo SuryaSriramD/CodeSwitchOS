@@ -1,7 +1,6 @@
 //! Exact historical auxiliary bodies. Selectors are locators only: no missing
 //! body becomes unused and no decoded receipt grants native execution.
 use super::*;
-use codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode;
 use codeswitch_storage::ordinary_archive::{
     legacy_proposal_domain_id, ArchiveDomainView, ArchiveRecordRead,
 };
@@ -61,29 +60,40 @@ pub(in crate::direct_chat) fn read(
     project: Uuid,
     selector: Selector<'_>,
 ) -> Result<HistoricalBody<HistoricalDomain>> {
-    let mode = backend
-        .service
-        .ordinary_history_mode(&backend.session)
-        .map_err(|e| e.to_string())?;
-    checked(matches!(mode, OrdinaryHistoryMode::Activated { .. }))?;
+    read_projected(backend, project, selector, Ok)
+}
+
+/// Actual helper/domain interpretation stays inside the same native read fence.
+/// The projection is pure and its result is withheld until the exact source is
+/// reread. A missing original never selects a legacy cache or creates a request.
+pub(in crate::direct_chat) fn read_projected<T>(
+    backend: &Backend,
+    project: Uuid,
+    selector: Selector<'_>,
+    project_receipt: impl FnOnce(HistoricalBody<HistoricalDomain>) -> Result<T>,
+) -> Result<T> {
     let (kind, id, _, _) = selector.locator(project)?;
     let value = backend
         .service
-        .ordinary_history_domain(&backend.session, &backend.blobs, project, kind, id)
+        .ordinary_history_auxiliary_read(
+            &backend.session,
+            &backend.blobs,
+            project,
+            kind,
+            id,
+            |value| {
+                let body = decode_exact(project, &selector, value)
+                    .map_err(codeswitch_orchestrator::Error::InvalidState)?;
+                project_receipt(body).map_err(codeswitch_orchestrator::Error::InvalidState)
+            },
+        )
         .map_err(|e| e.to_string())?;
-    let body = match value {
-        ArchiveRecordRead::Present(value) => decode_exact(project, &selector, &value)?,
-        ArchiveRecordRead::RecoveryRequired { .. } => return Err("The exact original auxiliary record requires recovery. No replacement request was created.".into()),
-    };
-    checked(
-        backend
-            .service
-            .ordinary_history_mode(&backend.session)
-            .map_err(|e| e.to_string())?
-            == mode,
-    )?;
-    Ok(body)
+    match value {
+        ArchiveRecordRead::Present(value) => Ok(value),
+        ArchiveRecordRead::RecoveryRequired { .. } => Err("The exact original auxiliary record requires recovery. No replacement request was created.".into()),
+    }
 }
+
 pub(in crate::direct_chat) fn decode_exact(
     project: Uuid,
     selector: &Selector<'_>,

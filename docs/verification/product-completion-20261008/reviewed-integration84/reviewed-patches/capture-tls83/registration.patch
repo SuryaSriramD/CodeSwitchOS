@@ -1,0 +1,71 @@
+--- a/apps/desktop/src-tauri/src/native_activity_project_capture.rs
++++ b/apps/desktop/src-tauri/src/native_activity_project_capture.rs
+@@ -520,6 +520,8 @@
+             next(&mut inner)?;
+             drop(inner);
+             drop(state);
++            #[cfg(test)]
++            tests::notify_join_unlocked();
+             let joined = handle.join().is_ok();
+             state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
+             inner = owner.lock()?;
+--- a/apps/desktop/src-tauri/src/native_activity_project_capture_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_project_capture_tests.rs
+@@ -515,6 +515,20 @@
+     }
+ }
+ thread_local! { static TEARDOWN: std::cell::RefCell<Option<Teardown>> = const { std::cell::RefCell::new(None) }; }
++// Exact test-only handoff after the collector has released both guards. A
++// concurrent poll of Task.state would itself race the production try_lock.
++thread_local! {
++    static JOIN_UNLOCKED: std::cell::RefCell<Option<mpsc::SyncSender<()>>> = const {
++        std::cell::RefCell::new(None)
++    };
++}
++pub(super) fn notify_join_unlocked() {
++    JOIN_UNLOCKED.with(|slot| {
++        if let Some(notify) = slot.borrow_mut().take() {
++            let _ = notify.send(());
++        }
++    });
++}
+ #[test]
+ fn actual_tls_teardown_joins_outside_task_and_ledger_locks() {
+     let f = CaptureFixture::new();
+@@ -553,22 +567,24 @@
+     }
+     let collection = Arc::new(f.activity.collect().unwrap());
+     let reader = Arc::clone(&collection);
+-    let worker = std::thread::spawn(move || reader.observe_project_captures());
+-    let unlocked = loop {
+-        if task.state.try_lock().is_ok_and(|state| state.joining) {
+-            break true;
+-        }
+-        if Instant::now() >= until {
+-            break false;
+-        }
+-        std::thread::yield_now();
+-    };
++    let (joining, join_ready) = mpsc::sync_channel(1);
++    let worker = std::thread::spawn(move || {
++        JOIN_UNLOCKED.with(|slot| *slot.borrow_mut() = Some(joining));
++        reader.observe_project_captures()
++    });
++    // Do not touch Task.state until the observer has passed its fallible
++    // try_lock acquisition. The real TLS destructor still blocks the join.
++    let signalled = join_ready
++        .recv_timeout(until.saturating_duration_since(Instant::now()))
++        .is_ok();
++    let unlocked = task.state.try_lock().is_ok_and(|state| state.joining);
+     let task_free = task.state.try_lock().is_ok();
+     let ledger_free = f.activity.inner.try_lock().is_ok();
+     let _ = release.send(());
+-    let observed = worker.join().unwrap().unwrap();
++    let observed = worker.join().unwrap();
+     drop(reply);
+-    assert!(unlocked && task_free && ledger_free);
++    assert!(signalled && unlocked && task_free && ledger_free);
++    let observed = observed.unwrap();
+     assert_eq!(observed.members[0].view.original_thread_joined, Some(true));
+     assert_eq!(
+         observed.members[0].view.state,

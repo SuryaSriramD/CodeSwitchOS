@@ -117,6 +117,10 @@ pub(super) struct PreparedIntents {
     entries: BTreeMap<String, PreparedEntry>,
 }
 impl PreparedIntents {
+    #[cfg(test)]
+    pub(in crate::direct_chat) fn retained_count(&self) -> usize {
+        self.entries.len()
+    }
     fn prepare(
         &mut self,
         input: SendRequest,
@@ -180,6 +184,9 @@ impl ChatService {
         intents: &Mutex<PreparedIntents>,
         request: PrepareRequest,
     ) -> Result<PreparedMessage> {
+        if self.storage_source != archive_codec::service::StorageSource::Legacy {
+            return self.refuse_unqualified_archive_prepare();
+        }
         if self.lifecycle.closing.load(Ordering::SeqCst) {
             return Err("CodeSwitchOS is closing. Reopen it before preparing a message.".into());
         }
@@ -224,6 +231,7 @@ impl ChatService {
         intents: &Mutex<PreparedIntents>,
         request: SubmitRequest,
     ) -> Result<Status> {
+        self.require_legacy_source()?;
         // Remove authority before opening any provider or creating any copy. No
         // panic, lost IPC reply, expiry or process restart can recreate it.
         let session = &self.backend.session;

@@ -150,6 +150,7 @@ impl ChatService {
         &self,
         consumed: crate::direct_chat::preparation::archive::ConsumedArchivePreparation,
     ) -> Result<pending::PendingKey> {
+        self.require_archive_current()?;
         let mut pending = self
             .pending_publications
             .lock()
@@ -164,6 +165,7 @@ impl ChatService {
         &self,
         key: pending::PendingKey,
     ) -> Result<codeswitch_orchestrator::ordinary_history::OrdinarySendDisposition> {
+        self.require_archive_current()?;
         let mut pending = self
             .pending_publications
             .lock()

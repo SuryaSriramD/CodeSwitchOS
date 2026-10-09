@@ -1,0 +1,83 @@
+{
+  "source_only": true,
+  "tests_run": false,
+  "base": "layered after corrected candidate-worker-custody1c325975",
+  "patch_sha256": "927aa05976824bde023721afef61fbd6586593b34bc9ab2bb3db55d4a1a1dc29",
+  "review": "data scoped delivery/access rereview clear including five new after-shed/source/final-fence tests; parent review pending this final correction; source only, all tests unrun",
+  "new_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/integration_candidate_reads.rs",
+      "sha256": "a59a0e860b6fc32c06f4550bff077a0c54ec7c3fecddeae534305f5c74811f9a"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_candidate_reads_tests.rs",
+      "sha256": "2aaf48c65bb58ecb0b501f3f53b9e9f413a66abd241afe43f11d669a885f180b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_candidate_read.rs",
+      "sha256": "61b63c46773b089c1d6b889aa2e1b24df7e361fbc2f752e6ea89e75d07fdcb44"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_candidate_read_tests.rs",
+      "sha256": "9e1407077c4557d42495d175cbfb9ce86dc368fa2d4a365f227308b5745362af"
+    },
+    {
+      "path": "docs/candidate-read-native-custody.md",
+      "sha256": "76f62c51d1707f1ba7d790a50578e0a178c3b02e1f071bb3944b1051fcf199ff"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_application_review_access.rs",
+      "sha256": "9d4224cd848e944d2e455b6121e84169193f7fc9060ff5fa309c173b1f0fe5c8"
+    }
+  ],
+  "shared_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/integration_application_reviews.rs",
+      "base_sha256": "3b9a3b9953692e6bcd2299cb9179416fd53ae1f03f529d019ce4fc3f68e3ecac",
+      "edited_sha256": "3848022f801aae3730d2291da3616be618bc135817e43c376e78162c5b264bfb"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_application_reviews_tests.rs",
+      "base_sha256": "11fab515a24bab5555237a61971a35a3c9eeab3e9e480be50c97006368f16a4b",
+      "edited_sha256": "1c6343d52c53bd3e83e7ef3f39817826381178188fc87c2aa8ac3d67c9a24901"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/integration_candidates.rs",
+      "base_sha256": "2ccef59ad9ef394cb4fc065870e1ae103a37e24c65acd206f5b1e450a9be8d9b",
+      "edited_sha256": "f5f02b8f16a759e08b018e1617c8b981f7d3d8f0767e66a864fb88212e949f0e"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity.rs",
+      "base_sha256": "29b106184b1b98c3d81842b7a8e7ff30149f5c9981a90a6590144dd09b642399",
+      "edited_sha256": "fd219bc7fad89daaa9450ab43457851d9de075ade3cee6192cef335443d55796"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_resources.rs",
+      "base_sha256": "a7e535eaf096400ae867d4f36e0b72ac969300129611fe20270e78761d3a09b9",
+      "edited_sha256": "0b90921e16902086575815de1b06d1994cb339156734decb938ea31bccc1181e"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_application_review.rs",
+      "base_sha256": "f02ad3c0011f9f8e6b5efa7706619425e8786306d479f11173965b0d34b9d944",
+      "edited_sha256": "99eba8fbeeff6f1f21a96c50d271e06bf5c38d461afa8a0bd2d0d40007e79a20"
+    }
+  ],
+  "selectors": [
+    {
+      "package": "codeswitch-desktop",
+      "selector": "native_activity::candidate_read::tests::",
+      "authored": 10
+    },
+    {
+      "package": "codeswitch-desktop",
+      "selector": "integration_candidates::application_reviews::tests::read_custody_joined::",
+      "authored": 8
+    },
+    {
+      "package": "codeswitch-desktop",
+      "selector": "integration_candidates::",
+      "compatibility": true
+    }
+  ],
+  "supersedes": "33a8658bb81c69189a243d8e463b83e846b9aad4be5311d894fd338520033b71 (withheld current-access gap)"
+}

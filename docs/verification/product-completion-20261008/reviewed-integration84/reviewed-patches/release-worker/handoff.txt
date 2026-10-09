@@ -1,0 +1,20 @@
+Release original worker handoffs — source-only, seven authored tests UNRUN.
+
+Patch: a6c4e352af279739a3d828b99089aac95bc71c97702008a953aab0364fa86fdb
+Base: exact root 3a83ca1 source files read directly; no Git operation.
+
+Apply registration.patch to the four shared desktop sources, then copy the four new files listed in manifest.json from edited/. Existing release activity registration needs no new family/schema.
+
+Actual identity and download starts now stay under their exact original activity gate through retained handle and latch release. Identity workers cannot enter verification before handle installation. Both status collectors take the actual handle, mark joining, release task and outer broker locks, join, then revalidate the exact one-shot state. Unknown/missing/inflight handles remain recovery. Negative Stop remains independent.
+
+Root and data scoped source reviews clear. Formatting parsed and patch dry-run succeeded. No builds, native jobs, user-store access, transport, verification, signing, installation, activation or live process effects were run.
+
+Selectors (codeswitch-desktop):
+release_update_broker::worker::tests:: — 4 new
+release_update_broker::download::worker_custody_tests:: — 3 new
+release_update_broker:: — existing compatibility
+native_activity::release_update:: — existing identity/resource compatibility
+
+Tests cover collection-before-start, actual inert worker handle-before-latch, real thread-local teardown reentering broker inspection while join occurs outside both mutexes, and lost/inflight handle refusal. They do not construct a successful production signed verifier or transport.
+
+No owner retirement, descendant settlement or complete writer coverage is supplied. Existing all-writer, backup, replacement, health, rollback and production trust gates remain open.

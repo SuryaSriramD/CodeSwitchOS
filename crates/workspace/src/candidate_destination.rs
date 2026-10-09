@@ -9,7 +9,6 @@ use std::{
         fd::{AsRawFd, FromRawFd},
         unix::fs::MetadataExt,
     },
-    sync::mpsc,
     time::{Duration, Instant},
 };
 #[path = "candidate_destination_git.rs"]
@@ -125,13 +124,7 @@ impl CandidateDestinationObservation {
 struct Control {
     stop: VolumeCancellation,
     deadline: Instant,
-    _wake: DeadlineWake,
-}
-struct DeadlineWake(Option<mpsc::SyncSender<()>>);
-impl Drop for DeadlineWake {
-    fn drop(&mut self) {
-        self.0.take();
-    }
+    _wake: crate::ReviewDeadline,
 }
 impl Control {
     fn new(options: &VolumeOperationOptions) -> Result<Self> {
@@ -143,22 +136,11 @@ impl Control {
         let deadline = Instant::now()
             .checked_add(duration)
             .ok_or(Error::SizeLimit)?;
-        let (send, recv) = mpsc::sync_channel(0);
-        let wake_stop = stop.clone();
-        std::thread::Builder::new()
-            .name("candidate-preview-deadline".into())
-            .spawn(move || {
-                if matches!(
-                    recv.recv_timeout(duration),
-                    Err(mpsc::RecvTimeoutError::Timeout)
-                ) {
-                    wake_stop.cancel();
-                }
-            })?;
+        let wake = crate::ReviewDeadline::new(deadline, stop.clone(), None)?;
         let control = Self {
             stop,
             deadline,
-            _wake: DeadlineWake(Some(send)),
+            _wake: wake,
         };
         control.check("begin")?;
         Ok(control)

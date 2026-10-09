@@ -1,0 +1,66 @@
+{
+  "status": "source-only; root, release and execution scoped source reviews clear; rustfmt and patch dry-run only; no builds/tests",
+  "dependency": {
+    "path": "/private/tmp/archive-service-startup-20261010",
+    "patch_sha256": "55c2be8220392d5248fa10136d0ef097552b2fc4d0a7a561420b12fa15ebc1c3",
+    "scope": "store fixture registration base only; production files captured rootc0162bd"
+  },
+  "patch_sha256": "bc3a7a23d78604270b7e4b29bfb9e7e09c864586db00bfa1c6f7033b5600c1b2",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_auxiliary.rs",
+      "new": false,
+      "base_sha256": "3cad655016e77b44d704e925a5260efa91cf17fa2d19ef69346ac00cced044a4",
+      "sha256": "71a11ffdedd19f802ac8727ba3e9235951649faf4d524521f55886bcfa452971"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_auxiliary_read_tests.rs",
+      "new": true,
+      "base_sha256": null,
+      "sha256": "4eda1975cee7023ec070c004bda2f4b04537a1b6d09ec50d64919b7af1f8ce06"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_parallel.rs",
+      "new": false,
+      "base_sha256": "9bf570ca76d97ed27b255a49166e481c1b40eef909ed8168778acac892270ccd",
+      "sha256": "02fc7a1d9935838e905f6e8268bc41a51ccd2e19d4b7c0fb66a5ea0329c9684c"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_store_fixture.rs",
+      "new": false,
+      "base_sha256": "60a5fbf68ac30af8c2ee6cc3c451dd4d6f0ba5f3cca3ffd7b248c6b18616cb95",
+      "sha256": "8295ef471b6cd5dbc44bfb156d678f4f36a044845a752c81fe1451448c640ba1"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_auxiliary_read.rs",
+      "new": true,
+      "base_sha256": null,
+      "sha256": "caeaa93f2a2c284a8bfe23eed3f7e28872e32ab105593cef9d8a8dda985cd28a"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_auxiliary_read_tests.rs",
+      "new": true,
+      "base_sha256": null,
+      "sha256": "bffbb0d9c3f518a70056d2b7a06acf2a8bd3c091d661da5cd5c30c4288f59317"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_reads.rs",
+      "new": false,
+      "base_sha256": "68a05dc746ee086f921837118522b4f9184679daedf48d2fbe697fce7880e370",
+      "sha256": "a84728dab464e159bcc67bc1123c05152b590ad65fbbda4390ed5a5f6f9aa272"
+    },
+    {
+      "path": "docs/archive-auxiliary-compound-read.md",
+      "new": true,
+      "base_sha256": null,
+      "sha256": "5511f547d2f2e0599a13717e5f03e4717de5a7b4cd7666bcfd511334cb2a7140"
+    }
+  ],
+  "authored_tests": 10,
+  "test_selectors": [
+    "ordinary_history::reads::auxiliary_read::tests::",
+    "direct_chat::archive_codec::store_fixture::auxiliary_read_tests::",
+    "ordinary_history::reads::tests::",
+    "direct_chat::archive_codec::store_fixture::auxiliary_joined_tests::"
+  ]
+}

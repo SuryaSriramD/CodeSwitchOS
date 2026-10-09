@@ -1,0 +1,57 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::store_fixture::submit_recovery_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.84s
+Private runner staged: 07afa597e7babc1c1d959de05c1bb063b67501c6207121e66d15a16d9d7cfd8b
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 00s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 9 tests
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::bodyless_original_send_retry_never_opens_locked_legacy_or_creates_owner ... ok
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::damaged_archive_mode_never_invokes_legacy_fallback ... ok
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::deletion_and_revoked_core_refuse_send_and_reply_without_legacy_access ... ok
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::different_reply_command_response_or_provider_request_cannot_acknowledge_original ... ok
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::exact_recorded_reply_recovers_without_active_latest_inner_or_pending_owner ... ok
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::missing_protected_original_refuses_even_when_exact_turn_and_legacy_body_survive ... FAILED
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::retained_original_stop_precedes_unavailable_startup_after_send_recovery_refuses ... ok
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::unanswered_reply_and_lost_body_do_not_restore_provider_transmission ... ok
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::unknown_send_or_mismatched_conversation_never_falls_back_or_consumes_preparation ... ok
+
+failures:
+
+---- direct_chat::archive_codec::store_fixture::submit_recovery_tests::missing_protected_original_refuses_even_when_exact_turn_and_legacy_body_survive stdout ----
+
+thread 'direct_chat::archive_codec::store_fixture::submit_recovery_tests::missing_protected_original_refuses_even_when_exact_turn_and_legacy_body_survive' (10619837) panicked at apps/desktop/src-tauri/src/direct_chat_archive_submit_recovery_tests.rs:190:5:
+assertion failed: reply(&f.chat.backend, &request, no_legacy).is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    direct_chat::archive_codec::store_fixture::submit_recovery_tests::missing_protected_original_refuses_even_when_exact_turn_and_legacy_body_survive
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 1152 filtered out; finished in 14.71s
+
+error: test failed, to rerun pass `-p codeswitch-desktop --lib`

@@ -1,0 +1,9 @@
+# Seeded native fault campaign
+
+`pnpm qualify:crashes --output docs/verification/<fresh-directory>` runs seven real SIGKILL trials per domain, serially: authenticated request claims, then native capture publication. Use an existing evidence parent. `--seed 20261009 --trials 512` requests 512 trials **per domain**, not 512 unique code locations. Start with the seven-trial run before a larger campaign. Retained databases and capture blobs require additional temporary disk space and are never automatically deleted.
+
+Every original campaign keeps its synthetic inputs, encrypted database/blobs, child logs, received acknowledgments and cold-recovery receipts. The runner copies the plan, summary and individual trial receipts into the named evidence directory, hashes those files and records the original fixture directory. Preserve that directory for independent inspection; copied JSON receipts alone are not a recovery backup. Failed or interrupted runs retain logs and fixtures and do not automatically retry. Interruption does not certify descendant settlement.
+
+The runner checks exact test selection, seed/count, distinct original request identities, real SIGKILL outcomes, acknowledgment counts, nonzero coverage of all seven declared boundaries in each domain and domain-specific recovery invariants. Source, Git, dependency and toolchain snapshots must remain unchanged. Unit tests of the collector are separate from actual process-death results.
+
+Even a passing 1,024-trial run covers only these two delivered domains. It does not close the product’s 1,000-point **cross-domain** acceptance gate while migration, deletion, handoff/writer activation, remote publication and reviewer admission remain uncovered. There is no provider inference, real project deletion, application installation or automatic publication in this command.

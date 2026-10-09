@@ -1,0 +1,10 @@
+Archive source-bound native ChatService startup — source only
+
+Dependency: final archive-submit-recovery patch3f996f192b43f2a33dd2cb2ad903c41bb1ef6e9ac8ed2092926d027433dbe544. Overlapping captured base is that edited source, not root205f293.
+Patch SHA256: 55c2be8220392d5248fa10136d0ef097552b2fc4d0a7a561420b12fa15ebc1c3
+3 new files and 11 central source edits; all hashes in manifest.json.
+10 authored unrun joined desktop tests. No schema/namespaces/activation/provider or real-store effects. No native builds/Git.
+Actual normal Prepare uses source-bound archive startup and then refuses before mint while genuine qualification producer is unavailable. Same setup activity/pending resources; no legacy import/recovery/write path. Existing internal consumed-original Send/Stop join tested; production Send remains exact historical recovery.
+Root limited-scope and release final paired-lease/source reviews clear. The tenth fixture verifies foreign base/selected leases refuse slot reuse. Rustfmt and patch --dry-run against captured base passed.
+Selector: desktop --lib direct_chat::archive_codec::store_fixture::service_tests::
+Broaden existing preparation/archive controls/pending activity/recovery and direct_chat cohorts as appropriate.

@@ -1,0 +1,13 @@
+✔ fixed campaign selection retains exact single-test and non-default counts (1.333166ms)
+✔ copied native plans must name the exact original child, seed, bounds and capture schedule (0.636ms)
+✔ test-harness-prefixed evidence discovery never accepts absent or duplicate originals (0.2975ms)
+✔ receipt coverage rejects inflated totals, wrong seeds, duplicate identities and missing boundaries (0.965041ms)
+✔ cold recovery cannot be inferred from a process exit or repeated claimed totals (0.332167ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 145.357916

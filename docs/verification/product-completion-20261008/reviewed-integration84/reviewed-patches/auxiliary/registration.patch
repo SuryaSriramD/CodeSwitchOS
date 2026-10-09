@@ -1,0 +1,176 @@
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_auxiliary.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_auxiliary.rs
+@@ -1,7 +1,6 @@
+ //! Exact historical auxiliary bodies. Selectors are locators only: no missing
+ //! body becomes unused and no decoded receipt grants native execution.
+ use super::*;
+-use codeswitch_orchestrator::ordinary_history::OrdinaryHistoryMode;
+ use codeswitch_storage::ordinary_archive::{
+     legacy_proposal_domain_id, ArchiveDomainView, ArchiveRecordRead,
+ };
+@@ -61,29 +60,40 @@
+     project: Uuid,
+     selector: Selector<'_>,
+ ) -> Result<HistoricalBody<HistoricalDomain>> {
+-    let mode = backend
+-        .service
+-        .ordinary_history_mode(&backend.session)
+-        .map_err(|e| e.to_string())?;
+-    checked(matches!(mode, OrdinaryHistoryMode::Activated { .. }))?;
++    read_projected(backend, project, selector, Ok)
++}
++
++/// Actual helper/domain interpretation stays inside the same native read fence.
++/// The projection is pure and its result is withheld until the exact source is
++/// reread. A missing original never selects a legacy cache or creates a request.
++pub(in crate::direct_chat) fn read_projected<T>(
++    backend: &Backend,
++    project: Uuid,
++    selector: Selector<'_>,
++    project_receipt: impl FnOnce(HistoricalBody<HistoricalDomain>) -> Result<T>,
++) -> Result<T> {
+     let (kind, id, _, _) = selector.locator(project)?;
+     let value = backend
+         .service
+-        .ordinary_history_domain(&backend.session, &backend.blobs, project, kind, id)
++        .ordinary_history_auxiliary_read(
++            &backend.session,
++            &backend.blobs,
++            project,
++            kind,
++            id,
++            |value| {
++                let body = decode_exact(project, &selector, value)
++                    .map_err(codeswitch_orchestrator::Error::InvalidState)?;
++                project_receipt(body).map_err(codeswitch_orchestrator::Error::InvalidState)
++            },
++        )
+         .map_err(|e| e.to_string())?;
+-    let body = match value {
+-        ArchiveRecordRead::Present(value) => decode_exact(project, &selector, &value)?,
+-        ArchiveRecordRead::RecoveryRequired { .. } => return Err("The exact original auxiliary record requires recovery. No replacement request was created.".into()),
+-    };
+-    checked(
+-        backend
+-            .service
+-            .ordinary_history_mode(&backend.session)
+-            .map_err(|e| e.to_string())?
+-            == mode,
+-    )?;
+-    Ok(body)
++    match value {
++        ArchiveRecordRead::Present(value) => Ok(value),
++        ArchiveRecordRead::RecoveryRequired { .. } => Err("The exact original auxiliary record requires recovery. No replacement request was created.".into()),
++    }
+ }
++
+ pub(in crate::direct_chat) fn decode_exact(
+     project: Uuid,
+     selector: &Selector<'_>,
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_parallel.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_parallel.rs
+@@ -52,28 +52,49 @@
+     parent: Uuid,
+     arguments: &serde_json::Value,
+ ) -> Result<serde_json::Value> {
+-    let proposal: Proposal =
+-        serde_json::from_value(arguments.clone()).map_err(|_| "Invalid parallel task proposal")?;
++    // Bound canonical arguments before any duplicate DTO/string allocation.
++    // Three existing 16,000-byte task objectives can require JSON escaping.
++    let encoded = bounded_arguments(arguments)?;
++    let proposal =
++        Proposal::deserialize(arguments).map_err(|_| "Invalid parallel task proposal")?;
+     validate(&proposal)?;
+-    let body = archive_codec::auxiliary::read(
++    let digest = format!("{:x}", Sha256::digest(&encoded));
++    archive_codec::auxiliary::read_projected(
+         backend,
+         project,
+         archive_codec::auxiliary::Selector::Proposal {
+             parent,
+             native_request: &proposal.native_request_id,
+         },
+-    )?;
+-    let archive_codec::HistoricalDomain::ParallelProposal(receipt) = body.decoded() else {
+-        return Err("The original parallel proposal has a different record kind.".into());
+-    };
+-    let digest = format!(
+-        "{:x}",
+-        Sha256::digest(serde_json::to_vec(arguments).map_err(|e| e.to_string())?)
+-    );
+-    if receipt.digest != digest {
+-        return Err("This provider tool request already proposed different tasks.".into());
++        |body| {
++            let archive_codec::HistoricalDomain::ParallelProposal(receipt) = body.decoded() else {
++                return Err("The original parallel proposal has a different record kind.".into());
++            };
++            if receipt.digest != digest {
++                return Err("This provider tool request already proposed different tasks.".into());
++            }
++            // Exact original bytes/order are historical output, not child owners.
++            serde_json::from_slice(body.original_bytes()).map_err(|e| e.to_string())
++        },
++    )
++}
++fn bounded_arguments(value: &serde_json::Value) -> Result<Vec<u8>> {
++    struct Bounded(Vec<u8>);
++    impl std::io::Write for Bounded {
++        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
++            if bytes.len() > (320 * 1024usize).saturating_sub(self.0.len()) {
++                return Err(std::io::Error::other(
++                    "Parallel proposal arguments exceed their bound",
++                ));
++            }
++            self.0.extend_from_slice(bytes);
++            Ok(bytes.len())
++        }
++        fn flush(&mut self) -> std::io::Result<()> {
++            Ok(())
++        }
+     }
+-    // Preserve the exact original body, including opaque identity and order.
+-    // Deserialization is for the historical reply only; it is not a run owner.
+-    serde_json::from_slice(body.original_bytes()).map_err(|e| e.to_string())
++    let mut encoded = Bounded(Vec::new());
++    serde_json::to_writer(&mut encoded, value).map_err(|e| e.to_string())?;
++    Ok(encoded.0)
+ }
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_store_fixture.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_store_fixture.rs
+@@ -710,3 +710,6 @@
+ 
+ #[path = "direct_chat_archive_service_tests.rs"]
+ mod service_tests;
++
++#[path = "direct_chat_archive_auxiliary_read_tests.rs"]
++mod auxiliary_read_tests;
+--- a/crates/orchestrator/src/ordinary_history_reads.rs
++++ b/crates/orchestrator/src/ordinary_history_reads.rs
+@@ -176,17 +176,9 @@
+         kind: ArchiveDomainKind,
+         id: Uuid,
+     ) -> Result<ArchiveRecordRead<ArchiveDomainView>> {
+-        if id.is_nil() {
+-            return Err(invalid("Choose an exact history record."));
+-        }
+-        let gate = self.store.dispatch_guard().map_err(persist)?;
+-        self.ordinary_history_scope(session, &[project])?;
+-        let value = self
+-            .store
+-            .read_archive_domain(&gate, blobs, kind, project, id)
+-            .map_err(persist)?;
+-        self.ordinary_history_scope(session, &[project])?;
+-        Ok(value)
++        self.ordinary_history_auxiliary_read(session, blobs, project, kind, id, |value| {
++            Ok(value.clone())
++        })
+     }
+ 
+     /// Reading an older question's original cannot depend on the current latest
+@@ -339,3 +331,6 @@
+ #[cfg(test)]
+ #[path = "ordinary_history_reads_tests.rs"]
+ pub(super) mod tests;
++
++#[path = "ordinary_history_auxiliary_read.rs"]
++mod auxiliary_read;

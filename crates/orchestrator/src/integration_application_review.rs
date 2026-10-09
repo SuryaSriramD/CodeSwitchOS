@@ -7,7 +7,6 @@ use codeswitch_workspace::{
 };
 use std::{
     cell::Cell,
-    sync::mpsc,
     time::{Duration, Instant},
 };
 
@@ -138,7 +137,7 @@ pub struct SavedApplicationReview {
 struct Budget {
     stop: VolumeCancellation,
     deadline: Instant,
-    wake: Option<mpsc::SyncSender<()>>,
+    _timer: codeswitch_workspace::ReviewDeadline,
 }
 impl Budget {
     fn new(options: &VolumeOperationOptions, ceiling: Duration) -> Result<Self> {
@@ -148,23 +147,15 @@ impl Budget {
         let duration = options.timeout.min(ceiling);
         let deadline = Instant::now().checked_add(duration).ok_or_else(invalid)?;
         let stop = options.cancellation.clone();
-        let timer_stop = stop.clone();
-        let (send, recv) = mpsc::sync_channel(0);
-        std::thread::Builder::new()
-            .name("application-review-deadline".into())
-            .spawn(move || {
-                if matches!(
-                    recv.recv_timeout(deadline.saturating_duration_since(Instant::now())),
-                    Err(mpsc::RecvTimeoutError::Timeout)
-                ) {
-                    timer_stop.cancel();
-                }
-            })
-            .map_err(persist)?;
         let result = Self {
             stop,
             deadline,
-            wake: Some(send),
+            _timer: codeswitch_workspace::ReviewDeadline::new(
+                deadline,
+                options.cancellation.clone(),
+                None,
+            )
+            .map_err(persist)?,
         };
         result.check()?;
         Ok(result)
@@ -189,12 +180,6 @@ impl Budget {
         })
     }
 }
-impl Drop for Budget {
-    fn drop(&mut self) {
-        self.wake.take();
-    }
-}
-
 impl<'s> IntegrationCandidates<'s> {
     /// Explicit trusted Rust user operation. Exact old ACK precedes Stop, decode
     /// and any fresh checkout observation. Incomplete history cannot be resumed.
@@ -855,3 +840,6 @@ mod hooks {
         pub(super) static LOSE_ACK:Cell<u64>=const{Cell::new(0)};
     }
 }
+
+#[path = "integration_application_review_access.rs"]
+mod content_access;
