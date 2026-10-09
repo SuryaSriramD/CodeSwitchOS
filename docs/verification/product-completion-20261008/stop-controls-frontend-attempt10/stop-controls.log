@@ -1,0 +1,51 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/DirectConversation.test.tsx",
+    "src/direct-chat-owner.test.ts",
+    "src/direct-chat-original-stop.test.ts",
+    "src/direct-chat-legacy-stop.test.ts",
+    "--maxWorkers=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+ ❯ src/DirectConversation.test.tsx (61 tests | 1 failed) 6234ms
+     × keeps held ownership blocked when the history body cannot be read 75ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/DirectConversation.test.tsx > current operation outside a history window > keeps held ownership blocked when the history body cannot be read
+AssertionError: expected "vi.fn()" to be called once with arguments: [ { …(3) } ]
+
+Number of calls: 0
+
+ ❯ src/DirectConversation.test.tsx:727:24
+    725|     if(state === "held") {
+    726|       await userEvent.click(screen.getByRole("button", {name:"Stop ori…
+    727|       expect(api.stop).toHaveBeenCalledExactlyOnceWith({projectId,conv…
+       |                        ^
+    728|     } else {
+    729|       expect(screen.queryByRole("button", {name:/Stop/})).not.toBeInTh…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 186 passed (187)
+   Start at  15:18:03
+   Duration  24.50s (transform 275ms, setup 3.69s, import 4.03s, tests 6.37s, environment 9.73s)
+
+undefined
+/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop:
+[ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL] Command failed with exit code 1: vitest run src/DirectConversation.test.tsx src/direct-chat-owner.test.ts src/direct-chat-original-stop.test.ts src/direct-chat-legacy-stop.test.ts '--maxWorkers=1'

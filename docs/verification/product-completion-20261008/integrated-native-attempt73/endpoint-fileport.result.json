@@ -1,0 +1,27 @@
+{
+  "name": "endpoint-fileport",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-providers",
+    "--lib",
+    "ordinary_runtime_owner::endpoint_fileport_probe::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T09:47:50.965Z",
+  "finishedAt": "2026-10-09T09:47:53.060Z",
+  "durationMs": 2095,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "38b5dc4a72dbdc01238282261b24a86f60a4b89bd754dbc67e7f8f62b1ec2c73",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

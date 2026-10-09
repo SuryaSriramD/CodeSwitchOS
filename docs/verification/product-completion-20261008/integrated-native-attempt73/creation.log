@@ -1,0 +1,48 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "creation::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.27s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 7 tests
+test creation::tests::changed_anchor_consumes_original_opportunity_and_cannot_remint_after_repair ... ok
+test creation::tests::competing_first_opens_cannot_both_receive_creation_provenance ... FAILED
+test creation::tests::copied_fresh_anchor_is_historical_and_cannot_recreate_creation ... ok
+test creation::tests::exact_store_and_current_dispatch_are_required_after_original_take ... ok
+test creation::tests::exclusive_creation_and_original_bootstrap_supply_one_current_open_witness ... ok
+test creation::tests::existing_empty_leaf_and_legacy_upgrade_never_supply_current_creation ... ok
+test creation::tests::physical_database_replacement_invalidates_original_creation_borrow ... ok
+
+failures:
+
+---- creation::tests::competing_first_opens_cannot_both_receive_creation_provenance stdout ----
+
+thread 'creation::tests::competing_first_opens_cannot_both_receive_creation_provenance' (9936957) panicked at crates/storage/src/creation_tests.rs:171:5:
+[Err("open 0: Io(Os { code: 2, kind: NotFound, message: \"No such file or directory\" }); stage=dispatch open: create lock leaf; parent=Ok(true); database=Ok(true); dispatch=Ok([\"805551a7f5d5eb333e8c8379e478d2b6cae14626e8cf742699901dc4c0d4fc46.lock\"])"), Err("open 1: Io(Os { code: 2, kind: NotFound, message: \"No such file or directory\" }); stage=dispatch open: create lock leaf; parent=Ok(true); database=Ok(true); dispatch=Ok([\"805551a7f5d5eb333e8c8379e478d2b6cae14626e8cf742699901dc4c0d4fc46.lock\"])"), Err("open 2: Io(Os { code: 2, kind: NotFound, message: \"No such file or directory\" }); stage=dispatch open: create lock leaf; parent=Ok(true); database=Ok(true); dispatch=Ok([\"805551a7f5d5eb333e8c8379e478d2b6cae14626e8cf742699901dc4c0d4fc46.lock\"])"), Ok(false)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    creation::tests::competing_first_opens_cannot_both_receive_creation_provenance
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 702 filtered out; finished in 0.12s
+
+error: test failed, to rerun pass `-p codeswitch-storage --lib`

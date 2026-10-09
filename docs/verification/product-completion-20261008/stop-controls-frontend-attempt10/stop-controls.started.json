@@ -1,0 +1,16 @@
+{
+  "command": [
+    "pnpm",
+    "--filter",
+    "@codeswitchos/desktop",
+    "exec",
+    "vitest",
+    "run",
+    "src/DirectConversation.test.tsx",
+    "src/direct-chat-owner.test.ts",
+    "src/direct-chat-original-stop.test.ts",
+    "src/direct-chat-legacy-stop.test.ts",
+    "--maxWorkers=1"
+  ],
+  "startedAt": "2026-10-09T09:48:01.556Z"
+}

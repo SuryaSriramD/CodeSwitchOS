@@ -1,0 +1,43 @@
+{
+  "status": "failed",
+  "sourceStable": true,
+  "outcomes": [
+    {
+      "name": "typecheck",
+      "command": [
+        "pnpm",
+        "typecheck"
+      ],
+      "startedAt": "2026-10-09T09:47:37.688Z",
+      "finishedAt": "2026-10-09T09:48:01.556Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "status": "passed",
+      "logSha256": "c09e7739018600831d38422d003d533c5a2aee69902956cf3ba5722d88152ae3"
+    },
+    {
+      "name": "stop-controls",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@codeswitchos/desktop",
+        "exec",
+        "vitest",
+        "run",
+        "src/DirectConversation.test.tsx",
+        "src/direct-chat-owner.test.ts",
+        "src/direct-chat-original-stop.test.ts",
+        "src/direct-chat-legacy-stop.test.ts",
+        "--maxWorkers=1"
+      ],
+      "startedAt": "2026-10-09T09:48:01.556Z",
+      "finishedAt": "2026-10-09T09:48:28.137Z",
+      "exitCode": 1,
+      "signal": null,
+      "interrupted": false,
+      "status": "failed",
+      "logSha256": "c3bfc05adfebaece514f19fff75e37aa54e83492df6e3c542ca9bc40e4943662"
+    }
+  ]
+}
