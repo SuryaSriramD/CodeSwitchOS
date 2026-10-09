@@ -8,6 +8,8 @@ use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scope {
+    Startup,
+    ReleaseIdentity,
     ArchivePublications,
     Recovery,
     Inbox,
@@ -51,6 +53,7 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (Self::ReleaseIdentity, Family::ReleaseIdentity) => true,
             (Self::ArchivePublications, Family::ArchivePublications) => true,
             (Self::Recovery, Family::Recovery) | (Self::Inbox, Family::Inbox) => true,
             (
@@ -104,6 +107,8 @@ impl Scope {
 /// Strong original owners retained both by the actual producer and the ledger.
 /// There is no Clone/Serde/from-path constructor or public raw lock handle.
 pub(crate) struct Resources {
+    pub(super) release_identity:
+        std::sync::OnceLock<Arc<crate::release_update_broker::RetainedIdentity>>,
     service: Arc<CoordinatorService>,
     session: Arc<CoreSession>,
     _blobs: Arc<BlobStore>,
@@ -114,6 +119,30 @@ pub(crate) struct Resources {
         std::sync::OnceLock<Arc<Mutex<crate::direct_chat::ArchivePendingPublications>>>,
 }
 impl Resources {
+    pub(super) fn supervisor_request_matches(
+        &self,
+        request: &codeswitch_orchestrator::supervisor_request::PrepareSupervisorRequest,
+    ) -> Result<bool> {
+        Ok(self._scope == Scope::supervisor(request)?)
+    }
+    pub(super) fn startup_original(
+        service: &Arc<CoordinatorService>,
+        session: &Arc<CoreSession>,
+        blobs: &Arc<BlobStore>,
+        application_lock: &ApplicationLockLease,
+    ) -> Result<Arc<Self>> {
+        Ok(Arc::new(Self {
+            release_identity: std::sync::OnceLock::new(),
+            service: Arc::clone(service),
+            session: Arc::clone(session),
+            _blobs: Arc::clone(blobs),
+            _application_lock: application_lock.try_clone().map_err(|_| UNAVAILABLE)?,
+            _scope: Scope::Startup,
+            archive_publications: std::sync::OnceLock::new(),
+            archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
+        }))
+    }
+
     pub(crate) fn service(&self) -> &Arc<CoordinatorService> {
         &self.service
     }
@@ -178,6 +207,7 @@ impl Ticket {
             return Err(UNAVAILABLE.into());
         }
         let resources = Arc::new(Resources {
+            release_identity: std::sync::OnceLock::new(),
             service: Arc::clone(service),
             session: Arc::clone(session),
             _blobs: Arc::clone(blobs),

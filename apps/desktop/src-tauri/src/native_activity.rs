@@ -16,6 +16,12 @@ pub(crate) mod workbench;
 
 #[path = "native_activity_archive_publications.rs"]
 pub(crate) mod archive_publications;
+#[path = "native_activity_release_update.rs"]
+pub(crate) mod release_update;
+#[path = "native_activity_startup_worker.rs"]
+pub(crate) mod startup_worker;
+#[path = "native_activity_supervisor_task.rs"]
+pub(crate) mod supervisor_task;
 
 const LIMIT: usize = 4096;
 const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
@@ -23,6 +29,7 @@ type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Family {
+    ReleaseIdentity,
     Startup,
     ClaudeLogin,
     CodexLogin,
@@ -64,6 +71,8 @@ struct Inner {
     capture: Option<Uuid>,
     entries: BTreeMap<(Family, Uuid), Entry>,
     resources: BTreeMap<(Family, Uuid), Arc<resources::Resources>>,
+    startup_workers: BTreeMap<Uuid, Arc<startup_worker::Task>>,
+    supervisor_tasks: BTreeMap<Uuid, Arc<supervisor_task::Task>>,
 }
 
 /// Created once by native app setup, before startup and independent auth brokers.
@@ -95,6 +104,7 @@ pub(crate) struct Observation {
     generation: u64,
     entries: Vec<Entry>,
     resources: BTreeMap<(Family, Uuid), Arc<resources::Resources>>,
+    startup_workers: BTreeMap<Uuid, Arc<startup_worker::Task>>,
 }
 
 impl NativeActivity {
@@ -105,6 +115,8 @@ impl NativeActivity {
                 capture: None,
                 entries: BTreeMap::new(),
                 resources: BTreeMap::new(),
+                startup_workers: BTreeMap::new(),
+                supervisor_tasks: BTreeMap::new(),
             }),
         })
     }
@@ -177,7 +189,8 @@ impl Ticket {
         if self.exact(&mut inner)?.attempted
             || (matches!(
                 self.family,
-                Family::Recovery
+                Family::ReleaseIdentity
+                    | Family::Recovery
                     | Family::Inbox
                     | Family::Worker
                     | Family::Supervisor
@@ -191,6 +204,23 @@ impl Ticket {
                     | Family::ArchiveBackfill
                     | Family::ArchivePublications
             ) && !inner.resources.contains_key(&(self.family, self.original)))
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        if self.family == Family::ReleaseIdentity
+            && !inner
+                .resources
+                .get(&(self.family, self.original))
+                .is_some_and(|resources| {
+                    resources.release_identity.get().is_some_and(|slot| {
+                        slot.request_id() == self.original
+                            && slot.matches_sources(
+                                resources.service(),
+                                resources.session(),
+                                resources.blobs(),
+                            )
+                    })
+                })
         {
             return Err(UNAVAILABLE.into());
         }
@@ -270,6 +300,7 @@ impl Collection {
             generation: inner.generation,
             entries: inner.entries.values().cloned().collect(),
             resources: inner.resources.clone(),
+            startup_workers: inner.startup_workers.clone(),
         })
     }
 
@@ -280,6 +311,13 @@ impl Collection {
             || observation.capture != self.id
             || observation.generation != inner.generation
             || !inner.entries.values().eq(observation.entries.iter())
+            || inner.startup_workers.len() != observation.startup_workers.len()
+            || inner.startup_workers.iter().any(|(id, task)| {
+                !observation
+                    .startup_workers
+                    .get(id)
+                    .is_some_and(|old| Arc::ptr_eq(old, task))
+            })
             || inner.resources.len() != observation.resources.len()
             || inner.resources.iter().any(|(key, owner)| {
                 !observation

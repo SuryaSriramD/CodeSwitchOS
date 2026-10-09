@@ -5,6 +5,7 @@ mod backup_codec;
 mod blobs;
 mod command_ids;
 mod commit_engine;
+mod creation;
 mod dispatch_gate;
 mod event_pages;
 mod event_scope_search;
@@ -43,6 +44,7 @@ pub use commit_engine::execution_receipts::{
     ExecutionContinuityObservation, ExecutionContinuityOriginal,
     ExecutionContinuityProjectionWrite, ExecutionContinuityTransition, EXECUTION_CONTINUITY_FORMAT,
 };
+pub use creation::FreshStoreCreation;
 pub use dispatch_gate::{DispatchGuard, WorkspaceLifecycleGuard};
 pub use event_pages::ProjectEventPage;
 pub use event_scope_search::EventSearchScope;
@@ -257,6 +259,7 @@ pub struct Store {
     key: Zeroizing<[u8; 32]>,
     dispatch_gate: dispatch_gate::DispatchGate,
     archive_instance: Uuid,
+    creation: Mutex<Option<creation::CreationBinding>>,
 }
 
 impl Store {
@@ -286,7 +289,12 @@ impl Store {
         if !journal_mode.eq_ignore_ascii_case("wal") {
             return Err(Error::EncryptionUnavailable);
         }
-        migrate(&mut connection, key)?;
+        let bootstrapped_here = migrate(&mut connection, key)?;
+        let creation = if dispatch_gate.exclusively_created() && bootstrapped_here {
+            Some(creation::CreationBinding::from_bootstrap(&connection, key)?)
+        } else {
+            None
+        };
         dispatch_gate.validate(&guard)?;
         drop(guard);
         Ok(Self {
@@ -294,6 +302,7 @@ impl Store {
             key: Zeroizing::new(*key),
             dispatch_gate,
             archive_instance: Uuid::new_v4(),
+            creation: Mutex::new(creation),
         })
     }
 
@@ -944,7 +953,7 @@ fn configure_keyed(connection: &Connection, key: &[u8; 32]) -> Result<()> {
     Ok(())
 }
 
-fn migrate(connection: &mut Connection, key: &[u8; 32]) -> Result<()> {
+fn migrate(connection: &mut Connection, key: &[u8; 32]) -> Result<bool> {
     let version: i64 = connection.query_row("PRAGMA user_version", [], |row| row.get(0))?;
     if !(0..=SCHEMA_VERSION).contains(&version) {
         return Err(Error::UnsupportedSchema {
@@ -953,7 +962,8 @@ fn migrate(connection: &mut Connection, key: &[u8; 32]) -> Result<()> {
         });
     }
     if version == SCHEMA_VERSION {
-        return verify_schema(connection, key);
+        verify_schema(connection, key)?;
+        return Ok(false);
     }
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     // Re-read inside the write transaction so concurrent first-open attempts cannot race migration.
@@ -994,7 +1004,7 @@ fn migrate(connection: &mut Connection, key: &[u8; 32]) -> Result<()> {
     transaction.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     verify_schema(&transaction, key)?;
     transaction.commit()?;
-    Ok(())
+    Ok(locked_version == 0)
 }
 
 fn verify_schema(connection: &Connection, key: &[u8; 32]) -> Result<()> {

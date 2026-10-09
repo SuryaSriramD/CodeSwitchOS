@@ -41,6 +41,7 @@ pub(crate) struct DispatchGate {
     database_path: PathBuf,
     database: File,
     database_identity: Identity,
+    exclusively_created: bool,
     parent: File,
     parent_identity: Identity,
     directory: File,
@@ -100,12 +101,21 @@ impl DispatchGate {
         let parent_identity = Identity::of(&parent)?;
         // Create the database leaf before SQLite opens it, retaining a no-follow
         // descriptor so later path substitution or hard-link aliases fail closed.
-        let database = open_at(
+        let name = cstring(filename)?;
+        // Only this successful O_EXCL can supply current-open creation
+        // provenance. An existing zero-byte file is deliberately not fresh.
+        let (database, exclusively_created) = match open_at(
             &parent,
-            &cstring(filename)?,
-            libc::O_RDWR | libc::O_CREAT,
+            &name,
+            libc::O_RDWR | libc::O_CREAT | libc::O_EXCL,
             0o600,
-        )?;
+        ) {
+            Ok(file) => (file, true),
+            Err(Error::Io(error)) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                (open_at(&parent, &name, libc::O_RDWR, 0)?, false)
+            }
+            Err(error) => return Err(error),
+        };
         validate_file(&database, false)?;
         let database_identity = Identity::of(&database)?;
         let directory_name = CString::new(DIRECTORY).expect("static path");
@@ -139,6 +149,7 @@ impl DispatchGate {
             database_path,
             database,
             database_identity,
+            exclusively_created,
             parent,
             parent_identity,
             directory,
@@ -148,6 +159,10 @@ impl DispatchGate {
         };
         gate.verify()?;
         Ok(gate)
+    }
+
+    pub(crate) fn exclusively_created(&self) -> bool {
+        self.exclusively_created
     }
 
     pub(crate) fn acquire(&self) -> Result<DispatchGuard<'_>> {

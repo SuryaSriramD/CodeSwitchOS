@@ -90,6 +90,7 @@ use recovery::{RecoveryJob, RecoveryStatus};
 mod inbox_ingestion;
 use inbox_ingestion::{InboxIngestion, InboxIngestionOwner, InboxIngestionStatus};
 mod managed_runtime_probe;
+mod release_update_broker;
 mod runtime_inspection;
 mod supervisor_dispatch;
 mod worker_dispatch;
@@ -237,6 +238,7 @@ struct DesktopRuntime {
 }
 
 struct DesktopState {
+    release_updates: release_update_broker::ReleaseUpdateBroker,
     native_activity: Arc<native_activity::NativeActivity>,
     chat_exports: chat_export::ChatExportBroker,
     offline_backup: Arc<offline_backup::OfflineBackupBroker>,
@@ -1078,6 +1080,7 @@ fn open_service(
         session: execution_session,
         ownership: application_ownership,
     } = unpublished.publish();
+    startup.retain_published(&service, &execution_session, &blobs, &application_lock)?;
     recovery.start(&service, &execution_session, &blobs, &application_lock)?;
     let inbox_owner = ingestion.start(&service, &execution_session, &blobs, &application_lock)?;
     Ok(DesktopRuntime {
@@ -1162,6 +1165,7 @@ pub fn run() {
             app.manage(editor_lifecycle::EditorLifecycle::default());
             app.manage(support_bundle::SupportBroker::default());
             app.manage(DesktopState {
+                release_updates: release_update_broker::ReleaseUpdateBroker::new(Arc::clone(&native_activity)),
                 native_activity: Arc::clone(&native_activity),
                 chat_exports: chat_export::ChatExportBroker::default(),
                 offline_backup,
@@ -1187,6 +1191,9 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            release_update_broker::begin_release_identity_verification,
+            release_update_broker::get_release_identity_verification,
+            release_update_broker::stop_release_identity_verification,
             support_bundle::preview_support_bundle,
             support_bundle::inspect_support_bundle,
             support_bundle::save_support_bundle,

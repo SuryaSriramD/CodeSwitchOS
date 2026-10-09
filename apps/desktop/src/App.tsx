@@ -29,6 +29,7 @@ import { WorkbenchMenu } from "./WorkbenchMenu";
 import { AppNavigationRail } from "./AppNavigationRail";
 import { AppearanceSettings } from "./AppearanceSettings";
 import { SupportPanel } from "./SupportPanel";
+import { ReleaseIdentityPanel } from "./ReleaseIdentityPanel";
 import { initializeAppearance } from "./appearance";
 import { useNativeAppearance } from "./useNativeAppearance";
 import { useWorkbenchLayout } from "./useWorkbenchLayout";
@@ -1237,6 +1238,7 @@ export function App({ api, initialView = "conversation", startupMode: requestedS
         {visitedActivities.includes("extensions") && <div className="workbench-tool-panel" hidden={layout.selected !== "extensions"}><ExtensionsPanel native={api.transport === "native"} workspace={ideWorkspace} /></div>}
         {layout.selected === "settings" && <section className="workbench-tool-panel workbench-settings" aria-label="Workbench settings">
           <AppearanceSettings nativeError={nativeAppearanceError} />
+          {api.transport === "native" && snapshot && <ReleaseIdentityPanel />}
           {api.transport === "native" && snapshot && <SupportPanel />}
           <h3>Workspace</h3><p>Choose a tool without losing your conversation draft.</p>
           <button className="nav-item" onClick={() => openAppPage("usage")}><BarChart3 size={16} />Usage</button>

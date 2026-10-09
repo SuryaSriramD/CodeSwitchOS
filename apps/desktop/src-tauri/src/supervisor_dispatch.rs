@@ -13,7 +13,7 @@ use std::{
     collections::BTreeMap,
     sync::{
         atomic::{AtomicBool, Ordering},
-        Arc, Mutex,
+        Arc, Mutex, Weak,
     },
 };
 use tauri::State;
@@ -52,8 +52,8 @@ struct StateInner {
 }
 pub(crate) struct SupervisorDispatch {
     inner: Mutex<StateInner>,
-    pub(crate) turns: SupervisorTurnRegistry,
-    shutdown: AtomicBool,
+    pub(crate) turns: Arc<SupervisorTurnRegistry>,
+    shutdown: Arc<AtomicBool>,
     activity: Arc<crate::native_activity::NativeActivity>,
 }
 #[cfg(test)]
@@ -63,18 +63,23 @@ impl Default for SupervisorDispatch {
     }
 }
 struct Ticket {
-    broker: Arc<SupervisorDispatch>,
+    broker: Weak<SupervisorDispatch>,
     command: String,
-    activity: Option<crate::native_activity::Ticket>,
 }
 impl Drop for Ticket {
     fn drop(&mut self) {
-        self.broker.update(
-            &self.command,
+        self.update(
             RequestPhase::ReconciliationRequired,
             false,
             Some(RETAINED.into()),
         );
+    }
+}
+impl Ticket {
+    fn update(&self, phase: RequestPhase, live: bool, error: Option<String>) {
+        if let Some(broker) = self.broker.upgrade() {
+            broker.update(&self.command, phase, live, error);
+        }
     }
 }
 pub(crate) enum Preparation {
@@ -121,8 +126,8 @@ impl SupervisorDispatch {
     pub(crate) fn with_activity(activity: Arc<crate::native_activity::NativeActivity>) -> Self {
         Self {
             inner: Mutex::new(StateInner::default()),
-            turns: SupervisorTurnRegistry::default(),
-            shutdown: AtomicBool::new(false),
+            turns: Arc::new(SupervisorTurnRegistry::default()),
+            shutdown: Arc::new(AtomicBool::new(false)),
             activity,
         }
     }
@@ -268,47 +273,52 @@ impl SupervisorDispatch {
             activity.scope_returned()?;
             return Ok(view);
         }
+        let admission =
+            activity.supervisor_task(&resources, &request, &self.turns, &stop, &self.shutdown)?;
         let ticket = Ticket {
-            broker: Arc::clone(self),
+            broker: Arc::downgrade(self),
             command: request.command_id.clone(),
-            activity: Some(activity),
         };
-        // Entire ticket is owned by the actual worker, independent of its waiting
-        // JoinHandle. Navigation and dropped IPC replies cannot retire it.
-        tauri::async_runtime::spawn_blocking(move || {
-            let mut ticket = ticket;
-            ticket
-                .broker
-                .update(&ticket.command, RequestPhase::Preparing, true, None);
-            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        // The same-ledger slot owns the actual blocking-task handle before a
+        // one-use channel enables native preparation. A lost broker/reply cannot
+        // drop the task's original service, controls, registry, or native turn.
+        admission.spawn(move |run| {
+            ticket.update(RequestPhase::Preparing, true, None);
+            let result = (|| {
                 let registration = registration.expect("eligible sealed registration");
-                let prepared =
-                    service.prepare_supervisor_request(&session, &request, &registration, &stop)?;
-                ticket
-                    .broker
-                    .update(&ticket.command, RequestPhase::Retained, true, None);
-                service.drive_supervisor_request(
-                    &session,
-                    prepared,
-                    registration,
-                    stop,
-                    &ticket.broker.shutdown,
-                    &ticket.broker.turns,
-                )
-            }));
-            if !matches!(result, Ok(Ok(()))) {
-                ticket.broker.update(
-                    &ticket.command,
+                let prepared = run
+                    .resources
+                    .service()
+                    .prepare_supervisor_request(
+                        run.resources.session(),
+                        &run.request,
+                        &registration,
+                        &run.stop,
+                    )
+                    .map_err(|_| RETAINED.to_string())?;
+                ticket.update(RequestPhase::Retained, true, None);
+                run.resources
+                    .service()
+                    .drive_supervisor_request(
+                        run.resources.session(),
+                        prepared,
+                        registration,
+                        Arc::clone(&run.stop),
+                        &run.shutdown,
+                        &run.turns,
+                    )
+                    .map_err(|_| RETAINED.to_string())
+            })();
+            if result.is_err() {
+                ticket.update(
                     RequestPhase::ReconciliationRequired,
                     false,
                     Some(RETAINED.into()),
                 );
             }
-            if let Some(activity) = ticket.activity.take() {
-                let _ = activity.scope_returned();
-            }
             drop(ticket);
-        });
+            result
+        })?;
         Ok(view)
     }
     fn update(&self, command: &str, phase: RequestPhase, live: bool, error: Option<String>) {

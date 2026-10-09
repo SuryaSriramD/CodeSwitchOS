@@ -45,9 +45,35 @@ pub(crate) enum StartupStage {
 pub(crate) struct StartupControl {
     progress: Arc<Mutex<StartupProgress>>,
     stop: codeswitch_storage::BackupStop,
+    worker: Option<crate::native_activity::startup_worker::Link>,
 }
 
 impl StartupControl {
+    pub(crate) fn original_id(&self) -> Result<Uuid, String> {
+        Ok(self
+            .progress
+            .lock()
+            .map_err(|_| STATE_UNAVAILABLE)?
+            .attempt_id)
+    }
+    pub(crate) fn same_original(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.progress, &other.progress)
+    }
+    /// Called only with the actual startup publication, before recovery/inbox
+    /// receive these owners. No path, status or historical receipt is accepted.
+    pub(crate) fn retain_published(
+        &self,
+        service: &Arc<codeswitch_orchestrator::service::CoordinatorService>,
+        session: &Arc<codeswitch_orchestrator::execution::CoreSession>,
+        blobs: &Arc<codeswitch_storage::BlobStore>,
+        locks: &crate::application_lock::ApplicationLockLease,
+    ) -> Result<(), String> {
+        self.worker
+            .as_ref()
+            .ok_or(STATE_UNAVAILABLE)?
+            .publish_original(self, service, session, blobs, locks)
+    }
+
     fn new() -> Self {
         Self {
             progress: Arc::new(Mutex::new(StartupProgress {
@@ -58,6 +84,7 @@ impl StartupControl {
                 recovery_package: None,
             })),
             stop: codeswitch_storage::BackupStop::new(),
+            worker: None,
         }
     }
 
@@ -351,63 +378,71 @@ impl<T: Send + 'static> Startup<T> {
                 .attempt
                 .checked_add(1)
                 .ok_or("Startup attempt limit reached; reopen the app")?;
-            let control = StartupControl::new();
-            let mut activity = activity
-                .map(|owner| {
-                    let id = control
-                        .progress
-                        .lock()
-                        .map_err(|_| STATE_UNAVAILABLE)?
-                        .attempt_id;
-                    owner.admit(crate::native_activity::Family::Startup, id)
-                })
+            let mut control = StartupControl::new();
+            let activity = activity
+                .map(|owner| owner.admit_startup(&control))
                 .transpose()?;
-            // Spend the original admission before spawning. Failed spawn/drop
-            // remains visible; no missing Store record is treated as no effect.
-            if let Some(ticket) = activity.as_mut() {
-                ticket.begin()?;
-            }
+            control.worker = activity.as_ref().map(|admission| admission.link());
             inner.attempt = attempt;
             inner.phase = Phase::Starting;
             inner.control = Some(control.clone());
             (attempt, control, activity)
         };
         let worker = Arc::clone(self);
+        let handle_slot = activity.as_ref().map(|admission| admission.handle_slot());
+        // The actual worker cannot initialize until its original JoinHandle is
+        // retained by the admitted ledger entry. Sender loss fails this attempt.
+        let (release, ready) = std::sync::mpsc::sync_channel(1);
         let launched = std::thread::Builder::new()
             .name("codeswitch-storage-startup".into())
             .spawn(move || {
-                // Consuming the ticket below captures its complete original owner.
-                let result =
+                let result = if ready.recv().is_err() {
+                    Err("Original startup worker handoff was interrupted.".into())
+                } else {
                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| initialize(control)))
                         .unwrap_or_else(|_| {
                             Err(
                                 "Encrypted storage initialization was interrupted. Retry startup."
                                     .into(),
                             )
-                        });
-                worker.complete(attempt, result);
-                if let Some(ticket) = activity {
-                    let _ = ticket.scope_returned();
+                        })
+                };
+                let published = worker.complete(attempt, result);
+                if let Some(admission) = activity {
+                    let _ = admission.returned(published);
                 }
             });
-        if launched.is_err() {
-            self.complete(
-                attempt,
-                Err("The storage startup task could not start. Retry startup.".into()),
-            );
+        match launched {
+            Ok(handle) => {
+                if let Some(slot) = handle_slot {
+                    slot.install(handle)?;
+                } else {
+                    drop(handle);
+                } // cfg(test)-only untracked initializer.
+                release.send(()).map_err(|_| STATE_UNAVAILABLE)?;
+            }
+            Err(_) => {
+                self.complete(
+                    attempt,
+                    Err("The storage startup task could not start. Retry startup.".into()),
+                );
+            }
         }
         self.status()
     }
 
-    fn complete(&self, attempt: u64, result: Result<T, String>) {
+    fn complete(&self, attempt: u64, result: Result<T, String>) -> bool {
         if let Ok(mut inner) = self.inner.lock() {
             if inner.attempt == attempt && matches!(inner.phase, Phase::Starting) {
+                let published = result.is_ok();
                 inner.phase = match result {
                     Ok(runtime) => Phase::Ready(Arc::new(Mutex::new(runtime))),
                     Err(error) => Phase::Failed(safe_error(&error)),
                 };
+                return published;
             }
         }
+        false
     }
 }
 

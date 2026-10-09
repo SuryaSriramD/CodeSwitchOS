@@ -289,6 +289,16 @@ fn anchor(c: &Connection, key: &[u8; 32]) -> Result<(Anchor, String)> {
         )?,
     ))
 }
+/// Authenticated historical anchor identity only. Current-open freshness comes
+/// separately from the original exclusive creation and bootstrap owner.
+pub(crate) fn fresh_creation_anchor(c: &Connection, key: &[u8; 32]) -> Result<String> {
+    let (value, digest) = anchor(c, key)?;
+    if value.kind != ExecutionContinuityAnchorKind::FreshStore {
+        return Err(Error::IntegrityFailed);
+    }
+    Ok(digest)
+}
+
 fn validate_receipt(value: &Receipt, command: &str, revision: u64, key: &[u8; 32]) -> Result<()> {
     value.authenticate(key)?;
     footprint::validate_reference(value)?;

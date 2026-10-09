@@ -39,6 +39,7 @@ impl LegacyFixture {
                 key: Zeroizing::new(*key),
                 dispatch_gate: gate,
                 archive_instance: Uuid::new_v4(),
+                creation: Mutex::new(None),
             },
             version,
         }
