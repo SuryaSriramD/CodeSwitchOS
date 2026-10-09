@@ -1,0 +1,46 @@
+{
+  "name": "editor-browser",
+  "command": [
+    "pnpm",
+    "test:editor-browser"
+  ],
+  "scope": "Source browser extension fixtures; installed Tauri assets are separate",
+  "status": "passed",
+  "startedAt": "2026-10-09T16:40:23.089Z",
+  "finishedAt": "2026-10-09T16:41:48.728Z",
+  "recordedAt": "2026-10-09T16:41:48.728Z",
+  "durationMs": 85637,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "hostBefore": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      3.12060546875,
+      5.39306640625,
+      6.13232421875
+    ],
+    "freeMemoryBytes": 1098285056,
+    "totalMemoryBytes": 25769803776
+  },
+  "hostAfter": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      3.32421875,
+      4.900390625,
+      5.8701171875
+    ],
+    "freeMemoryBytes": 2529165312,
+    "totalMemoryBytes": 25769803776
+  },
+  "evidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/editor-browser-webkit-ce8a86e-attempt1/editor-browser.log",
+      "sha256": "5f1359506f225f6d69a3fcfacb050d6206ff86910774e637e2e429bd0ef01a14"
+    }
+  ]
+}

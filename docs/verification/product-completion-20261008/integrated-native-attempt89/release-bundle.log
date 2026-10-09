@@ -1,0 +1,46 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "release_update::bundle::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 17 tests
+test release_update::bundle::tests::completed_preparation_revalidates_with_held_guard_and_rejects_foreign_store ... ok
+test release_update::bundle::tests::extraction_failure_preserves_partial_tree_and_recovery_never_adopts_matching_bytes ... ok
+test release_update::bundle::tests::guarded_preparation_rechecks_original_staged_archive_and_candidate_tree ... ok
+test release_update::bundle::tests::gzip_concatenation_checksum_damage_and_hidden_tar_tail_are_rejected ... ok
+test release_update::bundle::tests::links_devices_extensions_and_foreign_architectures_are_not_extracted_as_regular_files ... ok
+test release_update::bundle::tests::lost_claim_ack_resumes_only_same_live_owner_without_duplicate_extraction ... ok
+test release_update::bundle::tests::lost_preparation_claim_can_be_observed_without_repeating_the_reservation_or_extraction ... ok
+test release_update::bundle::tests::missing_preparation_head_or_original_body_cannot_resume_live_effects ... ok
+test release_update::bundle::tests::never_submitted_preparation_has_no_recoverable_claim_or_file_effect ... ok
+test release_update::bundle::tests::post_check_mutation_and_extra_file_do_not_become_verified_history ... ok
+test release_update::bundle::tests::production_trust_absence_and_unverified_original_stage_cannot_prepare ... ok
+test release_update::bundle::tests::signature_requirements_bind_developer_id_team_and_identifiers_not_display_output ... ok
+test release_update::bundle::tests::stop_and_replaced_core_prevent_first_exclusive_tree_creation ... ok
+test release_update::bundle::tests::strict_archive_preserves_original_tree_and_lost_terminal_ack_never_reextracts ... ok
+test release_update::bundle::tests::strict_size_mode_and_complete_padding_bounds_refuse_before_file_creation ... ok
+test release_update::bundle::tests::tree_owner_tests::actual_preparation_failure_after_open_retains_fd_and_only_recovers_original_receipt ... ok
+test release_update::bundle::tests::unsupported_paths_and_case_aliases_cannot_reach_an_outside_destination ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 2111 filtered out; finished in 19.66s
+

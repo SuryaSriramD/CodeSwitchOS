@@ -1,0 +1,177 @@
+--- a/crates/orchestrator/src/file_operations.rs
++++ b/crates/orchestrator/src/file_operations.rs
+@@ -239,6 +239,8 @@
+         };
+         // The original intent precedes reservation. A crash in either gap remains
+         // an inspectable request; no receipt is ever converted back into a token.
++        #[cfg(all(test, unix))]
++        crash_campaign::boundary("intent")?;
+         let writer = match self.reserve_native_file_writer(
+             session,
+             &record.view.binding,
+@@ -262,6 +264,8 @@
+                 return view(self, session, record).map(FileEntryReply::Observed);
+             }
+         };
++        #[cfg(all(test, unix))]
++        crash_campaign::boundary("writer_reserved")?;
+         let observed =
+             std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<bool> {
+                 let gate = self.store.dispatch_guard().map_err(persist)?;
+@@ -272,6 +276,8 @@
+                 record.view.phase = FileEntryPhase::Running;
+                 record.writer_generation = Some(writer.generation);
+                 commit(self, session, &gate, &mut record)?;
++                #[cfg(all(test, unix))]
++                crash_campaign::boundary("running")?;
+                 let settled = match change(&root) {
+                     FileEntryOutcome::Completed(result) => {
+                         if result.project_id != request.project_id
+@@ -300,6 +306,8 @@
+                 };
+                 // Result is durable before writer release or renderer acknowledgment.
+                 commit(self, session, &gate, &mut record)?;
++                #[cfg(all(test, unix))]
++                crash_campaign::boundary("result_committed")?;
+                 Ok(settled)
+             }));
+         let observed = match observed {
+@@ -320,6 +328,8 @@
+             }
+         };
+         self.finish_direct_chat_writer(session, &writer, settled)?;
++        #[cfg(all(test, unix))]
++        crash_campaign::boundary("writer_released")?;
+         // Release is independently durable in the original writer's receipt.
+         // Do not overwrite the latest-copy head after releasing exclusion: a
+         // newly admitted request may already have replaced that head.
+@@ -355,6 +365,9 @@
+             .transpose()
+     }
+ }
++#[cfg(all(test, unix))]
++#[path = "file_operation_crash_tests.rs"]
++mod crash_campaign;
+ fn view(
+     service: &CoordinatorService,
+     session: &CoreSession,
+--- a/scripts/crash-campaign.mjs
++++ b/scripts/crash-campaign.mjs
+@@ -26,6 +26,13 @@
+     child: 'crash_campaign::capture_crash_campaign_child', timeout: 30,
+     points: ['intent', 'manifest', 'partial', 'last-chunk', 'authenticated', 'committed', 'ack_sent'],
+   },
++  files: {
++    prefix: 'File-entry crash evidence: ', directory: 'codeswitch-file-entry-campaign-',
++    seed: 'CODESWITCH_FILE_ENTRY_CRASH_SEED', count: 'CODESWITCH_FILE_ENTRY_CRASH_TRIALS',
++    cargo: ['-p', 'codeswitch-orchestrator', '--lib', 'file_operations::crash_campaign::seeded_file_entry_crash_campaign'],
++    child: 'file_operations::crash_campaign::file_entry_crash_child', timeout: 30,
++    points: ['intent', 'writer_reserved', 'running', 'effect_synced', 'result_committed', 'writer_released', 'ack_sent'],
++  },
+ });
+ 
+ export function campaignPlan(seed = 20261009, trials = 7) {
+@@ -43,12 +50,18 @@
+   const counts = Object.fromEntries(domain.points.map(point => [point, 0]));
+   const requests = new Set();
+   for (const [index, trial] of value.results.entries()) {
+-    const id = name === 'claims' ? trial.originalRequest : trial.request;
++    const id = name === 'capture' ? trial.request : trial.originalRequest;
+     if (trial.trial !== index || !Object.hasOwn(counts, trial.point) || typeof id !== 'string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/.test(id) || /^0{8}-0{4}-0{4}-0{4}-0{12}$/.test(id) || requests.has(id) || trial.exitSignal !== 9 || trial.receivedAcks !== Number(trial.point === 'ack_sent')) throw Error('Fault trial lacks a distinct original identity, exact boundary, SIGKILL or acknowledgment evidence.');
+     if (name === 'claims' && (trial.recoveredOriginalEventCount !== 1 || !Number.isInteger(trial.priorClaims) || trial.priorClaims < 1 || trial.priorClaims > 4 || trial.historicalRetries !== 2 + Number(trial.committedBeforeRecovery) || trial.committedBeforeRecovery !== ['committed', 'ack_sent'].includes(trial.point))) throw Error('Request claim recovery invariants are not established.');
+     if (name === 'capture') {
+       const recoverable = ['last-chunk', 'authenticated', 'committed', 'ack_sent'].includes(trial.point);
+       if (trial.coldReopens !== 3 || trial.recoverable !== recoverable || trial.committedBeforeRecovery !== ['committed', 'ack_sent'].includes(trial.point) || trial.originalEvents !== Number(recoverable) || !/^[\da-f]{64}$/.test(trial.originalSha256) || (recoverable ? !/^[\da-f]{64}$/.test(trial.recoveredReceiptSha256) : trial.recoveredReceiptSha256 !== null)) throw Error('Capture cold recovery or original evidence invariants are not established.');
++    }
++    if (name === 'files') {
++      const boundary = domain.points.indexOf(trial.point);
++      const effect = boundary >= 3, committed = boundary >= 4, released = boundary >= 5;
++      const digest = value => typeof value === 'string' && /^[\da-f]{64}$/.test(value);
++      if (trial.coldReopens !== 3 || trial.historicalRetries !== 3 || trial.redispatches !== 0 || trial.effectPresent !== effect || trial.resultCommitted !== committed || trial.writerReleaseObserved !== released || trial.originalObservations !== (boundary < 2 ? 1 : boundary < 4 ? 2 : 3) || (effect ? !digest(trial.effectSha256) : trial.effectSha256 !== null) || (trial.point === 'ack_sent' ? !digest(trial.acknowledgedResultSha256) : trial.acknowledgedResultSha256 !== null)) throw Error('File-operation original effect, zero replay, exact receipt or writer fence is not established.');
+     }
+     requests.add(id); counts[trial.point]++;
+   }
+@@ -59,7 +72,7 @@
+ export function validateOriginalPlan(name, value, seed, trials) {
+   const domain = domains[name];
+   if (!domain || value?.schemaVersion !== 1 || value.seed !== seed || value.trials !== trials || value.childTest !== domain.child || value.childBoundaryTimeoutSeconds !== domain.timeout || JSON.stringify(value.points) !== JSON.stringify(domain.points)) throw Error('Original native plan does not match the fixed requested campaign.');
+-  if (name === 'capture' && (!Array.isArray(value.schedule) || value.schedule.length !== trials || value.schedule.some(p => !domain.points.includes(p)))) throw Error('Original capture schedule is incomplete.');
++  if (name !== 'claims' && (!Array.isArray(value.schedule) || value.schedule.length !== trials || value.schedule.some(p => !domain.points.includes(p)))) throw Error('Original fault schedule is incomplete.');
+ }
+ 
+ async function readBounded(path) {
+@@ -102,7 +115,7 @@
+   for (let n = 0; n < trials; n++) {
+     const trial = JSON.parse(await readFile(join(output, files[n + 2])));
+     validateTrialReceipt(trial, summary.results[n]);
+-    if (name === 'capture' && trial.point !== plan.schedule[n]) throw Error('Capture trial does not match its frozen schedule.');
++    if (name !== 'claims' && trial.point !== plan.schedule[n]) throw Error('Fault trial does not match its frozen schedule.');
+   }
+   return { ...validated, originalFixtureDirectory: canonical, retained, retention: 'Synthetic databases, blobs, inputs and child logs remain in the original directory. Only plan/summary/trial receipts are copied here; preserve that directory for independent replay.' };
+ }
+@@ -116,7 +129,7 @@
+   await mkdir(output, { mode: 0o700 });
+   const before = await sourceSnapshot(root);
+   await writeNew(join(output, 'source-before.json'), before);
+-  await writeNew(join(output, 'plan.json'), { schemaVersion: 1, seed, trialsPerDomain: trials, plan, scope: 'Request claims and native capture publication only. No aggregate number closes missing handoff, deletion, migration, remote-action or reviewer fault coverage.' });
++  await writeNew(join(output, 'plan.json'), { schemaVersion: 1, seed, trialsPerDomain: trials, plan, scope: 'Request claims, native capture publication and original Explorer create-file lifecycle only. No aggregate number closes missing handoff, deletion, migration, remote-action or reviewer fault coverage; installed UI and other file operations remain separate.' });
+   const results = [];
+   let stable = true;
+   for (const item of plan) {
+--- a/scripts/crash-campaign.test.mjs
++++ b/scripts/crash-campaign.test.mjs
+@@ -4,16 +4,17 @@
+ 
+ const seed = 20261009;
+ function summary(domain) {
+-  const points = domain === 'claims' ? ['transaction_opened', 'event_staged', 'events_staged', 'projection_staged', 'before_commit', 'committed', 'ack_sent'] : ['intent', 'manifest', 'partial', 'last-chunk', 'authenticated', 'committed', 'ack_sent'];
++  const points = domain === 'claims' ? ['transaction_opened', 'event_staged', 'events_staged', 'projection_staged', 'before_commit', 'committed', 'ack_sent'] : domain === 'files' ? ['intent', 'writer_reserved', 'running', 'effect_synced', 'result_committed', 'writer_released', 'ack_sent'] : ['intent', 'manifest', 'partial', 'last-chunk', 'authenticated', 'committed', 'ack_sent'];
+   return { schemaVersion: 1, seed, trials: 7, passed: 7, coverage: Object.fromEntries(points.map(p => [p, 1])), results: points.map((point, trial) => {
+     const id = `12345678-1234-4234-8234-${String(trial).padStart(12, '0')}`;
+     const recoverable = trial >= 3;
++    if (domain === 'files') return { trial, point, originalRequest: id, receivedAcks: Number(point === 'ack_sent'), acknowledgedResultSha256: point === 'ack_sent' ? 'c'.repeat(64) : null, exitSignal: 9, effectPresent: recoverable, effectSha256: recoverable ? 'd'.repeat(64) : null, originalObservations: trial < 2 ? 1 : trial < 4 ? 2 : 3, coldReopens: 3, historicalRetries: 3, redispatches: 0, resultCommitted: trial >= 4, writerReleaseObserved: trial >= 5 };
+     return { trial, point, ...(domain === 'claims' ? { originalRequest: id, priorClaims: 2, historicalRetries: 2 + Number(trial >= 5), recoveredOriginalEventCount: 1 } : { request: id, recoverable, coldReopens: 3, originalEvents: Number(recoverable), originalSha256: 'a'.repeat(64), recoveredReceiptSha256: recoverable ? 'b'.repeat(64) : null }), committedBeforeRecovery: trial >= 5, exitSignal: 9, receivedAcks: Number(point === 'ack_sent') };
+   }) };
+ }
+ test('fixed campaign selection retains exact single-test and non-default counts', () => {
+   const plan = campaignPlan(seed, 512);
+-  assert.equal(plan.length, 2);
++  assert.equal(plan.length, 3);
+   for (const entry of plan) {
+     assert.ok(entry.command.includes('--exact'));
+     assert.ok(entry.command.includes('--ignored'));
+@@ -21,6 +22,34 @@
+     assert.equal(entry.trials, 512);
+   }
+   for (const [s, n] of [[-1, 7], [NaN, 7], [seed, 6], [seed, 1025], [seed, 7.2]]) assert.throws(() => campaignPlan(s, n));
++});
++test('Explorer crash evidence requires original effects, zero redispatch and exact writer-release boundaries', () => {
++  assert.equal(validateCampaignSummary('files', summary('files'), seed, 7).distinctRequests, 7);
++  for (const change of [
++    s => { s.results[2].effectPresent = true; },
++    s => { s.results[3].effectSha256 = null; },
++    s => { s.results[3].resultCommitted = true; },
++    s => { s.results[4].writerReleaseObserved = true; },
++    s => { s.results[0].originalObservations = 0; },
++    s => { s.results[6].coldReopens = 0; },
++    s => { s.results[6].historicalRetries = 0; },
++    s => { s.results[6].redispatches = 1; },
++    s => { s.results[6].acknowledgedResultSha256 = null; },
++    s => { s.results[0].acknowledgedResultSha256 = 'a'.repeat(64); },
++    s => { s.results[1].originalRequest = s.results[0].originalRequest; },
++  ]) { const value = summary('files'); change(value); assert.throws(() => validateCampaignSummary('files', value, seed, 7)); }
++  const points = summary('files').results.map(r => r.point);
++  const plan = { schemaVersion: 1, seed, trials: 7, points, schedule: points, childTest: 'file_operations::crash_campaign::file_entry_crash_child', childBoundaryTimeoutSeconds: 30 };
++  validateOriginalPlan('files', plan, seed, 7);
++  for (const value of [{ ...plan, schedule: [] }, { ...plan, childTest: 'another' }, { ...plan, childBoundaryTimeoutSeconds: 31 }]) assert.throws(() => validateOriginalPlan('files', value, seed, 7));
++  const path = '/private/var/folders/example/T/codeswitch-file-entry-campaign-20261009-a';
++  const line = `test file_operations::crash_campaign::seeded_file_entry_crash_campaign ... File-entry crash evidence: ${path}\n`;
++  assert.equal(originalFixturePath('files', line), path);
++  assert.throws(() => originalFixturePath('files', line + line));
++  for (const original of summary('files').results) {
++    validateTrialReceipt(original, Object.fromEntries(Object.entries(original).reverse()));
++    assert.throws(() => validateTrialReceipt({ ...original, redispatches: 1 }, original));
++  }
+ });
+ test('copied native plans must name the exact original child, seed, bounds and capture schedule', () => {
+   for (const name of ['claims', 'capture']) {

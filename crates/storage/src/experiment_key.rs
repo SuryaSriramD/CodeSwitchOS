@@ -365,6 +365,13 @@ mod native {
     }
 }
 
+/// Shared fixed application access-group policy for native external credentials.
+/// Reads this process's signed metadata only; it does not access any Keychain item.
+#[cfg(target_os = "macos")]
+pub(crate) fn native_credential_access_group() -> Option<String> {
+    native::application_group().ok()
+}
+
 #[cfg(test)]
 #[path = "experiment_key_tests.rs"]
 mod tests;

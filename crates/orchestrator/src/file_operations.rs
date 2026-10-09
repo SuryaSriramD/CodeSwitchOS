@@ -239,6 +239,8 @@ impl CoordinatorService {
         };
         // The original intent precedes reservation. A crash in either gap remains
         // an inspectable request; no receipt is ever converted back into a token.
+        #[cfg(all(test, unix))]
+        crash_campaign::boundary("intent")?;
         let writer = match self.reserve_native_file_writer(
             session,
             &record.view.binding,
@@ -262,6 +264,8 @@ impl CoordinatorService {
                 return view(self, session, record).map(FileEntryReply::Observed);
             }
         };
+        #[cfg(all(test, unix))]
+        crash_campaign::boundary("writer_reserved")?;
         let observed =
             std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<bool> {
                 let gate = self.store.dispatch_guard().map_err(persist)?;
@@ -272,6 +276,8 @@ impl CoordinatorService {
                 record.view.phase = FileEntryPhase::Running;
                 record.writer_generation = Some(writer.generation);
                 commit(self, session, &gate, &mut record)?;
+                #[cfg(all(test, unix))]
+                crash_campaign::boundary("running")?;
                 let settled = match change(&root) {
                     FileEntryOutcome::Completed(result) => {
                         if result.project_id != request.project_id
@@ -300,6 +306,8 @@ impl CoordinatorService {
                 };
                 // Result is durable before writer release or renderer acknowledgment.
                 commit(self, session, &gate, &mut record)?;
+                #[cfg(all(test, unix))]
+                crash_campaign::boundary("result_committed")?;
                 Ok(settled)
             }));
         let observed = match observed {
@@ -320,6 +328,8 @@ impl CoordinatorService {
             }
         };
         self.finish_direct_chat_writer(session, &writer, settled)?;
+        #[cfg(all(test, unix))]
+        crash_campaign::boundary("writer_released")?;
         // Release is independently durable in the original writer's receipt.
         // Do not overwrite the latest-copy head after releasing exclusion: a
         // newly admitted request may already have replaced that head.
@@ -355,6 +365,9 @@ impl CoordinatorService {
             .transpose()
     }
 }
+#[cfg(all(test, unix))]
+#[path = "file_operation_crash_tests.rs"]
+mod crash_campaign;
 fn view(
     service: &CoordinatorService,
     session: &CoreSession,

@@ -750,3 +750,6 @@ mod content_read_tests;
 
 #[path = "receipt_publication_tests.rs"]
 mod receipt_publication_tests;
+
+#[path = "native_read_tests.rs"]
+mod native_read_tests;

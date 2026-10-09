@@ -260,6 +260,8 @@ pub(crate) struct Resources {
     _application_lock: ApplicationLockLease,
     _scope: Scope,
     pub(super) archive_publications_ready: std::sync::atomic::AtomicBool,
+    pub(super) archive_source_census:
+        std::sync::OnceLock<super::archive_backfill::SourceCensusSlot>,
     pub(super) archive_publications:
         std::sync::OnceLock<Arc<Mutex<crate::direct_chat::ArchivePendingPublications>>>,
 }
@@ -325,6 +327,7 @@ impl Resources {
             _application_lock: application_lock.try_clone().map_err(|_| UNAVAILABLE)?,
             _scope: Scope::Startup,
             archive_publications: std::sync::OnceLock::new(),
+            archive_source_census: std::sync::OnceLock::new(),
             archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
         }))
     }
@@ -401,6 +404,7 @@ impl Ticket {
             _application_lock: application_lock.try_clone().map_err(|_| UNAVAILABLE)?,
             _scope: scope,
             archive_publications: std::sync::OnceLock::new(),
+            archive_source_census: std::sync::OnceLock::new(),
             archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
         });
         next(&mut inner)?;

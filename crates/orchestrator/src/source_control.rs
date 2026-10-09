@@ -1,7 +1,7 @@
 //! Scoped human Git operations. Durable intent precedes launch; receipts never replay Git.
 mod catalog;
 mod content_reads;
-pub use content_reads::{ScmDiffRead, ScmStatusRead};
+pub use content_reads::{ProcessFreeScmRead, ScmDiffRead, ScmStatusRead};
 mod completion;
 mod receipt_publication;
 mod reconciliation;
@@ -107,7 +107,7 @@ impl CoordinatorService {
         request: &ScmScope,
     ) -> Result<ScmStatus> {
         let project = catalog::project(self, session, request)?;
-        let engine = GitEngine::discover().map_err(git_error)?;
+        let engine = codeswitch_workspace::source_control::NativeGitRead;
         let (repository, mut copies) = catalog::resolve(self, session, &engine, &project, request)?;
         let mut git = engine.status(&repository).map_err(git_error)?;
         let mut pending_operation = None;
@@ -185,7 +185,7 @@ impl CoordinatorService {
         request: &ScmDiffRequest,
     ) -> Result<ScmDiff> {
         let project = catalog::project(self, session, &request.scope)?;
-        let engine = GitEngine::discover().map_err(git_error)?;
+        let engine = codeswitch_workspace::source_control::NativeGitRead;
         let (repo, _) = catalog::resolve(self, session, &engine, &project, &request.scope)?;
         let git = engine
             .diff(&repo, &request.state_token, &request.path, request.layer)
@@ -338,12 +338,9 @@ impl CoordinatorService {
                 "The selected Git working copy is locked or unavailable.".into(),
             ));
         }
-        let status = engine.status(&repository).map_err(git_error)?;
-        if status.state_token != request.state_token {
-            return Err(Error::InvalidState(
-                "Git state changed. Refresh before starting a new operation.".into(),
-            ));
-        }
+        let status = engine
+            .status_for_token(&repository, &request.state_token)
+            .map_err(git_error)?;
         let preimage = codeswitch_workspace::source_control::capture_scm_preimage(
             &repository,
             &status,

@@ -1,0 +1,27 @@
+{
+  "status": "source-only; revised release peer review clear; all fixtures UNRUN; old ba3fb293 remains withheld",
+  "prerequisite": "/private/tmp/scm-process-free-20261010/manifest.json",
+  "new_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_read_shedding_tests.rs",
+      "sha256": "77bd0b71d783202adde8444fd32156b6e08fb7a853ec210faff59a577163cced"
+    },
+    {
+      "path": "docs/scm-read-resource-shedding.md",
+      "sha256": "2ba8cc98101d60d1ae958144f2643924fa1ad3a9957ee42270ec01d3178c7147"
+    }
+  ],
+  "central_files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_read.rs",
+      "base_sha256": "b3194379fb18dbe16e6bea4d97ba626d42ce32c478d39b50a7431fcbcde4c8e2",
+      "edited_sha256": "3ff310db145c4a3632ea2ecb4e24e6fa697999ee065fc42d06d749e84fd8ad53"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs",
+      "base_sha256": "22a5046c0b71f00450ed4b7fd95508f410400b6137e494b84baeda5f462aa9cf",
+      "edited_sha256": "d97fc3c75016cf077199fdcd7db8bcde3c1c300e2c15273f92267816fb1b65f0"
+    }
+  ],
+  "patch_sha256": "b78c0ffa827e3cc537f19af4f70fcd316d0a2a6f054c27df87eb40503030eec8"
+}

@@ -1,0 +1,573 @@
+--- a/crates/workspace/src/source_control.rs
++++ b/crates/workspace/src/source_control.rs
+@@ -20,9 +20,12 @@
+ mod history;
+ #[path = "source_control_launch_observation.rs"]
+ mod launch_observation;
++#[path = "source_control_native_read.rs"]
++mod native_read;
+ #[path = "source_control_parse.rs"]
+ mod parse;
+ pub use launch_observation::{GitLaunchObservation, NoGitLaunches};
++pub use native_read::NativeGitRead;
+ #[path = "source_control_process.rs"]
+ mod process;
+ #[path = "source_control_reconciliation.rs"]
+@@ -618,10 +621,26 @@
+             return Err(ScmError::Changed);
+         }
+         let current = self.status(repository)?;
+-        if current.state_token != expected {
++        if current.state_token == expected {
++            return Ok(current);
++        }
++        // A process-free UI read uses its separately domain-bound token. This
++        // is still an exact current-content comparison, never a mutation grant.
++        // Existing CLI tokens/command transport and old durable identities stay
++        // unchanged; unsupported native forms refuse this alternative.
++        let native = NativeGitRead.status(repository)?;
++        if native.state_token != expected {
+             return Err(ScmError::Changed);
+         }
+-        Ok(current)
++        Ok(native)
++    }
++    /// Recheck one original observed token. No writer or execution authority.
++    pub fn status_for_token(
++        &self,
++        repository: &GitRepository,
++        expected: &str,
++    ) -> ScmResult<ScmStatus> {
++        self.current(repository, expected)
+     }
+     pub fn execute(
+         &self,
+--- a/crates/orchestrator/src/source_control.rs
++++ b/crates/orchestrator/src/source_control.rs
+@@ -1,7 +1,7 @@
+ //! Scoped human Git operations. Durable intent precedes launch; receipts never replay Git.
+ mod catalog;
+ mod content_reads;
+-pub use content_reads::{ScmDiffRead, ScmStatusRead};
++pub use content_reads::{ProcessFreeScmRead, ScmDiffRead, ScmStatusRead};
+ mod completion;
+ mod receipt_publication;
+ mod reconciliation;
+@@ -107,7 +107,7 @@
+         request: &ScmScope,
+     ) -> Result<ScmStatus> {
+         let project = catalog::project(self, session, request)?;
+-        let engine = GitEngine::discover().map_err(git_error)?;
++        let engine = codeswitch_workspace::source_control::NativeGitRead;
+         let (repository, mut copies) = catalog::resolve(self, session, &engine, &project, request)?;
+         let mut git = engine.status(&repository).map_err(git_error)?;
+         let mut pending_operation = None;
+@@ -185,7 +185,7 @@
+         request: &ScmDiffRequest,
+     ) -> Result<ScmDiff> {
+         let project = catalog::project(self, session, &request.scope)?;
+-        let engine = GitEngine::discover().map_err(git_error)?;
++        let engine = codeswitch_workspace::source_control::NativeGitRead;
+         let (repo, _) = catalog::resolve(self, session, &engine, &project, &request.scope)?;
+         let git = engine
+             .diff(&repo, &request.state_token, &request.path, request.layer)
+@@ -338,12 +338,9 @@
+                 "The selected Git working copy is locked or unavailable.".into(),
+             ));
+         }
+-        let status = engine.status(&repository).map_err(git_error)?;
+-        if status.state_token != request.state_token {
+-            return Err(Error::InvalidState(
+-                "Git state changed. Refresh before starting a new operation.".into(),
+-            ));
+-        }
++        let status = engine
++            .status_for_token(&repository, &request.state_token)
++            .map_err(git_error)?;
+         let preimage = codeswitch_workspace::source_control::capture_scm_preimage(
+             &repository,
+             &status,
+--- a/crates/orchestrator/src/source_control/catalog.rs
++++ b/crates/orchestrator/src/source_control/catalog.rs
+@@ -28,10 +28,69 @@
+     Ok(project)
+ }
+ 
++pub(super) trait Reader {
++    fn process_free(&self) -> bool;
++    fn open(&self, path: &Path) -> codeswitch_workspace::source_control::ScmResult<GitRepository>;
++    fn list_working_copies(
++        &self,
++        repository: &GitRepository,
++    ) -> codeswitch_workspace::source_control::ScmResult<Vec<ScmWorkingCopy>>;
++    fn verify_copy(
++        &self,
++        service: &CoordinatorService,
++        session: &CoreSession,
++        binding: &crate::working_copy::WorkingCopyBinding,
++    ) -> Result<std::path::PathBuf>;
++}
++impl Reader for GitEngine {
++    fn process_free(&self) -> bool {
++        false
++    }
++    fn open(&self, path: &Path) -> codeswitch_workspace::source_control::ScmResult<GitRepository> {
++        self.open(path)
++    }
++    fn list_working_copies(
++        &self,
++        repository: &GitRepository,
++    ) -> codeswitch_workspace::source_control::ScmResult<Vec<ScmWorkingCopy>> {
++        self.list_working_copies(repository)
++    }
++    fn verify_copy(
++        &self,
++        service: &CoordinatorService,
++        session: &CoreSession,
++        binding: &crate::working_copy::WorkingCopyBinding,
++    ) -> Result<std::path::PathBuf> {
++        service.verify_working_copy(session, binding)
++    }
++}
++impl Reader for codeswitch_workspace::source_control::NativeGitRead {
++    fn process_free(&self) -> bool {
++        true
++    }
++    fn open(&self, path: &Path) -> codeswitch_workspace::source_control::ScmResult<GitRepository> {
++        self.open(path)
++    }
++    fn list_working_copies(
++        &self,
++        repository: &GitRepository,
++    ) -> codeswitch_workspace::source_control::ScmResult<Vec<ScmWorkingCopy>> {
++        self.list_working_copies(repository)
++    }
++    fn verify_copy(
++        &self,
++        service: &CoordinatorService,
++        session: &CoreSession,
++        binding: &crate::working_copy::WorkingCopyBinding,
++    ) -> Result<std::path::PathBuf> {
++        service.verify_working_copy_process_free(session, binding)
++    }
++}
++
+ pub(super) fn resolve(
+     service: &CoordinatorService,
+     session: &CoreSession,
+-    engine: &GitEngine,
++    engine: &impl Reader,
+     project: &crate::Project,
+     scope: &ScmScope,
+ ) -> Result<(GitRepository, Vec<ScmWorkingCopy>)> {
+@@ -49,7 +108,12 @@
+             copy.kind = "worktree".into();
+         }
+     }
+-    for record in service.managed_agent_copies(session, scope.expected_project_id)? {
++    let managed = if engine.process_free() {
++        service.managed_agent_copies_process_free(session, scope.expected_project_id)?
++    } else {
++        service.managed_agent_copies(session, scope.expected_project_id)?
++    };
++    for record in managed {
+         if record.state != "ready" {
+             continue;
+         }
+@@ -58,7 +122,7 @@
+         };
+         // The encrypted application catalog and current physical identity, not
+         // renderer paths, establish that this independent repository belongs here.
+-        let Ok(root) = service.verify_working_copy(session, &binding) else {
++        let Ok(root) = engine.verify_copy(service, session, &binding) else {
+             continue;
+         };
+         let repo = engine.open(&root).map_err(git_error)?;
+@@ -145,7 +209,10 @@
+     Ok((selected, copies))
+ }
+ 
+-pub(super) fn scopes(engine: &GitEngine, repository: &GitRepository) -> Result<Vec<PhysicalScope>> {
++pub(super) fn scopes(
++    engine: &impl Reader,
++    repository: &GitRepository,
++) -> Result<Vec<PhysicalScope>> {
+     let copies = engine.list_working_copies(repository).map_err(git_error)?;
+     let mut paths = BTreeSet::new();
+     paths.insert(repository.root().to_path_buf());
+--- a/crates/orchestrator/src/source_control/content_reads.rs
++++ b/crates/orchestrator/src/source_control/content_reads.rs
+@@ -4,6 +4,14 @@
+ //! dispatch is held. It supplies no filesystem/process quiescence proof.
+ use super::*;
+ use crate::project_lifecycle::{active_project_fence, ActiveProjectFence};
++use codeswitch_workspace::source_control::{GitLaunchObservation, NoGitLaunches};
++
++/// A fixed native status/diff call graph completed without entering the Git
++/// launcher on this original thread. Not a generic process/descendant proof.
++/// No public constructor, Clone, Send or persistence representation.
++pub struct ProcessFreeScmRead {
++    _original_interval: NoGitLaunches,
++}
+ 
+ struct Access {
+     service: usize,
+@@ -18,10 +26,12 @@
+ /// observation. Its original service and current access must still match.
+ pub struct ScmStatusRead {
+     access: Access,
++    launches: GitLaunchObservation,
+     value: ScmStatus,
+ }
+ pub struct ScmDiffRead {
+     access: Access,
++    launches: GitLaunchObservation,
+     value: ScmDiff,
+ }
+ impl Access {
+@@ -106,10 +116,27 @@
+         session: &CoreSession,
+         publish: impl FnOnce(ScmStatus) -> T,
+     ) -> Result<T> {
++        self.publish_process_free(service, session, |value, _proof| publish(value))
++    }
++    /// Same fixed response-slot contract; the proof covers actual resolution,
++    /// content read and final access checks on this original worker thread.
++    pub fn publish_process_free<T>(
++        self,
++        service: &CoordinatorService,
++        session: &CoreSession,
++        publish: impl FnOnce(ScmStatus, ProcessFreeScmRead) -> T,
++    ) -> Result<T> {
+         let dispatch = service.store.dispatch_guard().map_err(persist)?;
+         self.access
+             .revalidate_with_dispatch(service, &dispatch, session)?;
+-        Ok(publish(self.value))
++        let proof = ProcessFreeScmRead {
++            _original_interval: self.launches.finish().ok_or_else(|| {
++                Error::InvalidState(
++                    "This Git read could not finish safely. Its original work remains available for recovery.".into(),
++                )
++            })?,
++        };
++        Ok(publish(self.value, proof))
+     }
+ }
+ impl ScmDiffRead {
+@@ -123,10 +150,27 @@
+         session: &CoreSession,
+         publish: impl FnOnce(ScmDiff) -> T,
+     ) -> Result<T> {
++        self.publish_process_free(service, session, |value, _proof| publish(value))
++    }
++    /// Same fixed response-slot contract; the proof covers actual resolution,
++    /// content read and final access checks on this original worker thread.
++    pub fn publish_process_free<T>(
++        self,
++        service: &CoordinatorService,
++        session: &CoreSession,
++        publish: impl FnOnce(ScmDiff, ProcessFreeScmRead) -> T,
++    ) -> Result<T> {
+         let dispatch = service.store.dispatch_guard().map_err(persist)?;
+         self.access
+             .revalidate_with_dispatch(service, &dispatch, session)?;
+-        Ok(publish(self.value))
++        let proof = ProcessFreeScmRead {
++            _original_interval: self.launches.finish().ok_or_else(|| {
++                Error::InvalidState(
++                    "This Git read could not finish safely. Its original work remains available for recovery.".into(),
++                )
++            })?,
++        };
++        Ok(publish(self.value, proof))
+     }
+ }
+ impl CoordinatorService {
+@@ -135,11 +179,16 @@
+         session: &CoreSession,
+         scope: &ScmScope,
+     ) -> Result<ScmStatusRead> {
++        let launches = GitLaunchObservation::begin();
+         self.recover_status_originals(session, scope)?;
+         let access = Access::capture(self, session, scope)?;
+         let value = self.source_control_status_content(session, scope)?;
+         access.revalidate(self, session)?;
+-        Ok(ScmStatusRead { access, value })
++        Ok(ScmStatusRead {
++            access,
++            launches,
++            value,
++        })
+     }
+     /// Existing historical recovery is a distinct pre-content step. Resolve
+     /// the selected repository under current access, then hold dispatch through
+@@ -158,7 +207,7 @@
+             return Ok(());
+         }
+         let project = catalog::project(self, session, scope)?;
+-        let engine = GitEngine::discover().map_err(git_error)?;
++        let engine = codeswitch_workspace::source_control::NativeGitRead;
+         let (repository, _) = catalog::resolve(self, session, &engine, &project, scope)?;
+         let gate = self.store.dispatch_guard().map_err(persist)?;
+         access.revalidate_with_dispatch(self, &gate, session)?;
+@@ -189,9 +238,14 @@
+         session: &CoreSession,
+         request: &ScmDiffRequest,
+     ) -> Result<ScmDiffRead> {
++        let launches = GitLaunchObservation::begin();
+         let access = Access::capture(self, session, &request.scope)?;
+         let value = self.source_control_diff_content(session, request)?;
+         access.revalidate(self, session)?;
+-        Ok(ScmDiffRead { access, value })
+-    }
+-}
++        Ok(ScmDiffRead {
++            access,
++            launches,
++            value,
++        })
++    }
++}
+--- a/crates/orchestrator/src/working_copy.rs
++++ b/crates/orchestrator/src/working_copy.rs
+@@ -118,6 +118,15 @@
+         session: &CoreSession,
+         project_id: Uuid,
+         working_copy_id: &str,
++    ) -> Result<ResolvedWorkingCopy> {
++        self.resolve_working_copy_reader(session, project_id, working_copy_id, false)
++    }
++    fn resolve_working_copy_reader(
++        &self,
++        session: &CoreSession,
++        project_id: Uuid,
++        working_copy_id: &str,
++        process_free: bool,
+     ) -> Result<ResolvedWorkingCopy> {
+         check_session(self, session)?;
+         let catalog = self.project_catalog(session)?;
+@@ -154,15 +163,28 @@
+                 .binding
+                 .as_ref()
+                 .ok_or_else(|| Error::Permission("Managed copy identity is missing.".into()))?;
+-            if generation(project_id, working_copy_id, &original, &copy.root)?
+-                != saved.root_generation
++            if generation_with_reader(
++                project_id,
++                working_copy_id,
++                &original,
++                &copy.root,
++                process_free,
++            )? != saved.root_generation
+             {
+                 return Err(Error::Permission(
+                     "The managed repository was replaced.".into(),
+                 ));
+             }
+-            let engine = GitEngine::discover().map_err(persist)?;
+-            let repo = engine.open(&copy.root).map_err(persist)?;
++            let repo = if process_free {
++                codeswitch_workspace::source_control::NativeGitRead
++                    .open(&copy.root)
++                    .map_err(persist)?
++            } else {
++                GitEngine::discover()
++                    .map_err(persist)?
++                    .open(&copy.root)
++                    .map_err(persist)?
++            };
+             if repo.common_dir().starts_with(&original)
+                 || !repo.common_dir().starts_with(&copy.root)
+             {
+@@ -173,17 +195,42 @@
+             repo.verify().map_err(persist)?;
+             copy.root.clone()
+         } else {
+-            let engine = GitEngine::discover().map_err(persist)?;
+-            let repository = engine.open(&original).map_err(persist)?;
+-            let copy = engine
+-                .list_working_copies(&repository)
+-                .map_err(persist)?
++            let repository = if process_free {
++                codeswitch_workspace::source_control::NativeGitRead
++                    .open(&original)
++                    .map_err(persist)?
++            } else {
++                GitEngine::discover()
++                    .map_err(persist)?
++                    .open(&original)
++                    .map_err(persist)?
++            };
++            let copies = if process_free {
++                codeswitch_workspace::source_control::NativeGitRead
++                    .list_working_copies(&repository)
++                    .map_err(persist)?
++            } else {
++                GitEngine::discover()
++                    .map_err(persist)?
++                    .list_working_copies(&repository)
++                    .map_err(persist)?
++            };
++            let copy = copies
+                 .into_iter()
+                 .find(|c| c.id == working_copy_id)
+                 .ok_or_else(|| {
+                     Error::Permission("This working copy does not belong to the project.".into())
+                 })?;
+-            let opened = engine.open(Path::new(&copy.path)).map_err(persist)?;
++            let opened = if process_free {
++                codeswitch_workspace::source_control::NativeGitRead
++                    .open(Path::new(&copy.path))
++                    .map_err(persist)?
++            } else {
++                GitEngine::discover()
++                    .map_err(persist)?
++                    .open(Path::new(&copy.path))
++                    .map_err(persist)?
++            };
+             if opened.id() != working_copy_id || opened.common_dir() != repository.common_dir() {
+                 return Err(Error::Permission(
+                     "The working-copy identity changed.".into(),
+@@ -192,7 +239,8 @@
+             opened.verify().map_err(persist)?;
+             opened.root().to_path_buf()
+         };
+-        let root_generation = generation(project_id, working_copy_id, &original, &root)?;
++        let root_generation =
++            generation_with_reader(project_id, working_copy_id, &original, &root, process_free)?;
+         check_session(self, session)?;
+         Ok(ResolvedWorkingCopy {
+             binding: WorkingCopyBinding {
+@@ -215,6 +263,25 @@
+             return Err(Error::Permission(
+                 "The project folder or working copy was replaced. Reopen it before making changes."
+                     .into(),
++            ));
++        }
++        Ok(resolved.root)
++    }
++
++    pub(crate) fn verify_working_copy_process_free(
++        &self,
++        session: &CoreSession,
++        binding: &WorkingCopyBinding,
++    ) -> Result<PathBuf> {
++        let resolved = self.resolve_working_copy_reader(
++            session,
++            binding.project_id,
++            &binding.working_copy_id,
++            true,
++        )?;
++        if resolved.binding != *binding {
++            return Err(Error::Permission(
++                "The working-copy identity changed.".into(),
+             ));
+         }
+         Ok(resolved.root)
+@@ -330,6 +397,19 @@
+         project_id: Uuid,
+     ) -> Result<Vec<ManagedCopyRecord>> {
+         self.resolve_working_copy(session, project_id, "original")?;
++        Ok(load_copies(self)?
++            .copies
++            .into_iter()
++            .filter(|c| c.project_id == project_id)
++            .collect())
++    }
++
++    pub(crate) fn managed_agent_copies_process_free(
++        &self,
++        session: &CoreSession,
++        project_id: Uuid,
++    ) -> Result<Vec<ManagedCopyRecord>> {
++        self.resolve_working_copy_reader(session, project_id, "original", true)?;
+         Ok(load_copies(self)?
+             .copies
+             .into_iter()
+@@ -721,6 +801,15 @@
+ }
+ 
+ pub(crate) fn generation(project: Uuid, id: &str, original: &Path, root: &Path) -> Result<String> {
++    generation_with_reader(project, id, original, root, false)
++}
++fn generation_with_reader(
++    project: Uuid,
++    id: &str,
++    original: &Path,
++    root: &Path,
++    process_free: bool,
++) -> Result<String> {
+     let mut digest = Sha256::new();
+     digest.update(project.as_bytes());
+     digest.update(id.as_bytes());
+@@ -737,8 +826,16 @@
+         // Replacing .git or redirecting a linked working copy invalidates the
+         // saved binding even when the enclosing folder itself was not replaced.
+         if path.join(".git").symlink_metadata().is_ok() {
+-            let engine = GitEngine::discover().map_err(persist)?;
+-            let repository = engine.open(path).map_err(persist)?;
++            let repository = if process_free {
++                codeswitch_workspace::source_control::NativeGitRead
++                    .open(path)
++                    .map_err(persist)?
++            } else {
++                GitEngine::discover()
++                    .map_err(persist)?
++                    .open(path)
++                    .map_err(persist)?
++            };
+             repository.verify().map_err(persist)?;
+             let git = std::fs::symlink_metadata(repository.common_dir()).map_err(persist)?;
+             digest.update(repository.common_dir().as_os_str().as_encoded_bytes());
+--- a/crates/orchestrator/src/source_control/tests.rs
++++ b/crates/orchestrator/src/source_control/tests.rs
+@@ -750,3 +750,6 @@
+ 
+ #[path = "receipt_publication_tests.rs"]
+ mod receipt_publication_tests;
++
++#[path = "native_read_tests.rs"]
++mod native_read_tests;
+--- a/apps/desktop/src-tauri/src/native_activity_scm_read.rs
++++ b/apps/desktop/src-tauri/src/native_activity_scm_read.rs
+@@ -5,7 +5,7 @@
+ use super::{resources::Resources, *};
+ use crate::DesktopRuntime;
+ use codeswitch_orchestrator::source_control::{
+-    ScmDiff, ScmDiffRead, ScmDiffRequest, ScmScope, ScmStatus, ScmStatusRead,
++    ProcessFreeScmRead, ScmDiff, ScmDiffRead, ScmDiffRequest, ScmScope, ScmStatus, ScmStatusRead,
+ };
+ use std::{
+     future::Future,
+@@ -334,7 +334,11 @@
+         // observation still sees this changed slot; no completion is minted.
+         slot.waiter.take()
+     }
+-    fn publish_value(&self, value: Delivered) -> Result<Option<Waker>> {
++    fn publish_value(
++        &self,
++        value: Delivered,
++        _original_read: ProcessFreeScmRead,
++    ) -> Result<Option<Waker>> {
+         #[cfg(test)]
+         {
+             let before = self.before_commit.lock().unwrap().take();
+@@ -354,11 +358,13 @@
+         let service = self.resources.service();
+         let session = self.resources.session();
+         match content {
+-            Content::Status(value) => value.publish(service, session, |value| {
+-                self.publish_value(Delivered::Status(Box::new(value)))
+-            }),
+-            Content::Diff(value) => value.publish(service, session, |value| {
+-                self.publish_value(Delivered::Diff(Box::new(value)))
++            Content::Status(value) => {
++                value.publish_process_free(service, session, |value, proof| {
++                    self.publish_value(Delivered::Status(Box::new(value)), proof)
++                })
++            }
++            Content::Diff(value) => value.publish_process_free(service, session, |value, proof| {
++                self.publish_value(Delivered::Diff(Box::new(value)), proof)
+             }),
+         }
+         .map_err(|error| error.to_string())?

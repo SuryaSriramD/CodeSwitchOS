@@ -312,3 +312,7 @@ impl CoordinatorService {
 #[cfg(test)]
 #[path = "ordinary_history_tests.rs"]
 mod tests;
+
+#[path = "ordinary_history_source_census.rs"]
+mod source_census;
+pub use source_census::OrdinaryHistorySourceCensus;

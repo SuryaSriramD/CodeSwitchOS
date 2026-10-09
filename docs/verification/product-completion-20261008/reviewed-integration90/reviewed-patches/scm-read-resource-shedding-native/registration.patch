@@ -1,0 +1,358 @@
+--- a/apps/desktop/src-tauri/src/native_activity_scm_read.rs
++++ b/apps/desktop/src-tauri/src/native_activity_scm_read.rs
+@@ -40,6 +40,14 @@
+     Status(Box<ScmStatus>),
+     Diff(Box<ScmDiff>),
+ }
++// Constructed only at successful exact runtime/Store-guarded publication
++// consuming the original fixed process-free read proof.
++// Moving this marker through the actual successful Reply consumption is not
++// mutable caller status and supplies no permission for a later IPC.
++struct Published {
++    original: Uuid,
++    generation: u64,
++}
+ struct Slot {
+     attempted: bool,
+     handle: Option<JoinHandle<()>>,
+@@ -49,13 +57,17 @@
+     joined: Option<bool>,
+     reply: Option<Result<Delivered>>,
+     taken: bool,
++    published: Option<Published>,
++    consumed: Option<Published>,
+     waiter: Option<Waker>,
+ }
+ pub(crate) struct Task {
+     owner: Weak<NativeActivity>,
+     original: Uuid,
+     generation: u64,
+-    resources: Arc<Resources>,
++    resources: Mutex<Option<Arc<Resources>>>,
++    resource_original: Weak<Resources>,
++    resources_shed: AtomicBool,
+     runtime: Weak<Mutex<DesktopRuntime>>,
+     request: Request,
+     cancelled: AtomicBool,
+@@ -78,6 +90,7 @@
+     pub returned: bool,
+     pub joined: Option<bool>,
+     pub content_retained: bool,
++    pub resources_shed: bool,
+     pub state: State,
+ }
+ pub(crate) struct ReadObservation {
+@@ -131,7 +144,9 @@
+             owner: Arc::downgrade(owner),
+             original: ticket.original,
+             generation: ticket.generation,
+-            resources: Arc::clone(resources),
++            resources: Mutex::new(Some(Arc::clone(resources))),
++            resource_original: Arc::downgrade(resources),
++            resources_shed: AtomicBool::new(false),
+             runtime: Arc::downgrade(runtime),
+             request,
+             cancelled: AtomicBool::new(false),
+@@ -152,6 +167,8 @@
+                 joined: None,
+                 reply: None,
+                 taken: false,
++                published: None,
++                consumed: None,
+                 waiter: None,
+             }),
+         });
+@@ -190,29 +207,48 @@
+                 .entries
+                 .get(&(Family::ScmInspection, self.original))
+                 .is_some_and(|e| e.generation == self.generation && e.attempted)
+-            || !inner
+-                .resources
+-                .get(&(Family::ScmInspection, self.original))
+-                .is_some_and(|r| Arc::ptr_eq(r, &self.resources))
++            || if self.resources_shed.load(Ordering::Acquire) {
++                inner
++                    .resources
++                    .contains_key(&(Family::ScmInspection, self.original))
++            } else {
++                !inner
++                    .resources
++                    .get(&(Family::ScmInspection, self.original))
++                    .is_some_and(|held| {
++                        self.resource_original
++                            .upgrade()
++                            .is_some_and(|original| Arc::ptr_eq(held, &original))
++                    })
++            }
+         {
+             return Err(UNAVAILABLE.into());
+         }
+         Ok(())
+     }
++    fn resources(&self) -> Result<Arc<Resources>> {
++        self.resources
++            .lock()
++            .map_err(|_| UNAVAILABLE)?
++            .as_ref()
++            .cloned()
++            .ok_or_else(|| RECOVERY.into())
++    }
+     fn current(&self) -> Result<()> {
++        let resources = self.resources()?;
+         let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
+         let current = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
+-        self.matches_runtime(&current)
+-    }
+-    fn matches_runtime(&self, current: &DesktopRuntime) -> Result<()> {
+-        if !Arc::ptr_eq(self.resources.service(), &current.service)
+-            || !Arc::ptr_eq(self.resources.session(), &current.execution_session)
+-            || !Arc::ptr_eq(self.resources.blobs(), &current.blobs)
++        self.matches_runtime(&current, &resources)
++    }
++    fn matches_runtime(&self, current: &DesktopRuntime, resources: &Resources) -> Result<()> {
++        if !Arc::ptr_eq(resources.service(), &current.service)
++            || !Arc::ptr_eq(resources.session(), &current.execution_session)
++            || !Arc::ptr_eq(resources.blobs(), &current.blobs)
+         {
+             return Err(UNAVAILABLE.into());
+         }
+         super::runtime_inspection::same_leases(
+-            self.resources.application_lock(),
++            resources.application_lock(),
+             &current._application_lock,
+         )
+     }
+@@ -281,8 +317,9 @@
+         if self.cancelled.load(Ordering::Acquire) {
+             return Err(RECOVERY.into());
+         }
+-        let service = self.resources.service();
+-        let session = self.resources.session();
++        let resources = self.resources()?;
++        let service = resources.service();
++        let session = resources.session();
+         match &self.request {
+             Request::Status(r) => service
+                 .observe_source_control_status(session, r)
+@@ -293,7 +330,14 @@
+         }
+         .map_err(|e| e.to_string())
+     }
+-    fn commit_reply(&self, result: Result<Delivered>) -> Result<Option<Waker>> {
++    fn commit_reply(
++        &self,
++        result: Result<Delivered>,
++        no_launch: Option<ProcessFreeScmRead>,
++    ) -> Result<Option<Waker>> {
++        if result.is_ok() && no_launch.is_none() {
++            return Err(RECOVERY.into());
++        }
+         // Called under Store/runtime guards. Other native families hold the
+         // activity lock before acquiring Store; neither acquisition may wait.
+         let mut slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
+@@ -313,6 +357,12 @@
+         // The successful slot publication is the read's linearization, under
+         // actual runtime and Store guards. It is for this IPC only, not a cache.
+         if !slot.taken && !self.cancelled.load(Ordering::Acquire) {
++            if let (true, Some(_original_interval)) = (result.is_ok(), no_launch) {
++                slot.published = Some(Published {
++                    original: self.original,
++                    generation: self.generation,
++                });
++            }
+             slot.reply = Some(result);
+         }
+         Ok(slot.waiter.take())
+@@ -320,7 +370,7 @@
+     // No Store/runtime guard is held here. Even lost/poisoned custody must
+     // finish the IPC negatively; it never turns uncertainty into content.
+     fn fail_reply(&self, error: String) -> Option<Waker> {
+-        if let Ok(waiter) = self.commit_reply(Err(error.clone())) {
++        if let Ok(waiter) = self.commit_reply(Err(error.clone()), None) {
+             return waiter;
+         }
+         let mut slot = self.slot.lock().unwrap_or_else(|p| p.into_inner());
+@@ -337,7 +387,7 @@
+     fn publish_value(
+         &self,
+         value: Delivered,
+-        _original_read: ProcessFreeScmRead,
++        original_read: ProcessFreeScmRead,
+     ) -> Result<Option<Waker>> {
+         #[cfg(test)]
+         {
+@@ -346,17 +396,18 @@
+                 before();
+             }
+         }
+-        self.commit_reply(Ok(value))
++        self.commit_reply(Ok(value), Some(original_read))
+     }
+     fn publish(&self, content: Content) -> Result<Option<Waker>> {
++        let resources = self.resources()?;
+         let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
+         let current = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
+-        self.matches_runtime(&current)?;
++        self.matches_runtime(&current, &resources)?;
+         if self.cancelled.load(Ordering::Acquire) {
+             return Err(RECOVERY.into());
+         }
+-        let service = self.resources.service();
+-        let session = self.resources.session();
++        let service = resources.service();
++        let session = resources.session();
+         match content {
+             Content::Status(value) => {
+                 value.publish_process_free(service, session, |value, proof| {
+@@ -370,6 +421,64 @@
+         .map_err(|error| error.to_string())?
+         // The current-runtime guard and native Store guard are gone on return;
+         // the caller may then wake. No native guard waits for the executor.
++    }
++    /// Only read-stack resources are shed. Entry, exact typed request and
++    /// original generation remain; descendants/global readiness stay unknown.
++    /// Returned Arcs MUST be dropped after both slot and activity guards.
++    fn shed_locked(
++        &self,
++        slot: &mut Slot,
++        inner: &mut Inner,
++    ) -> Result<Option<(Arc<Resources>, Arc<Resources>)>> {
++        self.exact(inner)?;
++        if self.resources_shed.load(Ordering::Acquire) {
++            return Ok(None);
++        }
++        let eligible = slot.attempted
++            && slot.released
++            && slot.returned
++            && !slot.joining
++            && slot.joined == Some(true)
++            && slot.handle.is_none()
++            && slot.reply.is_none()
++            && slot.waiter.is_none()
++            && slot.taken
++            && slot.published.is_none()
++            && slot.consumed.as_ref().is_some_and(|proof| {
++                proof.original == self.original && proof.generation == self.generation
++            })
++            && !self.cancelled.load(Ordering::Acquire);
++        if !eligible {
++            return Ok(None);
++        }
++        let key = (Family::ScmInspection, self.original);
++        if inner
++            .entries
++            .get(&key)
++            .is_none_or(|entry| entry.state != State::ReturnedRecoveryRequired)
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        let mut resources = self.resources.try_lock().map_err(|_| UNAVAILABLE)?;
++        let held = resources.as_ref().ok_or(UNAVAILABLE)?;
++        if !inner
++            .resources
++            .get(&key)
++            .is_some_and(|registered| Arc::ptr_eq(held, registered))
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        next(inner)?;
++        // All fallible checks precede these exact two owned removals. The same
++        // slot/activity guards exclude a second retirement or replacement.
++        let held = resources.take().ok_or(UNAVAILABLE)?;
++        let Some(registered) = inner.resources.remove(&key) else {
++            // Preserve the actual owner even if an internal invariant fails.
++            *resources = Some(held);
++            return Err(UNAVAILABLE.into());
++        };
++        self.resources_shed.store(true, Ordering::Release);
++        Ok(Some((held, registered)))
+     }
+     fn observe(&self, join: bool) -> Result<ReadView> {
+         let mut slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
+@@ -403,19 +512,30 @@
+             slot.joined = Some(joined);
+             next(&mut inner)?;
+         }
+-        Ok(ReadView {
++        let state = inner
++            .entries
++            .get(&(Family::ScmInspection, self.original))
++            .ok_or(UNAVAILABLE)?
++            .state;
++        let retired = if join {
++            self.shed_locked(&mut slot, &mut inner)?
++        } else {
++            None
++        };
++        let view = ReadView {
+             original: self.original,
+             attempted: slot.attempted,
+             released: slot.released,
+             returned: slot.returned,
+             joined: slot.joined,
+             content_retained: slot.reply.is_some(),
+-            state: inner
+-                .entries
+-                .get(&(Family::ScmInspection, self.original))
+-                .ok_or(UNAVAILABLE)?
+-                .state,
+-        })
++            resources_shed: self.resources_shed.load(Ordering::Acquire),
++            state,
++        };
++        drop(inner);
++        drop(slot);
++        drop(retired);
++        Ok(view)
+     }
+ }
+ impl Future for Reply {
+@@ -432,10 +552,11 @@
+             }
+             if slot.returned {
+                 slot.taken = true;
+-                (
+-                    Some(slot.reply.take().unwrap_or_else(|| Err(RECOVERY.into()))),
+-                    slot.waiter.take(),
+-                )
++                let result = slot.reply.take().unwrap_or_else(|| Err(RECOVERY.into()));
++                if result.is_ok() {
++                    slot.consumed = slot.published.take();
++                }
++                (Some(result), slot.waiter.take())
+             } else {
+                 (None, slot.waiter.replace(next_waker))
+             }
+@@ -449,9 +570,13 @@
+ }
+ impl Drop for Reply {
+     fn drop(&mut self) {
+-        self.0.cancelled.store(true, Ordering::Release);
+         let (waiter, content) = {
+             let mut slot = self.0.slot.lock().unwrap_or_else(|p| p.into_inner());
++            // Normal Drop after actual successful consumption is not abandonment.
++            // A lost/error reply remains negative and cannot earn shedding.
++            if slot.consumed.is_none() {
++                self.0.cancelled.store(true, Ordering::Release);
++            }
+             (slot.waiter.take(), slot.reply.take())
+         };
+         drop(waiter);
+--- a/apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs
+@@ -306,7 +306,7 @@
+     let task = f.task();
+     let reply = task.spawn().unwrap();
+     join(&task);
+-    let resources = Arc::clone(&task.resources);
++    let resources = task.resources().unwrap();
+     assert!(task.slot.lock().unwrap().reply.is_some());
+     drop(reply);
+     assert!(task.slot.lock().unwrap().reply.is_none());
+@@ -567,3 +567,6 @@
+         State::Held
+     );
+ }
++
++#[path = "native_activity_scm_read_shedding_tests.rs"]
++mod shedding;

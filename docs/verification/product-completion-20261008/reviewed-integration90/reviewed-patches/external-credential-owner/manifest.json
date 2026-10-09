@@ -1,0 +1,43 @@
+{
+  "base_commit": "ce8a86ed0d51d2513b105f0c3207924a2d2c4b1f",
+  "status": "ready, source-only; data full owner/native + Connections API reviews clear; eight owner and one native dictionary groups UNRUN",
+  "central_files": [
+    {
+      "path": "crates/storage/src/lib.rs",
+      "base_sha256": "1faa25bc0d59a5c57e2778e1324154af7406d631665412e2dc3879f894c1625d",
+      "edited_sha256": "96205f9c2fb3d45d28eff05eec5f088da42564a6ae1c15a6dbb440fe4a0fcb2b"
+    },
+    {
+      "path": "crates/storage/src/experiment_key.rs",
+      "base_sha256": "1d1c7994f3c0a4a962afa64e783bc7b87aa2e042901b8d113ca9c9e244ba4e0c",
+      "edited_sha256": "99e02b56962c8e449df91225fab8ca69cebd4f40b54cd4a4a1a4f445fbb9e95b"
+    },
+    {
+      "path": "crates/storage/src/experiment_key_macos.rs",
+      "base_sha256": "3031dafbbbe8b198c85cbcadbc83031b0dab49b5360338c64d0d8aa7afc2c233",
+      "edited_sha256": "8f8510fa26136c4e2c95c37d93aaa653ef8b5a9e23f659e678dcc47b5a6069f3"
+    }
+  ],
+  "new_files": [
+    {
+      "path": "crates/storage/src/external_credential.rs",
+      "sha256": "f389cc73024efbfc351eeb0cd68f0b7ed64a50cf34f7b7e92466ec60f4091855"
+    },
+    {
+      "path": "crates/storage/src/external_credential_macos.rs",
+      "sha256": "4c372758cf9905ff1c00f79e8d65f6a88eba143cea7c84ac247da2bba4b204a5"
+    },
+    {
+      "path": "crates/storage/src/external_credential_tests.rs",
+      "sha256": "683c4f1d73efe09b135898dc97435bf865b7340a5668fb2f854c45d0b0a47365"
+    },
+    {
+      "path": "docs/native-external-credential-custody.md",
+      "sha256": "cdc9281df7f4f2ee96b0e38d4eba7e3be38e625c91a5896580b407b540e37e42"
+    }
+  ],
+  "patch_sha256": "a63b3c112a555d5f9c9840767a88b8950fe8659a90d8aff48b387fd00d16d8c3",
+  "excluded": [
+    "Unregistered desktop prompt draft; actual native setup issuer and custody required"
+  ]
+}

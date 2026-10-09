@@ -13,6 +13,7 @@ mod evidence_read_budget;
 mod execution_inference_heads;
 mod execution_workspace_heads;
 pub mod experiment_key;
+pub mod external_credential;
 mod guarded_commit_witness;
 mod inventory;
 mod keychain;

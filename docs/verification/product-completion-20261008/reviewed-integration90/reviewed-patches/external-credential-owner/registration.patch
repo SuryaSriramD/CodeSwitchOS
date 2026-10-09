@@ -1,0 +1,37 @@
+--- a/crates/storage/src/lib.rs
++++ b/crates/storage/src/lib.rs
+@@ -13,6 +13,7 @@
+ mod execution_inference_heads;
+ mod execution_workspace_heads;
+ pub mod experiment_key;
++pub mod external_credential;
+ mod guarded_commit_witness;
+ mod inventory;
+ mod keychain;
+--- a/crates/storage/src/experiment_key.rs
++++ b/crates/storage/src/experiment_key.rs
+@@ -365,6 +365,13 @@
+     }
+ }
+ 
++/// Shared fixed application access-group policy for native external credentials.
++/// Reads this process's signed metadata only; it does not access any Keychain item.
++#[cfg(target_os = "macos")]
++pub(crate) fn native_credential_access_group() -> Option<String> {
++    native::application_group().ok()
++}
++
+ #[cfg(test)]
+ #[path = "experiment_key_tests.rs"]
+ mod tests;
+--- a/crates/storage/src/experiment_key_macos.rs
++++ b/crates/storage/src/experiment_key_macos.rs
+@@ -152,7 +152,7 @@
+     unsafe { CFString::wrap_under_get_rule(value) }
+ }
+ 
+-fn application_group() -> Result<String, ExperimentKeyCompletion> {
++pub(super) fn application_group() -> Result<String, ExperimentKeyCompletion> {
+     let task = unsafe { SecTaskCreateFromSelf(ptr::null()) };
+     if task.is_null() {
+         return Err(ExperimentKeyCompletion::SigningUnavailable);

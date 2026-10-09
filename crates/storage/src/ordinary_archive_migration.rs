@@ -372,3 +372,10 @@ impl Store {
 #[cfg(test)]
 #[path = "ordinary_archive_migration_fence_tests.rs"]
 mod fence_tests;
+
+#[path = "ordinary_archive_census_run.rs"]
+mod census;
+pub use census::{
+    ArchiveSourceCensusPhase, ArchiveSourceCensusProgress, ArchiveSourceCensusRun,
+    ArchiveSourceCensusStep,
+};

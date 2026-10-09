@@ -1,0 +1,27 @@
+{
+  "name": "release-tree-creation",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "release_update::bundle_fs::creation::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T16:56:55.669Z",
+  "finishedAt": "2026-10-09T16:56:56.197Z",
+  "durationMs": 528,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "15adb786c51e874c5068c41b4a7a541afb1466e8617c22a0207155377440d37b",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

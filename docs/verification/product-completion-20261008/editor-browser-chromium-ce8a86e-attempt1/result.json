@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "finishedAt": "2026-10-09T16:39:48.249Z",
+  "status": "passed",
+  "sourceStable": true,
+  "interrupted": false,
+  "checksPath": "docs/verification/product-completion-20261008/editor-browser-chromium-ce8a86e-attempt1/checks.json"
+}

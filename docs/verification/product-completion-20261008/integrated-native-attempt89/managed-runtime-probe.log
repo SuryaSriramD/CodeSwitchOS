@@ -1,0 +1,38 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "managed_runtime_probe::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.16s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 9 tests
+test managed_runtime_probe::tests::account_revocation_and_shared_preflight_cancellation_block_native_start ... ok
+test managed_runtime_probe::tests::changed_authorization_or_index_cannot_be_presented_as_original_history ... ok
+test managed_runtime_probe::tests::explicit_native_probe_needs_no_inference_policy_and_keeps_the_workspace_fenced ... ok
+test managed_runtime_probe::tests::lost_authorization_reply_returns_history_without_any_reconstructible_plan ... ok
+test managed_runtime_probe::tests::original_stop_receipt_prevents_launch_and_cannot_alias_the_start_command ... ok
+test managed_runtime_probe::tests::orphaned_original_receipts_and_low_level_records_never_advertise_absent_intent ... ok
+test managed_runtime_probe::tests::renderer_arguments_cannot_supply_native_configuration_or_authority ... ok
+test managed_runtime_probe::tests::restart_keeps_original_history_and_rejects_a_retained_old_plan ... ok
+test managed_runtime_probe::tests::retry_absence_proof_requires_current_core_and_both_original_indexes_absent ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 2119 filtered out; finished in 7.40s
+

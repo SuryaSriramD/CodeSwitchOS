@@ -26,6 +26,13 @@ const domains = Object.freeze({
     child: 'crash_campaign::capture_crash_campaign_child', timeout: 30,
     points: ['intent', 'manifest', 'partial', 'last-chunk', 'authenticated', 'committed', 'ack_sent'],
   },
+  files: {
+    prefix: 'File-entry crash evidence: ', directory: 'codeswitch-file-entry-campaign-',
+    seed: 'CODESWITCH_FILE_ENTRY_CRASH_SEED', count: 'CODESWITCH_FILE_ENTRY_CRASH_TRIALS',
+    cargo: ['-p', 'codeswitch-orchestrator', '--lib', 'file_operations::crash_campaign::seeded_file_entry_crash_campaign'],
+    child: 'file_operations::crash_campaign::file_entry_crash_child', timeout: 30,
+    points: ['intent', 'writer_reserved', 'running', 'effect_synced', 'result_committed', 'writer_released', 'ack_sent'],
+  },
 });
 
 export function campaignPlan(seed = 20261009, trials = 7) {
@@ -43,12 +50,18 @@ export function validateCampaignSummary(name, value, seed, trials) {
   const counts = Object.fromEntries(domain.points.map(point => [point, 0]));
   const requests = new Set();
   for (const [index, trial] of value.results.entries()) {
-    const id = name === 'claims' ? trial.originalRequest : trial.request;
+    const id = name === 'capture' ? trial.request : trial.originalRequest;
     if (trial.trial !== index || !Object.hasOwn(counts, trial.point) || typeof id !== 'string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/.test(id) || /^0{8}-0{4}-0{4}-0{4}-0{12}$/.test(id) || requests.has(id) || trial.exitSignal !== 9 || trial.receivedAcks !== Number(trial.point === 'ack_sent')) throw Error('Fault trial lacks a distinct original identity, exact boundary, SIGKILL or acknowledgment evidence.');
     if (name === 'claims' && (trial.recoveredOriginalEventCount !== 1 || !Number.isInteger(trial.priorClaims) || trial.priorClaims < 1 || trial.priorClaims > 4 || trial.historicalRetries !== 2 + Number(trial.committedBeforeRecovery) || trial.committedBeforeRecovery !== ['committed', 'ack_sent'].includes(trial.point))) throw Error('Request claim recovery invariants are not established.');
     if (name === 'capture') {
       const recoverable = ['last-chunk', 'authenticated', 'committed', 'ack_sent'].includes(trial.point);
       if (trial.coldReopens !== 3 || trial.recoverable !== recoverable || trial.committedBeforeRecovery !== ['committed', 'ack_sent'].includes(trial.point) || trial.originalEvents !== Number(recoverable) || !/^[\da-f]{64}$/.test(trial.originalSha256) || (recoverable ? !/^[\da-f]{64}$/.test(trial.recoveredReceiptSha256) : trial.recoveredReceiptSha256 !== null)) throw Error('Capture cold recovery or original evidence invariants are not established.');
+    }
+    if (name === 'files') {
+      const boundary = domain.points.indexOf(trial.point);
+      const effect = boundary >= 3, committed = boundary >= 4, released = boundary >= 5;
+      const digest = value => typeof value === 'string' && /^[\da-f]{64}$/.test(value);
+      if (trial.coldReopens !== 3 || trial.historicalRetries !== 3 || trial.redispatches !== 0 || trial.effectPresent !== effect || trial.resultCommitted !== committed || trial.writerReleaseObserved !== released || trial.originalObservations !== (boundary < 2 ? 1 : boundary < 4 ? 2 : 3) || (effect ? !digest(trial.effectSha256) : trial.effectSha256 !== null) || (trial.point === 'ack_sent' ? !digest(trial.acknowledgedResultSha256) : trial.acknowledgedResultSha256 !== null)) throw Error('File-operation original effect, zero replay, exact receipt or writer fence is not established.');
     }
     requests.add(id); counts[trial.point]++;
   }
@@ -59,7 +72,7 @@ export function validateCampaignSummary(name, value, seed, trials) {
 export function validateOriginalPlan(name, value, seed, trials) {
   const domain = domains[name];
   if (!domain || value?.schemaVersion !== 1 || value.seed !== seed || value.trials !== trials || value.childTest !== domain.child || value.childBoundaryTimeoutSeconds !== domain.timeout || JSON.stringify(value.points) !== JSON.stringify(domain.points)) throw Error('Original native plan does not match the fixed requested campaign.');
-  if (name === 'capture' && (!Array.isArray(value.schedule) || value.schedule.length !== trials || value.schedule.some(p => !domain.points.includes(p)))) throw Error('Original capture schedule is incomplete.');
+  if (name !== 'claims' && (!Array.isArray(value.schedule) || value.schedule.length !== trials || value.schedule.some(p => !domain.points.includes(p)))) throw Error('Original fault schedule is incomplete.');
 }
 
 async function readBounded(path) {
@@ -102,7 +115,7 @@ async function collect(name, log, output, seed, trials) {
   for (let n = 0; n < trials; n++) {
     const trial = JSON.parse(await readFile(join(output, files[n + 2])));
     validateTrialReceipt(trial, summary.results[n]);
-    if (name === 'capture' && trial.point !== plan.schedule[n]) throw Error('Capture trial does not match its frozen schedule.');
+    if (name !== 'claims' && trial.point !== plan.schedule[n]) throw Error('Fault trial does not match its frozen schedule.');
   }
   return { ...validated, originalFixtureDirectory: canonical, retained, retention: 'Synthetic databases, blobs, inputs and child logs remain in the original directory. Only plan/summary/trial receipts are copied here; preserve that directory for independent replay.' };
 }
@@ -116,7 +129,7 @@ export async function runCampaign({ root = rootDefault, output, seed = 20261009,
   await mkdir(output, { mode: 0o700 });
   const before = await sourceSnapshot(root);
   await writeNew(join(output, 'source-before.json'), before);
-  await writeNew(join(output, 'plan.json'), { schemaVersion: 1, seed, trialsPerDomain: trials, plan, scope: 'Request claims and native capture publication only. No aggregate number closes missing handoff, deletion, migration, remote-action or reviewer fault coverage.' });
+  await writeNew(join(output, 'plan.json'), { schemaVersion: 1, seed, trialsPerDomain: trials, plan, scope: 'Request claims, native capture publication and original Explorer create-file lifecycle only. No aggregate number closes missing handoff, deletion, migration, remote-action or reviewer fault coverage; installed UI and other file operations remain separate.' });
   const results = [];
   let stable = true;
   for (const item of plan) {

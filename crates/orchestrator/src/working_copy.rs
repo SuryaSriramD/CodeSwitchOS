@@ -119,6 +119,15 @@ impl CoordinatorService {
         project_id: Uuid,
         working_copy_id: &str,
     ) -> Result<ResolvedWorkingCopy> {
+        self.resolve_working_copy_reader(session, project_id, working_copy_id, false)
+    }
+    fn resolve_working_copy_reader(
+        &self,
+        session: &CoreSession,
+        project_id: Uuid,
+        working_copy_id: &str,
+        process_free: bool,
+    ) -> Result<ResolvedWorkingCopy> {
         check_session(self, session)?;
         let catalog = self.project_catalog(session)?;
         let project = catalog
@@ -154,15 +163,28 @@ impl CoordinatorService {
                 .binding
                 .as_ref()
                 .ok_or_else(|| Error::Permission("Managed copy identity is missing.".into()))?;
-            if generation(project_id, working_copy_id, &original, &copy.root)?
-                != saved.root_generation
+            if generation_with_reader(
+                project_id,
+                working_copy_id,
+                &original,
+                &copy.root,
+                process_free,
+            )? != saved.root_generation
             {
                 return Err(Error::Permission(
                     "The managed repository was replaced.".into(),
                 ));
             }
-            let engine = GitEngine::discover().map_err(persist)?;
-            let repo = engine.open(&copy.root).map_err(persist)?;
+            let repo = if process_free {
+                codeswitch_workspace::source_control::NativeGitRead
+                    .open(&copy.root)
+                    .map_err(persist)?
+            } else {
+                GitEngine::discover()
+                    .map_err(persist)?
+                    .open(&copy.root)
+                    .map_err(persist)?
+            };
             if repo.common_dir().starts_with(&original)
                 || !repo.common_dir().starts_with(&copy.root)
             {
@@ -173,17 +195,42 @@ impl CoordinatorService {
             repo.verify().map_err(persist)?;
             copy.root.clone()
         } else {
-            let engine = GitEngine::discover().map_err(persist)?;
-            let repository = engine.open(&original).map_err(persist)?;
-            let copy = engine
-                .list_working_copies(&repository)
-                .map_err(persist)?
+            let repository = if process_free {
+                codeswitch_workspace::source_control::NativeGitRead
+                    .open(&original)
+                    .map_err(persist)?
+            } else {
+                GitEngine::discover()
+                    .map_err(persist)?
+                    .open(&original)
+                    .map_err(persist)?
+            };
+            let copies = if process_free {
+                codeswitch_workspace::source_control::NativeGitRead
+                    .list_working_copies(&repository)
+                    .map_err(persist)?
+            } else {
+                GitEngine::discover()
+                    .map_err(persist)?
+                    .list_working_copies(&repository)
+                    .map_err(persist)?
+            };
+            let copy = copies
                 .into_iter()
                 .find(|c| c.id == working_copy_id)
                 .ok_or_else(|| {
                     Error::Permission("This working copy does not belong to the project.".into())
                 })?;
-            let opened = engine.open(Path::new(&copy.path)).map_err(persist)?;
+            let opened = if process_free {
+                codeswitch_workspace::source_control::NativeGitRead
+                    .open(Path::new(&copy.path))
+                    .map_err(persist)?
+            } else {
+                GitEngine::discover()
+                    .map_err(persist)?
+                    .open(Path::new(&copy.path))
+                    .map_err(persist)?
+            };
             if opened.id() != working_copy_id || opened.common_dir() != repository.common_dir() {
                 return Err(Error::Permission(
                     "The working-copy identity changed.".into(),
@@ -192,7 +239,8 @@ impl CoordinatorService {
             opened.verify().map_err(persist)?;
             opened.root().to_path_buf()
         };
-        let root_generation = generation(project_id, working_copy_id, &original, &root)?;
+        let root_generation =
+            generation_with_reader(project_id, working_copy_id, &original, &root, process_free)?;
         check_session(self, session)?;
         Ok(ResolvedWorkingCopy {
             binding: WorkingCopyBinding {
@@ -215,6 +263,25 @@ impl CoordinatorService {
             return Err(Error::Permission(
                 "The project folder or working copy was replaced. Reopen it before making changes."
                     .into(),
+            ));
+        }
+        Ok(resolved.root)
+    }
+
+    pub(crate) fn verify_working_copy_process_free(
+        &self,
+        session: &CoreSession,
+        binding: &WorkingCopyBinding,
+    ) -> Result<PathBuf> {
+        let resolved = self.resolve_working_copy_reader(
+            session,
+            binding.project_id,
+            &binding.working_copy_id,
+            true,
+        )?;
+        if resolved.binding != *binding {
+            return Err(Error::Permission(
+                "The working-copy identity changed.".into(),
             ));
         }
         Ok(resolved.root)
@@ -330,6 +397,19 @@ impl CoordinatorService {
         project_id: Uuid,
     ) -> Result<Vec<ManagedCopyRecord>> {
         self.resolve_working_copy(session, project_id, "original")?;
+        Ok(load_copies(self)?
+            .copies
+            .into_iter()
+            .filter(|c| c.project_id == project_id)
+            .collect())
+    }
+
+    pub(crate) fn managed_agent_copies_process_free(
+        &self,
+        session: &CoreSession,
+        project_id: Uuid,
+    ) -> Result<Vec<ManagedCopyRecord>> {
+        self.resolve_working_copy_reader(session, project_id, "original", true)?;
         Ok(load_copies(self)?
             .copies
             .into_iter()
@@ -721,6 +801,15 @@ pub(crate) fn check_session(service: &CoordinatorService, session: &CoreSession)
 }
 
 pub(crate) fn generation(project: Uuid, id: &str, original: &Path, root: &Path) -> Result<String> {
+    generation_with_reader(project, id, original, root, false)
+}
+fn generation_with_reader(
+    project: Uuid,
+    id: &str,
+    original: &Path,
+    root: &Path,
+    process_free: bool,
+) -> Result<String> {
     let mut digest = Sha256::new();
     digest.update(project.as_bytes());
     digest.update(id.as_bytes());
@@ -737,8 +826,16 @@ pub(crate) fn generation(project: Uuid, id: &str, original: &Path, root: &Path) 
         // Replacing .git or redirecting a linked working copy invalidates the
         // saved binding even when the enclosing folder itself was not replaced.
         if path.join(".git").symlink_metadata().is_ok() {
-            let engine = GitEngine::discover().map_err(persist)?;
-            let repository = engine.open(path).map_err(persist)?;
+            let repository = if process_free {
+                codeswitch_workspace::source_control::NativeGitRead
+                    .open(path)
+                    .map_err(persist)?
+            } else {
+                GitEngine::discover()
+                    .map_err(persist)?
+                    .open(path)
+                    .map_err(persist)?
+            };
             repository.verify().map_err(persist)?;
             let git = std::fs::symlink_metadata(repository.common_dir()).map_err(persist)?;
             digest.update(repository.common_dir().as_os_str().as_encoded_bytes());

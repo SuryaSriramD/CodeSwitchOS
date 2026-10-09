@@ -1,0 +1,28 @@
+{
+  "name": "fileport-fixture",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-providers",
+    "--lib",
+    "endpoint_fileport_probe::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-09T16:58:23.778Z",
+  "finishedAt": "2026-10-09T16:58:33.438Z",
+  "durationMs": 9659,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "d8df9cdddaa65cb528af73c2ccae54fa282568a3c44b468a2572fab36e6ddd2f",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

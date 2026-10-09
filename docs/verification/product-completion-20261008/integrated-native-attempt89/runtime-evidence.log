@@ -1,0 +1,41 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "runtime_evidence::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 04s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 9 tests
+test runtime_evidence::tests::absent_continuity_observation_preserves_original_report_bytes ... ok
+test runtime_evidence::tests::bounded_history_keeps_start_order_and_prior_success_after_failure ... ok
+test runtime_evidence::tests::concurrent_same_request_can_create_only_one_probe_ticket ... ok
+test runtime_evidence::tests::exact_retries_preserve_original_intent_and_result_without_new_ticket ... ok
+test runtime_evidence::tests::head_and_slot_cannot_redirect_or_hide_committed_observations ... ok
+test runtime_evidence::tests::host_prerequisites_follow_original_inspection_receipt_without_enabling_execution ... ok
+test runtime_evidence::tests::modified_projection_without_original_receipt_is_rejected ... ok
+test runtime_evidence::tests::qualifying_or_secret_bearing_reports_cannot_be_saved ... ok
+test runtime_evidence::tests::restart_preserves_historical_results_and_interrupts_unfinished_intents ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 2119 filtered out; finished in 0.35s
+

@@ -1,0 +1,31 @@
+{
+  "status": "ready, source-only; native/data and collector/release scoped reviews clear; all tests UNRUN",
+  "central_files": [
+    {
+      "path": "crates/orchestrator/src/file_operations.rs",
+      "base_sha256": "ff497f59671ee7599b96752e85cf068b82312a6a5ac521f6053c4f4ecc035421",
+      "edited_sha256": "f4a8f60b8fc561c902545ec9d45a8e6a9e5d2881ff080cac084d37c02a4fba00"
+    },
+    {
+      "path": "scripts/crash-campaign.mjs",
+      "base_sha256": "15a6247c12a71f8a0d414d10cdd590f3c5bb4e87e7b9ce2096fd25f5edb30739",
+      "edited_sha256": "a51e0046959aaf74d5ad33701e3b080771e833db108b9a19c8da2d8b26cd86be"
+    },
+    {
+      "path": "scripts/crash-campaign.test.mjs",
+      "base_sha256": "443d2a2fdd63d5f1f7b9dd16f3bafcf632fbe6b1a0f0a9533a50056beb9fb68e",
+      "edited_sha256": "374e10430f89754bdd0885f155d7eb9221de3d839d2e095eb4377550f3e2bf45"
+    }
+  ],
+  "new_files": [
+    {
+      "path": "crates/orchestrator/src/file_operation_crash_tests.rs",
+      "sha256": "92097d18786061bed08e2670bb6c22da53dde2ffadaf33eb2013a08c0c1cc3b4"
+    },
+    {
+      "path": "docs/file-entry-crash-campaign.md",
+      "sha256": "444102ebd644354007904bdb7aca8c90b2650a863e556ef513d2edad87b4ca6e"
+    }
+  ],
+  "patch_sha256": "baefad6b9f550ecfe9cfecb47288f4d9d511d7afc7bca510678209ae848e75a7"
+}

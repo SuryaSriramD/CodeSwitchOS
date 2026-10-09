@@ -152,7 +152,7 @@ unsafe fn constant(value: CFStringRef) -> CFString {
     unsafe { CFString::wrap_under_get_rule(value) }
 }
 
-fn application_group() -> Result<String, ExperimentKeyCompletion> {
+pub(super) fn application_group() -> Result<String, ExperimentKeyCompletion> {
     let task = unsafe { SecTaskCreateFromSelf(ptr::null()) };
     if task.is_null() {
         return Err(ExperimentKeyCompletion::SigningUnavailable);

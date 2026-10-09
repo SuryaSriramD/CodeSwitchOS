@@ -1,0 +1,27 @@
+{
+  "name": "isolation-host",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-providers",
+    "--lib",
+    "ordinary_isolation_host::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T16:48:07.602Z",
+  "finishedAt": "2026-10-09T16:48:14.641Z",
+  "durationMs": 7038,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "3b14313e2d4e6b5121b052b8da1107b7e78c4b3b98bbf9a83c953a0b773f218a",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

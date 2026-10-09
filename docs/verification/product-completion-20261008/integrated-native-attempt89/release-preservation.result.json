@@ -1,0 +1,27 @@
+{
+  "name": "release-preservation",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "release_update::bundle::preservation::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T16:57:16.589Z",
+  "finishedAt": "2026-10-09T16:58:22.581Z",
+  "durationMs": 65991,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "b60abf8e184c8e96c05acb233ed0b2ad65b284fec7a3f0cd96909207c9245587",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

@@ -1,0 +1,33 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-providers",
+    "--lib",
+    "ordinary_isolation_host::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.98s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_providers-9c59a650770eb83f)
+
+running 5 tests
+test ordinary_isolation_host::tests::actual_readonly_host_observation_never_creates_a_guest_or_execution_state ... ok
+test ordinary_isolation_host::tests::affirmative_sdk_facts_remain_negative_only_even_after_historical_roundtrip ... ok
+test ordinary_isolation_host::tests::historical_types_have_no_accepting_or_provisioned_variant ... ok
+test ordinary_isolation_host::tests::sdk_absence_is_distinct_from_error_wrong_type_and_disabled ... ok
+test ordinary_isolation_host::tests::unsupported_unavailable_and_unknown_support_never_become_success ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 142 filtered out; finished in 0.00s
+

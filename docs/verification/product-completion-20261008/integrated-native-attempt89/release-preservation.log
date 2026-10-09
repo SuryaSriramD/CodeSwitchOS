@@ -1,0 +1,38 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "release_update::bundle::preservation::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 9 tests
+test release_update::bundle::preservation::tests::changed_core_before_original_reservation_produces_no_tree_or_receipt ... ok
+test release_update::bundle::preservation::tests::copy_and_lost_terminal_ack_preserve_original_owner_without_recopy_or_adoption ... ok
+test release_update::bundle::preservation::tests::exact_content_restored_after_mutation_and_parent_rename_still_invalidates_source ... ok
+test release_update::bundle::preservation::tests::guarded_preservation_cannot_hide_changed_candidate_or_cancelled_original ... ok
+test release_update::bundle::preservation::tests::interrupted_original_copy_is_recovery_and_never_adopts_an_existing_directory ... ok
+test release_update::bundle::preservation::tests::missing_original_intent_or_head_is_not_fresh_preservation_or_a_capability ... ok
+test release_update::bundle::preservation::tests::original_capture_rejects_symlink_hardlink_special_and_writable_entries ... ok
+test release_update::bundle::preservation::tests::retained_previous_capability_and_legacy_observation_reuse_one_original_guard ... ok
+test release_update::bundle::preservation::tests::source_or_retained_mutation_after_success_prevents_capability_but_keeps_history ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 2119 filtered out; finished in 65.55s
+

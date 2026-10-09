@@ -28,10 +28,69 @@ pub(super) fn project(
     Ok(project)
 }
 
+pub(super) trait Reader {
+    fn process_free(&self) -> bool;
+    fn open(&self, path: &Path) -> codeswitch_workspace::source_control::ScmResult<GitRepository>;
+    fn list_working_copies(
+        &self,
+        repository: &GitRepository,
+    ) -> codeswitch_workspace::source_control::ScmResult<Vec<ScmWorkingCopy>>;
+    fn verify_copy(
+        &self,
+        service: &CoordinatorService,
+        session: &CoreSession,
+        binding: &crate::working_copy::WorkingCopyBinding,
+    ) -> Result<std::path::PathBuf>;
+}
+impl Reader for GitEngine {
+    fn process_free(&self) -> bool {
+        false
+    }
+    fn open(&self, path: &Path) -> codeswitch_workspace::source_control::ScmResult<GitRepository> {
+        self.open(path)
+    }
+    fn list_working_copies(
+        &self,
+        repository: &GitRepository,
+    ) -> codeswitch_workspace::source_control::ScmResult<Vec<ScmWorkingCopy>> {
+        self.list_working_copies(repository)
+    }
+    fn verify_copy(
+        &self,
+        service: &CoordinatorService,
+        session: &CoreSession,
+        binding: &crate::working_copy::WorkingCopyBinding,
+    ) -> Result<std::path::PathBuf> {
+        service.verify_working_copy(session, binding)
+    }
+}
+impl Reader for codeswitch_workspace::source_control::NativeGitRead {
+    fn process_free(&self) -> bool {
+        true
+    }
+    fn open(&self, path: &Path) -> codeswitch_workspace::source_control::ScmResult<GitRepository> {
+        self.open(path)
+    }
+    fn list_working_copies(
+        &self,
+        repository: &GitRepository,
+    ) -> codeswitch_workspace::source_control::ScmResult<Vec<ScmWorkingCopy>> {
+        self.list_working_copies(repository)
+    }
+    fn verify_copy(
+        &self,
+        service: &CoordinatorService,
+        session: &CoreSession,
+        binding: &crate::working_copy::WorkingCopyBinding,
+    ) -> Result<std::path::PathBuf> {
+        service.verify_working_copy_process_free(session, binding)
+    }
+}
+
 pub(super) fn resolve(
     service: &CoordinatorService,
     session: &CoreSession,
-    engine: &GitEngine,
+    engine: &impl Reader,
     project: &crate::Project,
     scope: &ScmScope,
 ) -> Result<(GitRepository, Vec<ScmWorkingCopy>)> {
@@ -49,7 +108,12 @@ pub(super) fn resolve(
             copy.kind = "worktree".into();
         }
     }
-    for record in service.managed_agent_copies(session, scope.expected_project_id)? {
+    let managed = if engine.process_free() {
+        service.managed_agent_copies_process_free(session, scope.expected_project_id)?
+    } else {
+        service.managed_agent_copies(session, scope.expected_project_id)?
+    };
+    for record in managed {
         if record.state != "ready" {
             continue;
         }
@@ -58,7 +122,7 @@ pub(super) fn resolve(
         };
         // The encrypted application catalog and current physical identity, not
         // renderer paths, establish that this independent repository belongs here.
-        let Ok(root) = service.verify_working_copy(session, &binding) else {
+        let Ok(root) = engine.verify_copy(service, session, &binding) else {
             continue;
         };
         let repo = engine.open(&root).map_err(git_error)?;
@@ -145,7 +209,10 @@ pub(super) fn resolve(
     Ok((selected, copies))
 }
 
-pub(super) fn scopes(engine: &GitEngine, repository: &GitRepository) -> Result<Vec<PhysicalScope>> {
+pub(super) fn scopes(
+    engine: &impl Reader,
+    repository: &GitRepository,
+) -> Result<Vec<PhysicalScope>> {
     let copies = engine.list_working_copies(repository).map_err(git_error)?;
     let mut paths = BTreeSet::new();
     paths.insert(repository.root().to_path_buf());

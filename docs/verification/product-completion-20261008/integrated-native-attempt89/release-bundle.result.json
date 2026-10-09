@@ -1,0 +1,27 @@
+{
+  "name": "release-bundle",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "release_update::bundle::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T16:56:56.200Z",
+  "finishedAt": "2026-10-09T16:57:16.585Z",
+  "durationMs": 20384,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "7d15e00289d164c75d8108496e1d3669b5f914e3b27cebee5783226ae6fd8d93",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

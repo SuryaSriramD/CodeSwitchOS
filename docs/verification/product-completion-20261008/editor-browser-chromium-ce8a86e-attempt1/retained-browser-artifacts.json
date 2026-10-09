@@ -1,0 +1,26 @@
+{
+  "originalDirectory": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-EME8pJ",
+  "qualification": "Source browser fixtures only; no installed Tauri qualification",
+  "files": [
+    {
+      "name": "report.json",
+      "sha256": "6fba3aa0ddcbc8fc5de4e815ec899976cead471788f2f8f1bdda066c8cda35ca",
+      "bytes": 29713
+    },
+    {
+      "name": "source-before.json",
+      "sha256": "96ba833e878766bb3c7b8154bf7d72863fd3aaa69cfb2e2b80b73b67a5ac3bdc",
+      "bytes": 429751
+    },
+    {
+      "name": "source-after.json",
+      "sha256": "6b485ae0be2c1de6327a45c987222db3b18030b05e2efbb1d6521dc82207d575",
+      "bytes": 429751
+    },
+    {
+      "name": "editor.png",
+      "sha256": "ec6cef7951537e067b2c10213eaa4a8e4b75bc849e34335bc77d66aed9d9d137",
+      "bytes": 7228
+    }
+  ]
+}

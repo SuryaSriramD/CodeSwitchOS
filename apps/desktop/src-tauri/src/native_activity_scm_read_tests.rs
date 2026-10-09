@@ -306,7 +306,7 @@ fn dropped_ready_reply_sheds_content_but_keeps_resources_and_recovery_identity()
     let task = f.task();
     let reply = task.spawn().unwrap();
     join(&task);
-    let resources = Arc::clone(&task.resources);
+    let resources = task.resources().unwrap();
     assert!(task.slot.lock().unwrap().reply.is_some());
     drop(reply);
     assert!(task.slot.lock().unwrap().reply.is_none());
@@ -567,3 +567,6 @@ fn poisoned_activity_still_finishes_waiting_reply_negatively_and_keeps_original(
         State::Held
     );
 }
+
+#[path = "native_activity_scm_read_shedding_tests.rs"]
+mod shedding;

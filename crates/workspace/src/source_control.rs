@@ -20,9 +20,12 @@ use std::{
 mod history;
 #[path = "source_control_launch_observation.rs"]
 mod launch_observation;
+#[path = "source_control_native_read.rs"]
+mod native_read;
 #[path = "source_control_parse.rs"]
 mod parse;
 pub use launch_observation::{GitLaunchObservation, NoGitLaunches};
+pub use native_read::NativeGitRead;
 #[path = "source_control_process.rs"]
 mod process;
 #[path = "source_control_reconciliation.rs"]
@@ -618,10 +621,26 @@ impl GitEngine {
             return Err(ScmError::Changed);
         }
         let current = self.status(repository)?;
-        if current.state_token != expected {
+        if current.state_token == expected {
+            return Ok(current);
+        }
+        // A process-free UI read uses its separately domain-bound token. This
+        // is still an exact current-content comparison, never a mutation grant.
+        // Existing CLI tokens/command transport and old durable identities stay
+        // unchanged; unsupported native forms refuse this alternative.
+        let native = NativeGitRead.status(repository)?;
+        if native.state_token != expected {
             return Err(ScmError::Changed);
         }
-        Ok(current)
+        Ok(native)
+    }
+    /// Recheck one original observed token. No writer or execution authority.
+    pub fn status_for_token(
+        &self,
+        repository: &GitRepository,
+        expected: &str,
+    ) -> ScmResult<ScmStatus> {
+        self.current(repository, expected)
     }
     pub fn execute(
         &self,

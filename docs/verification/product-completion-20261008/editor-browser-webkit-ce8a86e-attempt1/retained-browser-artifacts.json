@@ -1,0 +1,26 @@
+{
+  "originalDirectory": "/private/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-QQl4jn",
+  "qualification": "Source browser fixtures only; no installed Tauri qualification",
+  "files": [
+    {
+      "name": "report.json",
+      "sha256": "55252219acf879084d31eb7cef2fe7dcbccd24a77a65a5521e6002de44ccf0cb",
+      "bytes": 27121
+    },
+    {
+      "name": "source-before.json",
+      "sha256": "dda7609530a2269b0c19cfd41cb02160415eeab52217f2cbd067644a7235cbcb",
+      "bytes": 429751
+    },
+    {
+      "name": "source-after.json",
+      "sha256": "c540b1a742caf6c2016e8d9a33ef076549bfe2ebad97aa1aefe1dc868d9895fe",
+      "bytes": 429751
+    },
+    {
+      "name": "editor.png",
+      "sha256": "6e73d9cce7159237a24c10009d211503ad01b981b66dd25671a8b882c2065df8",
+      "bytes": 21915
+    }
+  ]
+}

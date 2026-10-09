@@ -1,0 +1,36 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "release_update::bundle_fs::creation::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 7 tests
+test release_update::bundle_fs::creation::tests::completed_original_transfers_exact_fd_and_cannot_create_again ... ok
+test release_update::bundle_fs::creation::tests::every_post_create_refusal_preserves_original_path_and_any_acquired_fd ... ok
+test release_update::bundle_fs::creation::tests::existing_leaf_is_never_adopted_removed_or_retried ... ok
+test release_update::bundle_fs::creation::tests::failed_outer_gate_postcheck_cannot_discard_completed_tree ... ok
+test release_update::bundle_fs::creation::tests::replacement_between_observation_and_open_is_refused_without_adoption ... ok
+test release_update::bundle_fs::creation::tests::unwind_after_open_keeps_fd_and_spent_attempt ... ok
+test release_update::bundle_fs::creation::tests::visible_replacement_after_open_keeps_the_actual_original_descriptor ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 2121 filtered out; finished in 0.04s
+

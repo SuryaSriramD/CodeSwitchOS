@@ -4,16 +4,17 @@ import { campaignPlan, validateCampaignSummary, validateOriginalPlan, originalFi
 
 const seed = 20261009;
 function summary(domain) {
-  const points = domain === 'claims' ? ['transaction_opened', 'event_staged', 'events_staged', 'projection_staged', 'before_commit', 'committed', 'ack_sent'] : ['intent', 'manifest', 'partial', 'last-chunk', 'authenticated', 'committed', 'ack_sent'];
+  const points = domain === 'claims' ? ['transaction_opened', 'event_staged', 'events_staged', 'projection_staged', 'before_commit', 'committed', 'ack_sent'] : domain === 'files' ? ['intent', 'writer_reserved', 'running', 'effect_synced', 'result_committed', 'writer_released', 'ack_sent'] : ['intent', 'manifest', 'partial', 'last-chunk', 'authenticated', 'committed', 'ack_sent'];
   return { schemaVersion: 1, seed, trials: 7, passed: 7, coverage: Object.fromEntries(points.map(p => [p, 1])), results: points.map((point, trial) => {
     const id = `12345678-1234-4234-8234-${String(trial).padStart(12, '0')}`;
     const recoverable = trial >= 3;
+    if (domain === 'files') return { trial, point, originalRequest: id, receivedAcks: Number(point === 'ack_sent'), acknowledgedResultSha256: point === 'ack_sent' ? 'c'.repeat(64) : null, exitSignal: 9, effectPresent: recoverable, effectSha256: recoverable ? 'd'.repeat(64) : null, originalObservations: trial < 2 ? 1 : trial < 4 ? 2 : 3, coldReopens: 3, historicalRetries: 3, redispatches: 0, resultCommitted: trial >= 4, writerReleaseObserved: trial >= 5 };
     return { trial, point, ...(domain === 'claims' ? { originalRequest: id, priorClaims: 2, historicalRetries: 2 + Number(trial >= 5), recoveredOriginalEventCount: 1 } : { request: id, recoverable, coldReopens: 3, originalEvents: Number(recoverable), originalSha256: 'a'.repeat(64), recoveredReceiptSha256: recoverable ? 'b'.repeat(64) : null }), committedBeforeRecovery: trial >= 5, exitSignal: 9, receivedAcks: Number(point === 'ack_sent') };
   }) };
 }
 test('fixed campaign selection retains exact single-test and non-default counts', () => {
   const plan = campaignPlan(seed, 512);
-  assert.equal(plan.length, 2);
+  assert.equal(plan.length, 3);
   for (const entry of plan) {
     assert.ok(entry.command.includes('--exact'));
     assert.ok(entry.command.includes('--ignored'));
@@ -21,6 +22,34 @@ test('fixed campaign selection retains exact single-test and non-default counts'
     assert.equal(entry.trials, 512);
   }
   for (const [s, n] of [[-1, 7], [NaN, 7], [seed, 6], [seed, 1025], [seed, 7.2]]) assert.throws(() => campaignPlan(s, n));
+});
+test('Explorer crash evidence requires original effects, zero redispatch and exact writer-release boundaries', () => {
+  assert.equal(validateCampaignSummary('files', summary('files'), seed, 7).distinctRequests, 7);
+  for (const change of [
+    s => { s.results[2].effectPresent = true; },
+    s => { s.results[3].effectSha256 = null; },
+    s => { s.results[3].resultCommitted = true; },
+    s => { s.results[4].writerReleaseObserved = true; },
+    s => { s.results[0].originalObservations = 0; },
+    s => { s.results[6].coldReopens = 0; },
+    s => { s.results[6].historicalRetries = 0; },
+    s => { s.results[6].redispatches = 1; },
+    s => { s.results[6].acknowledgedResultSha256 = null; },
+    s => { s.results[0].acknowledgedResultSha256 = 'a'.repeat(64); },
+    s => { s.results[1].originalRequest = s.results[0].originalRequest; },
+  ]) { const value = summary('files'); change(value); assert.throws(() => validateCampaignSummary('files', value, seed, 7)); }
+  const points = summary('files').results.map(r => r.point);
+  const plan = { schemaVersion: 1, seed, trials: 7, points, schedule: points, childTest: 'file_operations::crash_campaign::file_entry_crash_child', childBoundaryTimeoutSeconds: 30 };
+  validateOriginalPlan('files', plan, seed, 7);
+  for (const value of [{ ...plan, schedule: [] }, { ...plan, childTest: 'another' }, { ...plan, childBoundaryTimeoutSeconds: 31 }]) assert.throws(() => validateOriginalPlan('files', value, seed, 7));
+  const path = '/private/var/folders/example/T/codeswitch-file-entry-campaign-20261009-a';
+  const line = `test file_operations::crash_campaign::seeded_file_entry_crash_campaign ... File-entry crash evidence: ${path}\n`;
+  assert.equal(originalFixturePath('files', line), path);
+  assert.throws(() => originalFixturePath('files', line + line));
+  for (const original of summary('files').results) {
+    validateTrialReceipt(original, Object.fromEntries(Object.entries(original).reverse()));
+    assert.throws(() => validateTrialReceipt({ ...original, redispatches: 1 }, original));
+  }
 });
 test('copied native plans must name the exact original child, seed, bounds and capture schedule', () => {
   for (const name of ['claims', 'capture']) {

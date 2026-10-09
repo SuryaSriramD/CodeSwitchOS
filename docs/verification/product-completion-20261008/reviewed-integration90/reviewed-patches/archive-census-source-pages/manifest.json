@@ -1,0 +1,31 @@
+{
+  "baseline": "833e1ed (frozen native88)",
+  "sharedBase": {
+    "crates/storage/src/ordinary_archive_migration.rs": "df174dc968af64893d7b7fa5c25fade5dbc8637848279e07469b9a57419d4ff8",
+    "crates/orchestrator/src/ordinary_history.rs": "dbbbddacf738f23d7a151d405396f25c686bfe161ae0e44cde232550cc734ae6",
+    "apps/desktop/src-tauri/src/direct_chat_archive_domain_backfill_driver.rs": "248221c2ccfafb4627568e7c6499fe6fbe08c207425843c43118d9ef05afff8b",
+    "apps/desktop/src-tauri/src/native_activity_archive_backfill.rs": "99838f767bac300f0f92f21478f7c8d16d4ccdc9c05323174b770034062a5759",
+    "crates/storage/src/execution_receipts_original_companion.rs": "afd4d5a937ddd83537d3d5c76ca50b7d2882c8ed75f0f1f077609642aa6165b3",
+    "apps/desktop/src-tauri/src/native_activity_resources.rs": "848b85e137429bb3736ab824aaa521c1df8e9b2d461004e32933c4af3257e784"
+  },
+  "sharedEdited": {
+    "crates/storage/src/ordinary_archive_migration.rs": "0b94c526db5c767e453dfd9d3994ba23d93ea057b4e7e33737375da69fec42cb",
+    "crates/orchestrator/src/ordinary_history.rs": "a74101ad323c6fd0bb28b9e70ef3b2f2e00026eda187bbff74fdc78682860e2f",
+    "apps/desktop/src-tauri/src/direct_chat_archive_domain_backfill_driver.rs": "c4d6d7b6e78948eadc2fb97c894db7baff36a68341a2d8ef286117eef459d489",
+    "apps/desktop/src-tauri/src/native_activity_archive_backfill.rs": "20daedeb9b6b8eea6b8b48ec423d31c7bc22d6b93c2a925b36d87a0b40052127",
+    "crates/storage/src/execution_receipts_original_companion.rs": "91983a8c998e4af9cd44ae4aa8da4fd10b1795739c25e9d16b054a2eb5500cf2",
+    "apps/desktop/src-tauri/src/native_activity_resources.rs": "7e98f73d45dc9f0b8b1468fc3792a4e57c18dd525bc7b4dfce94bd457c6242e3"
+  },
+  "new": {
+    "crates/storage/src/ordinary_archive_census_run.rs": "e145f48b9d6a28948e72461214c8fd3ec4361b0aa108176ed084942fdfac501f",
+    "crates/storage/src/ordinary_archive_census_run_tests.rs": "932d45299e8c6c051f56267094aadcf2a3ebc66758b3beb8ec2454cd5d3f3f53",
+    "crates/storage/src/ordinary_archive_census_source.rs": "61a649343950360f67221b5b8d0795edbf0668264da7ce3d7f5cf84f6854a216",
+    "crates/storage/src/ordinary_archive_census_pages.rs": "347bab023f9c90a79511c0f4e141be7214d87b54271f8074f504fe0a44222bfd",
+    "crates/storage/src/ordinary_archive_census_proof.rs": "700a71788b596cdd83cf4cac07c395be2098d1fadf7f3cfc9abdde41abb5dff4",
+    "crates/orchestrator/src/ordinary_history_source_census.rs": "614463caa4cfb0b6d297e034badb7d9ad6df7f2c30d432037d1f54abe1a46fb0",
+    "docs/archive-source-census-pages.md": "fc878c35a336912d43c92066e694361037483b6335a77797371d499466567430",
+    "apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs": "fc91167e510e221cf159b0ce9d1dd8ddc7ccc3f6adeb5a3228084155ba848e49"
+  },
+  "patchSha256": "ba5a610b97a113d267fb3bfc8cc36b3bceb0f996806dbb46cfbc31e7799c12a3",
+  "status": "SOURCE REVIEW CLEAR (root, execution storage, release native/desktop); 12 storage + 5 desktop fixture groups authored, UNRUN; composed registration rustfmt normalization required"
+}

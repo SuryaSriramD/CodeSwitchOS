@@ -1,0 +1,351 @@
+--- a/crates/storage/src/ordinary_archive_migration.rs
++++ b/crates/storage/src/ordinary_archive_migration.rs
+@@ -372,3 +372,7 @@
+ #[cfg(test)]
+ #[path = "ordinary_archive_migration_fence_tests.rs"]
+ mod fence_tests;
++
++#[path = "ordinary_archive_census_run.rs"]
++mod census;
++pub use census::{ArchiveSourceCensusRun, ArchiveSourceCensusPhase, ArchiveSourceCensusProgress, ArchiveSourceCensusStep};
+--- a/crates/orchestrator/src/ordinary_history.rs
++++ b/crates/orchestrator/src/ordinary_history.rs
+@@ -312,3 +312,7 @@
+ #[cfg(test)]
+ #[path = "ordinary_history_tests.rs"]
+ mod tests;
++
++#[path = "ordinary_history_source_census.rs"]
++mod source_census;
++pub use source_census::OrdinaryHistorySourceCensus;
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_domain_backfill_driver.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_domain_backfill_driver.rs
+@@ -11,9 +11,11 @@
+ 
+ /// This same retained owner is called again after an uncertain reply. Resources
+ /// and application locks remain held; no error or Drop signals writer release.
+-pub(in crate::direct_chat::archive_codec) struct OriginBackfillDriver {
++pub(in crate::direct_chat::archive_codec) struct OriginBackfillDriver<
++    Native = OrdinaryHistoryDomainBackfillRun,
++> {
+     _backend: Backend,
+-    native: OrdinaryHistoryDomainBackfillRun,
++    native: Native,
+     activity: archive_backfill::Original,
+ }
+ impl OriginBackfillDriver {
+@@ -87,3 +89,113 @@
+         result
+     }
+ }
++
++// This is a mode of the same original backfill driver/admission, not a second
++// native registry. The actual native operation is also retained by Resources.
++type SourceSlot =
++    Arc<Mutex<Option<codeswitch_orchestrator::ordinary_history::OrdinaryHistorySourceCensus>>>;
++impl OriginBackfillDriver {
++    pub(in crate::direct_chat::archive_codec) fn open_source_pages(
++        backend: &Backend,
++        owner: &Arc<NativeActivity>,
++        project: Uuid,
++    ) -> Result<OriginBackfillDriver<SourceSlot>> {
++        let OrdinaryHistoryMode::Frozen {
++            epoch,
++            manifest_digest,
++        } = backend
++            .service
++            .ordinary_history_mode(&backend.session)
++            .map_err(|e| e.to_string())?
++        else {
++            return Err("Original frozen archive migration is unavailable".into());
++        };
++        let mut activity = archive_backfill::Original::retain(
++            owner,
++            Scope::ArchiveBackfill {
++                project,
++                epoch,
++                manifest_digest,
++            },
++            &backend.service,
++            &backend.session,
++            &backend.blobs,
++            &backend._application_lock,
++        )?;
++        // Admission and original slot custody precede native opening. A failed
++        // open leaves None held; a replacement driver cannot adopt/remint it.
++        let slot = activity.retain_source_slot()?;
++        let retained = Backend {
++            service: Arc::clone(&backend.service),
++            session: Arc::clone(&backend.session),
++            blobs: Arc::clone(&backend.blobs),
++            workspace_root: backend.workspace_root.clone(),
++            _application_lock: backend
++                ._application_lock
++                .try_clone()
++                .map_err(|_| "Application ownership is unavailable")?,
++        };
++        #[cfg(test)]
++        source_tests::before_slot_lock(&slot);
++        let mut original = slot
++            .lock()
++            .map_err(|_| "Original source census is unavailable")?;
++        if original.is_some() {
++            return Err("Original source census is already occupied".into());
++        }
++        #[cfg(test)]
++        source_tests::before_native_open();
++        let native = retained
++            .service
++            .open_ordinary_history_source_census(&retained.session, &retained.blobs, project)
++            .map_err(|e| e.to_string())?;
++        // Store the actual run before the fallible ledger/scope postcheck.
++        // Error/poison retains its fixed original recipe in Resources.
++        *original = Some(native);
++        #[cfg(test)]
++        source_tests::after_native_install(&activity);
++        activity.verify_source(original.as_ref().expect("installed original").progress())?;
++        drop(original);
++        Ok(OriginBackfillDriver {
++            _backend: retained,
++            native: slot,
++            activity,
++        })
++    }
++}
++impl OriginBackfillDriver<SourceSlot> {
++    pub(in crate::direct_chat::archive_codec) fn source_progress(
++        &self,
++    ) -> Result<codeswitch_storage::ordinary_archive::ArchiveSourceCensusProgress> {
++        self.activity.verify_source_slot(&self.native)?;
++        let slot = self
++            .native
++            .lock()
++            .map_err(|_| "Original source census is unavailable")?;
++        let native = slot
++            .as_ref()
++            .ok_or("Original source census is unavailable")?;
++        self.activity.verify_source(native.progress())?;
++        Ok(native.progress().clone())
++    }
++    pub(in crate::direct_chat::archive_codec) fn step_source_pages(
++        &mut self,
++    ) -> Result<codeswitch_storage::ordinary_archive::ArchiveSourceCensusStep> {
++        self.activity.verify_source_slot(&self.native)?;
++        let mut slot = self
++            .native
++            .lock()
++            .map_err(|_| "Original source census is unavailable")?;
++        let native = slot
++            .as_mut()
++            .ok_or("Original source census is unavailable")?;
++        self.activity.before_source_step(native.progress())?;
++        let result = native.step().map_err(|e| e.to_string());
++        self.activity.verify_source(native.progress())?;
++        result
++    }
++}
++
++#[cfg(test)]
++#[path = "direct_chat_archive_source_census_tests.rs"]
++mod source_tests;
+--- a/apps/desktop/src-tauri/src/native_activity_archive_backfill.rs
++++ b/apps/desktop/src-tauri/src/native_activity_archive_backfill.rs
+@@ -7,6 +7,9 @@
+ use crate::application_lock::ApplicationLockLease;
+ use codeswitch_orchestrator::{execution::CoreSession, service::CoordinatorService};
+ use codeswitch_storage::{ordinary_archive::ArchiveDomainBackfillProgress, BlobStore};
++
++pub(crate) type SourceCensusSlot =
++    Arc<Mutex<Option<codeswitch_orchestrator::ordinary_history::OrdinaryHistorySourceCensus>>>;
+ 
+ pub(crate) struct Original {
+     ticket: Ticket,
+@@ -38,6 +41,83 @@
+             resources,
+             scope,
+         })
++    }
++
++    /// Retain the actual source run slot in this family's original Resources
++    /// before opening any source. The OnceLock also spends the only open.
++    pub(crate) fn retain_source_slot(&mut self) -> Result<SourceCensusSlot> {
++        let mut inner = self.ticket.owner.lock()?;
++        self.ticket.exact(&mut inner)?;
++        // Frozen source ranges are application-wide. A different project key
++        // must not allocate another cache or bypass a lost source operation.
++        if inner.resources.iter().any(|((family, _), resource)| {
++            *family == Family::ArchiveBackfill && resource.archive_source_census.get().is_some()
++        }) {
++            return Err(UNAVAILABLE.into());
++        }
++        let slot = Arc::new(Mutex::new(None));
++        next(&mut inner)?;
++        self.resources
++            .archive_source_census
++            .set(Arc::clone(&slot))
++            .map_err(|_| UNAVAILABLE)?;
++        Ok(slot)
++    }
++    #[cfg(test)]
++    pub(crate) fn poison_source_ledger_for_test(&self) {
++        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++            let _original = self.ticket.owner.inner.lock().unwrap();
++            panic!("disposable census ledger poison");
++        }));
++    }
++    pub(crate) fn verify_source_slot(&self, slot: &SourceCensusSlot) -> Result<()> {
++        if !self
++            .resources
++            .archive_source_census
++            .get()
++            .is_some_and(|original| Arc::ptr_eq(original, slot))
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        Ok(())
++    }
++    fn bound_source(
++        &self,
++        inner: &mut Inner,
++        progress: &codeswitch_storage::ordinary_archive::ArchiveSourceCensusProgress,
++    ) -> Result<()> {
++        if self.scope
++            != (Scope::ArchiveBackfill {
++                project: progress.project_id,
++                epoch: progress.epoch,
++                manifest_digest: progress.manifest_digest.clone(),
++            })
++            || !self.ticket.exact(inner)?.attempted
++            || !inner
++                .resources
++                .get(&(Family::ArchiveBackfill, self.ticket.original))
++                .is_some_and(|r| Arc::ptr_eq(r, &self.resources))
++            || self.resources.archive_source_census.get().is_none()
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        Ok(())
++    }
++    pub(crate) fn verify_source(
++        &self,
++        progress: &codeswitch_storage::ordinary_archive::ArchiveSourceCensusProgress,
++    ) -> Result<()> {
++        let mut inner = self.ticket.owner.lock()?;
++        self.bound_source(&mut inner, progress)
++    }
++    pub(crate) fn before_source_step(
++        &mut self,
++        progress: &codeswitch_storage::ordinary_archive::ArchiveSourceCensusProgress,
++    ) -> Result<()> {
++        let mut inner = self.ticket.owner.lock()?;
++        self.bound_source(&mut inner, progress)?;
++        next(&mut inner)?;
++        Ok(())
+     }
+ 
+     fn bound(&self, inner: &mut Inner, progress: &ArchiveDomainBackfillProgress) -> Result<()> {
+--- a/crates/storage/src/execution_receipts_original_companion.rs
++++ b/crates/storage/src/execution_receipts_original_companion.rs
+@@ -12,10 +12,65 @@
+     projection: &Projection,
+     charge: &mut impl FnMut(usize) -> Result<()>,
+ ) -> Result<()> {
++    authenticate_write(
++        c,
++        key,
++        primary,
++        command,
++        (companion, false),
++        projection,
++        charge,
++    )
++}
++
++/// Fixed native census read only. The selected primary must itself be present
++/// in the protected original's complete write footprint. No recipe/writer is
++/// constructed, and no baseline or inventory-only fallback is accepted.
++pub(crate) fn authenticate_primary(
++    c: &Connection,
++    key: &[u8; 32],
++    primary: &str,
++    command: &str,
++    projection: &Projection,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<()> {
++    authenticate_write(
++        c,
++        key,
++        primary,
++        command,
++        (primary, true),
++        projection,
++        charge,
++    )
++}
++
++/// Preflight the exact original/inventory rows used by a historical read.
++/// This is byte accounting only; it neither authenticates the original nor
++/// requires its primary to remain the current projection.
++pub(crate) fn charge_original(
++    c: &Connection,
++    primary: &str,
++    command: &str,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<()> {
++    archive_exclusion::charge_private(c, primary, command, false, charge)
++}
++
++fn authenticate_write(
++    c: &Connection,
++    key: &[u8; 32],
++    primary: &str,
++    command: &str,
++    selected: (&str, bool),
++    projection: &Projection,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<()> {
++    let (companion, is_primary) = selected;
+     validate_id(primary)?;
+     validate_id(command)?;
+     validate_id(companion)?;
+-    if primary == companion
++    if (primary == companion) != is_primary
+         || private_key(primary)
+         || private_key(companion)
+         || private_command(command)
+@@ -62,7 +117,7 @@
+         .iter()
+         .find(|write| write.key == companion)
+         .ok_or(Error::IntegrityFailed)?;
+-    if write.primary
++    if write.primary != is_primary
+         || write.after_revision != projection.revision
+         || write.value_digest != footprint::value_digest(&projection.value)?
+     {
+--- a/apps/desktop/src-tauri/src/native_activity_resources.rs
++++ b/apps/desktop/src-tauri/src/native_activity_resources.rs
+@@ -260,6 +260,8 @@
+     _application_lock: ApplicationLockLease,
+     _scope: Scope,
+     pub(super) archive_publications_ready: std::sync::atomic::AtomicBool,
++    pub(super) archive_source_census:
++        std::sync::OnceLock<super::archive_backfill::SourceCensusSlot>,
+     pub(super) archive_publications:
+         std::sync::OnceLock<Arc<Mutex<crate::direct_chat::ArchivePendingPublications>>>,
+ }
+@@ -325,6 +327,7 @@
+             _application_lock: application_lock.try_clone().map_err(|_| UNAVAILABLE)?,
+             _scope: Scope::Startup,
+             archive_publications: std::sync::OnceLock::new(),
++            archive_source_census: std::sync::OnceLock::new(),
+             archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
+         }))
+     }
+@@ -401,6 +404,7 @@
+             _application_lock: application_lock.try_clone().map_err(|_| UNAVAILABLE)?,
+             _scope: scope,
+             archive_publications: std::sync::OnceLock::new(),
++            archive_source_census: std::sync::OnceLock::new(),
+             archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
+         });
+         next(&mut inner)?;
