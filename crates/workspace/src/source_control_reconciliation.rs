@@ -365,20 +365,9 @@ fn worktree_once(
         }
     }
     if let Some(branch) = &result.branch {
-        if common
-            .read("packed-refs", 1024 * 1024)
-            .map_err(|_| ScmError::Changed)?
-            .is_some()
-        {
-            return Err(ScmError::Invalid(
-                "Packed worktree branch refs are unavailable to this bounded inspector".into(),
-            ));
-        }
-        result.head = common
-            .read(&format!("refs/heads/{branch}"), 1024)
-            .map_err(|_| ScmError::Changed)?
-            .map(|v| line(&v.0))
-            .transpose()?;
+        result.head = crate::git_refs::local_branch(&common, &format!("refs/heads/{branch}"))
+            .map_err(|error| ScmError::Invalid(error_summary(error)))?
+            .map(|oid| oid.to_string());
     }
     if let Some(head) = &result.head {
         git2::Oid::from_str(head).map_err(|_| ScmError::Protocol)?;

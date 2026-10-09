@@ -129,33 +129,7 @@ pub(super) fn head(
                 "HEAD must name a local branch or commit".into(),
             ));
         }
-        if let Some((value, _)) = root.read(reference, 1024)? {
-            Some(oid(&value)?)
-        } else {
-            let mut found = None;
-            if let Some((packed, _)) = root.read("packed-refs", 1024 * 1024)? {
-                for line in std::str::from_utf8(&packed)
-                    .map_err(|_| Error::Integrity)?
-                    .lines()
-                {
-                    if line.is_empty() || line.starts_with(['#', '^']) {
-                        continue;
-                    }
-                    let (id, name) = line.split_once(' ').ok_or(Error::Integrity)?;
-                    if !git2::Reference::is_valid_name(name) {
-                        return Err(Error::Integrity);
-                    }
-                    let id = oid(id.as_bytes())?;
-                    if name == reference {
-                        if found.is_some() {
-                            return Err(Error::Integrity);
-                        }
-                        found = Some(id);
-                    }
-                }
-            }
-            found
-        }
+        crate::git_refs::local_branch(root, reference)?
     } else {
         Some(oid(&bytes)?)
     };
