@@ -220,7 +220,7 @@ int codeswitch_fileport_probe_parent(const char *executable, int mode) {
     if (error) { return release_receiver(receiver, 1) ? 16 : 27; }
     union probe_receive buffer = {0};
     mach_msg_header_t *header = (mach_msg_header_t *)buffer.bytes;
-    error = mach_msg(header, MACH_RCV_MSG | MACH_RCV_TIMEOUT |
+    error = mach_msg(header, MACH_RCV_MSG | MACH_RCV_TIMEOUT | MACH_RCV_LARGE |
         MACH_RCV_TRAILER_TYPE(MACH_MSG_TRAILER_FORMAT_0) |
         MACH_RCV_TRAILER_ELEMENTS(MACH_RCV_TRAILER_AUDIT),
         0, sizeof(buffer), receiver, CS_PROBE_WAIT_MS, MACH_PORT_NULL);
@@ -230,8 +230,13 @@ int codeswitch_fileport_probe_parent(const char *executable, int mode) {
     struct socket_fdinfo before, after;
     int reaped = 0;
     if (error != KERN_SUCCESS) {
-        result = error == MACH_RCV_TIMED_OUT ? 31 :
-                 error == MACH_RCV_TOO_LARGE ? 32 : 33;
+        result = error == MACH_RCV_TIMED_OUT ? 31 : 33;
+        if (error == MACH_RCV_TOO_LARGE) {
+            /* RCV_LARGE returns only the required inline size here; no body or
+             * sender is authenticated. Never resize, retry or accept this
+             * message. Cleanup destroys the still-queued message and rights. */
+            result = header->msgh_size == sizeof(struct probe_message) ? 44 : 45;
+        }
         goto done;
     }
     /* Fixed stage diagnostics only: no raw message, process, port or socket
