@@ -216,3 +216,48 @@ fn codex_stop_waits_for_late_interrupt_ack_without_relisting() {
         1
     );
 }
+
+#[test]
+fn codex_stop_before_original_turn_ack_keeps_uncertain_writer_and_never_replays() {
+    let f = Fixture::held("hold-before-turn-ack");
+    let request = f.request("Wait for an original acknowledgment", None);
+    let chat = f
+        .service
+        .send(request.clone())
+        .unwrap()
+        .conversation
+        .unwrap();
+    // The real fixture consumed the complete original turn/start frame, but
+    // deliberately publishes no turn identity or terminal evidence.
+    f.until(|| f.root.join("unacknowledged-turn").exists().then_some(()));
+    f.service
+        .stop(StopRequest {
+            project_id: f.project.clone(),
+            conversation_id: chat.id.clone(),
+            turn_id: chat.turns[0].id.clone(),
+        })
+        .unwrap();
+    let done = f.wait(&chat.id);
+    assert_eq!(
+        done.turns[0].phase,
+        Phase::Interrupted,
+        "{:?}",
+        done.turns[0].error
+    );
+    assert!(done.turns[0].error.is_some());
+    let recovered = f.service.send(request).unwrap().conversation.unwrap();
+    assert_eq!(recovered.turns[0].id, chat.turns[0].id);
+    assert_eq!(recovered.turns.len(), 1);
+    for conversation in [None, Some(chat.id)] {
+        assert!(f
+            .service
+            .send(f.request("No replacement after unacknowledged input", conversation))
+            .unwrap()
+            .error
+            .is_some());
+    }
+    assert_eq!(fs::read_to_string(f.root.join("calls")).unwrap(), "x");
+    let methods = fs::read_to_string(f.root.join("methods")).unwrap();
+    assert!(!methods.contains("turn/interrupt"));
+    assert!(!methods.contains("thread/resume"));
+}
