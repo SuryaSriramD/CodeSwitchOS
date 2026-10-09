@@ -16,7 +16,7 @@ fn fixture() -> (tempfile::TempDir, CoordinatorService, CoreSession, Uuid) {
 fn fence(service: &CoordinatorService, project: Uuid, state: &str) {
     service.store.commit_with_inventory(&project_lifecycle_key(project),0,&Uuid::new_v4().to_string(),
         &serde_json::json!({"schema_version":1,"project_id":project,"generation":1,"state":state}),
-        &[],&[],&[],&CommitInventory::project(project.to_string(),0)).unwrap();
+        &[],&[],&[],&CommitInventory::project(&project.to_string(),0)).unwrap();
 }
 #[test]
 fn original_mutation_gate_refuses_every_lifecycle_replacement_and_stale_core() {

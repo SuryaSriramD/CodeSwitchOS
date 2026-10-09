@@ -32,7 +32,7 @@ fn caps() -> BundleCompatibilityObservation {
         activated_journal_format: 3,
         recognized_journal_formats: vec![2, 3],
         ordinary_activation_supported: false,
-        runner_protocols: vec![3, 4, 5, 6, 7, 8],
+        runner_protocols: vec![3, 4, 5, 6, 7, 8, 9],
     };
     let mut helper = application.clone();
     helper.schema_min = 0;

@@ -939,3 +939,7 @@ os._exit(0)
         assert!(NativeRunner::spawn(&spec).is_err());
     }
 }
+
+#[path = "runner_retained_observation.rs"]
+mod retained_observation;
+pub use retained_observation::{RetainedExitObservation, RetainedProcessObservation};

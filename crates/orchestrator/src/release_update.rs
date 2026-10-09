@@ -85,6 +85,9 @@ mod staging_tests;
 #[cfg(test)]
 mod tests;
 
-// Passive parser tests only until the retained installed verifier is integrated.
-#[cfg(test)]
+mod installed_identity;
 mod installed_identity_resource;
+mod installed_image;
+pub use installed_identity::{
+    InstalledIdentityVerifier, InstalledReleaseObservation, VerifiedInstalledRelease,
+};

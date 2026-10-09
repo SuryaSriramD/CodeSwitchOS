@@ -16,7 +16,7 @@ fn actual() -> BundleCompatibilityObservation {
         activated_journal_format: 3,
         recognized_journal_formats: vec![2, 3],
         ordinary_activation_supported: false,
-        runner_protocols: vec![3, 4, 5, 6, 7, 8],
+        runner_protocols: vec![3, 4, 5, 6, 7, 8, 9],
     };
     BundleCompatibilityObservation {
         format: 1,

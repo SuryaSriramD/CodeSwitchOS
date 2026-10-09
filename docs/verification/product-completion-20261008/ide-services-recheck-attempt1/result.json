@@ -1,0 +1,14 @@
+{
+  "command": [
+    "pnpm",
+    "test:ide-services"
+  ],
+  "startedAt": "2026-10-09T07:43:09.124Z",
+  "finishedAt": "2026-10-09T07:43:29.150Z",
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "status": "passed",
+  "sourceStable": true,
+  "logSha256": "1f9ef1052ce4f5150a5ff32f0661c7cc8ddb2dc4c4f5c9c71b74f5d80612cac0"
+}

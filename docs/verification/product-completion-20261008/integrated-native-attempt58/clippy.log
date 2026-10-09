@@ -1,0 +1,52 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling find-msvc-tools v0.1.12
+   Compiling shlex v2.0.1
+   Compiling cc v1.4.6
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.13s
+Private runner staged: e1825de2bdca31b86a1d3c9466448f241dc678362f1c5dead83dc658dc29d1fa
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0308]: mismatched types
+   --> crates/orchestrator/src/project_lifecycle_materialization_tests.rs:19:47
+    |
+ 19 |         &[],&[],&[],&CommitInventory::project(project.to_string(),0)).unwrap();
+    |                      ------------------------ ^^^^^^^^^^^^^^^^^^^ expected `&str`, found `String`
+    |                      |
+    |                      arguments to this function are incorrect
+    |
+note: associated function defined here
+   --> crates/storage/src/inventory.rs:118:12
+    |
+118 |     pub fn project(project: &str, events: usize) -> Self {
+    |            ^^^^^^^
+help: consider borrowing here
+    |
+ 19 |         &[],&[],&[],&CommitInventory::project(&project.to_string(),0)).unwrap();
+    |                                               +
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `codeswitch-orchestrator` (lib test) due to 1 previous error

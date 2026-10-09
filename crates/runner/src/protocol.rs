@@ -17,6 +17,8 @@ pub const RELEASE_DOWNLOAD_PROTOCOL_VERSION: u32 = 6;
 pub const RELEASE_PREPARATION_PROTOCOL_VERSION: u32 = 7;
 /// Fixed verification of a captured previous bundle; never installation.
 pub const RELEASE_PRESERVATION_PROTOCOL_VERSION: u32 = 8;
+/// Fixed installed-release verification; never artifact, inference or install authority.
+pub const RELEASE_INSTALLED_IDENTITY_PROTOCOL_VERSION: u32 = 9;
 pub const MAX_CONTROL_FRAME_BYTES: usize = 64 * 1024;
 pub const MAX_RESULT_FRAME_BYTES: usize = 128 * 1024;
 pub const MAX_CAPTURE_BYTES: usize = 64 * 1024;
@@ -31,6 +33,15 @@ pub const MAX_PENDING_RESULT_FRAMES: usize = 256;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 pub enum RunnerScope {
+    ReleaseInstalledIdentity {
+        #[serde(rename = "requestId")]
+        request_id: Uuid,
+        #[serde(rename = "sourceDigest")]
+        source_digest: [u8; 32],
+        #[serde(rename = "identityDigest")]
+        identity_digest: [u8; 32],
+        step: u8,
+    },
     ReleasePreservation {
         #[serde(rename = "requestId")]
         request_id: Uuid,
@@ -344,6 +355,9 @@ impl RunnerLaunch {
     pub fn validate(&self) -> Result<(), ProtocolError> {
         self.binding.validate()?;
         let supported = match self.binding.scope {
+            RunnerScope::ReleaseInstalledIdentity { .. } => {
+                RELEASE_INSTALLED_IDENTITY_PROTOCOL_VERSION
+            }
             RunnerScope::ReleasePreservation { .. } => RELEASE_PRESERVATION_PROTOCOL_VERSION,
             RunnerScope::ReleasePreparation { .. } => RELEASE_PREPARATION_PROTOCOL_VERSION,
             RunnerScope::ReleaseDownload { .. } => RELEASE_DOWNLOAD_PROTOCOL_VERSION,
@@ -391,6 +405,20 @@ impl RunnerCommand {
 impl RunnerBinding {
     fn validate(&self) -> Result<(), ProtocolError> {
         let invalid_identity = match self.scope {
+            RunnerScope::ReleaseInstalledIdentity {
+                request_id,
+                source_digest,
+                identity_digest,
+                step,
+            } => {
+                request_id.is_nil()
+                    || source_digest == [0; 32]
+                    || identity_digest == [0; 32]
+                    || step >= 6
+                    || !self.run_id.is_nil()
+                    || !self.action_id.is_nil()
+                    || !self.dispatch_id.is_nil()
+            }
             RunnerScope::ReleasePreservation {
                 request_id,
                 manifest_digest,
@@ -906,3 +934,7 @@ mod startup_stage_tests {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "release_installed_identity_tests.rs"]
+mod release_installed_identity_tests;

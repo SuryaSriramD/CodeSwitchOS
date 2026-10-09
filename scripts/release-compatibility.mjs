@@ -11,7 +11,7 @@ const exactName = (bytes, value) => bytes.subarray(0, value.length).equals(Buffe
 const bound = (value, maximum) => { if (value > BigInt(maximum)) throw bad(); return Number(value); };
 function decodeStamp(bytes, kind, uuid) {
   const count = bytes[40], min = bytes.readUInt32LE(20), max = bytes.readUInt32LE(24), indexed = bytes.readUInt32LE(28), mask = bytes.readBigUInt64LE(32);
-  if (!bytes.subarray(0, 16).equals(MAGIC) || bytes[16] !== (kind === 'application' ? 1 : 2) || bytes[17] !== 0 || bytes[18] !== 1 || bytes[19] !== 0 || count < 1 || count > 32 || !bytes.subarray(41 + count, 73).every(v => v === 0) || !bytes.subarray(89).every(v => v === 0) || mask !== 504n) throw bad();
+  if (!bytes.subarray(0, 16).equals(MAGIC) || bytes[16] !== (kind === 'application' ? 1 : 2) || bytes[17] !== 0 || bytes[18] !== 1 || bytes[19] !== 0 || count < 1 || count > 32 || !bytes.subarray(41 + count, 73).every(v => v === 0) || !bytes.subarray(89).every(v => v === 0) || mask !== 1016n) throw bad();
   const defaultFormat = bytes.readUInt32LE(73), activatedFormat = bytes.readUInt32LE(77), readers = bytes.readBigUInt64LE(81);
   if (kind === 'application' ? min !== 1 || max < min || indexed === 0 || defaultFormat !== 2 || activatedFormat !== 3 || readers !== 12n : min !== 0 || max !== 0 || indexed !== 0 || defaultFormat !== 0 || activatedFormat !== 0 || readers !== 0n) throw bad();
   const text = bytes.subarray(41, 41 + count).toString('utf8');

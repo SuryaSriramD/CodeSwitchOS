@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { releaseIdentity, identityResourcePath, initializeReleaseIdentityResource, produceReleaseIdentityResource, readReleaseIdentityDescriptor } from './release-identity.mjs';
 const version = { major: 0, minor: 1, patch: 0 };
 const descriptor = () => ({ format: 1, releaseSequence: 12, channel: 'local_beta', version });
-const caps = uuid => ({ version, buildUuid: uuid.repeat(16), runnerProtocols: [3, 4, 5, 6, 7, 8] });
+const caps = uuid => ({ version, buildUuid: uuid.repeat(16), runnerProtocols: [3, 4, 5, 6, 7, 8, 9] });
 test('packaging identity agrees with native fixture but never includes rollout or authority', async () => {
   const expected = JSON.parse(await readFile(new URL('../docs/fixtures/release-identity-v1.json', import.meta.url)));
   assert.deepEqual(releaseIdentity(descriptor(), caps('01'), caps('02')), expected);
@@ -47,7 +47,7 @@ function binary(kind) {
   u(32, 0x1b); u(36, 24); b.fill(kind === 1 ? 1 : 2, 40, 56);
   u(56, 0x19); u(60, 152); b.write('__DATA_CONST', 64); w(96, 256); w(104, 256); u(120, 1);
   b.write(kind === 1 ? '__csapp' : '__csrun', 128); b.write('__DATA_CONST', 144); w(168, 128); u(176, 256);
-  b.write('CSWBUILD-CAPS-V1', 256); b[272] = kind; b[274] = 1; w(288, 504); b[296] = 5; b.write('0.1.0', 297);
+  b.write('CSWBUILD-CAPS-V1', 256); b[272] = kind; b[274] = 1; w(288, 1016); b[296] = 5; b.write('0.1.0', 297);
   if (kind === 1) { u(276, 1); u(280, 9); u(284, 2); u(329, 2); u(333, 3); w(337, 12); }
   return b;
 }

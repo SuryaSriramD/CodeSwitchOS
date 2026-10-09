@@ -1,0 +1,182 @@
+{
+  "command": [
+    "pnpm",
+    "check"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ pnpm test:packaging && pnpm typecheck && pnpm test && pnpm test:ide-services && pnpm build
+$ node --test scripts/runner-packaging.test.mjs scripts/release-evidence.test.mjs scripts/qualification-run.test.mjs scripts/editor-host.test.mjs scripts/native-environment.test.mjs scripts/release-archive-preflight.test.mjs scripts/release-compatibility.test.mjs scripts/release-candidate.test.mjs scripts/release-identity.test.mjs
+✔ primary RPC retains the real port and relays unchanged buffers with transfer lists (1.892583ms)
+✔ opaque parent origins normalize outbound addressing without weakening admission (0.258333ms)
+✔ RPC permits a full 8 MiB frame, then fails closed on an oversized frame (0.185417ms)
+✔ RPC byte-rate is shared across directions and never drops or delays excess frames (0.121542ms)
+✔ RPC frame rate uses a rolling second and admits new frames only after expiry (7.167166ms)
+✔ unexpected structured RPC data or extra transferred ports closes the boundary (0.231917ms)
+✔ ordinary controls remain limited to 512 KiB independently of RPC (0.533333ms)
+✔ trusted initialization preserves the Map and its transferred ports (0.159958ms)
+✔ nested worker ports are preserved while duplicate IDs fail closed (0.121041ms)
+✔ shutdown fences ports and handlers before ACK and ignores queued worker creation (0.147833ms)
+✔ shutdown before bootstrap is acknowledged and permanently prevents bootstrap revival (0.068083ms)
+✔ foreign windows cannot bootstrap or stop the host and pagehide stops everything (0.07925ms)
+✔ additional primary ports cannot bypass the proxy or revive a stopped host (0.065416ms)
+✔ generated artifacts match pinned bootstrap and exact inline-script CSP hash (188.715958ms)
+✔ a trusted stop remains available when the control traffic budget is saturated (0.792042ms)
+✔ malformed bootstrap and queued nested ports are closed without worker revival (0.101375ms)
+✔ real MessageChannels transfer and detach binary RPC frames in both directions (17.86075ms)
+✔ independent checkouts use separate stable caches, including nested invocation and path aliases (11.270875ms)
+✔ explicit target/toolchain environment is retained without changing the caller (0.138792ms)
+✔ non-macOS builds keep Cargo default target selection (0.060167ms)
+✔ only known, distinct suites are selected; serial native includes desktop and retains all failures (0.742542ms)
+✔ records all independent results, hashes logs, and refuses to overwrite a prior attempt (29.348041ms)
+✔ source drift stops subsequent commands and prevents passing qualification (15.195334ms)
+✔ interruption cannot become success even if the child reports exit zero (25.465458ms)
+✔ signal before startup runs no command and records explicit not-run results (12.226333ms)
+✔ preserves in-progress evidence if recorder fails before a completed result (25.508625ms)
+✔ rejects source paths and parent symlink redirection before executing (9.160958ms)
+✔ actual child records stdout/stderr, nonzero exit and startup failure without a shell (64.472959ms)
+✔ plain bundle compatibility is read-only and never publication authority (15.516541ms)
+✔ links are rejected rather than silently copied or omitted (14.968208ms)
+✔ traversal, alternate roots, Unicode and unrepresentable USTAR names are rejected (0.2525ms)
+✔ actual candidate packs deterministic plain USTAR and exact unsigned handoff, never publication authority (141.446709ms)
+✔ USTAR long names use bounded prefix fields and unsupported names never truncate (0.261833ms)
+✔ file links and case aliases are refused without output reservation (19.066209ms)
+✔ changed original file content leaves a partial exclusive archive and cannot retry/adopt it (6.276667ms)
+✔ lost successful reply recovers only read-only unsigned status and never overwrites the original destination (34.687417ms)
+✔ stale passive resource, changed source and changed evidence references refuse before output effects (15.596625ms)
+✔ exact schema2 byte order matches the shared native fixture and metadata cannot smuggle credentials or unsafe numbers (0.471708ms)
+✔ candidate channel and sequence must match the exact pre-sign bundle identity (19.878917ms)
+✔ output inside the bundle is refused and incomplete or forged status never grants execution (4.017584ms)
+✔ passive binary parser binds independent app/helper UUIDs and explicit unsupported activation (2.591458ms)
+✔ architecture, load-command, range and section bounds fail closed before large allocations (0.461292ms)
+✔ missing/duplicate identities and foreign capability sections are rejected (0.168959ms)
+✔ unknown flags, reserved bytes, versions and active ordinary claims are not accepted (0.334834ms)
+✔ exclusive resource generation matches actual artifacts and reset removes stale claims (34.832375ms)
+✔ symlink/hardlink artifacts never become packaging compatibility inputs (11.360083ms)
+✔ missing binary never silently reuses a previously generated resource (37.243166ms)
+✔ evidence detects modified, deleted and untracked source while excluding generated and documentation changes (1746.366416ms)
+✔ source-scoped discovery retains every source category including untracked wire fixtures and lock files (673.58925ms)
+✔ evidence records symbolic link identity without reading its target (656.842041ms)
+✔ schema 2 captures exact checkout, lockfiles, and declared and observed tools without remote credentials (389.83975ms)
+✔ branch and commit changes invalidate captured identity even when source bytes are unchanged (1419.861625ms)
+✔ staged identity and renamed paths are captured without line-oriented Git parsing (1067.649125ms)
+✔ lockfile and Rust toolchain changes invalidate the source content digest (1036.461416ms)
+✔ shared wire fixtures invalidate evidence while prose and metadata sidecars do not (1038.9105ms)
+✔ both source captures and their provenance are validated before comparison (371.467792ms)
+✔ historical schema-1 snapshots retain source-only semantics but cannot issue new attestations (707.045166ms)
+✔ check validation requires real scope and evidence shape, without imposing suite counts (0.874959ms)
+✔ manifest verification rehashes receipts and optionally the exact application (365.233875ms)
+✔ missing, changed and uncaptured receipt files cannot substantiate manifest checks (365.244375ms)
+✔ receipt symlinks cannot escape the repository or substitute for a captured regular file (365.611166ms)
+✔ installed acceptance cannot be carried from a different candidate and signature evidence is mandatory (366.682042ms)
+✔ schema-1 manifests remain verifiable with explicit historical limitations (369.180375ms)
+✔ CLI attests an ad-hoc signed fixture and keeps unperformed installed acceptance explicit (2127.313292ms)
+✔ packaging identity agrees with native fixture but never includes rollout or authority (5.721ms)
+✔ explicit descriptor rejects inferred channels, unsafe sequence and mismatched binaries (0.236833ms)
+✔ development preparation and explicit reset remove any stale release identity (21.36075ms)
+✔ ordinary native test or development resource discovery never rewrites an existing release identity (24.441291ms)
+✔ failed explicit binary preparation preserves only the unprovisioned placeholder (17.19375ms)
+✔ actual passive parser and explicit producer match the shared resource bytes (27.929792ms)
+✔ descriptor is bounded regular no-follow input, with no alias or directory reads (14.066375ms)
+✔ scoped native owner tests prepare their watchdog independently of desktop staging (1.002959ms)
+✔ only desktop compilation prepares the helper; test-program arguments have no authority (0.1245ms)
+✔ workspace, desktop package identities and globs cannot bypass staging (0.085167ms)
+✔ runner target is explicit and its output never aliases the staged executable (1.215041ms)
+✔ Cargo target-directory precedence remains relative to invocation directory (0.263291ms)
+✔ Tauri debug and release, Cargo shorthand and bench choose the matching profile (0.383709ms)
+✔ explicit target forms and toolchain select the helper without shell interpolation (0.247583ms)
+✔ unsupported target/profile and ambiguous Tauri pass-through fail before staging (0.388958ms)
+✔ atomic staging records the copied bytes and avoids replacing an identical helper (21.853916ms)
+✔ invalid source preserves the last staged helper and rejects a symlink source (11.225708ms)
+✔ destination symlink is replaced without changing its referent (17.114542ms)
+✔ unsafe staging directory and failed replacement leave no temporary files (10.341084ms)
+✔ interrupted preparation cannot continue after a child exits successfully (820.3745ms)
+ℹ tests 84
+ℹ suites 0
+ℹ pass 84
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13186.041584
+$ pnpm --filter @codeswitchos/desktop typecheck
+$ tsc --noEmit
+$ pnpm --filter @codeswitchos/desktop test
+$ vitest run
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+
+ Test Files  185 passed (185)
+      Tests  2614 passed | 1 skipped (2615)
+   Start at  13:08:32
+   Duration  141.65s (transform 3.50s, setup 36.36s, import 26.64s, tests 130.29s, environment 68.82s)
+
+$ pnpm --filter @codeswitchos/desktop test:ide-services
+$ node --test src-tauri/resources/ide/*.test.cjs
+✔ Installed Rust LSP follows modules and renames against unsaved buffers without running project hooks (449.258875ms)
+✔ TypeScript follows tsconfig aliases and changes all references against unsaved snapshots (573.070208ms)
+✔ Named task streams output and completes with its exit code (371.081333ms)
+✖ Real js-debug hits a breakpoint, reports stack/variables and continues (271.97825ms)
+✖ TypeScript source maps bind a source breakpoint while launching emitted JavaScript (175.45475ms)
+✔ Named task pending evidence blocks another start while Stop and request replies stay responsive (302.7995ms)
+✔ lost ACK retransmits exact immutable metadata, never creates a second run (1.621542ms)
+✔ next observation waits for exact previous ACK and queue exhaustion stays pending (0.135416ms)
+✔ metadata identities, count and byte bounds fail before another launch (0.154ms)
+✔ task output resembling private frames remains encoded output data (0.348667ms)
+✔ original metadata retry preserves active and exhausted automatic retry budgets (0.213667ms)
+✔ metadata recovery advances only through exact ACKs without restarting the task (0.67625ms)
+✔ metadata recovery cannot expand the queue or revive a closed transport (0.103ms)
+✔ closed task control retains queued uncertainty and ignores late ACKs and captured timers (0.092625ms)
+✔ genuine helper exit after control EOF cannot emit metadata or restart delivery (0.24925ms)
+✔ closure during metadata send cannot install an automatic retry afterward (0.1145ms)
+✔ retains exact structured task identity and observed nonzero status independently of output (1.634ms)
+✔ signal termination keeps exitCode null and spawn failure never claims process start (0.277666ms)
+✔ never manufactures an exit status from a close-only observation (0.122708ms)
+✔ process observation does not wait for inherited output pipes to close (0.4745ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 18
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1799.147416
+
+✖ failing tests:
+
+test at src-tauri/resources/ide/services.test.cjs:10:1
+✖ Real js-debug hits a breakpoint, reports stack/variables and continues (271.97825ms)
+  Error: Debug adapter exited during startup
+      at Interface.<anonymous> (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/resources/ide/services.test.cjs:7:596)
+      at Interface.emit (node:events:508:20)
+      at [_onLine] [as _onLine] (node:internal/readline/interface:465:12)
+      at [_normalWrite] [as _normalWrite] (node:internal/readline/interface:647:22)
+      at Socket.ondata (node:internal/readline/interface:263:23)
+      at Socket.emit (node:events:508:20)
+      at addChunk (node:internal/streams/readable:564:12)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:515:3)
+      at Readable.push (node:internal/streams/readable:395:5)
+      at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+
+test at src-tauri/resources/ide/services.test.cjs:11:1
+✖ TypeScript source maps bind a source breakpoint while launching emitted JavaScript (175.45475ms)
+  Error: Debug adapter exited during startup
+      at Interface.<anonymous> (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri/resources/ide/services.test.cjs:7:596)
+      at Interface.emit (node:events:508:20)
+      at [_onLine] [as _onLine] (node:internal/readline/interface:465:12)
+      at [_normalWrite] [as _normalWrite] (node:internal/readline/interface:647:22)
+      at Socket.ondata (node:internal/readline/interface:263:23)
+      at Socket.emit (node:events:508:20)
+      at addChunk (node:internal/streams/readable:564:12)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:515:3)
+      at Readable.push (node:internal/streams/readable:395:5)
+      at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @codeswitchos/desktop@0.1.0 test:ide-services: `node --test src-tauri/resources/ide/*.test.cjs`
+Exit status 1
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.

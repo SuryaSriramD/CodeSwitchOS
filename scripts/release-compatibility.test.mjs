@@ -13,7 +13,7 @@ function fixture(kind) {
   bytes.write(kind === 'application' ? '__csapp' : '__csrun', 128); bytes.write('__DATA_CONST', 144); wide(168, 128); put(176, 256);
   bytes.write('CSWBUILD-CAPS-V1', 256); bytes[272] = kind === 'application' ? 1 : 2; bytes[274] = 1;
   if (kind === 'application') { put(276, 1); put(280, 7); put(284, 2); }
-  wide(288, 504); bytes[296] = 5; bytes.write('0.1.0', 297);
+  wide(288, 1016); bytes[296] = 5; bytes.write('0.1.0', 297);
   if (kind === 'application') { put(329, 2); put(333, 3); wide(337, 12); }
   return bytes;
 }
@@ -21,10 +21,18 @@ const parse = (bytes, kind = 'application') => parseCapabilities(bytes.length, k
 test('passive binary parser binds independent app/helper UUIDs and explicit unsupported activation', async () => {
   const app = await parse(fixture('application')), helper = await parse(fixture('helper'), 'helper');
   assert.equal(app.buildUuid, '01'.repeat(16)); assert.equal(helper.buildUuid, '02'.repeat(16));
-  assert.deepEqual(app.runnerProtocols, [3, 4, 5, 6, 7, 8]); assert.equal(app.schemaMax, 7); assert.equal(app.indexedRecordFormat, 2);
+  assert.deepEqual(app.runnerProtocols, [3, 4, 5, 6, 7, 8, 9]); assert.equal(app.schemaMax, 7); assert.equal(app.indexedRecordFormat, 2);
   assert.equal(helper.schemaMax, 0); assert.equal(app.ordinaryActivationSupported, false); assert.equal(helper.ordinaryActivationSupported, false);
   assert.equal(app.defaultJournalFormat, 2); assert.equal(app.activatedJournalFormat, 3); assert.deepEqual(app.recognizedJournalFormats, [2, 3]);
   const retained = fixture('application'); retained.writeUInt32LE(0x10000000, 192); assert.deepEqual(await parse(retained), app);
+});
+test('v9 exact protocol set refuses an older v8-only or unknown future helper', async () => {
+  for (const kind of ['application', 'helper']) {
+    for (const mask of [504n, 2040n]) {
+      const bytes = fixture(kind); bytes.writeBigUInt64LE(mask, 288);
+      await assert.rejects(parse(bytes, kind));
+    }
+  }
 });
 test('architecture, load-command, range and section bounds fail closed before large allocations', async () => {
   for (const [at, value] of [[0, 0xcafebabe], [4, 0x01000007], [12, 6], [16, 1025], [20, 1024 ** 2 + 1], [36, 16], [60, 144], [120, 2], [176, 32], [192, 1]]) {

@@ -56,7 +56,7 @@ fn passive_fields_bind_actual_native_constants_without_activation() {
         app.indexed_record_format,
         codeswitch_storage::ordinary_archive::INDEXED_RECORD_FORMAT
     );
-    assert_eq!(app.runner_protocols, vec![3, 4, 5, 6, 7, 8]);
+    assert_eq!(app.runner_protocols, vec![3, 4, 5, 6, 7, 8, 9]);
     assert!(!app.ordinary_activation_supported);
     assert_eq!(app.default_journal_format, 2);
     assert_eq!(app.activated_journal_format, 3);
@@ -68,6 +68,16 @@ fn passive_fields_bind_actual_native_constants_without_activation() {
     let mut retained = fixture(Kind::Application);
     put(&mut retained, 192, 0x1000_0000);
     assert_eq!(parse_bytes(&retained, Kind::Application).unwrap(), app);
+}
+#[test]
+fn exact_protocol_set_refuses_old_or_unknown_future_capabilities() {
+    for kind in [Kind::Application, Kind::Helper] {
+        for mask in [504u64, 2040] {
+            let mut bytes = fixture(kind);
+            wide(&mut bytes, 288, mask);
+            assert!(parse_bytes(&bytes, kind).is_err());
+        }
+    }
 }
 #[test]
 fn malformed_architecture_commands_and_sections_are_bounded() {
