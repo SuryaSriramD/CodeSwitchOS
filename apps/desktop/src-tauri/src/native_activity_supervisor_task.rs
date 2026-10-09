@@ -11,7 +11,7 @@ use std::{
         atomic::{AtomicBool, Ordering},
         mpsc, Weak,
     },
-    task::{Context, Poll, Wake, Waker},
+    task::{Context, Poll, Waker},
 };
 
 struct TaskState {
@@ -269,10 +269,6 @@ impl Drop for Run {
         }
     }
 }
-struct NoWake;
-impl Wake for NoWake {
-    fn wake(self: Arc<Self>) {}
-}
 impl Task {
     fn exact(&self, inner: &Inner) -> Result<()> {
         if !inner
@@ -305,8 +301,7 @@ impl Task {
                 .as_ref()
                 .is_some_and(|h| h.inner().is_finished())
         {
-            let waker = Waker::from(Arc::new(NoWake));
-            let mut cx = Context::from_waker(&waker);
+            let mut cx = Context::from_waker(Waker::noop());
             // One poll of an actual completed task, never block_on in a runtime.
             if let Poll::Ready(result) =
                 Pin::new(state.handle.as_mut().ok_or(UNAVAILABLE)?).poll(&mut cx)

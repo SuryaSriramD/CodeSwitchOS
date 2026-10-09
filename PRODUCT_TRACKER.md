@@ -6,6 +6,8 @@ Updated: 9 October 2026
 
 ## Current completion baseline
 
+Native attempt 66 on exact source `1357215` passed formatting and stopped at strict Clippy on a manually implemented no-op task waker. The polling code now uses the standard no-op waker without changing task custody or settlement. Source snapshots are unchanged; all runtime scopes remain **not run**. [Retained lint result](docs/verification/product-completion-20261008/integrated-native-attempt66/result.json).
+
 Native attempt 65 on exact source `5ad9b1c` passed formatting and stopped during strict compilation because the desktop release broker could not read its original Stop token through the existing private method. The correction exposes that read-only observation on the already-public cancellation type. Source snapshots are unchanged; all runtime suites remain **not run**. [Retained compile result](docs/verification/product-completion-20261008/integrated-native-attempt65/result.json).
 
 Native attempt 64 on exact source `65b49f8` stopped at formatting: the merged Claude/Responses test-module registrations needed canonical ordering. The correction changes no tests or behavior. Source snapshots are unchanged; strict Clippy and all runtime scopes remain **not run**. [Retained formatting result](docs/verification/product-completion-20261008/integrated-native-attempt64/result.json).

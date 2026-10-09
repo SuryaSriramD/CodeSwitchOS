@@ -1,0 +1,36 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.23s
+Private runner staged: 19fb6c14c8bf793a8edc573c8b09ff9ea250a5fe7d3df763860e7dff8e0e59ab
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error: manual implementation of a no-op waker
+   --> apps/desktop/src-tauri/src/native_activity_supervisor_task.rs:273:6
+    |
+273 | impl Wake for NoWake {
+    |      ^^^^
+    |
+    = help: use `std::task::Waker::noop()` instead
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#manual_noop_waker
+    = note: `-D clippy::manual-noop-waker` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_noop_waker)]`
+
+error: could not compile `codeswitch-desktop` (lib) due to 1 previous error
