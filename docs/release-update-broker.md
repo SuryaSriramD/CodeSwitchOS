@@ -43,3 +43,21 @@ dropped-controller retention/new-UUID refusal, missing-handle status spoofing,
 actual worker panic/poison, pre-start cancellation, foreign native resources and
 same-value/different-Core-Arc substitution. Native tests and installed operations
 have not run in this checkout; parent integration owns qualification.
+
+## Verification panel
+
+The native Settings panel offers verification, status refresh and cancellation
+only. Mount and remount issue a read; only an explicit click begins verification.
+The panel keeps the setup-owned UUID and spends its local start before invoking
+native code. A lost reply or an absent-looking later status cannot enable another
+start. Cancellation uses that original UUID even while start is pending, and its
+requested-only response supersedes a late start reply. Unknown wire stages,
+foreign UUIDs or positive execution/install flags fail closed. A failed status
+read cannot leave a stale start button enabled. Native paths, raw errors, digests
+and ownership details are excluded from the displayed model.
+
+The Settings placement is a separate central patch, gated on native transport and
+an available workspace snapshot. No startup side effect, install control or
+browser/demo verification fallback is introduced. The two isolated mock suites
+passed 26 cases, and targeted TypeScript checking passed on 2026-10-09. These
+checks do not qualify native installed verification or update eligibility.
