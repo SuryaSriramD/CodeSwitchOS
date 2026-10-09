@@ -3,6 +3,38 @@
 use super::*;
 use codeswitch_storage::CurrentReleaseCohort;
 
+impl InstalledIdentityVerifier<'static> {
+    /// Inert current-base planning for the original desktop-owned verifier.
+    /// This obtains the Store only from its retained native service, never from
+    /// a caller path or historical receipt. The supplied lease must be the
+    /// original pre-open base owner retained by that same desktop slot.
+    pub fn plan_for_current_base(
+        &mut self,
+        base: &codeswitch_storage::RetainedApplicationLockLease,
+    ) -> Result<super::super::UpdatePlan> {
+        let service = match &self.gate.store {
+            IdentityStore::Owned(service) => Arc::clone(service),
+            IdentityStore::Borrowed(_) => {
+                return Err(refusal(
+                    "planning requires the original native service owner",
+                ));
+            }
+        };
+        let store = &service.store;
+        let dispatch = store.dispatch_guard().map_err(persist)?;
+        let base = store
+            .release_base_with_dispatch(&dispatch, base)
+            .map_err(persist)?;
+        let cohort = store
+            .current_release_cohort(&dispatch, base)
+            .map_err(persist)?;
+        // The Arc above keeps this exact Store stable across the mutable
+        // verifier borrow. No Store getter or arbitrary callback is exposed.
+        self.verified_with_dispatch(&dispatch)?
+            .plan_with_cohort(&dispatch, &cohort, None)
+    }
+}
+
 impl IdentityGate<'_> {
     /// Joins the original current Core to storage's exact live base selection.
     /// This check alone says nothing about installed signatures or execution.

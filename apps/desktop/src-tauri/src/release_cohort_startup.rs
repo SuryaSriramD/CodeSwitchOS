@@ -1,0 +1,145 @@
+//! The actual startup worker's one enrollment attempt, before Store publication.
+//! Only current-open creation plus its original locked base can write. These
+//! outcomes retain an original identifier for recovery; they grant nothing.
+use super::StartupControl;
+use crate::application_lock::ApplicationLockLease;
+use codeswitch_storage::{DispatchGuard, ReleaseCohortEnrollment, ReleaseCohortObservation, Store};
+use uuid::Uuid;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum Stage {
+    #[default]
+    Uninspected,
+    Inspecting,
+    ExistingObserved,
+    Recorded,
+    RecoveredOriginal,
+    Unavailable,
+    RecoveryRequired,
+}
+
+/// Private historical status, never input to CurrentReleaseCohort or a planner.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) struct Observation {
+    pub(super) stage: Stage,
+    pub(super) request: Option<Uuid>,
+}
+
+impl StartupControl {
+    /// Called synchronously by the original startup worker after its guarded
+    /// opening boundary and before moving Store into CoordinatorService. The
+    /// caller retains the same base/selected lease acquired before Store open.
+    /// Unavailable enrollment does not prevent ordinary read-only app startup.
+    pub(crate) fn retain_release_cohort(&self, store: &Store, locks: &ApplicationLockLease) {
+        let Ok(mut state) = self.release_cohort.lock() else {
+            // A panic/lost outcome cannot reopen this original attempt.
+            return;
+        };
+        if state.stage != Stage::Uninspected {
+            return;
+        }
+        state.stage = Stage::Inspecting; // Before guard/selection/creation use.
+        if self.stop_token().is_cancelled() {
+            state.stage = Stage::Unavailable;
+            return;
+        }
+        let ApplicationLockLease::Retained {
+            selected: None,
+            base,
+        } = locks
+        else {
+            state.stage = Stage::Unavailable;
+            return;
+        };
+        let Ok(dispatch) = store.dispatch_guard() else {
+            state.stage = Stage::RecoveryRequired;
+            return;
+        };
+        let Ok(base) = store.release_base_with_dispatch(&dispatch, base) else {
+            state.stage = Stage::Unavailable;
+            return;
+        };
+        let creation = match store.take_fresh_creation(&dispatch) {
+            Ok(creation) => creation,
+            Err(_) => {
+                // This branch is read-only regardless of why creation refused.
+                // Missing rows/legacy history never cause a write or reroll.
+                state.stage = Stage::Unavailable;
+                if let Ok(observed) =
+                    store
+                        .current_release_cohort(&dispatch, base)
+                        .and_then(|current| {
+                            current.revalidate_with_dispatch(store, &dispatch)?;
+                            store.inspect_release_cohort(&dispatch)
+                        })
+                {
+                    state.request = Some(observed.request_id);
+                    state.stage = Stage::ExistingObserved;
+                }
+                return;
+            }
+        };
+        let Ok(mut original) = store.prepare_release_cohort_enrollment(&dispatch, base, creation)
+        else {
+            state.stage = Stage::RecoveryRequired;
+            return;
+        };
+        // The original native UUID remains in the startup owner even if the
+        // first persistence call panics, fails or loses its successful reply.
+        state.request = Some(original.request_id());
+        state.stage = Stage::RecoveryRequired;
+        if self.stop_token().is_cancelled() {
+            return;
+        }
+        match persist_original(&mut original, &dispatch) {
+            Ok(observed) if exact(&state, &observed) => state.stage = Stage::Recorded,
+            Ok(_) => {}
+            Err(_) => {
+                // At most one exact readback. Never call persist again, even if
+                // there are no rows, and never mint a second request UUID.
+                if original
+                    .inspect_original(&dispatch)
+                    .is_ok_and(|observed| exact(&state, &observed))
+                {
+                    state.stage = Stage::RecoveredOriginal;
+                }
+            }
+        }
+    }
+}
+
+fn exact(original: &Observation, observed: &ReleaseCohortObservation) -> bool {
+    original.request == Some(observed.request_id)
+        && observed.historical
+        && !observed.installation_available
+}
+
+fn persist_original(
+    original: &mut ReleaseCohortEnrollment<'_, '_>,
+    dispatch: &DispatchGuard<'_>,
+) -> codeswitch_storage::Result<ReleaseCohortObservation> {
+    #[cfg(test)]
+    if FAULT.get() == 1 {
+        FAULT.set(0);
+        return Err(codeswitch_storage::Error::IntegrityFailed);
+    }
+    let observed = original.persist(dispatch)?;
+    #[cfg(test)]
+    if FAULT.get() == 3 {
+        FAULT.set(0);
+        panic!("synthetic lost startup owner after committed enrollment");
+    }
+    #[cfg(test)]
+    if FAULT.get() == 2 {
+        FAULT.set(0);
+        return Err(codeswitch_storage::Error::IntegrityFailed);
+    }
+    Ok(observed)
+}
+
+#[cfg(test)]
+thread_local! { static FAULT: std::cell::Cell<u8> = const { std::cell::Cell::new(0) }; }
+
+#[cfg(test)]
+#[path = "release_cohort_startup_tests.rs"]
+mod tests;
