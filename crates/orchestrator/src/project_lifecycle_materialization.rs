@@ -47,6 +47,24 @@ impl<'a> ProjectMaterializationGate<'a> {
         })
     }
 }
+impl ProjectMaterializationGate<'_> {
+    /// The same original exclusion for callers that must authenticate an exact
+    /// receipt before the bounded filesystem mutation, without reacquiring it.
+    pub(crate) fn enter_dispatch(&self) -> Result<DispatchGuard<'_>> {
+        let guard = self.coordinator.store.dispatch_guard().map_err(fail)?;
+        crate::working_copy::check_session(self.coordinator, &self.core)?;
+        let now = active_project_fence(&self.coordinator.store, self.project)?;
+        if now.generation != self.original.generation
+            || now.projection_guard.expected_revision
+                != self.original.projection_guard.expected_revision
+        {
+            return Err(Error::Permission(
+                "Project lifecycle changed during materialization.".into(),
+            ));
+        }
+        Ok(guard)
+    }
+}
 struct HeldMutation<'a> {
     _guard: DispatchGuard<'a>,
 }
@@ -56,28 +74,15 @@ impl SnapshotMutationGate for ProjectMaterializationGate<'_> {
         &self,
         _kind: SnapshotMutationKind,
     ) -> codeswitch_workspace::Result<Box<dyn SnapshotMutationGuard + '_>> {
-        let retained = (|| -> Result<HeldMutation<'_>> {
-            let guard = self.coordinator.store.dispatch_guard().map_err(fail)?;
-            crate::working_copy::check_session(self.coordinator, &self.core)?;
-            let now = active_project_fence(&self.coordinator.store, self.project)?;
-            if now.generation != self.original.generation
-                || now.projection_guard.expected_revision
-                    != self.original.projection_guard.expected_revision
-            {
-                return Err(Error::Permission(
-                    "Project lifecycle changed during materialization.".into(),
-                ));
-            }
-            Ok(HeldMutation { _guard: guard })
-        })()
-        .map_err(|error| codeswitch_workspace::Error::Unsupported(error.to_string()))?;
-        Ok(Box::new(retained))
+        let guard = self
+            .enter_dispatch()
+            .map_err(|error| codeswitch_workspace::Error::Unsupported(error.to_string()))?;
+        Ok(Box::new(HeldMutation { _guard: guard }))
     }
 }
 fn fail(error: impl std::fmt::Display) -> Error {
     Error::Persistence(error.to_string())
 }
-
 #[cfg(test)]
 #[path = "project_lifecycle_materialization_tests.rs"]
 mod tests;

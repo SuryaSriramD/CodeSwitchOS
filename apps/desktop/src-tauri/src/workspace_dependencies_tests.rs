@@ -71,6 +71,7 @@ fn install(executor: &WorkspaceExecutor, waiting: bool, terminal: bool) -> Recei
             launch_started: true,
             queued_at_revision: None,
             dependency: Some(dependency),
+            task: None,
         },
     );
     receiver

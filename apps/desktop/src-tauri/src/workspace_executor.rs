@@ -10,7 +10,8 @@ use codeswitch_orchestrator::{
     managed_workspace::ManagedWorkspaceExecution,
     service::CoordinatorService,
     workspace_jobs::{
-        PrepareAssignmentWorkspaceRequest, WorkspacePreparationStatus, WorkspacePreparationView,
+        PrepareAssignmentWorkspaceRequest, WorkspaceCreationOutcome, WorkspacePreparationStatus,
+        WorkspacePreparationView,
     },
 };
 use codeswitch_storage::BlobStore;
@@ -23,7 +24,7 @@ use std::{
     sync::{
         atomic::{AtomicBool, Ordering},
         mpsc::{self, Receiver, RecvTimeoutError, SyncSender},
-        Arc, Mutex,
+        Arc, Mutex, Weak,
     },
     thread,
     time::{Duration, Instant},
@@ -148,13 +149,24 @@ pub(crate) enum WorkspaceCancelState {
 }
 
 #[derive(Clone, Default)]
-struct Controls {
+pub(crate) struct Controls(Arc<ControlState>);
+#[derive(Default)]
+pub(crate) struct ControlState {
     helper: VolumeCancellation,
-    turn: Arc<AtomicBool>,
+    pub(crate) turn: Arc<AtomicBool>,
     attempt: Arc<AtomicBool>,
 }
+impl std::ops::Deref for Controls {
+    type Target = ControlState;
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
 impl Controls {
-    fn cancel(&self) {
+    pub(crate) fn same(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+    pub(crate) fn cancel(&self) {
         self.turn.store(true, Ordering::Release);
         self.attempt.store(true, Ordering::Release);
         self.helper.cancel();
@@ -171,10 +183,12 @@ struct Entry {
     launch_started: bool,
     queued_at_revision: Option<u64>,
     dependency: Option<dependencies::DependencyEntry>,
+    task: Option<Weak<crate::native_activity::workspace_task::Task>>,
 }
 
 #[derive(Default)]
 pub(crate) struct WorkspaceExecutor {
+    activity: Weak<crate::native_activity::NativeActivity>,
     entries: Mutex<BTreeMap<String, Entry>>,
     dependency_change: Mutex<Option<dependencies::DependencyChange>>,
     dependency_lane: Mutex<()>,
@@ -205,6 +219,21 @@ impl Inputs {
 }
 
 impl WorkspaceExecutor {
+    pub(crate) fn belongs_to_activity(
+        &self,
+        owner: &Arc<crate::native_activity::NativeActivity>,
+    ) -> bool {
+        self.activity.ptr_eq(&Arc::downgrade(owner))
+    }
+    pub(crate) fn with_activity(
+        activity: &Arc<crate::native_activity::NativeActivity>,
+    ) -> Arc<Self> {
+        Arc::new(Self {
+            activity: Arc::downgrade(activity),
+            ..Self::default()
+        })
+    }
+    #[cfg(test)]
     pub fn new() -> Arc<Self> {
         Arc::new(Self::default())
     }
@@ -216,51 +245,105 @@ impl WorkspaceExecutor {
         runtime: Arc<Mutex<DesktopRuntime>>,
         request: PrepareAssignmentWorkspaceRequest,
     ) -> Result<WorkspaceExecutorView, String> {
-        let inputs = Inputs::capture(&runtime)?;
-        let job = inputs
-            .service
-            .assignment_workspaces()
-            .create(&inputs.session, &request, &inputs.root)
+        let (mut activity, resources, inputs) = self.original_inputs(&runtime, &request)?;
+        activity.begin()?;
+        let outcome = inputs.service.create_original_assignment_workspace(&inputs.session, &request, &inputs.root)
             .map_err(|_| "Workspace preparation could not be journaled. Refresh the approved assignment and baseline.".to_string())?;
-        // Historical metadata never authorizes another create/attach operation.
-        if job.status != WorkspacePreparationStatus::Pending {
-            self.merge_history(vec![job.clone()])?;
-            return self.get(&job.job_id.to_string());
-        }
-        self.launch(job, move |owner, id, controls, receiver| {
-            // Explicitly move the lock into this scope: Rust's precise closure
-            // capture must not leave an otherwise-unused field in the caller.
-            let _application_lock = inputs._application_lock;
-            let options = VolumeOperationOptions {
-                cancellation: controls.helper.clone(),
-                ..VolumeOperationOptions::default()
-            };
-            let jobs = inputs.service.assignment_workspaces();
-            let job_id = id.parse().map_err(|_| UNAVAILABLE.to_string())?;
-            let result = jobs.with_prepared(
-                &inputs.session,
-                job_id,
-                &inputs.blobs,
-                &options,
-                |execution| {
-                    let prepared = jobs.get(&inputs.session, job_id)?;
-                    owner
-                        .publish_job(&id, prepared)
-                        .map_err(codeswitch_orchestrator::Error::InvalidState)?;
-                    owner
-                        .scoped_task(&id, execution, &controls, receiver, || {
-                            jobs.validate_owner(&inputs.session, job_id)
-                        })
-                        .map_err(codeswitch_orchestrator::Error::InvalidState)
-                },
-            );
-            // A failed/panicked stage can leave durable recovery facts. Refresh
-            // them without ever replaying its helper or recreating the handle.
-            if let Ok(saved) = jobs.get(&inputs.session, job_id) {
-                let _ = owner.publish_job(&id, saved);
+        let original = match outcome {
+            WorkspaceCreationOutcome::Historical(job) => {
+                activity.scope_returned()?;
+                self.merge_history(vec![*job.clone()])?;
+                return self.get(&job.job_id.to_string());
             }
-            result.map(|_| ()).map_err(|_| RECONCILE.to_string())
-        })
+            WorkspaceCreationOutcome::Original(original) => original,
+        };
+        let service = Arc::clone(&inputs.service);
+        let session = Arc::clone(&inputs.session);
+        let root = inputs.root.clone();
+        let job = original.view().clone();
+        original
+            .consume_for_launch(&service, &session, &request, &root, |_| {
+                self.launch_original(
+                    activity,
+                    resources,
+                    job,
+                    None,
+                    move |owner, id, controls, receiver| {
+                        // Explicitly move the lock into this scope: Rust's precise closure
+                        // capture must not leave an otherwise-unused field in the caller.
+                        let _application_lock = inputs._application_lock;
+                        let options = VolumeOperationOptions {
+                            cancellation: controls.helper.clone(),
+                            ..VolumeOperationOptions::default()
+                        };
+                        let jobs = inputs.service.assignment_workspaces();
+                        let job_id = id.parse().map_err(|_| UNAVAILABLE.to_string())?;
+                        let result = jobs.with_prepared(
+                            &inputs.session,
+                            job_id,
+                            &inputs.blobs,
+                            &options,
+                            |execution| {
+                                let prepared = jobs.get(&inputs.session, job_id)?;
+                                owner
+                                    .publish_job(&id, prepared)
+                                    .map_err(codeswitch_orchestrator::Error::InvalidState)?;
+                                owner
+                                    .scoped_task(&id, execution, &controls, receiver, || {
+                                        jobs.validate_owner(&inputs.session, job_id)
+                                    })
+                                    .map_err(codeswitch_orchestrator::Error::InvalidState)
+                            },
+                        );
+                        // A failed/panicked stage can leave durable recovery facts. Refresh
+                        // them without ever replaying its helper or recreating the handle.
+                        if let Ok(saved) = jobs.get(&inputs.session, job_id) {
+                            let _ = owner.publish_job(&id, saved);
+                        }
+                        result.map(|_| ()).map_err(|_| RECONCILE.to_string())
+                    },
+                )
+                .map_err(codeswitch_orchestrator::Error::InvalidState)
+            })
+            .map_err(|_| RECONCILE.to_string())
+    }
+
+    fn original_inputs(
+        &self,
+        runtime: &Arc<Mutex<DesktopRuntime>>,
+        request: &PrepareAssignmentWorkspaceRequest,
+    ) -> Result<
+        (
+            crate::native_activity::Ticket,
+            Arc<crate::native_activity::resources::Resources>,
+            Inputs,
+        ),
+        String,
+    > {
+        let owner = self.activity.upgrade().ok_or(UNAVAILABLE)?;
+        let mut ticket = owner.admit(
+            crate::native_activity::Family::WorkspacePreparation,
+            uuid::Uuid::new_v4(),
+        )?;
+        let runtime = runtime.lock().map_err(|_| UNAVAILABLE)?;
+        let resources = ticket.bind_original(
+            &runtime.service,
+            &runtime.execution_session,
+            &runtime.blobs,
+            &runtime._application_lock,
+            crate::native_activity::resources::Scope::workspace(request)?,
+        )?;
+        let inputs = Inputs {
+            service: Arc::clone(&runtime.service),
+            session: Arc::clone(&runtime.execution_session),
+            blobs: Arc::clone(&runtime.blobs),
+            root: runtime.workspace_root.clone(),
+            _application_lock: runtime
+                ._application_lock
+                .try_clone()
+                .map_err(|_| UNAVAILABLE)?,
+        };
+        Ok((ticket, resources, inputs))
     }
 
     /// Metadata refresh/restore only. Run outside the UI thread; this starts no
@@ -367,6 +450,7 @@ impl WorkspaceExecutor {
             {
                 return Err(UNAVAILABLE.into());
             }
+            self.before_queue(entry)?;
             let sender = entry.sender.as_ref().ok_or(UNAVAILABLE)?.clone();
             entry.view.phase = WorkspaceOwnerPhase::TaskQueued;
             advance(&mut entry.view)?;
@@ -458,6 +542,7 @@ impl WorkspaceExecutor {
         }
     }
 
+    #[cfg(test)]
     fn launch(
         self: &Arc<Self>,
         job: WorkspacePreparationView,
@@ -465,13 +550,41 @@ impl WorkspaceExecutor {
             + Send
             + 'static,
     ) -> Result<WorkspaceExecutorView, String> {
-        self.launch_kind(job, None, operation)
+        self.launch_kind(job, None, None, operation)
+    }
+
+    fn launch_original(
+        self: &Arc<Self>,
+        ticket: crate::native_activity::Ticket,
+        resources: Arc<crate::native_activity::resources::Resources>,
+        job: WorkspacePreparationView,
+        dependency: Option<dependencies::DependencyEntry>,
+        operation: impl FnOnce(&Self, String, Controls, Receiver<QueuedWorkspaceTask>) -> Result<(), String>
+            + Send
+            + 'static,
+    ) -> Result<WorkspaceExecutorView, String> {
+        self.launch_kind(job, dependency, Some((ticket, resources)), operation)
+    }
+
+    fn before_queue(&self, entry: &Entry) -> Result<(), String> {
+        if let Some(task) = &entry.task {
+            return task.upgrade().ok_or(UNAVAILABLE)?.before_queue();
+        }
+        #[cfg(test)]
+        if self.activity.upgrade().is_none() {
+            return Ok(());
+        }
+        Err(UNAVAILABLE.into())
     }
 
     fn launch_kind(
         self: &Arc<Self>,
         job: WorkspacePreparationView,
         dependency: Option<dependencies::DependencyEntry>,
+        native: Option<(
+            crate::native_activity::Ticket,
+            Arc<crate::native_activity::resources::Resources>,
+        )>,
         operation: impl FnOnce(&Self, String, Controls, Receiver<QueuedWorkspaceTask>) -> Result<(), String>
             + Send
             + 'static,
@@ -527,26 +640,68 @@ impl WorkspaceExecutor {
                     launch_started: true,
                     queued_at_revision: None,
                     dependency,
+                    task: None,
                 },
             );
         }
-        let owner = Arc::clone(self);
-        let owner_id = id.clone();
-        let cleanup = controls.clone();
-        if thread::Builder::new()
-            .name("codeswitch-workspace-owner".into())
-            .spawn(move || {
+        if let Some((ticket, resources)) = native {
+            let job = self.get(&id)?.job;
+            let admission = match ticket.workspace_task(&resources, &job, self, &controls) {
+                Ok(admission) => admission,
+                Err(error) => {
+                    self.finish(&id, true);
+                    return Err(error);
+                }
+            };
+            self.entries
+                .lock()
+                .map_err(|_| UNAVAILABLE)?
+                .get_mut(&id)
+                .ok_or(UNAVAILABLE)?
+                .task = Some(Arc::downgrade(&admission.task()));
+            let owner_id = id.clone();
+            let scheduled = admission.spawn(move |run| {
                 let result = catch_unwind(AssertUnwindSafe(|| {
-                    operation(&owner, owner_id.clone(), controls, receiver)
+                    operation(
+                        &run.executor,
+                        owner_id.clone(),
+                        run.controls.clone(),
+                        receiver,
+                    )
                 }));
-                // General stop fences any still-retained transport controls.
-                // The core scope has unwound before status claims owner-ended.
-                cleanup.cancel();
-                owner.finish(&owner_id, !matches!(result, Ok(Ok(()))));
-            })
-            .is_err()
-        {
-            self.finish(&id, true);
+                run.controls.cancel();
+                run.executor
+                    .finish(&owner_id, !matches!(result, Ok(Ok(()))));
+                result.map_err(|_| RECONCILE.to_string())?
+            });
+            if scheduled.is_err() {
+                self.finish(&id, true);
+                return Err(RECONCILE.into());
+            }
+        } else {
+            #[cfg(not(test))]
+            return Err(UNAVAILABLE.into());
+            #[cfg(test)]
+            {
+                // Legacy metadata/control fixture only; production always
+                // consumes an original native create token and retained task.
+                let owner = Arc::clone(self);
+                let owner_id = id.clone();
+                let cleanup = controls.clone();
+                if thread::Builder::new()
+                    .name("codeswitch-workspace-fixture".into())
+                    .spawn(move || {
+                        let result = catch_unwind(AssertUnwindSafe(|| {
+                            operation(&owner, owner_id.clone(), controls, receiver)
+                        }));
+                        cleanup.cancel();
+                        owner.finish(&owner_id, !matches!(result, Ok(Ok(()))));
+                    })
+                    .is_err()
+                {
+                    self.finish(&id, true);
+                }
+            }
         }
         self.get(&id)
     }
@@ -660,6 +815,7 @@ impl WorkspaceExecutor {
                     launch_started: false,
                     queued_at_revision: None,
                     dependency: None,
+                    task: None,
                 },
             );
         }
@@ -1106,3 +1262,7 @@ mod tests {
         assert_eq!(retained.revision, ended.revision);
     }
 }
+
+#[cfg(test)]
+#[path = "workspace_executor_custody_tests.rs"]
+mod custody_tests;

@@ -11,7 +11,7 @@ use codeswitch_workspace::VolumeOperationOptions;
 use serde::Serialize;
 use std::{
     collections::BTreeMap,
-    sync::{Arc, Mutex},
+    sync::{Arc, Mutex, Weak},
 };
 
 const MAX_REQUESTS: usize = 64;
@@ -68,19 +68,22 @@ impl Default for WorkerDispatch {
 /// Its receipt must then cease claiming a queued/live owner. This never releases
 /// execution or lifecycle reservations.
 struct QueuedRequest {
-    dispatch: Arc<WorkerDispatch>,
+    dispatch: Weak<WorkerDispatch>,
     command_id: String,
     finished: bool,
-    activity: Option<crate::native_activity::Ticket>,
+    activity: Option<crate::native_activity::workspace_task::QueuedWorker>,
+}
+impl QueuedRequest {
+    fn update(&self, phase: WorkerRequestPhase, dispatch: Option<String>) {
+        if let Some(owner) = self.dispatch.upgrade() {
+            owner.update(&self.command_id, phase, dispatch);
+        }
+    }
 }
 impl Drop for QueuedRequest {
     fn drop(&mut self) {
         if !self.finished {
-            self.dispatch.update(
-                &self.command_id,
-                WorkerRequestPhase::ReconciliationRequired,
-                None,
-            );
+            self.update(WorkerRequestPhase::ReconciliationRequired, None);
         }
     }
 }
@@ -235,8 +238,19 @@ impl WorkerDispatch {
             );
             registration
         };
+        let activity = match activity.workspace_worker_queue(&resources) {
+            Ok(activity) => activity,
+            Err(error) => {
+                self.update(
+                    &request.command_id,
+                    WorkerRequestPhase::ReconciliationRequired,
+                    None,
+                );
+                return Err(error);
+            }
+        };
         let ticket = QueuedRequest {
-            dispatch: Arc::clone(self),
+            dispatch: Arc::downgrade(self),
             command_id: request.command_id.clone(),
             finished: false,
             activity: Some(activity),
@@ -249,9 +263,7 @@ impl WorkerDispatch {
                 // Move the complete Drop owner into the callback. Field-only
                 // capture must not retire the receipt while the task is queued.
                 let mut ticket = ticket;
-                ticket
-                    .dispatch
-                    .update(&ticket.command_id, WorkerRequestPhase::Preparing, None);
+                ticket.update(WorkerRequestPhase::Preparing, None);
                 service
                     .qualification()
                     .validate_registration(&session, &registration)?;
@@ -273,11 +285,7 @@ impl WorkerDispatch {
                     options,
                     cancellation,
                 )?;
-                ticket.dispatch.update(
-                    &ticket.command_id,
-                    WorkerRequestPhase::Confirmation,
-                    Some(dispatch_id),
-                );
+                ticket.update(WorkerRequestPhase::Confirmation, Some(dispatch_id));
                 if let Some(dependency_session) = dependency_session {
                     let mut retained = service.drive_worker_turn_retained(
                         &session,
@@ -288,11 +296,7 @@ impl WorkerDispatch {
                     );
                     // This exact original worker remains in the original
                     // workspace scope through fencing, pending ACK and errors.
-                    ticket.dispatch.update(
-                        &ticket.command_id,
-                        WorkerRequestPhase::ReconciliationRequired,
-                        None,
-                    );
+                    ticket.update(WorkerRequestPhase::ReconciliationRequired, None);
                     dependency_session.retain_turn(&mut retained)?;
                     retained.into_result()?;
                 } else {
@@ -304,9 +308,7 @@ impl WorkerDispatch {
                         WorkerTurnWaitOptions::default(),
                     )?;
                 }
-                ticket
-                    .dispatch
-                    .update(&ticket.command_id, WorkerRequestPhase::Ended, None);
+                ticket.update(WorkerRequestPhase::Ended, None);
                 ticket.finished = true;
                 if let Some(activity) = ticket.activity.take() {
                     activity
@@ -369,6 +371,26 @@ mod tests {
         })).unwrap()
     }
 
+    fn queued_activity(
+        fixture: &crate::native_activity::resources::tests::Fixture,
+        activity: &Arc<crate::native_activity::NativeActivity>,
+        request: &PrepareAssignmentWorkerRequest,
+    ) -> crate::native_activity::workspace_task::QueuedWorker {
+        let mut ticket = activity
+            .admit(crate::native_activity::Family::Worker, uuid::Uuid::new_v4())
+            .unwrap();
+        let resources = ticket
+            .bind_original(
+                &fixture.service,
+                &fixture.session,
+                &fixture.blobs,
+                &fixture.lease,
+                crate::native_activity::resources::Scope::worker(request).unwrap(),
+            )
+            .unwrap();
+        ticket.begin().unwrap();
+        ticket.workspace_worker_queue(&resources).unwrap()
+    }
     #[test]
     fn discarded_queued_owner_is_reconciliation_and_retains_exact_request() {
         let activity = crate::native_activity::NativeActivity::new();
@@ -385,14 +407,10 @@ mod tests {
             },
         );
         let queued = QueuedRequest {
-            dispatch: owner.clone(),
+            dispatch: Arc::downgrade(&owner),
             command_id: request.command_id.clone(),
             finished: false,
-            activity: Some(fixture.ticket(
-                &activity,
-                crate::native_activity::Family::Worker,
-                crate::native_activity::resources::Scope::worker(&request).unwrap(),
-            )),
+            activity: Some(queued_activity(&fixture, &activity, &request)),
         };
         let callback = Box::new(move || {
             let ticket = queued;
@@ -434,14 +452,10 @@ mod tests {
             },
         );
         let mut queued = QueuedRequest {
-            dispatch: owner.clone(),
+            dispatch: Arc::downgrade(&owner),
             command_id: request.command_id.clone(),
             finished: false,
-            activity: Some(fixture.ticket(
-                &activity,
-                crate::native_activity::Family::Worker,
-                crate::native_activity::resources::Scope::worker(&request).unwrap(),
-            )),
+            activity: Some(queued_activity(&fixture, &activity, &request)),
         };
         owner.update(&request.command_id, WorkerRequestPhase::Ended, None);
         queued.finished = true;

@@ -586,3 +586,7 @@ fn invalid(error: impl std::fmt::Display) -> io::Error {
 #[cfg(test)]
 #[path = "ordinary_runtime_owner_tests.rs"]
 mod tests;
+
+#[cfg(all(test, target_os = "macos"))]
+#[path = "ordinary_endpoint_fileport_probe.rs"]
+mod endpoint_fileport_probe;

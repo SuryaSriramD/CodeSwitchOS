@@ -745,10 +745,29 @@ fn current(c: &Connection, key: &[u8; 32]) -> Result<Current> {
         head: latest,
     })
 }
+/// Read witness for a post-anchor original; legacy membership is deliberately
+/// insufficient because it has no equivalent exact guarded request footprint.
+pub(crate) fn authenticate_guarded_witness(
+    c: &Connection,
+    key: &[u8; 32],
+    prepared: &PreparedCommit<'_>,
+) -> Result<()> {
+    if inventory::authenticated_command_projection_in(
+        c,
+        HEAD,
+        &receipt_command(prepared.command_id),
+    )?
+    .is_none()
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    authenticate_duplicate(c, key, prepared)
+}
+
 /// An exact original retry authenticates its own protected receipt and private
 /// source. It deliberately does not compare a historical execution snapshot to
 /// the current head or apply any transition again.
-pub(super) fn authenticate_duplicate(
+pub(crate) fn authenticate_duplicate(
     c: &Connection,
     key: &[u8; 32],
     prepared: &PreparedCommit<'_>,

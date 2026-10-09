@@ -16,6 +16,10 @@ use std::{
     path::{Path, PathBuf},
 };
 
+#[path = "agent_copy_retained.rs"]
+mod retained;
+pub use retained::RetainedAgentCopy;
+
 /// Fresh materialization provenance; cannot be reconstructed from JSON or a
 /// saved receipt. The caller still obtains writer admission independently.
 pub struct NewAgentCopy {

@@ -14,6 +14,8 @@ mod connection_tests;
 mod provider_acceptance;
 #[path = "direct_chat_qualification_tests.rs"]
 mod qualification;
+#[path = "direct_chat_stop_write_tests.rs"]
+mod stop_write_tests;
 
 struct Fixture {
     _temp: tempfile::TempDir,
@@ -2458,3 +2460,6 @@ fn operation_observations_preserve_original_request_and_active_turn_outside_tran
     assert!(absent.conversation.is_none());
     assert!(absent.view_state.is_none());
 }
+
+#[path = "direct_chat_original_controls_joined_tests.rs"]
+mod original_controls_joined;

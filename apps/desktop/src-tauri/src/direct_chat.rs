@@ -273,6 +273,7 @@ impl Backend {
 }
 #[derive(Default)]
 struct Lifecycle {
+    original_controls: original_controls::OriginalControls,
     archive_controls: archive_codec::controls::ArchiveControls,
     evaluation_controls: evaluation_controls::EvaluationControls,
     closing: AtomicBool,
@@ -281,6 +282,7 @@ struct Lifecycle {
 }
 impl Lifecycle {
     fn shutdown(&self) {
+        self.original_controls.shutdown();
         self.archive_controls.shutdown();
         self.evaluation_controls.shutdown();
         self.closing.store(true, Ordering::SeqCst);
@@ -1080,6 +1082,31 @@ impl ChatService {
         // Selection was checked above; all subsequent work stays attached to this
         // immutable native working-copy identity even after sidebar navigation.
         let stop = Arc::new(AtomicBool::new(false));
+        let parent_stop = origin
+            .as_ref()
+            .map(|origin| {
+                self.lifecycle
+                    .runs
+                    .lock()
+                    .map_err(|_| "Original helper parent controls are unavailable")?
+                    .get(&origin.parent_run_id.to_string())
+                    .cloned()
+                    .ok_or("The original helper parent is no longer retained")
+            })
+            .transpose()?;
+        // Retain the exact native flag before claims/writers. Neither history
+        // nor later status hydration can recreate this process-local control.
+        self.lifecycle.original_controls.retain(
+            original_controls::OriginalScope {
+                project: project_id,
+                conversation: uuid(&conversation_id)?,
+                turn: turn_id,
+                request: uuid(&request.command_id)?,
+                provider: request.provider,
+            },
+            &stop,
+            origin.as_ref().zip(parent_stop.as_ref()),
+        )?;
         if let Some(grant) = &evaluation {
             self.backend
                 .service
@@ -1096,6 +1123,9 @@ impl ChatService {
                 .service
                 .claim_evaluation_grant(&self.backend.session, grant)
                 .map_err(|e| e.to_string())?;
+        }
+        if stop.load(Ordering::Acquire) {
+            return Err("The original turn was stopped before writer reservation.".into());
         }
         let writer = self
             .backend
@@ -2044,6 +2074,9 @@ impl ChatService {
         )
     }
     fn stop(&self, request: StopRequest) -> Result<Status> {
+        if let Some(original) = self.lifecycle.original_controls.request(&request)? {
+            return archive_codec::wire::native_stop_requested(original);
+        }
         self.project(&request.project_id, false)?;
         uuid(&request.turn_id)?;
         uuid(&request.conversation_id)?;
@@ -2448,12 +2481,21 @@ pub async fn stop_direct_chat_turn(
     broker: State<'_, Arc<DirectChatBroker>>,
     request: StopRequest,
 ) -> Result<Status> {
-    // The native registry is consulted synchronously before Startup/runtime.
-    let runtime = match archive_codec::controls::stop_before_runtime(
-        &broker.lifecycle.archive_controls,
-        &request,
-        || state.startup.runtime(),
-    )? {
+    // Both negative-only registries precede Startup, Core and history access.
+    // A match never waits for status or turns a requested signal into settlement.
+    let route = match broker.original_stop_before_startup(&request, || {
+        archive_codec::controls::stop_before_runtime(
+            &broker.lifecycle.archive_controls,
+            &request,
+            || state.startup.runtime(),
+        )
+    })? {
+        original_controls::StopRoute::Requested(original) => {
+            return archive_codec::wire::native_stop_requested(original);
+        }
+        original_controls::StopRoute::Fallback(route) => route,
+    };
+    let runtime = match route {
         archive_codec::controls::StopRoute::Original(status) => return Ok(*status),
         archive_codec::controls::StopRoute::Legacy(runtime) => runtime,
     };
@@ -2593,3 +2635,6 @@ pub async fn set_direct_chat_failover_policy(
 
 #[path = "direct_chat_evaluation_controls.rs"]
 mod evaluation_controls;
+
+#[path = "direct_chat_original_controls.rs"]
+mod original_controls;

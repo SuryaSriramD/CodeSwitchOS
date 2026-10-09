@@ -8,7 +8,7 @@ use base64::{engine::general_purpose::STANDARD, Engine as _};
 use codeswitch_storage::{NewEvent, ProjectionGuard};
 use codeswitch_workspace::source_control::GitEngine;
 use codeswitch_workspace::{
-    agent_copy::{capture_baseline, provision_copy, AgentBaseline},
+    agent_copy::{capture_baseline, AgentBaseline},
     ManagedRepository, SnapshotLimits,
 };
 use serde::{Deserialize, Serialize};
@@ -18,6 +18,9 @@ use std::{
     path::{Path, PathBuf},
 };
 use uuid::Uuid;
+
+#[path = "working_copy_materialization.rs"]
+pub(crate) mod materialization;
 
 const COPIES: &str = "project.managed-agent-copies.v1";
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -217,7 +220,8 @@ impl CoordinatorService {
 
     /// Native callers supply the private app workspace parent, never an IPC path.
     /// All siblings are made from one immutable captured saved-files baseline.
-    /// A durable intent precedes each filesystem effect; incomplete copies are
+    /// A durable intent precedes copy-content effects; native parent setup is
+    /// separately lifecycle-guarded. Incomplete copies are
     /// retained for inspection and never replayed on app startup.
     pub fn create_agent_working_copies(
         &self,
@@ -261,7 +265,16 @@ impl CoordinatorService {
             ));
         }
         baseline.snapshot().verify_integrity().map_err(persist)?;
-        use std::os::unix::fs::PermissionsExt;
+        use std::{
+            os::unix::fs::{OpenOptionsExt, PermissionsExt},
+            sync::Arc,
+        };
+        let initial = self.store.dispatch_guard().map_err(persist)?;
+        check_session(self, session)?;
+        let lifecycle =
+            crate::project_lifecycle::active_project_fence(&self.store, original.project_id)?;
+        // The native parent setup shares exclusion with deletion. Copy
+        // contents are independently gated at every mutation below.
         std::fs::create_dir_all(app_parent).map_err(persist)?;
         let meta = std::fs::symlink_metadata(app_parent).map_err(persist)?;
         if !meta.is_dir() || meta.file_type().is_symlink() {
@@ -269,70 +282,39 @@ impl CoordinatorService {
                 "Private workspace parent changed.".into(),
             ));
         }
-        std::fs::set_permissions(app_parent, std::fs::Permissions::from_mode(0o700))
-            .map_err(persist)?;
         let parent = app_parent.canonicalize().map_err(persist)?;
         if parent.starts_with(&source) || source.starts_with(&parent) {
             return Err(Error::Permission(
                 "Agent repositories must be outside the original project.".into(),
             ));
         }
+        let parent_file = std::fs::OpenOptions::new()
+            .read(true)
+            .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW | libc::O_CLOEXEC)
+            .open(&parent)
+            .map_err(persist)?;
+        let opened = parent_file.metadata().map_err(persist)?;
+        if meta.dev() != opened.dev() || meta.ino() != opened.ino() {
+            return Err(Error::Permission(
+                "Private workspace parent changed.".into(),
+            ));
+        }
+        parent_file
+            .set_permissions(std::fs::Permissions::from_mode(0o700))
+            .map_err(persist)?;
+        drop(initial);
         store_baseline(self, session, original.project_id, baseline)?;
+        let immutable = Arc::new(baseline.clone());
         let mut result = Vec::new();
         for _ in 0..count {
-            let id = format!("agent:{}", Uuid::new_v4());
-            let destination = parent.join(id.replace(':', "-"));
-            let record = ManagedCopyRecord {
-                id: id.clone(),
-                project_id: original.project_id,
-                root: destination.clone(),
-                source_root: source.clone(),
-                baseline_id: baseline.snapshot().id().into(),
-                binding: None,
-                repository: None,
-                state: "creating".into(),
-            };
-            update_copies(self, session, |catalog| {
-                if catalog.copies.len() >= 256 {
-                    return Err(Error::InvalidState(
-                        "Managed copy catalogue is full.".into(),
-                    ));
-                }
-                catalog.copies.push(record.clone());
-                Ok(())
-            })?;
-            let fresh = provision_copy(baseline, &destination).map_err(persist)?;
-            self.verify_working_copy(session, original)?;
-            let binding = WorkingCopyBinding {
-                project_id: original.project_id,
-                working_copy_id: id.clone(),
-                root_generation: generation(original.project_id, &id, &source, &destination)?,
-            };
-            // Fresh materializer retains an open descriptor through registration.
-            let descriptor =
-                std::fs::File::from(fresh.directory().try_clone_to_owned().map_err(persist)?);
-            let held = descriptor.metadata().map_err(persist)?;
-            let published = std::fs::symlink_metadata(&destination).map_err(persist)?;
-            if held.dev() != published.dev() || held.ino() != published.ino() {
-                return Err(Error::Permission(
-                    "Agent copy changed during registration.".into(),
-                ));
-            }
-            update_copies(self, session, |catalog| {
-                let record = catalog
-                    .copies
-                    .iter_mut()
-                    .find(|c| c.id == id)
-                    .ok_or_else(|| Error::Permission("Copy intent is missing.".into()))?;
-                record.binding = Some(binding.clone());
-                record.repository = Some(fresh.repository().clone());
-                record.state = "ready".into();
-                Ok(())
-            })?;
-            result.push(ResolvedWorkingCopy {
-                binding,
-                root: destination,
-            });
+            result.push(self.materialize_original_agent_copy(
+                session,
+                original,
+                Arc::clone(&immutable),
+                &parent,
+                &parent_file,
+                &lifecycle,
+            )?);
         }
         Ok(result)
     }
@@ -619,6 +601,15 @@ fn update_copies(
     change: impl FnOnce(&mut CopyCatalog) -> Result<()>,
 ) -> Result<()> {
     let gate = service.store.dispatch_guard().map_err(persist)?;
+    update_copies_with_dispatch(service, session, &gate, Uuid::new_v4(), change).map(|_| ())
+}
+fn update_copies_with_dispatch(
+    service: &CoordinatorService,
+    session: &CoreSession,
+    gate: &codeswitch_storage::DispatchGuard<'_>,
+    command: Uuid,
+    change: impl FnOnce(&mut CopyCatalog) -> Result<()>,
+) -> Result<codeswitch_storage::GuardedCommitWitness> {
     let core = check_session(service, session)?;
     let mut catalog = load_copies(service)?;
     let expected = catalog.revision;
@@ -643,23 +634,42 @@ fn update_copies(
         }
     }
     catalog.revision += 1;
-    service
+    let projection = serde_json::to_value(&catalog).map_err(persist)?;
+    let events = [NewEvent::new(
+        "managed-agent-copies",
+        "copyLifecycle",
+        serde_json::json!({"revision":catalog.revision}),
+    )];
+    let command = command.to_string();
+    let result = service
         .store
         .commit_guarded_with_dispatch(
-            &gate,
+            gate,
             COPIES,
             expected,
-            &Uuid::new_v4().to_string(),
-            &serde_json::to_value(&catalog).map_err(persist)?,
-            &[NewEvent::new(
-                "managed-agent-copies",
-                "copyLifecycle",
-                serde_json::json!({"revision":catalog.revision}),
-            )],
+            &command,
+            &projection,
+            &events,
             &guards,
         )
         .map_err(persist)?;
-    Ok(())
+    if result.duplicate {
+        return Err(Error::Permission(
+            "The copy catalogue write was already used.".into(),
+        ));
+    }
+    service
+        .store
+        .observe_guarded_commit_with_dispatch(
+            gate,
+            COPIES,
+            expected,
+            &command,
+            &projection,
+            &events,
+            &guards,
+        )
+        .map_err(persist)
 }
 
 // Compare every affected project, including removals or ownership changes.

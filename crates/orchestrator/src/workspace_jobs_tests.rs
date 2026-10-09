@@ -784,3 +784,6 @@ fn inconsistent_child_command_or_lifecycle_identity_is_rejected_before_effects()
         assert_eq!((state.creates, state.unlocks), (0, 0));
     }
 }
+
+#[path = "workspace_jobs_creation_tests.rs"]
+mod original_creation;

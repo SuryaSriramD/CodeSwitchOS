@@ -242,9 +242,36 @@ pub(in crate::direct_chat) fn stop_requested(
 ) -> Result<Status> {
     original.identity.validate().map_err(|e| e.to_string())?;
     checked(original.requested)?;
+    native_stop_requested(crate::direct_chat::original_controls::RequestedStop {
+        scope: crate::direct_chat::original_controls::OriginalScope {
+            project: original.identity.project_id,
+            conversation: original.identity.conversation_id,
+            turn: original.identity.turn_id,
+            request: original.identity.request_id,
+            provider: original.provider,
+        },
+    })
+}
+/// The same requested-only view can represent a live original legacy control.
+/// No RequestIdentity, archive body or history provenance is manufactured.
+/// The caller has already signalled its privately retained native allocation.
+pub(in crate::direct_chat) fn native_stop_requested(
+    original: crate::direct_chat::original_controls::RequestedStop,
+) -> Result<Status> {
+    let original = original.scope;
+    checked(
+        ![
+            original.project,
+            original.conversation,
+            original.turn,
+            original.request,
+        ]
+        .into_iter()
+        .any(|id| id.is_nil()),
+    )?;
     let request = ExactView {
-        command_id: original.identity.request_id.to_string(),
-        turn_id: Some(original.identity.turn_id.to_string()),
+        command_id: original.request.to_string(),
+        turn_id: Some(original.turn.to_string()),
         content: ExactContent::RecoveryRequired {
             reason: Recovery::Unavailable,
         },
@@ -258,11 +285,17 @@ pub(in crate::direct_chat) fn stop_requested(
         view_state: Some(ConversationViewState::Archived(Box::new(
             ArchivedOperationView {
                 version: 2,
-                project_id: original.identity.project_id.to_string(),
-                conversation_id: original.identity.conversation_id.to_string(),
+                project_id: original.project.to_string(),
+                conversation_id: original.conversation.to_string(),
                 provider: Some(original.provider),
                 active: ActiveView::Held { request },
-                original_control: Some(OriginalControlView::observed(&original)),
+                original_control: Some(OriginalControlView {
+                    command_id: original.request.to_string(),
+                    turn_id: original.turn.to_string(),
+                    stop_requested: true,
+                    can_request_stop: true,
+                    can_reply: false,
+                }),
                 latest: LatestView::RecoveryRequired {
                     reason: Recovery::Unavailable,
                 },

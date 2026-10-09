@@ -118,7 +118,8 @@ describe("coalesced connection refresh", () => {
     f.owner.adopt(clone(f.status)); f.api[action].mockReturnValueOnce(pending.promise);
     const mutation = action === "stop" ? f.owner.stop() : f.owner.reply(f.group.turnId, "permission", { kind: "approval", decision: "decline" });
     const requested = f.owner.refreshConnection(); await Promise.resolve();
-    expect(f.api.status).not.toHaveBeenCalled(); expect(f.owner.snapshot().busy).toBe(true);
+    expect(f.api.status).not.toHaveBeenCalled();
+    expect(f.owner.snapshot()).toMatchObject({ busy: action === "reply", stopPending: action === "stop" });
     const settled = clone(f.status); settled.conversation!.turns[0].phase = "stopped";
     settled.conversation!.turns[0].requests![0].state = "resolved";
     f.api.status.mockResolvedValueOnce(settled); pending.resolve(settled); await mutation; await requested;

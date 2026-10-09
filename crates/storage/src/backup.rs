@@ -9,8 +9,8 @@ pub use upgrade::{
 #[path = "backup_live_source.rs"]
 mod live_source;
 pub use live_source::{
-    RetainedApplicationLock, RetainedApplicationLockLease, UpgradeBackupLocks, UpgradeBackupSource,
-    VerifiedUpgradeBackup,
+    CurrentReleaseBase, RetainedApplicationLock, RetainedApplicationLockLease, UpgradeBackupLocks,
+    UpgradeBackupSource, VerifiedUpgradeBackup,
 };
 #[path = "backup_retention.rs"]
 mod retention;

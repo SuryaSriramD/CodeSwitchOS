@@ -1181,7 +1181,7 @@ pub fn run() {
                 worker_dispatch: Arc::new(WorkerDispatch::with_activity(Arc::clone(&native_activity))),
                 worker_tool_scope: Arc::new(worker_tool_scope::WorkerToolScopeBroker::default()),
                 supervisor_dispatch: Arc::new(supervisor_dispatch::SupervisorDispatch::with_activity(Arc::clone(&native_activity))),
-                workspaces: WorkspaceExecutor::new(),
+                workspaces: WorkspaceExecutor::with_activity(&native_activity),
                 approvals: Arc::new(ApprovalRegistry::default()),
                 startup: Arc::clone(&startup),
                 recovery: Arc::clone(&recovery),

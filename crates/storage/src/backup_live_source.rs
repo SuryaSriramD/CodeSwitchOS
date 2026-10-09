@@ -5,6 +5,10 @@ use super::*;
 use crate::{DispatchGuard, Store};
 use rusqlite::OptionalExtension;
 
+#[path = "backup_release_base.rs"]
+mod release_base;
+pub use release_base::CurrentReleaseBase;
+
 /// Acquired once by native startup and retained for the Store's entire life.
 /// There is intentionally no constructor accepting or exporting an arbitrary
 /// File. Custody is enforced by encapsulation, not by the supplemental probe.

@@ -34,6 +34,10 @@ use std::{
 use uuid::Uuid;
 use zeroize::Zeroizing;
 
+#[path = "workspace_jobs_creation.rs"]
+mod creation;
+pub use creation::{OriginalAssignmentWorkspaceCreation, WorkspaceCreationOutcome};
+
 const INDEX: &str = "workspace.preparation.index.v1";
 const MAX_JOBS: usize = 64;
 /// Capacity, not eagerly allocated bytes: the native backend creates an encrypted sparse image.
@@ -154,6 +158,7 @@ impl AssignmentWorkspaceJobs<'_> {
         app_root: &Path,
     ) -> Result<WorkspacePreparationView> {
         self.create_inner(session, request, app_root, None, None)
+            .map(|created| created.view)
     }
     /// Explicit exact input selection. No implicit dependency choice is made by create().
     pub fn create_with_dependency(
@@ -177,6 +182,7 @@ impl AssignmentWorkspaceJobs<'_> {
             return Err(integrity());
         }
         self.create_inner(session, request, app_root, Some(input), Some(&_gate))
+            .map(|created| created.view)
     }
     fn create_inner(
         &self,
@@ -185,7 +191,7 @@ impl AssignmentWorkspaceJobs<'_> {
         app_root: &Path,
         dependency: Option<DependencyJobInput>,
         dispatch: Option<&codeswitch_storage::DispatchGuard<'_>>,
-    ) -> Result<WorkspacePreparationView> {
+    ) -> Result<creation::Created> {
         validate_command(&request.command_id)?;
         if request.expected_revision != 0
             || request.assignment_id.is_nil()
@@ -205,7 +211,9 @@ impl AssignmentWorkspaceJobs<'_> {
                     "Workspace command was already used for different input",
                 ));
             }
-            return Ok(self.for_core(session, old.view));
+            return Ok(creation::Created::historical(
+                self.for_core(session, old.view),
+            ));
         }
         let (selection, mut guards) = self.coordinator.selected_plan(&request.selection)?;
         let team = PlanRegistry::new(&self.coordinator.store)
@@ -387,15 +395,27 @@ impl AssignmentWorkspaceJobs<'_> {
                 &guards,
             ),
         };
-        if let Err(error) = result {
-            if let Some(old) = self.load(job_id)? {
-                if old.request_digest == request_digest {
-                    return Ok(self.for_core(session, old.view));
+        #[cfg(test)]
+        let result = creation::test_lost_reply(result);
+        let receipt = match result {
+            Ok(receipt) => receipt,
+            Err(error) => {
+                if let Some(old) = self.load(job_id)? {
+                    if old.request_digest == request_digest {
+                        return Ok(creation::Created::historical(
+                            self.for_core(session, old.view),
+                        ));
+                    }
                 }
+                return Err(persist(error));
             }
-            return Err(persist(error));
+        };
+        if receipt.duplicate {
+            return Ok(creation::Created::historical(
+                self.for_core(session, self.required(job_id)?.view),
+            ));
         }
-        Ok(record.view)
+        creation::Created::committed(record, &receipt)
     }
 
     /// Bounded metadata reads. A previous core's prepared job is never presented as live.

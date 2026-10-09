@@ -11,6 +11,10 @@ pub(crate) enum Scope {
     Startup,
     ReleaseIdentity,
     ArchivePublications,
+    WorkspacePreparation {
+        project: Uuid,
+        request_digest: String,
+    },
     Recovery,
     Inbox,
     Worker {
@@ -34,6 +38,14 @@ pub(crate) enum Scope {
     },
 }
 impl Scope {
+    pub(crate) fn workspace(
+        request: &codeswitch_orchestrator::workspace_jobs::PrepareAssignmentWorkspaceRequest,
+    ) -> Result<Self> {
+        Ok(Self::WorkspacePreparation {
+            project: request.selection.expected_project_id,
+            request_digest: digest(request)?,
+        })
+    }
     pub(crate) fn worker(
         request: &codeswitch_orchestrator::worker_request::PrepareAssignmentWorkerRequest,
     ) -> Result<Self> {
@@ -53,6 +65,13 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (
+                Self::WorkspacePreparation {
+                    project,
+                    request_digest,
+                },
+                Family::WorkspacePreparation,
+            ) => !project.is_nil() && request_digest.len() == 64,
             (Self::ReleaseIdentity, Family::ReleaseIdentity) => true,
             (Self::ArchivePublications, Family::ArchivePublications) => true,
             (Self::Recovery, Family::Recovery) | (Self::Inbox, Family::Inbox) => true,
@@ -119,6 +138,12 @@ pub(crate) struct Resources {
         std::sync::OnceLock<Arc<Mutex<crate::direct_chat::ArchivePendingPublications>>>,
 }
 impl Resources {
+    pub(super) fn workspace_request_matches(
+        &self,
+        request: &codeswitch_orchestrator::workspace_jobs::PrepareAssignmentWorkspaceRequest,
+    ) -> Result<bool> {
+        Ok(self._scope == Scope::workspace(request)?)
+    }
     pub(super) fn supervisor_request_matches(
         &self,
         request: &codeswitch_orchestrator::supervisor_request::PrepareSupervisorRequest,

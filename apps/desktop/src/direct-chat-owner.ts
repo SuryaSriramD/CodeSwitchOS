@@ -157,7 +157,8 @@ class DirectChatOwner {
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   snapshot = () => this.state;
   private update(patch: Partial<State>) {
-    const busySettled = this.state.busy && patch.busy === false;
+    const busySettled = (this.state.busy || this.state.stopPending)
+      && !(patch.busy ?? this.state.busy) && !(patch.stopPending ?? this.state.stopPending);
     if (Object.prototype.hasOwnProperty.call(patch, "draft")) ++this.draftRevision;
     this.state = { ...this.state, ...patch };
     // A scope/eligibility change invalidates an in-flight read even if later
@@ -171,12 +172,12 @@ class DirectChatOwner {
     }
   }
   private questionContext(group: DirectQuestionEvidenceGroup): string | null {
-    const { value, busy, pending, uncertain, error, provider } = this.state;
+    const { value, busy, stopPending, pending, uncertain, error, provider } = this.state;
     const conversation = value?.conversation;
     const turn = conversation?.turns.find(turn => turn.id === group.turnId);
     const latest = directChatLatestTurn(value);
     const message = turn?.events.find(event => event.sequence === group.messageSequence && event.kind === "message");
-    if (busy || pending || uncertain || error || !value?.runtimeAvailable || !value.signedIn || value.error
+    if (busy || stopPending || pending || uncertain || error || !value?.runtimeAvailable || !value.signedIn || value.error
       || provider !== "codex" || conversation?.provider !== "codex" || !turn || !message
       || this.scope.projectId !== group.projectId || conversation.projectId !== group.projectId || conversation.id !== group.conversationId
       || (this.scope.conversationId !== null && this.scope.conversationId !== group.conversationId)
@@ -273,6 +274,18 @@ class DirectChatOwner {
       // clear the same original's one-way negative signal. Retain only one key.
       value = { ...value, viewState: { ...value.viewState, originalControl: { ...control, stopRequested: true } } };
     }
+    const retained = this.state.value?.viewState;
+    const legacyActive = value.viewState?.version !== 2 ? directChatActiveTurn(value) : undefined;
+    if (retained?.version === 2 && retained.originalControl?.stopRequested
+      && this.acknowledgedStop?.commandId === legacyActive?.commandId
+      && this.acknowledgedStop?.turnId === legacyActive?.id
+      && retained.conversationId === directChatConversationId(value)
+      && retained.provider === (value.viewState?.provider ?? conversation?.provider ?? value.provider)) {
+      // A stale active legacy reply cannot hide an already acknowledged native
+      // signal. Preserve its exact requested-only observation, not a recreated
+      // archive/history record. Original receipt validation above still applies.
+      value = { ...value, conversation: null, viewState: retained };
+    }
     const accepted = !!receipt;
     const provider = value.viewState?.version === 2 && value.viewState.provider === null
       ? this.state.provider : value.viewState?.provider ?? conversation?.provider ?? value.provider ?? this.state.provider;
@@ -320,7 +333,7 @@ class DirectChatOwner {
     return request.promise;
   }
   async refresh() {
-    if (this.reading || this.state.busy) return;
+    if (this.reading || this.state.busy || this.state.stopPending) return;
     this.reading = true;
     const generation = this.generation;
     const connectionGeneration = this.connectionReadGeneration;
@@ -349,7 +362,7 @@ class DirectChatOwner {
       const queued = this.connectionRefreshRequest;
       if (queued && stale) queued.pending = true;
       // A provider choice can arrive while the old status request is in flight.
-      if ((stale || queued?.pending) && !this.state.busy) void this.refresh();
+      if ((stale || queued?.pending) && !this.state.busy && !this.state.stopPending) void this.refresh();
       else if (queued && !queued.pending) {
         this.connectionRefreshRequest = null;
         queued.resolve();
@@ -402,37 +415,50 @@ class DirectChatOwner {
     const target = directChatStopTarget(this.state.value);
     const turn = directChatActiveTurn(this.state.value);
     const view = this.state.value?.viewState;
-    if (view?.version === 2) {
-      const control = view.originalControl;
-      if (!target || !control || this.state.stopPending || control.stopRequested) return;
-      ++this.generation;
-      // Cancellation has its own bounded in-flight slot. A lost positive reply,
-      // disconnected account or protocol phase cannot disable the retained token.
-      this.update({ stopPending: true, error: null });
-      try {
-        const reply = await this.api.stop({ projectId: this.scope.projectId, ...target });
-        validateViewState(reply);
-        const acknowledgement = reply.viewState?.version === 2 ? reply.viewState.originalControl : undefined;
-        if (reply.viewState?.projectId !== this.scope.projectId || reply.viewState.conversationId !== target.conversationId
-          || acknowledgement?.commandId !== control.commandId || acknowledgement.turnId !== control.turnId
-          || !acknowledgement.stopRequested) throw Error("The original Stop acknowledgement could not be verified.");
-        const current = this.state.value?.viewState;
-        if (current?.version === 2 && current.active.state === "held"
-          && current.active.request.commandId === control.commandId && current.active.request.turnId === control.turnId) this.accept(reply);
-      } catch { this.update({ error: "The Stop reply was interrupted. Retry Stop or refresh the original operation; its ownership remains held." }); }
-      finally { this.update({ stopPending: false }); }
-      return;
-    }
-    if (!target || this.state.busy || turn?.phase === "stopping") return;
+    const commandId = view?.version === 2 ? view.originalControl?.commandId : turn?.commandId;
+    const provider = view?.provider ?? this.state.value?.conversation?.provider ?? this.state.value?.provider;
+    if (!target || !commandId || !provider || this.state.stopPending || directChatStopRequested(this.state.value)) return;
     ++this.generation;
-    this.update({ busy: true, error: null });
-    try { this.accept(await this.api.stop({ projectId: this.scope.projectId, ...target })); }
-    catch { this.update({ error: "The Stop reply was interrupted. Refresh to check whether the provider stopped." }); }
-    finally { this.update({ busy: false }); }
+    // Original cancellation is independent of a pending positive reply, account
+    // lookup, or status request. This slot never clears the positive busy owner.
+    this.update({ stopPending: true, error: null });
+    try {
+      const reply = await this.api.stop({ projectId: this.scope.projectId, ...target });
+      validateViewState(reply);
+      const received = reply.viewState;
+      const replyProvider = received?.provider ?? reply.conversation?.provider ?? reply.provider;
+      if (replyProvider !== provider) throw Error("The original Stop provider changed.");
+      if (received?.version === 2) {
+        const acknowledgement = received.originalControl;
+        if (received.projectId !== this.scope.projectId || received.conversationId !== target.conversationId
+          || acknowledgement?.commandId !== commandId || acknowledgement.turnId !== target.turnId
+          || !acknowledgement.stopRequested) throw Error("The original Stop acknowledgement could not be verified.");
+      } else {
+        // Compatibility with an older legacy backend: its full observation
+        // must still contain this exact original. A v2 owner cannot downgrade.
+        const exact = received?.version === 1
+          ? [received.activeTurn, received.latestTurn, received.requestedTurn].find(item => item?.id === target.turnId)
+          : reply.conversation?.turns.find(item => item.id === target.turnId);
+        if (view?.version === 2 || reply.conversation?.projectId !== this.scope.projectId
+          || reply.conversation.id !== target.conversationId || exact?.commandId !== commandId) {
+          throw Error("The original Stop observation could not be verified.");
+        }
+      }
+      const current = this.state.value;
+      const currentView = current?.viewState;
+      const currentCommand = currentView?.version === 2 && currentView.active.state === "held"
+        ? currentView.active.request.commandId : directChatActiveTurn(current)?.commandId;
+      const currentTurn = currentView?.version === 2 && currentView.active.state === "held"
+        ? currentView.active.request.turnId : directChatActiveTurn(current)?.id;
+      if (directChatConversationId(current) === target.conversationId
+        && currentCommand === commandId && currentTurn === target.turnId
+        && (currentView?.provider ?? current?.conversation?.provider ?? current?.provider) === provider) this.accept(reply);
+    } catch { this.update({ error: "The Stop reply was interrupted. Retry Stop or refresh the original operation; its ownership remains held." }); }
+    finally { this.update({ stopPending: false }); }
   }
   async reply(turnId: string, requestId: string, response: DirectRequestReply) {
     const conversation = this.state.value?.conversation;
-    if (!conversation || !this.api.reply || this.state.busy) return;
+    if (!conversation || !this.api.reply || this.state.busy || this.state.stopPending) return;
     const request = directChatReplyTurn(this.state.value, turnId)?.requests?.find(r => r.id === requestId);
     if (!request || request.state !== "awaiting") return;
     let pending = this.replies.get(requestId);

@@ -638,6 +638,14 @@ impl WorkspaceExecutor {
         {
             return Err(STALE.into());
         }
+        // This advances an actual retained owner; collection closure refuses
+        // a new retry while exact already-recorded receipts remain readable.
+        if let Some(task) = &entry.task {
+            task.upgrade().ok_or(UNAVAILABLE)?.before_queue()?;
+        } else {
+            #[cfg(not(test))]
+            return Err(UNAVAILABLE.into());
+        }
         dependency
             .retry_sender
             .try_send(())
@@ -672,10 +680,12 @@ impl WorkspaceExecutor {
                 Err(STALE.into())
             };
         }
-        let inputs = native_inputs(&runtime)?;
-        let jobs = inputs.service.assignment_workspaces();
-        let job = jobs
-            .create_with_dependency(
+        let (mut activity, resources, inputs) =
+            self.original_inputs(&runtime, &request.preparation)?;
+        activity.begin()?;
+        let outcome = inputs
+            .service
+            .create_original_assignment_dependency_workspace(
                 &inputs.session,
                 &request.preparation,
                 &inputs.root,
@@ -683,22 +693,30 @@ impl WorkspaceExecutor {
                 &request.selected,
             )
             .map_err(|_| DEPENDENCY_ERROR)?;
-        if job.status != WorkspacePreparationStatus::Pending {
-            self.merge_history(vec![job.clone()])?;
-            return Ok(DependencyOwnerView {
-                request,
-                owner: self.get(&job.job_id.to_string())?,
-                consumption: inputs
-                    .service
-                    .artifact_consumption_history(&inputs.session, job.workspace_id)
-                    .map_err(|_| DEPENDENCY_ERROR)?
-                    .map(|h| ConsumptionSummary::record(&h.record, true, Some(h.source))),
-                acknowledgement_pending: false,
-                retry_available: false,
-                terminal_uncertainty: true,
-                execution_available: false,
-            });
-        }
+        let original = match outcome {
+            WorkspaceCreationOutcome::Historical(job) => {
+                activity.scope_returned()?;
+                self.merge_history(vec![*job.clone()])?;
+                return Ok(DependencyOwnerView {
+                    request,
+                    owner: self.get(&job.job_id.to_string())?,
+                    consumption: inputs
+                        .service
+                        .artifact_consumption_history(&inputs.session, job.workspace_id)
+                        .map_err(|_| DEPENDENCY_ERROR)?
+                        .map(|h| ConsumptionSummary::record(&h.record, true, Some(h.source))),
+                    acknowledgement_pending: false,
+                    retry_available: false,
+                    terminal_uncertainty: true,
+                    execution_available: false,
+                });
+            }
+            WorkspaceCreationOutcome::Original(original) => original,
+        };
+        let job = original.view().clone();
+        let service = Arc::clone(&inputs.service);
+        let session = Arc::clone(&inputs.session);
+        let root = inputs.root.clone();
         let (retry_sender, retry_receiver) = mpsc::sync_channel(1);
         let dependency = DependencyEntry {
             request: request.clone(),
@@ -710,49 +728,28 @@ impl WorkspaceExecutor {
             final_job: None,
         };
         let id = job.job_id.to_string();
-        self.launch_kind(
-            job,
-            Some(dependency),
-            move |executor, id, controls, receiver| {
-                let keepalive: Arc<dyn Send + Sync> = Arc::new(inputs._application_lock);
-                let options = VolumeOperationOptions {
-                    cancellation: controls.helper.clone(),
-                    ..VolumeOperationOptions::default()
-                };
-                let jobs = inputs.service.assignment_workspaces();
-                let job_id = id.parse().map_err(|_| UNAVAILABLE.to_string())?;
-                let result = jobs.with_dependency_owner(
-                    &inputs.session,
-                    job_id,
-                    &inputs.blobs,
-                    &options,
-                    keepalive,
-                    |original| {
-                        loop {
-                            if controls.turn.load(Ordering::Acquire) {
-                                original.request_stop();
-                                return Err(codeswitch_orchestrator::Error::InvalidState(
-                                    TERMINAL.into(),
-                                ));
-                            }
-                            let advanced = original.advance();
-                            let progress = original.progress();
-                            let waiting = matches!(
-                                &advanced,
-                                Err(codeswitch_orchestrator::Error::Persistence(_))
-                            ) && progress.persistence_pending
-                                && !progress.reconciliation_required
-                                && !progress.history_only;
-                            let terminal = advanced.is_err() && !waiting;
-                            executor
-                                .publish_dependency(&id, &progress, waiting, terminal)
-                                .map_err(codeswitch_orchestrator::Error::InvalidState)?;
-                            if let Ok(job) = jobs.get(&inputs.session, job_id) {
-                                let _ = executor.publish_job(&id, job);
-                            }
-                            if advanced.is_err() {
-                                // No automatic retry. The same retained private pending payload is
-                                // serviced only by one explicit request. Terminal effects never replay.
+        original
+            .consume_for_launch(&service, &session, &request.preparation, &root, |_| {
+                self.launch_original(
+                    activity,
+                    resources,
+                    job,
+                    Some(dependency),
+                    move |executor, id, controls, receiver| {
+                        let keepalive: Arc<dyn Send + Sync> = Arc::new(inputs._application_lock);
+                        let options = VolumeOperationOptions {
+                            cancellation: controls.helper.clone(),
+                            ..VolumeOperationOptions::default()
+                        };
+                        let jobs = inputs.service.assignment_workspaces();
+                        let job_id = id.parse().map_err(|_| UNAVAILABLE.to_string())?;
+                        let result = jobs.with_dependency_owner(
+                            &inputs.session,
+                            job_id,
+                            &inputs.blobs,
+                            &options,
+                            keepalive,
+                            |original| {
                                 loop {
                                     if controls.turn.load(Ordering::Acquire) {
                                         original.request_stop();
@@ -760,39 +757,64 @@ impl WorkspaceExecutor {
                                             TERMINAL.into(),
                                         ));
                                     }
-                                    match retry_receiver.recv_timeout(POLL) {
-                                        Ok(()) if waiting => break,
-                                        Ok(()) | Err(RecvTimeoutError::Timeout) => {}
-                                        Err(RecvTimeoutError::Disconnected) => {
-                                            return Err(
-                                                codeswitch_orchestrator::Error::InvalidState(
-                                                    TERMINAL.into(),
-                                                ),
-                                            )
-                                        }
+                                    let advanced = original.advance();
+                                    let progress = original.progress();
+                                    let waiting = matches!(
+                                        &advanced,
+                                        Err(codeswitch_orchestrator::Error::Persistence(_))
+                                    ) && progress.persistence_pending
+                                        && !progress.reconciliation_required
+                                        && !progress.history_only;
+                                    let terminal = advanced.is_err() && !waiting;
+                                    executor
+                                        .publish_dependency(&id, &progress, waiting, terminal)
+                                        .map_err(codeswitch_orchestrator::Error::InvalidState)?;
+                                    if let Ok(job) = jobs.get(&inputs.session, job_id) {
+                                        let _ = executor.publish_job(&id, job);
                                     }
-                                }
-                                continue;
-                            }
-                            let job = jobs.get(&inputs.session, job_id);
-                            if !progress.history_only {
-                                if let Ok(job) = &job {
-                                    if matches!(
-                                        job.status,
-                                        WorkspacePreparationStatus::Pending
-                                            | WorkspacePreparationStatus::Preparing
-                                    ) && progress.record.as_ref().is_some_and(|r| {
-                                        r.phase != ArtifactConsumptionPhase::Prepared
-                                    }) {
+                                    if advanced.is_err() {
+                                        // No automatic retry. The same retained private pending payload is
+                                        // serviced only by one explicit request. Terminal effects never replay.
+                                        loop {
+                                            if controls.turn.load(Ordering::Acquire) {
+                                                original.request_stop();
+                                                return Err(
+                                                    codeswitch_orchestrator::Error::InvalidState(
+                                                        TERMINAL.into(),
+                                                    ),
+                                                );
+                                            }
+                                            match retry_receiver.recv_timeout(POLL) {
+                                                Ok(()) if waiting => break,
+                                                Ok(()) | Err(RecvTimeoutError::Timeout) => {}
+                                                Err(RecvTimeoutError::Disconnected) => return Err(
+                                                    codeswitch_orchestrator::Error::InvalidState(
+                                                        TERMINAL.into(),
+                                                    ),
+                                                ),
+                                            }
+                                        }
                                         continue;
                                     }
-                                    // Phase/revision 5 alone is never the completed allocation handoff.
-                                    if job.status == WorkspacePreparationStatus::Prepared {
-                                        if let Ok(execution) = original.execution() {
-                                            executor.publish_job(&id, job.clone()).map_err(
+                                    let job = jobs.get(&inputs.session, job_id);
+                                    if !progress.history_only {
+                                        if let Ok(job) = &job {
+                                            if matches!(
+                                                job.status,
+                                                WorkspacePreparationStatus::Pending
+                                                    | WorkspacePreparationStatus::Preparing
+                                            ) && progress.record.as_ref().is_some_and(|r| {
+                                                r.phase != ArtifactConsumptionPhase::Prepared
+                                            }) {
+                                                continue;
+                                            }
+                                            // Phase/revision 5 alone is never the completed allocation handoff.
+                                            if job.status == WorkspacePreparationStatus::Prepared {
+                                                if let Ok(execution) = original.execution() {
+                                                    executor.publish_job(&id, job.clone()).map_err(
                                                 codeswitch_orchestrator::Error::InvalidState,
                                             )?;
-                                            return executor
+                                                    return executor
                                                 .scoped_dependency_session(
                                                     &id,
                                                     &execution,
@@ -804,36 +826,39 @@ impl WorkspaceExecutor {
                                                 .map_err(
                                                     codeswitch_orchestrator::Error::InvalidState,
                                                 );
+                                                }
+                                            }
                                         }
                                     }
+                                    // A failed final current/physical check cannot grant Ready or
+                                    // discard the original owner while the user inspects the error.
+                                    original.request_stop();
+                                    executor
+                                        .publish_dependency(&id, &progress, false, true)
+                                        .map_err(codeswitch_orchestrator::Error::InvalidState)?;
+                                    while !controls.turn.load(Ordering::Acquire) {
+                                        if matches!(
+                                            retry_receiver.recv_timeout(POLL),
+                                            Err(RecvTimeoutError::Disconnected)
+                                        ) {
+                                            break;
+                                        }
+                                    }
+                                    return Err(codeswitch_orchestrator::Error::InvalidState(
+                                        TERMINAL.into(),
+                                    ));
                                 }
-                            }
-                            // A failed final current/physical check cannot grant Ready or
-                            // discard the original owner while the user inspects the error.
-                            original.request_stop();
-                            executor
-                                .publish_dependency(&id, &progress, false, true)
-                                .map_err(codeswitch_orchestrator::Error::InvalidState)?;
-                            while !controls.turn.load(Ordering::Acquire) {
-                                if matches!(
-                                    retry_receiver.recv_timeout(POLL),
-                                    Err(RecvTimeoutError::Disconnected)
-                                ) {
-                                    break;
-                                }
-                            }
-                            return Err(codeswitch_orchestrator::Error::InvalidState(
-                                TERMINAL.into(),
-                            ));
+                            },
+                        );
+                        if let Ok(job) = jobs.get(&inputs.session, job_id) {
+                            let _ = executor.retain_final_dependency_job(&id, job);
                         }
+                        result.map(|_| ()).map_err(|_| RECONCILE.to_string())
                     },
-                );
-                if let Ok(job) = jobs.get(&inputs.session, job_id) {
-                    let _ = executor.retain_final_dependency_job(&id, job);
-                }
-                result.map(|_| ()).map_err(|_| RECONCILE.to_string())
-            },
-        )?;
+                )
+                .map_err(codeswitch_orchestrator::Error::InvalidState)
+            })
+            .map_err(|_| RECONCILE.to_string())?;
         self.dependency_views()?
             .into_iter()
             .find(|v| v.owner.job.job_id.to_string() == id)

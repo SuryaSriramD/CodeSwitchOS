@@ -13,6 +13,7 @@ mod evidence_read_budget;
 mod execution_inference_heads;
 mod execution_workspace_heads;
 pub mod experiment_key;
+mod guarded_commit_witness;
 mod inventory;
 mod keychain;
 mod latest_command;
@@ -24,6 +25,7 @@ mod project_evidence_page;
 mod projection_keys;
 mod recovery_key;
 mod redaction;
+mod release_cohort;
 mod request_claims;
 pub use recovery_key::{unwrap_recovery_key, wrap_recovery_key};
 
@@ -31,11 +33,12 @@ pub use backup::{
     active_store_path, inspect_backup, inspect_backup_attempt, open_with_upgrade_backup,
     open_with_upgrade_backup_observed, restore_backup_to_new, ActiveStore, BackupAttempt,
     BackupDestination, BackupError, BackupLimits, BackupOptions, BackupResult, BackupStop,
-    BackupSummary, InspectedBackup, ManagedRootCoverage, ManagedRootKind, OfflineBackupAccess,
-    OfflineBackupSource, RestoredArtifactLocation, RestoredBackup, RestoredCopyLocation,
-    RestoredDirectoryCursor, RestoredDirectoryEntry, RestoredDirectoryPage, RestoredEntryKind,
-    RestoredGeneration, RestoredRootMapping, RetainedApplicationLock, RetainedApplicationLockLease,
-    UpgradeBackup, UpgradeBackupLocks, UpgradeBackupSource, UpgradeStage, VerifiedUpgradeBackup,
+    BackupSummary, CurrentReleaseBase, InspectedBackup, ManagedRootCoverage, ManagedRootKind,
+    OfflineBackupAccess, OfflineBackupSource, RestoredArtifactLocation, RestoredBackup,
+    RestoredCopyLocation, RestoredDirectoryCursor, RestoredDirectoryEntry, RestoredDirectoryPage,
+    RestoredEntryKind, RestoredGeneration, RestoredRootMapping, RetainedApplicationLock,
+    RetainedApplicationLockLease, UpgradeBackup, UpgradeBackupLocks, UpgradeBackupSource,
+    UpgradeStage, VerifiedUpgradeBackup,
 };
 pub use blobs::{BlobRef, BlobStore};
 pub use command_ids::{CommandIdEntry, CommandIdPage};
@@ -51,6 +54,7 @@ pub use event_scope_search::EventSearchScope;
 pub use evidence_read_budget::EvidenceReadBudget;
 pub use execution_inference_heads::{InferenceHeadEvidence, InferenceHeadObservation};
 pub use execution_workspace_heads::{WorkspaceHeadEvidence, WorkspaceHeadObservation};
+pub use guarded_commit_witness::GuardedCommitWitness;
 pub use inventory::{
     AuthenticatedAnchoredProjection, AuthenticatedCommandProjection, AuthenticatedLatestProjection,
     CapturedNativeCommand, CapturedNativeEvent, CommitInventory, DirectChatWriterEvidence,
@@ -70,6 +74,7 @@ pub use native_file_search::NativeFileEvidenceCandidate;
 pub use native_process_search::{NativeProcessEventRole, NativeProcessEventSearchScope};
 pub use projection_keys::ProjectionKeyPage;
 pub use redaction::{redact_text, redact_value, screen_bytes};
+pub use release_cohort::{CurrentReleaseCohort, ReleaseCohortEnrollment, ReleaseCohortObservation};
 pub use request_claims::{
     FreshRequestClaim, RequestClaimCommit, RequestClaimInspection, RequestClaimSpec,
 };

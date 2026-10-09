@@ -23,6 +23,9 @@ pub(crate) mod startup_worker;
 #[path = "native_activity_supervisor_task.rs"]
 pub(crate) mod supervisor_task;
 
+#[path = "native_activity_workspace_task.rs"]
+pub(crate) mod workspace_task;
+
 const LIMIT: usize = 4096;
 const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
 type Result<T> = std::result::Result<T, String>;
@@ -37,6 +40,7 @@ pub(crate) enum Family {
     Inbox,
     Worker,
     Supervisor,
+    WorkspacePreparation,
     FileEntry,
     FileSave,
     Terminal,
@@ -67,6 +71,7 @@ pub(crate) struct Entry {
 }
 
 struct Inner {
+    workspace_tasks: BTreeMap<Uuid, Arc<workspace_task::Task>>,
     generation: u64,
     capture: Option<Uuid>,
     entries: BTreeMap<(Family, Uuid), Entry>,
@@ -111,6 +116,7 @@ impl NativeActivity {
     pub(crate) fn new() -> Arc<Self> {
         Arc::new(Self {
             inner: Mutex::new(Inner {
+                workspace_tasks: BTreeMap::new(),
                 generation: 0,
                 capture: None,
                 entries: BTreeMap::new(),
@@ -186,13 +192,15 @@ impl Ticket {
     /// its already-held original remains visible and cannot be declared absent.
     pub(crate) fn begin(&mut self) -> Result<()> {
         let mut inner = self.owner.lock()?;
-        if self.exact(&mut inner)?.attempted
+        if (self.family == Family::WorkspacePreparation && inner.capture.is_some())
+            || self.exact(&mut inner)?.attempted
             || (matches!(
                 self.family,
                 Family::ReleaseIdentity
                     | Family::Recovery
                     | Family::Inbox
                     | Family::Worker
+                    | Family::WorkspacePreparation
                     | Family::Supervisor
                     | Family::FileEntry
                     | Family::FileSave

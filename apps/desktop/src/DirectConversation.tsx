@@ -357,7 +357,7 @@ export function DirectConversation({ api, project, conversationId, active = true
               onProviderChange={owner.setProvider} onSettingsChange={owner.setSettings}
               onRefresh={api.models ? () => setModelRefresh(n => n + 1) : undefined} />
           </div>
-          {stopTarget ? <button type="button" className="dc-send" aria-label={recoveryRequired ? "Stop original operation" : `Stop ${providerLabel}`} title={recoveryRequired ? "Stop original operation" : `Stop ${providerLabel}`} disabled={value?.viewState?.version === 2 ? stopPending || stopRequested : busy || runningTurn?.phase === "stopping"} onClick={() => void owner.stop()}><Square size={15} fill="currentColor" aria-hidden /></button>
+          {stopTarget ? <button type="button" className="dc-send" aria-label={recoveryRequired ? "Stop original operation" : `Stop ${providerLabel}`} title={recoveryRequired ? "Stop original operation" : `Stop ${providerLabel}`} disabled={stopPending || stopRequested} onClick={() => void owner.stop()}><Square size={15} fill="currentColor" aria-hidden /></button>
             : <button type="submit" className="dc-send" aria-label="Send message" title="Send message" disabled={!canSend}><ArrowUp size={19} aria-hidden /></button>}
           </div>
         </div>

@@ -1153,6 +1153,9 @@ pub(crate) fn run_claude_profile(
 mod tests {
     use super::*;
     use std::{cell::RefCell, os::unix::fs::PermissionsExt};
+    mod stop_write_tests {
+        include!("direct_chat_claude_stop_write_tests.rs");
+    }
     struct Fixture {
         _dir: tempfile::TempDir,
         root: PathBuf,
