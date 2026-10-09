@@ -8,35 +8,47 @@ pub(super) struct Tls {
     pub(super) peer: SocketAddr,
     connection: rustls::ClientConnection,
     clean_close: bool,
+    // TLS EOF: rustls also returns zero after authenticated close_notify;
+    // this does not assert that the underlying TCP peer has physically exited.
     eof: bool,
+    #[cfg(test)]
+    fixture_local: Option<SocketAddr>,
 }
 impl Tls {
     pub(super) fn new(socket: TcpStream, peer: SocketAddr) -> Result<Self> {
         socket::verify_peer(&socket, peer)?;
         let roots =
             rustls::RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-        let mut config = rustls::ClientConfig::builder_with_provider(std::sync::Arc::new(
-            rustls::crypto::ring::default_provider(),
-        ))
-        .with_safe_default_protocol_versions()
-        .map_err(|_| denied("Responses TLS configuration unavailable"))?
-        .with_root_certificates(roots)
-        .with_no_client_auth();
-        config.alpn_protocols = vec![b"http/1.1".to_vec()];
-        config.resumption = rustls::client::Resumption::disabled();
-        config.enable_early_data = false;
-        let name = rustls::pki_types::ServerName::try_from(protocol::HOST)
-            .map_err(|_| denied("Responses fixed TLS name unavailable"))?;
-        let mut connection = rustls::ClientConnection::new(std::sync::Arc::new(config), name)
-            .map_err(|_| denied("Responses TLS unavailable"))?;
-        connection.set_buffer_limit(Some(64 * 1024));
+        let connection = connection(roots, protocol::HOST)?;
         Ok(Self {
             socket,
             peer,
             connection,
             clean_close: false,
             eof: false,
+            #[cfg(test)]
+            fixture_local: None,
         })
+    }
+    fn verify_peer(&self) -> Result<()> {
+        #[cfg(test)]
+        if let Some(local) = self.fixture_local {
+            // Compiled only for genuine disposable loopback TLS tests. The
+            // production constructor always selects the public peer verifier.
+            if self.peer.ip() != std::net::Ipv4Addr::LOCALHOST
+                || local.ip() != std::net::Ipv4Addr::LOCALHOST
+                || self.socket.peer_addr().map_err(persistence)? != self.peer
+                || self.socket.local_addr().map_err(persistence)? != local
+            {
+                return Err(denied("Original local TLS fixture socket changed"));
+            }
+            return Ok(());
+        }
+        socket::verify_peer(&self.socket, self.peer)
+    }
+    #[cfg(test)]
+    pub(super) fn fixture_connected() -> (Self, fixtures::Server) {
+        fixtures::connected()
     }
     pub(super) fn handshake_complete(&self) -> bool {
         !self.connection.is_handshaking()
@@ -53,7 +65,7 @@ impl Tls {
     /// Exactly one bounded actual socket write; caller holds the original
     /// dispatch gate. Cursor/ciphertext ownership remains in rustls on partial IO.
     pub(super) fn write(&mut self) -> Result<usize> {
-        socket::verify_peer(&self.socket, self.peer)?;
+        self.verify_peer()?;
         if !self.connection.wants_write() {
             return Ok(0);
         }
@@ -68,7 +80,7 @@ impl Tls {
         }
     }
     pub(super) fn read(&mut self) -> Result<()> {
-        socket::verify_peer(&self.socket, self.peer)?;
+        self.verify_peer()?;
         if self.eof {
             return Ok(());
         }
@@ -119,6 +131,35 @@ impl Tls {
         self.clean_close && self.eof && !self.connection.wants_write()
     }
 }
+fn connection(
+    roots: rustls::RootCertStore,
+    name: &'static str,
+) -> Result<rustls::ClientConnection> {
+    let mut config = rustls::ClientConfig::builder_with_provider(std::sync::Arc::new(
+        rustls::crypto::ring::default_provider(),
+    ))
+    .with_safe_default_protocol_versions()
+    .map_err(|_| denied("Responses TLS configuration unavailable"))?
+    .with_root_certificates(roots)
+    .with_no_client_auth();
+    config.alpn_protocols = vec![b"http/1.1".to_vec()];
+    config.resumption = rustls::client::Resumption::disabled();
+    config.enable_early_data = false;
+    let name = rustls::pki_types::ServerName::try_from(name)
+        .map_err(|_| denied("Responses fixed TLS name unavailable"))?;
+    let mut connection = rustls::ClientConnection::new(std::sync::Arc::new(config), name)
+        .map_err(|_| denied("Responses TLS unavailable"))?;
+    connection.set_buffer_limit(Some(64 * 1024));
+    Ok(connection)
+}
+
+#[cfg(test)]
+#[path = "responses_tls_fixture.rs"]
+pub(super) mod fixtures;
+#[cfg(test)]
+#[path = "responses_tls_local_tests.rs"]
+mod local_tests;
+
 struct BoundedWriter<'a> {
     stream: &'a mut TcpStream,
     remaining: usize,

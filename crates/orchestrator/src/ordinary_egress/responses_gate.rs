@@ -123,6 +123,16 @@ impl NativeResponsesGate {
             self.fenced,
         )
     }
+    #[cfg(test)]
+    pub(crate) fn fixture_attach_connected_tls(&mut self) -> tls::fixtures::Server {
+        // Genuine local TLS only, bypassing provider DNS/qualification for the
+        // negative Stop fixture. It grants no new activation or transmission.
+        assert!(self.activation.is_some() && self.phase == Phase::Accept);
+        assert!(self.tls.is_none() && !self.fenced);
+        let (tls, peer) = tls::Tls::fixture_connected();
+        self.tls = Some(tls);
+        peer
+    }
     pub fn prepare() -> Result<Self> {
         let listener =
             TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).map_err(persistence)?;
