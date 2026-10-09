@@ -61,6 +61,44 @@ describe("original legacy Stop", () => {
     expect(api.stop).toHaveBeenCalledTimes(1); expect(api.reply).not.toHaveBeenCalled();
     waiting.resolve(ack()); await first; expect(directChatStopRequested(owner.snapshot().value)).toBe(true);
   });
+  it("retains the original unversioned Codex provider default", async () => {
+    const { owner, api } = fixture(); const original = legacy();
+    delete original.viewState; delete original.provider; delete original.conversation!.provider;
+    owner.adopt(original);
+    const reply = structuredClone(original); reply.conversation!.turns[0].phase = "stopped";
+    api.stop.mockResolvedValue(reply); await owner.stop();
+    expect(api.stop).toHaveBeenCalledExactlyOnceWith({ ...scope, turnId });
+    expect(owner.snapshot().value).toBe(reply); expect(owner.snapshot().error).toBeNull();
+    expect(directChatOperationBlocked(owner.snapshot().value)).toBe(false);
+  });
+  it("keeps the acknowledged original Stop when an unversioned absent-provider active observation arrives late", async () => {
+    const { owner, api } = fixture(); await owner.stop();
+    const retained = owner.snapshot().value!.viewState;
+    expect(directChatStopRequested(owner.snapshot().value)).toBe(true);
+    const stale = legacy(); delete stale.viewState; delete stale.provider; delete stale.conversation!.provider;
+    owner.adopt(stale);
+    expect(owner.snapshot().value!.viewState).toBe(retained);
+    expect(owner.snapshot().value!.conversation).toBeNull();
+    expect(directChatStopRequested(owner.snapshot().value)).toBe(true);
+    expect(directChatOperationBlocked(owner.snapshot().value)).toBe(true);
+    await owner.stop(); expect(api.stop).toHaveBeenCalledTimes(1);
+  });
+  it("does not reinterpret an absent-provider old reply as the explicit Claude original", async () => {
+    const { owner, api } = fixture(); const original = legacy();
+    original.provider = "claude"; original.conversation!.provider = "claude"; original.viewState!.provider = "claude";
+    owner.adopt(original);
+    const reply = legacy(); delete reply.viewState; delete reply.provider; delete reply.conversation!.provider;
+    reply.conversation!.turns[0].phase = "stopped";
+    api.stop.mockResolvedValue(reply); await owner.stop();
+    expect(api.stop).toHaveBeenCalledExactlyOnceWith({ ...scope, turnId });
+    expect(owner.snapshot().value).toBe(original); expect(owner.snapshot().error).toContain("interrupted");
+    expect(directChatOperationBlocked(owner.snapshot().value)).toBe(true);
+  });
+  it("rejects conflicting explicit providers even when the preferred view field matches", async () => {
+    const { owner, api, value } = fixture(); const reply = ack(); reply.provider = "claude";
+    api.stop.mockResolvedValue(reply); await owner.stop();
+    expect(owner.snapshot().value).toBe(value); expect(owner.snapshot().error).toContain("interrupted");
+  });
   it("retains legacy backend compatibility only for the exact original full observation", async () => {
     const { owner, api } = fixture(); const settled = legacy();
     settled.conversation!.turns[0].phase = "stopped";
