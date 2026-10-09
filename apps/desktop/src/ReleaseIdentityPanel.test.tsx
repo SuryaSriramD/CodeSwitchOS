@@ -72,6 +72,27 @@ describe("ReleaseIdentityPanel", () => {
     expect(screen.getByRole("button", { name: "Verify app" })).toBeDisabled();
     expect(a.begin).not.toHaveBeenCalled(); expect(a.stop).toHaveBeenCalledExactlyOnceWith(id);
   });
+  it.each(["verifying", "recovery_required"] as const)("allows manual same-original cancellation after a lost Stop and fresh %s status", async stage => {
+    const a = api();
+    a.stop = vi.fn().mockRejectedValueOnce(new Error("lost cancellation reply"))
+      .mockResolvedValueOnce(status("stopped_recovery_required"));
+    render(<ReleaseIdentityPanel api={a} />); await ready();
+    fireEvent.click(screen.getByRole("button", { name: "Verify app" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel verification" }));
+    await screen.findByRole("alert");
+    expect(screen.queryByRole("button", { name: "Cancel verification" })).toBeNull();
+    expect(a.stop).toHaveBeenCalledExactlyOnceWith(id);
+    vi.mocked(a.status).mockResolvedValue(status(stage));
+    fireEvent.click(screen.getByRole("button", { name: "Refresh verification status" }));
+    const cancel = await screen.findByRole("button", { name: "Cancel verification" });
+    expect(a.stop).toHaveBeenCalledTimes(1); // status never retries an effect
+    expect(screen.getByRole("button", { name: "Verify app" })).toBeDisabled();
+    fireEvent.click(cancel);
+    await screen.findByText(/Cancellation was requested/);
+    expect(a.stop).toHaveBeenNthCalledWith(2, id);
+    expect(a.begin).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Verify app" })).toBeDisabled();
+  });
   it("refuses a status for a different original request", async () => {
     const a = api(); render(<ReleaseIdentityPanel api={a} />); await ready();
     vi.mocked(a.status).mockResolvedValue({ ...status("verified_awaiting_rollout"), requestId: "20000000-0000-4000-8000-000000000002" });
