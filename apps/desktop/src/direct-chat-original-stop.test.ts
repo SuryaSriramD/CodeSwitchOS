@@ -68,6 +68,11 @@ describe("retained native Stop controls", () => {
       if(kind === "empty-owner") bad.viewState.active={state:"empty"};
       expect(() => owner.adopt(bad)).toThrow(); expect(owner.snapshot().value).toBe(value);
   });
+  it("refuses a bodyless original control whose native provider is missing", () => {
+    const {owner,value}=fixture(); const bad=acknowledgement(observation());
+    bad.viewState.provider=null;
+    expect(() => owner.adopt(bad)).toThrow(); expect(owner.snapshot().value).toBe(value);
+  });
   it("coalesces in-flight Stop and preserves acknowledgement across an older status reply", async () => {
     const {owner,api,value} = fixture(); const pending=deferred<DirectChatStatus>(); api.stop.mockReturnValue(pending.promise);
     const stopping=owner.stop(); await owner.stop();

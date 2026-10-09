@@ -44,7 +44,8 @@ describe("archived operation recovery", () => {
   });
 
   it("can stop a known original operation with no readable conversation and preserves its refresh scope", async () => {
-    const observation = view(); observation.provider = null;
+    // Native control attachment retains its exact provider without a body.
+    const observation = view();
     observation.history = {state:"recoveryRequired",reason:"invalidContent"};
     observation.latest = {state:"recoveryRequired",reason:"unavailable"};
     observation.active = {state:"held",request:{commandId,turnId,state:"recoveryRequired",reason:"unavailable"}};

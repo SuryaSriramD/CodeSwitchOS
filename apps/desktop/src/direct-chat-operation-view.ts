@@ -68,7 +68,9 @@ export function validateArchivedOperationView(value: DirectChatStatus, view: Arc
     throw Error("The archived conversation operation observation is incomplete or belongs to another scope.");
   }
   const control = view.originalControl;
-  if (control !== undefined && (!record(control)
+  // A retained native control supplies its original provider even when the
+  // historical body cannot. Null is valid only without such a control.
+  if (control !== undefined && (view.provider === null || !record(control)
     || Object.keys(control).sort().join(",") !== "canReply,canRequestStop,commandId,stopRequested,turnId"
     || !uuid(control.commandId) || !uuid(control.turnId) || typeof control.stopRequested !== "boolean"
     || control.canRequestStop !== true || control.canReply !== false || view.active.state !== "held"

@@ -708,7 +708,8 @@ describe("current operation outside a history window", () => {
   it.each(["held", "recoveryRequired"] as const)("keeps %s ownership blocked when the history body cannot be read", async state => {
     const projectId = "10000000-0000-4000-8000-000000000001", conversationId = "20000000-0000-4000-8000-000000000002";
     const turnId = "30000000-0000-4000-8000-000000000003", commandId = "40000000-0000-4000-8000-000000000004";
-    const value = status({provider:"codex",viewState:{version:2,projectId,conversationId,provider:null,
+    // Native original-control attachment preserves provider independently of history.
+    const value = status({provider:"codex",viewState:{version:2,projectId,conversationId,provider:state === "held" ? "codex" : null,
       active: state === "held" ? {state,request:{state:"recoveryRequired",commandId,turnId,reason:"unavailable"}}
         : {state,reason:"unavailable"},
       ...(state === "held" ? {originalControl:{commandId,turnId,stopRequested:false,canRequestStop:true,canReply:false}} : {}),
