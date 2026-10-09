@@ -1,0 +1,13 @@
+# Scoped Git reconciliation and project deletion
+
+Source candidate only. The integration lead owns compilation and disposable native fixture execution.
+
+`CoordinatorService::reconcile_source_control_operation` can inspect bounded local index/ref/working-copy metadata for an original unknown Git operation. Those findings do not prove that the original process, hooks, or descendants ended. Matching state never releases its writer, replays Git, or creates a replacement request.
+
+The previous path checked the selected catalogue revision but read local metadata before taking dispatch ownership and published without a project lifecycle guard. An unchanged catalogue could therefore permit new findings after deletion began. The candidate keeps one dispatch guard across authenticated Core/catalogue/original reads, active lifecycle observation, the bounded process-free filesystem inspection, and the inventory commit. That commit also binds the captured lifecycle revision alongside the catalogue and execution revisions.
+
+An authenticated original reconciliation already published before deletion remains a historical response. With an authenticated Deleting or Deleted lifecycle, recovery returns only its saved timestamp, digest, findings, and original identity; it never refreshes the repository. If no reconciliation exists, the call refuses. Missing or damaged original/lifecycle authority does not become historical success or legacy absence. Current Core and exact project/repository scope checks still apply to reads. Existing non-unknown terminal responses retain their prior read behavior.
+
+Four joined fixture functions cover both deletion states before and after publication, missing lifecycle/original heads with retained receipts, and old-Core refusal with current-Core historical recovery. The post-publication fixture replaces the original directory and checks exact repeated response, event count, original record, and unresolved owner equality. No fixture treats the saved result as live process authority.
+
+The patch is deliberately narrow. The normal SCM original-operation recovery writer, fresh Git admission, physical Git completion, project erasure/redaction policy, and other file-operation writes retain their separate fences and qualification requirements. One further availability gap found during this audit remains open: an Explorer change can finish its native effect and then lose the outcome commit; the current service returns an error while keeping the writer unknown, rather than retaining a reusable sealed frozen-result owner. Matching filesystem content must not be used to manufacture that missing owner. This increment does not change that conservative behavior.
