@@ -1,0 +1,31 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+error[E0282]: type annotations needed
+  --> crates/runner/src/egress_owned_ipv4.rs:70:75
+   |
+70 |             && unsafe { (*entry.ifa_addr).sa_family } == libc::AF_INET as _
+   |                                                                           ^ cannot infer type
+
+For more information about this error, try `rustc --explain E0282`.
+error: could not compile `codeswitch-runner` (lib) due to 1 previous error
+Private runner preparation failed: cargo did not finish successfully (101).

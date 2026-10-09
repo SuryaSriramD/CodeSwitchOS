@@ -67,7 +67,7 @@ fn current_addresses() -> io::Result<Vec<InterfaceAddress>> {
         if entry.ifa_flags & libc::IFF_UP as u32 != 0
             && !entry.ifa_addr.is_null()
             && !entry.ifa_name.is_null()
-            && unsafe { (*entry.ifa_addr).sa_family } == libc::AF_INET as _
+            && i32::from(unsafe { (*entry.ifa_addr).sa_family }) == libc::AF_INET
         {
             let name = unsafe { CStr::from_ptr(entry.ifa_name) };
             if let Ok(text) = name.to_str() {
