@@ -10,6 +10,7 @@ pub struct OrdinaryHistoryDomainBackfillRun {
     blobs: Arc<BlobStore>,
     run: ArchiveDomainBackfillRun,
     validate: OrdinaryHistoryDomainBackfillValidator,
+    validate_auxiliary: Option<super::super::OrdinaryHistoryAuxiliaryValidator>,
 }
 impl OrdinaryHistoryDomainBackfillRun {
     pub fn progress(&self) -> &ArchiveDomainBackfillProgress {
@@ -20,7 +21,7 @@ impl OrdinaryHistoryDomainBackfillRun {
         let service = Arc::clone(&self.service);
         let gate = service.store.dispatch_guard().map_err(persist)?;
         service.ordinary_history_scope(&self.core, &[self.run.progress().project_id])?;
-        let result = service.store.step_archive_domain_backfill_run(
+        let result = service.store.step_archive_domain_backfill_with_auxiliary(
             &gate,
             &self.blobs,
             &mut self.run,
@@ -39,6 +40,11 @@ impl OrdinaryHistoryDomainBackfillRun {
                         })
                         .is_ok(),
                 )
+            },
+            |entry| {
+                Ok(self
+                    .validate_auxiliary
+                    .is_some_and(|validate| validate(entry).is_ok()))
             },
         );
         service.ordinary_history_scope(&self.core, &[self.run.progress().project_id])?;
@@ -80,7 +86,22 @@ impl CoordinatorService {
             blobs: Arc::clone(blobs),
             run,
             validate,
+            validate_auxiliary: None,
         })
+    }
+    /// Complete typed historical pass. Still no activation or unused command API.
+    pub fn open_ordinary_history_domain_backfill_with_auxiliary(
+        self: &Arc<Self>,
+        session: &Arc<CoreSession>,
+        blobs: &Arc<BlobStore>,
+        project: Uuid,
+        validate: OrdinaryHistoryDomainBackfillValidator,
+        validate_auxiliary: super::super::OrdinaryHistoryAuxiliaryValidator,
+    ) -> Result<OrdinaryHistoryDomainBackfillRun> {
+        let mut run =
+            self.open_ordinary_history_domain_backfill_run(session, blobs, project, validate)?;
+        run.validate_auxiliary = Some(validate_auxiliary);
+        Ok(run)
     }
     /// Exact protected historical receipt remains readable without its private
     /// source body. Missing evidence returns recovery, never permission to create.

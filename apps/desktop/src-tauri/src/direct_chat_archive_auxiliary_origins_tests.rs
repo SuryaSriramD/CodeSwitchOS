@@ -354,3 +354,109 @@ fn genuine_handoff_preview_and_cancel_command_are_accounted_without_native_verif
         .unwrap()
         .is_none());
 }
+
+impl Joined {
+    fn original_native_activity(&self) {
+        // Real retained native reservation + original project-run registration.
+        // It remains held: historical coverage never means native settlement.
+        let writer = self
+            .backend
+            .service
+            .reserve_direct_chat_writer(
+                &self.backend.session,
+                self.project,
+                self.backend.service.snapshot().unwrap().revision,
+                Uuid::new_v4(),
+            )
+            .unwrap();
+        self.backend
+            .service
+            .register_project_run(
+                &self.backend.session,
+                &writer,
+                codeswitch_orchestrator::project_activity::ProjectRunInput {
+                    conversation_id: Uuid::new_v4().to_string(),
+                    task_id: None,
+                    parent_run_id: None,
+                    provider: codeswitch_orchestrator::Provider::Codex,
+                    objective: "Auxiliary driver original native observation".into(),
+                    depends_on: vec![],
+                    parallel_enabled: false,
+                },
+            )
+            .unwrap();
+    }
+    fn driver(&self) -> super::super::domain_backfill::driver::OriginBackfillDriver {
+        super::super::domain_backfill::driver::OriginBackfillDriver::open(
+            &self.backend,
+            self.project,
+        )
+        .unwrap()
+    }
+}
+#[test]
+fn actual_desktop_driver_witnesses_auxiliary_once_and_resumes_from_original_receipt() {
+    use codeswitch_storage::ordinary_archive::ArchiveDomainBackfillPhase;
+    let f = Joined::with_handoff(true);
+    f.original_native_activity();
+    let before = f.store.load_projection("execution.authority.v1").unwrap();
+    let mut driver = f.driver();
+    let epoch = driver.progress().epoch;
+    let first = driver.step().unwrap();
+    assert!(first.receipt.is_none());
+    assert!(!first.auxiliary_receipt.unwrap().receipt.duplicate);
+    assert_eq!(
+        first.progress.phase,
+        ArchiveDomainBackfillPhase::CompleteHistoricalCoverage
+    );
+    assert_eq!(
+        f.store.load_projection("execution.authority.v1").unwrap(),
+        before
+    );
+    let mut resumed = f.driver();
+    assert_eq!(resumed.progress().epoch, epoch);
+    assert!(
+        resumed
+            .step()
+            .unwrap()
+            .auxiliary_receipt
+            .unwrap()
+            .receipt
+            .duplicate
+    );
+    assert_eq!(
+        f.store.load_projection("execution.authority.v1").unwrap(),
+        before
+    );
+}
+#[test]
+fn actual_auxiliary_driver_keeps_original_core_and_never_adopts_a_restart() {
+    let f = Joined::new();
+    f.original_native_activity();
+    let mut driver = f.driver();
+    f.backend.service.begin_execution_lifecycle().unwrap();
+    assert!(driver.step().is_err());
+    assert_eq!(driver.progress().visited_records, 0);
+}
+#[test]
+fn actual_auxiliary_driver_interrupts_on_unrelated_original_store_write() {
+    use codeswitch_storage::ordinary_archive::ArchiveDomainBackfillPhase;
+    let f = Joined::new();
+    f.original_native_activity();
+    let mut driver = f.driver();
+    f.store
+        .commit(
+            "unrelated.aux-desktop-driver",
+            0,
+            "unrelated-aux-desktop-driver",
+            &json!({"changed":true}),
+            &[],
+        )
+        .unwrap();
+    assert!(driver.step().is_err());
+    assert_eq!(
+        driver.progress().phase,
+        ArchiveDomainBackfillPhase::Interrupted
+    );
+    assert_eq!(driver.progress().visited_records, 0);
+}

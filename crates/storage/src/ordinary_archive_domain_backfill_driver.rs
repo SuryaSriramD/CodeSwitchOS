@@ -26,6 +26,7 @@ pub struct ArchiveDomainBackfillProgress {
 pub struct ArchiveDomainBackfillStep {
     pub progress: ArchiveDomainBackfillProgress,
     pub receipt: Option<ArchiveDomainOriginBackfillReceipt>,
+    pub auxiliary_receipt: Option<ArchiveAuxiliaryOriginReceipt>,
 }
 struct Pending {
     index: usize,
@@ -42,6 +43,7 @@ pub struct ArchiveDomainBackfillRun {
     selected: Vec<usize>,
     stamp: (u64, u64),
     pending: Option<Pending>,
+    pending_auxiliary: Option<(usize, auxiliary::PreparedAuxiliaryOrigin)>,
     progress: ArchiveDomainBackfillProgress,
 }
 impl ArchiveDomainBackfillRun {
@@ -68,6 +70,7 @@ impl ArchiveDomainBackfillRun {
             self.progress.blocked_records += 1;
         }
         self.pending = None;
+        self.pending_auxiliary = None;
         self.phase();
     }
 }
@@ -185,6 +188,7 @@ impl Store {
             .collect();
         let source_blockers = census.blockers().iter().filter(|blocker| !matches!(blocker,
             accounting::ArchiveDomainAccountingBlocker::ExistingDomainNeedsOrigin { project_id, .. }
+            | accounting::ArchiveDomainAccountingBlocker::AuxiliaryCommandAccountingRequired { project_id, .. }
             | accounting::ArchiveDomainAccountingBlocker::OriginalDomainAssociationUnavailable { project_id, .. }
             if *project_id == project)).count();
         let progress = ArchiveDomainBackfillProgress {
@@ -209,6 +213,7 @@ impl Store {
             selected,
             stamp: before,
             pending: None,
+            pending_auxiliary: None,
             progress,
         };
         run.phase();
@@ -265,12 +270,80 @@ impl Store {
             &DirectChatWriterKeyObservation,
             &AuthenticatedAnchoredProjection,
         ) -> Result<bool>,
+        observer: impl FnMut(observation::CommitBoundary) -> Result<()>,
+    ) -> Result<ArchiveDomainBackfillStep> {
+        self.step_domain_backfill_with_auxiliary_observed(
+            dispatch,
+            blobs,
+            run,
+            validate,
+            |_| Ok(false),
+            observer,
+        )
+    }
+    /// Includes historical Handoff/Policy DTO witnessing. No live alias or
+    /// request vacancy result exists, and one cached source is retained.
+    pub fn step_archive_domain_backfill_with_auxiliary(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        blobs: &BlobStore,
+        run: &mut ArchiveDomainBackfillRun,
+        validate: impl FnOnce(
+            &accounting::ArchiveDomainAccountingRecord,
+            &RequestIdentity,
+            &ArchiveRequestDomain,
+            &DirectChatWriterKeyObservation,
+            &AuthenticatedAnchoredProjection,
+        ) -> Result<bool>,
+        validate_auxiliary: impl FnOnce(&accounting::ArchiveDomainAccountingRecord) -> Result<bool>,
+    ) -> Result<ArchiveDomainBackfillStep> {
+        self.step_domain_backfill_with_auxiliary_observed(
+            dispatch,
+            blobs,
+            run,
+            validate,
+            validate_auxiliary,
+            |_| Ok(()),
+        )
+    }
+    pub(in crate::ordinary_archive::publication::domain_origins) fn step_domain_backfill_with_auxiliary_observed(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        blobs: &BlobStore,
+        run: &mut ArchiveDomainBackfillRun,
+        validate: impl FnOnce(
+            &accounting::ArchiveDomainAccountingRecord,
+            &RequestIdentity,
+            &ArchiveRequestDomain,
+            &DirectChatWriterKeyObservation,
+            &AuthenticatedAnchoredProjection,
+        ) -> Result<bool>,
+        validate_auxiliary: impl FnOnce(&accounting::ArchiveDomainAccountingRecord) -> Result<bool>,
         mut observer: impl FnMut(observation::CommitBoundary) -> Result<()>,
     ) -> Result<ArchiveDomainBackfillStep> {
         let started = std::time::Instant::now();
         self.dispatch_gate.validate(dispatch)?;
         blobs.validate_application_key(&self.key)?;
         run.census.authenticate(self)?;
+        if run.pending_auxiliary.is_some()
+            || run
+                .selected
+                .get(run.progress.visited_records)
+                .is_some_and(|index| {
+                    matches!(
+                        run.census.records()[*index].record().kind,
+                        ArchiveDomainKind::Handoff | ArchiveDomainKind::FailoverPolicy
+                    )
+                })
+        {
+            return self.step_auxiliary_backfill_observed(
+                dispatch,
+                blobs,
+                run,
+                validate_auxiliary,
+                observer,
+            );
+        }
         let mut c = self.lock()?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let before = stamp(&tx)?;
@@ -292,6 +365,7 @@ impl Store {
                 return Ok(ArchiveDomainBackfillStep {
                     progress: run.progress.clone(),
                     receipt: Some(receipt),
+                    auxiliary_receipt: None,
                 });
             }
         }
@@ -307,6 +381,7 @@ impl Store {
             return Ok(ArchiveDomainBackfillStep {
                 progress: run.progress.clone(),
                 receipt: None,
+                auxiliary_receipt: None,
             });
         }
         let index = run.selected[run.progress.visited_records];
@@ -320,6 +395,7 @@ impl Store {
             return Ok(ArchiveDomainBackfillStep {
                 progress: run.progress.clone(),
                 receipt: None,
+                auxiliary_receipt: None,
             });
         };
         let identity = &entry.original().ok_or(Error::IntegrityFailed)?.identity;
@@ -334,6 +410,7 @@ impl Store {
             return Ok(ArchiveDomainBackfillStep {
                 progress: run.progress.clone(),
                 receipt: Some(receipt),
+                auxiliary_receipt: None,
             });
         }
         if run.pending.is_none() {
@@ -376,6 +453,7 @@ impl Store {
             return Ok(ArchiveDomainBackfillStep {
                 progress: run.progress.clone(),
                 receipt: None,
+                auxiliary_receipt: None,
             });
         }
         if started.elapsed() > std::time::Duration::from_secs(5) {
@@ -436,6 +514,7 @@ impl Store {
         run.advance(true);
         Ok(ArchiveDomainBackfillStep {
             progress: run.progress.clone(),
+            auxiliary_receipt: None,
             receipt: Some(ArchiveDomainOriginBackfillReceipt {
                 receipt: CommitResult {
                     duplicate: false,
@@ -446,3 +525,6 @@ impl Store {
         })
     }
 }
+
+#[path = "ordinary_archive_auxiliary_backfill_driver.rs"]
+mod auxiliary_driver;
