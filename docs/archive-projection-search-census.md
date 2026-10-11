@@ -54,3 +54,23 @@ refuses to continue or complete such a stage: omitted adapter coverage cannot
 turn into complete classification through default deserialization. Append and
 mutation expected-intent facts remain blockers until their remaining joins are
 proved; a typed expected reference alone does not clear that gate.
+
+## Bounded positive request joins
+
+Request-family originals now use a native point reader that binds the exact
+selected identity and original command to the run's captured request-root
+epoch/revision/command. It authenticates the existing 256-bit membership path,
+protected original metadata, and original P/Q/private witnesses for both the
+claim and the root producer. Missing branches/leaves/originals, a different
+scope, a stale captured root or missing private evidence refuse. Each call
+precharges the full fixed path upper bound plus original reads; no vector of
+all occupied requests is rebuilt. Non-request originals do not incur a JSON
+DTO decode for this adapter.
+
+A positive point is saved on the same command page and still counts as a
+blocker: reverse membership coverage and publication joins remain unfinished.
+No negative membership or fresh execution capability is returned. Added tests
+cover a genuine frozen migration request through the driver, exact root/scope,
+missing evidence, repeated budgets, and malformed head preflight. These new
+native tests are pending the integration lead's shared batch; formatting and
+whitespace checks passed.

@@ -317,3 +317,53 @@ fn legacy_adapter_omission_keeps_exact_bytes_and_cannot_resume_as_current_covera
     drop(c);
     assert_eq!(before, f.counts());
 }
+
+#[test]
+fn actual_frozen_request_page_joins_original_to_captured_global_claim_root() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(dir.path().join("state.db"), &KEY).unwrap();
+    let project = Uuid::new_v4();
+    let conversation = Uuid::new_v4();
+    let turn = Uuid::new_v4();
+    let request = Uuid::new_v4();
+    store.commit(SourceNamespace::Journal.key(),0,"census-source-original",&json!({"conversations":[{"id":conversation,"projectId":project,"title":"Original","updatedAt":1,"turns":[{"id":turn,"commandId":request,"phase":"completed","prompt":"original"}]}]}),&[]).unwrap();
+    {
+        let gate = store.dispatch_guard().unwrap();
+        store
+            .begin_archive_migration(&gate, &"a".repeat(64), 0)
+            .unwrap();
+    }
+    let mut identities = {
+        let gate = store.dispatch_guard().unwrap();
+        store.open_archive_identity_migration_run(&gate).unwrap()
+    };
+    while identities.phase() != ArchiveIdentityRunPhase::CompleteIdentityCoverage {
+        let gate = store.dispatch_guard().unwrap();
+        store
+            .step_archive_identity_migration_run(&gate, &mut identities)
+            .unwrap();
+    }
+    let blobs = BlobStore::open(dir.path().join("blobs"), &KEY).unwrap();
+    let f = Fixture {
+        dir,
+        store,
+        blobs,
+        project,
+    };
+    let mut run = f.open();
+    let pages = all(&f, &mut run);
+    let requests: Vec<_> = pages
+        .iter()
+        .filter_map(|p| p["adapter"]["detail"].get("occupiedRequest"))
+        .collect();
+    assert_eq!(requests.len(), 1);
+    assert_eq!(requests[0]["identity"]["requestId"], request.to_string());
+    assert_eq!(requests[0]["identity"]["projectId"], project.to_string());
+    assert_eq!(requests[0]["identity"]["turnId"], turn.to_string());
+    assert_eq!(requests[0]["publicationDigest"], Value::Null);
+    assert!(requests[0]["rootDigest"].as_str().is_some_and(hash));
+    assert!(
+        run.progress().command_surface_blockers > 0,
+        "one positive join is not global request coverage"
+    );
+}
