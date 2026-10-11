@@ -1,13 +1,13 @@
 //! Structured immutable commit inspection. User filters and commit messages are
 //! data; only validated full object IDs become revision arguments.
 use super::*;
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct HistoryCursor {
     pub refs_token: String,
     pub offset: usize,
 }
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct HistoryCommit {
     pub id: String,
@@ -17,21 +17,21 @@ pub struct HistoryCommit {
     pub subject: String,
     pub refs: Vec<String>,
 }
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct HistoryPage {
     pub refs_token: String,
     pub commits: Vec<HistoryCommit>,
     pub next_cursor: Option<HistoryCursor>,
 }
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CommitFile {
     pub path: String,
     pub old_path: Option<String>,
     pub status: String,
 }
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CommitFiles {
     pub commit: String,
@@ -39,7 +39,7 @@ pub struct CommitFiles {
     pub parents: Vec<String>,
     pub files: Vec<CommitFile>,
 }
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CommitDiff {
     pub commit: String,

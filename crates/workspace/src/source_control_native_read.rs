@@ -10,6 +10,11 @@ mod entry_states;
 #[path = "source_control_native_read_metadata.rs"]
 mod metadata;
 
+#[path = "source_control_native_commit.rs"]
+mod commit;
+#[path = "source_control_native_worktree_records.rs"]
+mod worktree_records;
+
 #[path = "source_control_native_history.rs"]
 mod history;
 
