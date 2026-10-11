@@ -11,8 +11,13 @@ fn legacy(dir: &tempfile::TempDir, prefix: &str, count: usize) -> Store {
     Store::open(path, &KEY).unwrap()
 }
 fn private_rows(c: &Connection) -> Vec<(String, String)> {
-    c.prepare("SELECT projection_key,command_id FROM commands WHERE command_id LIKE 'execution-continuity:baseline:v1:%' ORDER BY command_id LIMIT 100").unwrap().query_map([],|r|Ok((r.get(0)?,r.get(1)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap()
+    let mut statement=c.prepare("SELECT projection_key,command_id FROM commands WHERE command_id LIKE 'execution-continuity:baseline:v1:%' ORDER BY command_id LIMIT 100").unwrap();
+    let rows = statement
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+        .unwrap();
+    rows.collect::<rusqlite::Result<Vec<_>>>().unwrap()
 }
+
 #[test]
 fn baseline_page_membership_is_anchored_without_upgrading_legacy_execution() {
     let dir = tempfile::tempdir().unwrap();
