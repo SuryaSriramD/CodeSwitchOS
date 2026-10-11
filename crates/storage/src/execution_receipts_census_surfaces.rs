@@ -435,7 +435,7 @@ fn relation(
         return Ok(match control {
             controls::Control::Anchor => (Relation::Anchor, None),
             controls::Control::BaselinePage => (Relation::Baseline, None),
-            controls::Control::Protected(proof) => (Relation::Protected, Some(proof)),
+            controls::Control::Protected(proof) => (Relation::Protected, Some(*proof)),
             controls::Control::Unresolved => (Relation::BaselineOrUnknownPrivate, None),
             controls::Control::MissingOriginal => (Relation::MissingOriginal, None),
             controls::Control::MissingReceipt => (Relation::MissingReceipt, None),
