@@ -243,3 +243,56 @@ fn reserved_recovery_worker_joins_consumed_predecessors_and_never_replays_origin
         .entries
         .contains_key(&(Family::Scm, f.request.request_id)));
 }
+
+#[test]
+fn store_gated_publication_refuses_busy_ledger_without_waiting_or_releasing_custody() {
+    let f = Fixture::new();
+    let task = f.task(f.lookup());
+    let expected = f
+        .sources
+        .service
+        .source_control_existing_request(&f.sources.session, &f.request)
+        .unwrap();
+    let service = Arc::clone(&f.sources.service);
+    let session = Arc::clone(&f.sources.session);
+    let lookup = task.request.lookup();
+    let retained = Arc::clone(&task);
+    let (entered, entered_rx) = mpsc::sync_channel(1);
+    let (finished, finished_rx) = mpsc::sync_channel(1);
+    let ledger = f.activity.lock().unwrap();
+    let worker = std::thread::spawn(move || {
+        let result = service.publish_source_control_recovery_receipt(
+            &session,
+            &lookup,
+            None,
+            &expected,
+            |value| {
+                entered.send(()).unwrap();
+                retained.publish(Ok(value), true)
+            },
+        );
+        finished
+            .send(result.is_ok_and(|inner| inner.is_err()))
+            .unwrap();
+    });
+    let entered = entered_rx.recv_timeout(Duration::from_secs(5));
+    let result = finished_rx.recv_timeout(Duration::from_secs(5));
+    // Always release before fixture joins, including a regression that blocks.
+    drop(ledger);
+    worker.join().unwrap();
+    entered.unwrap();
+    assert!(result.unwrap());
+    assert!(!task.slot.lock().unwrap().published);
+    assert!(f
+        .activity
+        .lock()
+        .unwrap()
+        .scm_recoveries
+        .contains_key(&task.id));
+    assert!(f
+        .activity
+        .lock()
+        .unwrap()
+        .resources
+        .contains_key(&(Family::ScmRecovery, task.id)));
+}

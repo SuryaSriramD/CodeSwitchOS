@@ -293,7 +293,9 @@ impl Task {
     ) -> Result<Option<Waker>> {
         let mut slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
         let owner = self.owner.upgrade().ok_or(UNAVAILABLE)?;
-        let mut ledger = owner.lock()?;
+        // Other native custody paths can hold the ledger before Store. Never
+        // wait for that lock while this final source-publication gate is held.
+        let mut ledger = owner.inner.try_lock().map_err(|_| UNAVAILABLE)?;
         self.exact(&ledger)?;
         if slot.reply.is_some() || slot.consumed || self.cancelled.load(Ordering::Acquire) {
             return Err(UNAVAILABLE.into());
