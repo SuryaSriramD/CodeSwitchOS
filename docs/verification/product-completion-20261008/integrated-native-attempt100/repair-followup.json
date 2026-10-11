@@ -1,0 +1,6 @@
+{
+  "failure": "Strict type_complexity lint in worktree journal snapshot return type",
+  "sourceRepair": "a54368a",
+  "change": "Names the existing tuple JournalSnapshot; identical values, assertions and deadlines.",
+  "qualification": "Not rerun; attempt100 retained with stable source and 16 later scopes not run."
+}
