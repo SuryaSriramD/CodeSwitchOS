@@ -4,7 +4,7 @@ use super::*;
 pub(crate) enum Control {
     Anchor,
     BaselinePage,
-    Protected(RangeFact),
+    Protected(Box<RangeFact>),
     Unresolved,
     MissingOriginal,
     MissingReceipt,
@@ -113,5 +113,6 @@ pub(crate) fn authenticate(
     }
     let proof = authenticate_original(c, &receipt, digest, charge)?;
     recipe(c, primary, command, charge)?;
-    Ok(Control::Protected(proof))
+    charge(std::mem::size_of::<RangeFact>())?;
+    Ok(Control::Protected(Box::new(proof)))
 }
