@@ -211,27 +211,26 @@ impl Task {
         }
         Ok(())
     }
-    fn with_sources<T>(&self, effect: impl FnOnce() -> Result<T>) -> Result<T> {
+    fn before_effect(&self) -> Result<()> {
         let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
         let runtime = runtime.lock().map_err(|_| UNAVAILABLE)?;
         let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
         let inner = activity.lock()?;
-        self.validate_sources(&runtime, &inner)?;
-        // Both original application leases and current source/closed-admission
-        // gates remain held through this private fixed call. Stop is independent.
-        effect()
-    }
-    fn before_effect(&self) -> Result<()> {
-        self.with_sources(|| Ok(()))
+        self.validate_sources(&runtime, &inner)
     }
     fn add_native_credential(&self) -> Result<()> {
-        self.with_sources(|| {
-            self.setup
-                .lock()
-                .map_err(|_| UNAVAILABLE)?
-                .add_native_credential()
-                .map_err(|_| UNAVAILABLE.into())
-        })
+        // Runtime → setup → Store → activity. Never wait for the activity ledger
+        // under Store: other workers may retain it while requesting Store access.
+        let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
+        let runtime = runtime.lock().map_err(|_| UNAVAILABLE)?;
+        let mut setup = self.setup.lock().map_err(|_| UNAVAILABLE)?;
+        let submission = setup.prepare_native_submission().map_err(|_| UNAVAILABLE)?;
+        let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
+        let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+        self.validate_sources(&runtime, &inner)?;
+        // All actual source, lease, Core, intent and closed-admission guards stay
+        // held through this consuming fixed operation. Negative Stop is separate.
+        submission.attempt().map_err(|_| UNAVAILABLE.into())
     }
     fn start(
         self: &Arc<Self>,

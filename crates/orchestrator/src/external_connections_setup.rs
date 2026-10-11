@@ -144,6 +144,28 @@ pub struct CredentialSetup {
     registration: Option<OriginalWrite>,
     credential: Option<NativeExternalCredential>,
 }
+/// A single fixed native add with the actual Store/Core guard retained. There is
+/// no callback, raw credential getter or serialized form. Dropping this object
+/// leaves NativeAttempted spent; inspection cannot reconstruct another one.
+pub struct NativeCredentialSubmission<'a> {
+    service: &'a CoordinatorService,
+    core: &'a CoreSession,
+    gate: codeswitch_storage::DispatchGuard<'a>,
+    credential: &'a mut NativeExternalCredential,
+    control: SetupControl,
+}
+impl NativeCredentialSubmission<'_> {
+    pub fn attempt(self) -> Result<()> {
+        self.control.available()?;
+        let result = self.credential.attempt_add().map_err(persistence)?;
+        if result != ExternalCredentialCompletion::Added {
+            return Err(unavailable());
+        }
+        self.control.available()?;
+        journal::current_core(self.service, &self.gate, self.core)?;
+        Ok(())
+    }
+}
 /// Non-clone one-use entry custody. Abandoning an entry signals Stop; neither
 /// a prompt failure nor a missing response may open a second prompt.
 pub struct EntryPermit {
@@ -257,40 +279,27 @@ impl CredentialSetup {
         self.control().set(SetupPhase::CredentialRetained);
         Ok(())
     }
-    pub fn add_native_credential(&mut self) -> Result<()> {
-        self.add_with_boundary(NativeExternalCredential::attempt_add)
-    }
-    // Private fixed production boundary; the only production caller is above.
-    // Fixture callbacks exercise the held gate without invoking user Keychain.
-    fn add_with_boundary(
-        &mut self,
-        add: impl FnOnce(
-            &mut NativeExternalCredential,
-        ) -> std::result::Result<
-            ExternalCredentialCompletion,
-            codeswitch_storage::external_credential::ExternalCredentialError,
-        >,
-    ) -> Result<()> {
-        let service = Arc::clone(&self.service);
-        let gate = service.store.dispatch_guard().map_err(persistence)?;
-        self.control().available()?;
-        journal::current_core(&service, &gate, &self.core)?;
-        if self.control().phase() != SetupPhase::CredentialRetained
-            || journal::latest(&service, &gate, self.allocation.binding.connection)?.as_ref()
+    pub fn prepare_native_submission(&mut self) -> Result<NativeCredentialSubmission<'_>> {
+        let control = self.control();
+        let gate = self.service.store.dispatch_guard().map_err(persistence)?;
+        control.available()?;
+        journal::current_core(&self.service, &gate, &self.core)?;
+        if control.phase() != SetupPhase::CredentialRetained
+            || journal::latest(&self.service, &gate, self.allocation.binding.connection)?.as_ref()
                 != self.intent.as_ref().map(|intent| &intent.record)
         {
             return Err(unavailable());
         }
-        self.control().set(SetupPhase::NativeAttempted);
-        // The actual Core and original intent cannot be replaced under this
-        // same Store while SecItemAdd is entered. Negative Stop needs no gate.
-        let result = add(self.credential.as_mut().ok_or_else(unavailable)?).map_err(persistence)?;
-        if result != ExternalCredentialCompletion::Added {
-            return Err(unavailable());
-        }
-        self.control().available()?;
-        journal::current_core(&service, &gate, &self.core)?;
-        Ok(())
+        // Spend before issuing custody, including when the desktop subsequently
+        // rejects source/ledger validation or abandons the borrowed submission.
+        control.set(SetupPhase::NativeAttempted);
+        Ok(NativeCredentialSubmission {
+            service: &self.service,
+            core: &self.core,
+            gate,
+            credential: self.credential.as_mut().ok_or_else(unavailable)?,
+            control,
+        })
     }
     pub fn register(&mut self) -> Result<()> {
         self.current()?;
