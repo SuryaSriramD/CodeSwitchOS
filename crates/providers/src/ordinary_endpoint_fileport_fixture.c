@@ -12,6 +12,7 @@
 #include <libproc.h>
 #include <mach/mach.h>
 #include <mach/notify.h>
+#include <mach/mig_errors.h>
 #include <servers/bootstrap.h>
 #include <spawn.h>
 #include <stddef.h>
@@ -324,8 +325,21 @@ static int open_namespace(struct private_namespace *ns, mach_port_t receiver,
     if (mach_port_insert_right(mach_task_self(), ns->requestor, ns->requestor,
                               MACH_MSG_TYPE_MAKE_SEND) != KERN_SUCCESS) return 15;
     ns->requestor_send = 1;
-    if (private_subset(ns->normal, ns->requestor, &ns->subset) != KERN_SUCCESS ||
-        !MACH_PORT_VALID(ns->subset) || ns->subset == ns->normal) return 16;
+    mach_port_t created = MACH_PORT_NULL;
+    kern_return_t subset_result = private_subset(ns->normal, ns->requestor, &created);
+    if (subset_result != KERN_SUCCESS) {
+        /* Fixed classes only. Do not adopt an output right after a failed RPC,
+         * redirect, retry, or register against the original normal namespace. */
+        if (subset_result == BOOTSTRAP_NOT_PRIVILEGED) return 98;
+        if (subset_result == MACH_SEND_INVALID_DEST) return 102;
+        if (subset_result == MIG_BAD_ID) return 103;
+        if (subset_result == KERN_NOT_SUPPORTED) return 104;
+        if (subset_result == KERN_NO_ACCESS || subset_result == KERN_PROTECTION_FAILURE) return 105;
+        return 99;
+    }
+    if (!MACH_PORT_VALID(created)) return 100;
+    ns->subset = created; /* Successful RPC supplies this exact owned send ref. */
+    if (ns->subset == ns->normal) return 101;
     if (mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &ns->notification) != KERN_SUCCESS)
         return 28;
     mach_port_t previous = MACH_PORT_NULL;
