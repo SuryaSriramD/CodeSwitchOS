@@ -310,6 +310,7 @@ impl CoordinatorService {
                     self,
                     binding.provenance.original_request,
                     Some(prepared),
+                    &_gate,
                 )?;
             }
         } else {
@@ -317,6 +318,7 @@ impl CoordinatorService {
                 self,
                 binding.provenance.original_request,
                 None,
+                &_gate,
             )?;
         }
         write()
