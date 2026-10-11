@@ -1,6 +1,8 @@
 //! First consumable paged census lane. Source facts alone never authorize old
 //! backfill, body publication, activation, cleanup or removal of a lifetime cap.
 use super::*;
+#[path = "ordinary_archive_census_adapters.rs"]
+mod adapters;
 #[path = "ordinary_archive_census_event_relations.rs"]
 mod event_relations;
 #[path = "ordinary_archive_census_originals.rs"]
