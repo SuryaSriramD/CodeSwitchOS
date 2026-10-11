@@ -502,3 +502,6 @@ mod search_tests;
 
 #[path = "ordinary_archive_census_projection_resources_tests.rs"]
 mod projection_resource_tests;
+
+#[path = "ordinary_archive_census_controls_tests.rs"]
+mod control_tests;

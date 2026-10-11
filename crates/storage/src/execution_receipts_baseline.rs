@@ -389,3 +389,159 @@ mod tests {
         tx.rollback().unwrap();
     }
 }
+
+// Native census membership reads are bounded by the immutable tree height and
+// one node's (at most 64) immediate children. Physical scans separately visit
+// every surviving node; missing expected children never become empty history.
+fn census_read(
+    c: &Connection,
+    hash: &str,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<(Page, Child)> {
+    if !super::hash(hash) {
+        return Err(Error::IntegrityFailed);
+    }
+    let name = format!("{PAGE_KEY}{hash}");
+    let command = format!("{PAGE_COMMAND}{hash}");
+    charge(512)?;
+    let sizes:Option<(usize,usize)>=c.query_row("SELECT length(CAST(c.projection_json AS BLOB)),length(CAST(p.value_json AS BLOB)) FROM commands c JOIN projections p ON p.projection_key=c.projection_key WHERE c.command_id=?1 AND c.projection_key=?2",params![command,name],|r|Ok((r.get(0)?,r.get(1)?))).optional()?;
+    let (original_bytes, current_bytes) = sizes.ok_or(Error::IntegrityFailed)?;
+    if original_bytes > PAGE_BYTES || current_bytes > PAGE_BYTES {
+        return Err(Error::InvalidInput);
+    }
+    archive_exclusion::charge_private(c, &name, &command, true, charge)?;
+    // fixed reads original and latest inventory/value records independently.
+    archive_exclusion::charge_private(c, &name, &command, true, charge)?;
+    let proof = fixed(c, &name, &command)?.ok_or(Error::IntegrityFailed)?;
+    charge(PAGE_BYTES)?;
+    if proof.result.revision != 1
+        || proof.result.duplicate
+        || proof.result.first_sequence.is_some()
+        || proof.result.last_sequence.is_some()
+        || serde_json::to_vec(&proof.projection)?.len() > PAGE_BYTES
+        || digest(
+            "CodeSwitchOS/execution-continuity/baseline-page/v1",
+            &proof.projection,
+        )? != hash
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let page: Page = serde_json::from_value(proof.projection)?;
+    let (maximum, count) = match &page {
+        Page::Leaf { entries } => {
+            validate_entries(entries)?;
+            (
+                entries
+                    .last()
+                    .ok_or(Error::IntegrityFailed)?
+                    .command_hash
+                    .clone(),
+                entries.len() as u64,
+            )
+        }
+        Page::Branch { children } => {
+            if children.is_empty()
+                || children.len() > WIDTH
+                || children.iter().any(|v| !valid_child(v))
+                || children.windows(2).any(|v| v[0].maximum >= v[1].maximum)
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            (
+                children
+                    .last()
+                    .ok_or(Error::IntegrityFailed)?
+                    .maximum
+                    .clone(),
+                children
+                    .iter()
+                    .try_fold(0u64, |n, v| n.checked_add(v.count))
+                    .ok_or(Error::IntegrityFailed)?,
+            )
+        }
+    };
+    charge(0)?;
+    Ok((
+        page,
+        Child {
+            maximum,
+            count,
+            digest: hash.into(),
+        },
+    ))
+}
+fn census_expected(
+    c: &Connection,
+    expected: &Child,
+    level: u32,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<Page> {
+    let (page, actual) = census_read(c, &expected.digest, charge)?;
+    if actual != *expected
+        || matches!((&page, level), (Page::Branch { .. }, 0))
+        || (matches!(&page, Page::Leaf { .. }) && level != 0)
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    Ok(page)
+}
+fn census_children(
+    c: &Connection,
+    page: &Page,
+    level: u32,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<()> {
+    if let Page::Branch { children } = page {
+        let child_level = level.checked_sub(1).ok_or(Error::IntegrityFailed)?;
+        for child in children {
+            census_expected(c, child, child_level, charge)?;
+        }
+    }
+    charge(0)
+}
+pub(super) fn census_root(
+    c: &Connection,
+    manifest: &Manifest,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<()> {
+    manifest.validate(false)?;
+    if let Some(root) = &manifest.root {
+        let page = census_expected(c, root, manifest.levels, charge)?;
+        census_children(c, &page, manifest.levels, charge)?;
+    }
+    charge(0)
+}
+pub(super) fn census_member(
+    c: &Connection,
+    manifest: &Manifest,
+    name: &str,
+    command: &str,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<()> {
+    manifest.validate(false)?;
+    let hash = name.strip_prefix(PAGE_KEY).ok_or(Error::IntegrityFailed)?;
+    if command != format!("{PAGE_COMMAND}{hash}") {
+        return Err(Error::IntegrityFailed);
+    }
+    let (_, candidate) = census_read(c, hash, charge)?;
+    let mut expected = manifest.root.clone().ok_or(Error::IntegrityFailed)?;
+    for level in (0..=manifest.levels).rev() {
+        let page = census_expected(c, &expected, level, charge)?;
+        if expected.digest == hash {
+            if expected != candidate {
+                return Err(Error::IntegrityFailed);
+            }
+            return census_children(c, &page, level, charge);
+        }
+        match page {
+            Page::Branch { children } if level > 0 => {
+                expected = children
+                    .into_iter()
+                    .find(|v| v.maximum >= candidate.maximum)
+                    .ok_or(Error::IntegrityFailed)?;
+            }
+            _ => return Err(Error::IntegrityFailed),
+        }
+    }
+    Err(Error::IntegrityFailed)
+}

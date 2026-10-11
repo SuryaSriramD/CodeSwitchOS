@@ -60,6 +60,7 @@ pub(crate) struct Cursor {
 pub(crate) enum Relation {
     Protected,
     ProtectedAnchor,
+    ProtectedBaseline,
     MissingRecord,
     MissingInventory,
     OwnControlPending,
@@ -83,6 +84,7 @@ impl Fact {
             self.relation,
             Relation::Protected
                 | Relation::ProtectedAnchor
+                | Relation::ProtectedBaseline
                 | Relation::OwnControlPending
                 | Relation::PrivateControlPending
         )
@@ -379,12 +381,15 @@ fn relation(
         let control = controls::authenticate(c, key, &cut.chain, &primary, &origin, charge)?;
         if matches!(
             &control,
-            controls::Control::Anchor | controls::Control::Protected(_)
+            controls::Control::Anchor
+                | controls::Control::BaselinePage
+                | controls::Control::Protected(_)
         ) {
             inventory::census_relations::authenticate(c, kind, &selected.locator, &origin, charge)?;
         }
         return Ok(match control {
             controls::Control::Anchor => (Relation::ProtectedAnchor, None),
+            controls::Control::BaselinePage => (Relation::ProtectedBaseline, None),
             controls::Control::Protected(proof) => (Relation::Protected, Some(proof)),
             controls::Control::Unresolved => (Relation::PrivateControlPending, None),
             controls::Control::MissingOriginal => (Relation::MissingOriginal, None),

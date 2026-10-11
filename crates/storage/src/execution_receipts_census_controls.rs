@@ -3,6 +3,7 @@
 use super::*;
 pub(crate) enum Control {
     Anchor,
+    BaselinePage,
     Protected(RangeFact),
     Unresolved,
     MissingOriginal,
@@ -52,12 +53,22 @@ pub(crate) fn authenticate(
     charge: &mut impl FnMut(usize) -> Result<()>,
 ) -> Result<Control> {
     if command == ANCHOR_COMMAND {
-        let (_, digest) = anchor_charged(c, key, charge)?;
+        let (anchor, digest) = anchor_charged(c, key, charge)?;
         if primary != ANCHOR || digest != cut.anchor_digest {
             return Err(Error::IntegrityFailed);
         }
+        baseline::census_root(c, &anchor.legacy_membership, charge)?;
         recipe(c, primary, command, charge)?;
         return Ok(Control::Anchor);
+    }
+    if command.starts_with("execution-continuity:baseline:v1:") {
+        let (anchor, digest) = anchor_charged(c, key, charge)?;
+        if digest != cut.anchor_digest {
+            return Err(Error::IntegrityFailed);
+        }
+        baseline::census_member(c, &anchor.legacy_membership, primary, command, charge)?;
+        recipe(c, primary, command, charge)?;
+        return Ok(Control::BaselinePage);
     }
     let q = if command.starts_with(RECEIPT_PREFIX) {
         command.to_owned()
