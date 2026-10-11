@@ -26,12 +26,20 @@ enum Detail {
         run: Uuid,
         revision: u64,
     },
+    OccupiedRequest(Box<RequestFact>),
     AppendBlobIntent(Box<BodyIntent>),
     MutationBlobIntent {
         publication: Uuid,
         intent: Box<BodyIntent>,
     },
     Pending,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct RequestFact {
+    identity: RequestIdentity,
+    root_digest: String,
+    publication_digest: Option<String>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -64,7 +72,10 @@ impl Fact {
     pub fn blocked(&self) -> bool {
         matches!(
             self.detail,
-            Detail::Pending | Detail::AppendBlobIntent(_) | Detail::MutationBlobIntent { .. }
+            Detail::Pending
+                | Detail::OccupiedRequest(_)
+                | Detail::AppendBlobIntent(_)
+                | Detail::MutationBlobIntent { .. }
         )
     }
     pub fn validate(&self, source: &SurfaceFact) -> Result<()> {
@@ -78,6 +89,18 @@ impl Fact {
                 run,
                 revision,
             } if epoch.is_nil() || run.is_nil() || *revision == 0 => Err(Error::IntegrityFailed),
+            Detail::OccupiedRequest(request) => {
+                request.identity.validate()?;
+                if !hash(&request.root_digest)
+                    || request
+                        .publication_digest
+                        .as_ref()
+                        .is_some_and(|v| !hash(v))
+                {
+                    return Err(Error::IntegrityFailed);
+                }
+                Ok(())
+            }
             Detail::AppendBlobIntent(intent) => intent.validate(),
             Detail::MutationBlobIntent {
                 publication,
@@ -136,6 +159,33 @@ pub(super) fn observe(
             run: recipe.record.manifest.run,
             revision: recipe.record.revision,
         }
+    } else if original.primary.starts_with("ordinary.archive.v1.request.") {
+        if original.projection_json.len() > 1024 * 1024 {
+            return Err(Error::InvalidInput);
+        }
+        b.add(original.projection_json.len())?;
+        let record: ProtectedRequestRecord = serde_json::from_str(&original.projection_json)?;
+        record.validate()?;
+        if record.identity.request_key() != original.primary {
+            return Err(Error::IntegrityFailed);
+        }
+        let root_digest = request_claims::census_point::authenticate_original(
+            c,
+            key,
+            request_claims::census_point::RootBinding {
+                epoch: manifest.epoch,
+                revision: manifest.root_revision,
+                command: &manifest.root_command,
+            },
+            &record,
+            &original.command,
+            &mut |n| b.add(n),
+        )?;
+        Detail::OccupiedRequest(Box::new(RequestFact {
+            identity: record.identity,
+            root_digest,
+            publication_digest: record.publication_digest,
+        }))
     } else if blob_intent::family(&original.primary) {
         let (record, result) =
             blob_intent::read_in_charged(c, key, &original.primary, &original.command, &mut |n| {

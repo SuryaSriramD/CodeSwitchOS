@@ -565,6 +565,7 @@ pub(crate) fn read_one(
 pub(crate) struct AdapterOriginal {
     pub(crate) primary: String,
     pub(crate) command: String,
+    pub(crate) projection_json: String,
     pub(crate) result: CommitResult,
     pub(crate) concerns_archive: bool,
 }
@@ -626,6 +627,7 @@ impl Fact {
         Ok(Some(AdapterOriginal {
             primary: original.key,
             command: original.command,
+            projection_json: original.projection_json,
             result,
             concerns_archive,
         }))
