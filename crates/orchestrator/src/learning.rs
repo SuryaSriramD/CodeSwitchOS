@@ -22,10 +22,13 @@ mod evidence;
 #[path = "learning_native_evidence.rs"]
 mod native;
 pub use native::{LearningNativeObservation, LearningNativePin};
+#[path = "learning_context_source.rs"]
+pub(crate) mod context_source;
 #[path = "learning_export.rs"]
 pub(crate) mod export;
 #[path = "learning_ledger.rs"]
 mod ledger;
+pub use context_source::{LearningContextCandidateSource, LearningContextEvidenceSource};
 const MAX_REV: u64 = 9_007_199_254_740_991;
 const METADATA_BYTES: usize = 256 * 1024;
 

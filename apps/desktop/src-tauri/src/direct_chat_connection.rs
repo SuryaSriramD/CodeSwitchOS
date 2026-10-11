@@ -9,6 +9,8 @@ pub(crate) struct ConnectionFence {
     service: Arc<CoordinatorService>,
     session: Arc<CoreSession>,
     binding: ProviderSubmissionBinding,
+    learning: Option<Arc<codeswitch_orchestrator::learning_evaluation::PreparedLearningContext>>,
+    blobs: Option<Arc<codeswitch_storage::BlobStore>>,
     #[cfg(test)]
     _fixture: Option<Arc<tempfile::TempDir>>,
 }
@@ -59,14 +61,48 @@ impl ConnectionFence {
             service: Arc::clone(&backend.service),
             session: Arc::clone(&backend.session),
             binding,
+            learning: None,
+            blobs: Some(Arc::clone(&backend.blobs)),
             #[cfg(test)]
             _fixture: None,
         })
     }
-    pub fn check(&self) -> Result<()> {
+    pub fn bind_learning(
+        mut self,
+        prepared: codeswitch_orchestrator::learning_evaluation::PreparedLearningContext,
+    ) -> Result<Self> {
+        let blobs = self
+            .blobs
+            .as_ref()
+            .ok_or("Original learning blob owner is unavailable")?;
         self.service
-            .with_provider_submission(&self.session, &self.binding, || Ok(()))
-            .map_err(|error| error.to_string())
+            .bind_provider_learning_context(&self.session, &self.binding, &prepared, blobs)
+            .map_err(|e| e.to_string())?;
+        self.learning = Some(Arc::new(prepared));
+        Ok(self)
+    }
+    fn with_checked<T>(
+        &self,
+        write: impl FnOnce() -> codeswitch_orchestrator::Result<T>,
+    ) -> Result<T> {
+        match &self.learning {
+            Some(prepared) => self.service.with_provider_submission_learning(
+                &self.session,
+                &self.binding,
+                prepared,
+                self.blobs
+                    .as_ref()
+                    .ok_or("Original learning blob owner is unavailable")?,
+                write,
+            ),
+            None => self
+                .service
+                .with_provider_submission(&self.session, &self.binding, write),
+        }
+        .map_err(|error| error.to_string())
+    }
+    pub fn check(&self) -> Result<()> {
+        self.with_checked(|| Ok(()))
     }
     pub fn check_program(&self, program: &Path) -> Result<()> {
         if program != self.binding.measured_runtime().path {
@@ -80,9 +116,7 @@ impl ConnectionFence {
         &self,
         write: impl FnOnce() -> std::io::Result<usize>,
     ) -> Result<std::io::Result<usize>> {
-        self.service
-            .with_provider_submission(&self.session, &self.binding, || Ok(write()))
-            .map_err(|error| error.to_string())
+        self.with_checked(|| Ok(write()))
     }
 }
 
@@ -138,6 +172,8 @@ impl ConnectionFence {
             service,
             session,
             binding,
+            learning: None,
+            blobs: None,
             _fixture: Some(directory),
         })
     }

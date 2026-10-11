@@ -6,6 +6,12 @@ use crate::runtime_policy::{PolicyAuthMode, PolicyBinding};
 use codeswitch_providers::connection::inspection::MeasuredExecutable;
 use codeswitch_storage::{CommitInventory, NewEvent};
 
+struct LearningSubmission<'a> {
+    prepared: &'a crate::learning_evaluation::PreparedLearningContext,
+    blobs: &'a codeswitch_storage::BlobStore,
+    retain: bool,
+}
+
 /// Frozen by the native owner before queueing a turn. No Deserialize: IPC and
 /// historical receipts cannot replace the original observed binding.
 #[derive(Debug, Clone)]
@@ -173,6 +179,59 @@ impl CoordinatorService {
         binding: &ProviderSubmissionBinding,
         write: impl FnOnce() -> Result<T>,
     ) -> Result<T> {
+        self.with_provider_submission_context(session, binding, None, write)
+    }
+
+    /// Attach the manifest to this original request. A retained manifest never
+    /// reconstructs a native preparation or admits a restored request.
+    pub fn bind_provider_learning_context(
+        &self,
+        session: &CoreSession,
+        binding: &ProviderSubmissionBinding,
+        prepared: &crate::learning_evaluation::PreparedLearningContext,
+        blobs: &codeswitch_storage::BlobStore,
+    ) -> Result<()> {
+        self.with_provider_submission_context(
+            session,
+            binding,
+            Some(LearningSubmission {
+                prepared,
+                blobs,
+                retain: true,
+            }),
+            || Ok(()),
+        )
+    }
+
+    /// Reauthenticate the selected sources and original manifest while holding
+    /// the same actual Store guard as the nonblocking outbound write.
+    pub fn with_provider_submission_learning<T>(
+        &self,
+        session: &CoreSession,
+        binding: &ProviderSubmissionBinding,
+        prepared: &crate::learning_evaluation::PreparedLearningContext,
+        blobs: &codeswitch_storage::BlobStore,
+        write: impl FnOnce() -> Result<T>,
+    ) -> Result<T> {
+        self.with_provider_submission_context(
+            session,
+            binding,
+            Some(LearningSubmission {
+                prepared,
+                blobs,
+                retain: false,
+            }),
+            write,
+        )
+    }
+
+    fn with_provider_submission_context<T>(
+        &self,
+        session: &CoreSession,
+        binding: &ProviderSubmissionBinding,
+        learning: Option<LearningSubmission<'_>>,
+        write: impl FnOnce() -> Result<T>,
+    ) -> Result<T> {
         let _gate = self.store.dispatch_guard().map_err(persistence)?;
         current_core(self, session)?;
         if binding.core_instance != session.instance()
@@ -225,6 +284,41 @@ impl CoordinatorService {
             &binding.provenance.expected_protocol_version,
             PolicyAuthMode::ProviderSubscription,
         )?;
+        if let Some(LearningSubmission {
+            prepared,
+            blobs,
+            retain,
+        }) = learning
+        {
+            crate::learning_evaluation::context::recheck(
+                self,
+                session,
+                binding.provenance.project,
+                prepared,
+                blobs,
+                &_gate,
+            )?;
+            if retain {
+                crate::learning_evaluation::context::retain(
+                    self,
+                    binding.provenance.original_request,
+                    prepared,
+                    &_gate,
+                )?;
+            } else {
+                crate::learning_evaluation::context::verify_retained(
+                    self,
+                    binding.provenance.original_request,
+                    Some(prepared),
+                )?;
+            }
+        } else {
+            crate::learning_evaluation::context::verify_retained(
+                self,
+                binding.provenance.original_request,
+                None,
+            )?;
+        }
         write()
     }
 }
