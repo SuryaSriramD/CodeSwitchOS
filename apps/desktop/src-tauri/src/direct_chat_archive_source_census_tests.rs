@@ -352,3 +352,62 @@ fn same_original_driver_collects_command_surfaces_without_retiring_its_native_ob
     assert_eq!(cold.phase, ArchiveSourceCensusPhase::Revalidating);
     assert_eq!(cold.command_surface_rows, complete.command_surface_rows);
 }
+
+#[test]
+fn same_original_driver_collects_event_relations_without_retiring_its_native_obligation() {
+    let s = Setup::new();
+    let ledger = NativeActivity::new();
+    let mut driver =
+        OriginBackfillDriver::open_source_pages(&s.backend, &ledger, s.project).unwrap();
+    let original_slot = Arc::clone(&driver.native);
+    let original = driver.source_progress().unwrap().run_id;
+    for _ in 0..10000 {
+        if driver.source_progress().unwrap().phase
+            == ArchiveSourceCensusPhase::CommandSurfacesCollected
+        {
+            break;
+        }
+        driver.step_source_pages().unwrap();
+    }
+    assert_eq!(
+        driver.source_progress().unwrap().phase,
+        ArchiveSourceCensusPhase::CommandSurfacesCollected
+    );
+    let collection = ledger.collect().unwrap();
+    let before = collection.observe().unwrap();
+    driver.step_source_pages().unwrap();
+    assert!(collection.revalidate(&before).is_err());
+    assert_eq!(
+        driver.source_progress().unwrap().phase,
+        ArchiveSourceCensusPhase::CollectingEventRelations
+    );
+    for _ in 0..20000 {
+        if driver.source_progress().unwrap().phase
+            == ArchiveSourceCensusPhase::EventRelationsCollected
+        {
+            break;
+        }
+        driver.step_source_pages().unwrap();
+    }
+    let complete = driver.source_progress().unwrap();
+    assert_eq!(
+        complete.phase,
+        ArchiveSourceCensusPhase::EventRelationsCollected
+    );
+    assert_eq!(complete.run_id, original);
+    assert!(complete.event_relation_rows > 0);
+    assert!(complete.deferred_event_inventory_rows > 0);
+    assert!(Arc::ptr_eq(&original_slot, &driver.native));
+    assert_eq!(
+        collection.observe().unwrap().entries().len(),
+        before.entries().len()
+    );
+    assert!(OriginBackfillDriver::open_source_pages(&s.backend, &ledger, s.project).is_err());
+    let cold = s
+        .f
+        .service
+        .inspect_ordinary_history_source_census(&s.f.session, s.project, complete.epoch, original)
+        .unwrap();
+    assert_eq!(cold.phase, ArchiveSourceCensusPhase::Revalidating);
+    assert_eq!(cold.event_relation_rows, complete.event_relation_rows);
+}

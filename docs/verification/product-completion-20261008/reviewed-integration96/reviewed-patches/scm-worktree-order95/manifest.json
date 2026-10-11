@@ -1,0 +1,20 @@
+{
+  "status": "READY source-only; data peer review clear; one new real fixture group UNRUN; existing failure unchanged",
+  "new_files": [],
+  "central_files": [
+    {
+      "path": "crates/workspace/src/source_control_native_read_metadata.rs",
+      "base_sha256": "01ba869705dc7672a4a8e26f75c4758f2327297cc934ce966841ee94aa03ce80",
+      "edited_sha256": "616eb813d075ccff92acbbea9f714974d689a0c4349fe3618662208ad0c9f6df"
+    },
+    {
+      "path": "crates/workspace/src/source_control_native_read_tests.rs",
+      "base_sha256": "4630ed37d9e144b20cacb6b48ede10df3e75c2275ce70d3d70c5e52ea9605218",
+      "edited_sha256": "153ad918e28e6ad0ef379e9c9218b04046338eaa20f686b22f423f62805f262b"
+    }
+  ],
+  "patch_sha256": "342059d97b7350fa1b1de429e41294c573b2db118a5bbf35c487e121fcffc155",
+  "reviews": {
+    "data_context": "Original-first/linked canonical order and both selected-copy fixture branches source-clear; predicates/identity and authority unchanged."
+  }
+}

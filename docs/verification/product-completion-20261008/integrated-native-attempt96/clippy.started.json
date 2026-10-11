@@ -1,0 +1,30 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "startedAt": "2026-10-09T18:20:50.350Z",
+  "host": {
+    "loadAverage": [
+      3.0478515625,
+      3.11376953125,
+      3.4375
+    ],
+    "freeMemoryBytes": 477315072
+  },
+  "diagnosticEnvironment": {
+    "CODESWITCH_INTEGRATION_AUTH_TIMING": null,
+    "CODESWITCH_REQUEST_CLAIM_CRASH_TRIALS": null,
+    "CODESWITCH_REQUEST_CLAIM_CRASH_SEED": null
+  },
+  "launch": "caffeinate -i; temporary idle sleep inhibition only"
+}

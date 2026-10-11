@@ -435,3 +435,6 @@ pub(crate) fn read_page(
 
 #[path = "execution_receipts_census_surfaces.rs"]
 pub(crate) mod surfaces;
+
+#[path = "execution_receipts_census_event_relations.rs"]
+pub(crate) mod event_relations;

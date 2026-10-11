@@ -1,0 +1,38 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "runtime_policy::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 15s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 6 tests
+test runtime_policy::tests::absent_policy_fails_closed_and_install_has_exact_original_receipt_and_monotonic_generation ... ok
+test runtime_policy::tests::expiry_future_disable_and_exact_matrix_narrow_without_granting_profile_authority ... ok
+test runtime_policy::tests::missing_rolled_back_or_uninventoried_policy_heads_never_restore_inference ... ok
+test runtime_policy::tests::production_constructor_cannot_accept_a_copied_synthetic_policy ... ok
+test runtime_policy::tests::rejects_weak_keys_unknown_fields_duplicates_bounds_and_noncanonical_lists ... ok
+test runtime_policy::tests::strict_signature_and_domain_are_required_and_production_rejects_fixture_keys ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 2144 filtered out; finished in 0.20s
+

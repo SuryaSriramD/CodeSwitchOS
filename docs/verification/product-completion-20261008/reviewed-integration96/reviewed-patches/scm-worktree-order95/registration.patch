@@ -1,0 +1,67 @@
+--- a/crates/workspace/src/source_control_native_read_metadata.rs
++++ b/crates/workspace/src/source_control_native_read_metadata.rs
+@@ -83,7 +83,10 @@
+             blocked_reason: locked.then(|| "Git worktree is locked".into()),
+         });
+     }
+-    result.sort_by(|a, b| a.path.cmp(&b.path));
++    // Keep the main project first, matching the existing Git catalog/UI.
++    // Linked entries remain deterministic by canonical path, regardless of
++    // which working copy the caller currently selected.
++    result.sort_by(|a, b| (a.kind != "original", &a.path).cmp(&(b.kind != "original", &b.path)));
+     Ok(result)
+ }
+ /// Conservative preflight before libgit2's list-building routines. Limits are
+--- a/crates/workspace/src/source_control_native_read_tests.rs
++++ b/crates/workspace/src/source_control_native_read_tests.rs
+@@ -336,3 +336,50 @@
+ 
+ #[path = "source_control_native_read_entries_tests.rs"]
+ mod entries;
++
++#[test]
++fn native_copy_catalog_keeps_original_first_from_every_selected_worktree() {
++    let f = Fixture::new();
++    f.write("a", "base\n");
++    f.stage("a");
++    f.commit();
++    let early = f.temp.path().join("a-linked");
++    let late = f.temp.path().join("z-linked");
++    let repo = f.repo();
++    // Deliberately create in reverse path order. The current selection and
++    // discovery order must not replace the original-project-first contract.
++    repo.worktree("z-linked", &late, None)
++        .unwrap()
++        .lock(Some("fixture"))
++        .unwrap();
++    repo.worktree("a-linked", &early, None).unwrap();
++    let expected_paths = [&f.root, &early, &late]
++        .into_iter()
++        .map(|path| path.canonicalize().unwrap().to_string_lossy().into_owned())
++        .collect::<Vec<_>>();
++    let engine = GitEngine::discover().unwrap();
++    for selected in [&f.root, &late] {
++        let legacy = engine
++            .list_working_copies(&engine.open(selected).unwrap())
++            .unwrap();
++        let before = [files(&f.root), files(&early), files(&late)];
++        let interval = GitLaunchObservation::begin();
++        let actual = NativeGitRead
++            .list_working_copies(&NativeGitRead.open(selected).unwrap())
++            .unwrap();
++        assert!(interval.finish().is_some());
++        assert_eq!(
++            actual
++                .iter()
++                .map(|copy| copy.path.clone())
++                .collect::<Vec<_>>(),
++            expected_paths
++        );
++        assert_eq!(actual[0].kind, "original");
++        assert_eq!(
++            actual, legacy,
++            "all original identities, names and lock fields remain exact"
++        );
++        assert_eq!([files(&f.root), files(&early), files(&late)], before);
++    }
++}

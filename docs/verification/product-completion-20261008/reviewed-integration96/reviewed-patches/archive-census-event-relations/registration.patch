@@ -1,0 +1,351 @@
+--- a/crates/storage/src/execution_receipts_census_range.rs
++++ b/crates/storage/src/execution_receipts_census_range.rs
+@@ -435,3 +435,6 @@
+ 
+ #[path = "execution_receipts_census_surfaces.rs"]
+ pub(crate) mod surfaces;
++
++#[path = "execution_receipts_census_event_relations.rs"]
++pub(crate) mod event_relations;
+--- a/crates/storage/src/execution_receipts_census_surfaces.rs
++++ b/crates/storage/src/execution_receipts_census_surfaces.rs
+@@ -277,7 +277,7 @@
+         digest: hex::encode(digest.finalize()),
+     }))
+ }
+-fn verify_chain(
++pub(super) fn verify_chain(
+     c: &Connection,
+     key: &[u8; 32],
+     cut: &RangeCut,
+--- a/crates/storage/src/ordinary_archive_census_run.rs
++++ b/crates/storage/src/ordinary_archive_census_run.rs
+@@ -1,6 +1,8 @@
+ //! First consumable paged census lane. Source facts alone never authorize old
+ //! backfill, body publication, activation, cleanup or removal of a lifetime cap.
+ use super::*;
++#[path = "ordinary_archive_census_event_relations.rs"]
++mod event_relations;
+ #[path = "ordinary_archive_census_originals.rs"]
+ mod originals;
+ #[path = "ordinary_archive_census_pages.rs"]
+@@ -22,6 +24,8 @@
+     OriginalChainCollected,
+     CollectingCommandSurfaces,
+     CommandSurfacesCollected,
++    CollectingEventRelations,
++    EventRelationsCollected,
+     Revalidating,
+     Interrupted,
+ }
+@@ -40,6 +44,9 @@
+     pub command_surface_rows: u64,
+     pub command_surface_blockers: u64,
+     pub deferred_inventory_rows: u64,
++    pub event_relation_rows: u64,
++    pub event_relation_blockers: u64,
++    pub deferred_event_inventory_rows: u64,
+     pub phase: ArchiveSourceCensusPhase,
+ }
+ #[derive(Clone, Debug, PartialEq, Eq)]
+@@ -89,8 +96,26 @@
+             .surfaces
+             .as_ref()
+             .map_or(0, surfaces::Stage::deferred);
++        self.progress.event_relation_rows = record
++            .event_relations
++            .as_ref()
++            .map_or(0, event_relations::Stage::count);
++        self.progress.event_relation_blockers = record
++            .event_relations
++            .as_ref()
++            .map_or(0, event_relations::Stage::blockers);
++        self.progress.deferred_event_inventory_rows = record
++            .event_relations
++            .as_ref()
++            .map_or(0, event_relations::Stage::deferred);
+         if self.progress.phase != ArchiveSourceCensusPhase::Interrupted {
+-            self.progress.phase = if let Some(stage) = &record.surfaces {
++            self.progress.phase = if let Some(stage) = &record.event_relations {
++                if stage.complete() {
++                    ArchiveSourceCensusPhase::EventRelationsCollected
++                } else {
++                    ArchiveSourceCensusPhase::CollectingEventRelations
++                }
++            } else if let Some(stage) = &record.surfaces {
+                 if stage.complete() {
+                     ArchiveSourceCensusPhase::CommandSurfacesCollected
+                 } else {
+@@ -131,6 +156,9 @@
+         command_surface_rows: 0,
+         command_surface_blockers: 0,
+         deferred_inventory_rows: 0,
++        event_relation_rows: 0,
++        event_relation_blockers: 0,
++        deferred_event_inventory_rows: 0,
+         phase,
+     })
+ }
+@@ -152,6 +180,8 @@
+         original_page: None,
+         surfaces: run.record.as_ref().and_then(|v| v.surfaces.clone()),
+         surface_page: None,
++        event_relations: run.record.as_ref().and_then(|v| v.event_relations.clone()),
++        event_page: None,
+     })
+ }
+ fn first_command(c: &Connection, name: &str, b: &mut proof::Budget) -> Result<String> {
+@@ -194,6 +224,8 @@
+             original_page: None,
+             surfaces: None,
+             surface_page: None,
++            event_relations: None,
++            event_page: None,
+         };
+         let pending = Recipe::new(record)?;
+         b.add(0)?;
+@@ -269,6 +301,21 @@
+             .surfaces
+             .as_ref()
+             .map_or(0, surfaces::Stage::deferred);
++        result.event_relation_rows = current
++            .record
++            .event_relations
++            .as_ref()
++            .map_or(0, event_relations::Stage::count);
++        result.event_relation_blockers = current
++            .record
++            .event_relations
++            .as_ref()
++            .map_or(0, event_relations::Stage::blockers);
++        result.deferred_event_inventory_rows = current
++            .record
++            .event_relations
++            .as_ref()
++            .map_or(0, event_relations::Stage::deferred);
+         b.add(0)?;
+         tx.commit()?;
+         Ok(result)
+@@ -415,6 +462,16 @@
+                 run.pending = Some(Recipe::new(surfaces::begin(&tx, &self.key, run, &mut b)?)?);
+             } else if let Some(record) = surfaces::next(&tx, &self.key, run, &mut b)? {
+                 run.pending = Some(Recipe::new(record)?);
++            } else if run
++                .record
++                .as_ref()
++                .is_some_and(|v| v.event_relations.is_none())
++            {
++                run.pending = Some(Recipe::new(event_relations::begin(
++                    &tx, &self.key, run, &mut b,
++                )?)?);
++            } else if let Some(record) = event_relations::next(&tx, &self.key, run, &mut b)? {
++                run.pending = Some(Recipe::new(record)?);
+             }
+         }
+         if run.pending.is_none() {
+--- a/crates/storage/src/ordinary_archive_census_pages.rs
++++ b/crates/storage/src/ordinary_archive_census_pages.rs
+@@ -217,6 +217,10 @@
+     pub surfaces: Option<surfaces::Stage>,
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub surface_page: Option<surfaces::Page>,
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub event_relations: Option<event_relations::Stage>,
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub event_page: Option<event_relations::Page>,
+ }
+ impl Record {
+     pub fn command(&self) -> String {
+@@ -283,6 +287,25 @@
+                 page.validate(&self.manifest, stage)?;
+             }
+         } else if self.surface_page.is_some() {
++            return Err(Error::IntegrityFailed);
++        }
++        if let Some(stage) = &self.event_relations {
++            stage.validate()?;
++            if !self
++                .surfaces
++                .as_ref()
++                .ok_or(Error::IntegrityFailed)?
++                .complete()
++                || self.surface_page.is_some()
++                || self.original_page.is_some()
++                || self.page.is_some()
++            {
++                return Err(Error::IntegrityFailed);
++            }
++            if let Some(page) = &self.event_page {
++                page.validate(&self.manifest, stage)?;
++            }
++        } else if self.event_page.is_some() {
+             return Err(Error::IntegrityFailed);
+         }
+         if let Some(page) = &self.page {
+@@ -347,6 +370,13 @@
+         }
+         let owner = application();
+         if let Some(page) = &record.surface_page {
++            updates.push(ProjectionUpdate {
++                key: page.key()?,
++                expected_revision: 0,
++                value: serde_json::to_value(page)?,
++            });
++        }
++        if let Some(page) = &record.event_page {
+             updates.push(ProjectionUpdate {
+                 key: page.key()?,
+                 expected_revision: 0,
+--- a/crates/storage/src/ordinary_archive_census_run_tests.rs
++++ b/crates/storage/src/ordinary_archive_census_run_tests.rs
+@@ -493,3 +493,6 @@
+ 
+ #[path = "ordinary_archive_census_surfaces_tests.rs"]
+ mod surfaces_tests;
++
++#[path = "ordinary_archive_census_event_relations_tests.rs"]
++mod event_relation_tests;
+--- a/crates/storage/src/ordinary_archive_census_surfaces_tests.rs
++++ b/crates/storage/src/ordinary_archive_census_surfaces_tests.rs
+@@ -68,7 +68,11 @@
+         "projection/event relations never disappear"
+     );
+     let before = f.counts();
+-    f.step(&mut run).unwrap();
++    {
++        let c = f.store.lock().unwrap();
++        let mut b = proof::Budget::new();
++        assert!(surfaces::next(&c, &KEY, &run, &mut b).unwrap().is_none());
++    }
+     assert_eq!(f.counts(), before);
+     let gate = f.store.dispatch_guard().unwrap();
+     let cold = f
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs
+@@ -352,3 +352,62 @@
+     assert_eq!(cold.phase, ArchiveSourceCensusPhase::Revalidating);
+     assert_eq!(cold.command_surface_rows, complete.command_surface_rows);
+ }
++
++#[test]
++fn same_original_driver_collects_event_relations_without_retiring_its_native_obligation() {
++    let s = Setup::new();
++    let ledger = NativeActivity::new();
++    let mut driver =
++        OriginBackfillDriver::open_source_pages(&s.backend, &ledger, s.project).unwrap();
++    let original_slot = Arc::clone(&driver.native);
++    let original = driver.source_progress().unwrap().run_id;
++    for _ in 0..10000 {
++        if driver.source_progress().unwrap().phase
++            == ArchiveSourceCensusPhase::CommandSurfacesCollected
++        {
++            break;
++        }
++        driver.step_source_pages().unwrap();
++    }
++    assert_eq!(
++        driver.source_progress().unwrap().phase,
++        ArchiveSourceCensusPhase::CommandSurfacesCollected
++    );
++    let collection = ledger.collect().unwrap();
++    let before = collection.observe().unwrap();
++    driver.step_source_pages().unwrap();
++    assert!(collection.revalidate(&before).is_err());
++    assert_eq!(
++        driver.source_progress().unwrap().phase,
++        ArchiveSourceCensusPhase::CollectingEventRelations
++    );
++    for _ in 0..20000 {
++        if driver.source_progress().unwrap().phase
++            == ArchiveSourceCensusPhase::EventRelationsCollected
++        {
++            break;
++        }
++        driver.step_source_pages().unwrap();
++    }
++    let complete = driver.source_progress().unwrap();
++    assert_eq!(
++        complete.phase,
++        ArchiveSourceCensusPhase::EventRelationsCollected
++    );
++    assert_eq!(complete.run_id, original);
++    assert!(complete.event_relation_rows > 0);
++    assert!(complete.deferred_event_inventory_rows > 0);
++    assert!(Arc::ptr_eq(&original_slot, &driver.native));
++    assert_eq!(
++        collection.observe().unwrap().entries().len(),
++        before.entries().len()
++    );
++    assert!(OriginBackfillDriver::open_source_pages(&s.backend, &ledger, s.project).is_err());
++    let cold = s
++        .f
++        .service
++        .inspect_ordinary_history_source_census(&s.f.session, s.project, complete.epoch, original)
++        .unwrap();
++    assert_eq!(cold.phase, ArchiveSourceCensusPhase::Revalidating);
++    assert_eq!(cold.event_relation_rows, complete.event_relation_rows);
++}
+--- a/crates/storage/src/inventory.rs
++++ b/crates/storage/src/inventory.rs
+@@ -289,25 +289,11 @@
+         if sequence == 0 || sequence > i64::MAX as u64 {
+             return Err(Error::InvalidInput);
+         }
+-        let id = sequence.to_string();
+         let mut c = self.lock()?;
+         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+-        let mut budget = ReadBudget::new();
+-        let Some(hash) = record_hash(&tx, InventoryRecordKind::Event, &id, &mut budget)? else {
+-            return Ok(None);
+-        };
+-        let saved = tx.query_row("SELECT content_hash, ownership_json, origin_command_id FROM data_inventory_records WHERE record_kind='event' AND record_id=?1", [&id], |row| Ok((bounded_text(row, 0, 64)?, bounded_text(row, 1, 4096)?, bounded_text(row, 2, 256)?))).optional()?.ok_or(Error::IntegrityFailed)?;
+-        if saved.0 != hash {
+-            return Err(Error::IntegrityFailed);
+-        }
+-        let attribution =
+-            authenticated_attribution(&tx, InventoryRecordKind::Event, &id, &saved.2, &mut budget)?;
+-        if serde_json::from_str::<InventoryOwnership>(&saved.1)? != attribution.ownership {
+-            return Err(Error::IntegrityFailed);
+-        }
+-        budget.check()?;
++        let value = event_ownership_in(&tx, sequence)?;
+         tx.commit()?;
+-        Ok(Some(attribution.ownership))
++        Ok(value)
+     }
+ 
+     /// Read a bounded original command projection and its result in the same
+@@ -1102,6 +1088,33 @@
+     }
+     Ok((total, hex::encode(hash.finalize())))
+ }
++// Exact event attribution on the caller's existing snapshot. No public new
++// authority; the census caller precharges all reads before this validator.
++pub(super) fn event_ownership_in(
++    c: &Connection,
++    sequence: u64,
++) -> Result<Option<InventoryOwnership>> {
++    if sequence == 0 || sequence > i64::MAX as u64 {
++        return Err(Error::InvalidInput);
++    }
++    let id = sequence.to_string();
++    let mut budget = ReadBudget::new();
++    let Some(hash) = record_hash(c, InventoryRecordKind::Event, &id, &mut budget)? else {
++        return Ok(None);
++    };
++    let saved = c.query_row("SELECT content_hash, ownership_json, origin_command_id FROM data_inventory_records WHERE record_kind='event' AND record_id=?1", [&id], |row| Ok((bounded_text(row, 0, 64)?, bounded_text(row, 1, 4096)?, bounded_text(row, 2, 256)?))).optional()?.ok_or(Error::IntegrityFailed)?;
++    if saved.0 != hash {
++        return Err(Error::IntegrityFailed);
++    }
++    let attribution =
++        authenticated_attribution(c, InventoryRecordKind::Event, &id, &saved.2, &mut budget)?;
++    if serde_json::from_str::<InventoryOwnership>(&saved.1)? != attribution.ownership {
++        return Err(Error::IntegrityFailed);
++    }
++    budget.check()?;
++    Ok(Some(attribution.ownership))
++}
++
+ fn authenticated_attribution(
+     c: &Connection,
+     kind: InventoryRecordKind,

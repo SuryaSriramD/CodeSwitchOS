@@ -37,7 +37,6 @@ pub(super) fn family_supported(family: Family) -> bool {
             | Family::Terminal
             | Family::TerminalInput
             | Family::Scm
-            | Family::ScmInspection
             | Family::ScmRead
             | Family::ScmRecovery
     )

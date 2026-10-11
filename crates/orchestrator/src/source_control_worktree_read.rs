@@ -22,7 +22,7 @@ pub struct ScmWorkingCopiesRead {
     selected: ResolvedWorkingCopy,
     value: ScmWorkingCopies,
 }
-fn selected(
+pub(super) fn selected(
     service: &CoordinatorService,
     session: &CoreSession,
     request: &ScmWorkingCopiesRequest,
@@ -34,7 +34,7 @@ fn selected(
             .is_some_and(|copy| copy.project_id != request.scope.expected_project_id)
     {
         return Err(Error::Permission(
-            "The selected working copy changed. Refresh the workspace.".into(),
+            "Working copy changed. Refresh the workspace.".into(),
         ));
     }
     let value = service.resolve_working_copy_process_free(
@@ -51,7 +51,7 @@ fn selected(
         .is_some_and(|copy| copy != &value.binding)
     {
         return Err(Error::Permission(
-            "The selected working copy changed. Refresh the workspace.".into(),
+            "Working copy changed. Refresh the workspace.".into(),
         ));
     }
     Ok(value)

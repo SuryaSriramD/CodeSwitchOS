@@ -1,0 +1,20 @@
+--- a/crates/orchestrator/src/source_control_worktree_read.rs
++++ b/crates/orchestrator/src/source_control_worktree_read.rs
+@@ -34,7 +34,7 @@
+             .is_some_and(|copy| copy.project_id != request.scope.expected_project_id)
+     {
+         return Err(Error::Permission(
+-            "The selected working copy changed. Refresh the workspace.".into(),
++            "Working copy changed. Refresh the workspace.".into(),
+         ));
+     }
+     let value = service.resolve_working_copy_process_free(
+@@ -51,7 +51,7 @@
+         .is_some_and(|copy| copy != &value.binding)
+     {
+         return Err(Error::Permission(
+-            "The selected working copy changed. Refresh the workspace.".into(),
++            "Working copy changed. Refresh the workspace.".into(),
+         ));
+     }
+     Ok(value)

@@ -1,0 +1,96 @@
+--- a/crates/orchestrator/src/lib.rs
++++ b/crates/orchestrator/src/lib.rs
+@@ -15,6 +15,7 @@
+ pub mod chat_export;
+ pub mod codex_qualification_candidate;
+ pub mod connections;
++pub mod connector_policy;
+ pub mod context;
+ pub mod context_delivery;
+ pub mod context_preview;
+--- a/crates/orchestrator/src/runtime_policy/signature.rs
++++ b/crates/orchestrator/src/runtime_policy/signature.rs
+@@ -136,40 +136,52 @@
+     }
+     let envelope: SignedRuntimePolicy = serde_json::from_slice(bytes)
+         .map_err(|_| refusal("the signed runtime policy document is malformed"))?;
+-    if !bounded(&envelope.key_id, 128) || trust.keys.len() > 8 {
+-        return Err(refusal("the publisher trust configuration is invalid"));
+-    }
+-    let mut matches = trust.keys.iter().filter(|k| k.id == envelope.key_id);
+-    let key = matches.next().ok_or_else(|| {
+-        refusal("the publisher signature is not trusted by this application release")
+-    })?;
+-    if matches.next().is_some() {
+-        return Err(refusal("the publisher key identity is ambiguous"));
+-    }
+-    let public = VerifyingKey::from_bytes(&key.ed25519)
+-        .map_err(|_| refusal("the pinned publisher key is invalid"))?;
+-    if public.is_weak() {
+-        return Err(refusal("the pinned publisher key is weak"));
+-    }
+-    let hex = envelope.signature_hex.as_bytes();
+-    if hex.len() != 128
+-        || hex
+-            .iter()
+-            .any(|b| !b.is_ascii_hexdigit() || b.is_ascii_uppercase())
+-    {
+-        return Err(refusal("the publisher signature encoding is invalid"));
+-    }
+-    let mut signature = [0; 64];
+-    for (index, byte) in signature.iter_mut().enumerate() {
+-        *byte = u8::from_str_radix(&envelope.signature_hex[index * 2..index * 2 + 2], 16)
+-            .map_err(|_| refusal("the publisher signature encoding is invalid"))?;
+-    }
+     let message = signing_bytes(&envelope.payload)?;
+-    public
+-        .verify_strict(&message, &Signature::from_bytes(&signature))
+-        .map_err(|_| refusal("the publisher signature could not be verified"))?;
++    trust.verify_domain_signature(&envelope.key_id, &envelope.signature_hex, &message)?;
+     let digest = format!("{:x}", Sha256::digest(&message));
+     Ok(VerifiedPolicy { envelope, digest })
++}
++
++impl NativePolicyTrust {
++    /// Internal native domain owners only; IPC/documents cannot nominate trust.
++    pub(crate) fn verify_domain_signature(
++        self,
++        key_id: &str,
++        signature_hex: &str,
++        message: &[u8],
++    ) -> Result<()> {
++        if !bounded(key_id, 128) || self.keys.len() > 8 {
++            return Err(refusal("the publisher trust configuration is invalid"));
++        }
++        let mut matches = self.keys.iter().filter(|k| k.id == key_id);
++        let key = matches.next().ok_or_else(|| {
++            refusal("the publisher signature is not trusted by this application release")
++        })?;
++        if matches.next().is_some() {
++            return Err(refusal("the publisher key identity is ambiguous"));
++        }
++        let public = VerifyingKey::from_bytes(&key.ed25519)
++            .map_err(|_| refusal("the pinned publisher key is invalid"))?;
++        if public.is_weak() {
++            return Err(refusal("the pinned publisher key is weak"));
++        }
++        let hex = signature_hex.as_bytes();
++        if hex.len() != 128
++            || hex
++                .iter()
++                .any(|b| !b.is_ascii_hexdigit() || b.is_ascii_uppercase())
++        {
++            return Err(refusal("the publisher signature encoding is invalid"));
++        }
++        let mut signature = [0; 64];
++        for (index, byte) in signature.iter_mut().enumerate() {
++            *byte = u8::from_str_radix(&signature_hex[index * 2..index * 2 + 2], 16)
++                .map_err(|_| refusal("the publisher signature encoding is invalid"))?;
++        }
++        public
++            .verify_strict(message, &Signature::from_bytes(&signature))
++            .map_err(|_| refusal("the publisher signature could not be verified"))
++    }
+ }
+ 
+ impl VerifiedPolicy {

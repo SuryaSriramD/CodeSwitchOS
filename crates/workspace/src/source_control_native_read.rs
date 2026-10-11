@@ -10,6 +10,9 @@ mod entry_states;
 #[path = "source_control_native_read_metadata.rs"]
 mod metadata;
 
+#[path = "source_control_native_history.rs"]
+mod history;
+
 #[derive(Clone, Copy, Debug, Default)]
 pub struct NativeGitRead;
 impl NativeGitRead {

@@ -1,0 +1,35 @@
+{
+  "status": "Root source-only; original P/Q/private-footprint authentication added after data review; 8 actual Store/signature groups UNRUN. Final peer review pending.",
+  "central_files": [
+    {
+      "path": "crates/orchestrator/src/lib.rs",
+      "base_sha256": "62a0d727fbb779101116f4ed583274cd0503a9688fcbfd33e79ba77a61a04f51",
+      "edited_sha256": "675e22b334fba68cc38fca12138643117fdbb8e6a4d808b82f04b91782823e64"
+    },
+    {
+      "path": "crates/orchestrator/src/runtime_policy/signature.rs",
+      "base_sha256": "9ea4d2d0c432e3e4a1e510e779bc7023b6df1a57832cd570e0de87df8c768e13",
+      "edited_sha256": "38a4f3f843243f7dca2d95b2db2f31e5d76e28eadddbe5dac18d652b2eabde1e"
+    }
+  ],
+  "new_files": [
+    {
+      "path": "crates/orchestrator/src/connector_policy.rs",
+      "sha256": "600cd26775f418744603674e8c74aed56b26264d820b30b0615e8d432e2fc27a"
+    },
+    {
+      "path": "crates/orchestrator/src/connector_policy_tests.rs",
+      "sha256": "44bc38544504be1a6e3862628b56cd42fb6453b34b7dc185505341deb6de1b74"
+    }
+  ],
+  "patch_sha256": "a6b3a4a6d377d3c51290ddf6685da150777e4b7ed422fd21fb182240c7a21a04",
+  "reserved_contract": {
+    "schema": 9,
+    "projection": "application.signed-connector-policy.v1",
+    "command": "connector-policy:<original UUID>",
+    "events": [],
+    "tables": [],
+    "indexes": []
+  },
+  "review_followup": "Explicit disposable FK/delete assertion; latest and original retry authenticate fixed inventoried recipe under actual Store gate. New actual Q/private-footprint removal controls preserve evidence and require readiness/bind/recheck/retry/new install refusal."
+}

@@ -1,0 +1,26 @@
+{
+  "name": "runtime-policy",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "runtime_policy::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T18:27:50.844Z",
+  "finishedAt": "2026-10-09T18:29:09.184Z",
+  "durationMs": 78340,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": null,
+  "status": "passed",
+  "logSha256": "fa86d61078975a76a6e5a6b65c9bd729fb5499ee7c319e471e782d92cc1c1ed4"
+}

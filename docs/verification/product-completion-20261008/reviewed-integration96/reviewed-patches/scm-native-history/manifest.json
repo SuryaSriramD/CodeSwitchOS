@@ -1,0 +1,86 @@
+{
+  "status": "READY source-only; data native/caller and release lower/fixed-library reviews clear; 7 lower +3 native +3 desktop groups UNRUN",
+  "prerequisite": "native95 frozen source with integrated worktree f470292c/retirement770c/conflict f126/fixture45c8; independent copy-message d87220a5 layer",
+  "new_files": [
+    {
+      "path": "crates/workspace/src/source_control_native_history.rs",
+      "sha256": "e4c3a433e6abdcf8eb8014a4b714eabbcbb985aff94f9a00604c7c5245b9b9a5"
+    },
+    {
+      "path": "crates/workspace/src/source_control_native_history_refs.rs",
+      "sha256": "50d05a1ca8703d9397383f808cd7946115d56bee342a1432ca4dcac500871f78"
+    },
+    {
+      "path": "crates/workspace/src/source_control_native_history_tests.rs",
+      "sha256": "dcf41ed691454ec5d0df375dd656e49561ad637847330f7ea6f3e487c0a35142"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control_history_read.rs",
+      "sha256": "356d484698f42e2ef80b1c4feda0890d4dd861378cee4c59beb0228bace91c47"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control_history_read_tests.rs",
+      "sha256": "4361e82c0908ec1f0aec1a4d845d8f7961fbd376e17cd53d14b4a0286c162794"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_history_read_tests.rs",
+      "sha256": "b09c180a433062887a2834799cfb0a2966ceca62a40b59b8ed3b08c103cc3964"
+    },
+    {
+      "path": "docs/scm-native-history.md",
+      "sha256": "637bd6ba3b2edabb036570798cd9882cae92c9761c6ba61f25cbdabf200efd22"
+    }
+  ],
+  "central_files": [
+    {
+      "path": "crates/workspace/src/source_control_native_read.rs",
+      "base_sha256": "2ceeb041fa0967c737235ee0b81f24f839d4b43c89f79a29081e68e061573f2d",
+      "edited_sha256": "731e3e189b1b45d3696638e03a392c8bb69e1b27545e5f7e4e3aec3b0c9448cc"
+    },
+    {
+      "path": "crates/workspace/src/source_control_native_read_tests.rs",
+      "base_sha256": "4630ed37d9e144b20cacb6b48ede10df3e75c2275ce70d3d70c5e52ea9605218",
+      "edited_sha256": "78ac057b7311a57fb7c8ba43ff4457cef2da19b6c1491ad0752e465756051ccc"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control.rs",
+      "base_sha256": "c3c0317921243d4a67fe1e0608272df4b8bb68bc8f5bb21ce34a4256ed02408c",
+      "edited_sha256": "2feeb48dd2aa59b71a1946e1ff94d73a5cf18267a7a6015be9b4882a0f129240"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control/content_reads.rs",
+      "base_sha256": "4aef1738b3084f1cf7f3c52fc850223c815930096b79f8781059839a3860d99a",
+      "edited_sha256": "64024bcfa6934b5819eb20ced7c05d917160ecdbaa614f6ddd3a43280bb9a18c"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control/tests.rs",
+      "base_sha256": "b2cb8dab2a654957aa30daaecdd619aa268f5743eeffad7fac445cc367e77cb3",
+      "edited_sha256": "76dd3288903d9ffc0aea1e12900307f024c44082f784252e23d55bd8d09a9a79"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/ide_workspace.rs",
+      "base_sha256": "a0b42bcedc9f2dbbf29deb382a3f96105d1aba3380639f640cc15f257ba327f5",
+      "edited_sha256": "82cfd4af9886eb93ccebac30d64b32ac1b03ca6074842b21d40b51b4e0f5da5e"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_read.rs",
+      "base_sha256": "8898d9876d91590fd14e8c7a2562de91f6fd361af693d866ac057636a17c7cee",
+      "edited_sha256": "8015869c8492d23e063a60e0afb038d43cc15648a2034bfa9435fe22cb70cbf3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs",
+      "base_sha256": "3b5f4980662d0a1cf3b975a512136eca649cc307e6f31d682ad7389aa92018a1",
+      "edited_sha256": "b95d0f503a27ab25b16d4949375d83e15ddd60b9b6f686d3eb91ed6eb6e3fecd"
+    },
+    {
+      "path": "crates/orchestrator/src/source_control_worktree_read.rs",
+      "base_sha256": "e5291f785b59e42bdf36571ad358581f45e2afa9215d3803846db7d4fe31626d",
+      "edited_sha256": "f12928a0f57fc282b9884a8226a9c151c35a319118c67159fbe41c46b6d0f6f1"
+    }
+  ],
+  "patch_sha256": "546b8e6d457cd9521a4d1c48e464427557fb574f46ad4e40747b441439952f53",
+  "reviews": {
+    "data_context": "Native original Access/selected-copy/current publication/DTO and 3 native+3 desktop fixture groups clear.",
+    "connections_release": "Default pinned ODB/no process network path, DAG/bounds and seven genuine lower groups clear after exact verified raw-header/raw-message equality + NUL refusal. Internal allocation/preemption remains unqualified."
+  }
+}

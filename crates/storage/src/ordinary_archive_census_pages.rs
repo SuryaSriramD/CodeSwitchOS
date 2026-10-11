@@ -217,6 +217,10 @@ pub(super) struct Record {
     pub surfaces: Option<surfaces::Stage>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub surface_page: Option<surfaces::Page>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub event_relations: Option<event_relations::Stage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub event_page: Option<event_relations::Page>,
 }
 impl Record {
     pub fn command(&self) -> String {
@@ -285,6 +289,25 @@ impl Record {
         } else if self.surface_page.is_some() {
             return Err(Error::IntegrityFailed);
         }
+        if let Some(stage) = &self.event_relations {
+            stage.validate()?;
+            if !self
+                .surfaces
+                .as_ref()
+                .ok_or(Error::IntegrityFailed)?
+                .complete()
+                || self.surface_page.is_some()
+                || self.original_page.is_some()
+                || self.page.is_some()
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            if let Some(page) = &self.event_page {
+                page.validate(&self.manifest, stage)?;
+            }
+        } else if self.event_page.is_some() {
+            return Err(Error::IntegrityFailed);
+        }
         if let Some(page) = &self.page {
             page.validate(&self.manifest)?;
             if self.revision == 1
@@ -347,6 +370,13 @@ impl Recipe {
         }
         let owner = application();
         if let Some(page) = &record.surface_page {
+            updates.push(ProjectionUpdate {
+                key: page.key()?,
+                expected_revision: 0,
+                value: serde_json::to_value(page)?,
+            });
+        }
+        if let Some(page) = &record.event_page {
             updates.push(ProjectionUpdate {
                 key: page.key()?,
                 expected_revision: 0,

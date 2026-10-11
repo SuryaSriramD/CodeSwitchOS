@@ -588,3 +588,6 @@ mod retirement;
 
 #[path = "native_activity_scm_worktree_read_tests.rs"]
 mod worktree_reads;
+
+#[path = "native_activity_scm_history_read_tests.rs"]
+mod history_reads;

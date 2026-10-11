@@ -1,0 +1,1 @@
+Two existing Permission messages use the established Working copy changed prefix. No predicate, error class, wire field, assertion or deadline changes. Preserves existing IDE history stale-copy assertion for the forthcoming shared native selected-copy path. Source-only; UNRUN. No root writes or jobs.

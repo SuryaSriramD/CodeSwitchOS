@@ -336,3 +336,53 @@ fn deletion_and_binary_keep_original_side_presence_without_writing_index() {
 
 #[path = "source_control_native_read_entries_tests.rs"]
 mod entries;
+
+#[test]
+fn native_copy_catalog_keeps_original_first_from_every_selected_worktree() {
+    let f = Fixture::new();
+    f.write("a", "base\n");
+    f.stage("a");
+    f.commit();
+    let early = f.temp.path().join("a-linked");
+    let late = f.temp.path().join("z-linked");
+    let repo = f.repo();
+    // Deliberately create in reverse path order. The current selection and
+    // discovery order must not replace the original-project-first contract.
+    repo.worktree("z-linked", &late, None)
+        .unwrap()
+        .lock(Some("fixture"))
+        .unwrap();
+    repo.worktree("a-linked", &early, None).unwrap();
+    let expected_paths = [&f.root, &early, &late]
+        .into_iter()
+        .map(|path| path.canonicalize().unwrap().to_string_lossy().into_owned())
+        .collect::<Vec<_>>();
+    let engine = GitEngine::discover().unwrap();
+    for selected in [&f.root, &late] {
+        let legacy = engine
+            .list_working_copies(&engine.open(selected).unwrap())
+            .unwrap();
+        let before = [files(&f.root), files(&early), files(&late)];
+        let interval = GitLaunchObservation::begin();
+        let actual = NativeGitRead
+            .list_working_copies(&NativeGitRead.open(selected).unwrap())
+            .unwrap();
+        assert!(interval.finish().is_some());
+        assert_eq!(
+            actual
+                .iter()
+                .map(|copy| copy.path.clone())
+                .collect::<Vec<_>>(),
+            expected_paths
+        );
+        assert_eq!(actual[0].kind, "original");
+        assert_eq!(
+            actual, legacy,
+            "all original identities, names and lock fields remain exact"
+        );
+        assert_eq!([files(&f.root), files(&early), files(&late)], before);
+    }
+}
+
+#[path = "source_control_native_history_tests.rs"]
+mod history_tests;

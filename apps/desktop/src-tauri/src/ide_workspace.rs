@@ -667,15 +667,7 @@ pub async fn ide_search(
     .map_err(err)?
 }
 
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct GitHistoryView {
-    project_id: Uuid,
-    working_copy: codeswitch_orchestrator::working_copy::WorkingCopyBinding,
-    repository_id: String,
-    #[serde(flatten)]
-    page: codeswitch_workspace::source_control::HistoryPage,
-}
+pub type GitHistoryView = codeswitch_orchestrator::source_control::ScmHistory;
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GitHistoryRequest {
@@ -685,55 +677,49 @@ pub struct GitHistoryRequest {
     cursor: Option<codeswitch_workspace::source_control::HistoryCursor>,
 }
 pub type WorktreesView = codeswitch_orchestrator::source_control::ScmWorkingCopies;
+#[cfg(test)]
 fn history(
     root: &Path,
     cursor: Option<&codeswitch_workspace::source_control::HistoryCursor>,
 ) -> Result<(String, codeswitch_workspace::source_control::HistoryPage), String> {
-    let engine = codeswitch_workspace::source_control::GitEngine::discover().map_err(err)?;
-    let repository = engine.open(root).map_err(err)?;
-    let page = engine.history_page(&repository, cursor, 100).map_err(err)?;
+    let repository = codeswitch_workspace::source_control::NativeGitRead
+        .open(root)
+        .map_err(err)?;
+    let page = codeswitch_workspace::source_control::NativeGitRead
+        .history_page(&repository, cursor, 100)
+        .map_err(err)?;
     Ok((repository.id().to_owned(), page))
 }
-fn bound_history(backend: &Backend, request: &GitHistoryRequest) -> Result<GitHistoryView, String> {
-    let resolved = backend.resolve(&request.scope)?;
-    let (repository_id, page) = history(&resolved.root, request.cursor.as_ref())?;
-    let current = backend.resolve(&request.scope)?;
-    if current.binding != resolved.binding || current.root != resolved.root {
-        return Err("Working copy changed. Refresh history before continuing.".into());
+fn history_request(
+    request: &GitHistoryRequest,
+) -> codeswitch_orchestrator::source_control::ScmHistoryRequest {
+    let copies = worktree_request(&request.scope);
+    codeswitch_orchestrator::source_control::ScmHistoryRequest {
+        scope: copies.scope,
+        working_copy: copies.working_copy,
+        cursor: request.cursor.clone(),
     }
-    Ok(GitHistoryView {
-        project_id: request.scope.expected_project_id,
-        working_copy: resolved.binding,
-        repository_id,
-        page,
-    })
+}
+#[cfg(test)]
+fn bound_history(backend: &Backend, request: &GitHistoryRequest) -> Result<GitHistoryView, String> {
+    backend
+        .service
+        .observe_source_control_history(&backend.session, &history_request(request))
+        .map_err(err)?
+        .publish_process_free(&backend.service, &backend.session, |value, _proof| value)
+        .map_err(err)
 }
 #[tauri::command]
 pub async fn ide_git_history(
     state: State<'_, DesktopState>,
     request: GitHistoryRequest,
 ) -> Result<GitHistoryView, String> {
-    let workbench::Admission::New(pending) = workbench::admit(
-        &state.native_activity,
-        Family::ScmInspection,
-        Uuid::new_v4(),
-        request.scope.expected_project_id,
-        &("history", &request.scope, &request.cursor),
-    )?
-    else {
-        return Err("Original Git inspection is already retained".into());
-    };
-    let activity = pending.bind_runtime(&state.startup.runtime()?)?;
-    tauri::async_runtime::spawn_blocking(move || {
-        let result = (|| {
-            let backend = Backend::from_activity(activity.resources())?;
-            bound_history(&backend, &request)
-        })();
-        activity.returned()?;
-        result
-    })
-    .await
-    .map_err(err)?
+    let request = history_request(&request);
+    let (original, runtime) = crate::source_control::prepare_read(
+        &state,
+        &crate::native_activity::scm_read::Request::History(request.clone()),
+    )?;
+    crate::native_activity::scm_read::history(original, &runtime, request).await
 }
 fn worktree_request(
     request: &Scope,

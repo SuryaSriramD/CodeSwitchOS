@@ -85,7 +85,6 @@ pub(crate) enum Family {
     Terminal,
     TerminalInput,
     Scm,
-    ScmInspection,
     ScmRead,
     ScmRecovery,
     ArchiveBackfill,
@@ -316,7 +315,6 @@ impl Ticket {
                     | Family::Terminal
                     | Family::TerminalInput
                     | Family::Scm
-                    | Family::ScmInspection
                     | Family::ScmRead
                     | Family::ScmRecovery
                     | Family::ArchiveBackfill

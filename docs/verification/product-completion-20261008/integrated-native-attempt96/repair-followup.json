@@ -1,0 +1,30 @@
+{
+  "recordedAt": "2026-10-09T18:22:07.309481+00:00",
+  "path": "crates/orchestrator/src/connector_policy.rs",
+  "beforeSha256": "600cd26775f418744603674e8c74aed56b26264d820b30b0615e8d432e2fc27a",
+  "afterSha256": "dd330da6fde2f9f5a3bee8e1dfbdc3c2eb5dbb6ad0e3a1844d28e81000c55366",
+  "reason": "Equivalent if-let replaces single-arm match with ignored alternative; no policy semantics, tests or limits changed. Strict Clippy single_match required this.",
+  "attempt96": {
+    "sourceStable": true,
+    "passed": [
+      "format"
+    ],
+    "failed": [
+      "clippy"
+    ],
+    "notRun": [
+      "capture-clippy",
+      "packaging",
+      "runtime-policy",
+      "connector-policy",
+      "storage-source-census",
+      "archive-codec",
+      "scm-workspace",
+      "scm-native",
+      "native-activity",
+      "scm-desktop",
+      "ide-workspace"
+    ]
+  },
+  "qualification": "Fresh attempt97 required."
+}

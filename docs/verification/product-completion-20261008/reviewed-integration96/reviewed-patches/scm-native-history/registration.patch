@@ -1,0 +1,271 @@
+--- a/crates/workspace/src/source_control_native_read.rs
++++ b/crates/workspace/src/source_control_native_read.rs
+@@ -9,6 +9,9 @@
+ mod entry_states;
+ #[path = "source_control_native_read_metadata.rs"]
+ mod metadata;
++
++#[path = "source_control_native_history.rs"]
++mod history;
+ 
+ #[derive(Clone, Copy, Debug, Default)]
+ pub struct NativeGitRead;
+--- a/crates/workspace/src/source_control_native_read_tests.rs
++++ b/crates/workspace/src/source_control_native_read_tests.rs
+@@ -336,3 +336,6 @@
+ 
+ #[path = "source_control_native_read_entries_tests.rs"]
+ mod entries;
++
++#[path = "source_control_native_history_tests.rs"]
++mod history_tests;
+--- a/crates/orchestrator/src/source_control.rs
++++ b/crates/orchestrator/src/source_control.rs
+@@ -2,8 +2,8 @@
+ mod catalog;
+ mod content_reads;
+ pub use content_reads::{
+-    ProcessFreeScmRead, ScmDiffRead, ScmStatusRead, ScmWorkingCopies, ScmWorkingCopiesRead,
+-    ScmWorkingCopiesRequest,
++    ProcessFreeScmRead, ScmDiffRead, ScmHistory, ScmHistoryRead, ScmHistoryRequest, ScmStatusRead,
++    ScmWorkingCopies, ScmWorkingCopiesRead, ScmWorkingCopiesRequest,
+ };
+ mod completion;
+ mod receipt_publication;
+--- a/crates/orchestrator/src/source_control/content_reads.rs
++++ b/crates/orchestrator/src/source_control/content_reads.rs
+@@ -6,7 +6,7 @@
+ use crate::project_lifecycle::{active_project_fence, ActiveProjectFence};
+ use codeswitch_workspace::source_control::{GitLaunchObservation, NoGitLaunches};
+ 
+-/// A fixed native status/diff/working-copy call graph completed without entering the Git
++/// A fixed native status/diff/working-copy/history call graph completed without entering the Git
+ /// launcher on this original thread. Not a generic process/descendant proof.
+ /// No public constructor, Clone, Send or persistence representation.
+ pub struct ProcessFreeScmRead {
+@@ -253,3 +253,7 @@
+ #[path = "../source_control_worktree_read.rs"]
+ mod working_copies;
+ pub use working_copies::{ScmWorkingCopies, ScmWorkingCopiesRead, ScmWorkingCopiesRequest};
++
++#[path = "../source_control_history_read.rs"]
++mod history;
++pub use history::{ScmHistory, ScmHistoryRead, ScmHistoryRequest};
+--- a/crates/orchestrator/src/source_control/tests.rs
++++ b/crates/orchestrator/src/source_control/tests.rs
+@@ -756,3 +756,6 @@
+ 
+ #[path = "../source_control_worktree_read_tests.rs"]
+ mod worktree_read_tests;
++
++#[path = "../source_control_history_read_tests.rs"]
++mod history_read_tests;
+--- a/apps/desktop/src-tauri/src/ide_workspace.rs
++++ b/apps/desktop/src-tauri/src/ide_workspace.rs
+@@ -667,15 +667,7 @@
+     .map_err(err)?
+ }
+ 
+-#[derive(Debug, Serialize)]
+-#[serde(rename_all = "camelCase")]
+-pub struct GitHistoryView {
+-    project_id: Uuid,
+-    working_copy: codeswitch_orchestrator::working_copy::WorkingCopyBinding,
+-    repository_id: String,
+-    #[serde(flatten)]
+-    page: codeswitch_workspace::source_control::HistoryPage,
+-}
++pub type GitHistoryView = codeswitch_orchestrator::source_control::ScmHistory;
+ #[derive(Deserialize)]
+ #[serde(rename_all = "camelCase")]
+ pub struct GitHistoryRequest {
+@@ -685,55 +677,49 @@
+     cursor: Option<codeswitch_workspace::source_control::HistoryCursor>,
+ }
+ pub type WorktreesView = codeswitch_orchestrator::source_control::ScmWorkingCopies;
++#[cfg(test)]
+ fn history(
+     root: &Path,
+     cursor: Option<&codeswitch_workspace::source_control::HistoryCursor>,
+ ) -> Result<(String, codeswitch_workspace::source_control::HistoryPage), String> {
+-    let engine = codeswitch_workspace::source_control::GitEngine::discover().map_err(err)?;
+-    let repository = engine.open(root).map_err(err)?;
+-    let page = engine.history_page(&repository, cursor, 100).map_err(err)?;
++    let repository = codeswitch_workspace::source_control::NativeGitRead
++        .open(root)
++        .map_err(err)?;
++    let page = codeswitch_workspace::source_control::NativeGitRead
++        .history_page(&repository, cursor, 100)
++        .map_err(err)?;
+     Ok((repository.id().to_owned(), page))
+ }
++fn history_request(
++    request: &GitHistoryRequest,
++) -> codeswitch_orchestrator::source_control::ScmHistoryRequest {
++    let copies = worktree_request(&request.scope);
++    codeswitch_orchestrator::source_control::ScmHistoryRequest {
++        scope: copies.scope,
++        working_copy: copies.working_copy,
++        cursor: request.cursor.clone(),
++    }
++}
++#[cfg(test)]
+ fn bound_history(backend: &Backend, request: &GitHistoryRequest) -> Result<GitHistoryView, String> {
+-    let resolved = backend.resolve(&request.scope)?;
+-    let (repository_id, page) = history(&resolved.root, request.cursor.as_ref())?;
+-    let current = backend.resolve(&request.scope)?;
+-    if current.binding != resolved.binding || current.root != resolved.root {
+-        return Err("Working copy changed. Refresh history before continuing.".into());
+-    }
+-    Ok(GitHistoryView {
+-        project_id: request.scope.expected_project_id,
+-        working_copy: resolved.binding,
+-        repository_id,
+-        page,
+-    })
++    backend
++        .service
++        .observe_source_control_history(&backend.session, &history_request(request))
++        .map_err(err)?
++        .publish_process_free(&backend.service, &backend.session, |value, _proof| value)
++        .map_err(err)
+ }
+ #[tauri::command]
+ pub async fn ide_git_history(
+     state: State<'_, DesktopState>,
+     request: GitHistoryRequest,
+ ) -> Result<GitHistoryView, String> {
+-    let workbench::Admission::New(pending) = workbench::admit(
+-        &state.native_activity,
+-        Family::ScmInspection,
+-        Uuid::new_v4(),
+-        request.scope.expected_project_id,
+-        &("history", &request.scope, &request.cursor),
+-    )?
+-    else {
+-        return Err("Original Git inspection is already retained".into());
+-    };
+-    let activity = pending.bind_runtime(&state.startup.runtime()?)?;
+-    tauri::async_runtime::spawn_blocking(move || {
+-        let result = (|| {
+-            let backend = Backend::from_activity(activity.resources())?;
+-            bound_history(&backend, &request)
+-        })();
+-        activity.returned()?;
+-        result
+-    })
+-    .await
+-    .map_err(err)?
++    let request = history_request(&request);
++    let (original, runtime) = crate::source_control::prepare_read(
++        &state,
++        &crate::native_activity::scm_read::Request::History(request.clone()),
++    )?;
++    crate::native_activity::scm_read::history(original, &runtime, request).await
+ }
+ fn worktree_request(
+     request: &Scope,
+--- a/apps/desktop/src-tauri/src/native_activity_scm_read.rs
++++ b/apps/desktop/src-tauri/src/native_activity_scm_read.rs
+@@ -5,8 +5,9 @@
+ use super::{resources::Resources, *};
+ use crate::DesktopRuntime;
+ use codeswitch_orchestrator::source_control::{
+-    ProcessFreeScmRead, ScmDiff, ScmDiffRead, ScmDiffRequest, ScmScope, ScmStatus, ScmStatusRead,
+-    ScmWorkingCopies, ScmWorkingCopiesRead, ScmWorkingCopiesRequest,
++    ProcessFreeScmRead, ScmDiff, ScmDiffRead, ScmDiffRequest, ScmHistory, ScmHistoryRead,
++    ScmHistoryRequest, ScmScope, ScmStatus, ScmStatusRead, ScmWorkingCopies, ScmWorkingCopiesRead,
++    ScmWorkingCopiesRequest,
+ };
+ use std::{
+     future::Future,
+@@ -31,6 +32,7 @@
+     Status(ScmScope),
+     Diff(ScmDiffRequest),
+     WorkingCopies(ScmWorkingCopiesRequest),
++    History(ScmHistoryRequest),
+ }
+ impl Request {
+     pub(crate) fn project(&self) -> Uuid {
+@@ -38,6 +40,7 @@
+             Self::Status(r) => r.expected_project_id,
+             Self::Diff(r) => r.scope.expected_project_id,
+             Self::WorkingCopies(r) => r.scope.expected_project_id,
++            Self::History(r) => r.scope.expected_project_id,
+         }
+     }
+ }
+@@ -45,11 +48,13 @@
+     Status(Box<ScmStatusRead>),
+     Diff(Box<ScmDiffRead>),
+     WorkingCopies(Box<ScmWorkingCopiesRead>),
++    History(Box<ScmHistoryRead>),
+ }
+ enum Delivered {
+     Status(Box<ScmStatus>),
+     Diff(Box<ScmDiff>),
+     WorkingCopies(Box<ScmWorkingCopies>),
++    History(Box<ScmHistory>),
+ }
+ // Constructed only at successful exact runtime/Store-guarded publication
+ // consuming the original fixed process-free read proof.
+@@ -142,6 +147,17 @@
+     let task = original.retain_scm_read(runtime, Request::WorkingCopies(request))?;
+     match task.spawn()?.await? {
+         Delivered::WorkingCopies(value) => Ok(*value),
++        _ => Err(RECOVERY.into()),
++    }
++}
++pub(crate) async fn history(
++    original: workbench::Original,
++    runtime: &Arc<Mutex<DesktopRuntime>>,
++    request: ScmHistoryRequest,
++) -> Result<ScmHistory> {
++    let task = original.retain_scm_read(runtime, Request::History(request))?;
++    match task.spawn()?.await? {
++        Delivered::History(value) => Ok(*value),
+         _ => Err(RECOVERY.into()),
+     }
+ }
+@@ -355,6 +371,9 @@
+             Request::Diff(r) => service
+                 .observe_source_control_diff(session, r)
+                 .map(|v| Content::Diff(Box::new(v))),
++            Request::History(request) => service
++                .observe_source_control_history(session, request)
++                .map(|value| Content::History(Box::new(value))),
+             Request::WorkingCopies(request) => service
+                 .observe_source_control_working_copies(session, request)
+                 .map(|value| Content::WorkingCopies(Box::new(value))),
+@@ -448,6 +467,11 @@
+             Content::Diff(value) => value.publish_process_free(service, session, |value, proof| {
+                 self.publish_value(Delivered::Diff(Box::new(value)), proof)
+             }),
++            Content::History(value) => {
++                value.publish_process_free(service, session, |value, proof| {
++                    self.publish_value(Delivered::History(Box::new(value)), proof)
++                })
++            }
+             Content::WorkingCopies(value) => {
+                 value.publish_process_free(service, session, |value, proof| {
+                     self.publish_value(Delivered::WorkingCopies(Box::new(value)), proof)
+--- a/apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs
+@@ -588,3 +588,6 @@
+ 
+ #[path = "native_activity_scm_worktree_read_tests.rs"]
+ mod worktree_reads;
++
++#[path = "native_activity_scm_history_read_tests.rs"]
++mod history_reads;
+--- a/crates/orchestrator/src/source_control_worktree_read.rs
++++ b/crates/orchestrator/src/source_control_worktree_read.rs
+@@ -22,7 +22,7 @@
+     selected: ResolvedWorkingCopy,
+     value: ScmWorkingCopies,
+ }
+-fn selected(
++pub(super) fn selected(
+     service: &CoordinatorService,
+     session: &CoreSession,
+     request: &ScmWorkingCopiesRequest,

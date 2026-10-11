@@ -1,0 +1,31 @@
+{
+  "status": "SOURCE-ONLY REVIEWED; root + execution proof/charges + release Stage/Recipe/driver clear; 8 storage +1 desktop groups UNRUN; no global/cold/activation qualification",
+  "dependency": "command-survivor34e09 and anchor-label94 40221b89; exact copied base manifest retained",
+  "base": {
+    "crates/storage/src/execution_receipts_census_range.rs": "6b351062ad774cc12c5408483c9dd1c3bb3e35697290b5ea81d214e7b55ab572",
+    "crates/storage/src/execution_receipts_census_surfaces.rs": "bf059b6269335cac32b0ae5e6698575088353132ed766c6165297f75f3fd39d3",
+    "crates/storage/src/ordinary_archive_census_run.rs": "fabb764a17b5534804c2f5fa88e398c5473489d0ecfab2678b7023bbe923c261",
+    "crates/storage/src/ordinary_archive_census_pages.rs": "6a9013894477f27aa969313ade80f17464d4106bb36b84e7e1b2dffea773c976",
+    "crates/storage/src/ordinary_archive_census_run_tests.rs": "da6832bf0c231dc51b671ad125dcc2cd736037355fc7efad410f85f88353bd58",
+    "crates/storage/src/ordinary_archive_census_surfaces_tests.rs": "a3aa68667c718c226f716eca949a9fc2c2fb1f956dfc7de3967985cc8e57e35b",
+    "apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs": "7cc31b118610aeaebade614374eb3a381eb3cf3bb63482edb4f2f9cfd0be663c",
+    "crates/storage/src/inventory.rs": "8b1a69b6ba89d22bbdf7004a1646714c23087dd8b65332ad1ea1fdd769efc537"
+  },
+  "editedShared": {
+    "crates/storage/src/execution_receipts_census_range.rs": "743db023229be696ac83dcdaae68f743e0b64e34df2072b2a3821594603a7c22",
+    "crates/storage/src/execution_receipts_census_surfaces.rs": "5bde2a7c9d353cedfd1dc15d7fd836039177a28833fe449d8a1d3fdd621a8471",
+    "crates/storage/src/ordinary_archive_census_run.rs": "54206ea034cfa168fe9ea0165247b4028c01369b92a034c14b91a3603e8b4bb4",
+    "crates/storage/src/ordinary_archive_census_pages.rs": "56b5f1e0ca10b96aae7722f7d8894b780aa5ccbbaa473d30273485e197899e92",
+    "crates/storage/src/ordinary_archive_census_run_tests.rs": "55560af39863b66e6be88388b77cf752eddbbf80b4c588f74e871784b4addc57",
+    "crates/storage/src/ordinary_archive_census_surfaces_tests.rs": "90a6682965bbc20031adcd43e7a5020cffcb83ad9137fb5c3b44dc254857362b",
+    "apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs": "e43036b2eaa23716279d82966b553aa6f3a99ebd278e1ee070143d0cfbee702e",
+    "crates/storage/src/inventory.rs": "208fea151ea630d6dd2a8ef0ec1c6ad63369e7a009bdeab6250fe580040e5189"
+  },
+  "new": {
+    "crates/storage/src/execution_receipts_census_event_relations.rs": "c7a8b8e1e3d63dd5e5cbfe586a04023c60afd87513540188338a66b9f9ab3db7",
+    "crates/storage/src/ordinary_archive_census_event_relations.rs": "d8f72d0a798f7ced2ea05d727fff1152c1ab710f3d766d346c3b912e9b72bc0e",
+    "crates/storage/src/ordinary_archive_census_event_relations_tests.rs": "a92b25731294a446ac717ae5c61e4f98fac77530d3216a7e9f10afbafcaa5efb",
+    "docs/archive-event-outbox-census.md": "53e3dccbd1e760a0ed2ed0cbe2166ce4deae613ffc061d70199a622cdb91699f"
+  },
+  "patchSha256": "d7f2392199afa9dcf1b830ee15523c1ba6461be39de5350d08eb986834704e8b"
+}

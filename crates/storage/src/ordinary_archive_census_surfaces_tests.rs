@@ -68,7 +68,11 @@ fn actual_driver_publishes_fixed_intent_and_finishes_all_three_surfaces_with_blo
         "projection/event relations never disappear"
     );
     let before = f.counts();
-    f.step(&mut run).unwrap();
+    {
+        let c = f.store.lock().unwrap();
+        let mut b = proof::Budget::new();
+        assert!(surfaces::next(&c, &KEY, &run, &mut b).unwrap().is_none());
+    }
     assert_eq!(f.counts(), before);
     let gate = f.store.dispatch_guard().unwrap();
     let cold = f

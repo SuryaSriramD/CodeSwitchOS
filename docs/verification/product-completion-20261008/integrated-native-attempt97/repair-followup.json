@@ -1,0 +1,44 @@
+{
+  "recordedAt": "2026-10-09T18:25:43.825926+00:00",
+  "changes": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity.rs",
+      "beforeSha256": "e2aa5ae9c081210538bc62b2cb748e51c6ff2d00ad7d40a562d0b2e872d477b7",
+      "afterSha256": "309909c98a949939dba1482deed425ac35aaa36c2a4a260d863052b805de953a"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_workbench.rs",
+      "beforeSha256": "49740be2a92d6ad5ce861b6e103de9b1db0fb297b36f5754c1311409c2d7c239",
+      "afterSha256": "a7f7022b2dc78921e39c127acc4c1d3b8555913accca52278bfc33849ca46e23"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_read_retirement_tests.rs",
+      "beforeSha256": "0a4e1839f6bf8e0865f71fe164dbf26be2ac332d7b85318a482dbcf81b3baf3a",
+      "afterSha256": "3b09ba8f6b25a3a779602922f77bba87768e05c0316a3e3b28a502a6a6e289e9"
+    }
+  ],
+  "review": "Execution specialist and root verified no production construction or serialization of private Family::ScmInspection after native IDE history migration. Remove obsolete variant/support arms. Retention fixture now uses actual ScmRecovery owner with every original Existing/resources/ReturnedRecoveryRequired/retirement assertion unchanged. No production recovery owner is released.",
+  "attempt97": {
+    "sourceStable": true,
+    "passed": [
+      "format"
+    ],
+    "failed": [
+      "clippy"
+    ],
+    "notRun": [
+      "capture-clippy",
+      "packaging",
+      "runtime-policy",
+      "connector-policy",
+      "storage-source-census",
+      "archive-codec",
+      "scm-workspace",
+      "scm-native",
+      "native-activity",
+      "scm-desktop",
+      "ide-workspace"
+    ]
+  },
+  "qualification": "Fresh attempt98 required."
+}

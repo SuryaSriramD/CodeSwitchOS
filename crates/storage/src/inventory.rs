@@ -289,25 +289,11 @@ impl Store {
         if sequence == 0 || sequence > i64::MAX as u64 {
             return Err(Error::InvalidInput);
         }
-        let id = sequence.to_string();
         let mut c = self.lock()?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
-        let mut budget = ReadBudget::new();
-        let Some(hash) = record_hash(&tx, InventoryRecordKind::Event, &id, &mut budget)? else {
-            return Ok(None);
-        };
-        let saved = tx.query_row("SELECT content_hash, ownership_json, origin_command_id FROM data_inventory_records WHERE record_kind='event' AND record_id=?1", [&id], |row| Ok((bounded_text(row, 0, 64)?, bounded_text(row, 1, 4096)?, bounded_text(row, 2, 256)?))).optional()?.ok_or(Error::IntegrityFailed)?;
-        if saved.0 != hash {
-            return Err(Error::IntegrityFailed);
-        }
-        let attribution =
-            authenticated_attribution(&tx, InventoryRecordKind::Event, &id, &saved.2, &mut budget)?;
-        if serde_json::from_str::<InventoryOwnership>(&saved.1)? != attribution.ownership {
-            return Err(Error::IntegrityFailed);
-        }
-        budget.check()?;
+        let value = event_ownership_in(&tx, sequence)?;
         tx.commit()?;
-        Ok(Some(attribution.ownership))
+        Ok(value)
     }
 
     /// Read a bounded original command projection and its result in the same
@@ -1102,6 +1088,33 @@ fn auxiliary(
     }
     Ok((total, hex::encode(hash.finalize())))
 }
+// Exact event attribution on the caller's existing snapshot. No public new
+// authority; the census caller precharges all reads before this validator.
+pub(super) fn event_ownership_in(
+    c: &Connection,
+    sequence: u64,
+) -> Result<Option<InventoryOwnership>> {
+    if sequence == 0 || sequence > i64::MAX as u64 {
+        return Err(Error::InvalidInput);
+    }
+    let id = sequence.to_string();
+    let mut budget = ReadBudget::new();
+    let Some(hash) = record_hash(c, InventoryRecordKind::Event, &id, &mut budget)? else {
+        return Ok(None);
+    };
+    let saved = c.query_row("SELECT content_hash, ownership_json, origin_command_id FROM data_inventory_records WHERE record_kind='event' AND record_id=?1", [&id], |row| Ok((bounded_text(row, 0, 64)?, bounded_text(row, 1, 4096)?, bounded_text(row, 2, 256)?))).optional()?.ok_or(Error::IntegrityFailed)?;
+    if saved.0 != hash {
+        return Err(Error::IntegrityFailed);
+    }
+    let attribution =
+        authenticated_attribution(c, InventoryRecordKind::Event, &id, &saved.2, &mut budget)?;
+    if serde_json::from_str::<InventoryOwnership>(&saved.1)? != attribution.ownership {
+        return Err(Error::IntegrityFailed);
+    }
+    budget.check()?;
+    Ok(Some(attribution.ownership))
+}
+
 fn authenticated_attribution(
     c: &Connection,
     kind: InventoryRecordKind,

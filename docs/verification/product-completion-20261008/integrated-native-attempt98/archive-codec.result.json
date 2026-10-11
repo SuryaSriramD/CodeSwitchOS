@@ -1,0 +1,26 @@
+{
+  "name": "archive-codec",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T18:31:08.285Z",
+  "finishedAt": "2026-10-09T18:37:22.630Z",
+  "durationMs": 374343,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": null,
+  "status": "passed",
+  "logSha256": "dc8b2016e589e469a1594dfca2e0598ae7bd11a0747a299711499bd2e8331ef2"
+}

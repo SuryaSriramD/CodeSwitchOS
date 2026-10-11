@@ -1,0 +1,26 @@
+{
+  "name": "scm-workspace",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-workspace",
+    "--lib",
+    "source_control::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-09T18:37:22.709Z",
+  "finishedAt": "2026-10-09T18:40:57.442Z",
+  "durationMs": 214732,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": null,
+  "status": "passed",
+  "logSha256": "92f2352d1ab6e4562f677cd19c9ba0d87cdc444624ecbfa4bf141502b0949ebb"
+}

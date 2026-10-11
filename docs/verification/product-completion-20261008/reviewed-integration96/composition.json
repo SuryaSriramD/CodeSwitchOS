@@ -1,0 +1,253 @@
+{
+  "rootRevision": "5bb559c06a612f794ab8d3eb41a13fc587d4b5f3",
+  "inputs": {
+    "crates/storage/src/execution_receipts_census_range.rs": "6b351062ad774cc12c5408483c9dd1c3bb3e35697290b5ea81d214e7b55ab572",
+    "crates/storage/src/execution_receipts_census_surfaces.rs": "bf059b6269335cac32b0ae5e6698575088353132ed766c6165297f75f3fd39d3",
+    "crates/storage/src/ordinary_archive_census_run.rs": "fabb764a17b5534804c2f5fa88e398c5473489d0ecfab2678b7023bbe923c261",
+    "crates/storage/src/ordinary_archive_census_pages.rs": "6a9013894477f27aa969313ade80f17464d4106bb36b84e7e1b2dffea773c976",
+    "crates/storage/src/ordinary_archive_census_run_tests.rs": "da6832bf0c231dc51b671ad125dcc2cd736037355fc7efad410f85f88353bd58",
+    "crates/storage/src/ordinary_archive_census_surfaces_tests.rs": "a3aa68667c718c226f716eca949a9fc2c2fb1f956dfc7de3967985cc8e57e35b",
+    "apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs": "7cc31b118610aeaebade614374eb3a381eb3cf3bb63482edb4f2f9cfd0be663c",
+    "crates/storage/src/inventory.rs": "8b1a69b6ba89d22bbdf7004a1646714c23087dd8b65332ad1ea1fdd769efc537",
+    "crates/storage/src/execution_receipts_census_event_relations.rs": null,
+    "crates/storage/src/ordinary_archive_census_event_relations.rs": null,
+    "crates/storage/src/ordinary_archive_census_event_relations_tests.rs": null,
+    "docs/archive-event-outbox-census.md": null,
+    "crates/workspace/src/source_control_native_read_metadata.rs": "01ba869705dc7672a4a8e26f75c4758f2327297cc934ce966841ee94aa03ce80",
+    "crates/workspace/src/source_control_native_read_tests.rs": "4630ed37d9e144b20cacb6b48ede10df3e75c2275ce70d3d70c5e52ea9605218",
+    "crates/orchestrator/src/source_control_worktree_read.rs": "db9aee24c28c96e12d62e232915b988f20f9b45fefa22311f91cdc3e17fd81dc",
+    "crates/workspace/src/source_control_native_read.rs": "2ceeb041fa0967c737235ee0b81f24f839d4b43c89f79a29081e68e061573f2d",
+    "crates/orchestrator/src/source_control.rs": "c3c0317921243d4a67fe1e0608272df4b8bb68bc8f5bb21ce34a4256ed02408c",
+    "crates/orchestrator/src/source_control/content_reads.rs": "4aef1738b3084f1cf7f3c52fc850223c815930096b79f8781059839a3860d99a",
+    "crates/orchestrator/src/source_control/tests.rs": "b2cb8dab2a654957aa30daaecdd619aa268f5743eeffad7fac445cc367e77cb3",
+    "apps/desktop/src-tauri/src/ide_workspace.rs": "a0b42bcedc9f2dbbf29deb382a3f96105d1aba3380639f640cc15f257ba327f5",
+    "apps/desktop/src-tauri/src/native_activity_scm_read.rs": "8898d9876d91590fd14e8c7a2562de91f6fd361af693d866ac057636a17c7cee",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs": "3b5f4980662d0a1cf3b975a512136eca649cc307e6f31d682ad7389aa92018a1",
+    "crates/workspace/src/source_control_native_history.rs": null,
+    "crates/workspace/src/source_control_native_history_refs.rs": null,
+    "crates/workspace/src/source_control_native_history_tests.rs": null,
+    "crates/orchestrator/src/source_control_history_read.rs": null,
+    "crates/orchestrator/src/source_control_history_read_tests.rs": null,
+    "apps/desktop/src-tauri/src/native_activity_scm_history_read_tests.rs": null,
+    "docs/scm-native-history.md": null,
+    "crates/orchestrator/src/lib.rs": "62a0d727fbb779101116f4ed583274cd0503a9688fcbfd33e79ba77a61a04f51",
+    "crates/orchestrator/src/runtime_policy/signature.rs": "9ea4d2d0c432e3e4a1e510e779bc7023b6df1a57832cd570e0de87df8c768e13",
+    "crates/orchestrator/src/connector_policy.rs": null,
+    "crates/orchestrator/src/connector_policy_tests.rs": null
+  },
+  "outputs": {
+    "crates/storage/src/execution_receipts_census_range.rs": "743db023229be696ac83dcdaae68f743e0b64e34df2072b2a3821594603a7c22",
+    "crates/storage/src/execution_receipts_census_surfaces.rs": "5bde2a7c9d353cedfd1dc15d7fd836039177a28833fe449d8a1d3fdd621a8471",
+    "crates/storage/src/ordinary_archive_census_run.rs": "54206ea034cfa168fe9ea0165247b4028c01369b92a034c14b91a3603e8b4bb4",
+    "crates/storage/src/ordinary_archive_census_pages.rs": "56b5f1e0ca10b96aae7722f7d8894b780aa5ccbbaa473d30273485e197899e92",
+    "crates/storage/src/ordinary_archive_census_run_tests.rs": "55560af39863b66e6be88388b77cf752eddbbf80b4c588f74e871784b4addc57",
+    "crates/storage/src/ordinary_archive_census_surfaces_tests.rs": "90a6682965bbc20031adcd43e7a5020cffcb83ad9137fb5c3b44dc254857362b",
+    "apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs": "e43036b2eaa23716279d82966b553aa6f3a99ebd278e1ee070143d0cfbee702e",
+    "crates/storage/src/inventory.rs": "208fea151ea630d6dd2a8ef0ec1c6ad63369e7a009bdeab6250fe580040e5189",
+    "crates/storage/src/execution_receipts_census_event_relations.rs": "c7a8b8e1e3d63dd5e5cbfe586a04023c60afd87513540188338a66b9f9ab3db7",
+    "crates/storage/src/ordinary_archive_census_event_relations.rs": "d8f72d0a798f7ced2ea05d727fff1152c1ab710f3d766d346c3b912e9b72bc0e",
+    "crates/storage/src/ordinary_archive_census_event_relations_tests.rs": "a92b25731294a446ac717ae5c61e4f98fac77530d3216a7e9f10afbafcaa5efb",
+    "docs/archive-event-outbox-census.md": "53e3dccbd1e760a0ed2ed0cbe2166ce4deae613ffc061d70199a622cdb91699f",
+    "crates/workspace/src/source_control_native_read_metadata.rs": "616eb813d075ccff92acbbea9f714974d689a0c4349fe3618662208ad0c9f6df",
+    "crates/workspace/src/source_control_native_read_tests.rs": "56665644c0228e993d2c29e10b9a40c1b520ede4cf4d6c5823c59ca7b2958c49",
+    "crates/orchestrator/src/source_control_worktree_read.rs": "f12928a0f57fc282b9884a8226a9c151c35a319118c67159fbe41c46b6d0f6f1",
+    "crates/workspace/src/source_control_native_read.rs": "731e3e189b1b45d3696638e03a392c8bb69e1b27545e5f7e4e3aec3b0c9448cc",
+    "crates/orchestrator/src/source_control.rs": "2feeb48dd2aa59b71a1946e1ff94d73a5cf18267a7a6015be9b4882a0f129240",
+    "crates/orchestrator/src/source_control/content_reads.rs": "64024bcfa6934b5819eb20ced7c05d917160ecdbaa614f6ddd3a43280bb9a18c",
+    "crates/orchestrator/src/source_control/tests.rs": "76dd3288903d9ffc0aea1e12900307f024c44082f784252e23d55bd8d09a9a79",
+    "apps/desktop/src-tauri/src/ide_workspace.rs": "82cfd4af9886eb93ccebac30d64b32ac1b03ca6074842b21d40b51b4e0f5da5e",
+    "apps/desktop/src-tauri/src/native_activity_scm_read.rs": "8015869c8492d23e063a60e0afb038d43cc15648a2034bfa9435fe22cb70cbf3",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs": "b95d0f503a27ab25b16d4949375d83e15ddd60b9b6f686d3eb91ed6eb6e3fecd",
+    "crates/workspace/src/source_control_native_history.rs": "e4c3a433e6abdcf8eb8014a4b714eabbcbb985aff94f9a00604c7c5245b9b9a5",
+    "crates/workspace/src/source_control_native_history_refs.rs": "50d05a1ca8703d9397383f808cd7946115d56bee342a1432ca4dcac500871f78",
+    "crates/workspace/src/source_control_native_history_tests.rs": "dcf41ed691454ec5d0df375dd656e49561ad637847330f7ea6f3e487c0a35142",
+    "crates/orchestrator/src/source_control_history_read.rs": "356d484698f42e2ef80b1c4feda0890d4dd861378cee4c59beb0228bace91c47",
+    "crates/orchestrator/src/source_control_history_read_tests.rs": "4361e82c0908ec1f0aec1a4d845d8f7961fbd376e17cd53d14b4a0286c162794",
+    "apps/desktop/src-tauri/src/native_activity_scm_history_read_tests.rs": "b09c180a433062887a2834799cfb0a2966ceca62a40b59b8ed3b08c103cc3964",
+    "docs/scm-native-history.md": "637bd6ba3b2edabb036570798cd9882cae92c9761c6ba61f25cbdabf200efd22",
+    "crates/orchestrator/src/lib.rs": "675e22b334fba68cc38fca12138643117fdbb8e6a4d808b82f04b91782823e64",
+    "crates/orchestrator/src/runtime_policy/signature.rs": "38a4f3f843243f7dca2d95b2db2f31e5d76e28eadddbe5dac18d652b2eabde1e",
+    "crates/orchestrator/src/connector_policy.rs": "600cd26775f418744603674e8c74aed56b26264d820b30b0615e8d432e2fc27a",
+    "crates/orchestrator/src/connector_policy_tests.rs": "44bc38544504be1a6e3862628b56cd42fb6453b34b7dc185505341deb6de1b74"
+  },
+  "patches": [
+    {
+      "name": "archive-census-event-relations",
+      "path": "/private/tmp/archive-census-event-relations-20261010",
+      "patchSha256": "d7f2392199afa9dcf1b830ee15523c1ba6461be39de5350d08eb986834704e8b",
+      "manifestSha256": "0b8054b615761c0e39787f0c9db942335342b65ccf75e506b7c38f1e98f2ed89",
+      "modified": [
+        "crates/storage/src/execution_receipts_census_range.rs",
+        "crates/storage/src/execution_receipts_census_surfaces.rs",
+        "crates/storage/src/ordinary_archive_census_run.rs",
+        "crates/storage/src/ordinary_archive_census_pages.rs",
+        "crates/storage/src/ordinary_archive_census_run_tests.rs",
+        "crates/storage/src/ordinary_archive_census_surfaces_tests.rs",
+        "apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs",
+        "crates/storage/src/inventory.rs"
+      ],
+      "new": [
+        "crates/storage/src/execution_receipts_census_event_relations.rs",
+        "crates/storage/src/ordinary_archive_census_event_relations.rs",
+        "crates/storage/src/ordinary_archive_census_event_relations_tests.rs",
+        "docs/archive-event-outbox-census.md"
+      ]
+    },
+    {
+      "name": "scm-worktree-order95",
+      "path": "/private/tmp/scm-worktree-order95-20261010",
+      "patchSha256": "342059d97b7350fa1b1de429e41294c573b2db118a5bbf35c487e121fcffc155",
+      "manifestSha256": "c45c00e674733ca0bfadff7b113ca5f8af9a856e64562c4521e9cfac2cd10c4b",
+      "modified": [
+        "crates/workspace/src/source_control_native_read_metadata.rs",
+        "crates/workspace/src/source_control_native_read_tests.rs"
+      ],
+      "new": []
+    },
+    {
+      "name": "scm-copy-message95",
+      "path": "/private/tmp/scm-copy-message95-20261010",
+      "patchSha256": "d87220a57325e74440ee1f6dbc502c7596e00cc115a062c2c1879ad83370628a",
+      "manifestSha256": "649106f8d5bfe7ce71a4a28764146714a7809dcc9bc563cb89c7a7770fd24d21",
+      "modified": [
+        "crates/orchestrator/src/source_control_worktree_read.rs"
+      ],
+      "new": []
+    },
+    {
+      "name": "scm-native-history",
+      "path": "/private/tmp/scm-native-history-20261010",
+      "patchSha256": "546b8e6d457cd9521a4d1c48e464427557fb574f46ad4e40747b441439952f53",
+      "manifestSha256": "94b1675c01b350c0f34f19106811476fcfd09062c7c836458cdc4c815e4ea620",
+      "modified": [
+        "crates/workspace/src/source_control_native_read.rs",
+        "crates/workspace/src/source_control_native_read_tests.rs",
+        "crates/orchestrator/src/source_control.rs",
+        "crates/orchestrator/src/source_control/content_reads.rs",
+        "crates/orchestrator/src/source_control/tests.rs",
+        "apps/desktop/src-tauri/src/ide_workspace.rs",
+        "apps/desktop/src-tauri/src/native_activity_scm_read.rs",
+        "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs",
+        "crates/orchestrator/src/source_control_worktree_read.rs"
+      ],
+      "new": [
+        "crates/workspace/src/source_control_native_history.rs",
+        "crates/workspace/src/source_control_native_history_refs.rs",
+        "crates/workspace/src/source_control_native_history_tests.rs",
+        "crates/orchestrator/src/source_control_history_read.rs",
+        "crates/orchestrator/src/source_control_history_read_tests.rs",
+        "apps/desktop/src-tauri/src/native_activity_scm_history_read_tests.rs",
+        "docs/scm-native-history.md"
+      ]
+    },
+    {
+      "name": "connector-policy",
+      "path": "/private/tmp/connector-policy-20261010",
+      "patchSha256": "a6b3a4a6d377d3c51290ddf6685da150777e4b7ed422fd21fb182240c7a21a04",
+      "manifestSha256": "fd6ac2a59aa49f187ff09ec5ba8c2c0c912538e9ee370459c5a5b7837517ad17",
+      "modified": [
+        "crates/orchestrator/src/lib.rs",
+        "crates/orchestrator/src/runtime_policy/signature.rs"
+      ],
+      "new": [
+        "crates/orchestrator/src/connector_policy.rs",
+        "crates/orchestrator/src/connector_policy_tests.rs"
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "package": "scm-native-history",
+      "path": "crates/workspace/src/source_control_native_read_tests.rs"
+    }
+  ],
+  "scope": "Reviewed source composition; one expected independent append conflict resolved preserving both additions. Runtime qualification pending.",
+  "manualResolutions": [
+    {
+      "path": "crates/workspace/src/source_control_native_read_tests.rs",
+      "reason": "Independent append at the same module end; preserve complete native_copy_catalog_keeps_original_first_from_every_selected_worktree test and history_tests module registration unchanged.",
+      "beforeSha256": "fec3d14ac24d66c245ea45c0953a1cf55b0233c50ab16f09b7b23e0bd5e8ed12",
+      "afterSha256": "56665644c0228e993d2c29e10b9a40c1b520ede4cf4d6c5823c59ca7b2958c49"
+    }
+  ],
+  "formattedOutputs": {
+    "crates/storage/src/execution_receipts_census_range.rs": "743db023229be696ac83dcdaae68f743e0b64e34df2072b2a3821594603a7c22",
+    "crates/storage/src/execution_receipts_census_surfaces.rs": "5bde2a7c9d353cedfd1dc15d7fd836039177a28833fe449d8a1d3fdd621a8471",
+    "crates/storage/src/ordinary_archive_census_run.rs": "54206ea034cfa168fe9ea0165247b4028c01369b92a034c14b91a3603e8b4bb4",
+    "crates/storage/src/ordinary_archive_census_pages.rs": "56b5f1e0ca10b96aae7722f7d8894b780aa5ccbbaa473d30273485e197899e92",
+    "crates/storage/src/ordinary_archive_census_run_tests.rs": "55560af39863b66e6be88388b77cf752eddbbf80b4c588f74e871784b4addc57",
+    "crates/storage/src/ordinary_archive_census_surfaces_tests.rs": "90a6682965bbc20031adcd43e7a5020cffcb83ad9137fb5c3b44dc254857362b",
+    "apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs": "e43036b2eaa23716279d82966b553aa6f3a99ebd278e1ee070143d0cfbee702e",
+    "crates/storage/src/inventory.rs": "208fea151ea630d6dd2a8ef0ec1c6ad63369e7a009bdeab6250fe580040e5189",
+    "crates/storage/src/execution_receipts_census_event_relations.rs": "c7a8b8e1e3d63dd5e5cbfe586a04023c60afd87513540188338a66b9f9ab3db7",
+    "crates/storage/src/ordinary_archive_census_event_relations.rs": "d8f72d0a798f7ced2ea05d727fff1152c1ab710f3d766d346c3b912e9b72bc0e",
+    "crates/storage/src/ordinary_archive_census_event_relations_tests.rs": "a92b25731294a446ac717ae5c61e4f98fac77530d3216a7e9f10afbafcaa5efb",
+    "docs/archive-event-outbox-census.md": "53e3dccbd1e760a0ed2ed0cbe2166ce4deae613ffc061d70199a622cdb91699f",
+    "crates/workspace/src/source_control_native_read_metadata.rs": "616eb813d075ccff92acbbea9f714974d689a0c4349fe3618662208ad0c9f6df",
+    "crates/workspace/src/source_control_native_read_tests.rs": "56665644c0228e993d2c29e10b9a40c1b520ede4cf4d6c5823c59ca7b2958c49",
+    "crates/orchestrator/src/source_control_worktree_read.rs": "f12928a0f57fc282b9884a8226a9c151c35a319118c67159fbe41c46b6d0f6f1",
+    "crates/workspace/src/source_control_native_read.rs": "731e3e189b1b45d3696638e03a392c8bb69e1b27545e5f7e4e3aec3b0c9448cc",
+    "crates/orchestrator/src/source_control.rs": "2feeb48dd2aa59b71a1946e1ff94d73a5cf18267a7a6015be9b4882a0f129240",
+    "crates/orchestrator/src/source_control/content_reads.rs": "64024bcfa6934b5819eb20ced7c05d917160ecdbaa614f6ddd3a43280bb9a18c",
+    "crates/orchestrator/src/source_control/tests.rs": "76dd3288903d9ffc0aea1e12900307f024c44082f784252e23d55bd8d09a9a79",
+    "apps/desktop/src-tauri/src/ide_workspace.rs": "82cfd4af9886eb93ccebac30d64b32ac1b03ca6074842b21d40b51b4e0f5da5e",
+    "apps/desktop/src-tauri/src/native_activity_scm_read.rs": "8015869c8492d23e063a60e0afb038d43cc15648a2034bfa9435fe22cb70cbf3",
+    "apps/desktop/src-tauri/src/native_activity_scm_read_tests.rs": "b95d0f503a27ab25b16d4949375d83e15ddd60b9b6f686d3eb91ed6eb6e3fecd",
+    "crates/workspace/src/source_control_native_history.rs": "e4c3a433e6abdcf8eb8014a4b714eabbcbb985aff94f9a00604c7c5245b9b9a5",
+    "crates/workspace/src/source_control_native_history_refs.rs": "50d05a1ca8703d9397383f808cd7946115d56bee342a1432ca4dcac500871f78",
+    "crates/workspace/src/source_control_native_history_tests.rs": "dcf41ed691454ec5d0df375dd656e49561ad637847330f7ea6f3e487c0a35142",
+    "crates/orchestrator/src/source_control_history_read.rs": "356d484698f42e2ef80b1c4feda0890d4dd861378cee4c59beb0228bace91c47",
+    "crates/orchestrator/src/source_control_history_read_tests.rs": "4361e82c0908ec1f0aec1a4d845d8f7961fbd376e17cd53d14b4a0286c162794",
+    "apps/desktop/src-tauri/src/native_activity_scm_history_read_tests.rs": "b09c180a433062887a2834799cfb0a2966ceca62a40b59b8ed3b08c103cc3964",
+    "docs/scm-native-history.md": "637bd6ba3b2edabb036570798cd9882cae92c9761c6ba61f25cbdabf200efd22",
+    "crates/orchestrator/src/lib.rs": "675e22b334fba68cc38fca12138643117fdbb8e6a4d808b82f04b91782823e64",
+    "crates/orchestrator/src/runtime_policy/signature.rs": "38a4f3f843243f7dca2d95b2db2f31e5d76e28eadddbe5dac18d652b2eabde1e",
+    "crates/orchestrator/src/connector_policy.rs": "600cd26775f418744603674e8c74aed56b26264d820b30b0615e8d432e2fc27a",
+    "crates/orchestrator/src/connector_policy_tests.rs": "44bc38544504be1a6e3862628b56cd42fb6453b34b7dc185505341deb6de1b74"
+  },
+  "reviewsComplete": true,
+  "reviews": [
+    {
+      "package": "archive-census-event-relations",
+      "reviewers": [
+        "root",
+        "execution_continuity",
+        "connections_release"
+      ],
+      "scope": "Fixed recipe, P/Q/private proof, original driver and per-step charge bounds; source review clear, new groups unrun."
+    },
+    {
+      "package": "scm-worktree-order95",
+      "reviewers": [
+        "root",
+        "data_context"
+      ],
+      "scope": "Actual presentation compatibility fix with independent full legacy-wire assertions; source clear."
+    },
+    {
+      "package": "scm-copy-message95",
+      "reviewers": [
+        "root",
+        "data_context"
+      ],
+      "scope": "Two compatibility error messages only; no predicate/assertion change and not an attempt95 failure."
+    },
+    {
+      "package": "scm-native-history",
+      "reviewers": [
+        "root",
+        "data_context",
+        "connections_release"
+      ],
+      "scope": "Actual IPC/access/custody, bounded hash-verified ODB/DAG/raw metadata, current selected-copy publication; full-graph allocation/latency unqualified."
+    },
+    {
+      "package": "connector-policy",
+      "reviewers": [
+        "connections_release",
+        "data_context"
+      ],
+      "scope": "Shared verifier factoring, domain separation, original recipe P/Q/private proof, monotonic and cold-original behavior; final data delta clear at fd6ac2a59aa49f187ff09ec5ba8c2c0c912538e9ee370459c5a5b7837517ad17. Eight tests unrun. No execution/project/beta grant."
+    }
+  ]
+}

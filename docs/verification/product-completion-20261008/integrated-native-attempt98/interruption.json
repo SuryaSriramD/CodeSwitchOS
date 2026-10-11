@@ -1,0 +1,25 @@
+{
+  "recordedAt": "2026-10-11T17:31:24.750076+00:00",
+  "status": "interrupted",
+  "completedScopes": [
+    "format",
+    "clippy",
+    "capture-clippy",
+    "packaging",
+    "runtime-policy",
+    "connector-policy",
+    "storage-source-census",
+    "archive-codec",
+    "scm-workspace"
+  ],
+  "incompleteScope": "scm-native",
+  "notRun": [
+    "native-activity",
+    "scm-desktop",
+    "ide-workspace"
+  ],
+  "completedNativePasses": 380,
+  "finalSourceSnapshotAvailable": false,
+  "releaseAcceptance": false,
+  "recovery": "No matching CodeSwitchOS validation process remained when inspected on 2026-10-11. Preserve original logs; run a fresh named attempt. Temporary unintegrated drafts were lost and require reconstruction and renewed review."
+}

@@ -756,3 +756,6 @@ mod native_read_tests;
 
 #[path = "../source_control_worktree_read_tests.rs"]
 mod worktree_read_tests;
+
+#[path = "../source_control_history_read_tests.rs"]
+mod history_read_tests;

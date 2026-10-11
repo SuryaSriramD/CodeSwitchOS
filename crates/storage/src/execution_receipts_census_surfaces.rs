@@ -277,7 +277,7 @@ fn row(
         digest: hex::encode(digest.finalize()),
     }))
 }
-fn verify_chain(
+pub(super) fn verify_chain(
     c: &Connection,
     key: &[u8; 32],
     cut: &RangeCut,

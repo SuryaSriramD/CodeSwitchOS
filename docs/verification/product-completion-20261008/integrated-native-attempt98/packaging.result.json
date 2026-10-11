@@ -1,0 +1,16 @@
+{
+  "name": "packaging",
+  "command": [
+    "pnpm",
+    "test:packaging"
+  ],
+  "startedAt": "2026-10-09T18:27:35.789Z",
+  "finishedAt": "2026-10-09T18:27:50.839Z",
+  "durationMs": 15049,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": null,
+  "status": "passed",
+  "logSha256": "45ad3ec31b3ac98ba763f43ee314f32f210dc9dd151b3bb6d8f4e9bf03c25052"
+}

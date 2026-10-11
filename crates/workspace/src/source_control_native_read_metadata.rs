@@ -83,7 +83,10 @@ pub(super) fn copies(repository: &GitRepository) -> ScmResult<Vec<ScmWorkingCopy
             blocked_reason: locked.then(|| "Git worktree is locked".into()),
         });
     }
-    result.sort_by(|a, b| a.path.cmp(&b.path));
+    // Keep the main project first, matching the existing Git catalog/UI.
+    // Linked entries remain deterministic by canonical path, regardless of
+    // which working copy the caller currently selected.
+    result.sort_by(|a, b| (a.kind != "original", &a.path).cmp(&(b.kind != "original", &b.path)));
     Ok(result)
 }
 /// Conservative preflight before libgit2's list-building routines. Limits are

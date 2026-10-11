@@ -1,0 +1,51 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s
+Private runner staged: b8d122b9eec76196344c38019693beb41ac63c7f2caa93a1f7f48a85f22f7c15
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error: you seem to be trying to use `match` for destructuring a single pattern. Consider using `if let`
+   --> crates/orchestrator/src/connector_policy.rs:371:9
+    |
+371 | /         match observed {
+372 | |             Ok(Some((record, verified))) => {
+373 | |                 result.binding = Some(record.receipt.binding);
+374 | |                 result.connections_enabled = verified.current(now()).is_ok()
+...   |
+378 | |             Ok(None) | Err(_) => (),
+379 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#single_match
+    = note: `-D clippy::single-match` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::single_match)]`
+help: try
+    |
+371 ~         if let Ok(Some((record, verified))) = observed {
+372 +             result.binding = Some(record.receipt.binding);
+373 +             result.connections_enabled = verified.current(now()).is_ok()
+374 +                 && verified.envelope.payload.connections_enabled
+375 +                 && !verified.envelope.payload.permitted.is_empty();
+376 +         }
+    |
+
+error: could not compile `codeswitch-orchestrator` (lib) due to 1 previous error

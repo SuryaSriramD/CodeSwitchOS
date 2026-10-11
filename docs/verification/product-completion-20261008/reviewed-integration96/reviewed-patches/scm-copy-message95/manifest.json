@@ -1,0 +1,12 @@
+{
+  "status": "source-only string compatibility correction; UNRUN",
+  "new_files": [],
+  "central_files": [
+    {
+      "path": "crates/orchestrator/src/source_control_worktree_read.rs",
+      "base_sha256": "db9aee24c28c96e12d62e232915b988f20f9b45fefa22311f91cdc3e17fd81dc",
+      "edited_sha256": "e5291f785b59e42bdf36571ad358581f45e2afa9215d3803846db7d4fe31626d"
+    }
+  ],
+  "patch_sha256": "d87220a57325e74440ee1f6dbc502c7596e00cc115a062c2c1879ad83370628a"
+}

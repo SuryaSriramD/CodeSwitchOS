@@ -15,6 +15,7 @@ pub mod chat_evidence_query;
 pub mod chat_export;
 pub mod codex_qualification_candidate;
 pub mod connections;
+pub mod connector_policy;
 pub mod context;
 pub mod context_delivery;
 pub mod context_preview;

@@ -1,6 +1,8 @@
 //! First consumable paged census lane. Source facts alone never authorize old
 //! backfill, body publication, activation, cleanup or removal of a lifetime cap.
 use super::*;
+#[path = "ordinary_archive_census_event_relations.rs"]
+mod event_relations;
 #[path = "ordinary_archive_census_originals.rs"]
 mod originals;
 #[path = "ordinary_archive_census_pages.rs"]
@@ -22,6 +24,8 @@ pub enum ArchiveSourceCensusPhase {
     OriginalChainCollected,
     CollectingCommandSurfaces,
     CommandSurfacesCollected,
+    CollectingEventRelations,
+    EventRelationsCollected,
     Revalidating,
     Interrupted,
 }
@@ -40,6 +44,9 @@ pub struct ArchiveSourceCensusProgress {
     pub command_surface_rows: u64,
     pub command_surface_blockers: u64,
     pub deferred_inventory_rows: u64,
+    pub event_relation_rows: u64,
+    pub event_relation_blockers: u64,
+    pub deferred_event_inventory_rows: u64,
     pub phase: ArchiveSourceCensusPhase,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -89,8 +96,26 @@ impl ArchiveSourceCensusRun {
             .surfaces
             .as_ref()
             .map_or(0, surfaces::Stage::deferred);
+        self.progress.event_relation_rows = record
+            .event_relations
+            .as_ref()
+            .map_or(0, event_relations::Stage::count);
+        self.progress.event_relation_blockers = record
+            .event_relations
+            .as_ref()
+            .map_or(0, event_relations::Stage::blockers);
+        self.progress.deferred_event_inventory_rows = record
+            .event_relations
+            .as_ref()
+            .map_or(0, event_relations::Stage::deferred);
         if self.progress.phase != ArchiveSourceCensusPhase::Interrupted {
-            self.progress.phase = if let Some(stage) = &record.surfaces {
+            self.progress.phase = if let Some(stage) = &record.event_relations {
+                if stage.complete() {
+                    ArchiveSourceCensusPhase::EventRelationsCollected
+                } else {
+                    ArchiveSourceCensusPhase::CollectingEventRelations
+                }
+            } else if let Some(stage) = &record.surfaces {
                 if stage.complete() {
                     ArchiveSourceCensusPhase::CommandSurfacesCollected
                 } else {
@@ -131,6 +156,9 @@ fn progress(m: &Manifest, phase: ArchiveSourceCensusPhase) -> Result<ArchiveSour
         command_surface_rows: 0,
         command_surface_blockers: 0,
         deferred_inventory_rows: 0,
+        event_relation_rows: 0,
+        event_relation_blockers: 0,
+        deferred_event_inventory_rows: 0,
         phase,
     })
 }
@@ -152,6 +180,8 @@ fn next_record(
         original_page: None,
         surfaces: run.record.as_ref().and_then(|v| v.surfaces.clone()),
         surface_page: None,
+        event_relations: run.record.as_ref().and_then(|v| v.event_relations.clone()),
+        event_page: None,
     })
 }
 fn first_command(c: &Connection, name: &str, b: &mut proof::Budget) -> Result<String> {
@@ -194,6 +224,8 @@ impl Store {
             original_page: None,
             surfaces: None,
             surface_page: None,
+            event_relations: None,
+            event_page: None,
         };
         let pending = Recipe::new(record)?;
         b.add(0)?;
@@ -269,6 +301,21 @@ impl Store {
             .surfaces
             .as_ref()
             .map_or(0, surfaces::Stage::deferred);
+        result.event_relation_rows = current
+            .record
+            .event_relations
+            .as_ref()
+            .map_or(0, event_relations::Stage::count);
+        result.event_relation_blockers = current
+            .record
+            .event_relations
+            .as_ref()
+            .map_or(0, event_relations::Stage::blockers);
+        result.deferred_event_inventory_rows = current
+            .record
+            .event_relations
+            .as_ref()
+            .map_or(0, event_relations::Stage::deferred);
         b.add(0)?;
         tx.commit()?;
         Ok(result)
@@ -414,6 +461,16 @@ impl Store {
             } else if run.record.as_ref().is_some_and(|v| v.surfaces.is_none()) {
                 run.pending = Some(Recipe::new(surfaces::begin(&tx, &self.key, run, &mut b)?)?);
             } else if let Some(record) = surfaces::next(&tx, &self.key, run, &mut b)? {
+                run.pending = Some(Recipe::new(record)?);
+            } else if run
+                .record
+                .as_ref()
+                .is_some_and(|v| v.event_relations.is_none())
+            {
+                run.pending = Some(Recipe::new(event_relations::begin(
+                    &tx, &self.key, run, &mut b,
+                )?)?);
+            } else if let Some(record) = event_relations::next(&tx, &self.key, run, &mut b)? {
                 run.pending = Some(Recipe::new(record)?);
             }
         }

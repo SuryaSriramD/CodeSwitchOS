@@ -283,13 +283,13 @@ fn retirement_invalidates_old_collection_generation_without_settling_other_famil
 }
 
 #[test]
-fn legacy_inspection_originals_are_separate_and_never_retired_by_fixed_read_collection() {
+fn recovery_originals_are_separate_and_never_retired_by_fixed_read_collection() {
     let f = Fixture::new();
     let id = Uuid::new_v4();
-    let request = ("history", f.scope.clone());
+    let request = ("recover", f.scope.clone());
     let workbench::Admission::New(pending) = workbench::admit(
         &f.activity,
-        Family::ScmInspection,
+        Family::ScmRecovery,
         id,
         f.scope.expected_project_id,
         &request,
@@ -309,7 +309,7 @@ fn legacy_inspection_originals_are_separate_and_never_retired_by_fixed_read_coll
     assert!(matches!(
         workbench::admit(
             &f.activity,
-            Family::ScmInspection,
+            Family::ScmRecovery,
             id,
             f.scope.expected_project_id,
             &request
@@ -319,8 +319,8 @@ fn legacy_inspection_originals_are_separate_and_never_retired_by_fixed_read_coll
     let inner = f.activity.lock().unwrap();
     assert_eq!(inner.entries.len(), 1);
     assert_eq!(
-        inner.entries[&(Family::ScmInspection, id)].state,
+        inner.entries[&(Family::ScmRecovery, id)].state,
         State::ReturnedRecoveryRequired
     );
-    assert!(inner.resources.contains_key(&(Family::ScmInspection, id)));
+    assert!(inner.resources.contains_key(&(Family::ScmRecovery, id)));
 }

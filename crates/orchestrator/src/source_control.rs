@@ -2,8 +2,8 @@
 mod catalog;
 mod content_reads;
 pub use content_reads::{
-    ProcessFreeScmRead, ScmDiffRead, ScmStatusRead, ScmWorkingCopies, ScmWorkingCopiesRead,
-    ScmWorkingCopiesRequest,
+    ProcessFreeScmRead, ScmDiffRead, ScmHistory, ScmHistoryRead, ScmHistoryRequest, ScmStatusRead,
+    ScmWorkingCopies, ScmWorkingCopiesRead, ScmWorkingCopiesRequest,
 };
 mod completion;
 mod receipt_publication;

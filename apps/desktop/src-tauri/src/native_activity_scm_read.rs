@@ -5,8 +5,9 @@
 use super::{resources::Resources, *};
 use crate::DesktopRuntime;
 use codeswitch_orchestrator::source_control::{
-    ProcessFreeScmRead, ScmDiff, ScmDiffRead, ScmDiffRequest, ScmScope, ScmStatus, ScmStatusRead,
-    ScmWorkingCopies, ScmWorkingCopiesRead, ScmWorkingCopiesRequest,
+    ProcessFreeScmRead, ScmDiff, ScmDiffRead, ScmDiffRequest, ScmHistory, ScmHistoryRead,
+    ScmHistoryRequest, ScmScope, ScmStatus, ScmStatusRead, ScmWorkingCopies, ScmWorkingCopiesRead,
+    ScmWorkingCopiesRequest,
 };
 use std::{
     future::Future,
@@ -31,6 +32,7 @@ pub(crate) enum Request {
     Status(ScmScope),
     Diff(ScmDiffRequest),
     WorkingCopies(ScmWorkingCopiesRequest),
+    History(ScmHistoryRequest),
 }
 impl Request {
     pub(crate) fn project(&self) -> Uuid {
@@ -38,6 +40,7 @@ impl Request {
             Self::Status(r) => r.expected_project_id,
             Self::Diff(r) => r.scope.expected_project_id,
             Self::WorkingCopies(r) => r.scope.expected_project_id,
+            Self::History(r) => r.scope.expected_project_id,
         }
     }
 }
@@ -45,11 +48,13 @@ enum Content {
     Status(Box<ScmStatusRead>),
     Diff(Box<ScmDiffRead>),
     WorkingCopies(Box<ScmWorkingCopiesRead>),
+    History(Box<ScmHistoryRead>),
 }
 enum Delivered {
     Status(Box<ScmStatus>),
     Diff(Box<ScmDiff>),
     WorkingCopies(Box<ScmWorkingCopies>),
+    History(Box<ScmHistory>),
 }
 // Constructed only at successful exact runtime/Store-guarded publication
 // consuming the original fixed process-free read proof.
@@ -142,6 +147,17 @@ pub(crate) async fn working_copies(
     let task = original.retain_scm_read(runtime, Request::WorkingCopies(request))?;
     match task.spawn()?.await? {
         Delivered::WorkingCopies(value) => Ok(*value),
+        _ => Err(RECOVERY.into()),
+    }
+}
+pub(crate) async fn history(
+    original: workbench::Original,
+    runtime: &Arc<Mutex<DesktopRuntime>>,
+    request: ScmHistoryRequest,
+) -> Result<ScmHistory> {
+    let task = original.retain_scm_read(runtime, Request::History(request))?;
+    match task.spawn()?.await? {
+        Delivered::History(value) => Ok(*value),
         _ => Err(RECOVERY.into()),
     }
 }
@@ -355,6 +371,9 @@ impl Task {
             Request::Diff(r) => service
                 .observe_source_control_diff(session, r)
                 .map(|v| Content::Diff(Box::new(v))),
+            Request::History(request) => service
+                .observe_source_control_history(session, request)
+                .map(|value| Content::History(Box::new(value))),
             Request::WorkingCopies(request) => service
                 .observe_source_control_working_copies(session, request)
                 .map(|value| Content::WorkingCopies(Box::new(value))),
@@ -448,6 +467,11 @@ impl Task {
             Content::Diff(value) => value.publish_process_free(service, session, |value, proof| {
                 self.publish_value(Delivered::Diff(Box::new(value)), proof)
             }),
+            Content::History(value) => {
+                value.publish_process_free(service, session, |value, proof| {
+                    self.publish_value(Delivered::History(Box::new(value)), proof)
+                })
+            }
             Content::WorkingCopies(value) => {
                 value.publish_process_free(service, session, |value, proof| {
                     self.publish_value(Delivered::WorkingCopies(Box::new(value)), proof)
