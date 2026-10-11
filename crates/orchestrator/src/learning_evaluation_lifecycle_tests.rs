@@ -136,7 +136,7 @@ fn future_context_refuses_deletion_before_read_and_any_lifecycle_change_during_r
         );
         assert!(f
             .service
-            .active_learning_context(&f.session, f.project)
+            .active_learning_context(&f.session, f.project, &f.blobs)
             .is_err());
         assert!(f.service.active_learning(&f.session, f.project).is_ok());
     }

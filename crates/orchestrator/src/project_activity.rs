@@ -428,7 +428,7 @@ impl CoordinatorService {
         if turn_id.is_empty() || turn_id.len() > 160 {
             return Err(invalid("Invalid provider turn identity."));
         }
-        let frozen_evaluation = self.evaluation_run_context(session, handle.run_id)?;
+        let frozen_evaluation = self.evaluation_run_snapshot(session, handle.run_id)?;
         mutate_project(self, session, handle.project_id, |state| {
             check_handle(session, state, handle)?;
             let run = &state.runs[&handle.run_id];

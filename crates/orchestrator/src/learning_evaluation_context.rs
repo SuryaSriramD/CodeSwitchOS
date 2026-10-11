@@ -1,0 +1,476 @@
+//! Fresh learning delivery is reconstructed from exact original sources. The
+//! serializable manifest is historical data; only this native preparation is
+//! accepted at the existing provider write fence.
+use super::*;
+use crate::learning::{context_source, LearningContextCandidateSource};
+use codeswitch_storage::{CommitInventory, DispatchGuard, InventoryOwnership};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
+pub enum LearningContextMode {
+    Active,
+    Evaluation { run_id: Uuid },
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct LearningContextItem {
+    pub evaluation_id: Uuid,
+    pub included: bool,
+    pub source: LearningContextCandidateSource,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct LearningContextManifest {
+    pub version: u32,
+    pub project_id: Uuid,
+    pub mode: LearningContextMode,
+    pub evaluation_request: Option<Uuid>,
+    pub lifecycle_generation: u64,
+    pub lifecycle_revision: u64,
+    /// Active selections use a conservative ledger revision fence. Evaluation
+    /// arms bind their immutable reviewed inputs instead of mutable arm receipts.
+    pub selection_revision: Option<u64>,
+    pub selection_digest: String,
+    pub sources: Vec<LearningContextItem>,
+    pub context_digest: String,
+    pub context_bytes: usize,
+    pub omissions: Vec<String>,
+    pub execution_available: bool,
+}
+#[derive(Clone)]
+pub struct PreparedLearningContext {
+    manifest: LearningContextManifest,
+    text: String,
+    core_instance: Uuid,
+    core_generation: u64,
+}
+impl PreparedLearningContext {
+    pub fn text(&self) -> &str {
+        &self.text
+    }
+    pub fn manifest(&self) -> &LearningContextManifest {
+        &self.manifest
+    }
+}
+fn bad() -> Error {
+    invalid("Selected learning or its supporting evidence changed or is unavailable. Review the selection and prepare a fresh turn; no retained instructions were silently reused.")
+}
+fn digest(value: &impl Serialize) -> Result<String> {
+    Ok(hash(&serde_json::to_vec(value).map_err(fail)?))
+}
+// Authenticate legacy original commands without inventing ownership for them.
+fn ledger(service: &CoordinatorService, project: Uuid) -> Result<Ledger> {
+    let k = key(project);
+    let projection = service.store.load_projection(&k).map_err(fail)?;
+    let latest = service.store.latest_command_id(&k).map_err(fail)?;
+    let (projection, latest) = match (projection, latest) {
+        (None, None) => return Ok(Ledger::default()),
+        (Some(p), Some(id)) => (p, id),
+        _ => return Err(bad()),
+    };
+    let original = service
+        .store
+        .load_command_evidence(&k, &latest)
+        .map_err(fail)?
+        .ok_or_else(bad)?;
+    if original.projection != projection.value
+        || original.result.revision != projection.revision
+        || original.result.duplicate
+        || !original.events.is_empty()
+    {
+        return Err(bad());
+    }
+    let ledger: Ledger = serde_json::from_value(projection.value).map_err(fail)?;
+    let unique: BTreeSet<_> = ledger.records.iter().map(|r| r.view.id).collect();
+    if ledger.revision != projection.revision
+        || ledger.records.len() > 32
+        || ledger.previous.len() > 32
+        || unique.len() != ledger.records.len()
+        || ledger
+            .records
+            .iter()
+            .any(|r| r.view.project_id != project || r.view.candidate.project_id != project)
+    {
+        return Err(bad());
+    }
+    Ok(ledger)
+}
+fn reviewed(r: &EvaluationRecord) -> Result<()> {
+    let expected = digest(
+        &serde_json::json!({"candidate":r.view.candidate,"objective":r.view.objective,"provider":r.view.provider,"baseline":r.view.baseline_digest,"context":r.view.frozen_context_digest,"candidateContext":hash(r.view.candidate_context.as_bytes()),"checks":r.checks}),
+    )?;
+    if expected != r.view.review_digest
+        || hash(r.view.baseline_context.as_bytes()) != r.view.frozen_context_digest
+    {
+        return Err(bad());
+    }
+    Ok(())
+}
+struct Lineage<'a> {
+    service: &'a CoordinatorService,
+    blobs: &'a BlobStore,
+    ledger: &'a Ledger,
+    seen: BTreeSet<Uuid>,
+    limits: context_source::ContextReadLimits,
+    items: Vec<LearningContextItem>,
+}
+impl Lineage<'_> {
+    fn promoted(&mut self, selection: Option<&ActiveLearningSelection>) -> Result<String> {
+        let Some(selection) = selection else {
+            return Ok(String::new());
+        };
+        if self.seen.len() >= 32 || !self.seen.insert(selection.evaluation_id) {
+            return Err(bad());
+        }
+        let r = record(self.ledger, selection.evaluation_id)?;
+        if r.view.phase != "evaluated" || r.view.candidate != selection.candidate {
+            return Err(bad());
+        }
+        reviewed(r)?;
+        let prior = self.promoted(r.active_before.as_ref())?;
+        let (_, next, source) = context_source::candidate(
+            self.service,
+            &r.view.candidate,
+            self.blobs,
+            &mut self.limits,
+        )?;
+        if next != r.view.candidate_context {
+            return Err(bad());
+        }
+        let combined = if prior.is_empty() {
+            next
+        } else {
+            format!("{prior}\n\n{next}")
+        };
+        if combined.len() > 24 * 1024 || combined != selection.context {
+            return Err(bad());
+        }
+        self.items.push(LearningContextItem {
+            evaluation_id: r.view.id,
+            included: true,
+            source,
+        });
+        Ok(combined)
+    }
+}
+fn snapshot(
+    service: &CoordinatorService,
+    session: &CoreSession,
+    project: Uuid,
+    mode: LearningContextMode,
+    blobs: &BlobStore,
+    gate: &DispatchGuard<'_>,
+) -> Result<PreparedLearningContext> {
+    working_copy::check_session(service, session)?;
+    if !service
+        .project_catalog(session)?
+        .projects
+        .iter()
+        .any(|p| p.id == project.to_string())
+    {
+        return Err(bad());
+    }
+    let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;
+    let budget = service.store.evidence_read_budget(gate).map_err(fail)?;
+    let ledger = ledger(service, project)?;
+    let mut lineage = Lineage {
+        service,
+        blobs,
+        ledger: &ledger,
+        seen: BTreeSet::new(),
+        limits: Default::default(),
+        items: vec![],
+    };
+    let mut omissions = vec![];
+    let (text, selection_revision, selection_digest, evaluation_request) = match mode {
+        LearningContextMode::Active => (
+            lineage.promoted(ledger.active.as_ref())?,
+            Some(ledger.revision),
+            digest(&ledger.active)?,
+            None,
+        ),
+        LearningContextMode::Evaluation { run_id } => {
+            let mut matches = ledger.records.iter().flat_map(|r| {
+                r.view
+                    .arms
+                    .iter()
+                    .filter(move |a| a.run_id == run_id)
+                    .map(move |a| (r, a))
+            });
+            let (r, arm) = matches.next().ok_or_else(bad)?;
+            if matches.next().is_some()
+                || service.project_for_run(session, run_id)? != Some(project)
+            {
+                return Err(bad());
+            }
+            reviewed(r)?;
+            let prior = lineage.promoted(r.active_before.as_ref())?;
+            if !prior.is_empty()
+                && !r
+                    .view
+                    .baseline_context
+                    .ends_with(&format!("\nPreviously promoted project learning:\n{prior}"))
+            {
+                return Err(bad());
+            }
+            let (_, candidate, source) =
+                context_source::candidate(service, &r.view.candidate, blobs, &mut lineage.limits)?;
+            if candidate != r.view.candidate_context {
+                return Err(bad());
+            }
+            let included = arm.arm == EvaluationArm::Candidate;
+            lineage.items.push(LearningContextItem {
+                evaluation_id: r.view.id,
+                included,
+                source,
+            });
+            let mut text = r.view.baseline_context.clone();
+            if included {
+                text.push_str("\n\nExplicit candidate instructions under evaluation:\n");
+                text.push_str(&candidate);
+            } else {
+                omissions.push("Candidate instructions are excluded from the baseline arm; their sources are checked to preserve the reviewed comparison.".into());
+            }
+            (
+                text,
+                None,
+                digest(
+                    &serde_json::json!({"evaluation":r.view.id,"run":run_id,"arm":arm.arm,"review":r.view.review_digest,"activeBefore":r.active_before}),
+                )?,
+                Some(arm.command_id),
+            )
+        }
+    };
+    if text.len() > 120 * 1024 {
+        return Err(bad());
+    }
+    budget.check().map_err(fail)?;
+    Ok(PreparedLearningContext {
+        manifest: LearningContextManifest {
+            version: 1,
+            project_id: project,
+            mode,
+            evaluation_request,
+            lifecycle_generation: lifecycle.generation,
+            lifecycle_revision: lifecycle.projection_guard.expected_revision,
+            selection_revision,
+            selection_digest,
+            sources: lineage.items,
+            context_digest: hash(text.as_bytes()),
+            context_bytes: text.len(),
+            omissions,
+            execution_available: false,
+        },
+        text,
+        core_instance: session.instance(),
+        core_generation: session.generation(),
+    })
+}
+pub(crate) fn recheck(
+    service: &CoordinatorService,
+    session: &CoreSession,
+    project: Uuid,
+    prepared: &PreparedLearningContext,
+    blobs: &BlobStore,
+    gate: &DispatchGuard<'_>,
+) -> Result<()> {
+    if prepared.core_instance != session.instance()
+        || prepared.core_generation != session.generation()
+        || prepared.manifest.project_id != project
+    {
+        return Err(bad());
+    }
+    let now = snapshot(
+        service,
+        session,
+        project,
+        prepared.manifest.mode,
+        blobs,
+        gate,
+    )?;
+    if now.manifest != prepared.manifest || now.text != prepared.text {
+        return Err(bad());
+    }
+    Ok(())
+}
+fn manifest_key(request: Uuid) -> String {
+    format!("provider-learning-context.v1.{request}")
+}
+fn manifest_command(request: Uuid) -> String {
+    format!("provider-learning-context:{request}")
+}
+pub(crate) fn retain(
+    service: &CoordinatorService,
+    request: Uuid,
+    prepared: &PreparedLearningContext,
+    gate: &DispatchGuard<'_>,
+) -> Result<()> {
+    if prepared
+        .manifest
+        .evaluation_request
+        .is_some_and(|expected| expected != request)
+    {
+        return Err(bad());
+    }
+    let key = manifest_key(request);
+    let command = manifest_command(request);
+    let value = serde_json::to_value(&prepared.manifest).map_err(fail)?;
+    if serde_json::to_vec(&value).map_err(fail)?.len() > 256 * 1024 {
+        return Err(bad());
+    }
+    if let Some(saved) = service
+        .store
+        .authenticated_latest_projection(&key)
+        .map_err(fail)?
+    {
+        if saved.command_id != command
+            || saved.result.revision != 1
+            || saved.result.duplicate
+            || saved.ownership
+                != InventoryOwnership::project(prepared.manifest.project_id.to_string())
+            || saved.projection != value
+        {
+            return Err(bad());
+        }
+    } else {
+        // This request now references these exact bytes. Preserve shared blob
+        // reachability without claiming exclusive ownership of any source.
+        let mut resources = std::collections::BTreeMap::new();
+        for item in &prepared.manifest.sources {
+            let source = &item.source;
+            for blob in std::iter::once(&source.metadata)
+                .chain(source.proposed_bundle.iter())
+                .chain(source.evidence.iter().filter_map(|e| e.blob.as_ref()))
+            {
+                resources.insert(
+                    blob.hash.clone(),
+                    codeswitch_storage::InventoryResource::blob(blob),
+                );
+            }
+        }
+        let mut inventory = CommitInventory::project(&prepared.manifest.project_id.to_string(), 0);
+        inventory.primary.resources = resources.into_values().collect();
+        inventory.command.resources = inventory.primary.resources.clone();
+        service
+            .store
+            .commit_with_inventory_with_dispatch(
+                gate,
+                &key,
+                0,
+                &command,
+                &value,
+                &[],
+                &[],
+                &[],
+                &inventory,
+            )
+            .map_err(fail)?;
+    }
+    Ok(())
+}
+pub(crate) fn verify_retained(
+    service: &CoordinatorService,
+    request: Uuid,
+    prepared: Option<&PreparedLearningContext>,
+) -> Result<()> {
+    let saved = service
+        .store
+        .authenticated_latest_projection(&manifest_key(request))
+        .map_err(fail)?;
+    match (saved, prepared) {
+        (None, None) => Ok(()),
+        (Some(saved), Some(prepared))
+            if saved.command_id == manifest_command(request)
+                && saved.result.revision == 1
+                && !saved.result.duplicate
+                && saved.ownership
+                    == InventoryOwnership::project(prepared.manifest.project_id.to_string())
+                && saved.projection
+                    == serde_json::to_value(&prepared.manifest).map_err(fail)? =>
+        {
+            Ok(())
+        }
+        _ => Err(bad()),
+    }
+}
+impl CoordinatorService {
+    pub fn prepare_active_learning_context(
+        &self,
+        session: &CoreSession,
+        project: Uuid,
+        blobs: &BlobStore,
+    ) -> Result<PreparedLearningContext> {
+        self.resolve_working_copy(session, project, "original")?;
+        let gate = self.store.dispatch_guard().map_err(fail)?;
+        snapshot(
+            self,
+            session,
+            project,
+            LearningContextMode::Active,
+            blobs,
+            &gate,
+        )
+    }
+    pub fn prepare_evaluation_run_context(
+        &self,
+        session: &CoreSession,
+        run_id: Uuid,
+        blobs: &BlobStore,
+    ) -> Result<Option<PreparedLearningContext>> {
+        let Some(project) = self.project_for_run(session, run_id)? else {
+            return Ok(None);
+        };
+        let gate = self.store.dispatch_guard().map_err(fail)?;
+        let ledger = ledger(self, project)?;
+        if !ledger
+            .records
+            .iter()
+            .any(|r| r.view.arms.iter().any(|a| a.run_id == run_id))
+        {
+            return Ok(None);
+        }
+        snapshot(
+            self,
+            session,
+            project,
+            LearningContextMode::Evaluation { run_id },
+            blobs,
+            &gate,
+        )
+        .map(Some)
+    }
+    /// Classification only: no historical instruction bytes are returned.
+    pub fn is_learning_evaluation_run(&self, session: &CoreSession, run_id: Uuid) -> Result<bool> {
+        let Some(project) = self.project_for_run(session, run_id)? else {
+            return Ok(false);
+        };
+        let gate = self.store.dispatch_guard().map_err(fail)?;
+        working_copy::check_session(self, session)?;
+        let result = ledger(self, project)?
+            .records
+            .iter()
+            .any(|r| r.view.arms.iter().any(|a| a.run_id == run_id));
+        drop(gate);
+        Ok(result)
+    }
+    pub fn active_learning_context(
+        &self,
+        session: &CoreSession,
+        project: Uuid,
+        blobs: &BlobStore,
+    ) -> Result<String> {
+        Ok(self
+            .prepare_active_learning_context(session, project, blobs)?
+            .text)
+    }
+    pub fn evaluation_run_context(
+        &self,
+        session: &CoreSession,
+        run_id: Uuid,
+        blobs: &BlobStore,
+    ) -> Result<Option<String>> {
+        Ok(self
+            .prepare_evaluation_run_context(session, run_id, blobs)?
+            .map(|p| p.text))
+    }
+}

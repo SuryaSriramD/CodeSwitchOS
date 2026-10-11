@@ -602,7 +602,7 @@ fn installed_paired_learning_has_actual_checks_reviewed_promotion_and_rollback()
     }
     assert!(native
         .service
-        .active_learning_context(&native.session, project)
+        .active_learning_context(&native.session, project, &native.blobs)
         .unwrap()
         .is_empty());
     assert!(native
@@ -616,7 +616,7 @@ fn installed_paired_learning_has_actual_checks_reviewed_promotion_and_rollback()
     assert!(selected.selected.is_some());
     assert!(native
         .service
-        .active_learning_context(&native.session, project)
+        .active_learning_context(&native.session, project, &native.blobs)
         .unwrap()
         .contains("exact expected task output"));
     let rolled_back = native
@@ -626,7 +626,7 @@ fn installed_paired_learning_has_actual_checks_reviewed_promotion_and_rollback()
     assert!(rolled_back.selected.is_none());
     assert!(native
         .service
-        .active_learning_context(&native.session, project)
+        .active_learning_context(&native.session, project, &native.blobs)
         .unwrap()
         .is_empty());
     assert_eq!(fs::read(f.root.join(".git/index")).unwrap(), original_index);

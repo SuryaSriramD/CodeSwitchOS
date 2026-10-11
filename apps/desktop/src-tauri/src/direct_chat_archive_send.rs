@@ -490,9 +490,8 @@ pub(super) fn prepare(current: &Backend, consumed: ConsumedArchivePreparation) -
         if let Some(first) = &content.conversation.record.first_turn {
             if backend
                 .service
-                .evaluation_run_context(&backend.session, first.turn_id)
+                .is_learning_evaluation_run(&backend.session, first.turn_id)
                 .map_err(|e| e.to_string())?
-                .is_some()
             {
                 return Err(
                     "Evaluation conversations are immutable. Start a separate chat.".into(),

@@ -2073,7 +2073,7 @@ mod evaluation_admission_tests {
         }
         assert!(native
             .service
-            .active_learning_context(&native.session, fixture.project)
+            .active_learning_context(&native.session, fixture.project, &native.blobs)
             .unwrap()
             .is_empty());
         let selected = native
@@ -2088,7 +2088,7 @@ mod evaluation_admission_tests {
         assert!(selected.selected.is_some());
         assert!(native
             .service
-            .active_learning_context(&native.session, fixture.project)
+            .active_learning_context(&native.session, fixture.project, &native.blobs)
             .unwrap()
             .contains("exact expected task output"));
         let restored = native

@@ -301,7 +301,7 @@ impl Fixture {
             .unwrap();
         let frozen = self
             .service
-            .evaluation_run_context(&self.session, run.run_id)
+            .evaluation_run_context(&self.session, run.run_id, &self.blobs)
             .unwrap()
             .unwrap();
         assert_eq!(brief.text, frozen);
@@ -315,7 +315,7 @@ impl Fixture {
         assert_eq!(
             frozen,
             self.service
-                .evaluation_run_context(&self.session, run.run_id)
+                .evaluation_run_context(&self.session, run.run_id, &self.blobs)
                 .unwrap()
                 .unwrap()
         );
@@ -401,7 +401,7 @@ fn paired_evaluation_is_frozen_and_exact_promotion_and_rollback_are_explicit() {
     assert_eq!(compared.phase, "evaluated");
     assert_eq!(
         f.service
-            .active_learning_context(&f.session, f.project)
+            .active_learning_context(&f.session, f.project, &f.blobs)
             .unwrap(),
         ""
     );
@@ -416,7 +416,7 @@ fn paired_evaluation_is_frozen_and_exact_promotion_and_rollback_are_explicit() {
     assert!(promoted.selected.is_some());
     assert!(f
         .service
-        .active_learning_context(&f.session, f.project)
+        .active_learning_context(&f.session, f.project, &f.blobs)
         .unwrap()
         .contains("exact expected"));
     let duplicate = f
@@ -492,3 +492,6 @@ mod lifecycle;
 
 #[path = "learning_evaluation_check_materialization_tests.rs"]
 pub(super) mod check_materialization;
+
+#[path = "learning_evaluation_context_tests.rs"]
+mod context_delivery;
