@@ -555,8 +555,12 @@ impl<'store, 'workspace> ManagedWorkerAdmission<'store, 'workspace> {
     ) -> Result<DispatchGuard<'_>> {
         self.claimed_guard(session, dispatch_id, false)
     }
-    pub(crate) fn check_runtime_policy(&self, record: &AdmittedAttempt) -> Result<()> {
-        self.service.recheck_runtime_policy(record)
+    pub(crate) fn check_runtime_policy(
+        &self,
+        guard: &DispatchGuard<'_>,
+        record: &AdmittedAttempt,
+    ) -> Result<()> {
+        self.service.recheck_runtime_policy(guard, record)
     }
     fn claimed_guard(
         &self,
@@ -616,7 +620,7 @@ impl<'store, 'workspace> ManagedWorkerAdmission<'store, 'workspace> {
         }
         validate_claimed_ack(&snapshot, record)?;
         if inference {
-            self.service.recheck_runtime_policy(record)?;
+            self.service.recheck_runtime_policy(&guard, record)?;
         }
         Ok(guard)
     }
@@ -1173,13 +1177,19 @@ impl<'a> AdmissionService<'a> {
         } else {
             None
         };
-        let (runtime_policy, runtime_policy_guard) = crate::runtime_policy::storage::bind_guarded(
-            self.store,
-            self.runtime_policy_trust,
-            current.connection.provider,
-            &current.connection.runtime_version,
-            crate::runtime_policy::PolicyAuthMode::ProviderSubscription,
-        )?;
+        let (runtime_policy, runtime_policy_guard) = {
+            // Snapshot the authenticated original under the shared gate. The
+            // existing guarded commit below compares the returned revision.
+            let policy_gate = self.store.dispatch_guard().map_err(persistence)?;
+            crate::runtime_policy::storage::bind_guarded(
+                self.store,
+                &policy_gate,
+                self.runtime_policy_trust,
+                current.connection.provider,
+                &current.connection.runtime_version,
+                crate::runtime_policy::PolicyAuthMode::ProviderSubscription,
+            )?
+        };
         if let Some(id) = acknowledged_by {
             next.acknowledgments
                 .get_mut(&id)
@@ -1368,7 +1378,7 @@ impl<'a> AdmissionService<'a> {
             .get(&permit.dispatch_id)
             .ok_or_else(|| invalid("Unknown admission"))?
             .clone();
-        self.recheck_runtime_policy(&record)?;
+        self.recheck_runtime_policy(&dispatch_guard, &record)?;
         if record.supervisor_trigger != permit.supervisor_trigger {
             return Err(denied("Trigger association changed after admission"));
         }
@@ -1457,13 +1467,18 @@ impl<'a> AdmissionService<'a> {
                 "Profile or acknowledgment expired while claiming transport submission",
             ));
         }
-        self.recheck_runtime_policy(&record)?;
+        self.recheck_runtime_policy(&dispatch_guard, &record)?;
         submit(input)
     }
 
-    fn recheck_runtime_policy(&self, record: &AdmittedAttempt) -> Result<()> {
+    fn recheck_runtime_policy(
+        &self,
+        guard: &DispatchGuard<'_>,
+        record: &AdmittedAttempt,
+    ) -> Result<()> {
         crate::runtime_policy::storage::recheck(
             self.store,
+            guard,
             self.runtime_policy_trust,
             record.runtime_policy.as_ref(),
             record.connection.provider,

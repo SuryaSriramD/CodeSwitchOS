@@ -5,7 +5,7 @@ use super::{
 use crate::{service::CoordinatorService, Error, Result};
 use codeswitch_providers::ProviderKind;
 use codeswitch_storage::{
-    CommitInventory, InventoryAttribution, InventoryOwnership, NewEvent, Store,
+    CommitInventory, DispatchGuard, InventoryAttribution, InventoryOwnership, NewEvent, Store,
 };
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -82,16 +82,70 @@ fn decode(
     }
     Ok((record, verified))
 }
-fn load(store: &Store, trust: NativePolicyTrust) -> Result<Option<(Record, VerifiedPolicy)>> {
+fn inventory() -> CommitInventory {
+    let attribution = InventoryAttribution {
+        ownership: ownership(),
+        resources: vec![],
+    };
+    CommitInventory {
+        primary: attribution.clone(),
+        companions: Default::default(),
+        command: attribution.clone(),
+        events: vec![attribution],
+    }
+}
+fn original_event(receipt: &PolicyReceipt) -> Result<NewEvent> {
+    Ok(NewEvent::new(
+        "application",
+        "signedRuntimePolicyInstalled",
+        serde_json::to_value(receipt).map_err(persist)?,
+    ))
+}
+fn authenticate_original(
+    store: &Store,
+    gate: &DispatchGuard<'_>,
+    original: &str,
+    revision: u64,
+    projection: &serde_json::Value,
+    record: &Record,
+) -> Result<()> {
+    store
+        .observe_inventoried_commit_with_dispatch(
+            gate,
+            KEY,
+            revision.checked_sub(1).ok_or_else(invalid)?,
+            original,
+            projection,
+            &[original_event(&record.receipt)?],
+            &[],
+            &inventory(),
+        )
+        .map_err(persist)?;
+    Ok(())
+}
+fn load(
+    store: &Store,
+    gate: &DispatchGuard<'_>,
+    trust: NativePolicyTrust,
+) -> Result<Option<(Record, VerifiedPolicy)>> {
+    store.validate_dispatch_guard(gate).map_err(persist)?;
     store
         .authenticated_latest_projection(KEY)
         .map_err(persist)?
         .map(|proof| {
             let (record, verified) = decode(
-                proof.projection,
+                proof.projection.clone(),
                 proof.result.revision,
                 proof.ownership,
                 trust,
+            )?;
+            authenticate_original(
+                store,
+                gate,
+                &proof.command_id,
+                proof.result.revision,
+                &proof.projection,
+                &record,
             )?;
             if proof.command_id != command(record.receipt.request_id) {
                 return Err(invalid());
@@ -105,21 +159,23 @@ fn load(store: &Store, trust: NativePolicyTrust) -> Result<Option<(Record, Verif
 /// acquire that gate, run a process, or manufacture a profile/transport permit.
 pub(crate) fn bind(
     store: &Store,
+    gate: &DispatchGuard<'_>,
     trust: NativePolicyTrust,
     provider: ProviderKind,
     runtime: &str,
     auth: PolicyAuthMode,
 ) -> Result<PolicyBinding> {
-    bind_guarded(store, trust, provider, runtime, auth).map(|(binding, _)| binding)
+    bind_guarded(store, gate, trust, provider, runtime, auth).map(|(binding, _)| binding)
 }
 pub(crate) fn bind_guarded(
     store: &Store,
+    gate: &DispatchGuard<'_>,
     trust: NativePolicyTrust,
     provider: ProviderKind,
     runtime: &str,
     auth: PolicyAuthMode,
 ) -> Result<(PolicyBinding, codeswitch_storage::ProjectionGuard)> {
-    let (record, verified) = load(store, trust)?.ok_or_else(|| {
+    let (record, verified) = load(store, gate, trust)?.ok_or_else(|| {
         signature::refusal("a trusted signed runtime policy has not been installed")
     })?;
     verified.permits(provider, runtime, auth, now())?;
@@ -133,6 +189,7 @@ pub(crate) fn bind_guarded(
 }
 pub(crate) fn recheck(
     store: &Store,
+    gate: &DispatchGuard<'_>,
     trust: NativePolicyTrust,
     expected: Option<&PolicyBinding>,
     provider: ProviderKind,
@@ -142,7 +199,7 @@ pub(crate) fn recheck(
     let expected = expected.ok_or_else(|| {
         signature::refusal("this original admission has no signed runtime policy binding")
     })?;
-    if bind(store, trust, provider, runtime, auth)? != *expected {
+    if bind(store, gate, trust, provider, runtime, auth)? != *expected {
         return Err(signature::refusal(
             "the signed runtime policy changed after this request was prepared",
         ));
@@ -175,7 +232,7 @@ impl CoordinatorService {
             status.reason = Some("This application release has no provisioned publisher policy trust keys. New inference is unavailable.".into());
             return status;
         }
-        match load(&self.store, self.runtime_policy_trust) {
+        match self.store.dispatch_guard().map_err(persist).and_then(|gate| load(&self.store, &gate, self.runtime_policy_trust)) {
             Ok(Some((record, verified))) => {
                 status.binding = Some(record.receipt.binding);
                 match verified.current(now()) {
@@ -211,10 +268,18 @@ pub(crate) fn install(
         .map_err(persist)?
     {
         let (record, _) = decode(
-            original.projection,
+            original.projection.clone(),
             original.result.revision,
             original.ownership,
             trust,
+        )?;
+        authenticate_original(
+            store,
+            &gate,
+            &command(request_id),
+            original.result.revision,
+            &original.projection,
+            &record,
         )?;
         if record.receipt.request_id != request_id || record.envelope != verified.envelope {
             return Err(Error::InvalidInput(
@@ -224,7 +289,7 @@ pub(crate) fn install(
         return Ok(record.receipt);
     }
     verified.current(now())?;
-    let prior = load(store, trust)?;
+    let prior = load(store, &gate, trust)?;
     let revision = prior.as_ref().map_or(0, |(r, _)| r.receipt.revision);
     if prior
         .as_ref()
@@ -245,16 +310,6 @@ pub(crate) fn install(
         receipt: receipt.clone(),
         envelope: verified.envelope,
     };
-    let attribution = InventoryAttribution {
-        ownership: ownership(),
-        resources: vec![],
-    };
-    let inventory = CommitInventory {
-        primary: attribution.clone(),
-        companions: Default::default(),
-        command: attribution.clone(),
-        events: vec![attribution],
-    };
     store
         .commit_with_inventory_with_dispatch(
             &gate,
@@ -262,14 +317,10 @@ pub(crate) fn install(
             revision,
             &command(request_id),
             &serde_json::to_value(record).map_err(persist)?,
-            &[NewEvent::new(
-                "application",
-                "signedRuntimePolicyInstalled",
-                serde_json::to_value(&receipt).map_err(persist)?,
-            )],
+            &[original_event(&receipt)?],
             &[],
             &[],
-            &inventory,
+            &inventory(),
         )
         .map_err(persist)?;
     Ok(receipt)

@@ -175,6 +175,7 @@ fn absent_policy_fails_closed_and_install_has_exact_original_receipt_and_monoton
     assert!(!service.runtime_policy_readiness().inference_enabled);
     assert!(storage::bind(
         &service.store,
+        &service.store.dispatch_guard().unwrap(),
         TRUST,
         ProviderKind::Codex,
         "0.153.4",
@@ -196,6 +197,7 @@ fn absent_policy_fails_closed_and_install_has_exact_original_receipt_and_monoton
         .is_err());
     let binding = storage::bind(
         &service.store,
+        &service.store.dispatch_guard().unwrap(),
         TRUST,
         ProviderKind::Codex,
         "0.153.4",
@@ -208,6 +210,7 @@ fn absent_policy_fails_closed_and_install_has_exact_original_receipt_and_monoton
     assert!(!service.runtime_policy_readiness().inference_enabled);
     assert!(storage::recheck(
         &service.store,
+        &service.store.dispatch_guard().unwrap(),
         TRUST,
         Some(&binding),
         ProviderKind::Codex,
@@ -224,6 +227,7 @@ fn absent_policy_fails_closed_and_install_has_exact_original_receipt_and_monoton
         .unwrap();
     assert!(storage::recheck(
         &service.store,
+        &service.store.dispatch_guard().unwrap(),
         TRUST,
         Some(&binding),
         ProviderKind::Codex,
@@ -246,6 +250,7 @@ fn production_constructor_cannot_accept_a_copied_synthetic_policy() {
     );
     assert!(storage::bind(
         &production.store,
+        &production.store.dispatch_guard().unwrap(),
         PRODUCTION_TRUST,
         ProviderKind::Codex,
         "0.153.4",
@@ -312,6 +317,7 @@ fn missing_rolled_back_or_uninventoried_policy_heads_never_restore_inference() {
         assert!(
             storage::bind(
                 &service.store,
+                &service.store.dispatch_guard().unwrap(),
                 TRUST,
                 ProviderKind::Codex,
                 "0.153.4",
@@ -327,4 +333,229 @@ fn missing_rolled_back_or_uninventoried_policy_heads_never_restore_inference() {
             "{corruption}"
         );
     }
+}
+
+struct OriginalFixture {
+    directory: tempfile::TempDir,
+    service: CoordinatorService,
+    original: Uuid,
+    document: Vec<u8>,
+    receipt: storage::PolicyReceipt,
+}
+impl OriginalFixture {
+    fn new() -> Self {
+        let directory = tempfile::tempdir().unwrap();
+        let service = CoordinatorService::with_runtime_policy_trust(store(&directory), TRUST);
+        let original = Uuid::new_v4();
+        let document = sign(payload(1, true));
+        let receipt = service.install_runtime_policy(original, &document).unwrap();
+        Self {
+            directory,
+            service,
+            original,
+            document,
+            receipt,
+        }
+    }
+    fn sql(&self) -> rusqlite::Connection {
+        let sql = rusqlite::Connection::open(self.directory.path().join("policy.db")).unwrap();
+        sql.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
+            .unwrap();
+        sql
+    }
+    fn counts(&self) -> (u64, u64, u64, u64) {
+        self.sql().query_row("SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM events),(SELECT count(*) FROM projections),(SELECT count(*) FROM outbox)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).unwrap()
+    }
+    fn delete_original_proof(&self, private: bool) {
+        let sql = self.sql();
+        sql.pragma_update(None, "foreign_keys", false).unwrap();
+        let (protected,value):(String,String)=sql.query_row("SELECT command_id,projection_json FROM commands WHERE projection_key='execution.continuity.head.v1' AND json_extract(projection_json,'$.original.commandId')=?1",[format!("runtime-policy:{}",self.original)],|r|Ok((r.get(0)?,r.get(1)?))).unwrap();
+        let value: serde_json::Value = serde_json::from_str(&value).unwrap();
+        let remove = if private {
+            value["footprint"]["command"].as_str().unwrap()
+        } else {
+            &protected
+        };
+        assert_eq!(
+            sql.execute("DELETE FROM commands WHERE command_id=?1", [remove])
+                .unwrap(),
+            1
+        );
+    }
+    fn assert_all_uses_refuse_without_writes(&self) {
+        let before = self.counts();
+        assert!(!self.service.runtime_policy_readiness().inference_enabled);
+        let gate = self.service.store.dispatch_guard().unwrap();
+        assert!(storage::bind(
+            &self.service.store,
+            &gate,
+            TRUST,
+            ProviderKind::Codex,
+            "0.153.4",
+            PolicyAuthMode::ProviderSubscription
+        )
+        .is_err());
+        assert!(storage::recheck(
+            &self.service.store,
+            &gate,
+            TRUST,
+            Some(&self.receipt.binding),
+            ProviderKind::Codex,
+            "0.153.4",
+            PolicyAuthMode::ProviderSubscription
+        )
+        .is_err());
+        drop(gate);
+        assert!(self
+            .service
+            .install_runtime_policy(self.original, &self.document)
+            .is_err());
+        assert!(self
+            .service
+            .install_runtime_policy(Uuid::new_v4(), &sign(payload(2, true)))
+            .is_err());
+        assert_eq!(
+            self.counts(),
+            before,
+            "refusal cannot repair evidence or install a replacement"
+        );
+    }
+}
+#[test]
+fn missing_protected_original_and_private_footprint_deny_current_use_and_original_retry() {
+    for private in [false, true] {
+        let f = OriginalFixture::new();
+        f.delete_original_proof(private);
+        f.assert_all_uses_refuse_without_writes();
+    }
+}
+#[test]
+fn original_event_schema_payload_and_kind_are_authenticated_before_policy_use() {
+    for corruption in ["schema", "payload", "kind"] {
+        let f = OriginalFixture::new();
+        let sql = f.sql();
+        // Deliberately damage a real original event through a separate fixture connection.
+        sql.pragma_update(None, "ignore_check_constraints", true)
+            .unwrap();
+        let update=match corruption {
+            "schema"=>"UPDATE events SET schema_version=2 WHERE kind='signedRuntimePolicyInstalled'",
+            "payload"=>"UPDATE events SET payload_json='{}' WHERE kind='signedRuntimePolicyInstalled'",
+            "kind"=>"UPDATE events SET kind='differentPolicyEvent' WHERE kind='signedRuntimePolicyInstalled'",
+            _=>unreachable!(),
+        };
+        assert_eq!(sql.execute(update, []).unwrap(), 1);
+        drop(sql);
+        f.assert_all_uses_refuse_without_writes();
+    }
+}
+#[test]
+fn policy_reads_refuse_a_dispatch_guard_from_another_store() {
+    let f = OriginalFixture::new();
+    let other_directory = tempfile::tempdir().unwrap();
+    let other = store(&other_directory);
+    let before = f.counts();
+    let wrong = other.dispatch_guard().unwrap();
+    assert!(storage::bind(
+        &f.service.store,
+        &wrong,
+        TRUST,
+        ProviderKind::Codex,
+        "0.153.4",
+        PolicyAuthMode::ProviderSubscription
+    )
+    .is_err());
+    assert!(storage::recheck(
+        &f.service.store,
+        &wrong,
+        TRUST,
+        Some(&f.receipt.binding),
+        ProviderKind::Codex,
+        "0.153.4",
+        PolicyAuthMode::ProviderSubscription
+    )
+    .is_err());
+    assert_eq!(f.counts(), before);
+}
+#[test]
+fn historical_policy_retry_authenticates_its_own_original_after_a_newer_install() {
+    let f = OriginalFixture::new();
+    f.service
+        .install_runtime_policy(Uuid::new_v4(), &sign(payload(2, true)))
+        .unwrap();
+    assert_eq!(
+        f.service
+            .install_runtime_policy(f.original, &f.document)
+            .unwrap(),
+        f.receipt
+    );
+    f.delete_original_proof(true);
+    let before = f.counts();
+    // A valid newer policy must not be substituted for the damaged original receipt.
+    assert!(f
+        .service
+        .install_runtime_policy(f.original, &f.document)
+        .is_err());
+    assert_eq!(f.counts(), before);
+}
+#[test]
+fn genuinely_inventoried_policy_with_a_different_event_recipe_cannot_be_adopted() {
+    use codeswitch_storage::{CommitInventory, InventoryAttribution, InventoryOwnership, NewEvent};
+    let f = OriginalFixture::new();
+    let original = Uuid::new_v4();
+    let document = sign(payload(2, true));
+    let verified = signature::verify(&document, TRUST).unwrap();
+    let receipt = storage::PolicyReceipt {
+        request_id: original,
+        revision: 2,
+        binding: storage::PolicyBinding {
+            generation: 2,
+            digest: verified.digest,
+        },
+        installed_at_ms: now(),
+    };
+    let attribution = InventoryAttribution {
+        ownership: InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        resources: vec![],
+    };
+    let inventory = CommitInventory {
+        primary: attribution.clone(),
+        companions: Default::default(),
+        command: attribution.clone(),
+        events: vec![attribution],
+    };
+    let projection = serde_json::json!({"receipt":receipt,"envelope":serde_json::from_slice::<SignedRuntimePolicy>(&document).unwrap()});
+    let gate = f.service.store.dispatch_guard().unwrap();
+    f.service
+        .store
+        .commit_with_inventory_with_dispatch(
+            &gate,
+            "application.signed-runtime-policy.v1",
+            1,
+            &format!("runtime-policy:{original}"),
+            &projection,
+            &[NewEvent::new(
+                "application",
+                "differentPolicyEvent",
+                serde_json::to_value(&receipt).unwrap(),
+            )],
+            &[],
+            &[],
+            &inventory,
+        )
+        .unwrap();
+    drop(gate);
+    let before = f.counts();
+    assert!(!f.service.runtime_policy_readiness().inference_enabled);
+    assert!(f
+        .service
+        .install_runtime_policy(original, &document)
+        .is_err());
+    assert!(f
+        .service
+        .install_runtime_policy(Uuid::new_v4(), &sign(payload(3, true)))
+        .is_err());
+    assert_eq!(f.counts(), before);
 }

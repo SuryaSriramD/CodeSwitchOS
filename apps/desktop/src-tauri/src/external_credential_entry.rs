@@ -8,7 +8,7 @@ pub(crate) fn enter(
     configuration: &GithubReadConfiguration,
     permit: EntryPermit,
 ) -> Result<EnteredCredential, String> {
-    use objc2::{msg_send, rc::Retained, runtime::AnyObject, MainThreadMarker, MainThreadOnly};
+    use objc2::{MainThreadMarker, MainThreadOnly};
     use objc2_app_kit::{NSAlert, NSSecureTextField};
     use objc2_foundation::{NSPoint, NSRect, NSSize, NSString, NSUTF8StringEncoding};
     use zeroize::Zeroizing;
@@ -16,14 +16,8 @@ pub(crate) fn enter(
     let alert = NSAlert::new(mtm);
     alert.setMessageText(&NSString::from_str("Save GitHub token on this Mac"));
     alert.setInformativeText(&NSString::from_str(&format!("Repository: {}/{}\nThis saves a credential for later setup. It does not authorize any project or contact GitHub.", configuration.owner(), configuration.repository())));
-    // NSAlert declares addButtonWithTitle but the bundled bindings do not enable
-    // NSButton. Its documented result is an autoreleased object, retained here.
-    unsafe {
-        let _: Retained<AnyObject> =
-            msg_send![&alert, addButtonWithTitle: &*NSString::from_str("Save token")];
-        let _: Retained<AnyObject> =
-            msg_send![&alert, addButtonWithTitle: &*NSString::from_str("Cancel")];
-    }
+    alert.addButtonWithTitle(&NSString::from_str("Save token"));
+    alert.addButtonWithTitle(&NSString::from_str("Cancel"));
     let field = NSSecureTextField::initWithFrame(
         NSSecureTextField::alloc(mtm),
         NSRect::new(NSPoint::new(0.0, 0.0), NSSize::new(360.0, 24.0)),

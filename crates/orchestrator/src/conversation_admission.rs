@@ -522,6 +522,7 @@ impl CoordinatorService {
             launch_command_digest: Some(profile.launch_digest.clone()),
             runtime_policy: Some(crate::runtime_policy::storage::bind(
                 &self.store,
+                &gate,
                 self.runtime_policy_trust,
                 profile.connection.provider,
                 &profile.connection.runtime_version,
@@ -717,6 +718,7 @@ impl CoordinatorService {
         check_reserved_capacity(&snapshot, &record)?;
         crate::runtime_policy::storage::recheck(
             &self.store,
+            &gate,
             self.runtime_policy_trust,
             record.runtime_policy.as_ref(),
             record.connection.provider,
@@ -769,6 +771,7 @@ impl CoordinatorService {
         }
         crate::runtime_policy::storage::recheck(
             &self.store,
+            &gate,
             self.runtime_policy_trust,
             record.runtime_policy.as_ref(),
             record.connection.provider,

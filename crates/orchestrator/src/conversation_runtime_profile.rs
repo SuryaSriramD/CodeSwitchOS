@@ -188,6 +188,7 @@ impl CoordinatorService {
         }
         let (signed_policy, policy_guard) = crate::runtime_policy::storage::bind_guarded(
             &self.store,
+            _gate,
             self.runtime_policy_trust,
             profile.connection.provider,
             &profile.connection.runtime_version,

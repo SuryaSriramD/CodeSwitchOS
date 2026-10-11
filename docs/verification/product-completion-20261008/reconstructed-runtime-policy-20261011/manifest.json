@@ -1,0 +1,48 @@
+{
+  "base": "143205e7d32f64ea9d4bc1006e12b283d40fe6d6",
+  "scope": "Authenticate original signed runtime-policy commit recipes at every current-use and original-retry boundary",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/admission.rs",
+      "before": "649da60a0529bb490b5a9f547084d29a54a94dbdf662021a3411e65a96aac5e7",
+      "after": "4a305ebbad8c4e7d0398f7b9cb7e52716aeb05257ca19987d4b0c303fb936df9"
+    },
+    {
+      "path": "crates/orchestrator/src/conversation_admission.rs",
+      "before": "a89aeecf031087f7265d6504e81f963b91810fd788b5c4feba2b091e60b53c5b",
+      "after": "85dc6aa5d723bc9180d7cf4654d547864f4648beb69bd76bee58db048cc8b3f1"
+    },
+    {
+      "path": "crates/orchestrator/src/conversation_runtime_profile.rs",
+      "before": "ab969c1229e529e52641dc828f542405d217776e97cd388bc345036f19f0cdd0",
+      "after": "0b98bdf66adf7e62a48e157d7b9b8622b3ca84cb345ce0486cf9f3118ea5c4e9"
+    },
+    {
+      "path": "crates/orchestrator/src/provider_submission.rs",
+      "before": "4bf34f9c53f0b87ad305f33bb09be6194d6b2726e9062009ed173320597d910e",
+      "after": "23f3917f51f251d06606846f4b18e9cab24a3879973d75da848486833764f952"
+    },
+    {
+      "path": "crates/orchestrator/src/runtime_policy/storage.rs",
+      "before": "eeae75585dcd3830ea4c399be498f7087d97e2f91fdff35db8ab6d47bf343b50",
+      "after": "c4b7151e9f61effe926eebdc4ac64161b7e7479140029fd7186f3daa59041331"
+    },
+    {
+      "path": "crates/orchestrator/src/runtime_policy/tests.rs",
+      "before": "a93aaebfbfb356bbc59fe37d6dc37a09b0a59b0f960231a6c330d71eef66187f",
+      "after": "59f8edefaef51364b5743637e8086fb9a95ae8ca9b6f028aab65e95057103f79"
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_admission.rs",
+      "before": "1c6701dc7e51e3c4aa1fc0bf10611290a3b0c9086e43eadcd8f285001b814a6d",
+      "after": "679745b071839519e5b0d76fbcd7e38c9c8161c38092300687bffe10c5d9f04c"
+    },
+    {
+      "path": "crates/orchestrator/src/tool_approvals.rs",
+      "before": "bc8e73fcdab0b0e02caeb48f6c0fcb65fbe07d4e6d663ef5a8a8f0aaf2c03499",
+      "after": "c2bda6ca1e70b811fa09d48c6f9ff7075b5a33e73099bd99c43925d896e1ff7b"
+    }
+  ],
+  "tests": "11 runtime-policy cases, including five new Store-backed adversarial groups; affected admission, conversation, provider submission, supervisor and tool approval scopes",
+  "validation": "source reviewed; compilation and execution pending"
+}

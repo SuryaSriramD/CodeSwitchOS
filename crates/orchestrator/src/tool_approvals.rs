@@ -634,14 +634,14 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
     /// Failure requires stop/invalidation, never a default positive response.
     /// The short dispatch gate is released before returning or polling again.
     pub fn validate_pending(&self, protocol: &CodexSession, live: &LiveToolApproval) -> Result<()> {
-        let _gate = self
+        let gate = self
             .managed
             .claimed_owner_guard(self.session, self.dispatch_id)?;
         self.live(protocol, live)?;
         let snapshot = self.required()?;
         let record = self.match_record(&snapshot, live)?;
         if record.decision.is_some() {
-            self.response_authority(&snapshot.attempt, record, live)?;
+            self.response_authority(&gate, &snapshot.attempt, record, live)?;
         }
         Ok(())
     }
@@ -652,7 +652,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
         protocol: &CodexSession,
         live: &LiveToolApproval,
     ) -> Result<bool> {
-        let _gate = self
+        let gate = self
             .managed
             .claimed_owner_guard(self.session, self.dispatch_id)?;
         self.live(protocol, live)?;
@@ -661,7 +661,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
         if record.decision.is_some() {
             return Ok(false);
         }
-        match self.ceiling(&snapshot.attempt, live) {
+        match self.ceiling(&gate, &snapshot.attempt, live) {
             Ok(_) => Ok(true),
             Err(Error::Permission(_)) => Ok(false),
             Err(error) => Err(error),
@@ -844,7 +844,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
             return Err(denied("Changed or already decided tool request"));
         }
         let ceiling = if choice == ToolDecision::ApproveOnce {
-            Some(self.ceiling(&next.attempt, live)?)
+            Some(self.ceiling(&gate, &next.attempt, live)?)
         } else {
             None
         };
@@ -874,13 +874,13 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
         protocol: &mut CodexSession,
         live: &LiveToolApproval,
     ) -> Result<OutboundFrame> {
-        let _gate = self
+        let gate = self
             .managed
             .claimed_owner_guard(self.session, self.dispatch_id)?;
         self.live(protocol, live)?;
         let next = self.required()?;
         let record = self.match_record(&next, live)?;
-        self.response_authority(&next.attempt, record, live)?;
+        self.response_authority(&gate, &next.attempt, record, live)?;
         if record.response != ResponseState::Intent {
             return Err(denied("Response already claimed or unavailable"));
         }
@@ -944,7 +944,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
             .map_err(persist)?;
         let mut next = self.required()?;
         let record = self.match_record(&next, live)?;
-        self.response_authority(&next.attempt, record, live)?;
+        self.response_authority(&gate, &next.attempt, record, live)?;
         check_frame(live, record, frame)?;
         if record.response != ResponseState::Intent {
             return Err(denied("Native response already claimed"));
@@ -983,12 +983,12 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
         frame: &OutboundFrame,
         transport: &mut NativeTransport,
     ) -> Result<bool> {
-        let _gate = self
+        let gate = self
             .managed
             .claimed_owner_guard(self.session, self.dispatch_id)?;
         let snapshot = self.required()?;
         let record = self.match_record(&snapshot, live)?;
-        self.response_authority(&snapshot.attempt, record, live)?;
+        self.response_authority(&gate, &snapshot.attempt, record, live)?;
         check_claim(live, claim, record)?;
         check_frame(live, record, frame)?;
         if claim.queued || claim.unusable || frame.digest() != claim.wire_digest {
@@ -1038,7 +1038,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
             .claimed_owner_guard(self.session, self.dispatch_id)?;
         let next = self.required()?;
         let record = self.match_record(&next, live)?;
-        self.response_authority(&next.attempt, record, live)?;
+        self.response_authority(&guard, &next.attempt, record, live)?;
         check_claim(live, claim, record)?;
         if !claim.queued
             || claim.unusable
@@ -1058,7 +1058,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
         // Repeat after all receipt/scope reads: expiry may pass while those
         // complete even though the dispatch gate prevents policy replacement.
         if record.decision == Some(ToolDecision::ApproveOnce) {
-            self.managed.check_runtime_policy(&next.attempt)?;
+            self.managed.check_runtime_policy(&guard, &next.attempt)?;
         }
         Ok(guard)
     }
@@ -1278,13 +1278,14 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
     }
     fn ceiling(
         &self,
+        gate: &DispatchGuard<'_>,
         attempt: &AdmittedAttempt,
         live: &LiveToolApproval,
     ) -> Result<(
         ToolPolicyCeiling,
         crate::worker_tool_scope::WorkerToolScopePin,
     )> {
-        self.managed.check_runtime_policy(attempt)?;
+        self.managed.check_runtime_policy(gate, attempt)?;
         let policies: Policies = load(self.store(), POLICIES)?.unwrap_or_default();
         let ceiling = policies
             .entries
@@ -1346,6 +1347,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
     }
     fn response_authority(
         &self,
+        gate: &DispatchGuard<'_>,
         attempt: &AdmittedAttempt,
         record: &ToolApprovalRecord,
         live: &LiveToolApproval,
@@ -1357,7 +1359,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
         match record.decision {
             Some(ToolDecision::ApproveOnce) => {
                 self.original_positive_decision(attempt, record, live)?;
-                let (ceiling, scope) = self.ceiling(attempt, live)?;
+                let (ceiling, scope) = self.ceiling(gate, attempt, live)?;
                 if record.user_scope.as_ref() != Some(&scope)
                     || record.ceiling_revision != Some(ceiling.revision)
                     || record.authorized_effect.as_deref() != Some(record.effect_digest.as_str())

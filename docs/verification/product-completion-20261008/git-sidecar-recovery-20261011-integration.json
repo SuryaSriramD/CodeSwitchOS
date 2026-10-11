@@ -1,0 +1,14 @@
+[
+  {
+    "source": ".git/objects/pack/._pack-a66a181a6775b5257e35cbcb75f6faa4eb8c628f.idx",
+    "preservedAt": ".git/codex-sidecar-recovery-20261011/pack-a66a181a6775b5257e35cbcb75f6faa4eb8c628f.idx.appledouble",
+    "bytes": 4096,
+    "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+  },
+  {
+    "source": ".git/objects/pack/._pack-07d8a7dfee1e67a72fdee9332382d08ed93d4d47.idx",
+    "preservedAt": ".git/codex-sidecar-recovery-20261011/pack-07d8a7dfee1e67a72fdee9332382d08ed93d4d47.idx.appledouble",
+    "bytes": 4096,
+    "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+  }
+]

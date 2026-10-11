@@ -110,6 +110,7 @@ impl CoordinatorService {
             .map_err(|e| Error::Permission(e.to_string()))?;
         let policy = crate::runtime_policy::storage::bind(
             &self.store,
+            &_gate,
             self.runtime_policy_trust,
             provider,
             expected_protocol_version,
@@ -217,6 +218,7 @@ impl CoordinatorService {
         .map_err(|e| Error::Permission(e.to_string()))?;
         crate::runtime_policy::storage::recheck(
             &self.store,
+            &_gate,
             self.runtime_policy_trust,
             Some(&binding.provenance.policy),
             binding.provider,

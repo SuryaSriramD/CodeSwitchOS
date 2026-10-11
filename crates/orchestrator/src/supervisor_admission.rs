@@ -194,7 +194,7 @@ impl<'store> SupervisorAdmission<'store> {
         if profile.expires_at_ms <= now_ms() {
             return Err(denied("Supervisor profile expired"));
         }
-        self.service.recheck_runtime_policy(record)?;
+        self.service.recheck_runtime_policy(&guard, record)?;
         Ok(guard)
     }
 }
