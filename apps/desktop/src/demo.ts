@@ -230,6 +230,7 @@ export function createDemoApi(): CoordinatorApi {
       );
     },
     externalCredentials: null,
+    externalConsent: null,
     async getConnections() {
       return structuredClone(connections);
     },
