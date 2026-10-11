@@ -20,11 +20,11 @@ enum Kind {
 }
 #[derive(Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct Record {
+pub(in crate::ordinary_archive) struct Record {
     format: u32,
-    pub(super) publication: Uuid,
-    pub(super) original: ProtectedRequestRecord,
-    pub(super) epoch: Uuid,
+    pub(in crate::ordinary_archive) publication: Uuid,
+    pub(in crate::ordinary_archive) original: ProtectedRequestRecord,
+    pub(in crate::ordinary_archive) epoch: Uuid,
     core_instance: Uuid,
     core_generation: u64,
     kind: Kind,
@@ -39,7 +39,7 @@ pub(super) fn key(project: Uuid, publication: Uuid) -> String {
 fn command(project: Uuid, publication: Uuid) -> String {
     format!("{COMMAND}{project}:{publication}")
 }
-pub(super) fn family(name: &str) -> bool {
+pub(in crate::ordinary_archive) fn family(name: &str) -> bool {
     name.starts_with(PREFIX)
 }
 fn classify(original: &ProtectedRequestRecord, changes: &[ArchiveRecordChange]) -> Result<Kind> {
@@ -244,6 +244,26 @@ pub(super) fn read_in(
     name: &str,
     original: &str,
 ) -> Result<Option<(Record, CommitResult)>> {
+    read_in_charged(c, material, name, original, &mut |_| Ok(()))
+}
+pub(in crate::ordinary_archive) fn read_in_charged(
+    c: &Connection,
+    material: &[u8; 32],
+    name: &str,
+    original: &str,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<Option<(Record, CommitResult)>> {
+    // Preserve an absent intent as absence without interpreting a surviving
+    // public row or original receipt as a fresh identity. Charge the fixed
+    // selectors before either original/latest decoder allocates a DTO.
+    if !crate::commit_engine::execution_receipts::fixed_original_evidence_present(
+        c, name, original, charge,
+    )? {
+        return Ok(None);
+    }
+    // Two independent public original/latest reads precede DTO construction.
+    crate::commit_engine::execution_receipts::charge_inventoried_fixed(c, name, original, charge)?;
+    crate::commit_engine::execution_receipts::charge_inventoried_fixed(c, name, original, charge)?;
     let first = inventory::authenticated_command_projection_in(c, name, original)?;
     let current = inventory::authenticated_latest_projection_in(c, name)?;
     match (first, current) {
@@ -276,12 +296,28 @@ pub(super) fn read_in(
                 &events,
                 &inventory,
             )?;
-            crate::commit_engine::execution_receipts::authenticate_guarded_witness(
-                c, material, &prepared,
+            crate::commit_engine::execution_receipts::authenticate_guarded_witness_charged(
+                c, material, &prepared, charge,
             )?;
             Ok(Some((record, first.result)))
         }
         _ => Err(Error::IntegrityFailed),
+    }
+}
+impl Record {
+    pub(in crate::ordinary_archive) fn census_expected_blobs(&self) -> Result<Vec<BlobRef>> {
+        let mut values = BTreeMap::new();
+        for change in &self.changes {
+            if let Some(blob) = change.body() {
+                if values
+                    .insert(blob.hash.clone(), blob.clone())
+                    .is_some_and(|old| old != *blob)
+                {
+                    return Err(Error::IntegrityFailed);
+                }
+            }
+        }
+        Ok(values.into_values().collect())
     }
 }
 impl Store {

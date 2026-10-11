@@ -15,3 +15,35 @@ Each step retains the existing five-second/32 MiB budget, charges repeated proof
 Store-backed regressions cover shared resources, legitimate projection replacement, missing and changed rows, forged references, canonical event identity, moving own heads, historical identity recovery, search equality, signed orphan rows, bounds and real lost-acknowledgment transitions. A desktop regression carries one actual native driver through both stages without releasing its original owner. These tests are authored here; their exact candidate run is recorded separately by integration.
 
 Cold inspection still reports `Revalidating`; these stages do not activate the archive or remove a lifetime cap. Remaining closure work is the protected/Q/private/baseline union, typed source/body and physical blob adapters, cross-stream closure plus the exact own-control suffix, bounded cold revalidation/resumption and a real all-writer/provider freeze. Optimized and installed 10,000-event setup/write/read/cold-recovery measurements remain acceptance requirements.
+
+## Per-original native archive adapters
+
+The retained command-surface driver now adds an optional typed adapter fact to
+its existing immutable page. It rereads the selected physical original and
+its original P/Q/private footprint under the same captured cut and byte/time
+budget. It records a narrow exclusion only when the actual write set has no
+archive/journal/outbox namespace and the original event set has no archive
+publication event. This does not classify arbitrary project content for
+cleanup or prove a global absence.
+
+Native adapters authenticate frozen journal/outbox source observations, exact
+historical census-control recipes, and append/mutation blob-intent recipes.
+Expected blob references are sorted and deduplicated only after that native
+recipe proof. They are ownership facts, not proof of a physical blob, a request
+claim, a matching publication parent/child, a validated content DTO or a writer.
+Unknown archive relationships remain explicit `Pending` facts and contribute
+to command-surface blockers. New fields omit absent/zero values so older saved
+pages/records keep their exact bytes. Cold inspection remains `Revalidating`.
+
+Optional intent reads now inspect fixed original and private receipt/footprint
+locators before accepting absence. A missing original P with surviving Q or
+private evidence refuses instead of becoming a never-created intent. These
+checks do not replace the authenticated global used-request index.
+
+Added source regressions cover actual driver classification, unknown native
+recipes, repeated read budgets, private witness corruption, typed-page lost
+acknowledgment, native append expected ownership, and native frozen mutation
+expected ownership while its body is still absent. Formatting and whitespace
+checks passed; native execution of these additions is pending the integration
+lead's shared batch. Cross-stream request/publication joins, physical blob
+reachability, own-suffix closure, cold write resume and activation remain open.

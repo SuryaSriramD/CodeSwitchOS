@@ -227,6 +227,60 @@ fn frozen_content_intent_preserves_manifest_original_without_live_digest() {
         .unwrap()
         .unwrap();
     assert_eq!(first.projection["original"], original_before.projection);
+    // The bounded adapter reads the unchanged native intent recipe and only
+    // expected ownership; the physical body is deliberately still absent.
+    {
+        let c = f.store.lock().unwrap();
+        let mut bytes = 0usize;
+        let (typed, result) = publication::mutation_blob_intent::read_in_charged(
+            &c,
+            &APP_KEY,
+            &intent_key,
+            &intent_command,
+            &mut |n| {
+                bytes += n;
+                Ok(())
+            },
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(result, first.result);
+        assert_eq!(typed.original, original);
+        assert_eq!(
+            typed.census_expected_blobs().unwrap(),
+            vec![expected.clone()]
+        );
+        let mut remaining = bytes;
+        let mut charge = |n| {
+            remaining = remaining.checked_sub(n).ok_or(Error::InvalidInput)?;
+            Ok(())
+        };
+        assert!(publication::mutation_blob_intent::read_in_charged(
+            &c,
+            &APP_KEY,
+            &intent_key,
+            &intent_command,
+            &mut charge
+        )
+        .unwrap()
+        .is_some());
+        assert!(publication::mutation_blob_intent::read_in_charged(
+            &c,
+            &APP_KEY,
+            &intent_key,
+            &intent_command,
+            &mut charge
+        )
+        .is_err());
+        assert!(publication::mutation_blob_intent::read_in_charged(
+            &c,
+            &[19; 32],
+            &intent_key,
+            &intent_command,
+            &mut |_| Ok(())
+        )
+        .is_err());
+    }
     let pending_census = f.store.observe_archive_domain_origins(&gate, &blobs).unwrap_or_else(|error| {
         let c = f.store.lock().unwrap();
         let counts: (u64, u64, u64) = c.query_row(

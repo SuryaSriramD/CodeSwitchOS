@@ -13,6 +13,13 @@ pub(super) struct Stage {
     cursor: SurfaceCursor,
     pages: u64,
     last_page: Option<String>,
+    #[serde(default, skip_serializing_if = "zero")]
+    adapter_rows: u64,
+    #[serde(default, skip_serializing_if = "zero")]
+    adapter_blockers: u64,
+}
+fn zero(value: &u64) -> bool {
+    *value == 0
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -31,6 +38,8 @@ pub(super) struct Page {
     before: SurfaceCursor,
     after: SurfaceCursor,
     fact: Fact,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    adapter: Option<adapters::Fact>,
 }
 impl Stage {
     pub fn validate(&self) -> Result<()> {
@@ -38,6 +47,13 @@ impl Stage {
         self.cut.validate_cursor(&self.cursor)?;
         if !hash(&self.original_digest)
             || self.last_page.as_ref().is_some_and(|v| !hash(v))
+            || self.adapter_blockers > self.adapter_rows
+            || self.adapter_rows > self.pages
+            || self
+                .cursor
+                .blockers()
+                .checked_add(self.adapter_blockers)
+                .is_none()
             || self.pages != self.cursor.count()
             || (self.pages == 0) != self.last_page.is_none()
         {
@@ -52,7 +68,7 @@ impl Stage {
         self.cursor.count()
     }
     pub fn blockers(&self) -> u64 {
-        self.cursor.blockers()
+        self.cursor.blockers() + self.adapter_blockers
     }
     pub fn deferred(&self) -> u64 {
         self.cursor.deferred()
@@ -72,6 +88,9 @@ impl Page {
     }
     pub fn validate(&self, m: &Manifest, s: &Stage) -> Result<()> {
         s.validate()?;
+        if let Some(adapter) = &self.adapter {
+            adapter.validate(&self.fact)?;
+        }
         s.cut.validate_cursor(&self.before)?;
         self.fact
             .validate_transition(&s.cut, &self.before, &self.after)?;
@@ -118,6 +137,8 @@ pub(super) fn begin(
         cursor,
         pages: 0,
         last_page: None,
+        adapter_rows: 0,
+        adapter_blockers: 0,
     });
     record.validate()?;
     Ok(record)
@@ -135,17 +156,38 @@ pub(super) fn next(
     }
     let (after, fact) = surfaces::read_one(c, key, &stage.cut, &stage.cursor, &mut |n| b.add(n))?;
     let cut_digest = pages::digest(&stage.cut)?;
-    let page = fact.map(|fact| Page {
-        role: Role::CommandSurfaces,
-        epoch: run.manifest.epoch,
-        run: run.manifest.run,
-        original_digest: stage.original_digest.clone(),
-        cut_digest,
-        previous: stage.last_page.clone(),
-        before: stage.cursor.clone(),
-        after: after.clone(),
-        fact,
-    });
+    let page = if let Some(fact) = fact {
+        let original = fact.adapter_original(c, key, &stage.cut, &mut |n| b.add(n))?;
+        let adapter = original
+            .map(|original| adapters::observe(c, key, &run.manifest, &fact, original, b))
+            .transpose()?;
+        if let Some(adapter) = &adapter {
+            stage.adapter_rows = stage
+                .adapter_rows
+                .checked_add(1)
+                .ok_or(Error::InvalidInput)?;
+            if adapter.blocked() {
+                stage.adapter_blockers = stage
+                    .adapter_blockers
+                    .checked_add(1)
+                    .ok_or(Error::InvalidInput)?;
+            }
+        }
+        Some(Page {
+            role: Role::CommandSurfaces,
+            epoch: run.manifest.epoch,
+            run: run.manifest.run,
+            original_digest: stage.original_digest.clone(),
+            cut_digest,
+            previous: stage.last_page.clone(),
+            before: stage.cursor.clone(),
+            after: after.clone(),
+            fact,
+            adapter,
+        })
+    } else {
+        None
+    };
     if let Some(page) = &page {
         if b.serialized(page)? > 256 * 1024 {
             return Err(Error::InvalidInput);

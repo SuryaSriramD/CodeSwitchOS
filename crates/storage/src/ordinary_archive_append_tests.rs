@@ -593,3 +593,130 @@ fn lifecycle_change_after_new_observation_refuses_first_publication() {
         RequestClaimInspection::UnusedAtRoot { .. }
     ));
 }
+
+#[test]
+fn append_intent_census_reader_authenticates_native_recipe_expected_refs_and_missing_original() {
+    use publication::blob_intent;
+    let p = Prepared::new();
+    let guards: Vec<_> = p
+        .changes
+        .iter()
+        .map(|v| ProjectionGuard {
+            key: v.key(),
+            expected_revision: v.expected_revision(),
+        })
+        .collect();
+    let core = Uuid::new_v4();
+    let gate = p.f.store.dispatch_guard().unwrap();
+    let name = format!(
+        "ordinary.archive.v1.blob-intent.{}.{}",
+        p.spec.project_id, p.spec.request_id
+    );
+    let command = format!(
+        "ordinary-archive-blob-intent:v1:{}:{}",
+        p.spec.project_id, p.spec.request_id
+    );
+    {
+        let c = p.f.store.lock().unwrap();
+        assert!(
+            blob_intent::read_in_charged(&c, &APP_KEY, &name, &command, &mut |_| Ok(()))
+                .unwrap()
+                .is_none()
+        );
+        assert!(
+            blob_intent::read_in_charged(&c, &APP_KEY, &name, &command, &mut |_| Err(
+                Error::InvalidInput
+            ))
+            .is_err()
+        );
+    }
+    for _ in 0..2 {
+        p.f.store
+            .retain_archive_append_blob_intent(
+                &gate,
+                &p.intent,
+                core,
+                1,
+                &p.record,
+                &p.changes,
+                &guards,
+                &p.spec.lifecycle_guard,
+            )
+            .unwrap();
+    }
+    assert!(matches!(
+        p.f.store
+            .inspect_request_claim(p.spec.project_id, p.spec.request_id)
+            .unwrap(),
+        RequestClaimInspection::UnusedAtRoot { .. }
+    ));
+    let c = p.f.store.lock().unwrap();
+    let before: u64 = c
+        .query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
+        .unwrap();
+    let mut bytes = 0;
+    let (record, result) = blob_intent::read_in_charged(&c, &APP_KEY, &name, &command, &mut |n| {
+        bytes += n;
+        Ok(())
+    })
+    .unwrap()
+    .unwrap();
+    assert_eq!(record.identity, p.record.identity);
+    assert_eq!(record.epoch, p.spec.epoch);
+    assert_eq!(result.revision, 1);
+    let expected: std::collections::BTreeMap<_, _> = p
+        .changes
+        .iter()
+        .filter_map(|v| v.body().map(|b| (b.hash.clone(), b.clone())))
+        .collect();
+    assert_eq!(
+        record.census_expected_blobs().unwrap(),
+        expected.into_values().collect::<Vec<_>>()
+    );
+    let mut remaining = bytes;
+    let mut charge = |n| {
+        remaining = remaining.checked_sub(n).ok_or(Error::InvalidInput)?;
+        Ok(())
+    };
+    assert!(
+        blob_intent::read_in_charged(&c, &APP_KEY, &name, &command, &mut charge)
+            .unwrap()
+            .is_some()
+    );
+    assert!(blob_intent::read_in_charged(&c, &APP_KEY, &name, &command, &mut charge).is_err());
+    assert!(blob_intent::read_in_charged(&c, &[17; 32], &name, &command, &mut |_| Ok(())).is_err());
+    assert_eq!(
+        before,
+        c.query_row::<u64, _, _>("SELECT count(*) FROM commands", [], |r| r.get(0))
+            .unwrap()
+    );
+    // The original P/public rows are gone while Q/private evidence survives.
+    // Neither this optional reader nor the native retry may infer absence.
+    c.execute("DELETE FROM data_inventory_references WHERE (record_kind='command' AND record_id=?1) OR (record_kind='projection' AND record_id=?2)",params![command,name]).unwrap();
+    c.execute("DELETE FROM data_inventory_records WHERE (record_kind='command' AND record_id=?1) OR (record_kind='projection' AND record_id=?2)",params![command,name]).unwrap();
+    c.execute(
+        "DELETE FROM data_inventory_commits WHERE command_id=?1",
+        [&command],
+    )
+    .unwrap();
+    c.execute("DELETE FROM commands WHERE command_id=?1", [&command])
+        .unwrap();
+    c.execute("DELETE FROM projections WHERE projection_key=?1", [&name])
+        .unwrap();
+    assert!(blob_intent::read_in_charged(&c, &APP_KEY, &name, &command, &mut |_| Ok(())).is_err());
+    drop(c);
+    assert!(p
+        .f
+        .store
+        .retain_archive_append_blob_intent(
+            &gate,
+            &p.intent,
+            core,
+            1,
+            &p.record,
+            &p.changes,
+            &guards,
+            &p.spec.lifecycle_guard
+        )
+        .is_err());
+}
