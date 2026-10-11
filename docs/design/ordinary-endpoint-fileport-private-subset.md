@@ -74,3 +74,22 @@ child lookup, notification receipt, and reference cleanup. Historical registered
 slot stage meanings remain unchanged. The three real probes each include the new
 isolation and teardown checks. Compilation and execution remain pending central
 review and an exact-candidate recorded run; this document claims no passing result.
+
+## First central run and diagnostic follow-up
+
+The first central run compiled this private-subset fixture. All three mechanism
+cases failed at the historical combined stage16 (encoded116041, including outer
+group-signal EPERM and exact original reap); the three existing diagnostic tests
+passed. The original log remains in
+`docs/verification/product-completion-20261008/compile-repairs-20261011/fileport-probe-1.log`.
+That combined result cannot distinguish a refused RPC, invalid output right, or
+an output equal to the original namespace. None reaches service registration or
+socket assertions, and none qualifies custody.
+
+The follow-up separates those outcomes, using fixed categories for bootstrap
+privilege refusal, kernel access refusal, unsupported/unavailable method, invalid
+destination, other RPC error, invalid right, and the original namespace returned
+instead of a child. Historical stage16 and earlier registered-slot stages retain
+their meanings. The follow-up performs the same single subset call and does not
+retry, choose another bootstrap server, register globally, change entitlements,
+or weaken assertions. Its native run is pending central scheduling.

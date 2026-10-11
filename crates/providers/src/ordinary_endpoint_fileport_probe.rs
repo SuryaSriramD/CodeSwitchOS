@@ -99,11 +99,19 @@ mod tests {
             95 => "receive timed out; child registration names differed",
             96 => "receive timed out; private child input or bootstrap observation failed",
             97 => "receive timed out; private child service lookup failed",
+            98 => "private subset RPC refused bootstrap privilege",
+            99 => "private subset RPC failed with another fixed error class",
+            100 => "private subset RPC returned no valid right",
+            101 => "private subset RPC returned the normal namespace right",
+            102 => "private subset RPC destination was invalid",
+            103 => "private subset RPC method was unavailable",
+            104 => "private subset RPC was unsupported",
+            105 => "private subset RPC refused kernel access",
             _ => "other fixed probe stage",
         }
     }
     fn diagnostic(result: i32) -> String {
-        if !(100000..198000).contains(&result) {
+        if !(100000..206000).contains(&result) {
             return stage_name(result).into();
         }
         let encoded = result - 100000;
@@ -182,6 +190,31 @@ mod tests {
         assert_eq!(diagnostic(197041), "receive timed out; private child service lookup failed; cleanup: retained original observed; group signal denied (EPERM); original reaped");
         // Old registered-slot evidence retains its old interpretation.
         assert!(diagnostic(192041).contains("inherited original service right was absent"));
+    }
+
+    #[test]
+    fn subset_rpc_and_returned_right_failures_remain_distinct_without_relabelling_history() {
+        for (code, expected) in [
+            (198041, "private subset RPC refused bootstrap privilege"),
+            (
+                199041,
+                "private subset RPC failed with another fixed error class",
+            ),
+            (200041, "private subset RPC returned no valid right"),
+            (
+                201041,
+                "private subset RPC returned the normal namespace right",
+            ),
+            (202041, "private subset RPC destination was invalid"),
+            (203041, "private subset RPC method was unavailable"),
+            (204041, "private subset RPC was unsupported"),
+            (205041, "private subset RPC refused kernel access"),
+        ] {
+            let value = diagnostic(code);
+            assert!(value.starts_with(expected));
+            assert!(value.ends_with("group signal denied (EPERM); original reaped"));
+        }
+        assert!(diagnostic(116041).starts_with("private bootstrap subset creation failed;"));
     }
 
     #[test]
