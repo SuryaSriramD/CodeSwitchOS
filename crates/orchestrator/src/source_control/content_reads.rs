@@ -257,3 +257,9 @@ pub use working_copies::{ScmWorkingCopies, ScmWorkingCopiesRead, ScmWorkingCopie
 #[path = "../source_control_history_read.rs"]
 mod history;
 pub use history::{ScmHistory, ScmHistoryRead, ScmHistoryRequest};
+
+#[path = "../source_control_repository_read.rs"]
+mod repository;
+pub use repository::{
+    ScmRepositoryRead, ScmRepositoryRequest, ScmRepositoryValue, ScmScoped, ScmWorktreeRecords,
+};

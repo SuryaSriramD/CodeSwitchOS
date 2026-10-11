@@ -591,3 +591,6 @@ mod worktree_reads;
 
 #[path = "native_activity_scm_history_read_tests.rs"]
 mod history_reads;
+
+#[path = "native_activity_scm_repository_read_tests.rs"]
+mod repository_reads;

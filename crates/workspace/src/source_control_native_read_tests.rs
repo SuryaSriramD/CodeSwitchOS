@@ -386,3 +386,6 @@ fn native_copy_catalog_keeps_original_first_from_every_selected_worktree() {
 
 #[path = "source_control_native_history_tests.rs"]
 mod history_tests;
+
+#[path = "source_control_native_commit_tests.rs"]
+mod commit_tests;

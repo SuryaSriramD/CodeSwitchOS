@@ -6,8 +6,8 @@ use super::{resources::Resources, *};
 use crate::DesktopRuntime;
 use codeswitch_orchestrator::source_control::{
     ProcessFreeScmRead, ScmDiff, ScmDiffRead, ScmDiffRequest, ScmHistory, ScmHistoryRead,
-    ScmHistoryRequest, ScmScope, ScmStatus, ScmStatusRead, ScmWorkingCopies, ScmWorkingCopiesRead,
-    ScmWorkingCopiesRequest,
+    ScmHistoryRequest, ScmRepositoryRead, ScmRepositoryRequest, ScmRepositoryValue, ScmScope,
+    ScmStatus, ScmStatusRead, ScmWorkingCopies, ScmWorkingCopiesRead, ScmWorkingCopiesRequest,
 };
 use std::{
     future::Future,
@@ -33,6 +33,7 @@ pub(crate) enum Request {
     Diff(ScmDiffRequest),
     WorkingCopies(ScmWorkingCopiesRequest),
     History(ScmHistoryRequest),
+    Repository(ScmRepositoryRequest),
 }
 impl Request {
     pub(crate) fn project(&self) -> Uuid {
@@ -41,6 +42,7 @@ impl Request {
             Self::Diff(r) => r.scope.expected_project_id,
             Self::WorkingCopies(r) => r.scope.expected_project_id,
             Self::History(r) => r.scope.expected_project_id,
+            Self::Repository(r) => r.scope().expected_project_id,
         }
     }
 }
@@ -49,12 +51,14 @@ enum Content {
     Diff(Box<ScmDiffRead>),
     WorkingCopies(Box<ScmWorkingCopiesRead>),
     History(Box<ScmHistoryRead>),
+    Repository(Box<ScmRepositoryRead>),
 }
 enum Delivered {
     Status(Box<ScmStatus>),
     Diff(Box<ScmDiff>),
     WorkingCopies(Box<ScmWorkingCopies>),
     History(Box<ScmHistory>),
+    Repository(Box<ScmRepositoryValue>),
 }
 // Constructed only at successful exact runtime/Store-guarded publication
 // consuming the original fixed process-free read proof.
@@ -158,6 +162,17 @@ pub(crate) async fn history(
     let task = original.retain_scm_read(runtime, Request::History(request))?;
     match task.spawn()?.await? {
         Delivered::History(value) => Ok(*value),
+        _ => Err(RECOVERY.into()),
+    }
+}
+pub(crate) async fn repository(
+    original: workbench::Original,
+    runtime: &Arc<Mutex<DesktopRuntime>>,
+    request: ScmRepositoryRequest,
+) -> Result<ScmRepositoryValue> {
+    let task = original.retain_scm_read(runtime, Request::Repository(request))?;
+    match task.spawn()?.await? {
+        Delivered::Repository(value) => Ok(*value),
         _ => Err(RECOVERY.into()),
     }
 }
@@ -365,6 +380,9 @@ impl Task {
         let service = resources.service();
         let session = resources.session();
         match &self.request {
+            Request::Repository(r) => service
+                .observe_source_control_repository(session, r)
+                .map(|value| Content::Repository(Box::new(value))),
             Request::Status(r) => service
                 .observe_source_control_status(session, r)
                 .map(|v| Content::Status(Box::new(v))),
@@ -459,6 +477,11 @@ impl Task {
         let service = resources.service();
         let session = resources.session();
         match content {
+            Content::Repository(value) => {
+                value.publish_process_free(service, session, |value, proof| {
+                    self.publish_value(Delivered::Repository(Box::new(value)), proof)
+                })
+            }
             Content::Status(value) => {
                 value.publish_process_free(service, session, |value, proof| {
                     self.publish_value(Delivered::Status(Box::new(value)), proof)

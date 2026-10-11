@@ -2,7 +2,7 @@
 //! working tree. Unknown creation keeps its intent for inspection, not retry.
 use super::*;
 use std::io::Write;
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ManagedWorktree {
     pub path: String,
