@@ -159,8 +159,8 @@ fn exact_fallback_receipts_retain_handle_before_release_and_retire_only_actual_j
     }
 }
 #[test]
-fn changed_core_abandoned_reply_and_missing_original_keep_recovery_resources() {
-    for mode in 0..3 {
+fn changed_core_abandoned_missing_and_panicking_replies_keep_recovery_resources() {
+    for mode in 0..4 {
         let f = Fixture::new();
         let request = if mode == 2 {
             let Request::Lookup(mut r) = f.lookup() else {
@@ -177,6 +177,7 @@ fn changed_core_abandoned_reply_and_missing_original_keep_recovery_resources() {
         *task.before_publish.lock().unwrap() = Some(Box::new(move || {
             entered.send(()).unwrap();
             wait.recv_timeout(Duration::from_secs(10)).unwrap();
+            assert_ne!(mode, 3, "injected original recovery worker panic");
         }));
         let reply = task.spawn().unwrap();
         observed.recv_timeout(Duration::from_secs(10)).unwrap();
