@@ -1,10 +1,14 @@
 # CodeSwitchOS — product decisions and delivery tracker
 
-Updated: 9 October 2026
+Updated: 11 October 2026
 
 **This is the central record of scope, decisions, implementation progress, open questions and verification.** Update this file when work starts, scope changes or evidence arrives. The [implementation plan](IMPLEMENTATION_PLAN.md) describes the design; dated records retain detailed test evidence. Source specifications are preserved. This tracker records decisions and outcomes, not private credentials or raw model reasoning.
 
 ## Current completion baseline
+
+Native attempt **99** completed all **13** selected scopes with unchanged source: **12 passed/one failed**, **667 native cases passed/one failed**. Formatting, strict workspace/all-target and capture Clippy, packaging, both signed-policy suites, storage census, archive codec, native Git orchestration, native activity, desktop Git and IDE checks passed. The workspace Git failure occurred while one fixture reused its repository after an intentionally uncertain timeout; the reviewed correction separates timeout and overflow repositories and retains every deadline and assertion. [Exact failed batch](docs/verification/product-completion-20261008/integrated-native-attempt99/result.json).
+
+The next integrated increment authenticates runtime policies against their original protected receipts; extends actual census stages through projection/resource, logical-search and anchored baseline membership; replaces four Git read IPC paths and fallback recovery with retained native workers; and adds native GitHub credential entry with original-request controls and the Settings interface. Specialist UI qualification passed **22** focused cases and type checking. New native code awaits combined qualification. No archive activation, accepting provider runtime, MCP transport, local beta or installed/public-distribution gate is closed by this integration. [Credential setup evidence](docs/verification/connections-reconstruction-20261011/result.json), [policy reconstruction](docs/verification/product-completion-20261008/reconstructed-runtime-policy-20261011/source-review.json).
 
 Native attempt **97** passed formatting with stable source, then strict Clippy found an unused in-memory Git inspection family after its final caller moved to native history. The obsolete, nonpersistent family is removed; its retention regression now uses the still-active recovery family with every ownership and non-retirement assertion preserved. All **11 later scopes were not run**. [Exact failure](docs/verification/product-completion-20261008/integrated-native-attempt97/result.json), [reviewed correction](docs/verification/product-completion-20261008/integrated-native-attempt97/repair-followup.json).
 
