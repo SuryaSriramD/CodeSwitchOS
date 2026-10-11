@@ -1,3 +1,5 @@
+import type { ExternalCredentialSetupApi } from "./external-credentials";
+export type { ExternalCredentialSetupApi, ExternalCredentialSetupView, ExternalCredentialSetupPhase } from "./external-credentials";
 export * from "./checkpoint-search";
 import type { CheckpointSearchApi } from "./checkpoint-search";
 export * from "./file-evidence";
@@ -897,6 +899,7 @@ export interface CoordinatorApi extends Partial<CheckpointSearchApi>, FileEviden
   searchEvidence(query: string): Promise<EvidenceEvent[]>;
   previewContext(request: ContextPreviewRequest): Promise<ContextPackage>;
   providerReadiness(): Promise<ProviderReadiness[]>;
+  externalCredentials: ExternalCredentialSetupApi | null;
   getConnections(): Promise<ConnectionRegistry>;
   inspectCodexRuntime(request: InspectCodexRuntimeRequest): Promise<RuntimeInspectionRecord>;
   getRuntimeInspection(request: InspectCodexRuntimeRequest): Promise<RuntimeInspectionRecord | null>;
