@@ -109,7 +109,7 @@ pub(crate) fn prepare(
     ticket.returned = true;
     Ok(task.view())
 }
-fn task(activity: &Arc<NativeActivity>, original: Uuid) -> Result<Arc<Task>> {
+pub(super) fn task(activity: &Arc<NativeActivity>, original: Uuid) -> Result<Arc<Task>> {
     activity
         .lock()?
         .external_credential_tasks
@@ -210,6 +210,55 @@ impl Task {
             return Err(UNAVAILABLE.into());
         }
         Ok(())
+    }
+    pub(super) fn validate_consent_sources(
+        &self,
+        runtime: &DesktopRuntime,
+        inner: &Inner,
+    ) -> Result<()> {
+        if self.control.stopped() || self.control.phase() != SetupPhase::Registered {
+            return Err(UNAVAILABLE.into());
+        }
+        if !Arc::ptr_eq(self.resources.service(), &runtime.service)
+            || !Arc::ptr_eq(self.resources.session(), &runtime.execution_session)
+            || !Arc::ptr_eq(self.resources.blobs(), &runtime.blobs)
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        super::runtime_inspection::same_leases(
+            self.resources.application_lock(),
+            &runtime._application_lock,
+        )?;
+        if inner.capture.is_some()
+            || !inner
+                .entries
+                .get(&(Family::ExternalCredentialSetup, self.original))
+                .is_some_and(|e| {
+                    e.generation == self.generation
+                        && e.attempted
+                        && matches!(e.state, State::Held | State::ReturnedRecoveryRequired)
+                })
+            || !inner
+                .resources
+                .get(&(Family::ExternalCredentialSetup, self.original))
+                .is_some_and(|r| Arc::ptr_eq(r, &self.resources))
+            || !inner
+                .external_credential_tasks
+                .get(&self.original)
+                .is_some_and(|t| std::ptr::eq(t.as_ref(), self))
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(())
+    }
+    pub(super) fn consent_source(
+        &self,
+    ) -> Result<codeswitch_orchestrator::external_connections::setup::ConsentSource> {
+        self.setup
+            .lock()
+            .map_err(|_| UNAVAILABLE)?
+            .consent_source()
+            .map_err(|_| UNAVAILABLE.into())
     }
     fn before_effect(&self) -> Result<()> {
         let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;

@@ -50,3 +50,49 @@ pub(crate) fn cancel_github_connection_setup(
 ) -> Result<(), String> {
     native::stop(&state.native_activity, original)
 }
+
+#[tauri::command]
+pub(crate) fn preview_github_project_consent(
+    state: State<'_, DesktopState>,
+    request: codeswitch_orchestrator::external_connections::grant::GrantSelection,
+) -> Result<crate::native_activity::external_grant::View, String> {
+    crate::native_activity::external_grant::prepare(&state.native_activity, request, || {
+        state.startup.runtime()
+    })
+}
+#[tauri::command]
+pub(crate) fn approve_github_project_consent(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+    digest: String,
+) -> Result<crate::native_activity::external_grant::View, String> {
+    crate::native_activity::external_grant::approve(&state.native_activity, original, &digest)
+}
+#[tauri::command]
+pub(crate) fn github_project_consent_status(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<crate::native_activity::external_grant::View, String> {
+    crate::native_activity::external_grant::status(&state.native_activity, original)
+}
+#[tauri::command]
+pub(crate) fn get_github_project_consents(
+    state: State<'_, DesktopState>,
+) -> Result<Vec<crate::native_activity::external_grant::View>, String> {
+    crate::native_activity::external_grant::list(&state.native_activity)
+}
+#[tauri::command]
+pub(crate) fn cancel_github_project_consent(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<(), String> {
+    crate::native_activity::external_grant::stop(&state.native_activity, original)
+}
+
+#[tauri::command]
+pub(crate) fn inspect_github_project_consent(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<crate::native_activity::external_grant::View, String> {
+    crate::native_activity::external_grant::inspect(&state.native_activity, original)
+}

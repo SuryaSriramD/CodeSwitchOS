@@ -8,6 +8,10 @@ use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scope {
+    ExternalProjectGrant {
+        original: Uuid,
+        project: Uuid,
+    },
     ExternalCredentialSetup {
         original: Uuid,
         connection: Uuid,
@@ -126,6 +130,9 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (Self::ExternalProjectGrant { original, project }, Family::ExternalProjectGrant) => {
+                !original.is_nil() && !project.is_nil()
+            }
             (
                 Self::ExternalCredentialSetup {
                     original,

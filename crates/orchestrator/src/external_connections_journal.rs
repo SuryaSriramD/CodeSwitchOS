@@ -40,7 +40,7 @@ pub(super) struct Record {
     pub binding: AccountBinding,
     pub state: AccountState,
 }
-fn key(connection: Uuid) -> String {
+pub(super) fn key(connection: Uuid) -> String {
     format!("external.connection.v1.{connection}")
 }
 fn command(request: Uuid, revision: u64) -> String {
