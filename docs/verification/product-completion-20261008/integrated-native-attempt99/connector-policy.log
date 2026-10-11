@@ -1,0 +1,37 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "connector_policy::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 8 tests
+test connector_policy::tests::domain_signature_and_compiled_trust_are_mandatory_without_key_nomination ... ok
+test connector_policy::tests::exact_adapter_digest_endpoint_time_and_disabled_policy_are_independent_refusals ... ok
+test connector_policy::tests::foreign_store_guard_and_replaced_signed_policy_identity_never_satisfy_original_binding ... ok
+test connector_policy::tests::lost_commit_reply_recovers_original_exact_document_without_any_new_write_or_project_grant ... ok
+test connector_policy::tests::missing_original_or_tampered_current_projection_never_means_an_unrestricted_policy ... ok
+test connector_policy::tests::missing_protected_original_or_private_footprint_refuses_every_policy_use_and_retry ... ok
+test connector_policy::tests::policy_disable_invalidates_queued_binding_but_keeps_exact_old_receipt_inspectable ... ok
+test connector_policy::tests::unknown_fields_noncanonical_duplicates_and_input_bounds_refuse_before_install ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 2142 filtered out; finished in 0.39s
+

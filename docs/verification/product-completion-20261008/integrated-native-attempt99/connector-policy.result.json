@@ -1,0 +1,27 @@
+{
+  "name": "connector-policy",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "connector_policy::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-11T17:34:21.347Z",
+  "finishedAt": "2026-10-11T17:34:22.332Z",
+  "durationMs": 985,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "4d17758a16359efcd50c6fa347453fa29ccae14e4eb585f0687bb88cf377af8e",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

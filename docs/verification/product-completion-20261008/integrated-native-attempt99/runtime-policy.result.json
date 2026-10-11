@@ -1,0 +1,27 @@
+{
+  "name": "runtime-policy",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "runtime_policy::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-11T17:34:18.838Z",
+  "finishedAt": "2026-10-11T17:34:21.344Z",
+  "durationMs": 2505,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "4be832440074f86a69bd4b816cb8d441c89f4aaf7a733c020cb07b9d39dde5e2",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

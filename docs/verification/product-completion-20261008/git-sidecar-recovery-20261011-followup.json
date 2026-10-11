@@ -1,0 +1,29 @@
+{
+  "reason": "Verified AppleDouble metadata only; real pack/index untouched. Observed after managed checkout creation.",
+  "entries": [
+    {
+      "source": ".git/objects/pack/._pack-05149c92c1a5ffca472ce89f176547166f541726.idx",
+      "preservedAt": ".git/codex-sidecar-recovery-20261011/pack-05149c92c1a5ffca472ce89f176547166f541726.idx.appledouble",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "source": ".git/objects/pack/._pack-72afa3083a1f664b2889dca33fc9d370edeb8b61.idx",
+      "preservedAt": ".git/codex-sidecar-recovery-20261011/pack-72afa3083a1f664b2889dca33fc9d370edeb8b61.idx.appledouble",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "source": ".git/objects/pack/._pack-9470c81217c81ed413f140e279b8b4820b74ded6.idx",
+      "preservedAt": ".git/codex-sidecar-recovery-20261011/pack-9470c81217c81ed413f140e279b8b4820b74ded6.idx.appledouble",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "source": ".git/objects/pack/._pack-ae2346455c6a71401f2d711ae376bcad9e1fd458.idx",
+      "preservedAt": ".git/codex-sidecar-recovery-20261011/pack-ae2346455c6a71401f2d711ae376bcad9e1fd458.idx.appledouble",
+      "bytes": 4096,
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "source": ".git/objects/pack/._pack-07a7d2a74fb6468205e545f196cb1aa489322614.idx",
+  "preservedAt": ".git/codex-sidecar-recovery-20261011/pack-07a7d2a74fb6468205e545f196cb1aa489322614.idx.appledouble",
+  "bytes": 4096,
+  "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+  "reason": "AppleDouble metadata was mistaken for a Git index. Preserve metadata outside pack discovery; real pack and index untouched."
+}
