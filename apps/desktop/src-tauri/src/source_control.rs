@@ -281,6 +281,23 @@ fn inspect_owned(
     Ok(operation)
 }
 
+pub(crate) fn inspect_recovery_request(
+    resources: &crate::native_activity::resources::Resources,
+    request: &crate::native_activity::scm_recovery::Request,
+    registry: &owners::Registry,
+) -> Result<Option<ScmOperation>, String> {
+    let owner = activity_backend(resources)?;
+    match request {
+        crate::native_activity::scm_recovery::Request::Existing(request) => owner
+            .service
+            .source_control_existing_request(&owner.session, request)
+            .map_err(|e| e.to_string()),
+        crate::native_activity::scm_recovery::Request::Lookup(request) => {
+            inspect_owned(&owner, request, registry)
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -404,22 +421,5 @@ mod tests {
                 .parent_count(),
             0
         );
-    }
-}
-
-pub(crate) fn inspect_recovery_request(
-    resources: &crate::native_activity::resources::Resources,
-    request: &crate::native_activity::scm_recovery::Request,
-    registry: &owners::Registry,
-) -> Result<Option<ScmOperation>, String> {
-    let owner = activity_backend(resources)?;
-    match request {
-        crate::native_activity::scm_recovery::Request::Existing(request) => owner
-            .service
-            .source_control_existing_request(&owner.session, request)
-            .map_err(|e| e.to_string()),
-        crate::native_activity::scm_recovery::Request::Lookup(request) => {
-            inspect_owned(&owner, request, registry)
-        }
     }
 }

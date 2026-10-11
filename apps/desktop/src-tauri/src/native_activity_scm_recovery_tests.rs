@@ -2,10 +2,7 @@ use super::*;
 use crate::native_activity::resources::tests::Fixture as Sources;
 use codeswitch_orchestrator::{Actor, Command, Operation};
 use codeswitch_workspace::source_control::ScmAction;
-use std::{
-    task::Wake,
-    time::{Duration, Instant},
-};
+use std::time::{Duration, Instant};
 struct Fixture {
     sources: Sources,
     _root: tempfile::TempDir,
@@ -100,13 +97,8 @@ impl Fixture {
         })
     }
 }
-struct Noop;
-impl Wake for Noop {
-    fn wake(self: Arc<Self>) {}
-}
 fn poll(reply: &mut Reply) -> Poll<Result<Option<ScmOperation>>> {
-    let wake = Waker::from(Arc::new(Noop));
-    Pin::new(reply).poll(&mut Context::from_waker(&wake))
+    Pin::new(reply).poll(&mut Context::from_waker(Waker::noop()))
 }
 fn finished(task: &Task) {
     let end = Instant::now() + Duration::from_secs(10);
