@@ -81,7 +81,7 @@ export function ExternalCredentialSetup({ api, browser }: { api: CoordinatorApi;
       {available && <div className="workspace-section-actions">
         <button className="button primary" disabled={row.phase !== "retained" || row.stopped || cache.attempted.has(row.original)} onClick={() => submit(row)}>Enter token on this Mac</button>
         <button className="button secondary" disabled={snapshot.pending.has(`status:${row.original}`)} onClick={() => { void run(`status:${row.original}`, async native => [await native.status(row.original)]); }}>Refresh setup status</button>
-        <button className="button secondary" disabled={row.stopped} onClick={() => stop(row)}>Stop setup</button>
+        <button className="button secondary" onClick={() => stop(row)}>{row.stopped ? "Request Stop again" : "Stop setup"}</button>
       </div>}
     </article>)}
   </section>;

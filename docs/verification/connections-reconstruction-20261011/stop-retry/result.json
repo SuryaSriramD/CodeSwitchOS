@@ -1,0 +1,11 @@
+{
+  "scope": "Focused source UI regression; no native or installed qualification",
+  "command": "apps/desktop/node_modules/.bin/vitest run --root apps/desktop src/ExternalCredentialSetup.test.tsx",
+  "status": "passed",
+  "files": 1,
+  "tests": 8,
+  "sourceSha256After": {
+    "apps/desktop/src/ExternalCredentialSetup.tsx": "7339a151ecfdb967f7add6527752482c3f0c93c3f24c4ff416e401c0c09a980d",
+    "apps/desktop/src/ExternalCredentialSetup.test.tsx": "dfab943fc189d04b28f718893b79b8ce187789b5a0b65432a3901e3b6169490f"
+  }
+}
