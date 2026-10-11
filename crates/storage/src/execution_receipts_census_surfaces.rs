@@ -59,6 +59,7 @@ pub(crate) enum Relation {
     Protected,
     ContinuityOnly,
     Anchor,
+    Baseline,
     MissingOriginal,
     MissingReceipt,
     BaselineOrUnknownPrivate,
@@ -78,7 +79,10 @@ impl Fact {
     fn blocked(&self) -> bool {
         !matches!(
             self.relation,
-            Relation::Protected | Relation::Anchor | Relation::DeferredInventory
+            Relation::Protected
+                | Relation::Anchor
+                | Relation::Baseline
+                | Relation::DeferredInventory
         )
     }
     pub(crate) fn validate_transition(
@@ -417,28 +421,27 @@ fn relation(
     if selected.primary.as_ref().is_some_and(|p| p != &primary) {
         return Err(Error::IntegrityFailed);
     }
-    if command == ANCHOR_COMMAND {
-        let (_, anchor_digest) = anchor_charged(c, key, charge)?;
-        if anchor_digest != cut.chain.anchor_digest || primary != ANCHOR {
+    if private_command(command) {
+        let control = controls::authenticate(c, key, &cut.chain, &primary, command, charge)?;
+        if matches!(
+            &control,
+            controls::Control::Anchor
+                | controls::Control::BaselinePage
+                | controls::Control::Protected(_)
+        ) && !public_proof(c, command, &primary, charge)?
+        {
             return Err(Error::IntegrityFailed);
         }
-        return Ok((Relation::Anchor, None));
+        return Ok(match control {
+            controls::Control::Anchor => (Relation::Anchor, None),
+            controls::Control::BaselinePage => (Relation::Baseline, None),
+            controls::Control::Protected(proof) => (Relation::Protected, Some(proof)),
+            controls::Control::Unresolved => (Relation::BaselineOrUnknownPrivate, None),
+            controls::Control::MissingOriginal => (Relation::MissingOriginal, None),
+            controls::Control::MissingReceipt => (Relation::MissingReceipt, None),
+        });
     }
-    let q = if command.starts_with(RECEIPT_PREFIX) {
-        command.clone()
-    } else if let Some(suffix) = command
-        .strip_prefix("execution-continuity:footprint:v1:")
-        .or_else(|| command.strip_prefix("execution-continuity:content:v1:"))
-    {
-        if !hash(suffix) {
-            return Err(Error::IntegrityFailed);
-        }
-        format!("{RECEIPT_PREFIX}{suffix}")
-    } else if private_command(command) {
-        return Ok((Relation::BaselineOrUnknownPrivate, None));
-    } else {
-        receipt_command(command)
-    };
+    let q = receipt_command(command);
     charge(512)?;
     if !c.query_row(
         "SELECT EXISTS(SELECT 1 FROM commands WHERE command_id=?1)",
