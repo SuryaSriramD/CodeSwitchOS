@@ -112,9 +112,7 @@ fn primary_command_event_shared_references_match_authenticated_owners_in_both_di
         6
     );
     assert!(facts.iter().any(|v| v["relation"] == "ownControlPending"));
-    assert!(facts
-        .iter()
-        .any(|v| v["relation"] == "privateControlPending"));
+    assert!(facts.iter().any(|v| v["relation"] == "protectedAnchor"));
     assert_eq!(f.counts(), before);
 }
 #[test]

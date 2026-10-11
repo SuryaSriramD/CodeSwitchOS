@@ -59,6 +59,7 @@ pub(crate) struct Cursor {
 #[serde(rename_all = "camelCase")]
 pub(crate) enum Relation {
     Protected,
+    ProtectedAnchor,
     MissingRecord,
     MissingInventory,
     OwnControlPending,
@@ -80,7 +81,10 @@ impl Fact {
     fn blocked(&self) -> bool {
         !matches!(
             self.relation,
-            Relation::Protected | Relation::OwnControlPending | Relation::PrivateControlPending
+            Relation::Protected
+                | Relation::ProtectedAnchor
+                | Relation::OwnControlPending
+                | Relation::PrivateControlPending
         )
     }
     pub(crate) fn validate_transition(
@@ -364,6 +368,28 @@ fn relation(
         |r| r.get::<_, bool>(0),
     )? {
         return Ok((Relation::MissingOriginal, None));
+    }
+    if private_command(&origin) {
+        charge(512)?;
+        let primary: String = c.query_row(
+            "SELECT projection_key FROM commands WHERE command_id=?1",
+            [&origin],
+            |r| bounded(r, 0, 256),
+        )?;
+        let control = controls::authenticate(c, key, &cut.chain, &primary, &origin, charge)?;
+        if matches!(
+            &control,
+            controls::Control::Anchor | controls::Control::Protected(_)
+        ) {
+            inventory::census_relations::authenticate(c, kind, &selected.locator, &origin, charge)?;
+        }
+        return Ok(match control {
+            controls::Control::Anchor => (Relation::ProtectedAnchor, None),
+            controls::Control::Protected(proof) => (Relation::Protected, Some(proof)),
+            controls::Control::Unresolved => (Relation::PrivateControlPending, None),
+            controls::Control::MissingOriginal => (Relation::MissingOriginal, None),
+            controls::Control::MissingReceipt => (Relation::MissingReceipt, None),
+        });
     }
     let q = receipt_command(&origin);
     charge(512)?;
