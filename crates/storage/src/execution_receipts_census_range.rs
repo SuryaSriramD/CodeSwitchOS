@@ -444,3 +444,6 @@ pub(crate) mod search;
 
 #[path = "execution_receipts_census_projection_resources.rs"]
 pub(crate) mod projection_resources;
+
+#[path = "execution_receipts_census_controls.rs"]
+pub(crate) mod controls;
