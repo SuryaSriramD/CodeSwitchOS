@@ -1,18 +1,17 @@
-//! Retained native local-consent requests. No network/session/credential effect.
-use super::{
-    resources::{Resources, Scope},
-    *,
-};
+//! Retained original native local-consent workers. No network or credential effect.
+use super::{resources::Resources, *};
 use crate::DesktopRuntime;
 use codeswitch_orchestrator::external_connections::grant::{
     GrantOwner, GrantPreview, GrantSelection, GrantState, GrantStop, NativeGrantAllocation,
 };
 use serde::Serialize;
-use std::sync::{
-    atomic::{AtomicBool, AtomicU8, Ordering},
-    Weak,
+use std::{
+    sync::{
+        atomic::{AtomicBool, AtomicU8, Ordering},
+        mpsc, Weak,
+    },
+    thread::JoinHandle,
 };
-
 #[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub(crate) enum Phase {
@@ -51,37 +50,84 @@ pub(crate) struct Task {
     preview: Mutex<Option<GrantPreview>>,
     phase: AtomicU8,
     original_commit_observed: AtomicBool,
+    workers: Mutex<Workers>,
+    #[cfg(test)]
+    before_work: Mutex<Option<Box<dyn FnOnce() + Send>>>,
 }
-pub(crate) fn prepare(
-    activity: &Arc<NativeActivity>,
-    selection: GrantSelection,
-    runtime: impl FnOnce() -> Result<Arc<Mutex<DesktopRuntime>>>,
-) -> Result<View> {
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Stage {
+    Preview,
+    Approval,
+    Inspection,
+}
+enum Outcome {
+    Preview(GrantPreview),
+    Approval(GrantPreview),
+    Inspection(bool),
+}
+#[derive(Default)]
+struct Slot {
+    original: Option<Uuid>,
+    attempted: bool,
+    handle: Option<JoinHandle<Result<Outcome>>>,
+    joined: bool,
+    pending: Option<Result<Outcome>>,
+}
+#[derive(Default)]
+struct Workers {
+    preview: Slot,
+    approval: Slot,
+    inspection: Slot,
+    retired_inspections: u64,
+}
+impl Workers {
+    fn slot(&mut self, stage: Stage) -> &mut Slot {
+        match stage {
+            Stage::Preview => &mut self.preview,
+            Stage::Approval => &mut self.approval,
+            Stage::Inspection => &mut self.inspection,
+        }
+    }
+}
+pub(crate) fn prepare(activity: &Arc<NativeActivity>, selection: GrantSelection) -> Result<View> {
+    let task = retain(activity, selection)?;
+    task.start(activity, Stage::Preview, None)?;
+    Ok(task.view())
+}
+fn retain(activity: &Arc<NativeActivity>, selection: GrantSelection) -> Result<Arc<Task>> {
     let allocation = NativeGrantAllocation::new(selection).map_err(|_| UNAVAILABLE)?;
     let original = allocation.original();
     let project = allocation.project();
     let setup_original = allocation.setup_original();
     let control = allocation.stop();
-    let setup = external_credential::task(activity, setup_original)?;
-    let mut ticket = activity.admit(Family::ExternalProjectGrant, original)?;
-    activity
-        .external_grant_controls
-        .lock()
-        .map_err(|_| UNAVAILABLE)?
-        .insert(original, control.clone());
-    let runtime = runtime()?;
-    let resources =
-        ticket.bind_runtime(&runtime, Scope::ExternalProjectGrant { original, project })?;
-    ticket.begin()?;
+    // Reuse original native setup custody. IPC does not wait for startup/runtime,
+    // Store, a repository, or a worker. All potentially blocking work runs below.
+    let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+    if inner.capture.is_some()
+        || inner.entries.len() >= LIMIT
+        || inner.external_grant_tasks.len() >= 32
+        || inner
+            .entries
+            .contains_key(&(Family::ExternalProjectGrant, original))
+    {
+        return Err(UNAVAILABLE.into());
+    }
+    let setup = inner
+        .external_credential_tasks
+        .get(&setup_original)
+        .cloned()
+        .ok_or(UNAVAILABLE)?;
+    let (runtime, resources) = setup.consent_resources(original, project)?;
+    let generation = next(&mut inner)?;
     let task = Arc::new(Task {
         original,
         setup_original,
         project,
-        generation: ticket.generation,
-        runtime: Arc::downgrade(&runtime),
-        resources,
+        generation,
+        runtime,
+        resources: Arc::clone(&resources),
         setup,
-        control,
+        control: control.clone(),
         owner: Mutex::new(Owner {
             allocation: Some(allocation),
             grant: None,
@@ -89,61 +135,70 @@ pub(crate) fn prepare(
         preview: Mutex::new(None),
         phase: AtomicU8::new(Phase::Retained as u8),
         original_commit_observed: AtomicBool::new(false),
+        workers: Mutex::new(Workers::default()),
+        #[cfg(test)]
+        before_work: Mutex::new(None),
     });
-    {
-        let mut inner = activity.lock()?;
-        if inner.capture.is_some()
-            || !ticket.exact(&mut inner)?.attempted
-            || inner.external_grant_tasks.contains_key(&original)
-        {
-            return Err(UNAVAILABLE.into());
-        }
-        next(&mut inner)?;
-        inner
-            .external_grant_tasks
-            .insert(original, Arc::clone(&task));
-    }
-    ticket.returned = true;
-    // The retained original exists before any preview Store/root observation.
-    if task.prepare_once(activity).is_err() {
-        task.phase
-            .store(Phase::RecoveryRequired as u8, Ordering::Release);
-        return Err(UNAVAILABLE.into());
-    }
-    Ok(task.view())
+    activity
+        .external_grant_controls
+        .lock()
+        .map_err(|_| UNAVAILABLE)?
+        .insert(original, control);
+    inner.entries.insert(
+        (Family::ExternalProjectGrant, original),
+        Entry {
+            family: Family::ExternalProjectGrant,
+            original,
+            generation,
+            state: State::Held,
+            attempted: true,
+        },
+    );
+    inner
+        .resources
+        .insert((Family::ExternalProjectGrant, original), resources);
+    inner
+        .external_grant_tasks
+        .insert(original, Arc::clone(&task));
+    drop(inner);
+    Ok(task)
 }
 fn task(activity: &NativeActivity, original: Uuid) -> Result<Arc<Task>> {
     activity
-        .lock()?
+        .inner
+        .try_lock()
+        .map_err(|_| UNAVAILABLE)?
         .external_grant_tasks
         .get(&original)
         .cloned()
         .ok_or_else(|| UNAVAILABLE.into())
 }
 pub(crate) fn status(activity: &NativeActivity, original: Uuid) -> Result<View> {
-    Ok(task(activity, original)?.view())
+    let task = task(activity, original)?;
+    task.advance(activity);
+    Ok(task.view())
 }
 pub(crate) fn list(activity: &NativeActivity) -> Result<Vec<View>> {
     let tasks: Vec<_> = activity
-        .lock()?
+        .inner
+        .try_lock()
+        .map_err(|_| UNAVAILABLE)?
         .external_grant_tasks
         .values()
         .cloned()
         .collect();
-    Ok(tasks.iter().map(|t| t.view()).collect())
+    Ok(tasks
+        .iter()
+        .map(|task| {
+            task.advance(activity);
+            task.view()
+        })
+        .collect())
 }
-pub(crate) fn inspect(activity: &NativeActivity, original: Uuid) -> Result<View> {
+pub(crate) fn inspect(activity: &Arc<NativeActivity>, original: Uuid) -> Result<View> {
     let task = task(activity, original)?;
-    let owner = task.owner.lock().map_err(|_| UNAVAILABLE)?;
-    let committed = owner
-        .grant
-        .as_ref()
-        .ok_or(UNAVAILABLE)?
-        .inspect_original()
-        .map_err(|_| UNAVAILABLE)?;
-    if committed {
-        task.original_commit_observed.store(true, Ordering::Release);
-    }
+    task.advance(activity);
+    task.start(activity, Stage::Inspection, None)?;
     Ok(task.view())
 }
 pub(crate) fn stop(activity: &NativeActivity, original: Uuid) -> Result<()> {
@@ -157,17 +212,194 @@ pub(crate) fn stop(activity: &NativeActivity, original: Uuid) -> Result<()> {
         .stop();
     Ok(())
 }
-pub(crate) fn approve(activity: &NativeActivity, original: Uuid, digest: &str) -> Result<View> {
-    let task = task(activity, original)?;
-    if task.approve_once(activity, digest).is_err() {
-        task.phase
-            .store(Phase::RecoveryRequired as u8, Ordering::Release);
+pub(crate) fn approve(
+    activity: &Arc<NativeActivity>,
+    original: Uuid,
+    digest: &str,
+) -> Result<View> {
+    if digest.len() != 64
+        || !digest
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
         return Err(UNAVAILABLE.into());
+    }
+    let task = task(activity, original)?;
+    task.advance(activity);
+    if task.phase.load(Ordering::Acquire) == Phase::Preview as u8 {
+        task.start(activity, Stage::Approval, Some(digest.to_owned()))?;
     }
     Ok(task.view())
 }
 impl Task {
+    fn start(
+        self: &Arc<Self>,
+        activity: &Arc<NativeActivity>,
+        stage: Stage,
+        digest: Option<String>,
+    ) -> Result<()> {
+        let mut workers = self.workers.try_lock().map_err(|_| UNAVAILABLE)?;
+        // A repeated explicit inspection may allocate a fresh bounded read-only poll
+        // only after the preceding exact handle joined and its observation published.
+        if stage == Stage::Inspection
+            && workers.inspection.attempted
+            && workers.inspection.joined
+            && workers.inspection.pending.is_none()
+        {
+            workers.retired_inspections = workers
+                .retired_inspections
+                .checked_add(1)
+                .ok_or(UNAVAILABLE)?;
+            workers.inspection = Slot::default();
+        }
+        let slot = workers.slot(stage);
+        if slot.attempted {
+            return Ok(());
+        }
+        let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+        self.exact(&inner)?;
+        if stage != Stage::Inspection && (inner.capture.is_some() || self.control.stopped()) {
+            return Err(UNAVAILABLE.into());
+        }
+        if stage == Stage::Inspection
+            && self.phase.load(Ordering::Acquire) == Phase::Preparing as u8
+        {
+            return Ok(());
+        }
+        slot.attempted = true;
+        slot.original = Some(Uuid::new_v4());
+        if stage != Stage::Inspection {
+            self.phase.store(
+                if stage == Stage::Preview {
+                    Phase::Preparing
+                } else {
+                    Phase::Approving
+                } as u8,
+                Ordering::Release,
+            );
+        }
+        let (release, wait) = mpsc::sync_channel(1);
+        let task = Arc::clone(self);
+        let activity = Arc::clone(activity);
+        let spawn = std::thread::Builder::new()
+            .name("codeswitch-consent-original".into())
+            .spawn(move || {
+                wait.recv().map_err(|_| UNAVAILABLE)?;
+                std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    #[cfg(test)]
+                    {
+                        let before = task.before_work.lock().unwrap().take();
+                        if let Some(before) = before {
+                            before();
+                        }
+                    }
+                    match stage {
+                        Stage::Preview => task.prepare_once(&activity).map(Outcome::Preview),
+                        Stage::Approval => task
+                            .approve_once(&activity, digest.as_deref().ok_or(UNAVAILABLE)?)
+                            .map(Outcome::Approval),
+                        Stage::Inspection => task.inspect_once().map(Outcome::Inspection),
+                    }
+                }))
+                .unwrap_or_else(|_| Err(UNAVAILABLE.into()))
+            });
+        match spawn {
+            Ok(handle) => slot.handle = Some(handle),
+            Err(_) => {
+                if stage != Stage::Inspection {
+                    self.phase
+                        .store(Phase::RecoveryRequired as u8, Ordering::Release);
+                }
+                return Err(UNAVAILABLE.into());
+            }
+        }
+        // Retain the actual handle before releasing the only start latch.
+        release.try_send(()).map_err(|_| UNAVAILABLE)?;
+        Ok(())
+    }
+    fn exact(&self, inner: &Inner) -> Result<()> {
+        if !inner
+            .entries
+            .get(&(Family::ExternalProjectGrant, self.original))
+            .is_some_and(|e| {
+                e.generation == self.generation && e.attempted && e.state == State::Held
+            })
+            || !inner
+                .resources
+                .get(&(Family::ExternalProjectGrant, self.original))
+                .is_some_and(|r| Arc::ptr_eq(r, &self.resources))
+            || !inner
+                .external_grant_tasks
+                .get(&self.original)
+                .is_some_and(|t| std::ptr::eq(t.as_ref(), self))
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(())
+    }
+    fn advance(&self, activity: &NativeActivity) {
+        let Ok(mut workers) = self.workers.try_lock() else {
+            return;
+        };
+        for stage in [Stage::Preview, Stage::Approval, Stage::Inspection] {
+            let slot = workers.slot(stage);
+            if slot.handle.as_ref().is_some_and(JoinHandle::is_finished) {
+                if let Some(handle) = slot.handle.take() {
+                    slot.pending = Some(handle.join().unwrap_or_else(|_| Err(UNAVAILABLE.into())));
+                    slot.joined = true;
+                }
+            }
+        }
+        let Ok(inner) = activity.inner.try_lock() else {
+            return;
+        };
+        if self.exact(&inner).is_err() {
+            return;
+        }
+        // Publish metadata only after consuming the exact original finished handle.
+        // This never settles native resources or constructs any execution authority.
+        for stage in [Stage::Preview, Stage::Approval, Stage::Inspection] {
+            let slot = workers.slot(stage);
+            if !slot.joined || slot.original.is_none_or(|id| id.is_nil()) {
+                continue;
+            }
+            if let Some(result) = slot.pending.take() {
+                match result {
+                    Ok(Outcome::Preview(preview)) => {
+                        let mut saved = self.preview.lock().unwrap_or_else(|p| p.into_inner());
+                        *saved = Some(preview);
+                        self.phase.store(Phase::Preview as u8, Ordering::Release);
+                    }
+                    Ok(Outcome::Approval(preview)) => {
+                        let mut saved = self.preview.lock().unwrap_or_else(|p| p.into_inner());
+                        *saved = Some(preview);
+                        self.phase.store(Phase::Approved as u8, Ordering::Release);
+                    }
+                    Ok(Outcome::Inspection(committed)) => {
+                        if committed {
+                            self.original_commit_observed.store(true, Ordering::Release);
+                        }
+                    }
+                    Err(_) => {
+                        self.phase
+                            .store(Phase::RecoveryRequired as u8, Ordering::Release);
+                    }
+                }
+            }
+        }
+    }
+    fn inspect_once(&self) -> Result<bool> {
+        self.owner
+            .lock()
+            .map_err(|_| UNAVAILABLE)?
+            .grant
+            .as_ref()
+            .ok_or(UNAVAILABLE)?
+            .inspect_original()
+            .map_err(|_| UNAVAILABLE.into())
+    }
     fn view(&self) -> View {
+        let preview = self.preview.lock().unwrap_or_else(|p| p.into_inner());
         let phase = match self.phase.load(Ordering::Acquire) {
             0 => Phase::Retained,
             1 => Phase::Preparing,
@@ -183,11 +415,7 @@ impl Task {
             phase,
             stopped: self.control.stopped(),
             original_commit_observed: self.original_commit_observed.load(Ordering::Acquire),
-            preview: self
-                .preview
-                .lock()
-                .unwrap_or_else(|p| p.into_inner())
-                .clone(),
+            preview: preview.clone(),
         }
     }
     fn validate(&self, runtime: &DesktopRuntime, inner: &Inner) -> Result<()> {
@@ -219,15 +447,7 @@ impl Task {
         )?;
         self.setup.validate_consent_sources(runtime, inner)
     }
-    fn prepare_once(&self, activity: &NativeActivity) -> Result<()> {
-        self.phase
-            .compare_exchange(
-                Phase::Retained as u8,
-                Phase::Preparing as u8,
-                Ordering::AcqRel,
-                Ordering::Acquire,
-            )
-            .map_err(|_| UNAVAILABLE)?;
+    fn prepare_once(&self, activity: &NativeActivity) -> Result<GrantPreview> {
         let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
         let runtime = runtime.lock().map_err(|_| UNAVAILABLE)?;
         {
@@ -242,24 +462,9 @@ impl Task {
         owner.grant = Some(grant);
         let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
         self.validate(&runtime, &inner)?;
-        *self.preview.lock().map_err(|_| UNAVAILABLE)? =
-            owner.grant.as_ref().map(GrantOwner::preview);
-        self.phase.store(Phase::Preview as u8, Ordering::Release);
-        Ok(())
+        Ok(owner.grant.as_ref().ok_or(UNAVAILABLE)?.preview())
     }
-    fn approve_once(&self, activity: &NativeActivity, digest: &str) -> Result<()> {
-        if self
-            .phase
-            .compare_exchange(
-                Phase::Preview as u8,
-                Phase::Approving as u8,
-                Ordering::AcqRel,
-                Ordering::Acquire,
-            )
-            .is_err()
-        {
-            return Ok(());
-        }
+    fn approve_once(&self, activity: &NativeActivity, digest: &str) -> Result<GrantPreview> {
         let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
         let runtime = runtime.lock().map_err(|_| UNAVAILABLE)?;
         let mut owner = self.owner.lock().map_err(|_| UNAVAILABLE)?;
@@ -272,9 +477,7 @@ impl Task {
         if preview.state != GrantState::Approved {
             return Err(UNAVAILABLE.into());
         }
-        *self.preview.lock().map_err(|_| UNAVAILABLE)? = Some(preview);
-        self.phase.store(Phase::Approved as u8, Ordering::Release);
-        Ok(())
+        Ok(preview)
     }
 }
 

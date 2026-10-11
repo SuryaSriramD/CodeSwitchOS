@@ -56,9 +56,7 @@ pub(crate) fn preview_github_project_consent(
     state: State<'_, DesktopState>,
     request: codeswitch_orchestrator::external_connections::grant::GrantSelection,
 ) -> Result<crate::native_activity::external_grant::View, String> {
-    crate::native_activity::external_grant::prepare(&state.native_activity, request, || {
-        state.startup.runtime()
-    })
+    crate::native_activity::external_grant::prepare(&state.native_activity, request)
 }
 #[tauri::command]
 pub(crate) fn approve_github_project_consent(
