@@ -221,7 +221,7 @@ impl Task {
         let mut slot = self.slot.lock().map_err(|_| UNAVAILABLE)?;
         let mut ledger = owner.lock()?;
         self.exact(&ledger)?;
-        if slot.attempted || self.cancelled.load(Ordering::Acquire) {
+        if ledger.capture.is_some() || slot.attempted || self.cancelled.load(Ordering::Acquire) {
             return Err(UNAVAILABLE.into());
         }
         slot.attempted = true;
@@ -233,7 +233,8 @@ impl Task {
                 .name("scm-recovery-original".into())
                 .spawn(move || {
                     let result = if wait.recv().is_ok() {
-                        task.run()
+                        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| task.run()))
+                            .unwrap_or_else(|_| Err(UNAVAILABLE.into()))
                     } else {
                         Err(UNAVAILABLE.into())
                     };
@@ -312,9 +313,9 @@ impl Task {
             Ok(Some(wake)) => wakes.push(wake),
             Ok(None) => {}
             Err(error) => {
+                slot.published = false;
                 if slot.reply.is_none() && !slot.consumed && !self.cancelled.load(Ordering::Acquire)
                 {
-                    slot.published = false;
                     slot.reply = Some(Err(error));
                 }
             }
