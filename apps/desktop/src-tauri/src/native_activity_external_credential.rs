@@ -177,12 +177,10 @@ impl Task {
             original_thread_joined: None,
         }
     }
-    fn before_effect(&self) -> Result<()> {
+    fn validate_sources(&self, runtime: &DesktopRuntime, inner: &Inner) -> Result<()> {
         if self.control.stopped() || self.returned.load(Ordering::Acquire) {
             return Err(UNAVAILABLE.into());
         }
-        let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
-        let runtime = runtime.lock().map_err(|_| UNAVAILABLE)?;
         if !Arc::ptr_eq(self.resources.service(), &runtime.service)
             || !Arc::ptr_eq(self.resources.session(), &runtime.execution_session)
             || !Arc::ptr_eq(self.resources.blobs(), &runtime.blobs)
@@ -193,8 +191,6 @@ impl Task {
             self.resources.application_lock(),
             &runtime._application_lock,
         )?;
-        let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
-        let inner = activity.lock()?;
         if inner.capture.is_some()
             || !inner
                 .entries
@@ -214,6 +210,28 @@ impl Task {
             return Err(UNAVAILABLE.into());
         }
         Ok(())
+    }
+    fn with_sources<T>(&self, effect: impl FnOnce() -> Result<T>) -> Result<T> {
+        let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
+        let runtime = runtime.lock().map_err(|_| UNAVAILABLE)?;
+        let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
+        let inner = activity.lock()?;
+        self.validate_sources(&runtime, &inner)?;
+        // Both original application leases and current source/closed-admission
+        // gates remain held through this private fixed call. Stop is independent.
+        effect()
+    }
+    fn before_effect(&self) -> Result<()> {
+        self.with_sources(|| Ok(()))
+    }
+    fn add_native_credential(&self) -> Result<()> {
+        self.with_sources(|| {
+            self.setup
+                .lock()
+                .map_err(|_| UNAVAILABLE)?
+                .add_native_credential()
+                .map_err(|_| UNAVAILABLE.into())
+        })
     }
     fn start(
         self: &Arc<Self>,
@@ -271,11 +289,7 @@ impl Task {
             .retain_entry(entered)
             .map_err(|_| UNAVAILABLE)?;
         self.before_effect()?;
-        self.setup
-            .lock()
-            .map_err(|_| UNAVAILABLE)?
-            .add_native_credential()
-            .map_err(|_| UNAVAILABLE)?;
+        self.add_native_credential()?;
         self.before_effect()?;
         self.setup
             .lock()

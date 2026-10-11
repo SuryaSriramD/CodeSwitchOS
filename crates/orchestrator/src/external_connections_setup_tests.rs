@@ -175,3 +175,42 @@ fn stop_does_not_wait_for_store_dispatch_or_setup_custody() {
     worker.join().unwrap();
     assert_eq!(result.unwrap(), true);
 }
+
+#[test]
+fn native_add_boundary_holds_actual_core_gate_but_stop_stays_independent() {
+    let f = Fixture::new();
+    let mut setup = f.setup();
+    let permit = setup.begin_entry().unwrap();
+    setup
+        .retain_entry(
+            permit
+                .enter(Zeroizing::new(b"synthetic_token".to_vec()))
+                .unwrap(),
+        )
+        .unwrap();
+    let service = Arc::clone(&f.service);
+    let stop = setup.control();
+    let (begin, begun) = std::sync::mpsc::channel();
+    let (finished, completion) = std::sync::mpsc::channel();
+    let worker = std::thread::spawn(move || {
+        begun.recv().unwrap();
+        finished
+            .send(service.begin_execution_lifecycle().is_ok())
+            .unwrap();
+    });
+    let result = setup.add_with_boundary(|_| {
+        begin.send(()).unwrap();
+        assert!(completion
+            .recv_timeout(std::time::Duration::from_millis(100))
+            .is_err());
+        stop.stop();
+        assert!(stop.stopped());
+        Ok(ExternalCredentialCompletion::StoppedBeforeCall)
+    });
+    assert!(result.is_err());
+    assert!(completion
+        .recv_timeout(std::time::Duration::from_secs(5))
+        .unwrap());
+    worker.join().unwrap();
+    assert!(setup.register().is_err());
+}

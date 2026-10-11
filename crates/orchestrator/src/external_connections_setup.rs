@@ -258,21 +258,38 @@ impl CredentialSetup {
         Ok(())
     }
     pub fn add_native_credential(&mut self) -> Result<()> {
-        self.current()?;
-        if self.control().phase() != SetupPhase::CredentialRetained {
+        self.add_with_boundary(NativeExternalCredential::attempt_add)
+    }
+    // Private fixed production boundary; the only production caller is above.
+    // Fixture callbacks exercise the held gate without invoking user Keychain.
+    fn add_with_boundary(
+        &mut self,
+        add: impl FnOnce(
+            &mut NativeExternalCredential,
+        ) -> std::result::Result<
+            ExternalCredentialCompletion,
+            codeswitch_storage::external_credential::ExternalCredentialError,
+        >,
+    ) -> Result<()> {
+        let service = Arc::clone(&self.service);
+        let gate = service.store.dispatch_guard().map_err(persistence)?;
+        self.control().available()?;
+        journal::current_core(&service, &gate, &self.core)?;
+        if self.control().phase() != SetupPhase::CredentialRetained
+            || journal::latest(&service, &gate, self.allocation.binding.connection)?.as_ref()
+                != self.intent.as_ref().map(|intent| &intent.record)
+        {
             return Err(unavailable());
         }
         self.control().set(SetupPhase::NativeAttempted);
-        let result = self
-            .credential
-            .as_mut()
-            .ok_or_else(unavailable)?
-            .attempt_add()
-            .map_err(persistence)?;
+        // The actual Core and original intent cannot be replaced under this
+        // same Store while SecItemAdd is entered. Negative Stop needs no gate.
+        let result = add(self.credential.as_mut().ok_or_else(unavailable)?).map_err(persistence)?;
         if result != ExternalCredentialCompletion::Added {
             return Err(unavailable());
         }
-        self.current()?;
+        self.control().available()?;
+        journal::current_core(&service, &gate, &self.core)?;
         Ok(())
     }
     pub fn register(&mut self) -> Result<()> {

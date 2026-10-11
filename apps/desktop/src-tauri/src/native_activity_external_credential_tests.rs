@@ -122,3 +122,37 @@ fn collection_and_capacity_refuse_before_backend_extraction() {
     .is_err());
     drop(collection);
 }
+
+#[test]
+fn actual_effect_sources_stay_locked_while_negative_stop_remains_available() {
+    let f = Fixture::new();
+    let activity = NativeActivity::new();
+    let runtime = f.runtime();
+    let view = prepare(&activity, configuration(), || Ok(Arc::clone(&runtime))).unwrap();
+    let original = task(&activity, view.original).unwrap();
+    let (entered, entered_rx) = mpsc::channel();
+    let (release, release_rx) = mpsc::channel();
+    let held = Arc::clone(&original);
+    let worker = std::thread::spawn(move || {
+        held.with_sources(|| {
+            entered.send(()).unwrap();
+            release_rx.recv().unwrap();
+            Ok(())
+        })
+    });
+    entered_rx
+        .recv_timeout(std::time::Duration::from_secs(5))
+        .unwrap();
+    assert!(runtime.try_lock().is_err());
+    assert!(activity.inner.try_lock().is_err());
+    let (stopped, stopped_rx) = mpsc::channel();
+    let controller = Arc::clone(&activity);
+    let control =
+        std::thread::spawn(move || stopped.send(stop(&controller, view.original)).unwrap());
+    let outcome = stopped_rx.recv_timeout(std::time::Duration::from_secs(5));
+    release.send(()).unwrap();
+    worker.join().unwrap().unwrap();
+    control.join().unwrap();
+    assert!(outcome.unwrap().is_ok());
+    assert!(original.view().stopped);
+}
