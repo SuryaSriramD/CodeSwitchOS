@@ -55,12 +55,16 @@ pub(crate) mod chat_export;
 #[path = "native_activity_project_capture.rs"]
 pub(crate) mod project_capture;
 
+#[path = "native_activity_external_credential.rs"]
+pub(crate) mod external_credential;
+
 const LIMIT: usize = 4096;
 const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
 type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Family {
+    ExternalCredentialSetup,
     CandidateRead,
     CandidateCreate,
     CandidateReview,
@@ -112,6 +116,7 @@ pub(crate) struct Entry {
 }
 
 struct Inner {
+    external_credential_tasks: BTreeMap<Uuid, Arc<external_credential::Task>>,
     scm_reads: BTreeMap<Uuid, Arc<scm_read::Task>>,
     scm_reads_retired: u64,
     scm_reads_latest_retired_generation: u64,
@@ -141,6 +146,8 @@ struct Inner {
 /// Created once by native app setup, before startup and independent auth brokers.
 /// This is not a global path map and has no serialized or restart constructor.
 pub(crate) struct NativeActivity {
+    external_credential_controls:
+        Mutex<BTreeMap<Uuid, codeswitch_orchestrator::external_connections::setup::SetupControl>>,
     inner: Mutex<Inner>,
 }
 
@@ -173,7 +180,9 @@ pub(crate) struct Observation {
 impl NativeActivity {
     pub(crate) fn new() -> Arc<Self> {
         Arc::new(Self {
+            external_credential_controls: Mutex::new(BTreeMap::new()),
             inner: Mutex::new(Inner {
+                external_credential_tasks: BTreeMap::new(),
                 scm_reads: BTreeMap::new(),
                 scm_reads_retired: 0,
                 scm_reads_latest_retired_generation: 0,
@@ -213,6 +222,13 @@ impl NativeActivity {
             || inner.capture.is_some()
             || inner.entries.len() >= LIMIT
             || inner.entries.contains_key(&(family, original))
+            || (family == Family::ExternalCredentialSetup
+                && inner
+                    .entries
+                    .keys()
+                    .filter(|(f, _)| *f == Family::ExternalCredentialSetup)
+                    .count()
+                    >= 16)
             || (family == Family::SkillsSave
                 && inner
                     .entries
@@ -284,6 +300,7 @@ impl Ticket {
                 | Family::CandidateReview
                 | Family::IdeService
                 | Family::ChatExport
+                | Family::ExternalCredentialSetup
                 | Family::ProjectCapture
                 | Family::ManagedProbe
                 | Family::WorkspacePreparation
@@ -299,6 +316,7 @@ impl Ticket {
                     | Family::CandidateReview
                     | Family::IdeService
                     | Family::ChatExport
+                    | Family::ExternalCredentialSetup
                     | Family::ProjectCapture
                     | Family::ManagedProbe
                     | Family::Experiment

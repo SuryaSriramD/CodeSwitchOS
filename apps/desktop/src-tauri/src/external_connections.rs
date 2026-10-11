@@ -1,0 +1,52 @@
+//! Metadata-only IPC. Credential entry belongs exclusively to native AppKit.
+use crate::{native_activity::external_credential as native, DesktopState};
+use codeswitch_orchestrator::external_connections::github::GithubReadConfiguration;
+use serde::Deserialize;
+use tauri::State;
+use uuid::Uuid;
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct RepositoryInput {
+    owner: String,
+    repository: String,
+}
+#[tauri::command]
+pub(crate) fn prepare_github_connection(
+    state: State<'_, DesktopState>,
+    request: RepositoryInput,
+) -> Result<native::View, String> {
+    let configuration =
+        GithubReadConfiguration::for_repository(&request.owner, &request.repository)
+            .map_err(|_| "Choose a valid GitHub owner and repository.".to_string())?;
+    native::prepare(&state.native_activity, configuration, || {
+        state.startup.runtime()
+    })
+}
+#[tauri::command]
+pub(crate) fn submit_github_connection_setup(
+    state: State<'_, DesktopState>,
+    app: tauri::AppHandle,
+    original: Uuid,
+) -> Result<native::View, String> {
+    native::submit(&state.native_activity, original, app)
+}
+#[tauri::command]
+pub(crate) fn github_connection_setup_status(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<native::View, String> {
+    native::status(&state.native_activity, original)
+}
+#[tauri::command]
+pub(crate) fn get_github_connection_setups(
+    state: State<'_, DesktopState>,
+) -> Result<Vec<native::View>, String> {
+    native::list(&state.native_activity)
+}
+#[tauri::command]
+pub(crate) fn cancel_github_connection_setup(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<(), String> {
+    native::stop(&state.native_activity, original)
+}

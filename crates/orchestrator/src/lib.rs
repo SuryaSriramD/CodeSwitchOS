@@ -24,6 +24,7 @@ pub mod development_orchestration;
 pub mod editor_recovery;
 pub mod execution;
 pub mod experiment_workspace;
+pub mod external_connections;
 pub mod file_operations;
 pub mod integration_candidate;
 pub mod peer_integration;

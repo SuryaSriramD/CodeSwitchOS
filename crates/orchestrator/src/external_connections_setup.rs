@@ -1,0 +1,327 @@
+//! Retained original native credential setup. Entry and add are each spent once.
+//! Registered history is metadata; it cannot recreate this live vault owner.
+use super::{
+    github::GithubReadConfiguration,
+    journal::{self, AccountBinding, OriginalWrite},
+    persistence, unavailable, Result,
+};
+use crate::{execution::CoreSession, service::CoordinatorService};
+use codeswitch_storage::external_credential::{
+    ExternalCredentialBinding, ExternalCredentialCompletion, ExternalCredentialStop,
+    NativeExternalCredential,
+};
+use serde::Serialize;
+use std::sync::{
+    atomic::{AtomicBool, AtomicU8, Ordering},
+    Arc, Mutex,
+};
+use uuid::Uuid;
+use zeroize::Zeroizing;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SetupPhase {
+    Retained,
+    IntentAttempted,
+    AwaitingEntry,
+    PromptIssued,
+    CredentialRetained,
+    NativeAttempted,
+    RegistrationAttempted,
+    Registered,
+    RecoveryRequired,
+}
+impl SetupPhase {
+    fn from_number(n: u8) -> Self {
+        match n {
+            0 => Self::Retained,
+            1 => Self::IntentAttempted,
+            2 => Self::AwaitingEntry,
+            3 => Self::PromptIssued,
+            4 => Self::CredentialRetained,
+            5 => Self::NativeAttempted,
+            6 => Self::RegistrationAttempted,
+            7 => Self::Registered,
+            _ => Self::RecoveryRequired,
+        }
+    }
+}
+struct Control {
+    stop: AtomicBool,
+    phase: AtomicU8,
+    native: Mutex<Option<ExternalCredentialStop>>,
+}
+/// Negative control and metadata only; never waits for a Store/native/task lock.
+#[derive(Clone)]
+pub struct SetupControl(Arc<Control>);
+impl SetupControl {
+    pub fn stop(&self) {
+        self.0.stop.store(true, Ordering::Release);
+        if let Some(native) = &*self.0.native.lock().unwrap_or_else(|p| p.into_inner()) {
+            native.stop();
+        }
+    }
+    pub fn stopped(&self) -> bool {
+        self.0.stop.load(Ordering::Acquire)
+    }
+    pub fn phase(&self) -> SetupPhase {
+        SetupPhase::from_number(self.0.phase.load(Ordering::Acquire))
+    }
+    fn set(&self, phase: SetupPhase) {
+        self.0.phase.store(phase as u8, Ordering::Release);
+    }
+    fn available(&self) -> Result<()> {
+        if self.stopped() {
+            Err(unavailable())
+        } else {
+            Ok(())
+        }
+    }
+}
+/// Allocate before extracting any backend. Contains no IO and cannot choose an
+/// existing credential slot or revive an earlier attempt after process restart.
+pub struct NativeAllocation {
+    original: Uuid,
+    binding: AccountBinding,
+    control: SetupControl,
+}
+impl NativeAllocation {
+    pub fn new(configuration: GithubReadConfiguration) -> Result<Self> {
+        configuration.validate()?;
+        Ok(Self {
+            original: Uuid::new_v4(),
+            binding: AccountBinding {
+                connection: Uuid::new_v4(),
+                account: Uuid::new_v4(),
+                reference: Uuid::new_v4(),
+                authorization_generation: 1,
+                credential_generation: 1,
+                configuration,
+            },
+            control: SetupControl(Arc::new(Control {
+                stop: AtomicBool::new(false),
+                phase: AtomicU8::new(0),
+                native: Mutex::new(None),
+            })),
+        })
+    }
+    pub fn original(&self) -> Uuid {
+        self.original
+    }
+    pub fn connection(&self) -> Uuid {
+        self.binding.connection
+    }
+    pub fn control(&self) -> SetupControl {
+        self.control.clone()
+    }
+    pub fn configuration(&self) -> &GithubReadConfiguration {
+        &self.binding.configuration
+    }
+    pub fn bind(
+        self,
+        service: &Arc<CoordinatorService>,
+        core: &Arc<CoreSession>,
+    ) -> Result<CredentialSetup> {
+        self.control.available()?;
+        let gate = service.store.dispatch_guard().map_err(persistence)?;
+        journal::current_core(service, &gate, core)?;
+        drop(gate);
+        Ok(CredentialSetup {
+            allocation: self,
+            service: Arc::clone(service),
+            core: Arc::clone(core),
+            intent: None,
+            registration: None,
+            credential: None,
+        })
+    }
+}
+pub struct CredentialSetup {
+    allocation: NativeAllocation,
+    service: Arc<CoordinatorService>,
+    core: Arc<CoreSession>,
+    intent: Option<OriginalWrite>,
+    registration: Option<OriginalWrite>,
+    credential: Option<NativeExternalCredential>,
+}
+/// Non-clone one-use entry custody. Abandoning an entry signals Stop; neither
+/// a prompt failure nor a missing response may open a second prompt.
+pub struct EntryPermit {
+    original: Uuid,
+    control: SetupControl,
+    delivered: bool,
+}
+pub struct EnteredCredential {
+    original: Uuid,
+    control: SetupControl,
+    token: Zeroizing<Vec<u8>>,
+}
+impl EntryPermit {
+    pub fn enter(mut self, token: Zeroizing<Vec<u8>>) -> Result<EnteredCredential> {
+        self.control.available()?;
+        if self.control.phase() != SetupPhase::PromptIssued {
+            return Err(unavailable());
+        }
+        self.delivered = true;
+        Ok(EnteredCredential {
+            original: self.original,
+            control: self.control.clone(),
+            token,
+        })
+    }
+}
+impl Drop for EntryPermit {
+    fn drop(&mut self) {
+        if !self.delivered {
+            self.control.stop();
+        }
+    }
+}
+impl CredentialSetup {
+    pub fn control(&self) -> SetupControl {
+        self.allocation.control.clone()
+    }
+    fn current(&self) -> Result<()> {
+        self.allocation.control.available()?;
+        let gate = self.service.store.dispatch_guard().map_err(persistence)?;
+        journal::current_core(&self.service, &gate, &self.core)?;
+        Ok(())
+    }
+    pub fn begin_entry(&mut self) -> Result<EntryPermit> {
+        self.current()?;
+        if self.control().phase() != SetupPhase::Retained {
+            return Err(unavailable());
+        }
+        self.control().set(SetupPhase::IntentAttempted);
+        let intent = OriginalWrite::pending(
+            &self.service,
+            &self.core,
+            self.allocation.original,
+            self.allocation.binding.clone(),
+        )?;
+        self.intent = Some(intent);
+        self.intent
+            .as_mut()
+            .ok_or_else(unavailable)?
+            .write(&self.core)?;
+        self.current()?;
+        self.control().set(SetupPhase::AwaitingEntry);
+        // Spending the prompt precedes handing its permit to the UI thread.
+        self.control().set(SetupPhase::PromptIssued);
+        Ok(EntryPermit {
+            original: self.allocation.original,
+            control: self.control(),
+            delivered: false,
+        })
+    }
+    pub fn retain_entry(&mut self, entry: EnteredCredential) -> Result<()> {
+        self.current()?;
+        if entry.original != self.allocation.original
+            || !Arc::ptr_eq(&entry.control.0, &self.allocation.control.0)
+            || self.control().phase() != SetupPhase::PromptIssued
+            || self.credential.is_some()
+        {
+            return Err(unavailable());
+        }
+        let b = &self.allocation.binding;
+        let credential = NativeExternalCredential::prepare(
+            ExternalCredentialBinding {
+                connection_id: b.connection,
+                account_id: b.account,
+                reference_id: b.reference,
+                authorization_generation: b.authorization_generation,
+                credential_generation: b.credential_generation,
+                configuration_digest: b.configuration.digest().into(),
+            },
+            entry.token,
+        )
+        .map_err(persistence)?;
+        {
+            let mut stop = self
+                .allocation
+                .control
+                .0
+                .native
+                .lock()
+                .map_err(persistence)?;
+            if stop.is_some() {
+                return Err(unavailable());
+            }
+            *stop = Some(credential.stop_handle());
+            if self.control().stopped() {
+                credential.stop_handle().stop();
+                return Err(unavailable());
+            }
+        }
+        self.credential = Some(credential);
+        self.control().set(SetupPhase::CredentialRetained);
+        Ok(())
+    }
+    pub fn add_native_credential(&mut self) -> Result<()> {
+        self.current()?;
+        if self.control().phase() != SetupPhase::CredentialRetained {
+            return Err(unavailable());
+        }
+        self.control().set(SetupPhase::NativeAttempted);
+        let result = self
+            .credential
+            .as_mut()
+            .ok_or_else(unavailable)?
+            .attempt_add()
+            .map_err(persistence)?;
+        if result != ExternalCredentialCompletion::Added {
+            return Err(unavailable());
+        }
+        self.current()?;
+        Ok(())
+    }
+    pub fn register(&mut self) -> Result<()> {
+        self.current()?;
+        if self.control().phase() != SetupPhase::NativeAttempted
+            || self.credential.as_ref().is_none_or(|c| {
+                c.status().phase
+                    != codeswitch_storage::external_credential::ExternalCredentialPhase::Completed(
+                        ExternalCredentialCompletion::Added,
+                    )
+            })
+        {
+            return Err(unavailable());
+        }
+        self.control().set(SetupPhase::RegistrationAttempted);
+        self.registration = Some(
+            self.intent
+                .as_ref()
+                .ok_or_else(unavailable)?
+                .registered(&self.core)?,
+        );
+        self.registration
+            .as_mut()
+            .ok_or_else(unavailable)?
+            .write(&self.core)?;
+        self.current()?;
+        self.control().set(SetupPhase::Registered);
+        Ok(())
+    }
+    /// Inspect exact persisted recipes only. A true value is not a live grant,
+    /// native add result, retry permission, or restored registered credential.
+    pub fn inspect_original(&self) -> Result<(bool, bool)> {
+        Ok((
+            self.intent
+                .as_ref()
+                .map(OriginalWrite::inspect)
+                .transpose()?
+                .unwrap_or(false),
+            self.registration
+                .as_ref()
+                .map(OriginalWrite::inspect)
+                .transpose()?
+                .unwrap_or(false),
+        ))
+    }
+    pub fn recovery_required(&self) {
+        self.control().set(SetupPhase::RecoveryRequired);
+    }
+}
+#[cfg(test)]
+#[path = "external_connections_setup_tests.rs"]
+mod tests;

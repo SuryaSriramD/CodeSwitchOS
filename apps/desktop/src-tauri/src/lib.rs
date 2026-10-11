@@ -55,6 +55,8 @@ mod editor_recovery;
 mod experiment_broker;
 mod experiment_controls;
 mod extensions;
+mod external_connections;
+mod external_credential_entry;
 mod file_evidence_query;
 mod git_workspaces;
 mod ide_workspace;
@@ -1216,6 +1218,11 @@ pub fn run() {
             ide_workspace::ide_watch_stop,
             editor_recovery::editor_recovery_open,
             editor_recovery::editor_recovery_checkpoint,
+            external_connections::prepare_github_connection,
+            external_connections::submit_github_connection_setup,
+            external_connections::github_connection_setup_status,
+            external_connections::cancel_github_connection_setup,
+            external_connections::get_github_connection_setups,
             git_workspaces::get_git_history,
             git_workspaces::get_git_commit_files,
             git_workspaces::get_git_commit_diff,
