@@ -242,7 +242,8 @@ impl OriginalWrite {
             }
             _ => return Err(unavailable()),
         }
-        self.service
+        let receipt = self
+            .service
             .store
             .commit_with_inventory_with_dispatch(
                 &gate,
@@ -256,6 +257,11 @@ impl OriginalWrite {
                 &inventory(),
             )
             .map_err(persistence)?;
+        // Historical duplicate acknowledgment is readable evidence only. Even an
+        // identical original recipe cannot substitute for this native write.
+        if receipt.duplicate {
+            return Err(unavailable());
+        }
         Ok(())
     }
     pub fn inspect(&self) -> Result<bool> {

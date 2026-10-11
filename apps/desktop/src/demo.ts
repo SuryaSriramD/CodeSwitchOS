@@ -229,6 +229,7 @@ export function createDemoApi(): CoordinatorApi {
         "Context compilation requires the native Rust application. No browser package was substituted.",
       );
     },
+    externalCredentials: null,
     async getConnections() {
       return structuredClone(connections);
     },

@@ -1,3 +1,4 @@
+import { createExternalCredentialSetupApi } from "./external-credentials-api";
 import { createFileEvidenceApi } from "./file-evidence-api";
 import { createChatExportApi } from "./chat-export-api";
 import { createSourceControlApi } from "./source-control-api";
@@ -84,6 +85,7 @@ export function createCoordinatorApi(): CoordinatorApi {
     });
   return {
     transport: "native",
+    externalCredentials: createExternalCredentialSetupApi(invoke),
     ...createSourceControlApi(invoke),
     ...createOfflineBackupApi(invoke),
     ...createNativeExperimentApi(invoke),

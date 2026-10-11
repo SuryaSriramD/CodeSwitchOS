@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "recordedAt": "2026-10-11T17:51:32.877423+00:00",
+  "baseRevision": "6962b95",
+  "scope": "Isolated source UI checks only. No installed app, native vault, provider, endpoint, or local-beta qualification.",
+  "priorLaunch": {
+    "status": "startup-failed",
+    "command": "apps/desktop/node_modules/.bin/vitest run --config apps/desktop/vite.config.ts --root apps/desktop src/external-credentials-api.test.ts src/ExternalCredentialSetup.test.tsx src/Connections.test.tsx",
+    "reason": "Config resolved to apps/desktop/apps/desktop/vite.config.ts; zero tests ran."
+  },
+  "checks": [
+    {
+      "command": "node_modules/.bin/vitest run src/external-credentials-api.test.ts src/ExternalCredentialSetup.test.tsx src/Connections.test.tsx",
+      "cwd": "apps/desktop",
+      "status": "passed",
+      "tests": 22,
+      "files": 3,
+      "log": "frontend-focused.log"
+    },
+    {
+      "command": "node_modules/.bin/tsc --noEmit",
+      "cwd": "apps/desktop",
+      "status": "passed",
+      "log": "typecheck.log"
+    }
+  ],
+  "sourceSha256After": {
+    "apps/desktop/src/Connections.tsx": "00b8a31f399267beb3df4bc6c9d87b48bf7acd49cab9431b9269527d96844649",
+    "apps/desktop/src/api.ts": "f045e332dfc117522d052859407294e1d8a6a8888ec96e84ccf8a6d6288f8e5f",
+    "apps/desktop/src/demo.ts": "2837f2ef08afe6208accb2405476e4e7d6ba2faf5f5c50f7a2c25ff9013de1be",
+    "apps/desktop/src/ExternalCredentialSetup.tsx": "619bd771dff0d222500624a10288fb36ef3149cf026230e84e8068279fc86db7",
+    "apps/desktop/src/ExternalCredentialSetup.test.tsx": "2946fcf935aeab43599363ce7950cde00ea90e71ecf6859ca253659dd67a69b9",
+    "apps/desktop/src/external-credentials-api.ts": "255110b61043fa7f527edf06568306183ddaee994c3cddf474892e31e1873c8f",
+    "apps/desktop/src/external-credentials-api.test.ts": "90ce930cf75ed1180b24cffa2a8e1886df7b8e3ddc5279e77aa91b5f0c00d414",
+    "packages/shared/src/index.ts": "3834c7ae63909dfc1b38276f4140e02ea98d7d7132633a54394183ac99e4534f",
+    "packages/shared/src/external-credentials.ts": "3937c117948374468c64e38594e6bf60236dff4f72a967cbf1314f7ac1028e84"
+  },
+  "nativeChecks": "not run by this specialist; central integration lead owns native cache and acceptance"
+}

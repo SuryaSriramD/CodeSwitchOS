@@ -1,3 +1,4 @@
+import { ExternalCredentialSetup } from "./ExternalCredentialSetup";
 import { NativeExperimentControls } from "./NativeExperimentControls";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -159,6 +160,7 @@ export function Connections({
   const disabled = registryLoading || pending !== null;
   return (
     <div className="connections-content">
+      <ExternalCredentialSetup api={api} browser={browser} />
       <header className="workspace-section-heading">
         <div>
           <h2>Provider accounts</h2>
