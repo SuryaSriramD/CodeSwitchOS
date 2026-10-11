@@ -251,6 +251,16 @@ impl Task {
         }
         Ok(())
     }
+    pub(super) fn consent_resources(
+        &self,
+        original: Uuid,
+        project: Uuid,
+    ) -> Result<(Weak<Mutex<DesktopRuntime>>, Arc<Resources>)> {
+        Ok((
+            self.runtime.clone(),
+            self.resources.external_consent(original, project)?,
+        ))
+    }
     pub(super) fn consent_source(
         &self,
     ) -> Result<codeswitch_orchestrator::external_connections::setup::ConsentSource> {

@@ -3,6 +3,7 @@ use crate::native_activity::resources::tests::Fixture;
 use codeswitch_orchestrator::external_connections::{
     github::GithubReadConfiguration, grant::ReadRight,
 };
+use std::time::{Duration, Instant};
 fn selection(original: Uuid) -> GrantSelection {
     GrantSelection {
         setup_original: original,
@@ -12,88 +13,172 @@ fn selection(original: Uuid) -> GrantSelection {
         rights: vec![ReadRight::Files],
     }
 }
+fn setup(activity: &Arc<NativeActivity>, runtime: &Arc<Mutex<DesktopRuntime>>) -> Uuid {
+    external_credential::prepare(
+        activity,
+        GithubReadConfiguration::for_repository("org", "repo").unwrap(),
+        || Ok(Arc::clone(runtime)),
+    )
+    .unwrap()
+    .original
+}
+fn finish(task: &Task, activity: &NativeActivity, stage: Stage) {
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        task.advance(activity);
+        if task.workers.lock().unwrap().slot(stage).joined {
+            return;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "original native thread did not join"
+        );
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
+fn block(task: &Task) -> (mpsc::Receiver<()>, mpsc::Sender<()>) {
+    let (entered, wait) = mpsc::channel();
+    let (release, continued) = mpsc::channel();
+    *task.before_work.lock().unwrap() = Some(Box::new(move || {
+        entered.send(()).unwrap();
+        continued.recv().unwrap();
+    }));
+    (wait, release)
+}
 #[test]
 fn unregistered_setup_refuses_consent_but_retains_original_for_status_and_stop() {
     let f = Fixture::new();
     let activity = NativeActivity::new();
     let runtime = f.runtime();
-    let setup = external_credential::prepare(
-        &activity,
-        GithubReadConfiguration::for_repository("org", "repo").unwrap(),
-        || Ok(Arc::clone(&runtime)),
-    )
-    .unwrap();
-    assert!(
-        prepare(&activity, selection(setup.original), || Ok(Arc::clone(
-            &runtime
-        )))
-        .is_err()
-    );
-    let views = list(&activity).unwrap();
-    assert_eq!(views.len(), 1);
-    let view = &views[0];
+    let original = setup(&activity, &runtime);
+    let view = prepare(&activity, selection(original)).unwrap();
+    let task = task(&activity, view.original).unwrap();
+    finish(&task, &activity, Stage::Preview);
+    let view = status(&activity, view.original).unwrap();
     assert_eq!(view.phase, Phase::RecoveryRequired);
     assert!(view.preview.is_none());
-    assert_eq!(view.setup_original, setup.original);
+    assert_eq!(view.setup_original, original);
     stop(&activity, view.original).unwrap();
     assert!(status(&activity, view.original).unwrap().stopped);
-    let repeated = approve(&activity, view.original, &"a".repeat(64)).unwrap();
-    assert_eq!(repeated.phase, Phase::RecoveryRequired);
+    assert_eq!(
+        approve(&activity, view.original, &"a".repeat(64))
+            .unwrap()
+            .phase,
+        Phase::RecoveryRequired
+    );
+    assert!(task.workers.lock().unwrap().preview.joined);
+    assert!(task.workers.lock().unwrap().preview.handle.is_none());
 }
 #[test]
-fn consent_stop_is_independent_of_original_owner_runtime_and_ledger() {
+fn actual_worker_handle_precedes_release_and_status_stop_never_wait_for_runtime_or_owner() {
     let f = Fixture::new();
     let activity = NativeActivity::new();
     let runtime = f.runtime();
-    let setup = external_credential::prepare(
-        &activity,
-        GithubReadConfiguration::for_repository("org", "repo").unwrap(),
-        || Ok(Arc::clone(&runtime)),
-    )
-    .unwrap();
-    assert!(
-        prepare(&activity, selection(setup.original), || Ok(Arc::clone(
-            &runtime
-        )))
-        .is_err()
-    );
-    let original = list(&activity).unwrap()[0].original;
-    let task = task(&activity, original).unwrap();
+    let original = setup(&activity, &runtime);
+    let task = retain(&activity, selection(original)).unwrap();
+    let (wait, release) = block(&task);
+    task.start(&activity, Stage::Preview, None).unwrap();
+    wait.recv_timeout(Duration::from_secs(5)).unwrap();
+    assert!(task.workers.lock().unwrap().preview.handle.is_some());
+    assert!(!task.workers.lock().unwrap().preview.joined);
     let held_runtime = runtime.lock().unwrap();
     let held_owner = task.owner.lock().unwrap();
-    let held_ledger = activity.lock().unwrap();
     let controller = Arc::clone(&activity);
-    let (send, receive) = std::sync::mpsc::channel();
-    let worker = std::thread::spawn(move || send.send(stop(&controller, original)).unwrap());
-    let result = receive.recv_timeout(std::time::Duration::from_secs(5));
-    drop(held_ledger);
+    let id = task.original;
+    let (send, receive) = mpsc::channel();
+    let worker = std::thread::spawn(move || {
+        let status = status(&controller, id);
+        let stopped = stop(&controller, id);
+        send.send((status, stopped)).unwrap();
+    });
+    let result = receive.recv_timeout(Duration::from_secs(5));
     drop(held_owner);
     drop(held_runtime);
+    release.send(()).unwrap();
     worker.join().unwrap();
-    assert!(result.unwrap().is_ok());
+    let (result, stopped) = result.unwrap();
+    assert_eq!(result.unwrap().phase, Phase::Preparing);
+    assert!(stopped.is_ok());
+    finish(&task, &activity, Stage::Preview);
     assert!(task.view().stopped);
 }
 #[test]
-fn unknown_setup_and_closed_admission_refuse_before_runtime_extraction() {
+fn queued_stop_and_capture_block_worker_before_consent_source_or_store_effect() {
+    for stopped in [false, true] {
+        let f = Fixture::new();
+        let activity = NativeActivity::new();
+        let runtime = f.runtime();
+        let original = setup(&activity, &runtime);
+        let task = retain(&activity, selection(original)).unwrap();
+        let (wait, release) = block(&task);
+        task.start(&activity, Stage::Preview, None).unwrap();
+        wait.recv_timeout(Duration::from_secs(5)).unwrap();
+        let collection = if stopped {
+            stop(&activity, task.original).unwrap();
+            None
+        } else {
+            Some(activity.collect().unwrap())
+        };
+        release.send(()).unwrap();
+        finish(&task, &activity, Stage::Preview);
+        drop(collection);
+        assert_eq!(task.view().phase, Phase::RecoveryRequired);
+        assert!(task.owner.lock().unwrap().allocation.is_some());
+        assert!(task.owner.lock().unwrap().grant.is_none());
+    }
+}
+#[test]
+fn repeated_concurrent_approval_cannot_spawn_another_original_stage() {
+    let f = Fixture::new();
     let activity = NativeActivity::new();
-    assert!(prepare(&activity, selection(Uuid::new_v4()), || panic!(
-        "unknown setup must refuse first"
-    ))
-    .is_err());
+    let runtime = f.runtime();
+    let original = setup(&activity, &runtime);
+    let task = retain(&activity, selection(original)).unwrap(); /* Scheduling-only fixture: no GrantOwner or vault authority. */
+    task.phase.store(Phase::Preview as u8, Ordering::Release);
+    let (wait, release) = block(&task);
+    approve(&activity, task.original, &"a".repeat(64)).unwrap();
+    wait.recv_timeout(Duration::from_secs(5)).unwrap();
+    let identity = task.workers.lock().unwrap().approval.original;
+    approve(&activity, task.original, &"a".repeat(64)).unwrap();
+    assert_eq!(task.workers.lock().unwrap().approval.original, identity);
+    stop(&activity, task.original).unwrap();
+    release.send(()).unwrap();
+    finish(&task, &activity, Stage::Approval);
+    assert_eq!(task.view().phase, Phase::RecoveryRequired);
+    assert!(task.owner.lock().unwrap().grant.is_none());
+}
+#[test]
+fn explicit_read_only_inspection_after_join_gets_distinct_poll_identity_without_retrying_approval()
+{
+    let f = Fixture::new();
+    let activity = NativeActivity::new();
+    let runtime = f.runtime();
+    let original = setup(&activity, &runtime);
+    let task = retain(&activity, selection(original)).unwrap();
+    inspect(&activity, task.original).unwrap();
+    finish(&task, &activity, Stage::Inspection);
+    let first = task.workers.lock().unwrap().inspection.original;
+    inspect(&activity, task.original).unwrap();
+    finish(&task, &activity, Stage::Inspection);
+    let workers = task.workers.lock().unwrap();
+    assert_ne!(first, workers.inspection.original);
+    assert_eq!(workers.retired_inspections, 1);
+    assert!(!workers.approval.attempted);
+    assert!(!task.view().original_commit_observed);
+}
+#[test]
+fn unknown_setup_closed_admission_and_ledger_contention_refuse_without_backend_wait() {
+    let activity = NativeActivity::new();
+    assert!(prepare(&activity, selection(Uuid::new_v4())).is_err());
     assert!(list(&activity).unwrap().is_empty());
     let f = Fixture::new();
     let runtime = f.runtime();
-    let setup = external_credential::prepare(
-        &activity,
-        GithubReadConfiguration::for_repository("org", "repo").unwrap(),
-        || Ok(Arc::clone(&runtime)),
-    )
-    .unwrap();
+    let original = setup(&activity, &runtime);
     let collection = activity.collect().unwrap();
-    assert!(prepare(&activity, selection(setup.original), || panic!(
-        "closed admission must refuse first"
-    ))
-    .is_err());
+    assert!(prepare(&activity, selection(original)).is_err());
     drop(collection);
+    let ledger = activity.lock().unwrap();
+    assert!(prepare(&activity, selection(original)).is_err());
+    drop(ledger);
     assert!(list(&activity).unwrap().is_empty());
 }

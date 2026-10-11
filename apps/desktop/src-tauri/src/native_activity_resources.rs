@@ -367,6 +367,26 @@ impl Resources {
             && Arc::ptr_eq(&self.session, &other.session)
             && Arc::ptr_eq(&self._blobs, &other._blobs)
     }
+    pub(super) fn external_consent(&self, original: Uuid, project: Uuid) -> Result<Arc<Self>> {
+        if original.is_nil() || project.is_nil() {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(Arc::new(Self {
+            release_identity: std::sync::OnceLock::new(),
+            release_download: std::sync::OnceLock::new(),
+            service: Arc::clone(&self.service),
+            session: Arc::clone(&self.session),
+            _blobs: Arc::clone(&self._blobs),
+            _application_lock: self
+                ._application_lock
+                .try_clone()
+                .map_err(|_| UNAVAILABLE)?,
+            _scope: Scope::ExternalProjectGrant { original, project },
+            archive_publications: std::sync::OnceLock::new(),
+            archive_source_census: std::sync::OnceLock::new(),
+            archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
+        }))
+    }
     pub(super) fn bind_ticket(&self, ticket: &mut Ticket, scope: Scope) -> Result<Arc<Self>> {
         ticket.bind_original(
             &self.service,
