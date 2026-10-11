@@ -55,7 +55,7 @@ fn setup_persists_only_original_pending_metadata_and_never_project_grant_or_toke
     assert!(setup.begin_entry().is_err());
     assert!(setup.register().is_err()); // No native Added evidence.
     setup.control().stop();
-    assert!(setup.add_native_credential().is_err()); // Does not call Keychain.
+    assert!(setup.prepare_native_submission().is_err()); // Does not call Keychain.
 }
 #[test]
 fn abandoning_or_stopping_entry_never_reopens_or_calls_native_vault() {
@@ -65,7 +65,7 @@ fn abandoning_or_stopping_entry_never_reopens_or_calls_native_vault() {
     drop(permit);
     assert!(setup.control().stopped());
     assert!(setup.begin_entry().is_err());
-    assert!(setup.add_native_credential().is_err());
+    assert!(setup.prepare_native_submission().is_err());
     assert!(setup.register().is_err());
     let mut setup = f.setup();
     let permit = setup.begin_entry().unwrap();
@@ -198,16 +198,16 @@ fn native_add_boundary_holds_actual_core_gate_but_stop_stays_independent() {
             .send(service.begin_execution_lifecycle().is_ok())
             .unwrap();
     });
-    let result = setup.add_with_boundary(|_| {
-        begin.send(()).unwrap();
-        assert!(completion
-            .recv_timeout(std::time::Duration::from_millis(100))
-            .is_err());
-        stop.stop();
-        assert!(stop.stopped());
-        Ok(ExternalCredentialCompletion::StoppedBeforeCall)
-    });
-    assert!(result.is_err());
+    let submission = setup.prepare_native_submission().unwrap();
+    begin.send(()).unwrap();
+    assert!(completion
+        .recv_timeout(std::time::Duration::from_millis(100))
+        .is_err());
+    stop.stop();
+    assert!(stop.stopped());
+    // Deliberately drop the genuine guarded submission without calling Keychain.
+    drop(submission);
+    assert!(setup.prepare_native_submission().is_err());
     assert!(completion
         .recv_timeout(std::time::Duration::from_secs(5))
         .unwrap());
