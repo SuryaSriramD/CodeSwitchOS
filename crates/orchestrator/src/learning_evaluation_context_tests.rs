@@ -372,3 +372,44 @@ fn evaluation_context_cannot_bind_another_original_request() {
     let original = binding(&f, grant.command_id());
     bind(&f, &original, &context);
 }
+
+#[test]
+fn missing_original_protected_receipt_or_private_footprint_refuses_rebind_and_outbound() {
+    for removal in 0..3 {
+        let f = fixture();
+        let request = Uuid::new_v4();
+        let original = binding(&f, request);
+        let context = prepare(&f);
+        bind(&f, &original, &context);
+        let key = format!("provider-learning-context.v1.{request}");
+        let command = format!("provider-learning-context:{request}");
+        let before = f.service.store.load_projection(&key).unwrap().unwrap();
+        let db = db(&f);
+        let removed: String = match removal {
+            0 => command.clone(),
+            1 => db.query_row("SELECT command_id FROM commands WHERE projection_key='execution.continuity.head.v1' AND json_extract(projection_json,'$.original.commandId')=?1", [&command], |r| r.get(0)).unwrap(),
+            _ => db.query_row("SELECT json_extract(projection_json,'$.footprint.command') FROM commands WHERE projection_key='execution.continuity.head.v1' AND json_extract(projection_json,'$.original.commandId')=?1", [&command], |r| r.get(0)).unwrap(),
+        };
+        assert_eq!(
+            db.execute("DELETE FROM commands WHERE command_id=?1", [&removed])
+                .unwrap(),
+            1
+        );
+        drop(db);
+        // Public manifest bytes remain equal; they cannot substitute for any
+        // missing part of the original protected write.
+        assert_eq!(
+            f.service.store.load_projection(&key).unwrap().unwrap(),
+            before
+        );
+        assert!(f
+            .service
+            .bind_provider_learning_context(&f.session, &original, &context, &f.blobs)
+            .is_err());
+        refused(&f, &original, &context);
+        assert_eq!(
+            f.service.store.load_projection(&key).unwrap().unwrap(),
+            before
+        );
+    }
+}

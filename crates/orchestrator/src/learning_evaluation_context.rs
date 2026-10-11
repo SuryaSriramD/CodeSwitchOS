@@ -299,6 +299,50 @@ fn manifest_key(request: Uuid) -> String {
 fn manifest_command(request: Uuid) -> String {
     format!("provider-learning-context:{request}")
 }
+fn manifest_inventory(manifest: &LearningContextManifest) -> CommitInventory {
+    // This request references exact bytes. Shared source ownership remains
+    // shared; neither this manifest nor its inventory grants execution.
+    let mut resources = std::collections::BTreeMap::new();
+    for item in &manifest.sources {
+        let source = &item.source;
+        for blob in std::iter::once(&source.metadata)
+            .chain(source.proposed_bundle.iter())
+            .chain(source.evidence.iter().filter_map(|e| e.blob.as_ref()))
+        {
+            resources.insert(
+                blob.hash.clone(),
+                codeswitch_storage::InventoryResource::blob(blob),
+            );
+        }
+    }
+    let mut inventory = CommitInventory::project(&manifest.project_id.to_string(), 0);
+    inventory.primary.resources = resources.into_values().collect();
+    inventory.command.resources = inventory.primary.resources.clone();
+    inventory
+}
+fn authenticate_original_manifest(
+    service: &CoordinatorService,
+    gate: &DispatchGuard<'_>,
+    request: Uuid,
+    manifest: &LearningContextManifest,
+) -> Result<()> {
+    // Equal public head bytes alone do not authenticate the protected original
+    // request or its private write footprint. Observe the exact no-event recipe.
+    service
+        .store
+        .observe_inventoried_commit_with_dispatch(
+            gate,
+            &manifest_key(request),
+            0,
+            &manifest_command(request),
+            &serde_json::to_value(manifest).map_err(fail)?,
+            &[],
+            &[],
+            &manifest_inventory(manifest),
+        )
+        .map_err(fail)?;
+    Ok(())
+}
 pub(crate) fn retain(
     service: &CoordinatorService,
     request: Uuid,
@@ -333,24 +377,7 @@ pub(crate) fn retain(
             return Err(bad());
         }
     } else {
-        // This request now references these exact bytes. Preserve shared blob
-        // reachability without claiming exclusive ownership of any source.
-        let mut resources = std::collections::BTreeMap::new();
-        for item in &prepared.manifest.sources {
-            let source = &item.source;
-            for blob in std::iter::once(&source.metadata)
-                .chain(source.proposed_bundle.iter())
-                .chain(source.evidence.iter().filter_map(|e| e.blob.as_ref()))
-            {
-                resources.insert(
-                    blob.hash.clone(),
-                    codeswitch_storage::InventoryResource::blob(blob),
-                );
-            }
-        }
-        let mut inventory = CommitInventory::project(&prepared.manifest.project_id.to_string(), 0);
-        inventory.primary.resources = resources.into_values().collect();
-        inventory.command.resources = inventory.primary.resources.clone();
+        let inventory = manifest_inventory(&prepared.manifest);
         service
             .store
             .commit_with_inventory_with_dispatch(
@@ -366,12 +393,13 @@ pub(crate) fn retain(
             )
             .map_err(fail)?;
     }
-    Ok(())
+    authenticate_original_manifest(service, gate, request, &prepared.manifest)
 }
 pub(crate) fn verify_retained(
     service: &CoordinatorService,
     request: Uuid,
     prepared: Option<&PreparedLearningContext>,
+    gate: &DispatchGuard<'_>,
 ) -> Result<()> {
     let saved = service
         .store
@@ -388,7 +416,7 @@ pub(crate) fn verify_retained(
                 && saved.projection
                     == serde_json::to_value(&prepared.manifest).map_err(fail)? =>
         {
-            Ok(())
+            authenticate_original_manifest(service, gate, request, &prepared.manifest)
         }
         _ => Err(bad()),
     }
