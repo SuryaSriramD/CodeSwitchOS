@@ -2,6 +2,8 @@
 //! Metadata and recovered receipts never reconstruct a live credential owner.
 #[path = "external_connections_github.rs"]
 pub mod github;
+#[path = "external_connections_grant.rs"]
+pub mod grant;
 #[path = "external_connections_journal.rs"]
 mod journal;
 #[path = "external_connections_setup.rs"]
