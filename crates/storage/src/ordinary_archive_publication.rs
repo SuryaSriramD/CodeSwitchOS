@@ -1,6 +1,8 @@
 //! One bounded publication owns every primary record receipt and discovery
 //! locator. A subordinate receipt is historical evidence, never Fresh.
 use super::*;
+#[path = "ordinary_archive_census_publication.rs"]
+pub(super) mod census;
 use std::collections::{BTreeMap, BTreeSet};
 
 #[path = "ordinary_archive_authority.rs"]

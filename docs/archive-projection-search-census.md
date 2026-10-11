@@ -74,3 +74,25 @@ cover a genuine frozen migration request through the driver, exact root/scope,
 missing evidence, repeated budgets, and malformed head preflight. These new
 native tests are pending the integration lead's shared batch; formatting and
 whitespace checks passed.
+
+## Original request publication children
+
+A positive live request fact with a publication digest now also joins its exact
+native publication event to every expected child (at most eight). The reader
+checks the original parent P/Q/private evidence, event schema/scope/digest,
+closed archive record types, exact child identifiers and ownership, and each
+child's unchanged native no-event/no-guard commit recipe. It compares the
+binding event's resource attribution against the deduplicated typed body
+references. The saved page carries bounded child digests and expected body
+references, never the full historical journal or content bodies.
+
+Later child heads and physically removed bodies do not change this historical
+relationship. Missing child originals/private witnesses refuse. A genuine
+native append regression covers these cases plus repeated budgeting and wrong
+keys. This test remains pending the integration lead's shared native batch.
+The source-frozen driver still refuses an already activated store; this adapter
+also accounts for any retained partial publication originals encountered before
+activation. No restart/restore/read path obtains a new writer from these facts.
+Update/metadata/historical-copy parent families, reverse child/claim coverage,
+physical ownership, suffix closure and cold write resume remain gates, and
+positive request facts continue to count as blockers.
