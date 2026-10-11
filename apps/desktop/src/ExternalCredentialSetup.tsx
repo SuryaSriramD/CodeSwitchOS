@@ -1,3 +1,4 @@
+import { ExternalProjectConsent } from "./ExternalProjectConsent";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { CoordinatorApi, ExternalCredentialSetupApi, ExternalCredentialSetupView } from "@codeswitchos/shared";
 
@@ -66,7 +67,7 @@ export function ExternalCredentialSetup({ api, browser }: { api: CoordinatorApi;
   };
   return <section className="connection-card" aria-labelledby="github-setup-title">
     <h2 id="github-setup-title">GitHub credential setup</h2>
-    <p>Save a token through a secure macOS dialog. Repository access requires a separate project approval after local beta qualification.</p>
+    <p>Save a token through a secure macOS dialog. Repository access requires separate project consent and local beta qualification.</p>
     {!available ? <p>Open the native desktop app to set up a GitHub credential.</p> : <>
       <label>GitHub owner <input value={owner} onChange={e => setOwner(e.target.value)} autoComplete="off" /></label>
       <label>Repository <input value={repository} onChange={e => setRepository(e.target.value)} autoComplete="off" /></label>
@@ -83,6 +84,7 @@ export function ExternalCredentialSetup({ api, browser }: { api: CoordinatorApi;
         <button className="button secondary" disabled={snapshot.pending.has(`status:${row.original}`)} onClick={() => { void run(`status:${row.original}`, async native => [await native.status(row.original)]); }}>Refresh setup status</button>
         <button className="button secondary" onClick={() => stop(row)}>{row.stopped ? "Request Stop again" : "Stop setup"}</button>
       </div>}
+      <ExternalProjectConsent api={api} browser={browser} setup={row} />
     </article>)}
   </section>;
 }
