@@ -222,7 +222,10 @@ impl Task {
         if self.submitted.swap(true, Ordering::AcqRel) {
             return Ok(());
         }
-        self.before_effect()?;
+        if let Err(error) = self.before_effect() {
+            self.fail_before_thread();
+            return Err(error);
+        }
         let (release, wait) = mpsc::sync_channel(1);
         let task = Arc::clone(self);
         let handle = std::thread::Builder::new()
@@ -237,7 +240,10 @@ impl Task {
                         .is_ok_and(|r| r.is_ok());
                 task.finish(success);
             })
-            .map_err(|_| UNAVAILABLE)?;
+            .map_err(|_| {
+                self.fail_before_thread();
+                UNAVAILABLE
+            })?;
         *self.handle.lock().unwrap_or_else(|p| p.into_inner()) = Some(handle);
         self.attached.store(true, Ordering::Release);
         self.before_effect()?;
@@ -278,6 +284,13 @@ impl Task {
             .map_err(|_| UNAVAILABLE)?;
         self.before_effect()?;
         Ok(())
+    }
+    fn fail_before_thread(&self) {
+        self.control.stop();
+        if let Ok(setup) = self.setup.try_lock() {
+            setup.recovery_required();
+        }
+        // There was no thread callback or join. Keep both observations false.
     }
     fn finish(&self, success: bool) {
         if !success {

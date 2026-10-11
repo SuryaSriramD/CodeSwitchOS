@@ -58,6 +58,10 @@ fn runtime_replacement_refuses_before_prompt_but_keeps_original_resources() {
     assert!(original
         .start(|_, _| panic!("replacement cannot open entry"))
         .is_err());
+    assert_eq!(original.view().phase, SetupPhase::RecoveryRequired);
+    assert!(!original.view().worker_returned);
+    assert!(!original.view().thread_attached);
+    assert!(original.view().stopped);
     assert!(activity
         .lock()
         .unwrap()

@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /Users/suryasriramduvvuri/.codex/worktrees/completion-connections-oct11/CodeSwitchOS/apps/desktop
+
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  23:23:24
+   Duration  14.75s (transform 198ms, setup 3.64s, import 949ms, tests 592ms, environment 9.19s)
+
