@@ -346,50 +346,6 @@ pub(super) fn build(
     Ok(result)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn baseline_manifest_rejects_empty_root_count_height_and_fresh_relabeling() {
-        let mut manifest = Manifest {
-            count: 0,
-            levels: 0,
-            root: None,
-            through_rowid: 0,
-            entries_digest: "a".repeat(64),
-        };
-        assert!(manifest.validate(true).is_ok());
-        manifest.count = 1;
-        assert!(manifest.validate(false).is_err());
-        manifest.count = 0;
-        manifest.levels = 1;
-        assert!(manifest.validate(false).is_err());
-        manifest.levels = 0;
-        manifest.through_rowid = 1;
-        assert!(manifest.validate(true).is_err());
-        manifest.count = 65;
-        manifest.root = Some(Child {
-            maximum: "f".repeat(64),
-            digest: "b".repeat(64),
-            count: 65,
-        });
-        assert!(manifest.validate(false).is_err());
-        manifest.levels = 1;
-        assert!(manifest.validate(false).is_ok());
-    }
-    #[test]
-    fn baseline_duplicate_hash_cannot_replace_a_different_command_or_content() {
-        let mut c = Connection::open_in_memory().unwrap();
-        let tx = c.transaction().unwrap();
-        tx.execute_batch("CREATE TEMP TABLE execution_baseline_entries(command_hash TEXT PRIMARY KEY, original_id TEXT NOT NULL, content_digest TEXT) WITHOUT ROWID").unwrap();
-        remember(&tx, "original", Some(&"a".repeat(64))).unwrap();
-        assert!(remember(&tx, "original", Some(&"b".repeat(64))).is_err());
-        tx.execute("UPDATE temp.execution_baseline_entries SET original_id='different',content_digest=NULL",[]).unwrap();
-        assert!(remember(&tx, "original", None).is_err());
-        tx.rollback().unwrap();
-    }
-}
-
 // Native census membership reads are bounded by the immutable tree height and
 // one node's (at most 64) immediate children. Physical scans separately visit
 // every surviving node; missing expected children never become empty history.
@@ -544,4 +500,48 @@ pub(super) fn census_member(
         }
     }
     Err(Error::IntegrityFailed)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn baseline_manifest_rejects_empty_root_count_height_and_fresh_relabeling() {
+        let mut manifest = Manifest {
+            count: 0,
+            levels: 0,
+            root: None,
+            through_rowid: 0,
+            entries_digest: "a".repeat(64),
+        };
+        assert!(manifest.validate(true).is_ok());
+        manifest.count = 1;
+        assert!(manifest.validate(false).is_err());
+        manifest.count = 0;
+        manifest.levels = 1;
+        assert!(manifest.validate(false).is_err());
+        manifest.levels = 0;
+        manifest.through_rowid = 1;
+        assert!(manifest.validate(true).is_err());
+        manifest.count = 65;
+        manifest.root = Some(Child {
+            maximum: "f".repeat(64),
+            digest: "b".repeat(64),
+            count: 65,
+        });
+        assert!(manifest.validate(false).is_err());
+        manifest.levels = 1;
+        assert!(manifest.validate(false).is_ok());
+    }
+    #[test]
+    fn baseline_duplicate_hash_cannot_replace_a_different_command_or_content() {
+        let mut c = Connection::open_in_memory().unwrap();
+        let tx = c.transaction().unwrap();
+        tx.execute_batch("CREATE TEMP TABLE execution_baseline_entries(command_hash TEXT PRIMARY KEY, original_id TEXT NOT NULL, content_digest TEXT) WITHOUT ROWID").unwrap();
+        remember(&tx, "original", Some(&"a".repeat(64))).unwrap();
+        assert!(remember(&tx, "original", Some(&"b".repeat(64))).is_err());
+        tx.execute("UPDATE temp.execution_baseline_entries SET original_id='different',content_digest=NULL",[]).unwrap();
+        assert!(remember(&tx, "original", None).is_err());
+        tx.rollback().unwrap();
+    }
 }
