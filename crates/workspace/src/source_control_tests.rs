@@ -74,7 +74,7 @@ impl Fixture {
     fn action(&self, action: ScmAction) -> ScmActionOutcome {
         self.engine
             .execute(&self.repo, &self.status().state_token, &action)
-            .unwrap()
+            .unwrap_or_else(|error| panic!("original fixture action {action:?} failed: {error:?}"))
     }
     fn succeed(&self, action: ScmAction) {
         let out = self.action(action);
@@ -371,7 +371,7 @@ fn branches_clean_switch_and_original_root_replacement() {
 
 #[test]
 fn hooks_signing_failures_timeout_and_output_limit_are_visible() {
-    let mut f = Fixture::new();
+    let f = Fixture::new();
     f.write("file", "base\n");
     f.succeed(ScmAction::Stage {
         paths: paths("file"),
@@ -392,13 +392,25 @@ fn hooks_signing_failures_timeout_and_output_limit_are_visible() {
         message: "must sign".into(),
     });
     assert!(!failed.succeeded && !failed.unknown);
-    git(&f.root, &["config", "commit.gpgsign", "false"]);
+    // Unknown outcomes deliberately retain unresolved effects. These are
+    // independent failure-classification cases, not an authorization to reuse
+    // a repository whose timed-out original has not been settled.
+    let mut f = Fixture::new();
+    f.write("file", "base\n");
+    f.succeed(ScmAction::Stage {
+        paths: paths("file"),
+    });
     f.hook("sleep 5");
     f.engine.timeout = Duration::from_millis(500);
     let timed = f.action(ScmAction::Commit {
         message: "timed".into(),
     });
     assert!(timed.unknown);
+    let mut f = Fixture::new();
+    f.write("file", "base\n");
+    f.succeed(ScmAction::Stage {
+        paths: paths("file"),
+    });
     f.engine.timeout = Duration::from_secs(10);
     f.engine.max_output = 4096;
     f.hook("i=0; while [ \"$i\" -lt 2000 ]; do echo overflow-line; i=$((i+1)); done");
