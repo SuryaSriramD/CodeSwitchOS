@@ -43,6 +43,8 @@ pub(crate) mod ide_service;
 
 #[path = "native_activity_scm_read.rs"]
 pub(crate) mod scm_read;
+#[path = "native_activity_scm_recovery.rs"]
+pub(crate) mod scm_recovery;
 #[path = "native_activity_scm_task.rs"]
 pub(crate) mod scm_task;
 
@@ -118,6 +120,7 @@ pub(crate) struct Entry {
 struct Inner {
     external_credential_tasks: BTreeMap<Uuid, Arc<external_credential::Task>>,
     scm_reads: BTreeMap<Uuid, Arc<scm_read::Task>>,
+    scm_recoveries: BTreeMap<Uuid, Arc<scm_recovery::Task>>,
     scm_reads_retired: u64,
     scm_reads_latest_retired_generation: u64,
     archive_identities: BTreeMap<Uuid, Arc<archive_identities::Task>>,
@@ -184,6 +187,7 @@ impl NativeActivity {
             inner: Mutex::new(Inner {
                 external_credential_tasks: BTreeMap::new(),
                 scm_reads: BTreeMap::new(),
+                scm_recoveries: BTreeMap::new(),
                 scm_reads_retired: 0,
                 scm_reads_latest_retired_generation: 0,
                 archive_identities: BTreeMap::new(),

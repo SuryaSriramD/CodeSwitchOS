@@ -48,3 +48,34 @@ binary/large/gitlink content, forged/symlinked journals, all four scoped publica
 paths, queued revocation, abandonment, one-use replies and actual joined-worker
 retirement. These are authored tests; qualification requires a recorded run of the
 exact integrated candidate.
+
+## Recovery receipt worker custody
+
+Fallback `start_source_control_operation` replay inspection and operation-status
+lookup now use a fixed retained `ScmRecovery` worker. Its random native poll ID is
+separate from the original mutation ID. It can authenticate an existing request,
+reconcile an already retained completion, or persist read-only recovery findings;
+it cannot construct `Work`, start Git, or retry the mutation. Existing live
+mutation Tasks continue through their exact parent-owned inspection path.
+
+Each fallback retains its actual `JoinHandle` before releasing the worker. A final
+Store-gated source read authenticates the original receipt and checks project,
+repository, Core, current runtime sources, and exact expected receipt. Existing
+request lookup additionally checks the saved original input digest. Historical
+receipt access remains possible during deletion, without granting a writer.
+Executor wake/drop hooks run outside the publication guards, and polling performs
+no Store or Git work. Abandonment, missing history, stale Core/runtime, publication
+failure, thread panic, or uncertain join keeps the poll and its resources retained.
+
+A successful response alone is insufficient: the response must be consumed, the
+fixed observation must contain no Git launches, and a later retained worker must
+actually join the original thread before removing that poll's custody. Up to seven
+ordinary fallback workers plus one reserved joining worker are admitted. Only the
+poll's entry is removed; old mutation entries, application leases, process owners,
+and their recovery controls remain. This does not establish global quiescence or
+qualify native allocation/preemption bounds.
+
+Regression sources cover both fallback forms, callback refusal on source drift,
+actual handle retention before release, one-use response, changed Core, abandoned
+and missing replies, predecessor joining, and preservation of mutation custody.
+Native execution of these tests remains an integrated-candidate validation gate.

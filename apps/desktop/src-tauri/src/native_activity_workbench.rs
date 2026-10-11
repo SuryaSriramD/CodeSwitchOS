@@ -61,7 +61,10 @@ pub(crate) fn admit(
         // The caller may only authenticate/read the exact original request.
         return Ok(Admission::Existing);
     }
-    if inner.capture.is_some() || inner.entries.len() >= LIMIT {
+    if inner.capture.is_some()
+        || inner.entries.len() >= LIMIT
+        || (family == Family::ScmRecovery && !super::scm_recovery::admission_available(&inner))
+    {
         return Err(UNAVAILABLE.into());
     }
     let generation = next(&mut inner)?;
@@ -163,6 +166,29 @@ impl Pending {
     }
 }
 impl Original {
+    pub(super) fn retain_scm_recovery(
+        mut self,
+        runtime: &Arc<Mutex<crate::DesktopRuntime>>,
+        request: super::scm_recovery::Request,
+        registry: crate::source_control::owners::Registry,
+    ) -> Result<Arc<super::scm_recovery::Task>> {
+        if !self.matches_request(
+            Family::ScmRecovery,
+            request.lookup().scope.expected_project_id,
+            &request,
+        )? {
+            return Err(UNAVAILABLE.into());
+        }
+        let task = super::scm_recovery::Task::retain(
+            &self.ticket,
+            &self.resources,
+            runtime,
+            request,
+            registry,
+        )?;
+        self.ticket.returned = true;
+        Ok(task)
+    }
     pub(super) fn retain_scm_read(
         mut self,
         runtime: &Arc<Mutex<crate::DesktopRuntime>>,
@@ -292,6 +318,7 @@ impl Original {
 
     /// Retire this fixed synchronous original-status poll only. A Git operation,
     /// its descendants, writer leases and any earlier activity remain untouched.
+    #[cfg(test)]
     pub(crate) fn settle_scm_recovery(
         mut self,
         proof: crate::source_control::NativeScmRecoveryCompletion,

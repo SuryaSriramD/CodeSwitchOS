@@ -52,3 +52,50 @@ impl CoordinatorService {
         Ok(publish(value))
     }
 }
+
+impl CoordinatorService {
+    /// Fixed native fallback receipt publication. This authenticates the saved
+    /// original under the actual gate; no missing record grants redispatch.
+    pub fn publish_source_control_recovery_receipt<T>(
+        &self,
+        session: &CoreSession,
+        request: &ScmOperationLookup,
+        original_request: Option<&ScmOperationRequest>,
+        expected: &Option<ScmOperation>,
+        publish: impl FnOnce(Option<ScmOperation>) -> T,
+    ) -> Result<T> {
+        let _gate = self.store.dispatch_guard().map_err(persist)?;
+        catalog::project(self, session, &request.scope)?;
+        if !self
+            .project_catalog(session)?
+            .projects
+            .iter()
+            .any(|p| p.id == request.scope.expected_project_id.to_string())
+        {
+            return Err(invalid());
+        }
+        if original_request.is_some_and(|original| original.request_id != request.request_id) {
+            return Err(invalid());
+        }
+        let current = load(&self.store, request.request_id)?;
+        if let Some(record) = &current {
+            if let Some(original) = original_request {
+                exact_request(record, original, &request_digest(original)?)?;
+            }
+            if record.view.project_id != request.scope.expected_project_id
+                || !(record.view.repository_id == request.scope.repository_id
+                    || (request.scope.repository_id == "original"
+                        && record.request.scope.repository_id == "original"))
+            {
+                return Err(invalid());
+            }
+        }
+        let value = current.map(|r| r.view);
+        if &value != expected {
+            return Err(Error::Permission(
+                "Original Git receipt changed. Inspect it again.".into(),
+            ));
+        }
+        Ok(publish(value))
+    }
+}
