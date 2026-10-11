@@ -1,0 +1,29 @@
+{
+  "qualification": "Development checks only; no complete source snapshot pair was collected for these commands. Later source changes require fresh candidate testing.",
+  "checks": [
+    {
+      "log": "clippy-1.log",
+      "sha256": "b4793b56e0953443b728d2a08ff1f61c1907151c8ad721c41059130907374c51",
+      "exitCode": 101,
+      "scope": "Development compilation; equivalent remaining assertion/waker/layout lint errors"
+    },
+    {
+      "log": "clippy-2.log",
+      "sha256": "825e183626413ded7433e45d1851ebdab31fc30edceac3acd473d9f6eb1492b0",
+      "exitCode": 0,
+      "scope": "Strict workspace/all-target development compilation before subsequent custody/adapters changes"
+    },
+    {
+      "log": "clippy-3.log",
+      "sha256": "a07955c748115f0d1d8d959b0c1dba80a528b0d29993a84f5f1ceaf9474bfef6",
+      "exitCode": 0,
+      "scope": "Strict workspace/all-target development compilation through integrated native custody and bounded archive adapters"
+    },
+    {
+      "log": "fileport-probe-1.log",
+      "sha256": "7e3c3ffbf8f9cb3b03e8f6b07b5e52997e04d27ee32bb878b88f2fd472b54617",
+      "exitCode": 101,
+      "scope": "Disposable endpoint fixture: three diagnostic cases passed, three mechanism cases refused private namespace setup"
+    }
+  ]
+}
