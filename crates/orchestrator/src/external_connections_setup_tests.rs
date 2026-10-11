@@ -173,5 +173,5 @@ fn stop_does_not_wait_for_store_dispatch_or_setup_custody() {
     drop(_gate);
     drop(_held);
     worker.join().unwrap();
-    assert_eq!(result.unwrap(), true);
+    assert!(result.unwrap());
 }
