@@ -296,3 +296,57 @@ fn store_gated_publication_refuses_busy_ledger_without_waiting_or_releasing_cust
         .resources
         .contains_key(&(Family::ScmRecovery, task.id)));
 }
+
+#[test]
+fn poisoned_ledger_ends_original_waiter_negatively_and_keeps_all_custody() {
+    let f = Fixture::new();
+    let task = f.task(f.lookup());
+    let (entered, observed) = mpsc::sync_channel(1);
+    let (release, wait) = mpsc::sync_channel(1);
+    *task.before_publish.lock().unwrap() = Some(Box::new(move || {
+        entered.send(()).unwrap();
+        wait.recv_timeout(Duration::from_secs(10)).unwrap();
+    }));
+    let mut reply = task.spawn().unwrap();
+    observed.recv_timeout(Duration::from_secs(10)).unwrap();
+    struct WakeSignal(mpsc::SyncSender<()>);
+    impl std::task::Wake for WakeSignal {
+        fn wake(self: Arc<Self>) {
+            let _ = self.0.try_send(());
+        }
+    }
+    let (wake, woken) = mpsc::sync_channel(1);
+    let wake = Waker::from(Arc::new(WakeSignal(wake)));
+    assert!(matches!(
+        Pin::new(&mut reply).poll(&mut Context::from_waker(&wake)),
+        Poll::Pending
+    ));
+    let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let _held = f.activity.inner.lock().unwrap();
+        panic!("injected original ledger poison");
+    }));
+    assert!(poisoned.is_err());
+    release.send(()).unwrap();
+    let wake_result = woken.recv_timeout(Duration::from_secs(10));
+    finished(&task);
+    wake_result.unwrap();
+    assert!(matches!(poll(&mut reply), Poll::Ready(Err(_))));
+    assert!(!task.joinable());
+    let ledger = f.activity.inner.lock().unwrap_or_else(|p| p.into_inner());
+    assert!(ledger.scm_recoveries.contains_key(&task.id));
+    assert!(ledger
+        .resources
+        .contains_key(&(Family::ScmRecovery, task.id)));
+    assert!(ledger
+        .entries
+        .contains_key(&(Family::Scm, f.request.request_id)));
+    drop(ledger);
+    task.slot
+        .lock()
+        .unwrap()
+        .handle
+        .take()
+        .unwrap()
+        .join()
+        .unwrap();
+}
