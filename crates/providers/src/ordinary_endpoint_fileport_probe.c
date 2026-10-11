@@ -104,7 +104,7 @@ int codeswitch_fileport_probe_parent(const char *executable, int mode) {
                 break;
             }
             result = info.si_code == CLD_EXITED && info.si_status > 0 &&
-                (info.si_status < 60 || (info.si_status >= 80 && info.si_status <= 95))
+                (info.si_status < 60 || (info.si_status >= 69 && info.si_status <= 97))
                 ? info.si_status : 67;
             break;
         }
