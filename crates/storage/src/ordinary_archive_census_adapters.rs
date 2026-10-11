@@ -40,6 +40,8 @@ struct RequestFact {
     identity: RequestIdentity,
     root_digest: String,
     publication_digest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    publication: Option<publication::census::RequestPublication>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -98,6 +100,14 @@ impl Fact {
                         .is_some_and(|v| !hash(v))
                 {
                     return Err(Error::IntegrityFailed);
+                }
+                if let Some(publication) = &request.publication {
+                    publication.validate(&ProtectedRequestRecord {
+                        format: 1,
+                        identity: request.identity.clone(),
+                        provenance: RequestProvenance::Live,
+                        publication_digest: request.publication_digest.clone(),
+                    })?;
                 }
                 Ok(())
             }
@@ -181,10 +191,13 @@ pub(super) fn observe(
             &original.command,
             &mut |n| b.add(n),
         )?;
+        let publication =
+            publication::census::request(c, key, &record, &original.command, &mut |n| b.add(n))?;
         Detail::OccupiedRequest(Box::new(RequestFact {
             identity: record.identity,
             root_digest,
             publication_digest: record.publication_digest,
+            publication,
         }))
     } else if blob_intent::family(&original.primary) {
         let (record, result) =
