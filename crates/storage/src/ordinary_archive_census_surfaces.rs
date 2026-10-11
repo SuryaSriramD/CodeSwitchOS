@@ -17,6 +17,8 @@ pub(super) struct Stage {
     adapter_rows: u64,
     #[serde(default, skip_serializing_if = "zero")]
     adapter_blockers: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    adapter_format: Option<u32>,
 }
 fn zero(value: &u64) -> bool {
     *value == 0
@@ -47,6 +49,7 @@ impl Stage {
         self.cut.validate_cursor(&self.cursor)?;
         if !hash(&self.original_digest)
             || self.last_page.as_ref().is_some_and(|v| !hash(v))
+            || self.adapter_format.is_some_and(|v| v != 1)
             || self.adapter_blockers > self.adapter_rows
             || self.adapter_rows > self.pages
             || self
@@ -139,6 +142,7 @@ pub(super) fn begin(
         last_page: None,
         adapter_rows: 0,
         adapter_blockers: 0,
+        adapter_format: Some(1),
     });
     record.validate()?;
     Ok(record)
@@ -151,6 +155,11 @@ pub(super) fn next(
 ) -> Result<Option<Record>> {
     let old = run.record.as_ref().ok_or(Error::IntegrityFailed)?;
     let mut stage = old.surfaces.clone().ok_or(Error::IntegrityFailed)?;
+    // Historical pages may lack typed adapters entirely. Preserving their
+    // receipt bytes permits inspection, not completing or resuming this lane.
+    if stage.adapter_format != Some(1) {
+        return Err(Error::RequestClaimArchiveUnavailable);
+    }
     if stage.complete() {
         return Ok(None);
     }

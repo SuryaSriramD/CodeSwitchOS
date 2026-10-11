@@ -288,3 +288,32 @@ fn typed_page_lost_ack_recovers_original_before_source_loss_and_never_resumes_wr
     assert!(f.step(&mut run).is_err());
     assert_eq!(before, f.counts());
 }
+
+#[test]
+fn legacy_adapter_omission_keeps_exact_bytes_and_cannot_resume_as_current_coverage() {
+    let f = Fixture::new(0);
+    let mut run = f.open();
+    start(&f, &mut run);
+    let mut legacy = serde_json::to_value(run.record.as_ref().unwrap()).unwrap();
+    legacy["surfaces"]
+        .as_object_mut()
+        .unwrap()
+        .remove("adapterFormat");
+    let legacy_bytes = serde_json::to_vec(&legacy).unwrap();
+    let decoded: Record = serde_json::from_value(legacy).unwrap();
+    decoded.validate().unwrap();
+    assert_eq!(
+        serde_json::to_vec(&serde_json::to_value(&decoded).unwrap()).unwrap(),
+        legacy_bytes
+    );
+    run.record = Some(decoded);
+    let before = f.counts();
+    let c = f.store.lock().unwrap();
+    let mut b = proof::Budget::new();
+    assert!(matches!(
+        surfaces::next(&c, &KEY, &run, &mut b),
+        Err(Error::RequestClaimArchiveUnavailable)
+    ));
+    drop(c);
+    assert_eq!(before, f.counts());
+}

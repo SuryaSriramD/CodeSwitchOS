@@ -47,3 +47,10 @@ expected ownership while its body is still absent. Formatting and whitespace
 checks passed; native execution of these additions is pending the integration
 lead's shared batch. Cross-stream request/publication joins, physical blob
 reachability, own-suffix closure, cold write resume and activation remain open.
+
+Historical command stages without the new optional adapter-format marker keep
+their original serialization and remain inspectable. The current write driver
+refuses to continue or complete such a stage: omitted adapter coverage cannot
+turn into complete classification through default deserialization. Append and
+mutation expected-intent facts remain blockers until their remaining joins are
+proved; a typed expected reference alone does not clear that gate.

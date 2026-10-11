@@ -62,7 +62,10 @@ impl BodyIntent {
 }
 impl Fact {
     pub fn blocked(&self) -> bool {
-        matches!(self.detail, Detail::Pending)
+        matches!(
+            self.detail,
+            Detail::Pending | Detail::AppendBlobIntent(_) | Detail::MutationBlobIntent { .. }
+        )
     }
     pub fn validate(&self, source: &SurfaceFact) -> Result<()> {
         if self.source_fact_digest != pages::digest(source)? {
