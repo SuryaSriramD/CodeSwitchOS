@@ -386,7 +386,7 @@ fn public_event(
 fn relation(
     c: &Connection,
     key: &[u8; 32],
-    cut: &Cut,
+    cut: &RangeCut,
     selected: &Row,
     charge: &mut impl FnMut(usize) -> Result<()>,
 ) -> Result<(Relation, Option<RangeFact>)> {
@@ -481,8 +481,8 @@ fn relation(
         return Ok((Relation::MissingReceipt, None));
     }
     let (receipt, digest) = receipt_charged(c, key, &q, charge)?;
-    if receipt.anchor_digest != cut.chain.anchor_digest
-        || receipt.sequence > cut.chain.terminal.sequence
+    if receipt.anchor_digest != cut.anchor_digest
+        || receipt.sequence > cut.terminal.sequence
         || receipt.original.command_id != origin
     {
         return Err(Error::IntegrityFailed);
@@ -545,7 +545,7 @@ pub(crate) fn read_one(
             continue;
         };
         let selected = row(c, surface, id, charge)?.ok_or(Error::IntegrityFailed)?;
-        let (relation, original) = relation(c, key, cut, &selected, charge)?;
+        let (relation, original) = relation(c, key, &cut.chain, &selected, charge)?;
         let fact = Fact {
             surface,
             rowid: id,
@@ -570,4 +570,28 @@ pub(crate) fn read_one(
     cut.validate_cursor(&next)?;
     charge(0)?;
     Ok((next, None))
+}
+
+/// Authenticate one canonical event against the frozen original chain. The
+/// caller separately proves its physical search row; this does not mint any
+/// history or execution authority.
+pub(super) fn authenticate_sequence(
+    c: &Connection,
+    key: &[u8; 32],
+    cut: &RangeCut,
+    sequence: i64,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<(Relation, Option<RangeFact>)> {
+    relation(
+        c,
+        key,
+        cut,
+        &Row {
+            locator: sequence.to_string(),
+            kind: None,
+            sequence: Some(sequence),
+            digest: String::new(),
+        },
+        charge,
+    )
 }

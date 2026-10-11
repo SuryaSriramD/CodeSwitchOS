@@ -7,8 +7,12 @@ mod event_relations;
 mod originals;
 #[path = "ordinary_archive_census_pages.rs"]
 mod pages;
+#[path = "ordinary_archive_census_projection_resources.rs"]
+mod projection_resources;
 #[path = "ordinary_archive_census_proof.rs"]
 mod proof;
+#[path = "ordinary_archive_census_search.rs"]
+mod search;
 #[path = "ordinary_archive_census_source.rs"]
 mod source;
 #[path = "ordinary_archive_census_surfaces.rs"]
@@ -26,6 +30,10 @@ pub enum ArchiveSourceCensusPhase {
     CommandSurfacesCollected,
     CollectingEventRelations,
     EventRelationsCollected,
+    CollectingProjectionResources,
+    ProjectionResourcesCollected,
+    CollectingSearchRelations,
+    SearchRelationsCollected,
     Revalidating,
     Interrupted,
 }
@@ -47,6 +55,11 @@ pub struct ArchiveSourceCensusProgress {
     pub event_relation_rows: u64,
     pub event_relation_blockers: u64,
     pub deferred_event_inventory_rows: u64,
+    pub search_relation_rows: u64,
+    pub search_relation_blockers: u64,
+    pub projection_resource_rows: u64,
+    pub projection_resource_blockers: u64,
+    pub deferred_projection_rows: u64,
     pub phase: ArchiveSourceCensusPhase,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -108,8 +121,35 @@ impl ArchiveSourceCensusRun {
             .event_relations
             .as_ref()
             .map_or(0, event_relations::Stage::deferred);
+        self.progress.search_relation_rows = record.search.as_ref().map_or(0, search::Stage::count);
+        self.progress.search_relation_blockers =
+            record.search.as_ref().map_or(0, search::Stage::blockers);
+        self.progress.projection_resource_rows = record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::count);
+        self.progress.projection_resource_blockers = record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::blockers);
+        self.progress.deferred_projection_rows = record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::deferred);
         if self.progress.phase != ArchiveSourceCensusPhase::Interrupted {
-            self.progress.phase = if let Some(stage) = &record.event_relations {
+            self.progress.phase = if let Some(stage) = &record.search {
+                if stage.complete() {
+                    ArchiveSourceCensusPhase::SearchRelationsCollected
+                } else {
+                    ArchiveSourceCensusPhase::CollectingSearchRelations
+                }
+            } else if let Some(stage) = &record.projection_resources {
+                if stage.complete() {
+                    ArchiveSourceCensusPhase::ProjectionResourcesCollected
+                } else {
+                    ArchiveSourceCensusPhase::CollectingProjectionResources
+                }
+            } else if let Some(stage) = &record.event_relations {
                 if stage.complete() {
                     ArchiveSourceCensusPhase::EventRelationsCollected
                 } else {
@@ -159,6 +199,11 @@ fn progress(m: &Manifest, phase: ArchiveSourceCensusPhase) -> Result<ArchiveSour
         event_relation_rows: 0,
         event_relation_blockers: 0,
         deferred_event_inventory_rows: 0,
+        projection_resource_rows: 0,
+        projection_resource_blockers: 0,
+        deferred_projection_rows: 0,
+        search_relation_rows: 0,
+        search_relation_blockers: 0,
         phase,
     })
 }
@@ -182,6 +227,13 @@ fn next_record(
         surface_page: None,
         event_relations: run.record.as_ref().and_then(|v| v.event_relations.clone()),
         event_page: None,
+        projection_resources: run
+            .record
+            .as_ref()
+            .and_then(|v| v.projection_resources.clone()),
+        projection_page: None,
+        search: run.record.as_ref().and_then(|v| v.search.clone()),
+        search_page: None,
     })
 }
 fn first_command(c: &Connection, name: &str, b: &mut proof::Budget) -> Result<String> {
@@ -226,6 +278,10 @@ impl Store {
             surface_page: None,
             event_relations: None,
             event_page: None,
+            projection_resources: None,
+            projection_page: None,
+            search: None,
+            search_page: None,
         };
         let pending = Recipe::new(record)?;
         b.add(0)?;
@@ -316,6 +372,31 @@ impl Store {
             .event_relations
             .as_ref()
             .map_or(0, event_relations::Stage::deferred);
+        result.projection_resource_rows = current
+            .record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::count);
+        result.projection_resource_blockers = current
+            .record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::blockers);
+        result.deferred_projection_rows = current
+            .record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::deferred);
+        result.search_relation_rows = current
+            .record
+            .search
+            .as_ref()
+            .map_or(0, search::Stage::count);
+        result.search_relation_blockers = current
+            .record
+            .search
+            .as_ref()
+            .map_or(0, search::Stage::blockers);
         b.add(0)?;
         tx.commit()?;
         Ok(result)
@@ -471,6 +552,20 @@ impl Store {
                     &tx, &self.key, run, &mut b,
                 )?)?);
             } else if let Some(record) = event_relations::next(&tx, &self.key, run, &mut b)? {
+                run.pending = Some(Recipe::new(record)?);
+            } else if run
+                .record
+                .as_ref()
+                .is_some_and(|v| v.projection_resources.is_none())
+            {
+                run.pending = Some(Recipe::new(projection_resources::begin(
+                    &tx, &self.key, run, &mut b,
+                )?)?);
+            } else if let Some(record) = projection_resources::next(&tx, &self.key, run, &mut b)? {
+                run.pending = Some(Recipe::new(record)?);
+            } else if run.record.as_ref().is_some_and(|v| v.search.is_none()) {
+                run.pending = Some(Recipe::new(search::begin(&tx, &self.key, run, &mut b)?)?);
+            } else if let Some(record) = search::next(&tx, &self.key, run, &mut b)? {
                 run.pending = Some(Recipe::new(record)?);
             }
         }

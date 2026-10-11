@@ -1248,3 +1248,6 @@ pub use direct_chat_keys::{
     DirectChatWriterKeyObservation, NativeCommandEvidence, NativeLatestEvidence,
     ScmOperationEvidence, ScmOperationKeyObservation,
 };
+
+#[path = "inventory_census_relations.rs"]
+pub(crate) mod census_relations;

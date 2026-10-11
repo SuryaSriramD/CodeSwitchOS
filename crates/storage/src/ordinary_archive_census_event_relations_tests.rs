@@ -110,7 +110,13 @@ fn actual_driver_intent_pages_and_terminal_observation_keep_acknowledged_origina
     assert_eq!(run.progress().event_relation_blockers, 0);
     assert!(run.progress().deferred_event_inventory_rows > 0);
     let before = f.counts();
-    f.step(&mut run).unwrap();
+    {
+        let c = f.store.lock().unwrap();
+        let mut budget = proof::Budget::new();
+        assert!(event_relations::next(&c, &KEY, &run, &mut budget)
+            .unwrap()
+            .is_none());
+    }
     assert_eq!(f.counts(), before);
     let gate = f.store.dispatch_guard().unwrap();
     let cold = f

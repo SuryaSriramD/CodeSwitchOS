@@ -438,3 +438,9 @@ pub(crate) mod surfaces;
 
 #[path = "execution_receipts_census_event_relations.rs"]
 pub(crate) mod event_relations;
+
+#[path = "execution_receipts_census_search.rs"]
+pub(crate) mod search;
+
+#[path = "execution_receipts_census_projection_resources.rs"]
+pub(crate) mod projection_resources;
