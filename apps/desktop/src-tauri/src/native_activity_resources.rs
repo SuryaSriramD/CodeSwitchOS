@@ -8,6 +8,10 @@ use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scope {
+    ExternalCredentialSetup {
+        original: Uuid,
+        connection: Uuid,
+    },
     CandidateRead {
         project: Uuid,
         original: Uuid,
@@ -122,6 +126,13 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (
+                Self::ExternalCredentialSetup {
+                    original,
+                    connection,
+                },
+                Family::ExternalCredentialSetup,
+            ) => !original.is_nil() && !connection.is_nil(),
             (
                 Self::ArchiveIdentities {
                     epoch,
