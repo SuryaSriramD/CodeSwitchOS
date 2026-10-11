@@ -11,8 +11,10 @@ use uuid::Uuid;
 mod owner_tests;
 #[path = "source_control_owner.rs"]
 pub(crate) mod owners;
+#[cfg(test)]
 #[path = "source_control_recovery_completion.rs"]
 mod recovery_completion;
+#[cfg(test)]
 pub(crate) use recovery_completion::NativeScmRecoveryCompletion;
 use tauri::State;
 
@@ -50,19 +52,6 @@ fn prepare_activity(
         return Err("Original Git activity is already retained".into());
     };
     pending.bind_runtime(&state.startup.runtime()?)
-}
-fn backend(runtime: &Arc<Mutex<DesktopRuntime>>) -> Result<Backend, String> {
-    let runtime = runtime
-        .lock()
-        .map_err(|_| "Source control is unavailable")?;
-    Ok(Backend {
-        service: Arc::clone(&runtime.service),
-        session: Arc::clone(&runtime.execution_session),
-        _lock: runtime
-            ._application_lock
-            .try_clone()
-            .map_err(|_| "Application ownership could not be retained")?,
-    })
 }
 pub(crate) fn prepare_read(
     state: &DesktopState,
@@ -113,11 +102,23 @@ pub async fn start_source_control_operation(
             if let Some(task) = scm_task::original(&state.native_activity, request.request_id)? {
                 return scm_task::inspection::existing(task, &runtime, request).await;
             }
-            tauri::async_runtime::spawn_blocking(move || {
-            let owner = backend(&runtime)?;
-            owner.service.source_control_existing_request(&owner.session, &request)
-                .map_err(|e|e.to_string())?.ok_or_else(|| "The original Git handoff is unresolved; this request will not be submitted again".into())
-        }).await.map_err(|_| "Original Git inspection was interrupted".to_string())?
+            let poll = crate::native_activity::scm_recovery::Request::Existing(request);
+            let activity = prepare_activity(
+                &state,
+                Family::ScmRecovery,
+                poll.lookup().scope.expected_project_id,
+                &poll,
+            )?;
+            crate::native_activity::scm_recovery::inspect(
+                activity,
+                &runtime,
+                poll,
+                owners::registry(),
+            )
+            .await?
+            .ok_or_else(|| {
+                "The original Git handoff remains unresolved; it will not be resubmitted".into()
+            })
         }
         workbench::Admission::New(pending) => {
             let activity = pending.bind_runtime(&runtime)?;
@@ -221,41 +222,24 @@ pub async fn get_source_control_operation(
         return scm_task::inspection::lookup(task, &state.startup.runtime()?, request).await;
     }
     let registry = owners::registry();
-    if let Some(resources) = owners::resources(&registry, request.request_id) {
-        // Original evidence/cleanup stays available while new admission is closed.
-        // No process is launched and the original activity remains held.
-        return tauri::async_runtime::spawn_blocking(move || {
-            let owner = activity_backend(&resources)?;
-            owners::inspect(
-                &registry,
-                request.request_id,
-                |completion| {
-                    owner
-                        .service
-                        .reconcile_source_control_completion(&owner.session, &request, completion)
-                        .map_err(|e| e.to_string())
-                },
-                || Err("Original Git completion handoff changed; inspect again".into()),
-            )?;
-            owner
-                .service
-                .source_control_operation(&owner.session, &request)
-                .map_err(|e| e.to_string())
-        })
-        .await
-        .map_err(|_| "Original Git recovery was interrupted".to_string())?;
-    }
-    let activity = prepare_activity(
-        &state,
+    let poll = crate::native_activity::scm_recovery::Request::Lookup(request);
+    let workbench::Admission::New(pending) = workbench::admit(
+        &state.native_activity,
         Family::ScmRecovery,
-        request.scope.expected_project_id,
-        &("recover", &request),
-    )?;
-    tauri::async_runtime::spawn_blocking(move || {
-        recovery_completion::perform(activity, request, registry)
-    })
-    .await
-    .map_err(|_| "Git operation status could not be read".to_string())?
+        Uuid::new_v4(),
+        poll.lookup().scope.expected_project_id,
+        &poll,
+    )?
+    else {
+        return Err("Original Git recovery poll is retained".into());
+    };
+    let runtime = state.startup.runtime()?;
+    let activity = if let Some(resources) = owners::resources(&registry, poll.lookup().request_id) {
+        pending.bind_retained(&resources)?
+    } else {
+        pending.bind_runtime(&runtime)?
+    };
+    crate::native_activity::scm_recovery::inspect(activity, &runtime, poll, registry).await
 }
 
 fn inspect_owned(
@@ -420,5 +404,22 @@ mod tests {
                 .parent_count(),
             0
         );
+    }
+}
+
+pub(crate) fn inspect_recovery_request(
+    resources: &crate::native_activity::resources::Resources,
+    request: &crate::native_activity::scm_recovery::Request,
+    registry: &owners::Registry,
+) -> Result<Option<ScmOperation>, String> {
+    let owner = activity_backend(resources)?;
+    match request {
+        crate::native_activity::scm_recovery::Request::Existing(request) => owner
+            .service
+            .source_control_existing_request(&owner.session, request)
+            .map_err(|e| e.to_string()),
+        crate::native_activity::scm_recovery::Request::Lookup(request) => {
+            inspect_owned(&owner, request, registry)
+        }
     }
 }
