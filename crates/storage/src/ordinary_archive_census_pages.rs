@@ -221,6 +221,14 @@ pub(super) struct Record {
     pub event_relations: Option<event_relations::Stage>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub event_page: Option<event_relations::Page>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub projection_resources: Option<projection_resources::Stage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub projection_page: Option<projection_resources::Page>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub search: Option<search::Stage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub search_page: Option<search::Page>,
 }
 impl Record {
     pub fn command(&self) -> String {
@@ -308,6 +316,47 @@ impl Record {
         } else if self.event_page.is_some() {
             return Err(Error::IntegrityFailed);
         }
+        if let Some(stage) = &self.projection_resources {
+            stage.validate()?;
+            if !self
+                .event_relations
+                .as_ref()
+                .ok_or(Error::IntegrityFailed)?
+                .complete()
+                || self.event_page.is_some()
+                || self.surface_page.is_some()
+                || self.original_page.is_some()
+                || self.page.is_some()
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            if let Some(page) = &self.projection_page {
+                page.validate(&self.manifest, stage)?;
+            }
+        } else if self.projection_page.is_some() {
+            return Err(Error::IntegrityFailed);
+        }
+        if let Some(stage) = &self.search {
+            stage.validate()?;
+            if !self
+                .projection_resources
+                .as_ref()
+                .ok_or(Error::IntegrityFailed)?
+                .complete()
+                || self.projection_page.is_some()
+                || self.event_page.is_some()
+                || self.surface_page.is_some()
+                || self.original_page.is_some()
+                || self.page.is_some()
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            if let Some(page) = &self.search_page {
+                page.validate(&self.manifest, stage)?;
+            }
+        } else if self.search_page.is_some() {
+            return Err(Error::IntegrityFailed);
+        }
         if let Some(page) = &self.page {
             page.validate(&self.manifest)?;
             if self.revision == 1
@@ -377,6 +426,20 @@ impl Recipe {
             });
         }
         if let Some(page) = &record.event_page {
+            updates.push(ProjectionUpdate {
+                key: page.key()?,
+                expected_revision: 0,
+                value: serde_json::to_value(page)?,
+            });
+        }
+        if let Some(page) = &record.search_page {
+            updates.push(ProjectionUpdate {
+                key: page.key()?,
+                expected_revision: 0,
+                value: serde_json::to_value(page)?,
+            });
+        }
+        if let Some(page) = &record.projection_page {
             updates.push(ProjectionUpdate {
                 key: page.key()?,
                 expected_revision: 0,

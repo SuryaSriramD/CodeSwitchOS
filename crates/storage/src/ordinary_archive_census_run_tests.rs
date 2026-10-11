@@ -496,3 +496,9 @@ mod surfaces_tests;
 
 #[path = "ordinary_archive_census_event_relations_tests.rs"]
 mod event_relation_tests;
+
+#[path = "ordinary_archive_census_search_tests.rs"]
+mod search_tests;
+
+#[path = "ordinary_archive_census_projection_resources_tests.rs"]
+mod projection_resource_tests;
