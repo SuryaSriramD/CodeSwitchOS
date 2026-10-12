@@ -282,6 +282,11 @@ impl Task {
         let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
         let runtime = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
         self.matches_runtime(&runtime)?;
+        // A normal reply poll may briefly own this slot. Wait before acquiring
+        // Store, so an observer cannot turn a valid receipt into a permanent
+        // failed publication. No slot owner waits for Store; ledger acquisition
+        // inside the final Store gate remains nonblocking.
+        let mut slot = self.slot.lock().map_err(|_| UNAVAILABLE)?;
         self.resources
             .service()
             .publish_source_control_recovery_receipt(
@@ -292,17 +297,17 @@ impl Task {
                 |value| {
                     let no_launch = interval.finish();
                     let successful = no_launch.is_some() && value.is_some();
-                    self.publish(Ok(value), successful)
+                    self.publish(&mut slot, Ok(value), successful)
                 },
             )
             .map_err(|e| e.to_string())?
     }
     fn publish(
         &self,
+        slot: &mut Slot,
         result: Result<Option<ScmOperation>>,
         verified: bool,
     ) -> Result<Option<Waker>> {
-        let mut slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
         let owner = self.owner.upgrade().ok_or(UNAVAILABLE)?;
         // Other native custody paths can hold the ledger before Store. Never
         // wait for that lock while this final source-publication gate is held.

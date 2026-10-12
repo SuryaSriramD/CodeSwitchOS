@@ -217,7 +217,11 @@ fn reserved_recovery_worker_joins_consumed_predecessors_and_never_replays_origin
         let task = f.task(request);
         let mut reply = task.spawn().unwrap();
         finished(&task);
-        assert!(matches!(poll(&mut reply), Poll::Ready(Ok(Some(_)))));
+        let outcome = poll(&mut reply);
+        assert!(
+            matches!(outcome, Poll::Ready(Ok(Some(_)))),
+            "poll {n}: {outcome:?}"
+        );
         drop(reply);
         if let Some(old) = prior.take() {
             assert_eq!(old.slot.lock().unwrap().joined, Some(true));
@@ -261,6 +265,7 @@ fn store_gated_publication_refuses_busy_ledger_without_waiting_or_releasing_cust
     let (finished, finished_rx) = mpsc::sync_channel(1);
     let ledger = f.activity.lock().unwrap();
     let worker = std::thread::spawn(move || {
+        let mut slot = retained.slot.lock().unwrap();
         let result = service.publish_source_control_recovery_receipt(
             &session,
             &lookup,
@@ -268,7 +273,7 @@ fn store_gated_publication_refuses_busy_ledger_without_waiting_or_releasing_cust
             &expected,
             |value| {
                 entered.send(()).unwrap();
-                retained.publish(Ok(value), true)
+                retained.publish(&mut slot, Ok(value), true)
             },
         );
         finished
