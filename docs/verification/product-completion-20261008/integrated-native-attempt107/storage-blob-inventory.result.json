@@ -1,0 +1,27 @@
+{
+  "name": "storage-blob-inventory",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "blobs::inventory::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T12:30:45.077Z",
+  "finishedAt": "2026-10-12T12:30:46.240Z",
+  "durationMs": 1162,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "24ec8c8f9b54c688cd2ca3e1952580ad3f07453f77489f742db50af457b76d98",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

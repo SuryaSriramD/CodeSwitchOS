@@ -1,0 +1,27 @@
+{
+  "name": "desktop-source-census",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::domain_backfill::driver::source_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T12:30:46.301Z",
+  "finishedAt": "2026-10-12T12:31:59.244Z",
+  "durationMs": 72942,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "5548740b0b77b359922fe5934fadee428857d2740ac1ca9771b74695cebd1d97",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

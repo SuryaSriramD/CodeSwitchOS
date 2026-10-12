@@ -1,0 +1,68 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "execution::application::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 39 tests
+test execution::application::tests::application_and_check_reservations_share_scope_exclusion_in_both_orders ... ok
+test execution::application::tests::application_and_lifecycle_exclude_each_other_in_both_orders ... ok
+test execution::application::tests::application_dispatch_blocks_existing_check_claim_identity ... ok
+test execution::application::tests::application_then_worker_rejects_overlap_and_allows_disjoint_sibling ... ok
+test execution::application::tests::at_retained_capacity_stop_still_fences_every_run_without_eviction ... ok
+test execution::application::tests::changed_companion_payload_cannot_acknowledge_original_command ... ok
+test execution::application::tests::changed_inventory_cannot_acknowledge_the_original_sealed_companion ... ok
+test execution::application::tests::compact_maximum_sequence_is_metadata_only_and_bounds_are_explicit ... ok
+test execution::application::tests::companion_conflict_rolls_back_primary_events_and_writer_together ... ok
+test execution::application::tests::copied_index_without_its_original_immutable_command_is_rejected ... ok
+test execution::application::tests::current_source_guard_blocks_fresh_commit_but_not_exact_historical_ack ... ok
+test execution::application::tests::discarded_commit_reply_retries_exact_companion_without_new_generation ... ok
+test execution::application::tests::empty_application_map_preserves_legacy_serialized_snapshot_shape ... ok
+test execution::application::tests::exact_claim_observation_sequence_never_releases_even_when_counts_match ... ok
+test execution::application::tests::existing_check_dispatch_blocks_application_dispatch_identity ... ok
+test execution::application::tests::fabricated_index_event_without_original_receipt_is_rejected ... ok
+test execution::application::tests::inventoried_companion_conflict_rolls_back_journal_writer_events_and_inventory ... ok
+test execution::application::tests::inventoried_companion_lost_ack_reopens_with_exact_receipt_and_no_new_mapping ... ok
+test execution::application::tests::inventoried_fence_one_preserves_other_run_and_fence_all_keeps_first_fence_provenance ... ok
+test execution::application::tests::inventoried_journal_rows_are_project_owned_and_shared_writer_rows_are_application_owned ... ok
+test execution::application::tests::legacy_companion_seal_and_ack_keep_original_tuple_bytes_without_inventory_backfill ... ok
+test execution::application::tests::lifecycle_started_after_staging_prevents_atomic_reservation_commit ... ok
+test execution::application::tests::malformed_inventory_cannot_partially_commit_an_application_reservation ... ok
+test execution::application::tests::missing_or_tampered_shared_reservation_fails_closed_and_exact_contents_restore ... ok
+test execution::application::tests::replaced_journal_projection_is_not_an_authenticated_current_head ... ok
+test execution::application::tests::reservation_is_atomic_authenticated_and_reopens_without_an_owner ... ok
+test execution::application::tests::restart_after_staging_prevents_fresh_commit_without_reusing_old_core ... ok
+test execution::application::tests::restart_preserves_unknown_writer_and_exact_old_ack_without_fresh_claim_authority ... ok
+test execution::application::tests::rollback_of_progress_or_stop_fails_with_later_immutable_receipts_retained ... ok
+test execution::application::tests::root_replacement_between_staging_and_commit_is_rejected_before_primary_write ... ok
+test execution::application::tests::run_dispatch_identity_collides_with_actual_worker_dispatch_in_both_orders ... ok
+test execution::application::tests::run_identity_collisions_with_worker_and_check_are_bidirectional ... ok
+test execution::application::tests::saved_reservation_cannot_be_transplanted_into_another_encrypted_store ... ok
+test execution::application::tests::stop_fences_pending_claim_but_original_observation_and_ack_remain_historical ... ok
+test execution::application::tests::supervisor_and_application_run_identity_collisions_are_bidirectional ... ok
+test execution::application::tests::tampered_claim_evidence_or_released_lease_cannot_clear_original_reservation ... ok
+test execution::application::tests::two_encrypted_connections_cannot_commit_overlapping_staged_reservations ... ok
+test execution::application::tests::uncertain_observation_blocks_new_claim_and_retains_writer ... ok
+test execution::application::tests::worker_then_application_rejects_overlap_and_allows_disjoint_sibling ... ok
+
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 2197 filtered out; finished in 20.34s
+

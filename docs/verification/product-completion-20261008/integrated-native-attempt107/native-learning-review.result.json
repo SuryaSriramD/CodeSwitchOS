@@ -1,0 +1,27 @@
+{
+  "name": "native-learning-review",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::learning_review::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T12:17:57.494Z",
+  "finishedAt": "2026-10-12T12:22:29.171Z",
+  "durationMs": 271677,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "1f47dbfc7f7b5626314b9594643135ee8c863a10c10045ef695c83ea2e6c7754",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}
