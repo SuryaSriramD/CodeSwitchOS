@@ -1,0 +1,9 @@
+# Qualification current-record source checkpoint
+
+The closed `NativeQualification { project, qualification }` selector authenticates the exact protected current record's key, primary identity, revision, project, and project ownership. A bounded native full-cut inspection must complete before an existing current cache can contribute to readiness. There is no default, initializer, restored owner, or scan hidden behind readiness.
+
+A dedicated retained inspection captures the actual Core instance/generation/revision and immutable original record, checks Stop and its 120-second deadline between native pages, and spends completion once. The lower completion read additionally binds the original native namespace owner to the actual Store allocation, complete/uninterrupted state, exact current original/revision/body, and cache under one read transaction with outer source-stamp checks. A later native revocation refuses old completion without resetting or replacing either original.
+
+Readiness now reports `currentInspectionUnavailable` when only historical evidence is available. Synthetic and file-only observations remain ineligible even after current inspection. The existing production worker/supervisor/reviewer enrollment and shared admission validators consume this current check, but no new runtime qualification producer is supplied here.
+
+The lower three-file patch is based on the frozen integrated root source at `c276f8be`, preserving its newer reviewer/canonical readers, and must be applied before the accompanying orchestrator commit. It is retained as `qualification-current.patch` in this directory. The source-only tests cover wrong project/no initializer, old valid public qualification hiding a protected revocation, current native successor, Store substitution, independent Stop, and unchanged file-only ineligibility. No Cargo, provider process, network request or installed qualification was run.

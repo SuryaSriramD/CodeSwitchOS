@@ -28,6 +28,10 @@ use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use uuid::Uuid;
 
+#[path = "qualification_current.rs"]
+mod current;
+pub use current::QualificationCurrentInspection;
+
 #[path = "qualification_reviewer.rs"]
 mod reviewer;
 pub use reviewer::QualifiedReviewerRegistration;
@@ -153,6 +157,7 @@ pub enum QualificationIssue {
     ScopeChanged,
     MissingNativeEvidence,
     UnprovenLegacyOwnership,
+    CurrentInspectionUnavailable,
 }
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -649,6 +654,9 @@ impl<'a> QualificationService<'a> {
             .any(|source| !source.project_ownership_authenticated)
         {
             issues.push(QualificationIssue::UnprovenLegacyOwnership);
+        }
+        if !self.current_record_matches(&record).unwrap_or(false) {
+            issues.push(QualificationIssue::CurrentInspectionUnavailable);
         }
         let registry = connections::load_registry(self.store)?;
         if !connection_matches(&registry, &record.binding.connection) {

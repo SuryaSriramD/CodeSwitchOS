@@ -370,7 +370,13 @@ fn complete_synthetic_supervisor_coverage_cannot_enroll_or_register() {
         .unwrap();
     assert_eq!(ready.record.observed_gates.len(), 16);
     assert!(ready.missing_gates.is_empty());
-    assert_eq!(ready.issues, vec![QualificationIssue::Synthetic]);
+    assert_eq!(
+        ready.issues,
+        vec![
+            QualificationIssue::Synthetic,
+            QualificationIssue::CurrentInspectionUnavailable
+        ]
+    );
     assert!(!ready.execution_eligible);
     assert!(f
         .service
@@ -442,7 +448,13 @@ fn historical_supervisor_build_observations_remain_readable_and_synthetic() {
         .contains(&QualificationGate::NativeBuildTools));
     assert_eq!(reopened.record.observed_gates.len(), 17);
     assert!(reopened.missing_gates.is_empty());
-    assert_eq!(reopened.issues, vec![QualificationIssue::Synthetic]);
+    assert_eq!(
+        reopened.issues,
+        vec![
+            QualificationIssue::Synthetic,
+            QualificationIssue::CurrentInspectionUnavailable
+        ]
+    );
     assert!(!reopened.execution_eligible);
 }
 

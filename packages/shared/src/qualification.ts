@@ -7,7 +7,7 @@ export const qualificationGates = [
   "networkBoundary", "optionalSurfaceControls", "descendantLifecycle", "nativeBuildTools", "priorUserToolScope",
 ] as const;
 export type QualificationGate = typeof qualificationGates[number];
-export type QualificationIssue = "revoked" | "expired" | "synthetic" | "accountChanged" | "policyChanged" | "filesChanged" | "scopeChanged" | "missingNativeEvidence" | "unprovenLegacyOwnership";
+export type QualificationIssue = "revoked" | "expired" | "synthetic" | "accountChanged" | "policyChanged" | "filesChanged" | "scopeChanged" | "missingNativeEvidence" | "unprovenLegacyOwnership" | "currentInspectionUnavailable";
 export type QualificationBindingIssue = "workspaceUnavailable" | "workspaceChanged" | "providerChanged";
 export interface WorkerQualificationRequest { jobId: string; expectedJobRevision: number; after: string | null; limit: number; }
 export interface WorkerQualificationBinding {
