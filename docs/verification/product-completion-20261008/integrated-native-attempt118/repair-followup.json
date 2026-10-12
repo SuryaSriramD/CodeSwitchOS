@@ -1,0 +1,5 @@
+{
+  "status": "fixture-compile-repair-native-tests-not-run",
+  "change": "The retained worker fixture explicitly supplies recall: None, matching the existing optional request default. Production behavior and all original assertions/deadlines are unchanged.",
+  "notRunTestScopes": 33
+}

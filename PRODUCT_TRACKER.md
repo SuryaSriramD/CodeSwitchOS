@@ -6,6 +6,8 @@ Updated: 12 October 2026
 
 ## Current completion baseline
 
+Native attempt **118** on unchanged exact `f793f8c` passed formatting and production desktop compilation; test compilation found one retained-worker fixture missing the optional recall field. Its correction explicitly selects `None`. All **33** test scopes were **not run**. [Exact result](docs/verification/product-completion-20261008/integrated-native-attempt118/result.json), [fixture correction](docs/verification/product-completion-20261008/integrated-native-attempt118/repair-followup.json).
+
 Native attempt **117** on unchanged exact `93d0988` passed formatting and advanced through orchestration to desktop compilation. The compiler found a publication handoff closure missing its required mutable binding; the correction changes only that binding. All **33** test scopes were **not run**. [Exact result](docs/verification/product-completion-20261008/integrated-native-attempt117/result.json), [repair](docs/verification/product-completion-20261008/integrated-native-attempt117/repair-followup.json).
 
 Native attempt **116** on unchanged exact `4f54796` passed formatting and storage/workspace compilation, then strict Clippy found two equivalent-pattern lints in publication validation and release compatibility. The source correction preserves both predicates. All **33** test scopes were **not run**. [Exact result](docs/verification/product-completion-20261008/integrated-native-attempt116/result.json), [repair](docs/verification/product-completion-20261008/integrated-native-attempt116/repair-followup.json).

@@ -26,6 +26,7 @@ fn prepare(chat: &ChatService, project: Uuid, registry: &mut PreparedIntents) ->
                 parallel_enabled: false,
                 working_copy_id: Some("original".into()),
                 selected_skill: None,
+                recall: None,
                 settings: None,
             },
         )
