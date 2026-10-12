@@ -1,5 +1,5 @@
 import type { CoordinatorApi, GithubIssueTaskApi, GithubIssueTaskSelection, GithubIssueTaskView, Provider } from "@codeswitchos/shared";
-export interface IssueTaskSnapshot { rows: GithubIssueTaskView[]; pending: boolean; attempted: boolean; submitted: ReadonlySet<string>; stopped: ReadonlySet<string>; failure: string | null }
+export interface IssueTaskSnapshot { rows: GithubIssueTaskView[]; pending: boolean; refreshing: boolean; attempted: boolean; submitted: ReadonlySet<string>; stopped: ReadonlySet<string>; failure: string | null }
 const signature = (api: CoordinatorApi) => { const n = api.githubIssueTasks; return [api.transport, n, n?.prepare, n?.submit, n?.status, n?.list, n?.stop, api.getProjectCatalog]; };
 const owners = new WeakMap<CoordinatorApi, Map<string, IssueTaskOwner>>();
 export function issueTaskOwner(api: CoordinatorApi, project: string, session: string, issue: string): IssueTaskOwner {
@@ -15,8 +15,9 @@ export class IssueTaskOwner {
   private readonly prepared = new Map<string, GithubIssueTaskSelection>();
   private readonly rowSerial = new Map<string, number>();
   private serial = 0;
+  private readonly statusReads = new Map<string, Promise<void>>();
   private stopPending = false;
-  private snapshot: IssueTaskSnapshot = {rows:[], pending:false, attempted:false, submitted:new Set(), stopped:new Set(), failure:null};
+  private snapshot: IssueTaskSnapshot = {rows:[], pending:false, refreshing:false, attempted:false, submitted:new Set(), stopped:new Set(), failure:null};
   constructor(private readonly api: CoordinatorApi, readonly project: string, readonly session: string, readonly issue: string) {
     this.source = signature(api); const n = api.githubIssueTasks;
     this.native = n ? {prepare:n.prepare.bind(n), submit:n.submit.bind(n), status:n.status.bind(n), list:n.list.bind(n), stop:n.stop.bind(n)} : null;
@@ -61,22 +62,33 @@ export class IssueTaskOwner {
     void this.observe(original);
   }
   async refresh() {
-    if (!this.native || this.snapshot.pending) return;
-    const serial = ++this.serial; this.update({pending:true, failure:null});
-    try { for (const view of await this.native.list()) if (view.project === this.project && view.session === this.session && view.issueAction === this.issue) this.merge(view, serial); }
+    if (!this.native || this.snapshot.refreshing) return;
+    const serial = ++this.serial; this.update({refreshing:true, failure:null});
+    try { for (const view of await this.native.list()) if (view.project === this.project && view.session === this.session && view.issueAction === this.issue) {
+      this.merge(view, serial);
+      if (this.stopPending) void this.stop(view.original);
+    } }
     catch { this.update({failure:"Retained task status is unavailable. No task or copy was retried."}); }
-    finally { this.update({pending:false}); }
+    finally { this.update({refreshing:false}); }
   }
   async status(original: string) {
-    if (!this.native) return; const serial = ++this.serial;
-    try { this.merge(await this.native.status(original), serial); }
-    catch { this.update({failure:"Original status is unavailable. Retry this same status read or request Stop."}); }
+    const retained = this.statusReads.get(original); if (retained) return retained;
+    if (!this.native) return; const native = this.native, serial = ++this.serial;
+    // Retain the exact outstanding read independently of mutation and Stop.
+    const read = Promise.resolve().then(async () => {
+      try { this.merge(await native.status(original), serial); }
+      catch { this.update({failure:"Original status is unavailable. Retry this same status read or request Stop."}); }
+      finally { this.statusReads.delete(original); }
+    });
+    this.statusReads.set(original, read); return read;
   }
   private async observe(original: string) {
-    for (let reads = 0; reads < 40; reads++) {
+    const deadline = Date.now() + 10000;
+    for (let reads = 0; reads < 40 && Date.now() < deadline; reads++) {
       const row = this.snapshot.rows.find(v => v.original === original);
       if (!this.current() || row?.joined) return;
       await new Promise(resolve => setTimeout(resolve, 250));
+      if (Date.now() >= deadline || !this.current()) return;
       await this.status(original);
     }
   }

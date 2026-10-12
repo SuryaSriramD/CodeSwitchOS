@@ -24,3 +24,19 @@ describe("original local issue tasks",()=>{
  it("does no native preparation after selected project changes",async()=>{const invoke=vi.fn(),api=coordinator(invoke);api.getProjectCatalog=vi.fn().mockResolvedValue({selectedProjectId:session,projectRevision:4});const owner=issueTaskOwner(api,project,session,issue);await owner.prepare("codex","Implement issue","Fix the recorded issue");expect(invoke).not.toHaveBeenCalled();});
  it("shows truthful copy readiness and offers no provider or publication dispatch",async()=>{const invoke=vi.fn().mockResolvedValue([completed()]),api=coordinator(invoke);const mounted=render(<GithubIssueTask api={api} project={project} session={session} issue={issue} issueNumber={17} enabled/>);await waitFor(()=>expect(screen.getByText("Isolated copy created. Provider execution still requires admission.")).toBeVisible());expect(screen.getByRole("button",{name:"Create isolated copy"})).toBeDisabled();expect(screen.queryByRole("button",{name:/run provider|publish/i})).toBeNull();await act(async()=>{});mounted.unmount();});
 });
+
+it("discovers and stops the original task while its preparation acknowledgment is still pending",async()=>{
+ const waiting=deferred<unknown>(),invoke=vi.fn().mockImplementation((name:string)=>name==="prepare_github_issue_task"?waiting.promise:name==="get_github_issue_tasks"?Promise.resolve([row()]):Promise.resolve()),api=coordinator(invoke),owner=issueTaskOwner(api,project,session,issue);
+ const preparation=owner.prepare("codex","Implement issue","Fix the recorded issue");await Promise.resolve();expect(owner.getSnapshot().pending).toBe(true);
+ await owner.stop();await owner.refresh();await Promise.resolve();
+ expect(owner.getSnapshot().rows[0]?.original).toBe(original);expect(invoke.mock.calls).toContainEqual(["cancel_github_issue_task",{original}]);
+ expect(owner.getSnapshot().pending).toBe(true);await owner.submit(original);expect(invoke.mock.calls.some(([name])=>name==="submit_github_issue_task")).toBe(false);
+ waiting.resolve(row());await preparation;expect(owner.getSnapshot().rows[0]?.stopped).toBe(true);expect(invoke.mock.calls.filter(([name])=>name==="prepare_github_issue_task")).toHaveLength(1);
+});
+it("retains a slow original status read without scheduling more reads after the observation deadline",async()=>{
+ vi.useFakeTimers();const waiting=deferred<unknown>(),invoke=vi.fn().mockImplementation((name:string)=>name==="github_issue_task_status"?waiting.promise:Promise.resolve(name==="submit_github_issue_task"?{...row(),started:true}:row())),api=coordinator(invoke),owner=issueTaskOwner(api,project,session,issue);
+ await owner.prepare("codex","Implement issue","Fix the recorded issue");await owner.submit(original);await vi.advanceTimersByTimeAsync(250);
+ const same=owner.status(original);expect(invoke.mock.calls.filter(([name])=>name==="github_issue_task_status")).toHaveLength(1);
+ await vi.advanceTimersByTimeAsync(11000);waiting.resolve(completed());await same;await vi.advanceTimersByTimeAsync(1000);
+ expect(invoke.mock.calls.filter(([name])=>name==="github_issue_task_status")).toHaveLength(1);
+});
