@@ -56,6 +56,16 @@ pub(crate) fn occupied_domain_identities(
                     return Err(Error::InvalidInput);
                 }
             }
+            Node::ReviewerLeaf { value } if depth == DEPTH => {
+                value.validate()?;
+                if request_path(value.identity.request_id) != path {
+                    return Err(Error::IntegrityFailed);
+                }
+                reviewer::authenticate_original(c, key, &value, charge)?;
+                // The old format4 accounting result is ordinary-only. It must
+                // not silently exclude occupied reviewer UUIDs from coverage.
+                return Err(Error::RequestClaimArchiveUnavailable);
+            }
             _ => return Err(Error::IntegrityFailed),
         }
     }

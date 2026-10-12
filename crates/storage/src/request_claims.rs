@@ -8,6 +8,9 @@ pub(crate) mod census_point;
 pub(crate) mod census_range;
 #[path = "request_claim_domain_census.rs"]
 pub(crate) mod domain_census;
+#[path = "request_claim_reviewer.rs"]
+mod reviewer;
+pub use reviewer::{ReviewerRequestDomain, ReviewerRequestIdentity, ReviewerRequestInspection};
 
 const ROOT_EVENT: &str = "native.request_claim.root.v1";
 const ROOT_PROJECT: &str = "codeswitch-request-claims";
@@ -106,6 +109,9 @@ enum Node {
     Leaf {
         value: Leaf,
     },
+    ReviewerLeaf {
+        value: reviewer::ReviewerLeaf,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -128,9 +134,21 @@ struct AuthenticatedRoot {
     commit: RootCommit,
     digest: String,
 }
+enum ClaimLeaf {
+    Ordinary(Leaf),
+    Reviewer(reviewer::ReviewerLeaf),
+}
+impl ClaimLeaf {
+    fn ordinary(&self) -> Result<&Leaf> {
+        match self {
+            Self::Ordinary(value) => Ok(value),
+            Self::Reviewer(_) => Err(Error::IdempotencyConflict),
+        }
+    }
+}
 struct Proof {
     siblings: Vec<String>,
-    leaf: Option<Leaf>,
+    leaf: Option<ClaimLeaf>,
 }
 pub(super) struct PreparedRequestClaim {
     previous: AuthenticatedRoot,
@@ -303,15 +321,16 @@ pub(super) fn inspect_request_claim_in(
     };
     let proof = prove(c, &root.commit.body.root_hash, request_id)?;
     let result = if let Some(leaf) = proof.leaf {
+        let leaf = leaf.ordinary()?;
         if leaf.project_id != project_id.to_string() {
             return Err(Error::IdempotencyConflict);
         }
-        let receipt = original_receipt(c, &leaf)?;
+        let receipt = original_receipt(c, leaf)?;
         RequestClaimInspection::Occupied {
             request_id,
             conversation_id: uuid(&leaf.conversation_id)?,
             turn_id: uuid(&leaf.turn_id)?,
-            descriptor_digest: leaf.descriptor_digest,
+            descriptor_digest: leaf.descriptor_digest.clone(),
             receipt,
         }
     } else {
@@ -371,6 +390,7 @@ pub(super) fn prepare(
     }
     let proof = prove(c, &current.commit.body.root_hash, spec.request_id)?;
     if let Some(leaf) = &proof.leaf {
+        let leaf = leaf.ordinary()?;
         if leaf.project_id != spec.project_id.to_string()
             || leaf.conversation_id != spec.conversation_id.to_string()
             || leaf.turn_id != spec.turn_id.to_string()
@@ -612,6 +632,7 @@ pub(super) fn prepare_historical_claim(
     let identity = &request.identity;
     let proof = prove(c, &current.commit.body.root_hash, identity.request_id)?;
     if let Some(leaf) = &proof.leaf {
+        let leaf = leaf.ordinary()?;
         if leaf.project_id != identity.project_id.to_string()
             || leaf.conversation_id != identity.conversation_id.to_string()
             || leaf.turn_id != identity.turn_id.to_string()
@@ -959,10 +980,11 @@ pub(super) fn original_request_projection_in(
     let Some(leaf) = proof.leaf else {
         return Ok(None);
     };
+    let leaf = leaf.ordinary()?;
     if leaf.project_id != project.to_string() {
         return Err(Error::IdempotencyConflict);
     }
-    original_receipt(c, &leaf)?;
+    original_receipt(c, leaf)?;
     inventory::authenticated_command_projection_in(
         c,
         &leaf.projection_key,
@@ -1031,25 +1053,35 @@ fn prove(c: &Connection, root: &str, request: Uuid) -> Result<Proof> {
             leaf: None,
         });
     }
-    let Node::Leaf { value } = node(c, &hash)? else {
-        return Err(Error::IntegrityFailed);
+    let leaf = match node(c, &hash)? {
+        Node::Leaf { value } => {
+            if value.request_id != request.to_string()
+                || !valid_hash(&value.descriptor_digest)
+                || !valid_hash(&value.projection_digest)
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            for id in [&value.project_id, &value.conversation_id, &value.turn_id] {
+                uuid(id)?;
+            }
+            validate_id(&value.projection_key)?;
+            if let Some(command) = &value.receipt_command_id {
+                uuid(command)?;
+            }
+            ClaimLeaf::Ordinary(value)
+        }
+        Node::ReviewerLeaf { value } => {
+            value.validate()?;
+            if value.identity.request_id != request {
+                return Err(Error::IntegrityFailed);
+            }
+            ClaimLeaf::Reviewer(value)
+        }
+        _ => return Err(Error::IntegrityFailed),
     };
-    if value.request_id != request.to_string()
-        || !valid_hash(&value.descriptor_digest)
-        || !valid_hash(&value.projection_digest)
-    {
-        return Err(Error::IntegrityFailed);
-    }
-    for id in [&value.project_id, &value.conversation_id, &value.turn_id] {
-        uuid(id)?;
-    }
-    validate_id(&value.projection_key)?;
-    if let Some(command) = &value.receipt_command_id {
-        uuid(command)?;
-    }
     Ok(Proof {
         siblings,
-        leaf: Some(value),
+        leaf: Some(leaf),
     })
 }
 

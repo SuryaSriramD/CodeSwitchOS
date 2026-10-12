@@ -43,6 +43,10 @@ enum FactValue {
         left: String,
         right: String,
     },
+    ReviewerLeaf {
+        value: Box<reviewer::ReviewerLeaf>,
+        record_digest: String,
+    },
     Leaf {
         value: Box<Leaf>,
         relation: Relation,
@@ -135,7 +139,10 @@ impl Cut {
         let mut expected = before.clone();
         let mut leaves = 0;
         for fact in facts {
-            leaves += usize::from(matches!(fact.value, FactValue::Leaf { .. }));
+            leaves += usize::from(matches!(
+                fact.value,
+                FactValue::Leaf { .. } | FactValue::ReviewerLeaf { .. }
+            ));
             apply(self, &mut expected, fact, &empty)?;
         }
         if leaves > PAGE_LEAVES || expected != *after {
@@ -189,6 +196,26 @@ fn apply(cut: &Cut, cursor: &mut Cursor, fact: &Fact, empty: &[String]) -> Resul
                     path: position.path,
                 });
             }
+        }
+        FactValue::ReviewerLeaf {
+            value,
+            record_digest,
+        } => {
+            value.validate()?;
+            if position.depth != DEPTH
+                || request_path(value.identity.request_id) != position.path
+                || node_hash(&Node::ReviewerLeaf {
+                    value: (**value).clone(),
+                })? != position.hash
+                || !valid_hash(record_digest)
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            cursor.leaves = cursor.leaves.checked_add(1).ok_or(Error::InvalidInput)?;
+            // A positive reviewer relation is visible in the transcript. The
+            // ordinary archive activation consumer still lacks the new domain
+            // accounting contract, so this remains an explicit blocker.
+            cursor.blockers = cursor.blockers.checked_add(1).ok_or(Error::InvalidInput)?;
         }
         FactValue::Leaf {
             value,
@@ -288,6 +315,15 @@ pub(crate) fn read_page(
             match node(c, &position.hash)? {
                 Node::Branch { depth, left, right } if depth == position.depth => {
                     FactValue::Branch { left, right }
+                }
+                Node::ReviewerLeaf { value } if position.depth == DEPTH => {
+                    leaves += 1;
+                    let (_, record_digest) =
+                        reviewer::authenticate_original(c, key, &value, charge)?;
+                    FactValue::ReviewerLeaf {
+                        value: Box::new(value),
+                        record_digest,
+                    }
                 }
                 Node::Leaf { value } if position.depth == DEPTH => {
                     leaves += 1;
