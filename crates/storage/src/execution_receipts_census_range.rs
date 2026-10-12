@@ -459,3 +459,6 @@ pub(crate) mod review_namespace;
 
 #[path = "execution_receipts_census_blob_owners.rs"]
 pub(crate) mod blob_owners;
+
+#[path = "execution_receipts_fresh_archive.rs"]
+pub(crate) mod fresh_archive;

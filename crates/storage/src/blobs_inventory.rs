@@ -147,6 +147,26 @@ pub(crate) struct Inventory {
     done: bool,
 }
 impl BlobStore {
+    /// The fresh archive proof covers this actual application's blob directory,
+    /// never a convenient empty directory supplied from a different copy.
+    pub(crate) fn validate_fresh_archive_location(
+        &self,
+        store: &crate::Store,
+        dispatch: &crate::DispatchGuard<'_>,
+    ) -> Result<()> {
+        store.validate_dispatch_guard(dispatch)?;
+        let (database, _, _) = store.dispatch_gate.backup_database_identity(dispatch)?;
+        let expected = database
+            .parent()
+            .ok_or(Error::IntegrityFailed)?
+            .join("blobs");
+        let leaf = self.root.file_name().ok_or(Error::InvalidInput)?;
+        let actual = fs::canonicalize(self.root.parent().unwrap_or(Path::new(".")))?.join(leaf);
+        if actual != expected {
+            return Err(Error::IntegrityFailed);
+        }
+        Ok(())
+    }
     pub(crate) fn open_inventory(&self, key: &[u8; 32]) -> Result<Inventory> {
         self.validate_application_key(key)?;
         let leaf = self.root.file_name().ok_or(Error::InvalidInput)?;

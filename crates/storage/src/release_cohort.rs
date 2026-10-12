@@ -218,6 +218,13 @@ impl CurrentReleaseCohort<'_, '_> {
     }
 }
 
+/// Narrow fixed native recipe read for the current-creation archive bootstrap.
+/// The caller separately proves the complete closed original/survivor set.
+pub(crate) fn archive_bootstrap_original(c: &Connection, key: &[u8; 32]) -> Result<(Uuid, String)> {
+    let record = read_in(c, key)?.ok_or(Error::IntegrityFailed)?;
+    Ok((record.request_id, record.creation_anchor_digest))
+}
+
 fn validate_base(
     base: &CurrentReleaseBase<'_, '_>,
     store: &Store,
