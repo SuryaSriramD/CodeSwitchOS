@@ -27,8 +27,9 @@ history; raw captured terminal text does not. Original history reads are exact
 P/Q/private receipt reads, not currentness or execution authority.
 
 Source review: Connections reviewed original custody, Stop, input and tail
-boundaries. Storage reviewed the fixed original reader; its real-store tests
-and final publisher delta are pending their final pass. Formatting and
+boundaries. Storage reviewed the fixed original reader and publisher; follow-up binds the
+payload revision to the protected result and makes the intentional corruption
+fixture reach the native integrity check with foreign keys explicitly disabled. Formatting and
 `git diff --check` passed. No Cargo, native test, live provider or inference was
 run in this specialist checkout; the integration lead owns native validation.
 

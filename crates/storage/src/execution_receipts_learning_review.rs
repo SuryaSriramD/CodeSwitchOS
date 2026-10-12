@@ -140,6 +140,7 @@ impl Store {
             .ok_or(Error::IntegrityFailed)?;
         if proof.ownership != InventoryOwnership::project(project.to_string())
             || proof.result.revision != revision
+            || proof.projection.get("revision").and_then(Value::as_u64) != Some(revision)
             || proof.result.first_sequence.is_some()
             || proof.result.last_sequence.is_some()
             || proof.projection.get("project") != Some(&Value::from(project.to_string()))
