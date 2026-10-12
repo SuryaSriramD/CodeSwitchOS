@@ -396,3 +396,202 @@ fn negative_revocation_honors_deletion_and_changed_active_lifecycle() {
         assert_eq!(f.counts(), before);
     }
 }
+
+#[test]
+fn first_grant_consumes_retained_absence_and_cold_original_reader_never_recreates_it() {
+    let f = Fixture::new();
+    let mut owner = f.preview();
+    let progress = owner.initialization.as_ref().unwrap().progress().unwrap();
+    assert!(progress.complete && !progress.interrupted);
+    assert!(progress.original_records > 0 && progress.physical_rows > 0);
+    assert_eq!(progress.namespace_writes, 0);
+    let original = owner.record.clone();
+    owner
+        .prepare_approval(&owner.preview().digest)
+        .unwrap()
+        .commit()
+        .unwrap();
+    assert!(
+        owner
+            .initialization
+            .as_ref()
+            .unwrap()
+            .progress()
+            .unwrap()
+            .interrupted
+    );
+    let before = f.counts();
+    let reopened = CoordinatorService::with_runtime_policy_trust(
+        Store::open(f.directory.path().join("state.db"), &[71; 32]).unwrap(),
+        TRUST,
+    );
+    let gate = reopened.store.dispatch_guard().unwrap();
+    authenticate(&reopened, &gate, &original, &value(&original).unwrap()).unwrap();
+    let mut wrong = original.clone();
+    wrong.original = Uuid::new_v4();
+    assert!(authenticate(&reopened, &gate, &wrong, &value(&wrong).unwrap()).is_err());
+    drop(gate);
+    drop(reopened);
+    assert_eq!(f.counts(), before);
+    let mut later = f.preview();
+    assert!(later.initialization.is_none());
+    assert_eq!(later.record.generation, 2);
+    later
+        .prepare_approval(&later.preview().digest)
+        .unwrap()
+        .commit()
+        .unwrap();
+    assert!(owner.inspect_original().unwrap());
+    assert!(later.inspect_original().unwrap());
+}
+#[test]
+fn unrelated_write_after_preview_invalidates_first_source_cut_without_refreezing() {
+    let f = Fixture::new();
+    let mut owner = f.preview();
+    let preview = owner.preview();
+    f.service
+        .store
+        .commit(
+            "unrelated.fixture.namespace",
+            0,
+            &Uuid::new_v4().to_string(),
+            &serde_json::json!({"value":1}),
+            &[],
+        )
+        .unwrap();
+    let before = f.counts();
+    // All selected consent fields still match, but the sealed census is stale.
+    assert!(owner
+        .prepare_approval(&preview.digest)
+        .unwrap()
+        .commit()
+        .is_err());
+    assert_eq!(owner.preview().state, GrantState::RecoveryRequired);
+    assert!(owner.prepare_approval(&preview.digest).is_err());
+    assert_eq!(f.counts(), before);
+}
+#[test]
+fn absent_bootstrap_companion_cannot_downgrade_new_grant_to_legacy_recipe() {
+    let f = Fixture::new();
+    let mut owner = f.preview();
+    owner
+        .prepare_approval(&owner.preview().digest)
+        .unwrap()
+        .commit()
+        .unwrap();
+    let selected = key(owner.record.project, owner.record.connection);
+    let control = format!(
+        "native.namespace.bootstrap.v1.github-publication-grant.{:x}",
+        Sha256::digest(selected.as_bytes())
+    );
+    let sql = f.sql();
+    assert_eq!(
+        sql.execute("DELETE FROM projections WHERE projection_key=?1", [control])
+            .unwrap(),
+        1
+    );
+    drop(sql);
+    let before = f.counts();
+    assert!(owner.inspect_original().is_err());
+    assert!(NativeGrantAllocation::new(f.selection.clone())
+        .unwrap()
+        .preview(f.source.test_copy())
+        .is_err());
+    assert_eq!(f.counts(), before);
+}
+#[test]
+fn deleted_public_grant_heads_cannot_reset_generation_over_protected_originals() {
+    let f = Fixture::new();
+    let mut first = f.preview();
+    first
+        .prepare_approval(&first.preview().digest)
+        .unwrap()
+        .commit()
+        .unwrap();
+    first.prepare_revocation().unwrap().commit().unwrap();
+    let originals = [first.record.clone(), first.revocation.clone().unwrap()];
+    let selected = key(first.record.project, first.record.connection);
+    let control = format!(
+        "native.namespace.bootstrap.v1.github-publication-grant.{:x}",
+        Sha256::digest(selected.as_bytes())
+    );
+    let sql = f.sql();
+    sql.pragma_update(None, "foreign_keys", false).unwrap();
+    for record in originals {
+        let original = command(&record);
+        let retained:u64=sql.query_row("SELECT count(*) FROM commands WHERE projection_key='execution.continuity.head.v1' AND json_extract(projection_json,'$.original.commandId')=?1", [&original], |r|r.get(0)).unwrap();
+        assert_eq!(retained, 1);
+        sql.execute(
+            "DELETE FROM data_inventory_records WHERE origin_command_id=?1",
+            [&original],
+        )
+        .unwrap();
+        sql.execute(
+            "DELETE FROM data_inventory_commits WHERE command_id=?1",
+            [&original],
+        )
+        .unwrap();
+        assert_eq!(
+            sql.execute("DELETE FROM commands WHERE command_id=?1", [&original])
+                .unwrap(),
+            1
+        );
+    }
+    assert_eq!(
+        sql.execute(
+            "DELETE FROM projections WHERE projection_key=?1",
+            [selected]
+        )
+        .unwrap(),
+        1
+    );
+    assert_eq!(
+        sql.execute("DELETE FROM projections WHERE projection_key=?1", [control])
+            .unwrap(),
+        1
+    );
+    drop(sql);
+    let before = f.counts();
+    assert!(NativeGrantAllocation::new(f.selection.clone())
+        .unwrap()
+        .preview(f.source.test_copy())
+        .is_err());
+    assert_eq!(f.counts(), before);
+}
+#[test]
+fn intact_legacy_grant_recipe_remains_readable_without_bootstrap_adoption() {
+    let f = Fixture::new();
+    let owner = f.preview();
+    let gate = f.service.store.dispatch_guard().unwrap();
+    // Original pre-bootstrap fixed recipe; metadata only, no live approval.
+    f.service
+        .store
+        .commit_with_inventory_with_dispatch(
+            &gate,
+            &key(owner.record.project, owner.record.connection),
+            0,
+            &command(&owner.record),
+            &value(&owner.record).unwrap(),
+            &[],
+            &[],
+            &owner.record.guards,
+            &inventory(owner.record.project),
+        )
+        .unwrap();
+    authenticate(
+        &f.service,
+        &gate,
+        &owner.record,
+        &value(&owner.record).unwrap(),
+    )
+    .unwrap();
+    drop(gate);
+    assert_eq!(owner.preview().state, GrantState::Preview);
+    let before = f.counts();
+    assert!(owner.inspect_original().unwrap());
+    assert_eq!(owner.preview().state, GrantState::Preview);
+    assert_eq!(f.counts(), before);
+    let next = f.preview();
+    assert!(next.initialization.is_none());
+    assert_eq!(next.record.generation, 2);
+}
