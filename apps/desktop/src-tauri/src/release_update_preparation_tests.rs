@@ -210,7 +210,17 @@ fn actual_worker_panic_cannot_leave_preparation_displayed_as_running_or_fresh() 
     }
     let finished = handle.is_finished();
     q.slot.thread.lock().unwrap().original = Some(handle);
-    let observation = q.slot.inspect().unwrap();
+    let observation = loop {
+        let observation = q.slot.inspect().unwrap();
+        if observation.original_thread_joined {
+            break observation;
+        }
+        assert!(
+            std::time::Instant::now() < deadline,
+            "original panic join must complete within the original deadline"
+        );
+        thread::yield_now();
+    };
     assert!(finished && observation.original_thread_joined);
     assert_eq!(
         observation.preparation.unwrap().stage,

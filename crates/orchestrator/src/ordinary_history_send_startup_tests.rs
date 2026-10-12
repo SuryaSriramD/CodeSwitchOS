@@ -254,6 +254,7 @@ impl Fixture {
         let retained = service
             .register_retained_conversation_profile(&session, grant)
             .unwrap();
+        crate::admission::initialization::inspect_current_fixture(&service, &session);
         let admission = AdmissionService::new(&service.store);
         admission
             .update_setting(

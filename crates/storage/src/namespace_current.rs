@@ -50,11 +50,11 @@ fn candidate(
     c: &Connection,
     key: &[u8; 32],
     selection: &NativeNamespaceSelection,
-    b: &mut Budget,
+    charge: &mut impl FnMut(usize) -> Result<()>,
 ) -> Result<Option<(Projection, namespace::Binding)>> {
     let selected = selection.selected()?;
     let selected = selected.as_str();
-    b.charge(512)?;
+    charge(512)?;
     let metadata:Option<(u64,usize)>=c.query_row("SELECT revision,length(CAST(value_json AS BLOB)) FROM projections WHERE projection_key=?1",[selected],|r|Ok((r.get(0)?,r.get(1)?))).optional()?;
     let Some((revision, length)) = metadata else {
         return Ok(None);
@@ -62,7 +62,7 @@ fn candidate(
     if length > MAX_COMMIT_BYTES {
         return Err(Error::InvalidInput);
     }
-    b.charge(length)?;
+    charge(length)?;
     let bytes: String = c.query_row(
         "SELECT value_json FROM projections WHERE projection_key=?1",
         [selected],
@@ -72,13 +72,12 @@ fn candidate(
         revision,
         value: serde_json::from_str(&bytes)?,
     };
-    b.charge(512)?;
+    charge(512)?;
     let original:String=c.query_row("SELECT origin_command_id FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1",[selected],|r|bounded_text(r,0,256)).optional()?.ok_or(Error::RequestClaimArchiveUnavailable)?;
     let binding =
-        namespace::authenticate_selected(c, key, selected, &projection, &original, &mut |n| {
-            b.charge(n)
-        })?;
-    authenticate_version_companion(c, key, selected, &projection, &original, b)?;
+        namespace::authenticate_selected(c, key, selected, &projection, &original, charge)?;
+    authenticate_version_companion(c, key, selected, &projection, &original, charge)?;
+    authenticate_reviewer_selection(c, selection, selected, &projection, charge)?;
     if let NativeNamespaceSelection::CanonicalChatEvidence {
         project,
         conversation,
@@ -92,7 +91,7 @@ fn candidate(
         {
             return Err(Error::IntegrityFailed);
         }
-        execution_receipts::charge_inventoried_fixed(c, selected, &original, &mut |n| b.charge(n))?;
+        execution_receipts::charge_inventoried_fixed(c, selected, &original, charge)?;
         let proof = inventory::authenticated_command_projection_in(c, selected, &original)?
             .ok_or(Error::IntegrityFailed)?;
         if proof.ownership.projects != [project.to_string()]
@@ -110,7 +109,7 @@ fn authenticate_version_companion(
     selected: &str,
     projection: &Projection,
     original: &str,
-    b: &mut Budget,
+    charge: &mut impl FnMut(usize) -> Result<()>,
 ) -> Result<()> {
     let version_key = if let Some(suffix) = selected.strip_prefix("learning-proposal:") {
         if projection
@@ -133,7 +132,7 @@ fn authenticate_version_companion(
     } else {
         return Ok(());
     };
-    b.charge(512)?;
+    charge(512)?;
     let length: usize = c
         .query_row(
             "SELECT length(CAST(value_json AS BLOB)) FROM projections WHERE projection_key=?1",
@@ -145,7 +144,7 @@ fn authenticate_version_companion(
     if length > MAX_COMMIT_BYTES {
         return Err(Error::InvalidInput);
     }
-    b.charge(length)?;
+    charge(length)?;
     let (revision, bytes): (u64, String) = c.query_row(
         "SELECT revision,value_json FROM projections WHERE projection_key=?1",
         [&version_key],
@@ -155,20 +154,44 @@ fn authenticate_version_companion(
         revision,
         value: serde_json::from_str(&bytes)?,
     };
-    b.charge(512)?;
+    charge(512)?;
     let origin: String = c.query_row("SELECT origin_command_id FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1", [&version_key], |r| bounded_text(r,0,256)).optional()?.ok_or(Error::IntegrityFailed)?;
     if revision != 1 || companion.value != projection.value || origin != original {
         return Err(Error::IntegrityFailed);
     }
-    original_companion::authenticate(
-        c,
-        key,
-        selected,
-        original,
-        &version_key,
-        &companion,
-        &mut |n| b.charge(n),
-    )
+    original_companion::authenticate(c, key, selected, original, &version_key, &companion, charge)
+}
+fn authenticate_reviewer_selection(
+    c: &Connection,
+    selection: &NativeNamespaceSelection,
+    selected: &str,
+    projection: &Projection,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<()> {
+    let (project, job) = match selection {
+        NativeNamespaceSelection::LearningReviewSettings { project }
+        | NativeNamespaceSelection::LearningReviewQuota { project } => (Some(*project), None),
+        NativeNamespaceSelection::LearningReviewJob { project, job } => {
+            (Some(*project), Some(*job))
+        }
+        NativeNamespaceSelection::LearningReviewScheduler => (None, None),
+        _ => return Ok(()),
+    };
+    charge(1024)?;
+    if inventory::projection_revision_with_ownership_in(c, selected)?
+        != Some((projection.revision, selection.attribution().ownership))
+        || projection.value.get("format").and_then(Value::as_u64) != Some(1)
+        || projection.value.get("revision").and_then(Value::as_u64) != Some(projection.revision)
+        || project.is_some_and(|project| {
+            projection.value.get("project") != Some(&Value::from(project.to_string()))
+        })
+        || job.is_some_and(|job| {
+            projection.value.get("original") != Some(&Value::from(job.to_string()))
+        })
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    Ok(())
 }
 impl Store {
     /// A public head can be proposed for bounded native inspection, never used
@@ -185,7 +208,8 @@ impl Store {
         let before = stamp(&c)?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
         let mut b = Budget::new();
-        let Some((_, candidate)) = candidate(&tx, &self.key, &selection, &mut b)? else {
+        let Some((_, candidate)) = candidate(&tx, &self.key, &selection, &mut |n| b.charge(n))?
+        else {
             let mut cache = self
                 .namespace_current
                 .lock()
@@ -264,7 +288,7 @@ impl Store {
         scan.advance(&tx, &self.key, &mut |n| b.charge(n))?;
         let complete = scan.complete()?;
         if complete {
-            let (_, actual) = candidate(&tx, &self.key, &owner.selection, &mut b)?
+            let (_, actual) = candidate(&tx, &self.key, &owner.selection, &mut |n| b.charge(n))?
                 .ok_or(Error::IntegrityFailed)?;
             if scan.latest() != Some(&actual) || actual != owner.candidate {
                 return Err(Error::IntegrityFailed);
@@ -326,7 +350,7 @@ impl Store {
         let before = stamp(&c)?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
         let mut b = Budget::new();
-        let candidate = candidate(&tx, &self.key, &selection, &mut b)?;
+        let candidate = candidate(&tx, &self.key, &selection, &mut |n| b.charge(n))?;
         if candidate.is_none() {
             let mut cache = self
                 .namespace_current
@@ -370,6 +394,37 @@ impl Store {
             return Err(Error::IntegrityFailed);
         }
         Ok(candidate.map(|(projection, _)| projection))
+    }
+    /// Compound native writers already hold the actual Store connection and
+    /// transaction. This checks the same in-memory protected-current binding
+    /// without reacquiring Store or constructing a proof from public locators.
+    pub(crate) fn require_native_namespace_current_in(
+        &self,
+        c: &Connection,
+        selection: NativeNamespaceSelection,
+        charge: &mut impl FnMut(usize) -> Result<()>,
+    ) -> Result<Projection> {
+        let before = stamp(c)?;
+        let selected = selection.selected()?;
+        let found = candidate(c, &self.key, &selection, charge)?;
+        let mut cache = self
+            .namespace_current
+            .lock()
+            .map_err(|_| Error::LockPoisoned)?;
+        if cache.stamp != Some(before) {
+            cache.invalidate();
+            return Err(Error::RequestClaimArchiveUnavailable);
+        }
+        let Some((projection, binding)) = found else {
+            cache.invalidate();
+            return Err(Error::IntegrityFailed);
+        };
+        if cache.entries.get(&selected) != Some(&binding) || stamp(c)? != before {
+            cache.invalidate();
+            return Err(Error::IntegrityFailed);
+        }
+        charge(0)?;
+        Ok(projection)
     }
     /// Notification belongs only to the complete Store-owned native transaction.
     /// It cannot seed a proof, interpret a public row as current, or recover an

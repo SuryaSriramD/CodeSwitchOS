@@ -626,7 +626,7 @@ fn directed_unknown_ack_consumes_once_in_same_admission() {
         .update_setting(
             &f.session,
             &Uuid::new_v4().to_string(),
-            2,
+            admission.snapshot().unwrap().revision,
             &Actor::User,
             AdmissionSetting::Acknowledge(DirectedTurnAcknowledgment {
                 id,
@@ -1401,12 +1401,15 @@ fn without_limits(project_missing: bool, account_missing: bool) -> Fixture {
     snapshot.revision += 1;
     f.service
         .store
-        .commit(
+        .commit_with_inventory(
             crate::admission::KEY,
             revision,
             "fixture-missing-limits",
             &serde_json::to_value(snapshot).unwrap(),
             &[],
+            &[],
+            &[],
+            &crate::admission::admission_inventory(vec![]),
         )
         .unwrap();
     f

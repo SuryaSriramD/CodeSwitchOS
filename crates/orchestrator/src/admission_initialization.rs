@@ -276,5 +276,25 @@ pub(crate) fn initialize_fixture(
 }
 
 #[cfg(test)]
+pub(crate) fn inspect_current_fixture(
+    service: &crate::service::CoordinatorService,
+    session: &CoreSession,
+) {
+    let mut original = service
+        .prepare_admission_current_inspection(session)
+        .unwrap()
+        .unwrap();
+    for _ in 0..4096 {
+        if original.progress().complete {
+            return;
+        }
+        service
+            .advance_admission_current_inspection(session, &mut original)
+            .unwrap();
+    }
+    panic!("small fixture failed bounded current admission inspection");
+}
+
+#[cfg(test)]
 #[path = "admission_initialization_tests.rs"]
 mod tests;

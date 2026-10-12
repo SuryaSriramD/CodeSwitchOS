@@ -2,6 +2,7 @@
 //! is not qualified runtime, spending admission, an outbound permit or a writer.
 use super::*;
 use crate::commit_engine::execution_receipts::{self, original_companion};
+use crate::NativeNamespaceSelection;
 use std::time::{SystemTime, UNIX_EPOCH};
 const SCHEDULER: &str = "learning.review.scheduler.v1";
 const WINDOW_MS: u64 = 24 * 60 * 60 * 1000;
@@ -226,7 +227,14 @@ impl Store {
             return Err(Error::IdempotencyConflict);
         }
         reviewer::authenticate_original(&tx, &self.key, &queue, &mut |n| b.charge(n))?;
-        let job = current(&tx, &self.key, &name, &project.ownership, &mut b)?;
+        let job = self.require_native_namespace_current_in(
+            &tx,
+            NativeNamespaceSelection::LearningReviewJob {
+                project: spec.project,
+                job: spec.job,
+            },
+            &mut |n| b.charge(n),
+        )?;
         if let Some(attempt) = job.value.get("attempt") {
             let request = uuid(
                 attempt
@@ -244,6 +252,18 @@ impl Store {
                 || leaf.identity.job_id != spec.job
                 || leaf.identity.project_id != spec.project
                 || leaf.identity.manifest_digest != queue.identity.manifest_digest
+                || job.revision < leaf.projection_revision
+                || job.value.get("attempts").and_then(Value::as_u64) != Some(1)
+                || job.value.get("evidenceDigest").and_then(Value::as_str)
+                    != Some(&queue.identity.manifest_digest)
+                || attempt.get("manifestDigest").and_then(Value::as_str)
+                    != Some(&leaf.identity.manifest_digest)
+                || attempt.get("settingsRevision").and_then(Value::as_u64)
+                    != Some(leaf.identity.settings_revision)
+                || attempt.get("lifecycleGeneration").and_then(Value::as_u64)
+                    != Some(leaf.identity.lifecycle_generation)
+                || attempt.get("policyDigest").and_then(Value::as_str)
+                    != leaf.identity.policy_digest.as_deref()
             {
                 return Err(Error::IntegrityFailed);
             }
@@ -265,7 +285,13 @@ impl Store {
             return Err(Error::IntegrityFailed);
         }
         let settings_name = format!("learning.review.settings.v1.{}", spec.project);
-        let settings = current(&tx, &self.key, &settings_name, &project.ownership, &mut b)?;
+        let settings = self.require_native_namespace_current_in(
+            &tx,
+            NativeNamespaceSelection::LearningReviewSettings {
+                project: spec.project,
+            },
+            &mut |n| b.charge(n),
+        )?;
         if settings.revision != spec.expected_settings_revision
             || settings.value.get("enabled").and_then(Value::as_bool) != Some(true)
         {
@@ -280,12 +306,10 @@ impl Store {
             &application().ownership,
             &mut b,
         )?;
-        let admission = current(
+        let admission = self.require_native_namespace_current_in(
             &tx,
-            &self.key,
-            &spec.admission_update.key,
-            &application().ownership,
-            &mut b,
+            NativeNamespaceSelection::Admission,
+            &mut |n| b.charge(n),
         )?;
         if core.revision != spec.core_guard.expected_revision
             || admission.revision != spec.admission_update.expected_revision
@@ -298,7 +322,11 @@ impl Store {
         {
             return Err(Error::IntegrityFailed);
         }
-        let scheduler = current(&tx, &self.key, SCHEDULER, &application().ownership, &mut b)?;
+        let scheduler = self.require_native_namespace_current_in(
+            &tx,
+            NativeNamespaceSelection::LearningReviewScheduler,
+            &mut |n| b.charge(n),
+        )?;
         let mut slot: Scheduler = serde_json::from_value(scheduler.value)?;
         if slot.format != 1
             || slot.revision != scheduler.revision
@@ -317,7 +345,13 @@ impl Store {
             return Err(Error::IntegrityFailed);
         }
         let quota_name = format!("learning.review.quota.v1.{}", spec.project);
-        let quota = current(&tx, &self.key, &quota_name, &project.ownership, &mut b)?;
+        let quota = self.require_native_namespace_current_in(
+            &tx,
+            NativeNamespaceSelection::LearningReviewQuota {
+                project: spec.project,
+            },
+            &mut |n| b.charge(n),
+        )?;
         let mut budget: Quota = serde_json::from_value(quota.value)?;
         let request = Uuid::new_v4();
         b.charge((DEPTH + 1) * (NODE_BYTES + 256))?;

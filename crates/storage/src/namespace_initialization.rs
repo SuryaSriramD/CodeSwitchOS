@@ -25,6 +25,18 @@ pub enum NativeNamespaceSelection {
         project: Uuid,
         proposal: Uuid,
     },
+    /// Current inspection only; no default or initialization authority.
+    LearningReviewSettings {
+        project: Uuid,
+    },
+    LearningReviewQuota {
+        project: Uuid,
+    },
+    LearningReviewJob {
+        project: Uuid,
+        job: Uuid,
+    },
+    LearningReviewScheduler,
     /// Current inspection only; the project scopes the existing conversation key.
     CanonicalChatEvidence {
         project: Uuid,
@@ -50,11 +62,33 @@ impl NativeNamespaceSelection {
             Self::CanonicalChatEvidence { .. } => "canonical-chat-evidence-current",
             Self::LearningEvaluation { .. } => "learning-evaluation-current",
             Self::LearningProposal { .. } => "learning-proposal-current",
+            Self::LearningReviewSettings { .. } => "learning-review-settings-current",
+            Self::LearningReviewQuota { .. } => "learning-review-quota-current",
+            Self::LearningReviewJob { .. } => "learning-review-job-current",
+            Self::LearningReviewScheduler => "learning-review-scheduler-current",
         }
     }
     fn selected(&self) -> Result<String> {
         match self {
             Self::Admission => Ok("execution.admission.v1".into()),
+            Self::LearningReviewScheduler => Ok("learning.review.scheduler.v1".into()),
+            Self::LearningReviewSettings { project } | Self::LearningReviewQuota { project } => {
+                if project.is_nil() {
+                    return Err(Error::InvalidInput);
+                }
+                let family = if matches!(self, Self::LearningReviewSettings { .. }) {
+                    "settings"
+                } else {
+                    "quota"
+                };
+                Ok(format!("learning.review.{family}.v1.{project}"))
+            }
+            Self::LearningReviewJob { project, job } => {
+                if project.is_nil() || job.is_nil() {
+                    return Err(Error::InvalidInput);
+                }
+                Ok(format!("learning.review.job.v1.{job}"))
+            }
             Self::CanonicalChatEvidence {
                 project,
                 conversation,
@@ -123,18 +157,25 @@ impl NativeNamespaceSelection {
             }
             Self::CanonicalChatEvidence { .. }
             | Self::LearningEvaluation { .. }
-            | Self::LearningProposal { .. } => return Err(Error::InvalidInput),
+            | Self::LearningProposal { .. }
+            | Self::LearningReviewSettings { .. }
+            | Self::LearningReviewQuota { .. }
+            | Self::LearningReviewJob { .. }
+            | Self::LearningReviewScheduler => return Err(Error::InvalidInput),
         })
     }
     fn attribution(&self) -> InventoryAttribution {
         match self {
-            Self::Admission => app(),
+            Self::Admission | Self::LearningReviewScheduler => app(),
             Self::ExternalReadGrant { project, .. }
             | Self::GitHubPublicationGrant { project, .. }
             | Self::LearningMemoryControl { project, .. }
             | Self::CanonicalChatEvidence { project, .. }
             | Self::LearningEvaluation { project }
-            | Self::LearningProposal { project, .. } => {
+            | Self::LearningProposal { project, .. }
+            | Self::LearningReviewSettings { project }
+            | Self::LearningReviewQuota { project }
+            | Self::LearningReviewJob { project, .. } => {
                 InventoryAttribution::project(project.to_string())
             }
         }
@@ -265,6 +306,10 @@ impl Store {
             NativeNamespaceSelection::CanonicalChatEvidence { .. }
                 | NativeNamespaceSelection::LearningEvaluation { .. }
                 | NativeNamespaceSelection::LearningProposal { .. }
+                | NativeNamespaceSelection::LearningReviewSettings { .. }
+                | NativeNamespaceSelection::LearningReviewQuota { .. }
+                | NativeNamespaceSelection::LearningReviewJob { .. }
+                | NativeNamespaceSelection::LearningReviewScheduler
         ) {
             return Err(Error::InvalidInput);
         }
@@ -534,7 +579,11 @@ fn valid_rights(selection: &NativeNamespaceSelection, value: Option<&Value>) -> 
         | NativeNamespaceSelection::LearningMemoryControl { .. }
         | NativeNamespaceSelection::CanonicalChatEvidence { .. }
         | NativeNamespaceSelection::LearningEvaluation { .. }
-        | NativeNamespaceSelection::LearningProposal { .. } => return false,
+        | NativeNamespaceSelection::LearningProposal { .. }
+        | NativeNamespaceSelection::LearningReviewSettings { .. }
+        | NativeNamespaceSelection::LearningReviewQuota { .. }
+        | NativeNamespaceSelection::LearningReviewJob { .. }
+        | NativeNamespaceSelection::LearningReviewScheduler => return false,
     };
     let Some(rights) = value.and_then(Value::as_array) else {
         return false;
@@ -581,6 +630,10 @@ impl Store {
                 | NativeNamespaceSelection::CanonicalChatEvidence { .. }
                 | NativeNamespaceSelection::LearningEvaluation { .. }
                 | NativeNamespaceSelection::LearningProposal { .. }
+                | NativeNamespaceSelection::LearningReviewSettings { .. }
+                | NativeNamespaceSelection::LearningReviewQuota { .. }
+                | NativeNamespaceSelection::LearningReviewJob { .. }
+                | NativeNamespaceSelection::LearningReviewScheduler
         ) {
             // Its fixed original includes the immutable revision companion and
             // must be authenticated by that domain's closed reader.

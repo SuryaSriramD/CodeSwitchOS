@@ -354,6 +354,16 @@ fn join_child(slot: &ExchangeSlot) -> Result<()> {
                 &mut Context::from_waker(Waker::noop()),
             ) {
                 Poll::Ready(result) => {
+                    #[cfg(test)]
+                    match &result {
+                        Err(error) => eprintln!(
+                            "publication exchange join failure: cancelled={} panic={}",
+                            error.is_cancelled(),
+                            error.is_panic()
+                        ),
+                        Ok(Err(())) => eprintln!("publication exchange joined without response"),
+                        Ok(Ok(_)) => {}
+                    }
                     *state = ExchangeState::Joined(result.ok().and_then(std::result::Result::ok));
                     Ok(())
                 }
@@ -658,8 +668,24 @@ async fn exchange(
     peer: SocketAddr,
 ) -> std::result::Result<(u16, Vec<u8>), ()> {
     let expected = request.url().clone();
-    let mut response = client.execute(request).await.map_err(|_| ())?;
+    let mut response = client.execute(request).await.map_err(|error| {
+        #[cfg(test)]
+        eprintln!(
+            "publication exchange request failure: timeout={} connect={} body={} request={}",
+            error.is_timeout(),
+            error.is_connect(),
+            error.is_body(),
+            error.is_request()
+        );
+        let _ = error;
+    })?;
     if response.url() != &expected || response.remote_addr() != Some(peer) {
+        #[cfg(test)]
+        eprintln!(
+            "publication exchange route mismatch: url={} peer={}",
+            response.url() == &expected,
+            response.remote_addr() == Some(peer)
+        );
         return Err(());
     }
     let status = response.status().as_u16();
@@ -700,13 +726,23 @@ async fn exchange(
         return Err(());
     }
     let mut body = Vec::new();
-    while let Some(chunk) = response.chunk().await.map_err(|_| ())? {
+    while let Some(chunk) = response.chunk().await.map_err(|error| {
+        #[cfg(test)]
+        eprintln!(
+            "publication exchange body failure: timeout={} body={}",
+            error.is_timeout(),
+            error.is_body()
+        );
+        let _ = error;
+    })? {
         if chunk.len() > MAX_RESPONSE.saturating_sub(body.len()) {
             return Err(());
         }
         body.extend_from_slice(&chunk);
     }
     if body.is_empty() {
+        #[cfg(test)]
+        eprintln!("publication exchange empty complete body");
         return Err(());
     }
     Ok((status, body))

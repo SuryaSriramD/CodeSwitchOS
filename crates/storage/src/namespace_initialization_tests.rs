@@ -1422,3 +1422,118 @@ fn canonical_current_proof_is_project_scoped_even_when_conversation_key_matches(
         .prepare_native_namespace_current_with_dispatch(&gate, wrong)
         .is_err());
 }
+
+#[test]
+fn reviewer_current_only_selectors_require_exact_project_and_native_complete_proof() {
+    let (_dir, store) = fixture();
+    let project = Uuid::new_v4();
+    let job = Uuid::new_v4();
+    let selections = [
+        NativeNamespaceSelection::LearningReviewSettings { project },
+        NativeNamespaceSelection::LearningReviewQuota { project },
+        NativeNamespaceSelection::LearningReviewJob { project, job },
+        NativeNamespaceSelection::LearningReviewScheduler,
+    ];
+    let gate = store.dispatch_guard().unwrap();
+    let before = counts(&store);
+    for selection in &selections {
+        assert!(store
+            .begin_native_namespace_census_with_dispatch(&gate, selection.clone(), Uuid::new_v4())
+            .is_err());
+        assert!(store
+            .read_native_namespace_initialization_with_dispatch(
+                &gate,
+                selection.clone(),
+                Uuid::new_v4()
+            )
+            .is_err());
+        assert!(store
+            .prepare_native_namespace_current_with_dispatch(&gate, selection.clone())
+            .unwrap()
+            .is_none());
+    }
+    assert_eq!(counts(&store), before);
+    drop(gate);
+    for selection in &selections {
+        let mut value = json!({"format":1,"revision":1});
+        if !matches!(selection, NativeNamespaceSelection::LearningReviewScheduler) {
+            value["project"] = json!(project);
+        }
+        if matches!(
+            selection,
+            NativeNamespaceSelection::LearningReviewJob { .. }
+        ) {
+            value["original"] = json!(job);
+        }
+        let attribution = selection.attribution();
+        store
+            .commit_with_inventory(
+                &selection.selected().unwrap(),
+                0,
+                &Uuid::new_v4().to_string(),
+                &value,
+                &[],
+                &[],
+                &[],
+                &CommitInventory {
+                    primary: attribution.clone(),
+                    command: attribution,
+                    events: vec![],
+                    companions: Default::default(),
+                },
+            )
+            .unwrap();
+    }
+    let gate = store.dispatch_guard().unwrap();
+    let before = counts(&store);
+    for selection in &selections {
+        assert!(store
+            .read_native_namespace_current_with_dispatch(&gate, selection.clone())
+            .is_err());
+    }
+    for selection in &selections {
+        let mut owner = store
+            .prepare_native_namespace_current_with_dispatch(&gate, selection.clone())
+            .unwrap()
+            .unwrap();
+        for _ in 0..4096 {
+            if owner.progress().complete {
+                break;
+            }
+            store
+                .advance_native_namespace_current_with_dispatch(&gate, &mut owner)
+                .unwrap();
+        }
+        assert!(owner.progress().complete);
+        assert_eq!(
+            store
+                .read_native_namespace_current_with_dispatch(&gate, selection.clone())
+                .unwrap()
+                .unwrap()
+                .revision,
+            1
+        );
+    }
+    assert_eq!(counts(&store), before);
+    let wrong = NativeNamespaceSelection::LearningReviewJob {
+        project: Uuid::new_v4(),
+        job,
+    };
+    assert!(store
+        .read_native_namespace_current_with_dispatch(&gate, wrong.clone())
+        .is_err());
+    assert!(store
+        .prepare_native_namespace_current_with_dispatch(&gate, wrong)
+        .is_err());
+    // The wrong project never borrows the existing cache entry for this global
+    // job key; the correctly scoped candidate remains readable.
+    assert_eq!(
+        store
+            .read_native_namespace_current_with_dispatch(&gate, selections[2].clone())
+            .unwrap()
+            .unwrap()
+            .revision,
+        1
+    );
+    assert_eq!(counts(&store), before);
+}

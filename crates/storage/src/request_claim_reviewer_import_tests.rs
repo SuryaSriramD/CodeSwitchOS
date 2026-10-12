@@ -697,7 +697,22 @@ fn reservable() -> (Fixture, ReviewerReservationSpec) {
             value: json!({"revision":2,"reviewerCapacity":{"bounded-fixture":{"active":1,"total":1}}}),
         },
     };
+    warm_reviewer_current(&f.store, f.project, &f.jobs);
     (f, spec)
+}
+fn warm_reviewer_current(store: &Store, project: Uuid, jobs: &[Uuid]) {
+    use crate::NativeNamespaceSelection as Selection;
+    for selection in [
+        Selection::Admission,
+        Selection::LearningReviewSettings { project },
+        Selection::LearningReviewQuota { project },
+        Selection::LearningReviewScheduler,
+    ] {
+        warm_native_current(store, selection);
+    }
+    for &job in jobs {
+        warm_native_current(store, Selection::LearningReviewJob { project, job });
+    }
 }
 fn warm_native_current(store: &Store, selection: crate::NativeNamespaceSelection) {
     let gate = store.dispatch_guard().unwrap();
@@ -753,6 +768,23 @@ fn reviewer_attempt_reserves_one_uuid_quota_global_slot_and_admission_atomically
     ] {
         assert_eq!(f.store.load_projection(&name).unwrap().unwrap().revision, 2);
     }
+    for selection in [
+        crate::NativeNamespaceSelection::LearningReviewJob {
+            project: f.project,
+            job: spec.job,
+        },
+        crate::NativeNamespaceSelection::LearningReviewQuota { project: f.project },
+        crate::NativeNamespaceSelection::LearningReviewScheduler,
+    ] {
+        assert_eq!(
+            f.store
+                .read_native_namespace_current_with_dispatch(&gate, selection)
+                .unwrap()
+                .unwrap()
+                .revision,
+            2
+        );
+    }
     assert_eq!(current_admission(&f.store).revision, 2);
     assert_eq!(
         current_admission(&f.store).value,
@@ -769,6 +801,16 @@ fn reviewer_attempt_reserves_one_uuid_quota_global_slot_and_admission_atomically
     assert_eq!(f.counts(), before);
     drop(gate);
     let reopened = Store::open(f.dir.path().join("import.db"), &KEY).unwrap();
+    let gate = reopened.dispatch_guard().unwrap();
+    assert!(
+        reopened
+            .reserve_reviewer_attempt_with_dispatch(&gate, &spec)
+            .is_err(),
+        "a cold original read does not reconstruct current proof"
+    );
+    assert_eq!(f.counts(), before);
+    drop(gate);
+    warm_reviewer_current(&reopened, f.project, &f.jobs);
     let gate = reopened.dispatch_guard().unwrap();
     let ReviewerAttemptReservation::Existing {
         identity: old,
@@ -978,7 +1020,7 @@ fn reviewer_queue_native_commits_and_original_duplicates_preserve_completed_curr
 }
 
 #[test]
-fn reviewer_commit_cannot_heal_raw_or_outside_source_changes_into_current_admission() {
+fn reviewer_reservation_requires_full_recollection_after_raw_or_outside_source_changes() {
     for external in [false, true] {
         let (f, spec) = reservable();
         warm_native_current(&f.store, crate::NativeNamespaceSelection::Admission);
@@ -1000,14 +1042,14 @@ fn reviewer_commit_cannot_heal_raw_or_outside_source_changes_into_current_admiss
             f.store.lock().unwrap().execute("UPDATE projections SET value_json=value_json WHERE projection_key='execution.authority.v1'", []).unwrap();
         }
         let gate = f.store.dispatch_guard().unwrap();
-        // This lower transaction has no inference authority. Its committed
-        // metadata cannot repair the earlier unobserved source mutation.
-        assert!(matches!(
-            f.store
-                .reserve_reviewer_attempt_with_dispatch(&gate, &spec)
-                .unwrap(),
-            ReviewerAttemptReservation::Fresh { .. }
-        ));
+        let before = f.counts();
+        // Even metadata reservation cannot use the older completed proof after
+        // an unobserved source mutation. No attempt or counter is published.
+        assert!(f
+            .store
+            .reserve_reviewer_attempt_with_dispatch(&gate, &spec)
+            .is_err());
+        assert_eq!(f.counts(), before);
         assert!(f
             .store
             .read_native_namespace_current_with_dispatch(
@@ -1016,7 +1058,121 @@ fn reviewer_commit_cannot_heal_raw_or_outside_source_changes_into_current_admiss
             )
             .is_err());
         drop(gate);
-        warm_native_current(&f.store, crate::NativeNamespaceSelection::Admission);
+        warm_reviewer_current(&f.store, f.project, &f.jobs);
+        assert_eq!(current_admission(&f.store).revision, 1);
+        let gate = f.store.dispatch_guard().unwrap();
+        assert!(matches!(
+            f.store
+                .reserve_reviewer_attempt_with_dispatch(&gate, &spec)
+                .unwrap(),
+            ReviewerAttemptReservation::Fresh { .. }
+        ));
         assert_eq!(current_admission(&f.store).revision, 2);
+    }
+}
+
+// Deliberately restore an intact older public projection and its locator. The
+// newer protected original, private footprint and typed attempt remain intact.
+fn reviewer_saved_head(store: &Store, name: &str) -> (u64, String, String, String, String) {
+    store.lock().unwrap().query_row("SELECT p.revision,p.value_json,i.origin_command_id,i.content_hash,i.ownership_json FROM projections p JOIN data_inventory_records i ON i.record_kind='projection' AND i.record_id=p.projection_key WHERE p.projection_key=?1",[name],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?))).unwrap()
+}
+fn reviewer_restore_head(store: &Store, name: &str, saved: &(u64, String, String, String, String)) {
+    let c = store.lock().unwrap();
+    c.execute(
+        "UPDATE projections SET revision=?1,value_json=?2 WHERE projection_key=?3",
+        params![saved.0, saved.1, name],
+    )
+    .unwrap();
+    c.execute("UPDATE data_inventory_records SET origin_command_id=?1,content_hash=?2,ownership_json=?3 WHERE record_kind='projection' AND record_id=?4", params![saved.2,saved.3,saved.4,name]).unwrap();
+}
+#[test]
+fn protected_reviewer_attempt_cannot_be_reset_by_older_valid_public_job_or_scheduler() {
+    use crate::NativeNamespaceSelection as Selection;
+    for scheduler in [false, true] {
+        let (f, mut spec) = reservable();
+        let selection = if scheduler {
+            Selection::LearningReviewScheduler
+        } else {
+            Selection::LearningReviewJob {
+                project: f.project,
+                job: spec.job,
+            }
+        };
+        let name = if scheduler {
+            "learning.review.scheduler.v1".to_owned()
+        } else {
+            format!("learning.review.job.v1.{}", spec.job)
+        };
+        let old = reviewer_saved_head(&f.store, &name);
+        let gate = f.store.dispatch_guard().unwrap();
+        let ReviewerAttemptReservation::Fresh { claim, .. } = f
+            .store
+            .reserve_reviewer_attempt_with_dispatch(&gate, &spec)
+            .unwrap()
+        else {
+            panic!("fixture did not reserve its genuine first attempt")
+        };
+        let first = claim.into_identity();
+        assert!(
+            f.store
+                .read_native_namespace_current_with_dispatch(&gate, selection.clone())
+                .unwrap()
+                .unwrap()
+                .revision
+                > old.0
+        );
+        drop(gate);
+        reviewer_restore_head(&f.store, &name, &old);
+        if scheduler {
+            // A different queued job must not consume a publicly reset slot.
+            spec.job = f.jobs[1];
+            spec.admission_update.expected_revision = 2;
+            spec.admission_update.value["revision"] = json!(3);
+        }
+        let before = f.counts();
+        assert!(f
+            .store
+            .read_native_namespace_current(selection.clone())
+            .is_err());
+        let gate = f.store.dispatch_guard().unwrap();
+        assert!(f
+            .store
+            .reserve_reviewer_attempt_with_dispatch(&gate, &spec)
+            .is_err());
+        let mut refused = false;
+        match f
+            .store
+            .prepare_native_namespace_current_with_dispatch(&gate, selection)
+        {
+            Err(Error::IntegrityFailed) => refused = true,
+            Err(error) => panic!("unexpected recollection error: {error:?}"),
+            Ok(None) => panic!("intact old positive record was treated as absent"),
+            Ok(Some(mut owner)) => {
+                for _ in 0..4096 {
+                    assert!(!owner.progress().complete);
+                    match f
+                        .store
+                        .advance_native_namespace_current_with_dispatch(&gate, &mut owner)
+                    {
+                        Err(Error::IntegrityFailed) => {
+                            refused = true;
+                            assert!(owner.progress().interrupted);
+                            break;
+                        }
+                        Err(error) => panic!("unexpected recollection error: {error:?}"),
+                        Ok(_) => {}
+                    }
+                }
+            }
+        }
+        assert!(
+            refused,
+            "full protected scan accepted a rolled-back reviewer head"
+        );
+        assert_eq!(f.counts(), before);
+        assert!(matches!(
+            f.store.inspect_request_claim(f.project, first.request_id),
+            Err(Error::IdempotencyConflict)
+        ));
     }
 }

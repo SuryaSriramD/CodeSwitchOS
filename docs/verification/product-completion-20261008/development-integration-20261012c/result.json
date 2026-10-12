@@ -1,0 +1,197 @@
+{
+  "status": "source-integrated-awaiting-qualification",
+  "base": "c379c7fe",
+  "reviewedCheckpoints": [
+    {
+      "sourceCommit": "f8ac6290",
+      "label": "bounded native clean Git baseline",
+      "status": "applied",
+      "stdout": "[codex/core-beta 03b75835] Add bounded process-free clean agent baseline capture\n Date: Mon Oct 12 21:06:59 2026 +0530\n 2 files changed, 123 insertions(+)\n",
+      "stderr": "",
+      "integratedCommit": "03b75835dc390f7a99e8ac25587f02e20a0b605a"
+    },
+    {
+      "sourceCommit": "132df9e7",
+      "label": "bind capture to preflighted immutable HEAD",
+      "status": "applied",
+      "stdout": "[codex/core-beta 22bbfa86] Bind clean snapshot traversal to the preflighted commit\n Date: Mon Oct 12 21:12:47 2026 +0530\n 2 files changed, 16 insertions(+), 1 deletion(-)\n",
+      "stderr": "",
+      "integratedCommit": "22bbfa86dbd46d619cfb4620b5bd20ff85a5d296"
+    },
+    {
+      "sourceCommit": "63026258",
+      "label": "actual HEAD replacement regression",
+      "status": "applied",
+      "stdout": "[codex/core-beta f392e597] Regress source head replacement before snapshot traversal\n Date: Mon Oct 12 21:16:48 2026 +0530\n 1 file changed, 23 insertions(+)\n",
+      "stderr": "",
+      "integratedCommit": "f392e5970609a1bc628dbbbf13f9c60363159db9"
+    },
+    {
+      "sourceCommit": "1699c082",
+      "label": "issue to fixed isolated copy retained local task",
+      "status": "applied",
+      "stdout": "[codex/core-beta f74ebe13] Retain original issue tasks through isolated native copy preparation\n Date: Mon Oct 12 21:20:25 2026 +0530\n 7 files changed, 1029 insertions(+), 149 deletions(-)\n create mode 100644 crates/orchestrator/src/external_connections_issue_task.rs\n",
+      "stderr": "",
+      "integratedCommit": "f74ebe1316f6e41a475445de07e469c41256a482"
+    },
+    {
+      "sourceCommit": "ca62ed79",
+      "label": "memory control UI and actual context warm",
+      "status": "applied",
+      "stdout": "Auto-merging packages/shared/src/index.ts\nCONFLICT (content): Merge conflict in packages/shared/src/index.ts\n",
+      "stderr": "error: could not apply ca62ed79... Expose exact memory controls and warm evaluation sources through retained requests\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\n",
+      "integratedCommit": "b8ef209a409cd495781d86238052ba31df207d09",
+      "resolution": "Additive shared exports retained; duplicate learning-review export avoided."
+    },
+    {
+      "sourceCommit": "398d2940",
+      "label": "invalidate acknowledged memory inspection on replaced source",
+      "status": "applied",
+      "stdout": "[codex/core-beta 24aaa6c1] Bind acknowledged memory inspection to its original native source\n Date: Mon Oct 12 21:18:34 2026 +0530\n 7 files changed, 43 insertions(+), 10 deletions(-)\n create mode 100644 docs/verification/product-completion-20261008/memory-controls-ui-20261012/source-correction-tests.log\n create mode 100644 docs/verification/product-completion-20261008/memory-controls-ui-20261012/source-correction-typecheck.log\n create mode 100644 docs/verification/product-completion-20261008/memory-controls-ui-20261012/source-correction.json\n",
+      "stderr": "",
+      "integratedCommit": "24aaa6c10c159ced6c2603e86bb4d9db0d5c7c9e"
+    },
+    {
+      "sourceCommit": "3218ad37",
+      "label": "read-only original output receipt observations",
+      "status": "applied",
+      "stdout": "[codex/core-beta f362fc05] Observe exact native output receipts without advancing output custody\n Date: Mon Oct 12 21:26:37 2026 +0530\n 5 files changed, 219 insertions(+)\n",
+      "stderr": "",
+      "integratedCommit": "f362fc051c2f78e65a48a58562c7c0bae246ebf9"
+    },
+    {
+      "sourceCommit": "0520eebc",
+      "label": "retained native issue task worker and IPC",
+      "status": "applied",
+      "stdout": "Auto-merging apps/desktop/src-tauri/src/lib.rs\nAuto-merging apps/desktop/src-tauri/src/native_activity.rs\nCONFLICT (content): Merge conflict in apps/desktop/src-tauri/src/native_activity.rs\nAuto-merging apps/desktop/src-tauri/src/native_activity_external_broker.rs\nAuto-merging apps/desktop/src-tauri/src/native_activity_resources.rs\n",
+      "stderr": "error: could not apply 0520eebc... Retain native issue task copy workers and independent Stop\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\n",
+      "integratedCommit": "e8a9ad881f608e4bc9f21381368a9fb6aa8f17a7",
+      "resolution": "Preserved both independent native activity families, maps and initialization."
+    },
+    {
+      "sourceCommit": "ed7fc0f7",
+      "label": "issue task UI original preparation/materialization/recovery",
+      "status": "applied",
+      "stdout": "Auto-merging packages/shared/src/index.ts\nCONFLICT (content): Merge conflict in packages/shared/src/index.ts\n",
+      "stderr": "error: could not apply ed7fc0f7... Expose original issue task preparation and isolated copy controls\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\n",
+      "integratedCommit": "9300a386af089a34a2cc2c0536d13ffb5da22a02",
+      "resolution": "Both memory and issue APIs retained."
+    },
+    {
+      "sourceCommit": "7a8cec7d",
+      "label": "read-only native frame/source identity binding",
+      "status": "applied",
+      "stdout": "Auto-merging crates/orchestrator/src/ordinary_history_send_startup_tests.rs\n[codex/core-beta 43a3ce4b] Bind read-only child receipts to immutable native frame provenance\n Date: Mon Oct 12 21:42:09 2026 +0530\n 10 files changed, 765 insertions(+), 22 deletions(-)\n create mode 100644 crates/orchestrator/src/ordinary_history_output_child_budget.rs\n create mode 100644 crates/orchestrator/src/ordinary_history_output_child_source.rs\n",
+      "stderr": "",
+      "integratedCommit": "43a3ce4b8c13feb906998939695144af3fc55e49"
+    },
+    {
+      "sourceCommit": "fe652860",
+      "label": "cold issue-task exact history and paged discovery",
+      "status": "applied",
+      "stdout": "Auto-merging packages/shared/src/index.ts\n[codex/core-beta 80fd191f] Inspect original issue task outcomes through bounded local history\n Date: Mon Oct 12 21:49:23 2026 +0530\n 17 files changed, 368 insertions(+), 23 deletions(-)\n create mode 100644 docs/verification/product-completion-20261008/issue-task-history-20261012/README.md\n create mode 100644 docs/verification/product-completion-20261008/issue-task-history-20261012/focused-tests.log\n create mode 100644 docs/verification/product-completion-20261008/issue-task-history-20261012/initial-api-tests.log\n create mode 100644 docs/verification/product-completion-20261008/issue-task-history-20261012/source-files.json\n create mode 100644 docs/verification/product-completion-20261008/issue-task-history-20261012/typecheck.log\n",
+      "stderr": "",
+      "integratedCommit": "80fd191fef8180bd2942c07c85771c3dc105375b"
+    },
+    {
+      "sourceCommit": "1fe4ab35",
+      "label": "pending prepare original discovery and independent Stop",
+      "status": "applied",
+      "stdout": "[codex/core-beta bf4da9d1] Keep original issue task discovery responsive during lost preparation replies\n Date: Mon Oct 12 21:52:54 2026 +0530\n 6 files changed, 50 insertions(+), 11 deletions(-)\n create mode 100644 docs/verification/product-completion-20261008/issue-task-ui-20261012/recovery-read-lane-tests.log\n create mode 100644 docs/verification/product-completion-20261008/issue-task-ui-20261012/recovery-read-lane-typecheck.log\n",
+      "stderr": "",
+      "integratedCommit": "bf4da9d11c148750dc313aa65c8bdcc29aaefda1"
+    },
+    {
+      "sourceCommit": "e7f832be",
+      "label": "format5 exact active memory/control preview-bound portable export",
+      "status": "applied",
+      "stdout": "Auto-merging apps/desktop/src-tauri/src/lib.rs\n[codex/core-beta f9603da0] Export exact memory selections through original preview and save owners\n Date: Mon Oct 12 21:55:25 2026 +0530\n 38 files changed, 1807 insertions(+), 44 deletions(-)\n create mode 100644 apps/desktop/src-tauri/src/chat_export/writer_memory.rs\n create mode 100644 apps/desktop/src-tauri/src/chat_export_memory.rs\n create mode 100644 apps/desktop/src/MemoryArchiveExport.test.tsx\n create mode 100644 crates/orchestrator/src/chat_export/memory.rs\n create mode 100644 crates/orchestrator/src/learning_memory_export_tests.rs\n create mode 100644 docs/verification/product-completion-20261008/memory-export-20261012/results.json\n create mode 100644 docs/verification/product-completion-20261008/memory-export-20261012/tests-1.log\n create mode 100644 docs/verification/product-completion-20261008/memory-export-20261012/tests-2.log\n create mode 100644 docs/verification/product-completion-20261008/memory-export-20261012/typecheck-2.log\n create mode 100644 docs/verification/product-completion-20261008/memory-export-20261012/typecheck-3.log\n create mode 100644 docs/verification/product-completion-20261008/memory-export-20261012/typecheck-4.log\n create mode 100644 docs/verification/product-completion-20261008/memory-export-20261012/typecheck-5.log\n create mode 100644 docs/verification/product-completion-20261008/memory-export-20261012/typecheck.log\n",
+      "stderr": "",
+      "integratedCommit": "f9603da0190c5559aac86f4cecb197874d93da5b"
+    },
+    {
+      "sourceCommit": "298e5a4d",
+      "label": "original issue controls survive current capability removal",
+      "status": "applied",
+      "stdout": "[codex/core-beta 4e524db2] fix(github): preserve retained issue task controls after source removal\n Date: Mon Oct 12 22:02:06 2026 +0530\n 7 files changed, 30 insertions(+), 4 deletions(-)\n create mode 100644 docs/verification/product-completion-20261008/issue-task-ui-20261012/retained-controls-source-files.json\n create mode 100644 docs/verification/product-completion-20261008/issue-task-ui-20261012/retained-controls-tests.log\n create mode 100644 docs/verification/product-completion-20261008/issue-task-ui-20261012/retained-controls-typecheck.log\n",
+      "stderr": "",
+      "integratedCommit": "4e524db228f0b4d26c96d7947127df84890c433e"
+    },
+    {
+      "sourceCommit": "d1913633",
+      "label": "retain real MCP SDK and starter joins before async observation",
+      "status": "applied",
+      "stdout": "Auto-merging apps/desktop/src-tauri/src/native_activity_external_broker.rs\n[codex/core-beta 1748e343] fix(connections): retain MCP join observers outside status and Stop\n Date: Mon Oct 12 22:03:12 2026 +0530\n 4 files changed, 443 insertions(+), 27 deletions(-)\n create mode 100644 apps/desktop/src-tauri/src/native_activity_external_broker_join.rs\n create mode 100644 apps/desktop/src-tauri/src/native_activity_external_broker_join_tests.rs\n",
+      "stderr": "",
+      "integratedCommit": "1748e3439cabc020653b32390b6e1f4dfa115346"
+    },
+    {
+      "sourceCommit": "789f9f71",
+      "label": "fixed native output codec and indivisible same-child preparation",
+      "status": "applied",
+      "stdout": "Auto-merging apps/desktop/src-tauri/src/direct_chat.rs\nAuto-merging apps/desktop/src-tauri/src/direct_chat_archive_codec.rs\nAuto-merging apps/desktop/src-tauri/src/lib.rs\nCONFLICT (content): Merge conflict in apps/desktop/src-tauri/src/lib.rs\nAuto-merging crates/orchestrator/src/ordinary_history_send_startup_tests.rs\nAuto-merging crates/orchestrator/src/service.rs\nCONFLICT (content): Merge conflict in crates/orchestrator/src/service.rs\n",
+      "stderr": "error: could not apply 789f9f71... Compose native output children through one fixed original DTO codec\nhint: After resolving the conflicts, mark them with\nhint: \"git add/rm <pathspec>\", then run\nhint: \"git cherry-pick --continue\".\nhint: You can instead skip this commit with \"git cherry-pick --skip\".\nhint: To abort and get back to the state before \"git cherry-pick\",\nhint: run \"git cherry-pick --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\n",
+      "integratedCommit": "926714d64de8c33ecac28dffea44cdabd33890c4",
+      "resolution": "Retained both construction-only codec fields, all initializers and actual desktop registration."
+    },
+    {
+      "sourceCommit": "48e1b993",
+      "label": "historical initialization and bootstrap original byte accounting",
+      "status": "applied",
+      "stdout": "Auto-merging crates/storage/src/namespace_initialization.rs\n[codex/core-beta 0760e98e] Charge historical metadata originals independently of mutable latest heads\n Date: Mon Oct 12 22:02:10 2026 +0530\n 2 files changed, 13 insertions(+), 6 deletions(-)\n",
+      "stderr": "",
+      "integratedCommit": "0760e98e2d379a41afaa574c12c18a0febeb4dd4"
+    },
+    {
+      "sourceCommit": "7bb41fca",
+      "label": "exact memory originals plus corruption/backup/join fixtures",
+      "status": "applied",
+      "stdout": "Auto-merging crates/storage/src/namespace_learning_memory_tests.rs\nAuto-merging crates/storage/src/request_claim_reviewer_import_tests.rs\n[codex/core-beta 2268da01] Preserve exact memory request recovery across later control revisions\n Date: Mon Oct 12 22:04:30 2026 +0530\n 4 files changed, 64 insertions(+), 8 deletions(-)\n",
+      "stderr": "",
+      "integratedCommit": "2268da0127af1c40935f6f353b1be3e9e105b19a"
+    },
+    {
+      "sourceCommit": "8ddbb958",
+      "label": "actual consent worker joins outside status locks",
+      "status": "applied",
+      "stdout": "[codex/core-beta 8d4e2f34] fix(connections): observe original consent joins without blocking status\n Date: Mon Oct 12 22:10:34 2026 +0530\n 6 files changed, 227 insertions(+), 10 deletions(-)\n create mode 100644 apps/desktop/src-tauri/src/native_activity_consent_join.rs\n create mode 100644 apps/desktop/src-tauri/src/native_activity_consent_join_tests.rs\n",
+      "stderr": "",
+      "integratedCommit": "8d4e2f3470aadc62cf5c9a86614ad7f83ebf75e4"
+    },
+    {
+      "sourceCommit": "1e979a7e",
+      "label": "deliberate publication private-record corruption fixture",
+      "status": "applied",
+      "stdout": "[codex/core-beta 080f6f07] test(github): exercise deliberate missing private workflow witness\n Date: Mon Oct 12 22:15:49 2026 +0530\n 1 file changed, 5 insertions(+), 1 deletion(-)\n",
+      "stderr": "",
+      "integratedCommit": "080f6f079730d1f3cb852fb77d08c1bb49b7a52f"
+    },
+    {
+      "sourceCommit": "b6164df7",
+      "label": "actual working-copy ownership inventory and cold-read regression",
+      "status": "applied",
+      "stdout": "Auto-merging crates/orchestrator/src/working_copy.rs\n[codex/core-beta 5d16372c] fix(storage): attribute native copy baselines and catalogue originals\n Date: Mon Oct 12 22:17:39 2026 +0530\n 5 files changed, 225 insertions(+), 9 deletions(-)\n create mode 100644 docs/verification/product-completion-20261008/working-copy-inventory-native123.md\n",
+      "stderr": "",
+      "integratedCommit": "5d16372c9bd866627d2c7b2f3448c77d8c7a827d"
+    }
+  ],
+  "reviewedRootPatches": [
+    "/private/tmp/codeswitch-release-preparation-observer-20261012/preparation.patch",
+    "/private/tmp/codeswitch-admission123-repairs-20261012/repair.patch",
+    "/private/tmp/codeswitch-reviewer-current-20261012/reviewer-current.patch",
+    "/private/tmp/codeswitch-publication-exchange-diagnostic-20261012/exchange.patch"
+  ],
+  "centralContracts": {
+    "schema": 9,
+    "portableExport": 5,
+    "runnerProtocolChanges": false,
+    "reviewerCurrentOnly": [
+      "settings",
+      "quota",
+      "job",
+      "scheduler"
+    ]
+  },
+  "tests": "No candidate test pass for this new batch yet. Native123 failures retained separately.",
+  "qualificationGates": "Qualified runtime, actual archive activation/output acknowledgement, live reviewer/MCP/GitHub, installed beta and release remain open."
+}
