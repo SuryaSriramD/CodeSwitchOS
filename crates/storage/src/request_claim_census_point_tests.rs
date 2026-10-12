@@ -161,6 +161,9 @@ fn missing_merkle_or_original_private_evidence_never_becomes_negative_membership
             c.execute("DELETE FROM commands WHERE command_id=?1", [&command])
                 .unwrap();
         } else {
+            // Deliberately corrupt the protected private original while leaving
+            // its authenticated content witness behind; bypass fixture FKs only.
+            c.pragma_update(None, "foreign_keys", false).unwrap();
             c.execute(
                 "DELETE FROM commands WHERE command_id=?1",
                 [format!(
