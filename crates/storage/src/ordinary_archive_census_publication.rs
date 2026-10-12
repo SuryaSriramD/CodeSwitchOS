@@ -300,3 +300,121 @@ pub(in crate::ordinary_archive) fn request(
     charge(0)?;
     Ok(Some(joined))
 }
+
+/// One selected native child joined back to its request parent and authenticated
+/// global leaf. Other parent families deliberately remain unresolved.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(in crate::ordinary_archive) struct RequestChild {
+    identity: RequestIdentity,
+    root_digest: String,
+    parent: RequestPublication,
+    ordinal: u64,
+}
+impl RequestChild {
+    pub(in crate::ordinary_archive) fn validate(&self) -> Result<()> {
+        self.identity.validate()?;
+        if !hash(&self.root_digest) || self.ordinal >= self.parent.children.len() as u64 {
+            return Err(Error::IntegrityFailed);
+        }
+        self.parent.validate(&ProtectedRequestRecord {
+            format: 1,
+            identity: self.identity.clone(),
+            provenance: RequestProvenance::Live,
+            publication_digest: Some(self.parent.binding_digest.clone()),
+        })
+    }
+}
+pub(in crate::ordinary_archive) fn request_child(
+    c: &Connection,
+    key: &[u8; 32],
+    root: request_claims::census_point::RootBinding<'_>,
+    selected: &commit_engine::execution_receipts::census_range::surfaces::AdapterOriginal,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<Option<RequestChild>> {
+    let (id, ordinal) = selected
+        .command
+        .strip_prefix("ordinary-record:")
+        .and_then(|s| s.split_once(':'))
+        .ok_or(Error::IntegrityFailed)?;
+    let publication = Uuid::parse_str(id).map_err(|_| Error::IntegrityFailed)?;
+    let ordinal = ordinal
+        .parse::<usize>()
+        .map_err(|_| Error::IntegrityFailed)?;
+    if publication.is_nil()
+        || ordinal >= MAX_PUBLICATION_RECORDS
+        || selected.command != format!("ordinary-record:{publication}:{ordinal}")
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let name = request_key(publication);
+    let parent_command = publication.to_string();
+    charge(512)?;
+    let primary: Option<String> = c
+        .query_row(
+            "SELECT projection_key FROM commands WHERE command_id=?1",
+            [&parent_command],
+            |r| {
+                let value = r
+                    .get_ref(0)?
+                    .as_str()
+                    .map_err(|_| rusqlite::Error::InvalidQuery)?;
+                if value.len() > 256 {
+                    return Err(rusqlite::Error::InvalidQuery);
+                }
+                Ok(value.to_owned())
+            },
+        )
+        .optional()?;
+    if primary.as_deref() != Some(name.as_str()) {
+        // Missing P (including surviving Q/private evidence), metadata/update
+        // parents, and body-migration parents all remain explicit Pending at
+        // the caller. This is not authenticated absence of another family.
+        charge(0)?;
+        return Ok(None);
+    }
+    original_companion::charge_original(c, &name, &parent_command, charge)?;
+    let parent = inventory::authenticated_command_projection_bounded_in(
+        c,
+        &name,
+        &parent_command,
+        METADATA_BYTES,
+    )?
+    .ok_or(Error::IntegrityFailed)?;
+    let record: ProtectedRequestRecord = serde_json::from_value(parent.projection)?;
+    let root_digest = request_claims::census_point::authenticate_original(
+        c,
+        key,
+        root,
+        &record,
+        &parent_command,
+        charge,
+    )?;
+    let parent =
+        request(c, key, &record, &parent_command, charge)?.ok_or(Error::IntegrityFailed)?;
+    let expected = parent.children.get(ordinal).ok_or(Error::IntegrityFailed)?;
+    if selected.projection_json.len() > METADATA_BYTES {
+        return Err(Error::InvalidInput);
+    }
+    charge(selected.projection_json.len())?;
+    let value: Value = serde_json::from_str(&selected.projection_json)?;
+    if expected.command_digest != digest(&selected.command)?
+        || expected.key_digest != digest(&selected.primary)?
+        || expected.projection_digest != digest(&value)?
+        || expected.revision != selected.result.revision
+        || selected.result.duplicate
+        || selected.result.first_sequence.is_some()
+        || selected.result.last_sequence.is_some()
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let result = RequestChild {
+        identity: record.identity,
+        root_digest,
+        parent,
+        ordinal: ordinal as u64,
+    };
+    result.validate()?;
+    charge(0)?;
+    Ok(Some(result))
+}

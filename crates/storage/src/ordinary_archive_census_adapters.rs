@@ -27,6 +27,7 @@ enum Detail {
         revision: u64,
     },
     OccupiedRequest(Box<RequestFact>),
+    RequestChild(Box<publication::census::RequestChild>),
     AppendBlobIntent(Box<BodyIntent>),
     MutationBlobIntent {
         publication: Uuid,
@@ -76,6 +77,7 @@ impl Fact {
             self.detail,
             Detail::Pending
                 | Detail::OccupiedRequest(_)
+                | Detail::RequestChild(_)
                 | Detail::AppendBlobIntent(_)
                 | Detail::MutationBlobIntent { .. }
         )
@@ -111,6 +113,7 @@ impl Fact {
                 }
                 Ok(())
             }
+            Detail::RequestChild(child) => child.validate(),
             Detail::AppendBlobIntent(intent) => intent.validate(),
             Detail::MutationBlobIntent {
                 publication,
@@ -199,6 +202,21 @@ pub(super) fn observe(
             publication_digest: record.publication_digest,
             publication,
         }))
+    } else if original.command.starts_with("ordinary-record:") {
+        publication::census::request_child(
+            c,
+            key,
+            request_claims::census_point::RootBinding {
+                epoch: manifest.epoch,
+                revision: manifest.root_revision,
+                command: &manifest.root_command,
+            },
+            &original,
+            &mut |n| b.add(n),
+        )?
+        .map_or(Detail::Pending, |child| {
+            Detail::RequestChild(Box::new(child))
+        })
     } else if blob_intent::family(&original.primary) {
         let (record, result) =
             blob_intent::read_in_charged(c, key, &original.primary, &original.command, &mut |n| {

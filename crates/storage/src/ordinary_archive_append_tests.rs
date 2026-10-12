@@ -821,12 +821,78 @@ fn native_request_publication_census_joins_children_after_head_change_and_body_l
         first
     );
     let child_command = format!("ordinary-record:{}:0", p.spec.request_id);
+    let original_child = inventory::authenticated_command_projection_bounded_in(
+        &c,
+        &child.key(),
+        &child_command,
+        1024 * 1024,
+    )
+    .unwrap()
+    .unwrap();
+    let mut selected = commit_engine::execution_receipts::census_range::surfaces::AdapterOriginal {
+        primary: child.key(),
+        command: child_command.clone(),
+        projection_json: serde_json::to_string(&original_child.projection).unwrap(),
+        result: original_child.result,
+        concerns_archive: true,
+    };
+    let captured = || request_claims::census_point::RootBinding {
+        epoch: p.spec.epoch,
+        revision: p.spec.expected_root_revision + 1,
+        command: &command,
+    };
+    let mut reverse_bytes = 0;
+    let reverse =
+        publication::census::request_child(&c, &APP_KEY, captured(), &selected, &mut |n| {
+            reverse_bytes += n;
+            Ok(())
+        })
+        .unwrap()
+        .unwrap();
+    let reverse_value = serde_json::to_value(&reverse).unwrap();
+    assert_eq!(reverse_value["ordinal"], 0);
+    assert_eq!(reverse_value["identity"]["requestId"], command);
+    assert_eq!(
+        reverse_value["parent"],
+        serde_json::to_value(&first).unwrap()
+    );
+    let mut remaining = reverse_bytes;
+    let mut charge = |n| {
+        remaining = remaining.checked_sub(n).ok_or(Error::InvalidInput)?;
+        Ok(())
+    };
+    assert_eq!(
+        publication::census::request_child(&c, &APP_KEY, captured(), &selected, &mut charge)
+            .unwrap()
+            .unwrap(),
+        reverse
+    );
+    assert!(
+        publication::census::request_child(&c, &APP_KEY, captured(), &selected, &mut charge)
+            .is_err()
+    );
+    selected.projection_json = "{}".into();
+    assert!(
+        publication::census::request_child(&c, &APP_KEY, captured(), &selected, &mut |_| Ok(()))
+            .is_err()
+    );
+    selected.projection_json = serde_json::to_string(&original_child.projection).unwrap();
+    selected.command = format!("ordinary-record:{}:00", p.spec.request_id);
+    assert!(
+        publication::census::request_child(&c, &APP_KEY, captured(), &selected, &mut |_| Ok(()))
+            .is_err()
+    );
+    selected.command = child_command.clone();
     c.pragma_update(None, "foreign_keys", false).unwrap();
     c.execute("DELETE FROM commands WHERE command_id=?1", [child_command])
         .unwrap();
     let before = c.total_changes();
     assert!(
         publication::census::request(&c, &APP_KEY, &request, &command, &mut |_| Ok(())).is_err()
+    );
+    assert!(
+        publication::census::request_child(&c, &APP_KEY, captured(), &selected, &mut |_| Ok(()))
+            .is_err()
     );
     assert_eq!(before, c.total_changes());
 }

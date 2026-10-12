@@ -140,3 +140,17 @@ recipe even when root evidence later disappears, and then remain interrupted.
 This closes a bounded reverse traversal lane only. Global publication families,
 physical blob coverage, prior-range cold revalidation, own-control suffix closure,
 activation and all 10,000-event qualification gates remain open.
+
+
+## Reverse native request-publication children (source pending qualification)
+
+The actual command adapter now classifies canonical `ordinary-record` children by
+joining their exact ordinal/key/revision/body metadata back to the native request
+parent, original binding event, every sibling recipe and the captured global
+request leaf. Changed current child heads and removed physical content do not
+rewrite this historical relation. Changed original content, a missing sibling,
+ordinal aliases and exhausted proof budgets refuse the read. Parent families
+whose original cannot be proved as a request remain explicit pending relations;
+missing P is never a negative-occupancy or fresh-authority result. Even successful
+reverse request joins stay blocked until other publication families, physical
+reachability and global closure are proved.
