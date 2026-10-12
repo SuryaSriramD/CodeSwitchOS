@@ -418,7 +418,6 @@ fn legacy_outputs_remain_unmapped_and_existing_ack_does_not_invent_publication_r
             &Uuid::new_v4().to_string(),
             &serde_json::to_value(&ledger).unwrap(),
             &[],
-            &[],
             &[
                 ProjectionGuard {
                     key: crate::execution::KEY.into(),
