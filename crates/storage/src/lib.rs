@@ -1120,7 +1120,7 @@ fn verify_schema(connection: &Connection, key: &[u8; 32]) -> Result<()> {
             }
         }
     }
-    if found >= 5 && found < 9 {
+    if (5..9).contains(&found) {
         let format: Option<i64> = connection.query_row("SELECT version FROM storage_format_versions WHERE format='canonical_chat_evidence'", [], |r| r.get(0)).optional()?;
         if format != Some(1) {
             return Err(Error::IntegrityFailed);

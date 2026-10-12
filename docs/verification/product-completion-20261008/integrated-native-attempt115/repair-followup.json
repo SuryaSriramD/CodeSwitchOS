@@ -1,0 +1,5 @@
+{
+  "status": "source-repair-native-tests-not-run",
+  "change": "Equivalent (5..9).contains(&found) replaces manual numeric range in schema verification. Versions, authentication predicates and errors unchanged.",
+  "notRun": 33
+}
