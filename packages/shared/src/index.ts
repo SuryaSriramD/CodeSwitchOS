@@ -1,4 +1,6 @@
 export * from "./learning-memory";
+import type { GithubIssueTaskApi } from "./github-issue-task";
+export type { GithubIssueTaskApi, GithubIssueTaskSelection, GithubIssueTaskView, GithubIssueTaskResult } from "./github-issue-task";
 import type { GithubPublicationWorkflowApi } from "./github-publication-workflow";
 export * from "./github-publication-workflow";
 import type { GithubPublicationConsentApi } from "./github-publication-consent";
@@ -925,6 +927,7 @@ export interface CoordinatorApi extends Partial<CheckpointSearchApi>, FileEviden
   externalBroker: ExternalBrokerApi | null;
   externalHistory: ExternalHistoryApi | null;
   githubPublication: GithubPublicationApi | null;
+  githubIssueTasks: GithubIssueTaskApi | null;
   githubPublicationWorkflow: GithubPublicationWorkflowApi | null;
   getConnections(): Promise<ConnectionRegistry>;
   inspectCodexRuntime(request: InspectCodexRuntimeRequest): Promise<RuntimeInspectionRecord>;

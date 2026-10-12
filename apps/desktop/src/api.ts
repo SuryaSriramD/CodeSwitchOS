@@ -1,3 +1,4 @@
+import { createGithubIssueTaskApi } from "./github-issue-task-api";
 import { createGithubPublicationWorkflowApi } from "./github-publication-workflow-api";
 import { createGithubPublicationConsentApi } from "./github-publication-consent-api";
 import { createGithubPublicationCredentialApi } from "./github-publication-credential-api";
@@ -99,6 +100,7 @@ export function createCoordinatorApi(): CoordinatorApi {
     externalBroker: createExternalBrokerApi(invoke),
     externalHistory: createExternalHistoryApi(invoke),
     githubPublication: createGithubPublicationApi(invoke),
+    githubIssueTasks: createGithubIssueTaskApi(invoke),
     githubPublicationWorkflow: createGithubPublicationWorkflowApi(invoke),
     ...createSourceControlApi(invoke),
     ...createOfflineBackupApi(invoke),
