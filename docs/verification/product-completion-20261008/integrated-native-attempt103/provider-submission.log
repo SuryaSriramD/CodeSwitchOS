@@ -1,0 +1,38 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "connections::submission::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 9 tests
+test connections::submission::tests::account_replacement_and_first_enrollment_fence_old_turns ... ok
+test connections::submission::tests::corrupt_or_duplicate_saved_bindings_never_become_never_enrolled_authority ... ok
+test connections::submission::tests::explicit_disconnect_blocks_new_and_already_queued_input_despite_signed_in_cli ... ok
+test connections::submission::tests::explicit_reconnect_never_revives_an_original_queued_binding ... ok
+test connections::submission::tests::measured_runtime_replacement_and_original_request_rebinding_are_refused ... ok
+test connections::submission::tests::other_provider_changes_do_not_rebind_the_original_turn ... ok
+test connections::submission::tests::restart_invalidates_even_a_never_enrolled_in_memory_binding ... ok
+test connections::submission::tests::signed_disable_fences_queued_binding_and_later_allow_cannot_revive_it ... ok
+test connections::submission::tests::signed_policy_does_not_implicitly_enroll_an_existing_chat ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 2180 filtered out; finished in 0.83s
+

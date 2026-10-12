@@ -1,0 +1,27 @@
+{
+  "name": "claude-protocol",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::provider::claude::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T08:24:42.997Z",
+  "finishedAt": "2026-10-12T08:25:24.598Z",
+  "durationMs": 41600,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "4b13003cd8096a4eb2d8958d7d5891957efa26ddb19101ad9cd42a9786ba67e2",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

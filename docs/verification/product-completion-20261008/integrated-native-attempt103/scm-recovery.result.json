@@ -1,0 +1,27 @@
+{
+  "name": "scm-recovery",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::scm_recovery::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T08:25:24.601Z",
+  "finishedAt": "2026-10-12T08:25:27.116Z",
+  "durationMs": 2514,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "e383cfd39f864d7efa8e2be18392959f7c3bdcae14c678cbb9ce3faa16ca48f8",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

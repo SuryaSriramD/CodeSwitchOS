@@ -1,0 +1,27 @@
+{
+  "name": "provider-failure",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::provider::failure::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T08:21:14.025Z",
+  "finishedAt": "2026-10-12T08:24:42.929Z",
+  "durationMs": 208904,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "6f8f525687803b8f9b38c913557ec66a2c1aceb4dd65d85690756791cf7e2017",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

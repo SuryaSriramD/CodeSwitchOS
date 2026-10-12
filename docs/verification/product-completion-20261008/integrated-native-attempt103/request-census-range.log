@@ -1,0 +1,44 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "request_claims::census_range::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 4 tests
+test request_claims::census_range::tests::a_new_valid_request_root_cannot_be_adopted_by_an_existing_reverse_cursor ... ok
+test request_claims::census_range::tests::empty_and_occupied_roots_have_exact_reverse_leaf_coverage_without_writes ... ok
+test request_claims::census_range::tests::missing_tree_nodes_refuse_and_nonroot_missing_original_is_an_occupied_blocker ... FAILED
+test request_claims::census_range::tests::reverse_pages_reject_omitted_frontiers_changed_facts_and_repeated_budget_exhaustion ... ok
+
+failures:
+
+---- request_claims::census_range::tests::missing_tree_nodes_refuse_and_nonroot_missing_original_is_an_occupied_blocker stdout ----
+
+thread 'request_claims::census_range::tests::missing_tree_nodes_refuse_and_nonroot_missing_original_is_an_occupied_blocker' (5009379) panicked at crates/storage/src/request_claim_census_range_tests.rs:195:18:
+called `Result::unwrap()` on an `Err` value: SqliteFailure(Error { code: ConstraintViolation, extended_code: 787 }, Some("FOREIGN KEY constraint failed"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    request_claims::census_range::tests::missing_tree_nodes_refuse_and_nonroot_missing_original_is_an_occupied_blocker
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 837 filtered out; finished in 2.20s
+
+error: test failed, to rerun pass `-p codeswitch-storage --lib`
