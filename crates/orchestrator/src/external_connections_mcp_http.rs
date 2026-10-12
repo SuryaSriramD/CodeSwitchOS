@@ -61,17 +61,29 @@ fn client(peer: SocketAddr) -> std::result::Result<reqwest::Client, BrokerFailur
         .build()
         .map_err(|_| BrokerFailure::Qualification)
 }
-pub(super) async fn drive(
-    session: Uuid,
-    source: Arc<BrokerSource>,
-    credential: BrokerCredential,
-    activation: ExternalTransportActivation,
-    control: SessionControl,
-    custody: Arc<dyn super::broker::NativeBrokerCustody>,
-    catalog: Arc<Mutex<Option<journal::CapturedCatalog>>>,
-    mut queue: mpsc::Receiver<Frozen>,
-    incoming: mpsc::Sender<ServerJsonRpcMessage>,
-) {
+pub(super) struct DriverInputs {
+    pub(super) session: Uuid,
+    pub(super) source: Arc<BrokerSource>,
+    pub(super) credential: BrokerCredential,
+    pub(super) activation: ExternalTransportActivation,
+    pub(super) control: SessionControl,
+    pub(super) custody: Arc<dyn super::broker::NativeBrokerCustody>,
+    pub(super) catalog: Arc<Mutex<Option<journal::CapturedCatalog>>>,
+    pub(super) queue: mpsc::Receiver<Frozen>,
+    pub(super) incoming: mpsc::Sender<ServerJsonRpcMessage>,
+}
+pub(super) async fn drive(inputs: DriverInputs) {
+    let DriverInputs {
+        session,
+        source,
+        credential,
+        activation,
+        control,
+        custody,
+        catalog,
+        mut queue,
+        incoming,
+    } = inputs;
     let Ok(client) = client(activation.peer()) else {
         control.cancel();
         return;
