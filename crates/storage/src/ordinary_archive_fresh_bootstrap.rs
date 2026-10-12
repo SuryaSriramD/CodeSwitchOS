@@ -606,9 +606,15 @@ fn verify_original(
         // body/identity readers. Precharge every bounded reader invocation.
         for _ in 0..4 {
             for &(name, command) in &expected[2..] {
-                execution_receipts::charge_inventoried_fixed(c, name, command, &mut |n| {
-                    budget.add(n)
-                })?;
+                // Validation is an earlier original once accounting is published.
+                // Charge that immutable command; exact recipes below still
+                // authenticate both controls and the current root/head.
+                execution_receipts::original_companion::charge_original(
+                    c,
+                    name,
+                    command,
+                    &mut |n| budget.add(n),
+                )?;
             }
         }
         bodies::verify_fresh_empty(
