@@ -1234,6 +1234,7 @@ pub fn run() {
             external_connections::github_broker_status,
             external_connections::get_github_brokers,
             external_connections::cancel_github_broker,
+            external_connections::prepare_github_read,
             external_connections::submit_github_read,
             external_connections::cancel_github_read,
             git_workspaces::get_git_history,

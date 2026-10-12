@@ -137,6 +137,7 @@ pub(super) struct Action {
     pub(super) original: Uuid,
     control: SessionControl,
     phase: AtomicU8,
+    submitted: AtomicBool,
     failure: Mutex<Option<BrokerFailure>>,
     pub(super) journal: Mutex<Option<journal::ActionJournal>>,
 }
@@ -146,6 +147,7 @@ impl Action {
             original: Uuid::new_v4(),
             control: SessionControl::new(),
             phase: AtomicU8::new(ActionPhase::Queued as u8),
+            submitted: AtomicBool::new(false),
             failure: Mutex::new(None),
             journal: Mutex::new(None),
         }
@@ -211,10 +213,17 @@ impl ExternalTransportActivation {
         Ok(())
     }
 }
-struct Submit {
+struct Prepare {
     action: Arc<Action>,
     request: ReadToolRequest,
     admitted: oneshot::Sender<Result<ActionStatus>>,
+}
+enum Job {
+    Prepare(Prepare),
+    Submit {
+        action: Arc<Action>,
+        observed: oneshot::Sender<Result<ActionStatus>>,
+    },
 }
 struct Shared {
     actions: Mutex<BTreeMap<Uuid, Arc<Action>>>,
@@ -224,7 +233,7 @@ struct Shared {
 #[derive(Clone)]
 pub struct BrokerHandle {
     shared: Arc<Shared>,
-    send: mpsc::Sender<Submit>,
+    send: mpsc::Sender<Job>,
     original: Uuid,
 }
 impl BrokerHandle {
@@ -234,11 +243,14 @@ impl BrokerHandle {
     /// A successful reply acknowledges the authenticated durable original, not
     /// merely insertion into the in-memory queue. Dropping this reply never
     /// cancels or retries the retained original. Status/Stop remain independent.
-    pub async fn submit(&self, request: ReadToolRequest) -> Result<ActionStatus> {
-        let admitted = self.enqueue(request)?;
+    pub async fn prepare(&self, request: ReadToolRequest) -> Result<ActionStatus> {
+        let admitted = self.enqueue_preparation(request)?;
         admitted.await.map_err(|_| unavailable())?
     }
-    fn enqueue(&self, request: ReadToolRequest) -> Result<oneshot::Receiver<Result<ActionStatus>>> {
+    fn enqueue_preparation(
+        &self,
+        request: ReadToolRequest,
+    ) -> Result<oneshot::Receiver<Result<ActionStatus>>> {
         if self.shared.control.cancelled() {
             return Err(unavailable());
         }
@@ -262,11 +274,11 @@ impl BrokerHandle {
         actions.insert(action.original, Arc::clone(&action));
         if self
             .send
-            .try_send(Submit {
+            .try_send(Job::Prepare(Prepare {
                 action: Arc::clone(&action),
                 request,
                 admitted,
-            })
+            }))
             .is_err()
         {
             action.publish(
@@ -275,6 +287,47 @@ impl BrokerHandle {
             );
         }
         Ok(observation)
+    }
+    /// Submit only the already durable native original. Repeating this call
+    /// after losing a reply observes the same action and cannot enqueue again.
+    pub async fn submit(&self, original: Uuid) -> Result<ActionStatus> {
+        match self.enqueue_submission(original)? {
+            Some(reply) => reply.await.map_err(|_| unavailable())?,
+            None => self.status(original)?.ok_or_else(unavailable),
+        }
+    }
+    fn enqueue_submission(
+        &self,
+        original: Uuid,
+    ) -> Result<Option<oneshot::Receiver<Result<ActionStatus>>>> {
+        let actions = self.shared.actions.try_lock().map_err(|_| unavailable())?;
+        let action = actions.get(&original).ok_or_else(unavailable)?;
+        // Known attempts remain observable after Stop; observation cannot revive
+        // a grant or change the immutable request. History cannot create Action.
+        if action.submitted.load(Ordering::Acquire) {
+            return Ok(None);
+        }
+        if self.shared.control.cancelled()
+            || action.cancelled()
+            || action.status().phase != ActionPhase::Prepared
+        {
+            return Err(unavailable());
+        }
+        if action.submitted.swap(true, Ordering::AcqRel) {
+            return Ok(None);
+        }
+        let (observed, reply) = oneshot::channel();
+        if self
+            .send
+            .try_send(Job::Submit {
+                action: Arc::clone(action),
+                observed,
+            })
+            .is_err()
+        {
+            action.publish(ActionPhase::Uncertain, Some(BrokerFailure::Bound));
+        }
+        Ok(Some(reply))
     }
     pub fn status(&self, original: Uuid) -> Result<Option<ActionStatus>> {
         Ok(self
@@ -406,7 +459,7 @@ async fn run(
     credential: BrokerCredential,
     activation: ExternalTransportActivation,
     custody: Arc<dyn NativeBrokerCustody>,
-    mut jobs: mpsc::Receiver<Submit>,
+    mut jobs: mpsc::Receiver<Job>,
     shared: Arc<Shared>,
 ) {
     use rmcp::{
@@ -440,24 +493,33 @@ async fn run(
         {
             loop {
                 let job = tokio::select! { _=shared.control.cancelled_future()=>break, job=jobs.recv()=>match job {Some(j)=>j,None=>break} };
-                let Some((action, request)) = admit(original, &source, &catalog, job) else {
-                    continue;
+                let (action, observed) = match job {
+                    Job::Prepare(request) => {
+                        admit(original, &source, &catalog, request);
+                        continue;
+                    }
+                    Job::Submit { action, observed } => (action, observed),
                 };
-                let arguments = {
+                // Preparation has already persisted its exact immutable request.
+                // This queue can contain at most one Submit for this native action.
+                let (tool, arguments) = {
                     let guard = action.journal.lock().unwrap_or_else(|p| p.into_inner());
-                    guard
-                        .as_ref()
-                        .expect("prepared original journal")
-                        .record()
-                        .binding
-                        .arguments
-                        .clone()
+                    let Some(journal) = guard.as_ref() else {
+                        let _ = observed.send(Err(unavailable()));
+                        action.publish(ActionPhase::Uncertain, Some(BrokerFailure::Journal));
+                        continue;
+                    };
+                    (
+                        journal.record().binding.tool.clone(),
+                        journal.record().binding.arguments.clone(),
+                    )
                 };
+                let _ = observed.send(Ok(action.status()));
                 if super::mcp_wire::call(
                     service.peer(),
                     original,
                     Arc::clone(&action),
-                    request.tool,
+                    tool,
                     arguments,
                 )
                 .await
@@ -483,8 +545,8 @@ fn admit(
     session: Uuid,
     source: &BrokerSource,
     catalog: &Mutex<Option<journal::CapturedCatalog>>,
-    job: Submit,
-) -> Option<(Arc<Action>, ReadToolRequest)> {
+    job: Prepare,
+) {
     if prepare(session, source, catalog, &job).is_err() {
         let attempted = job
             .action
@@ -503,18 +565,17 @@ fn admit(
             Some(BrokerFailure::Unavailable),
         );
         let _ = job.admitted.send(Err(unavailable()));
-        return None;
+        return;
     }
     // The single-use stage1 claim is durable before acknowledging admission or
     // sending this request through the SDK peer. Lost replies do not retry it.
     let _ = job.admitted.send(Ok(job.action.status()));
-    Some((job.action, job.request))
 }
 fn prepare(
     session: Uuid,
     source: &BrokerSource,
     catalog: &Mutex<Option<journal::CapturedCatalog>>,
-    job: &Submit,
+    job: &Prepare,
 ) -> Result<()> {
     if job.action.cancelled() {
         return Err(unavailable());
@@ -652,17 +713,21 @@ pub(super) fn test_durable_admission(source: &BrokerSource) {
         tool: "issue_read".into(),
         arguments: serde_json::json!({"method":"get","issue_number":1}),
     };
-    let mut acknowledgment = handle.enqueue(request()).unwrap();
+    let mut acknowledgment = handle.enqueue_preparation(request()).unwrap();
     assert!(matches!(
         acknowledgment.try_recv(),
         Err(oneshot::error::TryRecvError::Empty)
     ));
-    let queued = receive.try_recv().unwrap();
+    let Job::Prepare(queued) = receive.try_recv().unwrap() else {
+        panic!("preparation cannot submit")
+    };
     let original = queued.action.original;
-    assert!(admit(handle.original, source, &catalog, queued).is_some());
+    assert!(handle.enqueue_submission(original).is_err());
+    admit(handle.original, source, &catalog, queued);
     let observed = acknowledgment.try_recv().unwrap().unwrap();
     assert_eq!(observed.original, original);
     assert_eq!(observed.phase, ActionPhase::Prepared);
+    assert!(receive.try_recv().is_err());
     let gate = source.service.store.dispatch_guard().unwrap();
     assert_eq!(
         journal::read(&source.service, &gate, source.project(), original)
@@ -671,28 +736,55 @@ pub(super) fn test_durable_admission(source: &BrokerSource) {
         ActionPhase::Prepared
     );
     drop(gate);
-    // Losing the IPC receiver before the commit still leaves one original.
-    let lost = handle.enqueue(request()).unwrap();
+    // A lost submit reply and concurrent repeated submit share one native owner.
+    let lost = handle.enqueue_submission(original).unwrap().unwrap();
     drop(lost);
-    let queued = receive.try_recv().unwrap();
-    let lost_original = queued.action.original;
-    assert!(admit(handle.original, source, &catalog, queued).is_some());
-    assert_ne!(original, lost_original);
-    // Negative Stop can observe/cancel an admission while its reply is pending.
-    let mut stopped = handle.enqueue(request()).unwrap();
-    let queued = receive.try_recv().unwrap();
-    handle.cancel(queued.action.original).unwrap();
-    assert!(admit(handle.original, source, &catalog, queued).is_none());
-    assert!(stopped.try_recv().unwrap().is_err());
+    let duplicate = handle.clone();
+    assert!(
+        std::thread::spawn(move || duplicate.enqueue_submission(original).unwrap().is_none())
+            .join()
+            .unwrap()
+    );
+    assert!(handle.enqueue_submission(original).unwrap().is_none());
+    let Job::Submit { action, observed } = receive.try_recv().unwrap() else {
+        panic!("exact submission expected")
+    };
+    assert_eq!(action.original, original);
+    assert!(observed.send(Ok(action.status())).is_err());
+    assert!(receive.try_recv().is_err());
+    // The actual durable claim rejects a second request identity even if a
+    // duplicate adapter accidentally tried to reuse the existing native owner.
+    let gate = source.service.store.dispatch_guard().unwrap();
+    let mut held = action.journal.lock().unwrap();
+    let journal = held.as_mut().unwrap();
+    journal
+        .claim(source, &gate, serde_json::json!(91), "a".repeat(64))
+        .unwrap();
+    assert!(journal
+        .claim(source, &gate, serde_json::json!(92), "b".repeat(64))
+        .is_err());
+    drop(held);
+    drop(gate);
     let core = source.service.begin_execution_lifecycle().unwrap();
-    for id in [original, lost_original] {
-        assert_eq!(
-            source
-                .service
-                .inspect_external_action(&core, source.project(), id)
-                .unwrap()
-                .phase,
-            ActionPhase::Prepared
-        );
-    }
+    assert_eq!(
+        source
+            .service
+            .inspect_external_action(&core, source.project(), original)
+            .unwrap()
+            .phase,
+        ActionPhase::DispatchClaimed
+    );
+    let (send, mut fresh_queue) = mpsc::channel(8);
+    let restored = BrokerHandle {
+        shared: Arc::new(Shared {
+            actions: Mutex::new(BTreeMap::new()),
+            control: SessionControl::new(),
+        }),
+        send,
+        original: Uuid::new_v4(),
+    };
+    assert!(restored.enqueue_submission(original).is_err());
+    assert!(fresh_queue.try_recv().is_err());
+    assert!(handle.enqueue_submission(original).unwrap().is_none());
+    assert!(receive.try_recv().is_err());
 }
