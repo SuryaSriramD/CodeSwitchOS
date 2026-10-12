@@ -120,12 +120,12 @@ fn fresh_core_original_inventory_recovers_exactly_after_reopen_without_project_a
         )
         .unwrap();
     let raw = rusqlite::Connection::open(&path).unwrap();
-    raw.pragma_update(None, "key", format!("x'{}'", hex::encode(DB_KEY)))
+    raw.pragma_update(None, "key", format!("x'{}'", "f5".repeat(DB_KEY.len())))
         .unwrap();
     raw.pragma_update(None, "foreign_keys", false).unwrap();
     let footprint = format!(
-        "execution-continuity:footprint:v1:{}",
-        hex::encode(Sha256::digest(b"original-core"))
+        "execution-continuity:footprint:v1:{:x}",
+        Sha256::digest(b"original-core")
     );
     assert_eq!(
         raw.execute("DELETE FROM commands WHERE command_id=?1", [footprint])

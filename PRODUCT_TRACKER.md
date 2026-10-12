@@ -6,6 +6,8 @@ Updated: 12 October 2026
 
 ## Current completion baseline
 
+Focused native attempt **105** passed formatting and stopped at test compilation: the new Core inventory corruption fixture referenced an undeclared hex helper. The correction uses equivalent standard formatting; production compilation reached the desktop. Exact `141237b` source remained unchanged; all **23** runtime scopes were not run. [Exact result](docs/verification/product-completion-20261008/integrated-native-attempt105/result.json).
+
 Focused native attempt **104** stopped at strict Clippy after formatting passed, on exact `8a3fcfa` with unchanged source. Desktop async history code lacked a direct Tokio dependency. The repair declares the existing locked `1.53.1` with `rt`/`sync`; no package version was added or replaced. All **23** selected native test scopes remain not run for this attempt. [Exact failure](docs/verification/product-completion-20261008/integrated-native-attempt104/result.json), [dependency record](docs/verification/product-completion-20261008/development-integration-20261012/desktop-tokio-resolution.json).
 
 SDK compile **4** passed production compilation through the desktop, then failed test compilation on a fixture still calling the former one-step read API. The correction preserves unknown-session rejection and now separately awaits preparation and submission rejection. Source was unchanged during the failed attempt. The next focused native batch includes the reviewed Connections history worker, learning metadata/UI and genuine cold-Core census continuation; these additions are not yet native acceptance. [Exact compile4](docs/verification/product-completion-20261008/development-mcp-compile4/result.json).
