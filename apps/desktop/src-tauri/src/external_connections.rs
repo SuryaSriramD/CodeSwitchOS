@@ -130,12 +130,21 @@ pub(crate) fn cancel_github_broker(
     crate::native_activity::external_broker::stop(&state.native_activity, original)
 }
 #[tauri::command]
-pub(crate) async fn submit_github_read(
+pub(crate) async fn prepare_github_read(
     state: State<'_, DesktopState>,
     original: Uuid,
     request: codeswitch_orchestrator::external_connections::broker::ReadToolRequest,
 ) -> Result<codeswitch_orchestrator::external_connections::broker::ActionStatus, String> {
-    crate::native_activity::external_broker::submit(&state.native_activity, original, request).await
+    crate::native_activity::external_broker::prepare_read(&state.native_activity, original, request)
+        .await
+}
+#[tauri::command]
+pub(crate) async fn submit_github_read(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+    action: Uuid,
+) -> Result<codeswitch_orchestrator::external_connections::broker::ActionStatus, String> {
+    crate::native_activity::external_broker::submit(&state.native_activity, original, action).await
 }
 #[tauri::command]
 pub(crate) fn cancel_github_read(
