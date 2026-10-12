@@ -4,8 +4,8 @@ use super::*;
 use crate::DesktopRuntime;
 use codeswitch_orchestrator::external_connections::broker::{
     ActionStatus, BrokerHandle, BrokerStop, ExternalTransportActivation, NativeBrokerAllocation,
-    NativeBrokerCustody, NativeBrokerDispatch, NativeBrokerHttp, NativeBrokerWorker,
-    ReadToolRequest,
+    NativeBrokerCustody, NativeBrokerDispatch, NativeBrokerHttp, NativeBrokerJoin,
+    NativeBrokerWorker, ReadToolRequest,
 };
 use serde::Serialize;
 use std::{
@@ -36,6 +36,8 @@ pub(crate) struct View {
     pub sdk_joined: bool,
     pub actions: Vec<ActionStatus>,
 }
+#[path = "native_activity_external_broker_join.rs"]
+mod joins;
 struct Owner {
     allocation: Option<NativeBrokerAllocation>,
     // Only the eventual genuine native qualification issuer may populate this.
@@ -43,6 +45,10 @@ struct Owner {
     qualification: Option<ExternalTransportActivation>,
     worker: Option<NativeBrokerWorker>,
     starter: Option<JoinHandle<Result<()>>>,
+    starter_join: Option<Arc<joins::StarterJoin>>,
+    starter_observer: Option<tauri::async_runtime::JoinHandle<()>>,
+    sdk_join: Option<Arc<NativeBrokerJoin>>,
+    sdk_observer: Option<tauri::async_runtime::JoinHandle<()>>,
     starter_joined: bool,
     sdk_joined: bool,
 }
@@ -102,6 +108,10 @@ pub(crate) fn prepare(activity: &Arc<NativeActivity>, approval: Uuid) -> Result<
             qualification: None,
             worker: None,
             starter: None,
+            starter_join: None,
+            starter_observer: None,
+            sdk_join: None,
+            sdk_observer: None,
             starter_joined: false,
             sdk_joined: false,
         }),
@@ -148,7 +158,6 @@ pub(crate) fn start(activity: &Arc<NativeActivity>, original: Uuid) -> Result<Vi
 }
 pub(crate) fn status(activity: &Arc<NativeActivity>, original: Uuid) -> Result<View> {
     let task = task(activity, original)?;
-    task.observe_join()?;
     task.view()
 }
 pub(crate) fn list(activity: &Arc<NativeActivity>) -> Result<Vec<View>> {
@@ -219,6 +228,7 @@ pub(crate) fn cancel_action(
 }
 impl Task {
     fn view(&self) -> Result<View> {
+        self.observe_join()?;
         let owner = self.owner.try_lock().map_err(|_| UNAVAILABLE)?;
         let phase = match self.phase.load(Ordering::Acquire) {
             0 => Phase::QualificationRequired,
@@ -277,7 +287,11 @@ impl Task {
     }
     fn start(self: &Arc<Self>) -> Result<()> {
         let mut owner = self.owner.try_lock().map_err(|_| UNAVAILABLE)?;
-        if self.control.stopped() || owner.starter.is_some() || owner.starter_joined {
+        if self.control.stopped()
+            || owner.starter.is_some()
+            || owner.starter_join.is_some()
+            || owner.starter_joined
+        {
             return Err(UNAVAILABLE.into());
         }
         // No production activation issuer currently exists. This is an explicit
@@ -335,20 +349,9 @@ impl Task {
     }
     fn observe_join(&self) -> Result<()> {
         let mut owner = self.owner.try_lock().map_err(|_| UNAVAILABLE)?;
-        if owner.starter.as_ref().is_some_and(JoinHandle::is_finished) {
-            let handle = owner.starter.take().ok_or(UNAVAILABLE)?;
-            owner.starter_joined = true;
-            if !matches!(handle.join(), Ok(Ok(()))) {
-                self.phase
-                    .store(Phase::RecoveryRequired as u8, Ordering::Release);
-            }
-        }
-        if let Some(worker) = owner.worker.as_mut() {
-            if worker.finished() {
-                owner.sdk_joined = worker.join_finished().map_err(|_| UNAVAILABLE)?;
-                self.phase
-                    .store(Phase::RecoveryRequired as u8, Ordering::Release);
-            }
+        if joins::observe(&mut owner)? {
+            self.phase
+                .store(Phase::RecoveryRequired as u8, Ordering::Release);
         }
         // Actual joins remain observations; neither releases the resource fence.
         Ok(())
