@@ -1,0 +1,48 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::tests::codex_stop_tests::codex_stop_rejection_missing_terminal_and_synthetic_exit_remain_uncertain",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--exact",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.44s
+Private runner staged: 816ceca733ae86f957498c11f3a80fc00f0c908bffa81bc42169c0cf8224b5bb
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 51s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 1 test
+test direct_chat::tests::codex_stop_tests::codex_stop_rejection_missing_terminal_and_synthetic_exit_remain_uncertain ... Stop case stop-command-rejected: starting
+Stop case stop-command-rejected: admitted; waiting for child start
+Stop case stop-command-rejected: Stop requested; waiting for outcome
+Stop case stop-command-rejected: uncertain ownership confirmed
+Stop case stop-command-no-terminal: starting
+Stop case stop-command-no-terminal: admitted; waiting for child start
+Stop case stop-command-no-terminal: Stop requested; waiting for outcome
+Stop case stop-command-no-terminal: uncertain ownership confirmed
+Stop case stop-command-synthetic: starting
+Stop case stop-command-synthetic: admitted; waiting for child start
+Stop case stop-command-synthetic: Stop requested; waiting for outcome
+Stop case stop-command-synthetic: uncertain ownership confirmed
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1398 filtered out; finished in 10.55s
+

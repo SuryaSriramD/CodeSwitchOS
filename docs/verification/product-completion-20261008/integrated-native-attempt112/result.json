@@ -1,0 +1,36 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "codex-uncertain-stop",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "direct_chat::tests::codex_stop_tests::codex_stop_rejection_missing_terminal_and_synthetic_exit_remain_uncertain",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--exact",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-12T15:08:13.168Z",
+      "finishedAt": "2026-10-12T15:08:14.411Z",
+      "durationMs": 1243,
+      "exitCode": 1,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "e63279b293a26bd2245dd0c599d8a74d6de630926acc87f66f5796bee29e8a27",
+      "selectionError": "No passing native tests selected; not acceptance",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": []
+}

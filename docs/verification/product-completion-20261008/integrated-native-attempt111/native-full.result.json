@@ -1,0 +1,25 @@
+{
+  "name": "native-full",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "--workspace",
+    "--no-fail-fast",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T13:10:29.608Z",
+  "finishedAt": "2026-10-12T14:57:38.781Z",
+  "durationMs": 6429157,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "69dd22dd3b78ae03e804979b639873ebdadf33169e7000aaf50e5fa395fa0e19",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}
