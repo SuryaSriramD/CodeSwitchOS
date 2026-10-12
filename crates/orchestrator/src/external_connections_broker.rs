@@ -20,7 +20,7 @@ use std::{
     thread::JoinHandle,
     time::Duration,
 };
-use tokio::sync::{mpsc, Notify};
+use tokio::sync::{mpsc, oneshot, Notify};
 use uuid::Uuid;
 
 pub use super::mcp_http::{NativeBrokerDispatch, NativeBrokerHttp};
@@ -214,6 +214,7 @@ impl ExternalTransportActivation {
 struct Submit {
     action: Arc<Action>,
     request: ReadToolRequest,
+    admitted: oneshot::Sender<Result<ActionStatus>>,
 }
 struct Shared {
     actions: Mutex<BTreeMap<Uuid, Arc<Action>>>,
@@ -230,7 +231,14 @@ impl BrokerHandle {
     pub fn original(&self) -> Uuid {
         self.original
     }
-    pub fn submit(&self, request: ReadToolRequest) -> Result<ActionStatus> {
+    /// A successful reply acknowledges the authenticated durable original, not
+    /// merely insertion into the in-memory queue. Dropping this reply never
+    /// cancels or retries the retained original. Status/Stop remain independent.
+    pub async fn submit(&self, request: ReadToolRequest) -> Result<ActionStatus> {
+        let admitted = self.enqueue(request)?;
+        admitted.await.map_err(|_| unavailable())?
+    }
+    fn enqueue(&self, request: ReadToolRequest) -> Result<oneshot::Receiver<Result<ActionStatus>>> {
         if self.shared.control.cancelled() {
             return Err(unavailable());
         }
@@ -250,13 +258,14 @@ impl BrokerHandle {
             return Err(unavailable());
         }
         let action = Arc::new(Action::new());
-        let status = action.status();
+        let (admitted, observation) = oneshot::channel();
         actions.insert(action.original, Arc::clone(&action));
         if self
             .send
             .try_send(Submit {
                 action: Arc::clone(&action),
                 request,
+                admitted,
             })
             .is_err()
         {
@@ -265,7 +274,7 @@ impl BrokerHandle {
                 Some(BrokerFailure::Bound),
             );
         }
-        Ok(status)
+        Ok(observation)
     }
     pub fn status(&self, original: Uuid) -> Result<Option<ActionStatus>> {
         Ok(self
@@ -431,27 +440,11 @@ async fn run(
         {
             loop {
                 let job = tokio::select! { _=shared.control.cancelled_future()=>break, job=jobs.recv()=>match job {Some(j)=>j,None=>break} };
-                if prepare(original, &source, &catalog, &job).is_err() {
-                    let attempted = job
-                        .action
-                        .journal
-                        .lock()
-                        .unwrap_or_else(|p| p.into_inner())
-                        .is_some();
-                    job.action.publish(
-                        if attempted {
-                            ActionPhase::Uncertain
-                        } else if job.action.cancelled() {
-                            ActionPhase::StoppedBeforeDispatch
-                        } else {
-                            ActionPhase::FailedBeforeDispatch
-                        },
-                        Some(BrokerFailure::Unavailable),
-                    );
+                let Some((action, request)) = admit(original, &source, &catalog, job) else {
                     continue;
-                }
+                };
                 let arguments = {
-                    let guard = job.action.journal.lock().unwrap_or_else(|p| p.into_inner());
+                    let guard = action.journal.lock().unwrap_or_else(|p| p.into_inner());
                     guard
                         .as_ref()
                         .expect("prepared original journal")
@@ -463,19 +456,18 @@ async fn run(
                 if super::mcp_wire::call(
                     service.peer(),
                     original,
-                    Arc::clone(&job.action),
-                    job.request.tool,
+                    Arc::clone(&action),
+                    request.tool,
                     arguments,
                 )
                 .await
                 .is_err()
                     && matches!(
-                        job.action.status().phase,
+                        action.status().phase,
                         ActionPhase::Prepared | ActionPhase::DispatchClaimed
                     )
                 {
-                    job.action
-                        .publish(ActionPhase::Uncertain, Some(BrokerFailure::Protocol));
+                    action.publish(ActionPhase::Uncertain, Some(BrokerFailure::Protocol));
                 }
             }
         }
@@ -486,6 +478,37 @@ async fn run(
     }
     shared.control.cancel();
     let _joined = driver.await;
+}
+fn admit(
+    session: Uuid,
+    source: &BrokerSource,
+    catalog: &Mutex<Option<journal::CapturedCatalog>>,
+    job: Submit,
+) -> Option<(Arc<Action>, ReadToolRequest)> {
+    if prepare(session, source, catalog, &job).is_err() {
+        let attempted = job
+            .action
+            .journal
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .is_some();
+        job.action.publish(
+            if attempted {
+                ActionPhase::Uncertain
+            } else if job.action.cancelled() {
+                ActionPhase::StoppedBeforeDispatch
+            } else {
+                ActionPhase::FailedBeforeDispatch
+            },
+            Some(BrokerFailure::Unavailable),
+        );
+        let _ = job.admitted.send(Err(unavailable()));
+        return None;
+    }
+    // The single-use stage1 claim is durable before acknowledging admission or
+    // sending this request through the SDK peer. Lost replies do not retry it.
+    let _ = job.admitted.send(Ok(job.action.status()));
+    Some((job.action, job.request))
 }
 fn prepare(
     session: Uuid,
@@ -602,5 +625,74 @@ impl crate::service::CoordinatorService {
             stopped: record.failure == Some(BrokerFailure::Stopped),
             failure: record.failure,
         })
+    }
+}
+
+#[cfg(test)]
+pub(super) fn test_durable_admission(source: &BrokerSource) {
+    let gate = source.service.store.dispatch_guard().unwrap();
+    let captured = journal::retain_catalog(
+        source,
+        &gate,
+        br#"{"tools":[{"name":"issue_read","inputSchema":{"type":"object"}}]}"#,
+    )
+    .unwrap();
+    drop(gate);
+    let catalog = Mutex::new(Some(captured));
+    let (send, mut receive) = mpsc::channel(8);
+    let handle = BrokerHandle {
+        shared: Arc::new(Shared {
+            actions: Mutex::new(BTreeMap::new()),
+            control: SessionControl::new(),
+        }),
+        send,
+        original: Uuid::new_v4(),
+    };
+    let request = || ReadToolRequest {
+        tool: "issue_read".into(),
+        arguments: serde_json::json!({"method":"get","issue_number":1}),
+    };
+    let mut acknowledgment = handle.enqueue(request()).unwrap();
+    assert!(matches!(
+        acknowledgment.try_recv(),
+        Err(oneshot::error::TryRecvError::Empty)
+    ));
+    let queued = receive.try_recv().unwrap();
+    let original = queued.action.original;
+    assert!(admit(handle.original, source, &catalog, queued).is_some());
+    let observed = acknowledgment.try_recv().unwrap().unwrap();
+    assert_eq!(observed.original, original);
+    assert_eq!(observed.phase, ActionPhase::Prepared);
+    let gate = source.service.store.dispatch_guard().unwrap();
+    assert_eq!(
+        journal::read(&source.service, &gate, source.project(), original)
+            .unwrap()
+            .phase,
+        ActionPhase::Prepared
+    );
+    drop(gate);
+    // Losing the IPC receiver before the commit still leaves one original.
+    let lost = handle.enqueue(request()).unwrap();
+    drop(lost);
+    let queued = receive.try_recv().unwrap();
+    let lost_original = queued.action.original;
+    assert!(admit(handle.original, source, &catalog, queued).is_some());
+    assert_ne!(original, lost_original);
+    // Negative Stop can observe/cancel an admission while its reply is pending.
+    let mut stopped = handle.enqueue(request()).unwrap();
+    let queued = receive.try_recv().unwrap();
+    handle.cancel(queued.action.original).unwrap();
+    assert!(admit(handle.original, source, &catalog, queued).is_none());
+    assert!(stopped.try_recv().unwrap().is_err());
+    let core = source.service.begin_execution_lifecycle().unwrap();
+    for id in [original, lost_original] {
+        assert_eq!(
+            source
+                .service
+                .inspect_external_action(&core, source.project(), id)
+                .unwrap()
+                .phase,
+            ActionPhase::Prepared
+        );
     }
 }

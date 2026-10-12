@@ -522,3 +522,10 @@ fn broker_revocation_signals_same_inflight_control_without_waiting_for_store() {
     drop(gate);
     handle.join().unwrap();
 }
+
+#[test]
+fn broker_admission_acknowledges_only_a_durable_original_and_lost_reply_never_requeues() {
+    let f = Fixture::new();
+    let source = approved_broker_source(&f);
+    super::super::broker::test_durable_admission(&source);
+}
