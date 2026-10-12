@@ -1,0 +1,6 @@
+{
+  "typecheck": "passed",
+  "vitest": "32 passed in 2 files",
+  "sourceKind": "isolated root c276f8be frontend plus provider consumers de72020c patch",
+  "native": "not run"
+}

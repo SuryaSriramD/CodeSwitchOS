@@ -1,0 +1,2164 @@
+diff --git a/apps/desktop/src/App.tsx b/apps/desktop/src/App.tsx
+--- a/apps/desktop/src/App.tsx
++++ b/apps/desktop/src/App.tsx
+@@ -704,6 +704,10 @@
+                 <X size={16} />
+               </button>
+             </div>
++          )}
++
++          {api.transport === "native" && startup?.phase === "ready" && startup.providerConnections && startup.providerConnections.phase !== "ready" && (
++            <p role="status">{startup.providerConnections.detail ?? "Current provider bindings are unavailable. Preserved history and exports remain accessible; new provider input is blocked."}</p>
+           )}
+ 
+           {api.transport === "native" && startup?.phase === "ready" && startup.admission && startup.admission.phase !== "ready" && (
+diff --git a/apps/desktop/src/Connections.test.tsx b/apps/desktop/src/Connections.test.tsx
+--- a/apps/desktop/src/Connections.test.tsx
++++ b/apps/desktop/src/Connections.test.tsx
+@@ -281,3 +281,50 @@
+     expect((await createDemoApi().getConnections()).connections).toEqual([]);
+   });
+ });
++
++it("keeps preserved history explicitly historical when current provider bindings are unavailable", async () => {
++  const api = createDemoApi();
++  api.getConnections = vi.fn().mockRejectedValue(new Error("Current provider activation requires recovery"));
++  api.getConnectionHistory = vi.fn().mockResolvedValue({
++    historical: true,
++    entries: [{ original: "original-record", registry: { revision: 9, connections: [connection] } }],
++    throughRevision: 9, nextRevision: null,
++    omissions: ["Historical records do not establish current status."],
++  });
++  api.inspectConnection = vi.fn();
++  api.connectProvider = vi.fn();
++  render(<Connections api={api} readiness={[]} error={null} onRefresh={vi.fn()} browser={false} />);
++  await screen.findByText("Current provider activation requires recovery");
++  const card = screen.getByRole("article", { name: "Claude Code connection" });
++  expect(within(card).getByText("Unavailable")).toBeInTheDocument();
++  expect(within(card).getByRole("button", {name:"Check native account"})).toBeDisabled();
++  await userEvent.click(screen.getByRole("button", {name:"Read preserved binding history"}));
++  const history = screen.getByRole("region", {name:"Historical provider bindings"});
++  expect(await within(history).findByText("Historical revision 9")).toBeInTheDocument();
++  expect(within(history).getByText(/Recorded connected/)).toBeInTheDocument();
++  expect(within(card).queryByText("connected")).not.toBeInTheDocument();
++  expect(api.inspectConnection).not.toHaveBeenCalled();
++  expect(api.connectProvider).not.toHaveBeenCalled();
++});
++
++it("retains one history page and ignores a reply from a replaced native source", async () => {
++  const first = createDemoApi();
++  const second = createDemoApi();
++  first.getConnections = second.getConnections = vi.fn().mockRejectedValue(new Error("Current unavailable"));
++  let finish!: (page: import("@codeswitchos/shared").ConnectionHistoryPage) => void;
++  first.getConnectionHistory = vi.fn().mockReturnValue(new Promise(resolve => { finish = resolve; }));
++  second.getConnectionHistory = vi.fn()
++    .mockResolvedValueOnce({historical:true, entries:[{original:"new-one",registry:{revision:1,connections:[]}}],throughRevision:9,nextRevision:1,omissions:[]})
++    .mockResolvedValueOnce({historical:true, entries:[{original:"new-nine",registry:{revision:9,connections:[]}}],throughRevision:9,nextRevision:null,omissions:[]});
++  const view = render(<Connections api={first} readiness={[]} error={null} onRefresh={vi.fn()} browser={false} />);
++  await userEvent.click(screen.getByRole("button", {name:"Read preserved binding history"}));
++  view.rerender(<Connections api={second} readiness={[]} error={null} onRefresh={vi.fn()} browser={false} />);
++  await userEvent.click(screen.getByRole("button", {name:"Read preserved binding history"}));
++  expect(await screen.findByText("Historical revision 1")).toBeInTheDocument();
++  finish({historical:true,entries:[{original:"old-source",registry:{revision:77,connections:[connection]}}],throughRevision:77,nextRevision:null,omissions:[]});
++  await userEvent.click(screen.getByRole("button", {name:"Read next history page"}));
++  expect(await screen.findByText("Historical revision 9")).toBeInTheDocument();
++  expect(screen.queryByText("Historical revision 1")).not.toBeInTheDocument();
++  expect(screen.queryByText("Historical revision 77")).not.toBeInTheDocument();
++  expect(second.getConnectionHistory).toHaveBeenNthCalledWith(2,{afterRevision:1,throughRevision:9});
++});
+diff --git a/apps/desktop/src/Connections.tsx b/apps/desktop/src/Connections.tsx
+--- a/apps/desktop/src/Connections.tsx
++++ b/apps/desktop/src/Connections.tsx
+@@ -18,6 +18,7 @@
+ import type {
+   ConnectionObservation,
+   ConnectionRegistry,
++  ConnectionHistoryPage,
+   CoordinatorApi,
+   Provider,
+   ProviderConnection,
+@@ -58,6 +59,22 @@
+   browser: boolean;
+ }) {
+   const [registry, setRegistry] = useState<ConnectionRegistry | null>(null);
++  const [history, setHistory] = useState<ConnectionHistoryPage | null>(null);
++  const [historyError, setHistoryError] = useState<string | null>(null);
++  const [historyLoading, setHistoryLoading] = useState(false);
++  const historyRead = api.getConnectionHistory;
++  const historySource = useRef({ api, read: historyRead, transport: api.transport });
++  const historyRequest = useRef<object | null>(null);
++  if (historySource.current.api !== api || historySource.current.read !== historyRead || historySource.current.transport !== api.transport) {
++    historySource.current = { api, read: historyRead, transport: api.transport };
++    historyRequest.current = null;
++  }
++  useEffect(() => {
++    setHistory(null);
++    setHistoryError(null);
++    setHistoryLoading(false);
++    return () => { historyRequest.current = null; };
++  }, [api, historyRead, api.transport]);
+   const [registryLoading, setRegistryLoading] = useState(true);
+   const [observations, setObservations] = useState<
+     Partial<Record<Provider, ConnectionObservation>>
+@@ -79,6 +96,7 @@
+     try {
+       acceptRegistry(await api.getConnections());
+     } catch (cause) {
++      setRegistry(null);
+       setFailure(errorMessage(cause));
+     } finally {
+       setRegistryLoading(false);
+@@ -88,6 +106,33 @@
+   useEffect(() => {
+     void refreshRegistry();
+   }, [refreshRegistry]);
++
++  const inspectHistory = async (more = false) => {
++    if (!historyRead || historyRequest.current) return;
++    const request = more && history?.nextRevision != null && history.throughRevision != null
++      ? { afterRevision: history.nextRevision, throughRevision: history.throughRevision } : {};
++    const retained = { api, read: historyRead, request, transport: api.transport };
++    historyRequest.current = retained;
++    const current = () => historyRequest.current === retained
++      && historySource.current.api === api && historySource.current.read === historyRead
++      && api.getConnectionHistory === retained.read && api.transport === retained.transport;
++    setHistoryLoading(true);
++    setHistoryError(null);
++    try {
++      const page = await historyRead.call(api, request);
++      if (!current()) return;
++      if (page.historical !== true || page.entries.length > 8
++        || (request.throughRevision != null && page.throughRevision !== request.throughRevision)
++        || (request.afterRevision != null && page.entries.some(entry => entry.registry.revision <= request.afterRevision!))) {
++        throw new Error("Historical provider records do not match the requested page.");
++      }
++      // Keep one bounded page; next-page reads never rebuild lifetime history.
++      setHistory(page);
++    } catch (cause) { if (current()) setHistoryError(errorMessage(cause)); }
++    finally {
++      if (current()) { historyRequest.current = null; setHistoryLoading(false); }
++    }
++  };
+ 
+   const inspect = async (provider: Provider) => {
+     if (pendingRef.current) return;
+@@ -207,6 +252,25 @@
+           <ShieldCheck size={16} />
+           {notice}
+         </p>
++      )}
++      {api.getConnectionHistory && !browser && (
++        <section className="card" aria-label="Historical provider bindings">
++          <h2>Historical provider bindings</h2>
++          <p>Read-only original records remain available during recovery. They do not establish the current account, connection status or permission to run.</p>
++          <button className="button secondary" disabled={historyLoading} onClick={() => void inspectHistory()}>Read preserved binding history</button>
++          {historyError && <p role="alert">{historyError}</p>}
++          {history && <>
++            <ul>{history.entries.map(entry => <li key={entry.original}>
++              <strong>Historical revision {entry.registry.revision}</strong> · Original {entry.original}
++              <ul>{entry.registry.connections.map(connection => <li key={connection.id}>
++                {providerName(connection.provider)} · Recorded {connection.status} · Account {connection.accountLabel ?? connection.accountFingerprint}
++              </li>)}</ul>
++              {entry.registry.connections.length === 0 && <p>No bindings in this original record.</p>}
++            </li>)}</ul>
++            {history.omissions.map((omission, i) => <p className="fine-print" key={i}>{omission}</p>)}
++            {history.nextRevision != null && <button className="button secondary" disabled={historyLoading} onClick={() => void inspectHistory(true)}>Read next history page</button>}
++          </>}
++        </section>
+       )}
+       <div className="connection-grid">
+         {(["claude", "codex"] as const).map((provider) => {
+diff --git a/apps/desktop/src/api.ts b/apps/desktop/src/api.ts
+--- a/apps/desktop/src/api.ts
++++ b/apps/desktop/src/api.ts
+@@ -44,6 +44,7 @@
+   RuntimeInspectionRecord,
+   RuntimeInspectionHistoryPage,
+   ConnectionRegistry,
++  ConnectionHistoryPage,
+   ContextPackage,
+   CoordinatorApi,
+   ApprovalTurnView,
+@@ -195,6 +196,7 @@
+       invoke<ContextPackage>("preview_context", { request }),
+     providerReadiness: () => invoke<ProviderReadiness[]>("provider_readiness"),
+     getConnections: () => invoke<ConnectionRegistry>("get_connections"),
++    getConnectionHistory: (request) => invoke<ConnectionHistoryPage>("get_connection_history", { request }),
+     inspectCodexRuntime: (request) => invoke<RuntimeInspectionRecord>("inspect_codex_runtime", { request }),
+     getRuntimeInspection: (request) => invoke<RuntimeInspectionRecord | null>("get_runtime_inspection", { request }),
+     getRuntimeInspectionHistory: (request) => invoke<RuntimeInspectionHistoryPage>("get_runtime_inspection_history", { request }),
+diff --git a/apps/desktop/src-tauri/src/lib.rs b/apps/desktop/src-tauri/src/lib.rs
+--- a/apps/desktop/src-tauri/src/lib.rs
++++ b/apps/desktop/src-tauri/src/lib.rs
+@@ -14,7 +14,10 @@
+         ToolDecisionInput, ToolDecisionReceipt,
+     },
+     capture_desktop::{CaptureProjectBaselineRequest, ProjectBaselineView},
+-    connections::{ConnectionCommand, ConnectionOperation, ConnectionRegistry},
++    connections::{
++        ConnectionCommand, ConnectionHistoryPage, ConnectionHistoryRequest, ConnectionOperation,
++        ConnectionRegistry,
++    },
+     context::ContextPackage,
+     context_preview::ContextPreviewRequest,
+     execution::CoreSession,
+@@ -691,6 +694,14 @@
+ #[tauri::command]
+ fn get_connections(state: State<'_, DesktopState>) -> Result<ConnectionRegistry, String> {
+     with_service(&state, CoordinatorService::connections)
++}
++
++#[tauri::command]
++fn get_connection_history(
++    state: State<'_, DesktopState>,
++    request: ConnectionHistoryRequest,
++) -> Result<ConnectionHistoryPage, String> {
++    with_service(&state, |service| service.connection_history(request))
+ }
+ 
+ async fn observe_account(provider: ProviderKind) -> Result<ConnectionObservation, String> {
+@@ -1058,10 +1069,11 @@
+     // actual application directory before consuming current creation custody.
+     let blobs = BlobStore::open(directory.join("blobs"), &key)
+         .map_err(|error| format!("Encrypted snapshots could not open: {error}"))?;
+-    // This binary has not qualified the archive provider consumer yet. Capture
+-    // the actual closed creation/cohort seam, then discard its unpersisted
+-    // capability before publishing Core. No freeze blocks the legacy writer.
+-    drop(startup.retain_release_cohort_and_prepare_archive(&store, &application_lock, &blobs));
++    // Preserve closed archive preparation without persisting its unqualified
++    // consumer freeze. Retain the separate actual-creation provider metadata
++    // derivative through this same unpublished startup and exact first Core.
++    let provider_creation =
++        startup.retain_release_cohort_and_prepare_provider(&store, &application_lock, &blobs);
+     let service = CoordinatorService::new_for_application(store, directory.join("workspaces"))
+         .map_err(|error| format!("Application working-copy binding could not open: {error}"))?
+         .with_checkpoint_evidence_codec(direct_chat::checkpoint_evidence::export::learning_codec());
+@@ -1082,6 +1094,12 @@
+         application_ownership,
+     );
+     unpublished.with_unpublished(|resources| {
++        startup.initialize_provider_connections(
++            resources.service(),
++            resources.session(),
++            &application_lock,
++            provider_creation,
++        );
+         startup.initialize_admission(resources.service(), resources.session());
+     });
+     let capture_state = unpublished.with_unpublished(|resources| {
+@@ -1550,6 +1568,7 @@
+             preview_context,
+             provider_readiness,
+             get_connections,
++            get_connection_history,
+             inspect_connection,
+             inspect_codex_runtime,
+             get_runtime_inspection,
+diff --git a/apps/desktop/src-tauri/src/provider_connections_startup.rs b/apps/desktop/src-tauri/src/provider_connections_startup.rs
+new file mode 100644
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/provider_connections_startup.rs
+@@ -0,0 +1,171 @@
++//! Actual original startup metadata work before runtime/background publication.
++//! Existing stores without a live backup stay read-only; no old history becomes
++//! a creation derivative or a default connected/disconnected account registry.
++use super::StartupControl;
++use crate::application_lock::ApplicationLockLease;
++use codeswitch_orchestrator::{
++    connections::{ConnectionRegistry, ProviderConnectionInitialization},
++    execution::CoreSession,
++    service::CoordinatorService,
++};
++use codeswitch_storage::FreshProviderConnectionsBootstrap;
++use serde::Serialize;
++use std::time::{Duration, Instant};
++use uuid::Uuid;
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
++#[serde(rename_all = "camelCase")]
++pub(crate) enum Phase {
++    #[default]
++    Pending,
++    Inspecting,
++    Ready,
++    Unavailable,
++}
++#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
++#[serde(rename_all = "camelCase")]
++pub(crate) struct Observation {
++    pub phase: Phase,
++    pub original: Option<Uuid>,
++    pub detail: Option<String>,
++}
++impl StartupControl {
++    pub(crate) fn initialize_provider_connections(
++        &self,
++        service: &CoordinatorService,
++        session: &CoreSession,
++        locks: &ApplicationLockLease,
++        creation: Option<FreshProviderConnectionsBootstrap>,
++    ) {
++        let Ok(mut state) = self.provider_connections.lock() else {
++            return;
++        };
++        if state.phase != Phase::Pending {
++            return;
++        }
++        state.phase = Phase::Inspecting;
++        drop(state);
++        let result =
++            self.initialize_provider_connections_original(service, session, locks, creation);
++        if let Ok(mut state) = self.provider_connections.lock() {
++            match result {
++                Ok(()) if !self.stop_token().is_cancelled() => {
++                    state.phase = Phase::Ready;
++                    state.detail = None;
++                }
++                Ok(()) | Err(()) => {
++                    state.phase = Phase::Unavailable;
++                    state.detail=Some("Current provider connections could not be proven. Preserved history is read-only; a retained recovery backup is required before upgrading an existing store. Provider input remains blocked.".into());
++                }
++            }
++        }
++    }
++    fn initialize_provider_connections_original(
++        &self,
++        service: &CoordinatorService,
++        session: &CoreSession,
++        locks: &ApplicationLockLease,
++        mut creation: Option<FreshProviderConnectionsBootstrap>,
++    ) -> Result<(), ()> {
++        let deadline = Instant::now() + Duration::from_secs(120);
++        self.provider_step(deadline)?;
++        warm(self, service, session, deadline)?;
++        if service
++            .inspect_current_provider_connections(session)
++            .is_ok()
++        {
++            return self.provider_step(deadline);
++        }
++        let original = creation.as_ref().ok_or(())?.original_request_id();
++        let ApplicationLockLease::Retained {
++            selected: None,
++            base,
++        } = locks
++        else {
++            return Err(());
++        };
++        self.provider_connections.lock().map_err(|_| ())?.original = Some(original);
++        let mut census = service
++            .prepare_provider_connection_initialization(session, original)
++            .map_err(|_| ())?;
++        while !census.progress().map_err(|_| ())?.complete {
++            self.provider_step(deadline)?;
++            service
++                .advance_provider_connection_initialization(session, &mut census)
++                .map_err(|_| ())?;
++        }
++        self.provider_step(deadline)?;
++        let recorded = match persist(
++            service,
++            session,
++            &mut census,
++            creation.as_mut().ok_or(())?,
++            base,
++        ) {
++            Ok(recorded) => recorded,
++            Err(_) => service
++                .read_original_provider_connection_initialization(session, original)
++                .map_err(|_| ())?
++                .ok_or(())?,
++        };
++        // Two atomic originals invalidate the old cache. The actual worker
++        // recollects the new head before it can report current readiness.
++        warm(self, service, session, deadline)?;
++        self.provider_step(deadline)?;
++        if service
++            .inspect_current_provider_connections(session)
++            .map_err(|_| ())?
++            != recorded
++        {
++            return Err(());
++        }
++        self.provider_step(deadline)
++    }
++    fn provider_step(&self, deadline: Instant) -> Result<(), ()> {
++        if self.stop_token().is_cancelled() || Instant::now() >= deadline {
++            Err(())
++        } else {
++            Ok(())
++        }
++    }
++}
++fn warm(
++    startup: &StartupControl,
++    service: &CoordinatorService,
++    session: &CoreSession,
++    deadline: Instant,
++) -> Result<(), ()> {
++    if let Some(mut current) = service
++        .prepare_provider_connection_inspection(session)
++        .map_err(|_| ())?
++    {
++        while !current.progress().complete {
++            startup.provider_step(deadline)?;
++            service
++                .advance_provider_connection_inspection(session, &mut current)
++                .map_err(|_| ())?;
++        }
++    }
++    startup.provider_step(deadline)
++}
++fn persist(
++    service: &CoordinatorService,
++    session: &CoreSession,
++    census: &mut ProviderConnectionInitialization,
++    creation: &mut FreshProviderConnectionsBootstrap,
++    base: &codeswitch_storage::RetainedApplicationLockLease,
++) -> codeswitch_orchestrator::Result<ConnectionRegistry> {
++    let value =
++        service.finish_fresh_provider_connection_initialization(session, census, creation, base)?;
++    #[cfg(test)]
++    if LOSE_REPLY.replace(false) {
++        return Err(codeswitch_orchestrator::Error::Persistence(
++            "synthetic lost provider initialization reply".into(),
++        ));
++    }
++    Ok(value)
++}
++#[cfg(test)]
++thread_local! {static LOSE_REPLY:std::cell::Cell<bool>=const{std::cell::Cell::new(false)};}
++#[cfg(test)]
++#[path = "provider_connections_startup_tests.rs"]
++mod tests;
+diff --git a/apps/desktop/src-tauri/src/provider_connections_startup_tests.rs b/apps/desktop/src-tauri/src/provider_connections_startup_tests.rs
+new file mode 100644
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/provider_connections_startup_tests.rs
+@@ -0,0 +1,179 @@
++//! Real startup metadata and retained application locks. No provider process,
++//! authentication, inference or runtime qualification is supplied by these tests.
++use super::*;
++use codeswitch_storage::{BlobStore, RetainedApplicationLock, Store};
++use std::{fs, os::unix::fs::PermissionsExt, path::PathBuf};
++const KEY: [u8; 32] = [219; 32];
++struct Fixture {
++    _directory: tempfile::TempDir,
++    root: PathBuf,
++    _lock: RetainedApplicationLock,
++    locks: ApplicationLockLease,
++    _blobs: BlobStore,
++    service: CoordinatorService,
++    session: CoreSession,
++    startup: StartupControl,
++    creation: Option<FreshProviderConnectionsBootstrap>,
++}
++impl Fixture {
++    fn new() -> Self {
++        let directory = tempfile::Builder::new()
++            .permissions(fs::Permissions::from_mode(0o700))
++            .tempdir()
++            .unwrap();
++        let root = directory.path().canonicalize().unwrap();
++        let lock = RetainedApplicationLock::acquire(&root).unwrap();
++        let locks = ApplicationLockLease::Retained {
++            selected: None,
++            base: lock.lease().unwrap(),
++        };
++        let store = Store::open(root.join("projects.db"), &KEY).unwrap();
++        let blobs = BlobStore::open(root.join("blobs"), &KEY).unwrap();
++        let startup = StartupControl::new();
++        let creation = startup.retain_release_cohort_and_prepare_provider(&store, &locks, &blobs);
++        assert!(creation.is_some());
++        let service =
++            CoordinatorService::new_for_application(store, root.join("workspaces")).unwrap();
++        let session = service.begin_execution_lifecycle().unwrap();
++        Self {
++            _directory: directory,
++            root,
++            _lock: lock,
++            locks,
++            _blobs: blobs,
++            service,
++            session,
++            startup,
++            creation,
++        }
++    }
++    fn initialize(&mut self) {
++        self.startup.initialize_provider_connections(
++            &self.service,
++            &self.session,
++            &self.locks,
++            self.creation.take(),
++        );
++    }
++    fn observation(&self) -> Observation {
++        self.startup.provider_connections.lock().unwrap().clone()
++    }
++    fn count(&self) -> i64 {
++        let c = rusqlite::Connection::open(self.root.join("projects.db")).unwrap();
++        c.pragma_update(None, "key", format!("x'{}'", "db".repeat(32)))
++            .unwrap();
++        c.query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
++            .unwrap()
++    }
++}
++#[test]
++fn actual_creation_core_and_lost_reply_join_one_original_before_ready() {
++    for lost in [false, true] {
++        let mut f = Fixture::new();
++        let original = f.creation.as_ref().unwrap().original_request_id();
++        assert!(f.service.connections().is_err());
++        LOSE_REPLY.set(lost);
++        f.initialize();
++        assert_eq!(f.observation().phase, Phase::Ready);
++        assert_eq!(f.observation().original, Some(original));
++        let current = f.service.connections().unwrap();
++        assert_eq!(current.revision, 1);
++        assert!(current.connections.is_empty());
++        assert_eq!(
++            f.service
++                .read_original_provider_connection_initialization(&f.session, original)
++                .unwrap(),
++            Some(current)
++        );
++        let after = f.count();
++        f.initialize();
++        assert_eq!(f.count(), after);
++        // Admission is initialized only after provider metadata, matching the
++        // real unpublished startup ordering. Its writes preserve currentness.
++        f.startup.initialize_admission(&f.service, &f.session);
++        assert_eq!(f.service.connections().unwrap().revision, 1);
++    }
++}
++#[test]
++fn cold_startup_rewarms_existing_activation_without_another_original() {
++    let mut f = Fixture::new();
++    f.initialize();
++    let original = f.observation().original.unwrap();
++    let after = f.count();
++    let reopened = CoordinatorService::new_for_application(
++        Store::open(f.root.join("projects.db"), &KEY).unwrap(),
++        f.root.join("workspaces"),
++    )
++    .unwrap();
++    let session = reopened.begin_execution_lifecycle().unwrap();
++    assert!(
++        reopened.connections().is_err(),
++        "reopen never restores a current cache"
++    );
++    let before_warm = f.count();
++    assert!(
++        before_warm > after,
++        "only actual new Core metadata was published"
++    );
++    let startup = StartupControl::new();
++    startup.initialize_provider_connections(&reopened, &session, &f.locks, None);
++    assert_eq!(
++        startup.provider_connections.lock().unwrap().phase,
++        Phase::Ready
++    );
++    assert_eq!(startup.provider_connections.lock().unwrap().original, None);
++    assert_eq!(
++        f.count(),
++        before_warm,
++        "cold current collection is read-only"
++    );
++    assert_eq!(reopened.connections().unwrap().revision, 1);
++    assert_eq!(
++        reopened
++            .read_original_provider_connection_initialization(&session, original)
++            .unwrap()
++            .unwrap()
++            .revision,
++        1
++    );
++}
++#[test]
++fn stopped_or_unavailable_creation_keeps_app_open_without_default_registry() {
++    for stopped in [false, true] {
++        let mut f = Fixture::new();
++        if stopped {
++            f.startup.stop_token().cancel();
++        } else {
++            f.creation = None;
++        }
++        let before = f.count();
++        f.initialize();
++        assert_eq!(f.observation().phase, Phase::Unavailable);
++        assert!(f.observation().detail.unwrap().contains("read-only"));
++        assert!(f.service.connections().is_err());
++        assert_eq!(f.count(), before);
++        // Core and its historical metadata remain open; unavailable activation
++        // does not manufacture an empty registry or tear down the application.
++        assert!(f
++            .service
++            .prepare_provider_connection_inspection(&f.session)
++            .unwrap()
++            .is_none());
++    }
++}
++#[test]
++fn extra_current_core_cannot_reuse_fresh_two_original_derivative() {
++    let mut f = Fixture::new();
++    f.session = f.service.begin_execution_lifecycle().unwrap();
++    let before = f.count();
++    f.initialize();
++    assert_eq!(f.observation().phase, Phase::Unavailable);
++    assert!(f.service.connections().is_err());
++    assert_eq!(f.count(), before);
++    let original = f.observation().original.unwrap();
++    assert!(f
++        .service
++        .read_original_provider_connection_initialization(&f.session, original)
++        .unwrap()
++        .is_none());
++}
+diff --git a/apps/desktop/src-tauri/src/release_cohort_startup.rs b/apps/desktop/src-tauri/src/release_cohort_startup.rs
+--- a/apps/desktop/src-tauri/src/release_cohort_startup.rs
++++ b/apps/desktop/src-tauri/src/release_cohort_startup.rs
+@@ -5,7 +5,7 @@
+ use crate::application_lock::ApplicationLockLease;
+ use codeswitch_storage::{
+     ordinary_archive::PendingFreshArchiveBootstrap, BlobStore, DispatchGuard,
+-    ReleaseCohortEnrollment, ReleaseCohortObservation, Store,
++    FreshProviderConnectionsBootstrap, ReleaseCohortEnrollment, ReleaseCohortObservation, Store,
+ };
+ use uuid::Uuid;
+ 
+@@ -42,6 +42,7 @@
+     /// Actual pre-publication caller. Preparation performs no archive write or
+     /// cutover. The returned owner must not be persisted by an unqualified
+     /// consumer binary: its freeze would block the legacy writer.
++    #[cfg(test)]
+     pub(crate) fn retain_release_cohort_and_prepare_archive(
+         &self,
+         store: &Store,
+@@ -49,13 +50,28 @@
+         blobs: &BlobStore,
+     ) -> Option<PendingFreshArchiveBootstrap> {
+         self.retain_release_cohort_original(store, locks, Some(blobs))
++            .and_then(|value| value.0)
++    }
++    /// Preserve the archive preparation order while returning only the separate
++    /// one-use provider metadata derivative to this same unpublished worker.
++    pub(crate) fn retain_release_cohort_and_prepare_provider(
++        &self,
++        store: &Store,
++        locks: &ApplicationLockLease,
++        blobs: &BlobStore,
++    ) -> Option<FreshProviderConnectionsBootstrap> {
++        self.retain_release_cohort_original(store, locks, Some(blobs))
++            .and_then(|value| value.1)
+     }
+     fn retain_release_cohort_original(
+         &self,
+         store: &Store,
+         locks: &ApplicationLockLease,
+         blobs: Option<&BlobStore>,
+-    ) -> Option<PendingFreshArchiveBootstrap> {
++    ) -> Option<(
++        Option<PendingFreshArchiveBootstrap>,
++        Option<FreshProviderConnectionsBootstrap>,
++    )> {
+         let Ok(mut state) = self.release_cohort.lock() else {
+             // A panic/lost outcome cannot reopen this original attempt.
+             return None;
+@@ -108,6 +124,11 @@
+         // enrollment consumes it. Its refusal does not block cohort enrollment.
+         let archive =
+             blobs.and_then(|blobs| creation.take_archive_bootstrap(&dispatch, blobs).ok());
++        let provider = blobs.and_then(|blobs| {
++            creation
++                .take_provider_connections_bootstrap(&dispatch, blobs)
++                .ok()
++        });
+         let Ok(mut original) = store.prepare_release_cohort_enrollment(&dispatch, base, creation)
+         else {
+             state.stage = Stage::RecoveryRequired;
+@@ -139,14 +160,16 @@
+         {
+             return None;
+         }
+-        let base = store
+-            .release_base_with_dispatch(&dispatch, base_lease)
+-            .ok()?;
+-        let prepared = store
+-            .prepare_fresh_archive_bootstrap(&dispatch, &base, archive?)
+-            .ok()?;
+-        state.archive_original = Some(prepared.original_request_id());
+-        Some(prepared)
++        let prepared = archive.and_then(|archive| {
++            let base = store
++                .release_base_with_dispatch(&dispatch, base_lease)
++                .ok()?;
++            store
++                .prepare_fresh_archive_bootstrap(&dispatch, &base, archive)
++                .ok()
++        });
++        state.archive_original = prepared.as_ref().map(|value| value.original_request_id());
++        Some((prepared, provider))
+     }
+ }
+ 
+diff --git a/apps/desktop/src-tauri/src/startup.rs b/apps/desktop/src-tauri/src/startup.rs
+--- a/apps/desktop/src-tauri/src/startup.rs
++++ b/apps/desktop/src-tauri/src/startup.rs
+@@ -5,6 +5,8 @@
+ 
+ #[path = "admission_startup.rs"]
+ mod admission;
++#[path = "provider_connections_startup.rs"]
++mod provider_connections;
+ #[cfg(test)]
+ pub(crate) use admission::initialize_fixture as initialize_admission_fixture;
+ #[path = "release_cohort_startup.rs"]
+@@ -24,6 +26,8 @@
+     pub progress: Option<StartupProgress>,
+     #[serde(skip_serializing_if = "Option::is_none")]
+     pub admission: Option<admission::Observation>,
++    #[serde(skip_serializing_if = "Option::is_none")]
++    pub provider_connections: Option<provider_connections::Observation>,
+ }
+ 
+ #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+@@ -56,6 +60,7 @@
+     stop: codeswitch_storage::BackupStop,
+     release_cohort: Arc<Mutex<release_cohort::Observation>>,
+     admission: Arc<Mutex<admission::Observation>>,
++    provider_connections: Arc<Mutex<provider_connections::Observation>>,
+     worker: Option<crate::native_activity::startup_worker::Link>,
+ }
+ 
+@@ -97,6 +102,9 @@
+             stop: codeswitch_storage::BackupStop::new(),
+             release_cohort: Arc::new(Mutex::new(release_cohort::Observation::default())),
+             admission: Arc::new(Mutex::new(admission::Observation::default())),
++            provider_connections: Arc::new(
++                Mutex::new(provider_connections::Observation::default()),
++            ),
+             worker: None,
+         }
+     }
+@@ -194,6 +202,17 @@
+                     ..
+                 }
+             ),
++            provider_connections: self.control.as_ref().map(|control| {
++                control
++                    .provider_connections
++                    .lock()
++                    .map(|value| value.clone())
++                    .unwrap_or(provider_connections::Observation {
++                        phase: provider_connections::Phase::Unavailable,
++                        original: None,
++                        detail: Some(STATE_UNAVAILABLE.into()),
++                    })
++            }),
+             admission: self.control.as_ref().map(|control| {
+                 control
+                     .admission
+diff --git a/crates/orchestrator/src/connections.rs b/crates/orchestrator/src/connections.rs
+--- a/crates/orchestrator/src/connections.rs
++++ b/crates/orchestrator/src/connections.rs
+@@ -17,6 +17,12 @@
+ #[path = "provider_submission.rs"]
+ mod submission;
+ pub use submission::ProviderSubmissionBinding;
++#[path = "connections_history.rs"]
++mod history;
++pub use history::{ConnectionHistoryPage, ConnectionHistoryRequest};
++#[path = "connections_current.rs"]
++pub(crate) mod current;
++pub use current::{ProviderConnectionInitialization, ProviderConnectionInspection};
+ 
+ #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+ #[serde(rename_all = "camelCase")]
+@@ -113,18 +119,19 @@
+ }
+ 
+ pub(crate) fn load_registry(store: &codeswitch_storage::Store) -> Result<ConnectionRegistry> {
+-    match store.load_projection(KEY).map_err(persistence)? {
+-        None => Ok(ConnectionRegistry::default()),
+-        Some(projection) => {
+-            let receipt: Receipt = serde_json::from_value(projection.value).map_err(persistence)?;
+-            if receipt.registry.revision != projection.revision {
+-                return Err(Error::Persistence(
+-                    "Connection registry revision is inconsistent".into(),
+-                ));
+-            }
+-            Ok(receipt.registry)
+-        }
+-    }
++    let projection = store.read_provider_connections_current().map_err(|error| {
++        Error::Persistence(format!("Current provider connections are unavailable; preserved history requires native recovery: {error}"))
++    })?;
++    decode_registry(projection)
++}
++fn decode_registry(projection: codeswitch_storage::Projection) -> Result<ConnectionRegistry> {
++    let receipt: Receipt = serde_json::from_value(projection.value).map_err(persistence)?;
++    if receipt.registry.revision != projection.revision || projection.revision == 0 {
++        return Err(Error::Persistence(
++            "Connection registry revision is inconsistent".into(),
++        ));
++    }
++    Ok(receipt.registry)
+ }
+ 
+ impl CoordinatorService {
+@@ -249,16 +256,17 @@
+         })
+         .map_err(persistence)?;
+         let events = [NewEvent::new(EVENTS_SCOPE, kind, payload)];
+-        if let Err(error) = self.store.commit_with_inventory(
+-            KEY,
+-            command.expected_revision,
+-            &command.command_id,
+-            &receipt,
+-            &events,
+-            &[],
+-            &[],
+-            &connection_inventory(),
+-        ) {
++        let committed = {
++            let gate = self.store.dispatch_guard().map_err(persistence)?;
++            self.store.commit_provider_connections_with_dispatch(
++                &gate,
++                command.expected_revision,
++                &command.command_id,
++                &receipt,
++                &events[0],
++            )
++        };
++        if let Err(error) = committed {
+             if let Some(previous) = self.connection_receipt(command)? {
+                 return Ok(previous);
+             }
+diff --git a/crates/orchestrator/src/connections_current.rs b/crates/orchestrator/src/connections_current.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/orchestrator/src/connections_current.rs
+@@ -0,0 +1,200 @@
++//! Core-bound native metadata collection, separate from provider observation and
++//! inference. No historical registry can construct either retained owner.
++use super::*;
++use crate::execution::CoreSession;
++use codeswitch_storage::{
++    NativeNamespaceCensus, NativeNamespaceCurrent, NativeNamespaceCurrentProgress,
++    NativeNamespaceProgress, NativeNamespaceSelection, ProjectionGuard,
++};
++struct CoreBinding {
++    instance: Uuid,
++    generation: u64,
++    revision: u64,
++}
++impl CoreBinding {
++    fn capture(service: &CoordinatorService, session: &CoreSession) -> Result<Self> {
++        Ok(Self {
++            instance: session.instance(),
++            generation: session.generation(),
++            revision: crate::working_copy::check_session(service, session)?,
++        })
++    }
++    fn check(&self, service: &CoordinatorService, session: &CoreSession) -> Result<()> {
++        if self.instance != session.instance()
++            || self.generation != session.generation()
++            || self.revision != crate::working_copy::check_session(service, session)?
++        {
++            return Err(Error::Permission(
++                "Provider connection inspection belongs to a changed Core".into(),
++            ));
++        }
++        Ok(())
++    }
++}
++pub struct ProviderConnectionInspection {
++    core: CoreBinding,
++    owner: NativeNamespaceCurrent,
++}
++impl ProviderConnectionInspection {
++    pub fn progress(&self) -> NativeNamespaceCurrentProgress {
++        self.owner.progress()
++    }
++}
++pub struct ProviderConnectionInitialization {
++    core: CoreBinding,
++    original: Uuid,
++    owner: NativeNamespaceCensus,
++    attempted: bool,
++}
++impl ProviderConnectionInitialization {
++    pub fn original(&self) -> Uuid {
++        self.original
++    }
++    pub fn progress(&self) -> Result<NativeNamespaceProgress> {
++        self.owner.progress().map_err(persistence)
++    }
++}
++impl CoordinatorService {
++    pub fn prepare_provider_connection_inspection(
++        &self,
++        session: &CoreSession,
++    ) -> Result<Option<ProviderConnectionInspection>> {
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        let core = CoreBinding::capture(self, session)?;
++        let owner = self
++            .store
++            .prepare_native_namespace_current_with_dispatch(
++                &gate,
++                NativeNamespaceSelection::ProviderConnections,
++            )
++            .map_err(persistence)?;
++        Ok(owner.map(|owner| ProviderConnectionInspection { core, owner }))
++    }
++    pub fn advance_provider_connection_inspection(
++        &self,
++        session: &CoreSession,
++        owner: &mut ProviderConnectionInspection,
++    ) -> Result<NativeNamespaceCurrentProgress> {
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        owner.core.check(self, session)?;
++        self.store
++            .advance_native_namespace_current_with_dispatch(&gate, &mut owner.owner)
++            .map_err(persistence)
++    }
++    pub fn inspect_current_provider_connections(
++        &self,
++        session: &CoreSession,
++    ) -> Result<ConnectionRegistry> {
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        CoreBinding::capture(self, session)?;
++        decode_registry(
++            self.store
++                .read_provider_connections_current_with_dispatch(&gate)
++                .map_err(persistence)?,
++        )
++    }
++    pub fn prepare_provider_connection_initialization(
++        &self,
++        session: &CoreSession,
++        original: Uuid,
++    ) -> Result<ProviderConnectionInitialization> {
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        let core = CoreBinding::capture(self, session)?;
++        let owner = self
++            .store
++            .begin_native_namespace_census_with_dispatch(
++                &gate,
++                NativeNamespaceSelection::ProviderConnections,
++                original,
++            )
++            .map_err(persistence)?;
++        Ok(ProviderConnectionInitialization {
++            core,
++            original,
++            owner,
++            attempted: false,
++        })
++    }
++    pub fn advance_provider_connection_initialization(
++        &self,
++        session: &CoreSession,
++        owner: &mut ProviderConnectionInitialization,
++    ) -> Result<NativeNamespaceProgress> {
++        if owner.attempted {
++            return Err(Error::InvalidState(
++                "Original connection initialization is spent".into(),
++            ));
++        }
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        owner.core.check(self, session)?;
++        self.store
++            .advance_native_namespace_census_with_dispatch(&gate, &mut owner.owner)
++            .map_err(persistence)
++    }
++    #[cfg(unix)]
++    pub fn finish_fresh_provider_connection_initialization(
++        &self,
++        session: &CoreSession,
++        owner: &mut ProviderConnectionInitialization,
++        creation: &mut codeswitch_storage::FreshProviderConnectionsBootstrap,
++        base: &codeswitch_storage::RetainedApplicationLockLease,
++    ) -> Result<ConnectionRegistry> {
++        if owner.attempted {
++            return Err(Error::InvalidState(
++                "Original connection initialization is spent".into(),
++            ));
++        }
++        owner.attempted = true;
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        owner.core.check(self, session)?;
++        if creation.original_request_id() != owner.original {
++            return Err(Error::InvalidInput(
++                "Connection creation original changed".into(),
++            ));
++        }
++        let base = self
++            .store
++            .release_base_with_dispatch(&gate, base)
++            .map_err(persistence)?;
++        let original = self
++            .store
++            .initialize_empty_provider_connections_from_creation_with_dispatch(
++                &gate,
++                &base,
++                creation,
++                &mut owner.owner,
++                (session.instance(), session.generation()),
++                &[ProjectionGuard {
++                    key: crate::execution::KEY.into(),
++                    expected_revision: owner.core.revision,
++                }],
++            )
++            .map_err(persistence)?;
++        // This exact committed metadata is historical. Startup must warm the
++        // resulting current namespace before publishing a Ready observation.
++        decode_registry(original.projection)
++    }
++    /// Lost-reply recovery is one exact original only. It never supplies current
++    /// readiness; the caller separately recollects and compares the current head.
++    pub fn read_original_provider_connection_initialization(
++        &self,
++        session: &CoreSession,
++        original: Uuid,
++    ) -> Result<Option<ConnectionRegistry>> {
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        CoreBinding::capture(self, session)?;
++        self.store
++            .read_native_namespace_initialization_with_dispatch(
++                &gate,
++                NativeNamespaceSelection::ProviderConnections,
++                original,
++            )
++            .map_err(persistence)?
++            .map(|r| decode_registry(r.projection))
++            .transpose()
++    }
++}
++
++#[cfg(test)]
++#[path = "connections_current_tests.rs"]
++pub(crate) mod tests;
+diff --git a/crates/orchestrator/src/connections_current_tests.rs b/crates/orchestrator/src/connections_current_tests.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/orchestrator/src/connections_current_tests.rs
+@@ -0,0 +1,154 @@
++use super::*;
++use codeswitch_storage::{BlobStore, RetainedApplicationLock, Store};
++/// Actual creation/cohort/Core/namespace metadata. Synthetic policy trust can be
++/// used by caller tests, but no runtime qualification or inference is created.
++pub(crate) fn fixture_service(
++    root: &std::path::Path,
++    key: &[u8; 32],
++) -> (CoordinatorService, CoreSession, RetainedApplicationLock) {
++    let lock = RetainedApplicationLock::acquire(root).unwrap();
++    let lease = lock.lease().unwrap();
++    let store = Store::open(root.join("projects.db"), key).unwrap();
++    let blobs = BlobStore::open(root.join("blobs"), key).unwrap();
++    let mut creation = {
++        let gate = store.dispatch_guard().unwrap();
++        let mut fresh = store.take_fresh_creation(&gate).unwrap();
++        let archive = fresh.take_archive_bootstrap(&gate, &blobs).unwrap();
++        let provider = fresh
++            .take_provider_connections_bootstrap(&gate, &blobs)
++            .unwrap();
++        let base = store.release_base_with_dispatch(&gate, &lease).unwrap();
++        store
++            .prepare_release_cohort_enrollment(&gate, base, fresh)
++            .unwrap()
++            .persist(&gate)
++            .unwrap();
++        let base = store.release_base_with_dispatch(&gate, &lease).unwrap();
++        drop(
++            store
++                .prepare_fresh_archive_bootstrap(&gate, &base, archive)
++                .unwrap(),
++        );
++        provider
++    };
++    let service =
++        CoordinatorService::with_runtime_policy_trust(store, crate::runtime_policy::tests::TRUST);
++    let session = service.begin_execution_lifecycle().unwrap();
++    let mut census = service
++        .prepare_provider_connection_initialization(&session, creation.original_request_id())
++        .unwrap();
++    for _ in 0..1000 {
++        if census.progress().unwrap().complete {
++            break;
++        }
++        service
++            .advance_provider_connection_initialization(&session, &mut census)
++            .unwrap();
++    }
++    assert!(census.progress().unwrap().complete);
++    service
++        .finish_fresh_provider_connection_initialization(
++            &session,
++            &mut census,
++            &mut creation,
++            &lease,
++        )
++        .unwrap();
++    warm(&service, &session);
++    (service, session, lock)
++}
++pub(crate) fn warm(service: &CoordinatorService, session: &CoreSession) {
++    let mut current = service
++        .prepare_provider_connection_inspection(session)
++        .unwrap()
++        .unwrap();
++    for _ in 0..1000 {
++        if current.progress().complete {
++            return;
++        }
++        service
++            .advance_provider_connection_inspection(session, &mut current)
++            .unwrap();
++    }
++    panic!("provider current proof did not complete");
++}
++fn directory() -> tempfile::TempDir {
++    use std::os::unix::fs::PermissionsExt;
++    tempfile::Builder::new()
++        .permissions(std::fs::Permissions::from_mode(0o700))
++        .tempdir()
++        .unwrap()
++}
++#[test]
++fn fresh_original_read_is_separate_from_cold_current_and_history() {
++    let d = directory();
++    let (service, session, _lock) = fixture_service(d.path(), &[210; 32]);
++    assert_eq!(service.connections().unwrap().revision, 1);
++    let history = service
++        .connection_history(ConnectionHistoryRequest::default())
++        .unwrap();
++    assert!(history.historical);
++    assert_eq!(history.entries.len(), 1);
++    assert_eq!(history.entries[0].registry.revision, 1);
++    let original = Uuid::parse_str(
++        history.entries[0]
++            .original
++            .strip_prefix("native-provider-connections-bootstrap:v1:")
++            .unwrap(),
++    )
++    .unwrap();
++    let reopened =
++        CoordinatorService::new(Store::open(d.path().join("projects.db"), &[210; 32]).unwrap());
++    let next = reopened.begin_execution_lifecycle().unwrap();
++    assert!(reopened.connections().is_err());
++    assert_eq!(
++        reopened
++            .connection_history(ConnectionHistoryRequest::default())
++            .unwrap()
++            .entries[0]
++            .registry
++            .revision,
++        1
++    );
++    assert_eq!(
++        reopened
++            .read_original_provider_connection_initialization(&next, original)
++            .unwrap()
++            .unwrap()
++            .revision,
++        1
++    );
++    warm(&reopened, &next);
++    assert_eq!(reopened.connections().unwrap().revision, 1);
++    assert!(
++        service
++            .inspect_current_provider_connections(&session)
++            .is_err(),
++        "old Core does not adopt new current cache"
++    );
++}
++#[test]
++fn unactivated_store_has_no_default_or_positive_connection_but_history_is_read_only() {
++    let d = directory();
++    let service =
++        CoordinatorService::new(Store::open(d.path().join("projects.db"), &[211; 32]).unwrap());
++    let session = service.begin_execution_lifecycle().unwrap();
++    assert!(service.connections().is_err());
++    assert!(service
++        .inspect_current_provider_connections(&session)
++        .is_err());
++    let history = service
++        .connection_history(ConnectionHistoryRequest::default())
++        .unwrap();
++    assert!(history.historical && history.entries.is_empty());
++    assert!(!history.omissions.is_empty());
++    let command = ConnectionCommand {
++        command_id: Uuid::new_v4().to_string(),
++        expected_revision: 0,
++        actor: Actor::User,
++        operation: ConnectionOperation::Disconnect {
++            provider: ProviderKind::Codex,
++        },
++    };
++    assert!(service.preflight_connection(&command).is_err());
++}
+diff --git a/crates/orchestrator/src/connections_history.rs b/crates/orchestrator/src/connections_history.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/orchestrator/src/connections_history.rs
+@@ -0,0 +1,166 @@
++//! Read-only originals. Discovery bounds are not completeness or currentness.
++use super::*;
++#[derive(Default, Deserialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++pub struct ConnectionHistoryRequest {
++    pub after_revision: Option<u64>,
++    pub through_revision: Option<u64>,
++}
++#[derive(Serialize)]
++#[serde(rename_all = "camelCase")]
++pub struct ConnectionHistoryEntry {
++    pub original: String,
++    pub registry: ConnectionRegistry,
++}
++#[derive(Serialize)]
++#[serde(rename_all = "camelCase")]
++pub struct ConnectionHistoryPage {
++    pub historical: bool,
++    pub entries: Vec<ConnectionHistoryEntry>,
++    pub through_revision: Option<u64>,
++    pub next_revision: Option<u64>,
++    pub omissions: Vec<String>,
++}
++impl CoordinatorService {
++    pub fn connection_history(
++        &self,
++        request: ConnectionHistoryRequest,
++    ) -> Result<ConnectionHistoryPage> {
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        let budget = self
++            .store
++            .evidence_read_budget(&gate)
++            .map_err(persistence)?;
++        let page = self
++            .store
++            .command_ids_page(KEY, request.after_revision, request.through_revision, 8)
++            .map_err(persistence)?;
++        let next_revision = if page.has_more {
++            page.entries.last().map(|entry| entry.revision)
++        } else {
++            None
++        };
++        let mut entries = vec![];
++        let mut omissions = vec!["Historical originals do not prove current account status or a complete history. Missing or redacted public locators may omit records.".into()];
++        for entry in page.entries {
++            budget.check().map_err(persistence)?;
++            match self.connection_history_original(&gate, &entry.command_id, entry.revision) {
++                Ok(registry) => entries.push(ConnectionHistoryEntry {
++                    original: entry.command_id,
++                    registry,
++                }),
++                Err(_) => omissions.push(format!(
++                    "Revision {} could not be authenticated; its content is omitted.",
++                    entry.revision
++                )),
++            }
++        }
++        budget.check().map_err(persistence)?;
++        Ok(ConnectionHistoryPage {
++            historical: true,
++            entries,
++            through_revision: page.through_revision,
++            next_revision,
++            omissions,
++        })
++    }
++    fn connection_history_original(
++        &self,
++        gate: &codeswitch_storage::DispatchGuard<'_>,
++        original: &str,
++        revision: u64,
++    ) -> Result<ConnectionRegistry> {
++        if let Some(id) = original.strip_prefix("native-provider-connections-bootstrap:v1:") {
++            let parsed = Uuid::parse_str(id).map_err(persistence)?;
++            if parsed.to_string() != id {
++                return Err(Error::Persistence(
++                    "Historical provider original is noncanonical".into(),
++                ));
++            }
++            let id = parsed;
++            let receipt = self
++                .store
++                .read_native_namespace_initialization_with_dispatch(
++                    gate,
++                    codeswitch_storage::NativeNamespaceSelection::ProviderConnections,
++                    id,
++                )
++                .map_err(persistence)?
++                .ok_or_else(|| {
++                    Error::Persistence("Original provider initialization is unavailable".into())
++                })?;
++            if receipt.projection.revision != revision {
++                return Err(Error::Persistence(
++                    "Historical provider revision changed".into(),
++                ));
++            }
++            return decode_registry(receipt.projection);
++        }
++        let command = original;
++        let original = self
++            .store
++            .load_command_evidence(KEY, command)
++            .map_err(persistence)?
++            .ok_or_else(|| {
++                Error::Persistence("Original provider connection is unavailable".into())
++            })?;
++        if revision == 0
++            || original.result.revision != revision
++            || original.events.len() != 1
++            || original.events[0].project_id != EVENTS_SCOPE
++            || !matches!(
++                original.events[0].kind.as_str(),
++                "providerConnectionBound" | "providerConnectionDisconnected"
++            )
++        {
++            return Err(Error::Persistence(
++                "Historical provider recipe is invalid".into(),
++            ));
++        }
++        let receipt: Receipt =
++            serde_json::from_value(original.projection.clone()).map_err(persistence)?;
++        if receipt.registry.revision != revision
++            || receipt.digest.len() != 64
++            || !receipt
++                .digest
++                .bytes()
++                .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
++        {
++            return Err(Error::Persistence(
++                "Historical provider body is invalid".into(),
++            ));
++        }
++        let events: Vec<_> = original
++            .events
++            .iter()
++            .map(|event| NewEvent {
++                project_id: event.project_id.clone(),
++                kind: event.kind.clone(),
++                payload: event.payload.clone(),
++            })
++            .collect();
++        if let Err(error) = self.store.observe_inventoried_commit_with_dispatch(
++            gate,
++            KEY,
++            revision - 1,
++            command,
++            &original.projection,
++            &events,
++            &[],
++            &connection_inventory(),
++        ) {
++            self.store
++                .observe_guarded_commit_with_dispatch(
++                    gate,
++                    KEY,
++                    revision - 1,
++                    command,
++                    &original.projection,
++                    &events,
++                    &[],
++                )
++                .map_err(|_| persistence(error))?;
++        }
++        Ok(receipt.registry)
++    }
++}
+diff --git a/crates/orchestrator/src/connections_ownership_tests.rs b/crates/orchestrator/src/connections_ownership_tests.rs
+--- a/crates/orchestrator/src/connections_ownership_tests.rs
++++ b/crates/orchestrator/src/connections_ownership_tests.rs
+@@ -7,14 +7,32 @@
+ struct Fixture {
+     dir: tempfile::TempDir,
+     service: CoordinatorService,
++    _lock: Option<codeswitch_storage::RetainedApplicationLock>,
+ }
+ impl Fixture {
+     fn new() -> Self {
++        use std::os::unix::fs::PermissionsExt;
++        let dir = tempfile::Builder::new()
++            .permissions(std::fs::Permissions::from_mode(0o700))
++            .tempdir()
++            .unwrap();
++        let (service, _, lock) = super::current::tests::fixture_service(dir.path(), &DATABASE_KEY);
++        Self {
++            dir,
++            service,
++            _lock: Some(lock),
++        }
++    }
++    fn legacy() -> Self {
+         let dir = tempfile::tempdir().unwrap();
+         let service = CoordinatorService::new(
+-            Store::open(dir.path().join("connections.db"), &DATABASE_KEY).unwrap(),
++            Store::open(dir.path().join("projects.db"), &DATABASE_KEY).unwrap(),
+         );
+-        Self { dir, service }
++        Self {
++            dir,
++            service,
++            _lock: None,
++        }
+     }
+     fn connect(&self) -> (ConnectionCommand, ConnectionRegistry) {
+         let observation = ConnectionObservation {
+@@ -33,7 +51,7 @@
+         };
+         let command = ConnectionCommand {
+             command_id: Uuid::new_v4().to_string(),
+-            expected_revision: 0,
++            expected_revision: self.service.connections().unwrap().revision,
+             actor: Actor::User,
+             operation: ConnectionOperation::Connect {
+                 provider: observation.provider,
+@@ -48,7 +66,7 @@
+         (command, registry)
+     }
+     fn database(&self) -> rusqlite::Connection {
+-        let db = rusqlite::Connection::open(self.dir.path().join("connections.db")).unwrap();
++        let db = rusqlite::Connection::open(self.dir.path().join("projects.db")).unwrap();
+         db.pragma_update(None, "key", format!("x'{}'", "b1".repeat(32)))
+             .unwrap();
+         db
+@@ -83,7 +101,7 @@
+     );
+     let before = f.counts();
+     let reopened = CoordinatorService::new(
+-        Store::open(f.dir.path().join("connections.db"), &DATABASE_KEY).unwrap(),
++        Store::open(f.dir.path().join("projects.db"), &DATABASE_KEY).unwrap(),
+     );
+     assert_eq!(
+         reopened.update_connection(&command, None).unwrap(),
+@@ -117,9 +135,9 @@
+     assert_eq!(f.counts(), before);
+ }
+ #[test]
+-fn original_unowned_connection_retry_keeps_exact_recipe_after_new_owned_disconnect() {
++fn historical_unowned_connection_retry_keeps_exact_recipe_after_owned_disconnect_original() {
+     let template = Fixture::new();
+-    let (command, registry) = template.connect();
++    let (mut command, mut registry) = template.connect();
+     let original = template
+         .service
+         .store
+@@ -131,10 +149,19 @@
+         .iter()
+         .map(|event| NewEvent::new(&event.project_id, &event.kind, event.payload.clone()))
+         .collect();
+-    let f = Fixture::new();
++    // Reproduce the actual old revision-zero/no-inventory recipe in a separate
++    // unactivated legacy store. No current proof or mutation authority is made.
++    command.expected_revision = 0;
++    registry.revision = 1;
++    let legacy = serde_json::to_value(Receipt {
++        registry: registry.clone(),
++        digest: command_digest(&command).unwrap(),
++    })
++    .unwrap();
++    let f = Fixture::legacy();
+     f.service
+         .store
+-        .commit(KEY, 0, &command.command_id, &original.projection, &events)
++        .commit(KEY, 0, &command.command_id, &legacy, &events)
+         .unwrap();
+     let old = f
+         .service
+@@ -154,7 +181,41 @@
+             provider: ProviderKind::Codex,
+         },
+     };
+-    let disconnected = f.service.update_connection(&next, None).unwrap();
++    assert!(
++        f.service.update_connection(&next, None).is_err(),
++        "legacy history cannot authorize a fresh connection operation"
++    );
++    let mut disconnected = registry.clone();
++    disconnected.revision = 2;
++    let previous = disconnected.connections[0].clone();
++    disconnected.connections[0].generation += 1;
++    disconnected.connections[0].status = ConnectionStatus::Disconnected;
++    disconnected.connections[0].detail =
++        "Disconnected from CodeSwitchOS. Official runtime login and history were not changed."
++            .into();
++    let historical = serde_json::to_value(Receipt {
++        registry: disconnected.clone(),
++        digest: command_digest(&next).unwrap(),
++    })
++    .unwrap();
++    let event = NewEvent::new(
++        EVENTS_SCOPE,
++        "providerConnectionDisconnected",
++        serde_json::json!({"previous":previous,"connection":disconnected.connections[0],"providerLogout":false,"inferenceCalls":0}),
++    );
++    f.service
++        .store
++        .commit_with_inventory(
++            KEY,
++            1,
++            &next.command_id,
++            &historical,
++            &[event],
++            &[],
++            &[],
++            &connection_inventory(),
++        )
++        .unwrap();
+     assert_eq!(
+         disconnected.connections[0].status,
+         ConnectionStatus::Disconnected
+diff --git a/crates/orchestrator/src/ordinary_history_reads_tests.rs b/crates/orchestrator/src/ordinary_history_reads_tests.rs
+--- a/crates/orchestrator/src/ordinary_history_reads_tests.rs
++++ b/crates/orchestrator/src/ordinary_history_reads_tests.rs
+@@ -16,15 +16,37 @@
+     pub(in crate::ordinary_history) session: CoreSession,
+     pub(in crate::ordinary_history) project: Uuid,
+     pub(in crate::ordinary_history) blobs: BlobStore,
++    pub(in crate::ordinary_history) provider_lock:
++        Option<codeswitch_storage::RetainedApplicationLock>,
++    database: std::path::PathBuf,
+ }
+ impl Fixture {
+     pub(in crate::ordinary_history) fn new() -> Self {
+-        let dir = tempfile::tempdir().unwrap();
++        Self::build(false)
++    }
++    pub(in crate::ordinary_history) fn provider_ready() -> Self {
++        Self::build(true)
++    }
++    fn build(provider: bool) -> Self {
++        use std::os::unix::fs::PermissionsExt;
++        let dir = tempfile::Builder::new()
++            .permissions(std::fs::Permissions::from_mode(0o700))
++            .tempdir()
++            .unwrap();
++        let database = dir
++            .path()
++            .join(if provider { "projects.db" } else { "store.db" });
++        let (service, session, provider_lock) = if provider {
++            let (service, session, lock) =
++                crate::connections::current::tests::fixture_service(dir.path(), &KEY);
++            (service, session, Some(lock))
++        } else {
++            let service = CoordinatorService::new(Store::open(&database, &KEY).unwrap());
++            let session = service.begin_execution_lifecycle().unwrap();
++            (service, session, None)
++        };
+         let root = dir.path().join("project");
+         std::fs::create_dir(&root).unwrap();
+-        let service =
+-            CoordinatorService::new(Store::open(dir.path().join("store.db"), &KEY).unwrap());
+-        let session = service.begin_execution_lifecycle().unwrap();
+         crate::admission::initialization::initialize_fixture(&service, &session);
+         let state = service
+             .execute(Command {
+@@ -45,6 +67,8 @@
+             session,
+             project,
+             blobs,
++            provider_lock,
++            database,
+         }
+     }
+     fn freeze(&self) -> ArchiveMigrationFreeze {
+@@ -55,7 +79,7 @@
+             .unwrap()
+     }
+     pub(in crate::ordinary_history) fn corrupt(&self, sql: &str) {
+-        let c = rusqlite::Connection::open(self.dir.path().join("store.db")).unwrap();
++        let c = rusqlite::Connection::open(&self.database).unwrap();
+         c.pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
+             .unwrap();
+         c.pragma_update(None, "foreign_keys", "OFF").unwrap();
+diff --git a/crates/orchestrator/src/ordinary_history_send_output_tests.rs b/crates/orchestrator/src/ordinary_history_send_output_tests.rs
+--- a/crates/orchestrator/src/ordinary_history_send_output_tests.rs
++++ b/crates/orchestrator/src/ordinary_history_send_output_tests.rs
+@@ -437,7 +437,7 @@
+         .flush_chat_evidence(&f.session, &f.owner.append.blobs, evidence.command_id)
+         .unwrap();
+     let commands = || {
+-        let c = rusqlite::Connection::open(f._dir.path().join("store.db")).unwrap();
++        let c = rusqlite::Connection::open(f._dir.path().join("projects.db")).unwrap();
+         c.pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
+             .unwrap();
+         c.query_row("SELECT count(*) FROM commands", [], |row| {
+@@ -680,7 +680,7 @@
+         .publish_ordinary_history_send_observation(&f.session, &f.owner, &mut observation_b)
+         .unwrap();
+     let count = || {
+-        let c = rusqlite::Connection::open(f._dir.path().join("store.db")).unwrap();
++        let c = rusqlite::Connection::open(f._dir.path().join("projects.db")).unwrap();
+         c.pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
+             .unwrap();
+         c.query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
+@@ -892,7 +892,7 @@
+ }
+ 
+ fn codec_fixture_command_count(f: &Fixture) -> u64 {
+-    let c = rusqlite::Connection::open(f._dir.path().join("store.db")).unwrap();
++    let c = rusqlite::Connection::open(f._dir.path().join("projects.db")).unwrap();
+     c.pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
+         .unwrap();
+     c.query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
+@@ -1001,7 +1001,7 @@
+         )
+         .is_err());
+     let cold = CoordinatorService::new(
+-        codeswitch_storage::Store::open(f._dir.path().join("store.db"), &[0x8b; 32]).unwrap(),
++        codeswitch_storage::Store::open(f._dir.path().join("projects.db"), &[0x8b; 32]).unwrap(),
+     )
+     .with_ordinary_output_codec(NativeOrdinaryOutputCodec::new(fixed_fixture_codec))
+     .unwrap();
+diff --git a/crates/orchestrator/src/ordinary_history_send_startup_tests.rs b/crates/orchestrator/src/ordinary_history_send_startup_tests.rs
+--- a/crates/orchestrator/src/ordinary_history_send_startup_tests.rs
++++ b/crates/orchestrator/src/ordinary_history_send_startup_tests.rs
+@@ -27,6 +27,7 @@
+ 
+ struct Fixture {
+     _dir: tempfile::TempDir,
++    _provider_lock: Option<codeswitch_storage::RetainedApplicationLock>,
+     service: Arc<CoordinatorService>,
+     session: CoreSession,
+     owner: NativeOrdinarySend,
+@@ -57,7 +58,7 @@
+             ProviderKind::Codex => (ArchiveProvider::Codex, "0.153.4"),
+             ProviderKind::Claude => (ArchiveProvider::Claude, "2.1.283"),
+         };
+-        let mut source = crate::ordinary_history::reads::tests::Fixture::new();
++        let mut source = crate::ordinary_history::reads::tests::Fixture::provider_ready();
+         source.service.runtime_policy_trust = crate::runtime_policy::tests::TRUST;
+         source
+             .service
+@@ -67,6 +68,7 @@
+             )
+             .unwrap();
+         source.activate_empty(); // Explicit test-only quiescence callback, no provider evidence.
++        crate::connections::current::tests::warm(&source.service, &source.session);
+         if let Some(codec) = codec {
+             source.service = source.service.with_ordinary_output_codec(codec).unwrap();
+         }
+@@ -176,7 +178,7 @@
+             .update_connection(
+                 &ConnectionCommand {
+                     command_id: Uuid::new_v4().to_string(),
+-                    expected_revision: 0,
++                    expected_revision: service.connections().unwrap().revision,
+                     actor: Actor::User,
+                     operation: ConnectionOperation::Connect {
+                         provider,
+@@ -298,6 +300,7 @@
+             .unwrap();
+         Self {
+             _dir: source.dir,
++            _provider_lock: source.provider_lock,
+             service,
+             session,
+             owner,
+diff --git a/crates/orchestrator/src/provider_submission_tests.rs b/crates/orchestrator/src/provider_submission_tests.rs
+--- a/crates/orchestrator/src/provider_submission_tests.rs
++++ b/crates/orchestrator/src/provider_submission_tests.rs
+@@ -1,10 +1,10 @@
+ use super::*;
+ use codeswitch_providers::{BillingSource, ConnectionObservation};
+-use codeswitch_storage::Store;
+ use std::cell::Cell;
+ 
+ struct Fixture {
+     _directory: tempfile::TempDir,
++    _provider_lock: codeswitch_storage::RetainedApplicationLock,
+     service: CoordinatorService,
+     session: CoreSession,
+     project: Uuid,
+@@ -12,11 +12,18 @@
+ }
+ impl Fixture {
+     fn new() -> Self {
+-        let directory = tempfile::tempdir().unwrap();
+-        let service = crate::runtime_policy::tests::fixture_service(
+-            Store::open(directory.path().join("binding.db"), &[41; 32]).unwrap(),
+-        );
+-        let session = service.begin_execution_lifecycle().unwrap();
++        let directory = tempfile::Builder::new()
++            .permissions(std::fs::Permissions::from_mode(0o700))
++            .tempdir()
++            .unwrap();
++        let (service, session, provider_lock) =
++            crate::connections::current::tests::fixture_service(directory.path(), &[41; 32]);
++        service
++            .install_runtime_policy(
++                Uuid::new_v4(),
++                &crate::runtime_policy::tests::sign(crate::runtime_policy::tests::payload(1, true)),
++            )
++            .unwrap();
+         use std::os::unix::fs::PermissionsExt;
+         let runtime_path = directory
+             .path()
+@@ -45,6 +52,7 @@
+             project,
+             runtime,
+             _directory: directory,
++            _provider_lock: provider_lock,
+             service,
+             session,
+         }
+@@ -327,3 +335,72 @@
+         .is_err());
+     assert!(f.prepare(ProviderKind::Codex).is_err());
+ }
++
++#[test]
++fn missing_or_reverted_registry_never_submits_signed_in_original_and_keeps_history() {
++    for missing in [false, true] {
++        let f = Fixture::new();
++        f.connect(ProviderKind::Codex, 'a');
++        let binding = f.prepare(ProviderKind::Codex).unwrap();
++        let c = rusqlite::Connection::open(f._directory.path().join("projects.db")).unwrap();
++        c.pragma_update(None, "key", format!("x'{}'", "29".repeat(32)))
++            .unwrap();
++        let saved: (u64, String) = c
++            .query_row(
++                "SELECT revision,value_json FROM projections WHERE projection_key=?1",
++                [KEY],
++                |r| Ok((r.get(0)?, r.get(1)?)),
++            )
++            .unwrap();
++        let index:(String,String,String)=c.query_row("SELECT content_hash,ownership_json,origin_command_id FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1",[KEY],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap();
++        f.disconnect(ProviderKind::Codex);
++        c.pragma_update(None, "foreign_keys", "OFF").unwrap();
++        if missing {
++            assert_eq!(
++                c.execute("DELETE FROM projections WHERE projection_key=?1", [KEY])
++                    .unwrap(),
++                1
++            );
++            assert_eq!(c.execute("DELETE FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1",[KEY]).unwrap(),1);
++        } else {
++            assert_eq!(
++                c.execute(
++                    "UPDATE projections SET revision=?1,value_json=?2 WHERE projection_key=?3",
++                    rusqlite::params![saved.0, saved.1, KEY]
++                )
++                .unwrap(),
++                1
++            );
++            assert_eq!(c.execute("UPDATE data_inventory_records SET content_hash=?1,ownership_json=?2,origin_command_id=?3 WHERE record_kind='projection' AND record_id=?4",rusqlite::params![index.0,index.1,index.2,KEY]).unwrap(),1);
++        }
++        let count: usize = c
++            .query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
++            .unwrap();
++        let writes = Cell::new(0);
++        assert!(f
++            .service
++            .with_provider_submission(&f.session, &binding, || {
++                writes.set(writes.get() + 1);
++                Ok(())
++            })
++            .is_err());
++        assert!(f.prepare(ProviderKind::Codex).is_err());
++        assert_eq!(writes.get(), 0);
++        let history = f
++            .service
++            .connection_history(ConnectionHistoryRequest::default())
++            .unwrap();
++        assert!(history.historical);
++        assert_eq!(history.entries.len(), 3);
++        assert_eq!(
++            history.entries.last().unwrap().registry.connections[0].status,
++            ConnectionStatus::Disconnected
++        );
++        assert_eq!(
++            c.query_row("SELECT count(*) FROM commands", [], |r| r
++                .get::<_, usize>(0))
++                .unwrap(),
++            count
++        );
++    }
++}
+diff --git a/crates/storage/src/commit_engine.rs b/crates/storage/src/commit_engine.rs
+--- a/crates/storage/src/commit_engine.rs
++++ b/crates/storage/src/commit_engine.rs
+@@ -22,6 +22,8 @@
+     reviewer: Option<request_claims::reviewer_queue::WritePermit>,
+     namespace: Option<crate::namespace_initialization::Permit>,
+     canonical: Option<crate::canonical_chat_evidence::Permit>,
++    provider_connections:
++        Option<crate::namespace_initialization::provider_connections::WritePermit>,
+ }
+ impl<'a> PreparedCommit<'a> {
+     pub(super) fn namespace_fingerprint(&self) -> &str {
+@@ -36,6 +38,13 @@
+     }
+     pub(super) fn with_canonical(mut self, permit: crate::canonical_chat_evidence::Permit) -> Self {
+         self.canonical = Some(permit);
++        self
++    }
++    pub(super) fn with_provider_connections(
++        mut self,
++        permit: crate::namespace_initialization::provider_connections::WritePermit,
++    ) -> Self {
++        self.provider_connections = Some(permit);
+         self
+     }
+     pub(super) fn dependent_count(&self) -> usize {
+@@ -261,6 +270,7 @@
+             reviewer: None,
+             namespace: None,
+             canonical: None,
++            provider_connections: None,
+         })
+     }
+ 
+@@ -346,6 +356,14 @@
+             result.duplicate = true;
+             return Ok(result);
+         }
++        crate::namespace_initialization::provider_connections::guard_write(
++            transaction,
++            key_material,
++            self.key,
++            &self.updates,
++            fingerprint,
++            self.provider_connections.as_ref(),
++        )?;
+         // Receipt recovery above never publishes again. Every new reviewer
+         // job write after format2 must share its fixed typed tree transaction.
+         request_claims::reviewer_queue::guard_write(
+diff --git a/crates/storage/src/namespace_provider_connections.rs b/crates/storage/src/namespace_provider_connections.rs
+--- a/crates/storage/src/namespace_provider_connections.rs
++++ b/crates/storage/src/namespace_provider_connections.rs
+@@ -485,3 +485,165 @@
+ #[cfg(unix)]
+ #[path = "namespace_provider_connections_fresh.rs"]
+ pub(crate) mod fresh;
++
++/// Only the fixed transaction below can mint a provider write permit. A public
++/// JSON receipt or generic caller cannot bypass the completed current source.
++pub(crate) struct WritePermit {
++    fingerprint: String,
++}
++pub(crate) fn guard_write(
++    c: &Connection,
++    key: &[u8; 32],
++    primary: &str,
++    updates: &[&ProjectionUpdate],
++    fingerprint: &str,
++    permit: Option<&WritePermit>,
++) -> Result<()> {
++    let selected = primary == SELECTED || updates.iter().any(|u| u.key == SELECTED);
++    if !selected {
++        return if permit.is_none() {
++            Ok(())
++        } else {
++            Err(Error::InvalidInput)
++        };
++    }
++    if !verify(c, key)? {
++        // Historical format1/2 writers remain readable, but positive consumers
++        // are unavailable until activation. A closed permit always needs3/4.
++        return if permit.is_none() {
++            Ok(())
++        } else {
++            Err(Error::InvalidInput)
++        };
++    }
++    if primary != SELECTED
++        || !updates.is_empty()
++        || !permit.is_some_and(|p| p.fingerprint == fingerprint)
++    {
++        return Err(Error::InvalidInput);
++    }
++    Ok(())
++}
++impl Store {
++    /// One Store transaction authenticates both compatibility and latestness.
++    /// This metadata read performs no scan; cold/unproven state is unavailable.
++    pub fn read_provider_connections_current(&self) -> Result<Projection> {
++        self.read_provider_connections_current_observed(|| Ok(()))
++    }
++    fn read_provider_connections_current_observed(
++        &self,
++        observed: impl FnOnce() -> Result<()>,
++    ) -> Result<Projection> {
++        let mut c = self.lock()?;
++        let before = stamp(&c)?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        if !verify(&tx, &self.key)? {
++            return Err(Error::RequestClaimArchiveUnavailable);
++        }
++        let mut b = Budget::new();
++        let result = self.require_native_namespace_current_in(
++            &tx,
++            NativeNamespaceSelection::ProviderConnections,
++            &mut |n| b.charge(n),
++        )?;
++        validate_registry(result.revision, &result.value)?;
++        observed()?;
++        tx.commit()?;
++        if stamp(&c)? != before {
++            return Err(Error::IntegrityFailed);
++        }
++        Ok(result)
++    }
++    pub fn read_provider_connections_current_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++    ) -> Result<Projection> {
++        self.validate_dispatch_guard(gate)?;
++        let projection = self.read_provider_connections_current()?;
++        self.validate_dispatch_guard(gate)?;
++        Ok(projection)
++    }
++    /// Fixed application registry writer. Exact historical duplicate recovery
++    /// precedes current-source requirements; every fresh write checks the actual
++    /// protected namespace inside the same Immediate transaction as publication.
++    pub fn commit_provider_connections_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        expected_revision: u64,
++        command: &str,
++        value: &Value,
++        event: &NewEvent,
++    ) -> Result<CommitResult> {
++        self.validate_dispatch_guard(gate)?;
++        validate_registry(
++            expected_revision
++                .checked_add(1)
++                .ok_or(Error::InvalidInput)?,
++            value,
++        )?;
++        if expected_revision == 0
++            || event.project_id != "application:connections"
++            || !matches!(
++                event.kind.as_str(),
++                "providerConnectionBound" | "providerConnectionDisconnected"
++            )
++        {
++            return Err(Error::InvalidInput);
++        }
++        let events = std::slice::from_ref(event);
++        let mut inventory = inventory();
++        inventory.events.push(app());
++        let prepared = PreparedCommit::new(
++            SELECTED,
++            expected_revision,
++            command,
++            value,
++            events,
++            &[],
++            &[],
++            Some(&inventory),
++            0,
++        )?;
++        let permit = WritePermit {
++            fingerprint: prepared.namespace_fingerprint().into(),
++        };
++        let prepared = prepared.with_provider_connections(permit);
++        let mut c = self.lock()?;
++        let before = stamp(&c)?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
++        let exists = tx.query_row(
++            "SELECT EXISTS(SELECT 1 FROM commands WHERE command_id=?1)",
++            [command],
++            |r| r.get::<_, bool>(0),
++        )?;
++        if exists {
++            let result = prepared.apply(&tx, &self.key, &mut |_| Ok(()))?;
++            if !result.duplicate {
++                return Err(Error::IntegrityFailed);
++            }
++            return Ok(result);
++        }
++        if !verify(&tx, &self.key)? {
++            return Err(Error::RequestClaimArchiveUnavailable);
++        }
++        let mut b = Budget::new();
++        let current = self.require_native_namespace_current_in(
++            &tx,
++            NativeNamespaceSelection::ProviderConnections,
++            &mut |n| b.charge(n),
++        )?;
++        if current.revision != expected_revision {
++            return Err(Error::RevisionConflict {
++                expected: expected_revision,
++                actual: current.revision,
++            });
++        }
++        let result = prepared.apply(&tx, &self.key, &mut |_| Ok(()))?;
++        if result.duplicate {
++            return Err(Error::IntegrityFailed);
++        }
++        tx.commit()?;
++        self.advance_namespace_cache_after_native_commit(&c, before, command);
++        Ok(result)
++    }
++}
+diff --git a/crates/storage/src/namespace_provider_connections_tests.rs b/crates/storage/src/namespace_provider_connections_tests.rs
+--- a/crates/storage/src/namespace_provider_connections_tests.rs
++++ b/crates/storage/src/namespace_provider_connections_tests.rs
+@@ -510,3 +510,128 @@
+         }
+     }
+ }
++
++fn activate_empty(f: &Fixture) {
++    let gate = f.store.dispatch_guard().unwrap();
++    let mut run = f.census(&gate);
++    let mut source = f.backup(&gate).unwrap();
++    let verified = source.create_verified().unwrap();
++    f.store
++        .initialize_empty_provider_connections_with_backup_with_dispatch(
++            &gate,
++            &mut run,
++            &verified,
++            &guards(),
++        )
++        .unwrap();
++    drop(source);
++    warm(&f.store, &gate);
++}
++#[test]
++fn current_provider_read_refuses_outside_write_after_its_snapshot() {
++    let f = Fixture::new();
++    activate_empty(&f);
++    let other = Connection::open(f.root.path().join("projects.db")).unwrap();
++    other
++        .pragma_update(None, "key", format!("x'{}'", "d4".repeat(32)))
++        .unwrap();
++    let before = counts(&f.store);
++    let read = f.store.read_provider_connections_current_observed(|| {
++        assert_eq!(
++            other.execute(
++                "UPDATE projections SET value_json=value_json || ' ' WHERE projection_key=?1",
++                [SELECTED]
++            )?,
++            1
++        );
++        Ok(())
++    });
++    assert!(matches!(read, Err(Error::IntegrityFailed)));
++    assert!(f.store.read_provider_connections_current().is_err());
++    assert_eq!(counts(&f.store), before);
++}
++#[test]
++fn activated_provider_writes_require_fixed_current_transaction_and_keep_original_retry() {
++    let f = Fixture::new();
++    activate_empty(&f);
++    let event = NewEvent::new(
++        "application:connections",
++        "providerConnectionBound",
++        json!({"fixture":"metadata"}),
++    );
++    let next = value(2);
++    let before = counts(&f.store);
++    assert!(f
++        .store
++        .commit_with_inventory(
++            SELECTED,
++            1,
++            "generic-provider-write",
++            &next,
++            std::slice::from_ref(&event),
++            &[],
++            &[],
++            &CommitInventory {
++                events: vec![inventory().primary.clone()],
++                ..inventory()
++            }
++        )
++        .is_err());
++    assert_eq!(counts(&f.store), before);
++    let gate = f.store.dispatch_guard().unwrap();
++    let result = f
++        .store
++        .commit_provider_connections_with_dispatch(&gate, 1, "fixed-provider-write", &next, &event)
++        .unwrap();
++    assert!(!result.duplicate);
++    assert_eq!(
++        f.store
++            .read_provider_connections_current_with_dispatch(&gate)
++            .unwrap()
++            .value,
++        next
++    );
++    let after = counts(&f.store);
++    // Genuine unrelated native metadata still advances the same complete proof.
++    f.store
++        .commit_with_inventory_with_dispatch(
++            &gate,
++            "provider-test-other",
++            0,
++            "provider-test-other",
++            &json!({"revision":1}),
++            &[],
++            &[],
++            &[],
++            &inventory(),
++        )
++        .unwrap();
++    assert_eq!(
++        f.store
++            .read_provider_connections_current_with_dispatch(&gate)
++            .unwrap()
++            .revision,
++        2
++    );
++    // Raw drift invalidates current admission. It cannot erase the exact old
++    // completed operation or authorize another fresh provider mutation.
++    f.store.lock().unwrap().execute("UPDATE projections SET value_json=value_json || ' ' WHERE projection_key='provider-test-other'",[]).unwrap();
++    assert!(f
++        .store
++        .read_provider_connections_current_with_dispatch(&gate)
++        .is_err());
++    let before_retry = counts(&f.store);
++    let duplicate = f
++        .store
++        .commit_provider_connections_with_dispatch(&gate, 1, "fixed-provider-write", &next, &event)
++        .unwrap();
++    assert!(duplicate.duplicate);
++    assert_eq!(duplicate.revision, result.revision);
++    assert_eq!(counts(&f.store), before_retry);
++    assert!(f
++        .store
++        .commit_provider_connections_with_dispatch(&gate, 2, "new-after-drift", &value(3), &event)
++        .is_err());
++    assert_eq!(counts(&f.store), before_retry);
++    assert!(before_retry.0 > after.0);
++}
+diff --git a/packages/shared/src/index.ts b/packages/shared/src/index.ts
+--- a/packages/shared/src/index.ts
++++ b/packages/shared/src/index.ts
+@@ -314,6 +314,14 @@
+   connections: ProviderConnection[];
+ }
+ 
++export interface ConnectionHistoryPage {
++  historical: true;
++  entries: { original: string; registry: ConnectionRegistry }[];
++  throughRevision: number | null;
++  nextRevision: number | null;
++  omissions: string[];
++}
++
+ export interface ConnectProviderInput {
+   provider: Provider;
+   expectedFingerprint: string;
+@@ -546,6 +554,7 @@
+ 
+ /** Read-only startup state; ready means the encrypted store is open, not execution eligibility. */
+ export interface StartupStatus {
++  providerConnections?: { phase: "pending" | "inspecting" | "ready" | "unavailable"; original: string | null; detail: string | null };
+   /** Native initialization state only; ready does not authorize inference. */
+   admission?: { phase: "pending" | "inspecting" | "ready" | "unavailable"; original: string | null; error: string | null };
+   phase: "choice" | "maintenance" | "starting" | "ready" | "failed";
+@@ -930,6 +939,7 @@
+   githubIssueTasks: GithubIssueTaskApi | null;
+   githubPublicationWorkflow: GithubPublicationWorkflowApi | null;
+   getConnections(): Promise<ConnectionRegistry>;
++  getConnectionHistory?(request: { afterRevision?: number; throughRevision?: number }): Promise<ConnectionHistoryPage>;
+   inspectCodexRuntime(request: InspectCodexRuntimeRequest): Promise<RuntimeInspectionRecord>;
+   getRuntimeInspection(request: InspectCodexRuntimeRequest): Promise<RuntimeInspectionRecord | null>;
+   getRuntimeInspectionHistory(request: RuntimeInspectionHistoryRequest): Promise<RuntimeInspectionHistoryPage>;
