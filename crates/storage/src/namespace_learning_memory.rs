@@ -439,13 +439,16 @@ impl Store {
             [&command],
             |r| r.get::<_, bool>(0),
         )? {
-            if occupied_original(&tx, &name, &command, &mut b)? {
+            // A different existing revision is not a witness for this exact
+            // request. Fresh publication still requires protected-current state
+            // and revision CAS; absence here issues no initialization authority.
+            if execution_receipts::command_evidence_present(&tx, &command, &mut |n| b.charge(n))? {
                 return Err(Error::IntegrityFailed);
             }
             tx.commit()?;
             return Ok(None);
         }
-        execution_receipts::charge_inventoried_fixed(&tx, &name, &command, &mut |n| b.charge(n))?;
+        original_companion::charge_original(&tx, &name, &command, &mut |n| b.charge(n))?;
         let proof = inventory::authenticated_command_projection_in(&tx, &name, &command)?
             .ok_or(Error::IntegrityFailed)?;
         let record: NativeMemoryControlRecord = serde_json::from_value(proof.projection.clone())?;

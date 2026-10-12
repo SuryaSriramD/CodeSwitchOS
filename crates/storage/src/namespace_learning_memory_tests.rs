@@ -2,6 +2,7 @@
 //! create an evaluated candidate, promoted context, or provider permission.
 use super::*;
 use serde_json::json;
+use std::os::unix::fs::PermissionsExt;
 const KEY: [u8; 32] = [204; 32];
 struct Fixture {
     _directory: tempfile::TempDir,
@@ -10,7 +11,10 @@ struct Fixture {
 }
 impl Fixture {
     fn new() -> Self {
-        let directory = tempfile::tempdir().unwrap();
+        let directory = tempfile::Builder::new()
+            .permissions(std::fs::Permissions::from_mode(0o700))
+            .tempdir()
+            .unwrap();
         let store = Store::open(directory.path().join("projects.db"), &KEY).unwrap();
         let project = Uuid::new_v4();
         let proposal = Uuid::new_v4();
@@ -233,6 +237,19 @@ fn fixed_memory_original_versions_and_duplicate_are_metadata_only() {
     f.initialize();
     let next = f.next(&f.record, NativeMemoryOperation::Reject);
     let gate = f.store.dispatch_guard().unwrap();
+    let before = f.counts();
+    // The existing mutable head is not this new request's original witness.
+    assert!(f
+        .store
+        .read_learning_memory_control_original_with_dispatch(
+            &gate,
+            next.project,
+            next.proposal,
+            next.original
+        )
+        .unwrap()
+        .is_none());
+    assert_eq!(f.counts(), before);
     f.store
         .commit_learning_memory_control_with_dispatch(&gate, &next)
         .unwrap();
@@ -356,6 +373,27 @@ fn immutable_control_version_cannot_be_replaced_or_rolled_back_across_candidate_
     f.store
         .commit_learning_memory_control_with_dispatch(&gate, &rollback)
         .unwrap();
+    let count = f.counts();
+    // Exact historical reads retain their original recipe after a later head.
+    assert_eq!(
+        f.store
+            .read_learning_memory_control_original_with_dispatch(
+                &gate,
+                target.project,
+                target.proposal,
+                target.original
+            )
+            .unwrap(),
+        Some(target.clone())
+    );
+    assert!(
+        f.store
+            .commit_learning_memory_control_with_dispatch(&gate, &target)
+            .unwrap()
+            .result
+            .duplicate
+    );
+    assert_eq!(f.counts(), count);
     let mut other = rollback.candidate.clone();
     other.version = 2;
     assert!(learning_memory_next_state(
@@ -415,6 +453,9 @@ fn first_control_activates_old_reader_refusal_and_missing_original_or_downgrade_
                 c.execute("UPDATE storage_format_versions SET version=1 WHERE format='conversation_admission'", []).unwrap();
             }
             1 => {
+                // Deliberate missing-public-head damage retains protected
+                // original witnesses; foreign-key enforcement is not the oracle.
+                c.pragma_update(None, "foreign_keys", "OFF").unwrap();
                 c.execute("DELETE FROM projections WHERE projection_key='learning.memory.controls-activation.v1'", []).unwrap();
             }
             _ => {
@@ -546,8 +587,12 @@ fn activated_memory_format_is_verified_in_the_actual_keyed_upgrade_package() {
     let blobs = crate::BlobStore::open(f._directory.path().join("blobs"), &KEY).unwrap();
     assert_eq!(blobs.put(b"metadata fixture").unwrap(), f.record.metadata);
     f.initialize();
-    let lock = crate::RetainedApplicationLock::acquire(f._directory.path()).unwrap();
-    let output = tempfile::tempdir().unwrap();
+    let canonical_root = f._directory.path().canonicalize().unwrap();
+    let lock = crate::RetainedApplicationLock::acquire(&canonical_root).unwrap();
+    let output = tempfile::Builder::new()
+        .permissions(std::fs::Permissions::from_mode(0o700))
+        .tempdir()
+        .unwrap();
     let destination =
         crate::BackupDestination::open_existing_parent(output.path().join("package")).unwrap();
     let gate = f.store.dispatch_guard().unwrap();
