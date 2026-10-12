@@ -160,6 +160,8 @@ pub struct FreshArchiveBootstrapRecovery {
     descriptor: Descriptor,
     freeze: ArchiveMigrationFreeze,
     files: crate::blobs::inventory::Inventory,
+    metadata_complete: bool,
+    attempted: bool,
 }
 #[cfg(unix)]
 impl FreshArchiveBootstrapRecovery {
@@ -168,6 +170,10 @@ impl FreshArchiveBootstrapRecovery {
     }
     pub fn epoch(&self) -> Uuid {
         self.freeze.manifest.epoch
+    }
+    /// Historical validation/accounting only, never consumer activation.
+    pub fn metadata_complete(&self) -> bool {
+        self.metadata_complete
     }
     pub fn revalidate(
         &self,
@@ -434,7 +440,8 @@ impl Store {
         let Some(descriptor) = record.fresh_bootstrap else {
             return Ok(None);
         };
-        verify_original(&c, &self.key, &descriptor, &record.freeze, &mut budget)?;
+        let metadata_complete =
+            verify_original(&c, &self.key, &descriptor, &record.freeze, &mut budget)?;
         if files.binding()? != descriptor.directory_binding {
             return Err(Error::IntegrityFailed);
         }
@@ -447,6 +454,8 @@ impl Store {
             descriptor,
             freeze: record.freeze,
             files,
+            metadata_complete,
+            attempted: false,
         }))
     }
 }
@@ -552,30 +561,142 @@ fn verify_original(
     descriptor: &Descriptor,
     freeze: &ArchiveMigrationFreeze,
     budget: &mut Budget,
-) -> Result<()> {
+) -> Result<bool> {
     descriptor.authenticate(key, freeze)?;
     formats(c, budget)?;
     charge_cohort(c, budget)?;
     verify_cohort(c, key, descriptor)?;
     charge_freeze(c, budget)?;
     budget.add(8 * 4096)?;
-    if read(c, key)?.as_ref() != Some(freeze)
-        || request_claims::historical_root_state(c, key)?
-            != Some((descriptor.epoch, 1, descriptor.original.to_string()))
+    if read(c, key)?.as_ref() != Some(freeze) {
+        return Err(Error::IntegrityFailed);
+    }
+    let (epoch, revision, root_command) =
+        request_claims::historical_root_state(c, key)?.ok_or(Error::IntegrityFailed)?;
+    let complete = match (revision, root_command.as_str()) {
+        (1, command) if command == descriptor.original.to_string() => false,
+        (3, command) if command == descriptor.accounting_original.to_string() => true,
+        _ => return Err(Error::IntegrityFailed),
+    };
+    if epoch != descriptor.epoch
+        || c.query_row(
+            "SELECT count(*) FROM (SELECT revision FROM request_claim_roots LIMIT 4)",
+            [],
+            |r| r.get::<_, u64>(0),
+        )? != revision
     {
         return Err(Error::IntegrityFailed);
     }
     let recipe = recipe(key, descriptor, freeze)?;
     execution_receipts::authenticate_duplicate(c, key, &recipe.prepared()?)?;
     let original = descriptor.original.to_string();
-    fresh_archive::authenticate(
-        c,
-        key,
-        &[(COHORT_KEY, COHORT_COMMAND), (STATE_KEY, &original)],
-        &mut |n| budget.add(n),
-    )?;
-    budget.add(0)
+    let validation = descriptor.validation_original.to_string();
+    let validation_identity = format!("archive-body-identity:{validation}");
+    let accounting = descriptor.accounting_original.to_string();
+    let accounting_identity = format!("archive-body-identity:{accounting}");
+    let mut expected = vec![(COHORT_KEY, COHORT_COMMAND), (STATE_KEY, &original)];
+    if complete {
+        expected.extend([
+            (bodies::KEY, validation.as_str()),
+            (identities::KEY, validation_identity.as_str()),
+            (bodies::KEY, accounting.as_str()),
+            (identities::KEY, accounting_identity.as_str()),
+        ]);
+        // The exact originals below are consumed repeatedly by the normal
+        // body/identity readers. Precharge every bounded reader invocation.
+        for _ in 0..4 {
+            for &(name, command) in &expected[2..] {
+                execution_receipts::charge_inventoried_fixed(c, name, command, &mut |n| {
+                    budget.add(n)
+                })?;
+            }
+        }
+        bodies::verify_fresh_empty(
+            c,
+            key,
+            freeze,
+            descriptor.validation_original,
+            descriptor.accounting_original,
+        )?;
+    }
+    fresh_archive::authenticate(c, key, &expected, &mut |n| budget.add(n))?;
+    budget.add(0)?;
+    Ok(complete)
 }
+#[cfg(unix)]
+impl Store {
+    /// Recover exactly the two metadata controls allocated before the original
+    /// freeze. Both controls, roots and identity checkpoints commit atomically.
+    /// This returns no activation/session and cannot allocate fresh requests.
+    pub fn complete_fresh_archive_metadata(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        base: &CurrentReleaseBase<'_, '_>,
+        recovery: &mut FreshArchiveBootstrapRecovery,
+    ) -> Result<()> {
+        self.complete_fresh_archive_metadata_observed(dispatch, base, recovery, |_| Ok(()))
+    }
+    fn complete_fresh_archive_metadata_observed(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        base: &CurrentReleaseBase<'_, '_>,
+        recovery: &mut FreshArchiveBootstrapRecovery,
+        mut observer: impl FnMut(observation::CommitBoundary) -> Result<()>,
+    ) -> Result<()> {
+        if recovery.attempted {
+            return Err(Error::InvalidInput);
+        }
+        recovery.attempted = true;
+        base.revalidate_with_dispatch(self, dispatch)
+            .map_err(|_| Error::IntegrityFailed)?;
+        if recovery.instance != self.archive_instance {
+            return Err(Error::IntegrityFailed);
+        }
+        let mut budget = Budget::new();
+        let mut c = self.lock()?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        observer(observation::CommitBoundary::TransactionOpened)?;
+        let complete = verify_original(
+            &tx,
+            &self.key,
+            &recovery.descriptor,
+            &recovery.freeze,
+            &mut budget,
+        )?;
+        if recovery.files.binding()? != recovery.descriptor.directory_binding {
+            return Err(Error::IntegrityFailed);
+        }
+        if !complete {
+            bodies::publish_fresh_empty(
+                &tx,
+                &self.key,
+                &recovery.freeze,
+                recovery.descriptor.validation_original,
+                recovery.descriptor.accounting_original,
+                &mut observer,
+            )?;
+            if !verify_original(
+                &tx,
+                &self.key,
+                &recovery.descriptor,
+                &recovery.freeze,
+                &mut budget,
+            )? {
+                return Err(Error::IntegrityFailed);
+            }
+        }
+        recovery.files.binding()?;
+        budget.add(0)?;
+        observer(observation::CommitBoundary::BeforeCommit)?;
+        tx.commit()?;
+        observer(observation::CommitBoundary::Committed)?;
+        recovery.metadata_complete = true;
+        drop(c);
+        base.revalidate_with_dispatch(self, dispatch)
+            .map_err(|_| Error::IntegrityFailed)
+    }
+}
+
 #[cfg(all(test, unix))]
 #[path = "ordinary_archive_fresh_bootstrap_tests.rs"]
 mod tests;

@@ -427,151 +427,14 @@ impl Store {
         let mut c = self.lock()?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
         observer(observation::CommitBoundary::TransactionOpened)?;
-        let AccountingHead {
-            freeze,
-            revision,
-            identity_revision,
-            identity,
-            mut record,
-        } = head(&tx, &self.key)?;
-        let mut accounting = record.accounting.clone().unwrap_or(Accounting {
-            format: 1,
-            progress: ArchiveBlockerAccountingProgress {
-                manifest_digest: record.progress.manifest_digest.clone(),
-                through_publication_revision: revision,
-                through_publication_command: record.publication_id,
-                after_publication_revision: 0,
-                accounted_quarantines: 0,
-                expected_quarantines: record.progress.quarantined_items,
-                complete: false,
-            },
-            source_coverage_digest: record
-                .validation
-                .as_ref()
-                .ok_or(Error::IntegrityFailed)?
-                .body_coverage_digest
-                .clone(),
-            ledger: None,
-            scopes: None,
-        });
-        if accounting.progress.complete {
-            return Ok(accounting.progress);
+        let (progress, written) = publish_accounting_in(&tx, &self.key, None, &mut observer)?;
+        if !written {
+            return Ok(progress);
         }
-        let next = accounting
-            .progress
-            .after_publication_revision
-            .checked_add(1)
-            .ok_or(Error::InvalidInput)?;
-        let (proof, original) = original_at(&tx, &self.key, next)?;
-        if original.progress.manifest_digest != accounting.progress.manifest_digest
-            || original.accounting.is_some()
-        {
-            return Err(Error::IntegrityFailed);
-        }
-        let mut pages = Pages::new(
-            &tx,
-            freeze.manifest.epoch,
-            &accounting.progress.manifest_digest,
-        );
-        if let Some(reason) = original.quarantine {
-            let source = original.source.as_ref().ok_or(Error::IntegrityFailed)?;
-            let item = items::open_in(&tx, &self.key, source.revision, original.item_ordinal)?;
-            if item.source() != source || item_digest(&item)? != original.item_digest {
-                return Err(Error::IntegrityFailed);
-            }
-            let value = ArchiveQuarantineAccountingRecord {
-                original_publication: original.publication_id,
-                original_revision: proof.result.revision,
-                source_digest: source_digest(source)?,
-                item_digest: original.item_digest,
-                reason,
-                scope: scope(&item, reason),
-                latest_resolution: None,
-            };
-            let id = value.original_publication.to_string();
-            if pages
-                .get(&accounting.ledger, TreeKind::Quarantines, &id)?
-                .is_some()
-            {
-                return Err(Error::IntegrityFailed);
-            }
-            for scope_key in value.scope.keys() {
-                let prior = count(&pages, &accounting.scopes, &scope_key)?;
-                accounting.scopes = pages.set(
-                    &accounting.scopes,
-                    TreeKind::Scopes,
-                    scope_key,
-                    EntryValue::Count(prior.checked_add(1).ok_or(Error::InvalidInput)?),
-                )?;
-            }
-            accounting.ledger = pages.set(
-                &accounting.ledger,
-                TreeKind::Quarantines,
-                id,
-                EntryValue::Quarantine(value),
-            )?;
-            accounting.progress.accounted_quarantines = accounting
-                .progress
-                .accounted_quarantines
-                .checked_add(1)
-                .ok_or(Error::InvalidInput)?;
-        }
-        accounting.progress.after_publication_revision = next;
-        accounting.progress.complete = next == accounting.progress.through_publication_revision;
-        let publication = Uuid::new_v4();
-        let (_, prior_root, _) =
-            request_claims::historical_root_state(&tx, &self.key)?.ok_or(Error::IntegrityFailed)?;
-        let root_revision = prior_root.checked_add(1).ok_or(Error::InvalidInput)?;
-        let claim = request_claims::prepare_historical_checkpoint(
-            &tx,
-            &self.key,
-            freeze.manifest.epoch,
-            publication,
-        )?;
-        record.publication_id = publication;
-        record.root_revision = root_revision;
-        record.item_ordinal = 0;
-        record.project_id = None;
-        record.originating_request_id = None;
-        record.binding_digest = None;
-        record.quarantine = None;
-        record.item_digest = hex::encode(Sha256::digest(serde_json::to_vec(&(
-            "ordinary-blocker-accounting-item/v1",
-            next,
-            &accounting.progress.through_publication_command,
-        ))?));
-        record.mapping_digest = hex::encode(Sha256::digest(serde_json::to_vec(&(
-            "ordinary-blocker-accounting-progress/v1",
-            &accounting,
-        ))?));
-        record.accounting = Some(accounting.clone());
-        accounting.validate(&record)?;
-        record.mac = hex::encode(checkpoint_mac(&self.key, &record)?.finalize().into_bytes());
-        let identity_value = identities::body_checkpoint_value(
-            &self.key,
-            identity,
-            root_revision,
-            publication,
-            revision.checked_add(1).ok_or(Error::InvalidInput)?,
-        )?;
-        HistoricalBatch::empty()
-            .with_metadata(pages.records()?)?
-            .apply(
-                &tx,
-                &self.key,
-                publication,
-                revision,
-                &serde_json::to_value(record)?,
-                identity_revision,
-                &identity_value,
-                &[],
-                &claim,
-                &mut observer,
-            )?;
         observer(observation::CommitBoundary::BeforeCommit)?;
         tx.commit()?;
         observer(observation::CommitBoundary::Committed)?;
-        Ok(accounting.progress)
+        Ok(progress)
     }
     pub fn read_archive_scoped_blockers(
         &self,
@@ -651,6 +514,194 @@ impl Store {
         tx.commit()?;
         Ok(value)
     }
+}
+
+/// Fixed-original form shares the same accounting recipe and transaction as
+/// source validation for the closed fresh bootstrap. It grants no activation.
+pub(super) fn publish_accounting_in(
+    tx: &rusqlite::Transaction<'_>,
+    key: &[u8; 32],
+    fixed: Option<Uuid>,
+    observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+) -> Result<(ArchiveBlockerAccountingProgress, bool)> {
+    let AccountingHead {
+        freeze,
+        revision,
+        identity_revision,
+        identity,
+        mut record,
+    } = head(tx, key)?;
+    let mut accounting = record.accounting.clone().unwrap_or(Accounting {
+        format: 1,
+        progress: ArchiveBlockerAccountingProgress {
+            manifest_digest: record.progress.manifest_digest.clone(),
+            through_publication_revision: revision,
+            through_publication_command: record.publication_id,
+            after_publication_revision: 0,
+            accounted_quarantines: 0,
+            expected_quarantines: record.progress.quarantined_items,
+            complete: false,
+        },
+        source_coverage_digest: record
+            .validation
+            .as_ref()
+            .ok_or(Error::IntegrityFailed)?
+            .body_coverage_digest
+            .clone(),
+        ledger: None,
+        scopes: None,
+    });
+    if accounting.progress.complete {
+        return Ok((accounting.progress, false));
+    }
+    let next = accounting
+        .progress
+        .after_publication_revision
+        .checked_add(1)
+        .ok_or(Error::InvalidInput)?;
+    let (proof, original) = original_at(tx, key, next)?;
+    if original.progress.manifest_digest != accounting.progress.manifest_digest
+        || original.accounting.is_some()
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let mut pages = Pages::new(
+        tx,
+        freeze.manifest.epoch,
+        &accounting.progress.manifest_digest,
+    );
+    if let Some(reason) = original.quarantine {
+        let source = original.source.as_ref().ok_or(Error::IntegrityFailed)?;
+        let item = items::open_in(tx, key, source.revision, original.item_ordinal)?;
+        if item.source() != source || item_digest(&item)? != original.item_digest {
+            return Err(Error::IntegrityFailed);
+        }
+        let value = ArchiveQuarantineAccountingRecord {
+            original_publication: original.publication_id,
+            original_revision: proof.result.revision,
+            source_digest: source_digest(source)?,
+            item_digest: original.item_digest,
+            reason,
+            scope: scope(&item, reason),
+            latest_resolution: None,
+        };
+        let id = value.original_publication.to_string();
+        if pages
+            .get(&accounting.ledger, TreeKind::Quarantines, &id)?
+            .is_some()
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        for scope_key in value.scope.keys() {
+            let prior = count(&pages, &accounting.scopes, &scope_key)?;
+            accounting.scopes = pages.set(
+                &accounting.scopes,
+                TreeKind::Scopes,
+                scope_key,
+                EntryValue::Count(prior.checked_add(1).ok_or(Error::InvalidInput)?),
+            )?;
+        }
+        accounting.ledger = pages.set(
+            &accounting.ledger,
+            TreeKind::Quarantines,
+            id,
+            EntryValue::Quarantine(value),
+        )?;
+        accounting.progress.accounted_quarantines = accounting
+            .progress
+            .accounted_quarantines
+            .checked_add(1)
+            .ok_or(Error::InvalidInput)?;
+    }
+    accounting.progress.after_publication_revision = next;
+    accounting.progress.complete = next == accounting.progress.through_publication_revision;
+    let publication = fixed.unwrap_or_else(Uuid::new_v4);
+    let (_, prior_root, _) =
+        request_claims::historical_root_state(tx, key)?.ok_or(Error::IntegrityFailed)?;
+    let root_revision = prior_root.checked_add(1).ok_or(Error::InvalidInput)?;
+    let claim =
+        request_claims::prepare_historical_checkpoint(tx, key, freeze.manifest.epoch, publication)?;
+    record.publication_id = publication;
+    record.root_revision = root_revision;
+    record.item_ordinal = 0;
+    record.project_id = None;
+    record.originating_request_id = None;
+    record.binding_digest = None;
+    record.quarantine = None;
+    record.item_digest = hex::encode(Sha256::digest(serde_json::to_vec(&(
+        "ordinary-blocker-accounting-item/v1",
+        next,
+        &accounting.progress.through_publication_command,
+    ))?));
+    record.mapping_digest = hex::encode(Sha256::digest(serde_json::to_vec(&(
+        "ordinary-blocker-accounting-progress/v1",
+        &accounting,
+    ))?));
+    record.accounting = Some(accounting.clone());
+    accounting.validate(&record)?;
+    record.mac = hex::encode(checkpoint_mac(key, &record)?.finalize().into_bytes());
+    let identity_value = identities::body_checkpoint_value(
+        key,
+        identity,
+        root_revision,
+        publication,
+        revision.checked_add(1).ok_or(Error::InvalidInput)?,
+    )?;
+    HistoricalBatch::empty()
+        .with_metadata(pages.records()?)?
+        .apply(
+            tx,
+            key,
+            publication,
+            revision,
+            &serde_json::to_value(record)?,
+            identity_revision,
+            &identity_value,
+            &[],
+            &claim,
+            observer,
+        )?;
+    Ok((accounting.progress, true))
+}
+
+/// Pure exact empty accounting record, shared by cold bootstrap verification.
+/// The enclosing native publisher has already proved every source/owner empty.
+pub(super) fn fresh_empty_record(
+    mut record: BodyCheckpoint,
+    publication: Uuid,
+    key: &[u8; 32],
+) -> Result<BodyCheckpoint> {
+    let validation = record.validation.as_ref().ok_or(Error::IntegrityFailed)?;
+    let accounting = Accounting {
+        format: 1,
+        progress: ArchiveBlockerAccountingProgress {
+            manifest_digest: record.progress.manifest_digest.clone(),
+            through_publication_revision: 1,
+            through_publication_command: record.publication_id,
+            after_publication_revision: 1,
+            accounted_quarantines: 0,
+            expected_quarantines: 0,
+            complete: true,
+        },
+        source_coverage_digest: validation.body_coverage_digest.clone(),
+        ledger: None,
+        scopes: None,
+    };
+    record.publication_id = publication;
+    record.root_revision = 3;
+    record.item_digest = hex::encode(Sha256::digest(serde_json::to_vec(&(
+        "ordinary-blocker-accounting-item/v1",
+        1u64,
+        &accounting.progress.through_publication_command,
+    ))?));
+    record.mapping_digest = hex::encode(Sha256::digest(serde_json::to_vec(&(
+        "ordinary-blocker-accounting-progress/v1",
+        &accounting,
+    ))?));
+    record.accounting = Some(accounting.clone());
+    accounting.validate(&record)?;
+    record.mac = hex::encode(checkpoint_mac(key, &record)?.finalize().into_bytes());
+    Ok(record)
 }
 
 #[cfg(test)]

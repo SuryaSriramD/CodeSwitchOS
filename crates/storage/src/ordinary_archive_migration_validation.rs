@@ -130,142 +130,152 @@ impl Store {
         let mut c = self.lock()?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
         observer(observation::CommitBoundary::TransactionOpened)?;
-        let freeze = source_owner::guarded_metadata_freeze(&tx, &self.key)?;
-        let (revision, body, identity_revision, identity) = current(&tx, &self.key, &freeze)?;
-        let mut progress = read_validation(&tx, &self.key, &freeze, revision, &body, &identity)?;
-        if progress.sources_complete {
+        let (progress, written) = publish_validation_in(&tx, &self.key, None, &mut observer)?;
+        if !written {
             return Ok(progress);
         }
-        let next = if progress.journal_after_revision < freeze.manifest.journal.through_revision {
-            Some((
-                SourceNamespace::Journal,
-                progress.journal_after_revision + 1,
-            ))
-        } else if progress.outbox_after_revision < freeze.manifest.outbox_stages.through_revision {
-            Some((
-                SourceNamespace::OutboxStages,
-                progress.outbox_after_revision + 1,
-            ))
-        } else {
-            None
-        };
-        let source = if let Some((namespace, source_revision)) = next {
-            let original_id = identities::original_at(&tx, namespace, source_revision)?;
-            let observed = observations::read(&tx, &self.key, &freeze, namespace, source_revision)?
-                .ok_or(Error::IntegrityFailed)?;
-            if observed.command_id != original_id {
-                return Err(Error::IntegrityFailed);
-            }
-            let proof =
-                sources::capture_in(&tx, &self.key, namespace, &original_id, source_revision)?;
-            if proof.receipt() != &observed {
-                return Err(Error::IntegrityFailed);
-            }
-            if namespace == SourceNamespace::Journal {
-                let value = sources::json_in(&tx, &self.key, &proof)?;
-                progress.validated_journal_items = progress
-                    .validated_journal_items
-                    .checked_add(items::source_item_count(&value)?)
-                    .ok_or(Error::InvalidInput)?;
-                progress.journal_after_revision = source_revision;
-            } else {
-                progress.outbox_after_revision = source_revision;
-            }
-            progress.validated_sources = progress
-                .validated_sources
-                .checked_add(1)
-                .ok_or(Error::InvalidInput)?;
-            progress.source_chain = hex::encode(Sha256::digest(serde_json::to_vec(&(
-                "ordinary-archive-source-observation-v1",
-                &progress.source_chain,
-                &observed,
-            ))?));
-            Some(observed)
-        } else {
-            None
-        };
-        progress.sources_complete = progress.journal_after_revision
-            == freeze.manifest.journal.through_revision
-            && progress.outbox_after_revision == freeze.manifest.outbox_stages.through_revision;
-        if progress.sources_complete {
-            validate_complete(&progress, &freeze, &body, &identity)?;
-            verify_head(
-                &tx,
-                freeze.journal_original.as_ref(),
-                SourceNamespace::Journal,
-            )?;
-            verify_head(
-                &tx,
-                freeze.outbox_original.as_ref(),
-                SourceNamespace::OutboxStages,
-            )?;
-        }
-        let publication = Uuid::new_v4();
-        let (_, previous_root, _) =
-            request_claims::historical_root_state(&tx, &self.key)?.ok_or(Error::IntegrityFailed)?;
-        let root_revision = previous_root.checked_add(1).ok_or(Error::InvalidInput)?;
-        let claim = request_claims::prepare_historical_checkpoint(
-            &tx,
-            &self.key,
-            freeze.manifest.epoch,
-            publication,
-        )?;
-        let item_digest = hex::encode(Sha256::digest(serde_json::to_vec(&(
-            "ordinary-archive-source-validation-item/v1",
-            &source,
-        ))?));
-        let mapping_digest = hex::encode(Sha256::digest(serde_json::to_vec(&(
-            "ordinary-archive-source-validation-progress/v1",
-            &progress,
-        ))?));
-        let mut record = BodyCheckpoint {
-            format: INDEXED_RECORD_FORMAT,
-            publication_id: publication,
-            root_revision,
-            progress: body,
-            source,
-            item_ordinal: 0,
-            item_digest,
-            mapping_digest,
-            project_id: None,
-            originating_request_id: None,
-            binding_digest: None,
-            quarantine: None,
-            validation: Some(progress.clone()),
-            accounting: None,
-            resolution: None,
-            activation: None,
-            mac: String::new(),
-        };
-        record.mac = hex::encode(checkpoint_mac(&self.key, &record)?.finalize().into_bytes());
-        let value = serde_json::to_value(record)?;
-        let identity_value = identities::body_checkpoint_value(
-            &self.key,
-            identity,
-            root_revision,
-            publication,
-            revision.checked_add(1).ok_or(Error::InvalidInput)?,
-        )?;
-        // No body store or project content is needed for this metadata-only
-        // validation step. It still shares the same guarded atomic engine.
-        let batch = HistoricalBatch::empty();
-        batch.apply(
-            &tx,
-            &self.key,
-            publication,
-            revision,
-            &value,
-            identity_revision,
-            &identity_value,
-            &[],
-            &claim,
-            &mut observer,
-        )?;
         observer(observation::CommitBoundary::BeforeCommit)?;
         tx.commit()?;
         observer(observation::CommitBoundary::Committed)?;
         Ok(progress)
     }
+}
+
+/// Transaction-local step; only the enclosing fresh closed-recipe publisher
+/// supplies a fixed original. Generic migration keeps its existing identity flow.
+pub(super) fn publish_validation_in(
+    tx: &rusqlite::Transaction<'_>,
+    key: &[u8; 32],
+    fixed: Option<Uuid>,
+    observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+) -> Result<(ArchiveSourceValidationProgress, bool)> {
+    let freeze = source_owner::guarded_metadata_freeze(tx, key)?;
+    let (revision, body, identity_revision, identity) = current(tx, key, &freeze)?;
+    let mut progress = read_validation(tx, key, &freeze, revision, &body, &identity)?;
+    if progress.sources_complete {
+        return Ok((progress, false));
+    }
+    let next = if progress.journal_after_revision < freeze.manifest.journal.through_revision {
+        Some((
+            SourceNamespace::Journal,
+            progress.journal_after_revision + 1,
+        ))
+    } else if progress.outbox_after_revision < freeze.manifest.outbox_stages.through_revision {
+        Some((
+            SourceNamespace::OutboxStages,
+            progress.outbox_after_revision + 1,
+        ))
+    } else {
+        None
+    };
+    let source = if let Some((namespace, source_revision)) = next {
+        let original_id = identities::original_at(tx, namespace, source_revision)?;
+        let observed = observations::read(tx, key, &freeze, namespace, source_revision)?
+            .ok_or(Error::IntegrityFailed)?;
+        if observed.command_id != original_id {
+            return Err(Error::IntegrityFailed);
+        }
+        let proof = sources::capture_in(tx, key, namespace, &original_id, source_revision)?;
+        if proof.receipt() != &observed {
+            return Err(Error::IntegrityFailed);
+        }
+        if namespace == SourceNamespace::Journal {
+            let value = sources::json_in(tx, key, &proof)?;
+            progress.validated_journal_items = progress
+                .validated_journal_items
+                .checked_add(items::source_item_count(&value)?)
+                .ok_or(Error::InvalidInput)?;
+            progress.journal_after_revision = source_revision;
+        } else {
+            progress.outbox_after_revision = source_revision;
+        }
+        progress.validated_sources = progress
+            .validated_sources
+            .checked_add(1)
+            .ok_or(Error::InvalidInput)?;
+        progress.source_chain = hex::encode(Sha256::digest(serde_json::to_vec(&(
+            "ordinary-archive-source-observation-v1",
+            &progress.source_chain,
+            &observed,
+        ))?));
+        Some(observed)
+    } else {
+        None
+    };
+    progress.sources_complete = progress.journal_after_revision
+        == freeze.manifest.journal.through_revision
+        && progress.outbox_after_revision == freeze.manifest.outbox_stages.through_revision;
+    if progress.sources_complete {
+        validate_complete(&progress, &freeze, &body, &identity)?;
+        verify_head(
+            tx,
+            freeze.journal_original.as_ref(),
+            SourceNamespace::Journal,
+        )?;
+        verify_head(
+            tx,
+            freeze.outbox_original.as_ref(),
+            SourceNamespace::OutboxStages,
+        )?;
+    }
+    let publication = fixed.unwrap_or_else(Uuid::new_v4);
+    let (_, previous_root, _) =
+        request_claims::historical_root_state(tx, key)?.ok_or(Error::IntegrityFailed)?;
+    let root_revision = previous_root.checked_add(1).ok_or(Error::InvalidInput)?;
+    let claim =
+        request_claims::prepare_historical_checkpoint(tx, key, freeze.manifest.epoch, publication)?;
+    let item_digest = hex::encode(Sha256::digest(serde_json::to_vec(&(
+        "ordinary-archive-source-validation-item/v1",
+        &source,
+    ))?));
+    let mapping_digest = hex::encode(Sha256::digest(serde_json::to_vec(&(
+        "ordinary-archive-source-validation-progress/v1",
+        &progress,
+    ))?));
+    let mut record = BodyCheckpoint {
+        format: INDEXED_RECORD_FORMAT,
+        publication_id: publication,
+        root_revision,
+        progress: body,
+        source,
+        item_ordinal: 0,
+        item_digest,
+        mapping_digest,
+        project_id: None,
+        originating_request_id: None,
+        binding_digest: None,
+        quarantine: None,
+        validation: Some(progress.clone()),
+        accounting: None,
+        resolution: None,
+        activation: None,
+        mac: String::new(),
+    };
+    record.mac = hex::encode(checkpoint_mac(key, &record)?.finalize().into_bytes());
+    let value = serde_json::to_value(record)?;
+    let identity_value = identities::body_checkpoint_value(
+        key,
+        identity,
+        root_revision,
+        publication,
+        revision.checked_add(1).ok_or(Error::InvalidInput)?,
+    )?;
+    // No body store or project content is needed for this metadata-only
+    // validation step. It still shares the same guarded atomic engine.
+    let batch = HistoricalBatch::empty();
+    batch.apply(
+        tx,
+        key,
+        publication,
+        revision,
+        &value,
+        identity_revision,
+        &identity_value,
+        &[],
+        &claim,
+        observer,
+    )?;
+    Ok((progress, true))
 }
 
 #[cfg(test)]
