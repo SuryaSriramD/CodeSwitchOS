@@ -568,7 +568,20 @@ impl Fixture {
         });
         change(&mut view);
         let parsed: LearningEvaluationView = serde_json::from_value(view.clone()).unwrap();
-        let ledger = json!({"revision":1,"records":[{
+        // Real project creation already retained an authenticated empty selection.
+        // Append this explicitly synthetic historical fixture; never replace or
+        // reinitialize the fresh project original at revision zero.
+        let gate = self.store.dispatch_guard().unwrap();
+        let prior = self
+            .store
+            .read_learning_evaluation_projection_with_dispatch(&gate, self.identity.project_id)
+            .unwrap()
+            .unwrap();
+        assert_eq!(prior.revision, 1);
+        assert_eq!(prior.value["records"], json!([]));
+        assert!(prior.value["active"].is_null());
+        drop(gate);
+        let ledger = json!({"revision":prior.revision + 1,"records":[{
             "view":view,"active_before":null,"checks":[],"claimed":[true,false],
             "core_instance":self.chat.backend.session.instance(),
             "core_generation":self.chat.backend.session.generation(),
@@ -580,7 +593,7 @@ impl Fixture {
                     "project.learning-evaluations.v1.{}",
                     self.identity.project_id
                 ),
-                0,
+                prior.revision,
                 &Uuid::new_v4().to_string(),
                 &ledger,
                 &[],
