@@ -283,7 +283,7 @@ impl NativeBrokerDispatch {
         if self.control.cancelled() {
             return Err(super::unavailable());
         }
-        self.activation.matches_source(&self.source)?;
+        self.activation.matches_source(&self.source, self.session)?;
         let gate = self
             .source
             .service

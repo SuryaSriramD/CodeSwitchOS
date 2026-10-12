@@ -293,34 +293,40 @@ impl Task {
         let handle = std::thread::Builder::new()
             .name(format!("codeswitch-mcp-start-{}", self.original))
             .spawn(move || {
-                receive.recv().map_err(|_| UNAVAILABLE)?;
-                let runtime = original.runtime.upgrade().ok_or(UNAVAILABLE)?;
-                let runtime = runtime.lock().map_err(|_| UNAVAILABLE)?;
-                let activity = original.activity.upgrade().ok_or(UNAVAILABLE)?;
-                {
+                let result = (|| -> Result<()> {
+                    receive.recv().map_err(|_| UNAVAILABLE)?;
+                    let runtime = original.runtime.upgrade().ok_or(UNAVAILABLE)?;
+                    let runtime = runtime.lock().map_err(|_| UNAVAILABLE)?;
+                    let activity = original.activity.upgrade().ok_or(UNAVAILABLE)?;
+                    {
+                        let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+                        original.validate(&runtime, &inner)?;
+                    }
+                    let custody: Arc<dyn NativeBrokerCustody> = original.clone();
+                    let (handle, worker) = original
+                        .grant
+                        .retain_broker(allocation, activation, custody)?;
+                    let mut owner = original.owner.lock().map_err(|_| UNAVAILABLE)?;
+                    // Retain the actual SDK worker before releasing its own latch.
+                    owner.worker = Some(worker);
+                    *original.handle.lock().map_err(|_| UNAVAILABLE)? = Some(handle);
                     let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
                     original.validate(&runtime, &inner)?;
+                    owner
+                        .worker
+                        .as_mut()
+                        .ok_or(UNAVAILABLE)?
+                        .release()
+                        .map_err(|_| UNAVAILABLE)?;
+                    original
+                        .phase
+                        .store(Phase::Running as u8, Ordering::Release);
+                    Ok(())
+                })();
+                if result.is_err() {
+                    original.control.stop();
                 }
-                let custody: Arc<dyn NativeBrokerCustody> = original.clone();
-                let (handle, worker) = original
-                    .grant
-                    .retain_broker(allocation, activation, custody)?;
-                let mut owner = original.owner.lock().map_err(|_| UNAVAILABLE)?;
-                // Retain the actual SDK worker before releasing its own latch.
-                owner.worker = Some(worker);
-                *original.handle.lock().map_err(|_| UNAVAILABLE)? = Some(handle);
-                let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
-                original.validate(&runtime, &inner)?;
-                owner
-                    .worker
-                    .as_mut()
-                    .ok_or(UNAVAILABLE)?
-                    .release()
-                    .map_err(|_| UNAVAILABLE)?;
-                original
-                    .phase
-                    .store(Phase::Running as u8, Ordering::Release);
-                Ok(())
+                result
             })
             .map_err(|_| UNAVAILABLE)?;
         owner.starter = Some(handle);
