@@ -54,3 +54,5 @@ export function createExternalBrokerApi(invoke: Invoke): ExternalBrokerApi {
     async stopRead(original,actionId) {bound(original,actionId);await invoke("cancel_github_read",{original,action:actionId});},
   };
 }
+
+export { action as parseExternalActionStatus };

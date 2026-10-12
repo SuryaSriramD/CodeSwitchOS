@@ -1,3 +1,5 @@
+import type { ExternalHistoryApi } from "./external-history";
+export * from "./external-history";
 import type { ExternalBrokerApi } from "./external-broker";
 export * from "./external-broker";
 import type { ExternalConsentApi } from "./external-consent";
@@ -906,6 +908,7 @@ export interface CoordinatorApi extends Partial<CheckpointSearchApi>, FileEviden
   externalCredentials: ExternalCredentialSetupApi | null;
   externalConsent: ExternalConsentApi | null;
   externalBroker: ExternalBrokerApi | null;
+  externalHistory: ExternalHistoryApi | null;
   getConnections(): Promise<ConnectionRegistry>;
   inspectCodexRuntime(request: InspectCodexRuntimeRequest): Promise<RuntimeInspectionRecord>;
   getRuntimeInspection(request: InspectCodexRuntimeRequest): Promise<RuntimeInspectionRecord | null>;

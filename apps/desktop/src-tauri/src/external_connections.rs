@@ -184,3 +184,10 @@ pub(crate) fn cancel_github_history_read(
 ) -> Result<(), String> {
     crate::native_activity::external_history::stop(&state.native_activity, original)
 }
+
+#[tauri::command]
+pub(crate) fn get_github_history_reads(
+    state: State<'_, DesktopState>,
+) -> Result<Vec<crate::native_activity::external_history::View>, String> {
+    crate::native_activity::external_history::list(&state.native_activity)
+}
