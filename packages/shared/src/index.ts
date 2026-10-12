@@ -933,3 +933,5 @@ export interface CoordinatorApi extends Partial<CheckpointSearchApi>, FileEviden
   ): Promise<ConnectionRegistry>;
 }
 export type { WorkingCopyBinding, DocumentRef } from "./working-copy";
+
+export * from "./github-publication-checks";

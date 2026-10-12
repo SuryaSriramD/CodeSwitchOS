@@ -1,3 +1,4 @@
+import { GithubPublicationChecks } from "./GithubPublicationChecks";
 import { GithubPublication, PublicationPreview } from "./GithubPublication";
 import { useSyncExternalStore } from "react";
 import type { CoordinatorApi, ExternalActionPhase } from "@codeswitchos/shared";
@@ -34,7 +35,7 @@ export function ExternalHistory({ api, browser }: { api: CoordinatorApi; browser
       {evidence.result === null ? <p>No authenticated result was recorded. Missing content does not mean the request was unused or safe to retry.</p> : <details><summary>Recorded response</summary><pre>{JSON.stringify(evidence.result, null, 2)}</pre></details>}
     </section>}
     <GithubPublication api={api} browser={browser} project={project} issueAction={evidence?.tool === "issue_read" && evidence.status.phase === "completed" ? evidence.status.original : undefined} />
-    {owner.publicationPreview && <PublicationPreview preview={owner.publicationPreview} />}
+    {owner.publicationPreview && <><PublicationPreview preview={owner.publicationPreview} /><GithubPublicationChecks api={api} browser={browser} preview={owner.publicationPreview} /></>}
     {owner.omittedReads > 0 && <p>Older local read rows are omitted from this view. Refresh active history reads to recover any remaining read controls.</p>}
     {owner.rows.size > 0 && <details><summary>Local history reads and recovery</summary><p>If a read reply was lost, inspect or stop that read. A fresh snapshot reads local records again and cannot repeat a GitHub action.</p><ul>{[...owner.rows.values()].map(row => <li key={row.original}>
       <p>History read {row.original}: {row.joined ? "Finished" : row.stopped ? "Stop requested" : row.started ? "Reading" : "Prepared"}</p>

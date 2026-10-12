@@ -443,3 +443,141 @@ fn original_native_check_can_be_selected_for_a_user_proposal_without_reexecution
         assert_eq!(stored(f, request).revision, 4);
     });
 }
+
+#[test]
+fn publication_compares_complete_authenticated_candidate_but_keeps_unqualified_checks_blocked() {
+    use crate::external_connections::{
+        history::{HistoryRequest, HistoryValue},
+        publication::{NativePublicationAllocation, PublicationSelection},
+        publication_checks::PublicationCheckBlocker,
+    };
+    with_observation(|f, _, record| {
+        let project = query(f).project_id;
+        let candidate = f
+            .service
+            .integration_candidates()
+            .open(
+                &f.session,
+                project,
+                record.preparation.source_candidate.candidate_id,
+                &f.blobs,
+                &VolumeCancellation::default(),
+            )
+            .unwrap();
+        let repo = git2::Repository::open(&f.source).unwrap();
+        let commit = || {
+            let mut index = repo.index().unwrap();
+            index.clear().unwrap();
+            index
+                .add_all(["*"], git2::IndexAddOption::DEFAULT, None)
+                .unwrap();
+            index.write().unwrap();
+            let tree = repo.find_tree(index.write_tree().unwrap()).unwrap();
+            let who = git2::Signature::now("Fixture", "fixture@example.invalid").unwrap();
+            let parent = repo.head().ok().map(|h| h.peel_to_commit().unwrap());
+            repo.commit(
+                Some("HEAD"),
+                &who,
+                &who,
+                "Local publication fixture",
+                &tree,
+                &parent.iter().collect::<Vec<_>>(),
+            )
+            .unwrap()
+            .to_string()
+        };
+        let base = commit();
+        for (path, bytes, executable) in candidate.merge().candidate().unwrap().files() {
+            let path = f.source.join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(&path, bytes).unwrap();
+            fs::set_permissions(
+                path,
+                fs::Permissions::from_mode(if executable { 0o755 } else { 0o644 }),
+            )
+            .unwrap();
+        }
+        commit();
+        let issue = crate::external_connections::publication::test_issue_source(
+            &f.service, &f.session, project,
+        );
+        let mut allocation = NativePublicationAllocation::new(PublicationSelection {
+            project,
+            project_revision: f
+                .service
+                .project_catalog(&f.session)
+                .unwrap()
+                .project_revision,
+            issue_action: issue,
+            working_copy_id: "original".into(),
+            base_commit: base,
+            base_branch: "main".into(),
+            title: "Recorded implementation".into(),
+            body: "Local review".into(),
+        })
+        .unwrap();
+        let preview = allocation
+            .prepare(&f.service, &f.session)
+            .unwrap()
+            .commit()
+            .unwrap();
+        let request = HistoryRequest::PublicationChecks {
+            project,
+            original: preview.original,
+            check: selected(f).reference,
+        };
+        let before = f
+            .service
+            .store
+            .project_deletion_inventory(&project.to_string())
+            .unwrap();
+        let value = f
+            .service
+            .publish_external_history_with_blobs(
+                &f.session,
+                &request,
+                &f.blobs,
+                &VolumeCancellation::default(),
+                |v| v,
+            )
+            .unwrap();
+        let HistoryValue::PublicationChecks { evidence } = value else {
+            panic!("check evidence expected")
+        };
+        assert!(evidence.tree_matches);
+        assert_eq!(
+            evidence.native_check.result.outcome,
+            CheckCommandOutcome::ExitZero
+        );
+        for blocked in [
+            PublicationCheckBlocker::SyntheticCheckRuntime,
+            PublicationCheckBlocker::DescendantsUnverified,
+            PublicationCheckBlocker::WorkspaceUnreconciled,
+            PublicationCheckBlocker::CandidateUnvalidated,
+            PublicationCheckBlocker::PublicationReviewRequired,
+            PublicationCheckBlocker::PublicationApprovalRequired,
+            PublicationCheckBlocker::QualifiedPublicationRuntimeRequired,
+        ] {
+            assert!(evidence.blockers.contains(&blocked));
+        }
+        let after = f
+            .service
+            .store
+            .project_deletion_inventory(&project.to_string())
+            .unwrap();
+        assert_eq!(before, after);
+        fs::write(f.source.join("app.txt"), b"changed after review").unwrap();
+        let called = std::cell::Cell::new(false);
+        assert!(f
+            .service
+            .publish_external_history_with_blobs(
+                &f.session,
+                &request,
+                &f.blobs,
+                &VolumeCancellation::default(),
+                |_| called.set(true)
+            )
+            .is_err());
+        assert!(!called.get());
+    });
+}

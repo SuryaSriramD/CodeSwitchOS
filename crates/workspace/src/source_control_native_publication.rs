@@ -47,6 +47,78 @@ impl NativePublicationCapture {
     pub fn snapshot(&self) -> &PublicationSnapshot {
         &self.snapshot
     }
+    /// Compare every regular file's exact path, bytes and executable mode against
+    /// authenticated immutable merge data. A Git SHA is never a merge digest.
+    /// This read creates no check, approval or writer authority.
+    pub fn matches_merged_tree(&self, merged: &crate::MergedSnapshotTree) -> ScmResult<bool> {
+        self.matches_files(merged.files())
+    }
+    fn matches_files<'a>(
+        &self,
+        files: impl Iterator<Item = (&'a str, &'a [u8], bool)>,
+    ) -> ScmResult<bool> {
+        self.revalidate()?;
+        let deadline = Instant::now() + Duration::from_secs(10);
+        let mut expected = std::collections::BTreeMap::new();
+        let mut bytes = 0usize;
+        for (path, data, executable) in files {
+            check_deadline(deadline)?;
+            valid_path(path)?;
+            bytes = bytes.checked_add(data.len()).ok_or(ScmError::OutputLimit)?;
+            if expected.len() >= MAX_TREE_ENTRIES
+                || bytes > MAX_OBJECT_BYTES
+                || data.len() > MAX_BLOB_OBJECT
+                || expected.insert(path, (data, executable)).is_some()
+            {
+                return Err(ScmError::OutputLimit);
+            }
+        }
+        let repo = metadata::repository(&self.repository)?;
+        let tree_id = git2::Oid::from_str(&self.snapshot.tree).map_err(git)?;
+        let mut budget = ObjectBudget {
+            deadline,
+            bytes: 0,
+            entries: 0,
+            trees: 0,
+        };
+        preflight_tree(&repo, tree_id, &mut budget)?;
+        let mut pending = vec![(tree_id, String::new())];
+        let mut equal = true;
+        while let Some((id, prefix)) = pending.pop() {
+            check_deadline(deadline)?;
+            let tree = repo.find_tree(id).map_err(git)?;
+            // Empty nested Git trees have no equivalent in the regular-file codec.
+            if !prefix.is_empty() && tree.is_empty() {
+                return Err(unsupported());
+            }
+            for entry in tree.iter() {
+                check_deadline(deadline)?;
+                let name = text(entry.name_bytes())?;
+                let path = if prefix.is_empty() {
+                    name
+                } else {
+                    format!("{prefix}/{name}")
+                };
+                match entry.filemode() {
+                    0o040000 => pending.push((entry.id(), path)),
+                    0o100644 | 0o100755 => {
+                        let blob = repo.find_blob(entry.id()).map_err(git)?;
+                        match expected.remove(path.as_str()) {
+                            Some((data, executable))
+                                if data == blob.content()
+                                    && executable == (entry.filemode() == 0o100755) => {}
+                            _ => equal = false,
+                        }
+                    }
+                    // Symlinks/submodules cannot silently become ordinary files.
+                    _ => return Err(unsupported()),
+                }
+            }
+        }
+        check_deadline(deadline)?;
+        self.revalidate()?;
+        Ok(equal && expected.is_empty())
+    }
     pub fn revalidate(&self) -> ScmResult<()> {
         let current =
             NativeGitRead.capture_publication(&self.repository, &self.snapshot.base_commit)?;
@@ -399,6 +471,33 @@ mod tests {
             capture.snapshot().files[0].new_blob
         );
         capture.revalidate().unwrap();
+    }
+    #[test]
+    fn complete_tree_equality_rejects_unrelated_files_bytes_modes_and_stale_head() {
+        let directory = tempfile::tempdir().unwrap();
+        let repo = git2::Repository::init(directory.path()).unwrap();
+        let base = commit(&repo, directory.path(), b"before\n");
+        commit(&repo, directory.path(), b"after\n");
+        let repository = NativeGitRead.open(directory.path()).unwrap();
+        let capture = NativeGitRead
+            .capture_publication(&repository, &base)
+            .unwrap();
+        let exact = [("file.txt", b"after\n".as_slice(), false)];
+        assert!(capture.matches_files(exact.into_iter()).unwrap());
+        for files in [
+            vec![],
+            vec![("other.txt", b"after\n".as_slice(), false)],
+            vec![("file.txt", b"wrong\n".as_slice(), false)],
+            vec![("file.txt", b"after\n".as_slice(), true)],
+            vec![
+                ("file.txt", b"after\n".as_slice(), false),
+                ("extra", b"".as_slice(), false),
+            ],
+        ] {
+            assert!(!capture.matches_files(files.into_iter()).unwrap());
+        }
+        commit(&repo, directory.path(), b"later\n");
+        assert!(capture.matches_files(exact.into_iter()).is_err());
     }
     #[test]
     fn historical_object_limits_refuse_before_libgit2_diff_expansion() {

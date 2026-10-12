@@ -30,13 +30,19 @@ pub enum HistoryRequest {
         project: Uuid,
         original: Uuid,
     },
+    PublicationChecks {
+        project: Uuid,
+        original: Uuid,
+        check: crate::integration_check_evidence::NativeCheckEvidenceRef,
+    },
 }
 impl HistoryRequest {
     pub fn project(&self) -> Uuid {
         match self {
             Self::Page { project, .. }
             | Self::Action { project, .. }
-            | Self::Publication { project, .. } => *project,
+            | Self::Publication { project, .. }
+            | Self::PublicationChecks { project, .. } => *project,
         }
     }
     pub fn validate(&self) -> Result<()> {
@@ -63,8 +69,15 @@ impl HistoryRequest {
                     return Err(unavailable());
                 }
             }
-            Self::Action { original, .. } | Self::Publication { original, .. }
+            Self::Action { original, .. }
+            | Self::Publication { original, .. }
+            | Self::PublicationChecks { original, .. }
                 if original.is_nil() =>
+            {
+                return Err(unavailable())
+            }
+            Self::PublicationChecks { project, check, .. }
+                if *project != check.project_id || check.batch_id.is_nil() =>
             {
                 return Err(unavailable())
             }
@@ -102,8 +115,46 @@ pub enum HistoryValue {
     Publication {
         preview: Box<super::publication::PublicationPreview>,
     },
+    PublicationChecks {
+        evidence: Box<super::publication_checks::PublicationCheckEvidence>,
+    },
 }
 impl CoordinatorService {
+    pub fn publish_external_history_with_blobs<T>(
+        &self,
+        core: &CoreSession,
+        request: &HistoryRequest,
+        blobs: &codeswitch_storage::BlobStore,
+        stop: &codeswitch_workspace::VolumeCancellation,
+        publish: impl FnOnce(HistoryValue) -> T,
+    ) -> Result<T> {
+        request.validate()?;
+        if let HistoryRequest::PublicationChecks {
+            project,
+            original,
+            check,
+        } = request
+        {
+            super::publication_checks::publish(
+                self,
+                core,
+                blobs,
+                stop,
+                super::publication_checks::Selection {
+                    project: *project,
+                    original: *original,
+                    check,
+                },
+                |evidence| {
+                    publish(HistoryValue::PublicationChecks {
+                        evidence: Box::new(evidence),
+                    })
+                },
+            )
+        } else {
+            self.publish_external_history(core, request, publish)
+        }
+    }
     /// The callback may only commit the original bounded response slot. It must
     /// not wait, execute native effects, reenter Store, or invoke/drop a waker.
     /// The actual Store guard remains held through that one publication.
@@ -129,6 +180,7 @@ impl CoordinatorService {
             failure: record.failure,
         };
         let value = match request {
+            HistoryRequest::PublicationChecks { .. } => return Err(unavailable()),
             HistoryRequest::Page {
                 after,
                 upper_bound,

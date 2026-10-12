@@ -1,3 +1,4 @@
+import { GithubPublicationChecks } from "./GithubPublicationChecks";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { CoordinatorApi, GithubPublicationPreview } from "@codeswitchos/shared";
 import { publicationOwner } from "./github-publication-owner";
@@ -38,7 +39,7 @@ export function GithubPublication({ api, browser, project, issueAction }: { api:
       <button className="button" disabled={!available || owner.pending || !project || !issueAction || !workingCopyId}>Save local publication preview</button>
     </form>
     {owner.pending && <p role="status">Capturing the original local changes…</p>}{owner.failure && <p role="alert">{owner.failure}</p>}
-    {owner.preview && <PublicationPreview preview={owner.preview} />}
+    {owner.preview && <><PublicationPreview preview={owner.preview} /><GithubPublicationChecks api={api} browser={browser} preview={owner.preview} /></>}
     <div className="workspace-section-actions"><button className="button secondary" disabled={!available || owner.refreshing} onClick={() => { void owner.refresh(); }}>Refresh active publication previews</button></div>
     <form onSubmit={event => { event.preventDefault(); if (project) void history.select({ kind: "publication", project: project.id, original: recovery }); }}>
       <label>Saved workflow ID<input value={recovery} onChange={e => setRecovery(e.target.value)} pattern="[0-9a-f-]{36}" required /></label><button className="button secondary" disabled={!available || !project || history.pending}>Read saved publication preview</button>

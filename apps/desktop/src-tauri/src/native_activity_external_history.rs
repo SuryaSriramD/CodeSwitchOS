@@ -285,31 +285,39 @@ impl Task {
         self.store_started.store(true, Ordering::Release);
         resources
             .service()
-            .publish_external_history(resources.session(), &self.request, |value| {
-                let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
-                let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
-                self.exact(&inner)?;
-                if self.stopped.load(Ordering::Acquire)
-                    || inner.capture.is_some()
-                    || slot.returned
-                    || !inner
-                        .resources
-                        .get(&(Family::ExternalHistory, self.original))
-                        .is_some_and(|r| Arc::ptr_eq(r, resources))
-                {
-                    return Err(UNAVAILABLE.into());
-                }
-                next(&mut inner)?;
-                inner
-                    .entries
-                    .get_mut(&(Family::ExternalHistory, self.original))
-                    .ok_or(UNAVAILABLE)?
-                    .state = State::ReturnedRecoveryRequired;
-                slot.published = true;
-                slot.returned = true;
-                slot.result = Some(Ok(value));
-                Ok(())
-            })
+            .publish_external_history_with_blobs(
+                resources.session(),
+                &self.request,
+                resources.blobs(),
+                &codeswitch_workspace::VolumeCancellation::from_shared_flag(Arc::clone(
+                    &self.stopped,
+                )),
+                |value| {
+                    let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
+                    let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+                    self.exact(&inner)?;
+                    if self.stopped.load(Ordering::Acquire)
+                        || inner.capture.is_some()
+                        || slot.returned
+                        || !inner
+                            .resources
+                            .get(&(Family::ExternalHistory, self.original))
+                            .is_some_and(|r| Arc::ptr_eq(r, resources))
+                    {
+                        return Err(UNAVAILABLE.into());
+                    }
+                    next(&mut inner)?;
+                    inner
+                        .entries
+                        .get_mut(&(Family::ExternalHistory, self.original))
+                        .ok_or(UNAVAILABLE)?
+                        .state = State::ReturnedRecoveryRequired;
+                    slot.published = true;
+                    slot.returned = true;
+                    slot.result = Some(Ok(value));
+                    Ok(())
+                },
+            )
             .map_err(|_| UNAVAILABLE)?
     }
     fn close_stopped_preparation(&self) -> Result<bool> {
