@@ -210,3 +210,84 @@ fn original_copy_intent_replacement_fences_the_next_actual_chunk() {
         "recoveryRequired"
     );
 }
+
+#[test]
+fn actual_copy_baseline_and_catalogue_close_a_later_native_namespace_cut() {
+    let f = Fixture::new();
+    std::fs::write(f.source.join("large.bin"), b"small exact baseline").unwrap();
+    f.create().unwrap();
+    let owner = f.owner();
+    let held = owner.lock().unwrap();
+    let key = format!(
+        "project.agent-baseline.v1.{}.{}",
+        f.project,
+        held.baseline.snapshot().id()
+    );
+    let original = f
+        .service
+        .store
+        .authenticated_latest_projection(&key)
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        original.ownership,
+        codeswitch_storage::InventoryOwnership::project(f.project.to_string())
+    );
+    let chunks = original.projection["chunks"].as_array().unwrap();
+    assert!(!chunks.is_empty());
+    for (index, digest) in chunks.iter().enumerate() {
+        let name = format!("{key}.chunk.{index}.{}", digest.as_str().unwrap());
+        let chunk = f
+            .service
+            .store
+            .authenticated_latest_projection(&name)
+            .unwrap()
+            .unwrap();
+        assert_eq!(chunk.ownership, original.ownership);
+    }
+    let catalogue = f
+        .service
+        .store
+        .authenticated_latest_projection(COPIES)
+        .unwrap()
+        .unwrap();
+    assert!(catalogue.ownership.application && catalogue.ownership.projects.is_empty());
+    let gate = f.service.store.dispatch_guard().unwrap();
+    // Later catalogue updates do not reinterpret or replace the exact native
+    // intent recipe retained by the physical materializer.
+    f.service
+        .store
+        .validate_guarded_commit_witness(&gate, held.intent_witness.as_ref().unwrap())
+        .unwrap();
+    f.service
+        .store
+        .validate_guarded_commit_witness(&gate, held.ready_witness.as_ref().unwrap())
+        .unwrap();
+    drop(held);
+    let mut census = f
+        .service
+        .store
+        .begin_native_namespace_census_with_dispatch(
+            &gate,
+            codeswitch_storage::NativeNamespaceSelection::LearningMemoryControl {
+                project: f.project,
+                proposal: Uuid::new_v4(),
+            },
+            Uuid::new_v4(),
+        )
+        .unwrap();
+    for _ in 0..5000 {
+        if census.progress().unwrap().complete {
+            break;
+        }
+        let before = census.progress().unwrap();
+        f.service
+            .store
+            .advance_native_namespace_census_with_dispatch(&gate, &mut census)
+            .unwrap_or_else(|error| panic!("actual copy census failed after {before:?}: {error}"));
+    }
+    let complete = census.progress().unwrap();
+    assert!(complete.complete && !complete.interrupted);
+    assert!(complete.original_records > 0 && complete.physical_rows > 0);
+    assert_eq!(complete.namespace_writes, 0);
+}

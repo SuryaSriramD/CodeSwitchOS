@@ -1,0 +1,9 @@
+# Working-copy ownership repair after native123
+
+Native123 memory-control and repeated-promotion cold namespace proofs stopped on storage integrity. The actual evaluation materializer still published baseline chunks, the baseline manifest, and the shared managed-copy catalogue through non-inventoried commits. The reverse physical namespace scan correctly refuses these survivors.
+
+Fresh baseline writes now carry project inventory; fresh shared catalogue/original/revision-only event carry application inventory. The materializer retains the exact inventoried original witness. Existing original bytes, legacy witness observations, copy identity, lifecycle guards and resource fences are unchanged; no legacy record is retroactively adopted and no physical cleanup qualification is claimed. The actual-copy regression requires a complete bounded cold namespace census after materialization. A second regression requires original legacy evidence and its original witness to survive a later native inventoried update.
+
+The raw-currentness fixture previously executed `UPDATE value_json=value_json` through a second SQLite connection. A two-connection WAL experiment with SQLite 3.54.0 showed one affected row but unchanged `data_version`; changing serialized bytes advanced it. The fixture now appends JSON whitespace, asserts real byte change and identical parsed content, then retains both original current-proof and no-repair refusal assertions.
+
+Source review: Storage specialist found no blocker in exact attribution, original witness recipes, census scope or real-byte drift. Rustfmt and diff whitespace checks pass. Cargo/native execution remains centralized and has not been run for this checkpoint. Required focused scopes: `working_copy::materialization::tests`, `working_copy::lifecycle_tests`, `learning_evaluation::tests::memory_controls`, `learning_evaluation::tests::context_delivery`. Existing native123 failures remain historical evidence.

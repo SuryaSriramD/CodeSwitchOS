@@ -596,12 +596,13 @@ fn store_baseline_with_original_lifecycle(
         {
             service
                 .store
-                .commit_guarded_with_dispatch(
+                .commit_with_inventory_with_dispatch(
                     &gate,
                     &chunk_key,
                     0,
                     &Uuid::new_v4().to_string(),
                     &serde_json::json!({"data":STANDARD.encode(chunk)}),
+                    &[],
                     &[],
                     &[
                         ProjectionGuard {
@@ -610,6 +611,7 @@ fn store_baseline_with_original_lifecycle(
                         },
                         lifecycle.projection_guard.clone(),
                     ],
+                    &codeswitch_storage::CommitInventory::project(&project_id.to_string(), 0),
                 )
                 .map_err(persist)?;
         }
@@ -626,7 +628,7 @@ fn store_baseline_with_original_lifecycle(
         .map_err(persist)?
         .is_none()
     {
-        service.store.commit_guarded_with_dispatch(&gate,&key,0,&Uuid::new_v4().to_string(),&serde_json::json!({"schema":1,"byteLength":bytes.len(),"sha256":format!("{:x}",Sha256::digest(&bytes)),"chunks":chunks}),&[],&[ProjectionGuard{key:crate::execution::KEY.into(),expected_revision:revision}, lifecycle.projection_guard.clone()]).map_err(persist)?;
+        service.store.commit_with_inventory_with_dispatch(&gate,&key,0,&Uuid::new_v4().to_string(),&serde_json::json!({"schema":1,"byteLength":bytes.len(),"sha256":format!("{:x}",Sha256::digest(&bytes)),"chunks":chunks}),&[],&[],&[ProjectionGuard{key:crate::execution::KEY.into(),expected_revision:revision}, lifecycle.projection_guard.clone()],&codeswitch_storage::CommitInventory::project(&project_id.to_string(), 0)).map_err(persist)?;
     }
     Ok(())
 }
@@ -749,16 +751,19 @@ fn update_copies_with_dispatch(
         serde_json::json!({"revision":catalog.revision}),
     )];
     let command = command.to_string();
+    let inventory = copy_catalogue_inventory();
     let result = service
         .store
-        .commit_guarded_with_dispatch(
+        .commit_with_inventory_with_dispatch(
             gate,
             COPIES,
             expected,
             &command,
             &projection,
             &events,
+            &[],
             &guards,
+            &inventory,
         )
         .map_err(persist)?;
     if result.duplicate {
@@ -768,7 +773,7 @@ fn update_copies_with_dispatch(
     }
     service
         .store
-        .observe_guarded_commit_with_dispatch(
+        .observe_inventoried_commit_with_dispatch(
             gate,
             COPIES,
             expected,
@@ -776,8 +781,29 @@ fn update_copies_with_dispatch(
             &projection,
             &events,
             &guards,
+            &inventory,
         )
         .map_err(persist)
+}
+
+// The shared catalogue and its revision-only event use application ownership.
+// This protects retained records for every project without truncating the
+// owner list to the inventory project limit. Baseline bodies remain separately
+// project-owned; this aggregate does not certify physical copy cleanup.
+fn copy_catalogue_inventory() -> codeswitch_storage::CommitInventory {
+    let shared = codeswitch_storage::InventoryAttribution {
+        ownership: codeswitch_storage::InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        resources: vec![],
+    };
+    codeswitch_storage::CommitInventory {
+        primary: shared.clone(),
+        command: shared.clone(),
+        companions: Default::default(),
+        events: vec![shared],
+    }
 }
 
 // Compare every affected project, including removals or ownership changes.

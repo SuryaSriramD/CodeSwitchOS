@@ -196,11 +196,36 @@ fn new_evaluation_saves_keep_current_owned_resource_evidence_and_refuse_raw_base
         codeswitch_storage::InventoryOwnership::project(f.project.to_string())
     );
     let db = context_delivery::db(&f);
-    db.execute(
-        "UPDATE projections SET value_json=value_json WHERE projection_key=?1",
-        [key(f.project)],
-    )
-    .unwrap();
+    let before: String = db
+        .query_row(
+            "SELECT value_json FROM projections WHERE projection_key=?1",
+            [key(f.project)],
+            |row| row.get(0),
+        )
+        .unwrap();
+    // SQLite may optimize UPDATE value_json=value_json without writing a page
+    // or advancing data_version. Change actual bytes while preserving the JSON
+    // value so this tests raw-source drift independently of semantic mismatch.
+    assert_eq!(
+        db.execute(
+            "UPDATE projections SET value_json=value_json || ' ' WHERE projection_key=?1",
+            [key(f.project)],
+        )
+        .unwrap(),
+        1
+    );
+    let after: String = db
+        .query_row(
+            "SELECT value_json FROM projections WHERE projection_key=?1",
+            [key(f.project)],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_ne!(before, after);
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&before).unwrap(),
+        serde_json::from_str::<serde_json::Value>(&after).unwrap()
+    );
     assert!(f
         .service
         .store
