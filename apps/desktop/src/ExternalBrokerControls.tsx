@@ -65,7 +65,7 @@ export function ExternalBrokerControls({api,browser,consent}:{api:CoordinatorApi
         <button className="button secondary" disabled={!ready||action.phase!=="prepared"||action.stopped||cache.attempted.has(action.original)||!cache.selections.has(action.original)} onClick={()=>submitRead(row,action)}>Send prepared read</button>
         <button className="button secondary" onClick={()=>stop(row,action)}>{action.stopped?"Request read Stop again":"Stop read"}</button>
       </div>)}
-      <p className="fine-print">Worker joins: starter {row.starterJoined?"observed":"pending"}; session {row.sdkJoined?"observed":"pending"}. Original outcome history remains separate from live execution authority.</p>
+      <p className="fine-print">{row.sdkJoined?"The original session has ended. Check any reads with an uncertain outcome.":row.stopped?"Stop has been requested. Refresh this session to check pending reads.":"Refresh this session to check the progress of its reads."}</p>
     </article>;})}
   </section>;
 }
