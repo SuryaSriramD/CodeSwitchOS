@@ -505,3 +505,12 @@ mod projection_resource_tests;
 
 #[path = "ordinary_archive_census_controls_tests.rs"]
 mod control_tests;
+
+#[path = "ordinary_archive_census_adapters_tests.rs"]
+mod adapter_tests;
+
+#[path = "ordinary_archive_census_requests_tests.rs"]
+mod request_relation_tests;
+
+#[path = "ordinary_archive_census_recovery_tests.rs"]
+mod recovery_tests;

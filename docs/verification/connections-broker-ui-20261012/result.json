@@ -1,0 +1,35 @@
+{
+  "scope": "Frontend broker controls only; no native compilation, activation or installed qualification is covered",
+  "sourceBase": "a306ba75fe36ef78c677b60d31019e3c28ef4b60",
+  "sourceFiles": {
+    "apps/desktop/src/external-broker-api.ts": "d87b0034d52f0f93735fee1d55cf4a309846e0a03c4375b7d14b0b75897f7fcd",
+    "apps/desktop/src/external-broker-api.test.ts": "5d9870fbc467d9de006910a6f6a58dbcb0e7d3199074d941bdf1a974eb7b9f51",
+    "apps/desktop/src/ExternalBrokerControls.tsx": "ddc7770805b145f6a23926b83dd8066ff32a809de198b24555be2a27e99478b8",
+    "apps/desktop/src/ExternalBrokerControls.test.tsx": "59776713fe103d2f6da4dcf0ae6ec157a91df3cd9df82162726cae176370bb8b",
+    "apps/desktop/src/ExternalProjectConsent.tsx": "4bd2edf09276c05004cc73ee9242053f1f3687afd808c2bbd49064ccc3458ef3",
+    "apps/desktop/src/api.ts": "e354fb22b45585b8b294c831f67c3cd7df9fc707ce937025eca4353de83da390",
+    "apps/desktop/src/demo.ts": "e2b340677e61aa2c7c0319d20d3db30bfe3449d41f8fc1ecdef7cc832c152ac2",
+    "packages/shared/src/index.ts": "f83f492087f7891db76fcee3e4b7467fe2318edc732ef325c83b71b569437d78",
+    "packages/shared/src/external-broker.ts": "7a03b401dd1a2912801e2e08248c063de37f23c5d0941e14d941ac02af45aebb"
+  },
+  "frontend": {
+    "command": "vitest run --root apps/desktop --maxWorkers=1 --no-file-parallelism src/external-broker-api.test.ts src/ExternalBrokerControls.test.tsx src/external-consent-api.test.ts src/ExternalProjectConsent.test.tsx src/ExternalCredentialSetup.test.tsx src/Connections.test.tsx",
+    "exitCode": 0,
+    "filesPassed": 6,
+    "testsPassed": 39,
+    "durationSeconds": 21.02
+  },
+  "typecheck": {
+    "command": "tsc --noEmit --project apps/desktop/tsconfig.json",
+    "exitCode": 0
+  },
+  "priorFailedRun": "initial-run.json",
+  "notRun": [
+    "native SDK compilation and Rust 1.88 qualification (central integration lead owns it)",
+    "positive installed Keychain/consent/qualified broker journey",
+    "remote tool calls",
+    "restored action history/result desktop reader",
+    "GitHub remote publication workflow",
+    "local beta and public distribution acceptance"
+  ]
+}

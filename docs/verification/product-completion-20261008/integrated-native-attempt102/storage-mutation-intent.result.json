@@ -1,0 +1,27 @@
+{
+  "name": "storage-mutation-intent",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "frozen_content_intent_preserves_manifest_original_without_live_digest",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-11T20:46:01.212Z",
+  "finishedAt": "2026-10-11T20:46:04.041Z",
+  "durationMs": 2828,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "982d5f27b94b837e9102c545fd655b07a81baf53bf51e4fb509bba30de6c7b42",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

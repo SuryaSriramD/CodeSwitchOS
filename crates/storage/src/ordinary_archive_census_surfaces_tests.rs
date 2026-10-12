@@ -46,12 +46,27 @@ fn actual_driver_publishes_fixed_intent_and_finishes_all_three_surfaces_with_blo
     );
     assert!(run.record.as_ref().unwrap().surface_page.is_none());
     assert_eq!(run.progress().command_surface_rows, 0);
+    let mut publications = 0;
+    let mut observed_rows = 0;
+    let mut saw_batch = false;
     for _ in 0..4096 {
         if run.progress().phase == ArchiveSourceCensusPhase::CommandSurfacesCollected {
             break;
         }
+        let prior_rows = run.progress().command_surface_rows;
         f.step(&mut run).unwrap();
+        let rows = run.progress().command_surface_rows - prior_rows;
+        assert!(rows <= 8, "each publication retains a bounded row batch");
+        saw_batch |= rows > 1;
+        observed_rows += rows;
+        publications += 1;
     }
+    assert!(
+        saw_batch,
+        "the actual driver must coalesce native control writes"
+    );
+    assert!(publications < observed_rows);
+    assert_eq!(observed_rows, run.progress().command_surface_rows);
     assert_eq!(
         run.progress().phase,
         ArchiveSourceCensusPhase::CommandSurfacesCollected

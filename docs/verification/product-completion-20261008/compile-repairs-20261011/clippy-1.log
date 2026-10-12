@@ -1,0 +1,54 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.49s
+Private runner staged: b8d122b9eec76196344c38019693beb41ac63c7f2caa93a1f7f48a85f22f7c15
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error: used `assert_eq!` with a literal bool
+   --> crates/orchestrator/src/external_connections_setup_tests.rs:176:5
+    |
+176 |     assert_eq!(result.unwrap(), true);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#bool_assert_comparison
+    = note: `-D clippy::bool-assert-comparison` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::bool_assert_comparison)]`
+help: replace it with `assert!(..)`
+    |
+176 -     assert_eq!(result.unwrap(), true);
+176 +     assert!(result.unwrap());
+    |
+
+error: could not compile `codeswitch-orchestrator` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: manual implementation of a no-op waker
+   --> apps/desktop/src-tauri/src/native_activity_scm_recovery_tests.rs:104:6
+    |
+104 | impl Wake for Noop {
+    |      ^^^^
+    |
+    = help: use `std::task::Waker::noop()` instead
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#manual_noop_waker
+    = note: `-D clippy::manual-noop-waker` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_noop_waker)]`
+
+error: items after a test module
+   --> apps/desktop/src-tauri/src/source_control.rs:285:1
+    |
+285 |   mod tests {
+    |   ^^^^^^^^^
+...
+410 | / pub(crate) fn inspect_recovery_request(
+411 | |     resources: &crate::native_activity::resources::Resources,
+412 | |     request: &crate::native_activity::scm_recovery::Request,
+413 | |     registry: &owners::Registry,
+414 | | ) -> Result<Option<ScmOperation>, String> {
+    | |_________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#items_after_test_module
+    = note: `-D clippy::items-after-test-module` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::items_after_test_module)]`
+    = help: move the items to before the test module was defined
+
+error: could not compile `codeswitch-desktop` (lib test) due to 2 previous errors

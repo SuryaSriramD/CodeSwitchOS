@@ -60,6 +60,11 @@ pub(crate) mod project_capture;
 #[path = "native_activity_external_credential.rs"]
 pub(crate) mod external_credential;
 
+#[path = "native_activity_external_broker.rs"]
+pub(crate) mod external_broker;
+#[path = "native_activity_external_grant.rs"]
+pub(crate) mod external_grant;
+
 #[path = "native_activity_learning_review.rs"]
 pub(crate) mod learning_review;
 
@@ -70,7 +75,9 @@ type Result<T> = std::result::Result<T, String>;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Family {
     LearningReview,
+    ExternalBroker,
     ExternalCredentialSetup,
+    ExternalProjectGrant,
     CandidateRead,
     CandidateCreate,
     CandidateReview,
@@ -123,6 +130,8 @@ pub(crate) struct Entry {
 
 struct Inner {
     learning_review_tasks: BTreeMap<Uuid, Arc<learning_review::Task>>,
+    external_broker_tasks: BTreeMap<Uuid, Arc<external_broker::Task>>,
+    external_grant_tasks: BTreeMap<Uuid, Arc<external_grant::Task>>,
     external_credential_tasks: BTreeMap<Uuid, Arc<external_credential::Task>>,
     scm_reads: BTreeMap<Uuid, Arc<scm_read::Task>>,
     scm_recoveries: BTreeMap<Uuid, Arc<scm_recovery::Task>>,
@@ -155,6 +164,10 @@ struct Inner {
 /// This is not a global path map and has no serialized or restart constructor.
 pub(crate) struct NativeActivity {
     learning_review_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+    external_broker_controls:
+        Mutex<BTreeMap<Uuid, codeswitch_orchestrator::external_connections::broker::BrokerStop>>,
+    external_grant_controls:
+        Mutex<BTreeMap<Uuid, codeswitch_orchestrator::external_connections::grant::GrantStop>>,
     external_credential_controls:
         Mutex<BTreeMap<Uuid, codeswitch_orchestrator::external_connections::setup::SetupControl>>,
     inner: Mutex<Inner>,
@@ -190,9 +203,13 @@ impl NativeActivity {
     pub(crate) fn new() -> Arc<Self> {
         Arc::new(Self {
             learning_review_controls: Mutex::new(BTreeMap::new()),
+            external_broker_controls: Mutex::new(BTreeMap::new()),
+            external_grant_controls: Mutex::new(BTreeMap::new()),
             external_credential_controls: Mutex::new(BTreeMap::new()),
             inner: Mutex::new(Inner {
                 learning_review_tasks: BTreeMap::new(),
+                external_broker_tasks: BTreeMap::new(),
+                external_grant_tasks: BTreeMap::new(),
                 external_credential_tasks: BTreeMap::new(),
                 scm_reads: BTreeMap::new(),
                 scm_recoveries: BTreeMap::new(),
@@ -234,6 +251,13 @@ impl NativeActivity {
             || inner.capture.is_some()
             || inner.entries.len() >= LIMIT
             || inner.entries.contains_key(&(family, original))
+            || (family == Family::ExternalProjectGrant
+                && inner
+                    .entries
+                    .keys()
+                    .filter(|(f, _)| *f == Family::ExternalProjectGrant)
+                    .count()
+                    >= 32)
             || (family == Family::ExternalCredentialSetup
                 && inner
                     .entries
@@ -313,6 +337,7 @@ impl Ticket {
                 | Family::IdeService
                 | Family::ChatExport
                 | Family::ExternalCredentialSetup
+                | Family::ExternalProjectGrant
                 | Family::ProjectCapture
                 | Family::ManagedProbe
                 | Family::WorkspacePreparation
@@ -329,6 +354,7 @@ impl Ticket {
                     | Family::IdeService
                     | Family::ChatExport
                     | Family::ExternalCredentialSetup
+                    | Family::ExternalProjectGrant
                     | Family::ProjectCapture
                     | Family::ManagedProbe
                     | Family::Experiment

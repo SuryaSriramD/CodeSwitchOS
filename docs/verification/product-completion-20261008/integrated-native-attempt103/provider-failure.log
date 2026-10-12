@@ -1,0 +1,38 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::provider::failure::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.58s
+Private runner staged: ed5e9b2ca8b979b8ed931bd7829a1dab58bc8f6b46ee32c345590ec60833d63d
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 25s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 5 tests
+test direct_chat::provider::failure::settlement_tests::rate_event_identity_and_current_assistant_are_required ... ok
+test direct_chat::provider::failure::settlement_tests::settlement_and_stop_precede_structured_causes ... ok
+test direct_chat::provider::failure::tests::claude_billing_authentication_budget_and_subagent_errors_cannot_trigger_usage_failover ... ok
+test direct_chat::provider::failure::tests::claude_requires_correlated_typed_rejection_and_failed_terminal_result ... ok
+test direct_chat::provider::failure::tests::codex_classifies_only_typed_codes_and_never_promotes_http_or_text_to_exhaustion ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1348 filtered out; finished in 0.00s
+

@@ -1,6 +1,8 @@
 //! One bounded publication owns every primary record receipt and discovery
 //! locator. A subordinate receipt is historical evidence, never Fresh.
 use super::*;
+#[path = "ordinary_archive_census_publication.rs"]
+pub(super) mod census;
 use std::collections::{BTreeMap, BTreeSet};
 
 #[path = "ordinary_archive_authority.rs"]
@@ -23,9 +25,9 @@ pub use domain_origins::{
     ArchiveRequestDomain,
 };
 #[path = "ordinary_archive_blob_intent.rs"]
-mod blob_intent;
+pub(super) mod blob_intent;
 #[path = "ordinary_archive_mutation_blob_intent.rs"]
-mod mutation_blob_intent;
+pub(super) mod mutation_blob_intent;
 #[path = "ordinary_archive_settlement.rs"]
 mod settlement;
 pub use settlement::ArchiveWriterSettlementIntent;

@@ -15,6 +15,16 @@ pub struct GithubReadConfiguration {
     repository: String,
     digest: String,
 }
+/// Digest of the closed native policy, independent of any remote MCP catalog.
+pub fn adapter_digest() -> String {
+    format!(
+        "{:x}",
+        Sha256::digest(
+            serde_json::to_vec(&(CODEC, ADAPTER, ENDPOINT))
+                .expect("fixed native strings serialize")
+        )
+    )
+}
 impl GithubReadConfiguration {
     pub fn for_repository(owner: &str, repository: &str) -> Result<Self> {
         if owner.is_empty()

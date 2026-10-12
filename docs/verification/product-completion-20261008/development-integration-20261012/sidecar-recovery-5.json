@@ -1,0 +1,11 @@
+{
+  "recordedAt": "2026-10-12T10:45:13.279089+00:00",
+  "source": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/.git/objects/pack/._pack-1e214b6caed7fb212a7e18c9c1c871c2b195693a.idx",
+  "preservedAt": "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/.git/codex-sidecar-recovery-20261011/pack-1e214b6caed7fb212a7e18c9c1c871c2b195693a.idx.appledouble",
+  "size": 4096,
+  "magic": "0005160700020000",
+  "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+  "realIndexExistedAtQuarantine": true,
+  "realIndexModified": false,
+  "reason": "Git mistakes ExFAT AppleDouble metadata sidecar for a pack index; retained exact sidecar, untouched real pack/index."
+}

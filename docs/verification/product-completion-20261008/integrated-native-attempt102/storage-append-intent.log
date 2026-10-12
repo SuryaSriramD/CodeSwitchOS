@@ -1,0 +1,41 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "append_intent_census_reader_authenticates_native_recipe_expected_refs_and_missing_original",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.59s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 1 test
+test ordinary_archive::migration::bodies::blockers::tests::append_tests::append_intent_census_reader_authenticates_native_recipe_expected_refs_and_missing_original ... FAILED
+
+failures:
+
+---- ordinary_archive::migration::bodies::blockers::tests::append_tests::append_intent_census_reader_authenticates_native_recipe_expected_refs_and_missing_original stdout ----
+
+thread 'ordinary_archive::migration::bodies::blockers::tests::append_tests::append_intent_census_reader_authenticates_native_recipe_expected_refs_and_missing_original' (4619660) panicked at crates/storage/src/ordinary_archive_append_tests.rs:701:6:
+called `Result::unwrap()` on an `Err` value: SqliteFailure(Error { code: ConstraintViolation, extended_code: 787 }, Some("FOREIGN KEY constraint failed"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ordinary_archive::migration::bodies::blockers::tests::append_tests::append_intent_census_reader_authenticates_native_recipe_expected_refs_and_missing_original
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 828 filtered out; finished in 0.52s
+
+error: test failed, to rerun pass `-p codeswitch-storage --lib`

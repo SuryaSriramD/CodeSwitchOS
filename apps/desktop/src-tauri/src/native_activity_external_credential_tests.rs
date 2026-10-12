@@ -122,3 +122,88 @@ fn collection_and_capacity_refuse_before_backend_extraction() {
     .is_err());
     drop(collection);
 }
+
+#[test]
+fn actual_effect_sources_stay_locked_while_negative_stop_remains_available() {
+    let f = Fixture::new();
+    let activity = NativeActivity::new();
+    let runtime = f.runtime();
+    let view = prepare(&activity, configuration(), || Ok(Arc::clone(&runtime))).unwrap();
+    let original = task(&activity, view.original).unwrap();
+    let (entered, entered_rx) = mpsc::channel();
+    let (release, release_rx) = mpsc::channel();
+    let held = Arc::clone(&original);
+    let worker = std::thread::spawn(move || {
+        let runtime = held.runtime.upgrade().unwrap();
+        let runtime = runtime.lock().unwrap();
+        let mut setup = held.setup.lock().unwrap();
+        let permit = setup.begin_entry().unwrap();
+        setup
+            .retain_entry(
+                permit
+                    .enter(zeroize::Zeroizing::new(b"synthetic_token".to_vec()))
+                    .unwrap(),
+            )
+            .unwrap();
+        let submission = setup.prepare_native_submission().unwrap();
+        let activity = held.activity.upgrade().unwrap();
+        let inner = activity.inner.try_lock().unwrap();
+        held.validate_sources(&runtime, &inner).unwrap();
+        entered.send(()).unwrap();
+        release_rx.recv().unwrap();
+        drop(submission); // No OS call; a dropped submission cannot be prepared again.
+        assert!(setup.prepare_native_submission().is_err());
+    });
+    entered_rx
+        .recv_timeout(std::time::Duration::from_secs(5))
+        .unwrap();
+    assert!(runtime.try_lock().is_err());
+    assert!(activity.inner.try_lock().is_err());
+    let (stopped, stopped_rx) = mpsc::channel();
+    let controller = Arc::clone(&activity);
+    let control =
+        std::thread::spawn(move || stopped.send(stop(&controller, view.original)).unwrap());
+    let outcome = stopped_rx.recv_timeout(std::time::Duration::from_secs(5));
+    release.send(()).unwrap();
+    worker.join().unwrap();
+    control.join().unwrap();
+    assert!(outcome.unwrap().is_ok());
+    assert!(original.view().stopped);
+}
+
+#[test]
+fn native_submission_refuses_ledger_contention_without_wait_or_os_call() {
+    let f = Fixture::new();
+    let activity = NativeActivity::new();
+    let runtime = f.runtime();
+    let view = prepare(&activity, configuration(), || Ok(Arc::clone(&runtime))).unwrap();
+    let original = task(&activity, view.original).unwrap();
+    {
+        let mut setup = original.setup.lock().unwrap();
+        let permit = setup.begin_entry().unwrap();
+        setup
+            .retain_entry(
+                permit
+                    .enter(zeroize::Zeroizing::new(b"synthetic_token".to_vec()))
+                    .unwrap(),
+            )
+            .unwrap();
+    }
+    let ledger = activity.lock().unwrap();
+    let held = Arc::clone(&original);
+    let (send, receive) = mpsc::channel();
+    let worker =
+        std::thread::spawn(move || send.send(held.add_native_credential().is_err()).unwrap());
+    let result = receive.recv_timeout(std::time::Duration::from_secs(5));
+    drop(ledger);
+    worker.join().unwrap();
+    assert!(result.unwrap());
+    assert_eq!(original.control.phase(), SetupPhase::NativeAttempted);
+    assert!(original
+        .setup
+        .lock()
+        .unwrap()
+        .prepare_native_submission()
+        .is_err());
+    assert!(original.setup.lock().unwrap().register().is_err());
+}

@@ -1,0 +1,55 @@
+{
+  "name": "clippy",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "scope": "Strict Rust workspace lint checks",
+  "status": "failed",
+  "startedAt": "2026-10-12T10:31:09.512Z",
+  "finishedAt": "2026-10-12T10:31:55.056Z",
+  "recordedAt": "2026-10-12T10:31:55.056Z",
+  "durationMs": 45544,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "hostBefore": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      3.99462890625,
+      3.68505859375,
+      3.63671875
+    ],
+    "freeMemoryBytes": 128401408,
+    "totalMemoryBytes": 25769803776
+  },
+  "hostAfter": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      4.03857421875,
+      3.7421875,
+      3.66015625
+    ],
+    "freeMemoryBytes": 978468864,
+    "totalMemoryBytes": 25769803776
+  },
+  "evidence": [
+    {
+      "path": "docs/verification/product-completion-20261008/development-mcp-compile1/clippy.log",
+      "sha256": "790119c2634e80420a05bd21856b8f50a9cd312725a4b24eb5677eb53796d493"
+    }
+  ],
+  "reason": "Command did not exit successfully; inspect the retained log."
+}

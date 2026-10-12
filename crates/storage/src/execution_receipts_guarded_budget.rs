@@ -42,6 +42,30 @@ pub(crate) fn charge_inventoried_fixed(
     archive_exclusion::charge_private(c, name, command, true, charge)
 }
 
+/// Presence of any exact original/public/private evidence prevents an optional
+/// fixed native reader from treating partial deletion as a never-created row.
+/// False is only absence of these locators, never an unused-request proof.
+pub(crate) fn fixed_original_evidence_present(
+    c: &Connection,
+    name: &str,
+    command: &str,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<bool> {
+    charge(2048)?;
+    let receipt = receipt_command(command);
+    let footprint_command = footprint::command(command);
+    let footprint_key = footprint::key(command);
+    let content_command = content_command(command);
+    let content_key = content_key(command);
+    let present: bool = c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM commands WHERE command_id IN (?1,?3,?4,?6)) OR EXISTS(SELECT 1 FROM projections WHERE projection_key IN (?2,?5,?7)) OR EXISTS(SELECT 1 FROM data_inventory_records WHERE (record_kind='command' AND record_id IN (?1,?3,?4,?6)) OR (record_kind='projection' AND record_id IN (?2,?5,?7))) OR EXISTS(SELECT 1 FROM data_inventory_commits WHERE command_id IN (?1,?3,?4,?6)) OR EXISTS(SELECT 1 FROM data_inventory_references WHERE (record_kind='command' AND record_id IN (?1,?3,?4,?6)) OR (record_kind='projection' AND record_id IN (?2,?5,?7)))",
+        params![command, name, receipt, footprint_command, footprint_key, content_command, content_key],
+        |r| r.get(0),
+    )?;
+    charge(0)?;
+    Ok(present)
+}
+
 #[cfg(test)]
 #[path = "execution_receipts_guarded_budget_tests.rs"]
 mod tests;

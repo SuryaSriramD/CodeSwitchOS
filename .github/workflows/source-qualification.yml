@@ -1,0 +1,113 @@
+name: Source qualification
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-qualification-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: ${{ matrix.scope }} / macOS arm64
+    runs-on: macos-15
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scope: application
+            suites: packaging,typecheck,frontend,ide-services,build
+            rust: '1.98.1'
+          - scope: native
+            suites: format,clippy,native
+            rust: '1.98.1'
+          - scope: minimum-rust
+            suites: msrv
+            rust: '1.88.0'
+    env:
+      CARGO_BUILD_JOBS: '1'
+      RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
+      EVIDENCE_DIR: docs/verification/ci-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.scope }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '25.5.0'
+          package-manager-cache: false
+      - name: Prepare exact tools and locked dependencies
+        run: |
+          test "$(uname -m)" = arm64
+          npm install --global --ignore-scripts pnpm@11.19.0
+          test "$(pnpm --version)" = 11.19.0
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt --component clippy
+          pnpm install --frozen-lockfile
+          node scripts/prepare-ide-services.mjs
+      - name: Run source qualification
+        env:
+          SUITES: ${{ matrix.suites }}
+        run: node scripts/qualification-run.mjs --output "$EVIDENCE_DIR" --suites "$SUITES"
+      - name: Preserve passed, failed and incomplete evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: source-${{ matrix.scope }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.EVIDENCE_DIR }}/
+          if-no-files-found: warn
+          retention-days: 30
+
+  browser:
+    name: ${{ matrix.browser }} / macOS source extensions
+    runs-on: macos-15
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    env:
+      EVIDENCE_DIR: docs/verification/ci-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.browser }}
+      PLAYWRIGHT_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '25.5.0'
+          package-manager-cache: false
+      - name: Prepare locked application and exact browser package
+        env:
+          PLAYWRIGHT_MODULE_PATH: ${{ runner.temp }}/codeswitch-browser-dependencies/node_modules/playwright
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/codeswitch-browser-binaries
+        run: |
+          test "$(uname -m)" = arm64
+          npm install --global --ignore-scripts pnpm@11.19.0
+          test "$(pnpm --version)" = 11.19.0
+          pnpm install --frozen-lockfile
+          npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/codeswitch-browser-dependencies" playwright@1.62.1
+          node "$PLAYWRIGHT_MODULE_PATH/cli.js" install "$PLAYWRIGHT_BROWSER"
+          mkdir -p "$RUNNER_TEMP/codeswitch-browser-fixtures"
+      - name: Exercise actual pinned extension archives
+        env:
+          PLAYWRIGHT_MODULE_PATH: ${{ runner.temp }}/codeswitch-browser-dependencies/node_modules/playwright
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/codeswitch-browser-binaries
+        run: |
+          TMPDIR="$RUNNER_TEMP/codeswitch-browser-fixtures" node scripts/qualification-run.mjs --output "$EVIDENCE_DIR" --suites editor-browser
+      - name: Preserve browser results and screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-${{ matrix.browser }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.EVIDENCE_DIR }}/
+            ${{ runner.temp }}/codeswitch-browser-fixtures/codeswitch-editor-*/report.json
+            ${{ runner.temp }}/codeswitch-browser-fixtures/codeswitch-editor-*/source-*.json
+            ${{ runner.temp }}/codeswitch-browser-fixtures/codeswitch-editor-*/*.png
+          if-no-files-found: warn
+          retention-days: 30

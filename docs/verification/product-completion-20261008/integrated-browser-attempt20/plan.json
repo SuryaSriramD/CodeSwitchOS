@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "startedAt": "2026-10-12T10:29:21.505Z",
+  "sourceSha256": "7f5ec84f36bf8102576d210a54a112c8ca7e302ee5469923589b0f40e501e298",
+  "sourceIdentitySha256": "2b24950de2e7807d8375b74742bc4a76c115b706c78d2955b35221dfe2edb1ce",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      2.9345703125,
+      3.40283203125,
+      3.54345703125
+    ],
+    "freeMemoryBytes": 455507968,
+    "totalMemoryBytes": 25769803776
+  },
+  "suites": [
+    {
+      "name": "editor-browser",
+      "command": [
+        "pnpm",
+        "test:editor-browser"
+      ],
+      "scope": "Source browser extension fixtures; installed Tauri assets are separate"
+    }
+  ],
+  "qualification": "Only completed result files establish an outcome. An interrupted run never implies a pass. Installed, authenticated-provider and public-distribution acceptance are separate."
+}

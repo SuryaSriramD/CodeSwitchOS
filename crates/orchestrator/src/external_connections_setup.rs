@@ -50,6 +50,7 @@ struct Control {
     stop: AtomicBool,
     phase: AtomicU8,
     native: Mutex<Option<ExternalCredentialStop>>,
+    brokers: Mutex<Vec<super::broker::BrokerStop>>,
 }
 /// Negative control and metadata only; never waits for a Store/native/task lock.
 #[derive(Clone)]
@@ -59,6 +60,15 @@ impl SetupControl {
         self.0.stop.store(true, Ordering::Release);
         if let Some(native) = &*self.0.native.lock().unwrap_or_else(|p| p.into_inner()) {
             native.stop();
+        }
+        for broker in self
+            .0
+            .brokers
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .iter()
+        {
+            broker.stop();
         }
     }
     pub fn stopped(&self) -> bool {
@@ -102,6 +112,7 @@ impl NativeAllocation {
                 stop: AtomicBool::new(false),
                 phase: AtomicU8::new(0),
                 native: Mutex::new(None),
+                brokers: Mutex::new(Vec::new()),
             })),
         })
     }
@@ -136,6 +147,26 @@ impl NativeAllocation {
         })
     }
 }
+/// A live setup's local-consent source. This has no secret getter, Clone,
+/// deserialization or dispatch interface. Saved Registered metadata cannot mint it.
+pub struct ConsentSource {
+    pub(super) service: Arc<CoordinatorService>,
+    pub(super) core: Arc<CoreSession>,
+    pub(super) record: journal::Record,
+    control: SetupControl,
+}
+impl ConsentSource {
+    pub(super) fn current(&self, gate: &codeswitch_storage::DispatchGuard<'_>) -> Result<()> {
+        self.control.available()?;
+        journal::current_core(&self.service, gate, &self.core)?;
+        if journal::latest(&self.service, gate, self.record.binding.connection)?.as_ref()
+            != Some(&self.record)
+        {
+            return Err(unavailable());
+        }
+        Ok(())
+    }
+}
 pub struct CredentialSetup {
     allocation: NativeAllocation,
     service: Arc<CoordinatorService>,
@@ -143,6 +174,28 @@ pub struct CredentialSetup {
     intent: Option<OriginalWrite>,
     registration: Option<OriginalWrite>,
     credential: Option<NativeExternalCredential>,
+}
+/// A single fixed native add with the actual Store/Core guard retained. There is
+/// no callback, raw credential getter or serialized form. Dropping this object
+/// leaves NativeAttempted spent; inspection cannot reconstruct another one.
+pub struct NativeCredentialSubmission<'a> {
+    service: &'a CoordinatorService,
+    core: &'a CoreSession,
+    gate: codeswitch_storage::DispatchGuard<'a>,
+    credential: &'a mut NativeExternalCredential,
+    control: SetupControl,
+}
+impl NativeCredentialSubmission<'_> {
+    pub fn attempt(self) -> Result<()> {
+        self.control.available()?;
+        let result = self.credential.attempt_add().map_err(persistence)?;
+        if result != ExternalCredentialCompletion::Added {
+            return Err(unavailable());
+        }
+        self.control.available()?;
+        journal::current_core(self.service, &self.gate, self.core)?;
+        Ok(())
+    }
 }
 /// Non-clone one-use entry custody. Abandoning an entry signals Stop; neither
 /// a prompt failure nor a missing response may open a second prompt.
@@ -180,6 +233,33 @@ impl Drop for EntryPermit {
 impl CredentialSetup {
     pub fn control(&self) -> SetupControl {
         self.allocation.control.clone()
+    }
+    pub fn consent_source(&self) -> Result<ConsentSource> {
+        self.current()?;
+        if self.control().phase() != SetupPhase::Registered
+            || self.credential.as_ref().is_none_or(|credential| {
+                credential.status().phase
+                    != codeswitch_storage::external_credential::ExternalCredentialPhase::Completed(
+                        ExternalCredentialCompletion::Added,
+                    )
+            })
+        {
+            return Err(unavailable());
+        }
+        let source = ConsentSource {
+            service: Arc::clone(&self.service),
+            core: Arc::clone(&self.core),
+            record: self
+                .registration
+                .as_ref()
+                .ok_or_else(unavailable)?
+                .record
+                .clone(),
+            control: self.control(),
+        };
+        let gate = self.service.store.dispatch_guard().map_err(persistence)?;
+        source.current(&gate)?;
+        Ok(source)
     }
     fn current(&self) -> Result<()> {
         self.allocation.control.available()?;
@@ -257,23 +337,27 @@ impl CredentialSetup {
         self.control().set(SetupPhase::CredentialRetained);
         Ok(())
     }
-    pub fn add_native_credential(&mut self) -> Result<()> {
-        self.current()?;
-        if self.control().phase() != SetupPhase::CredentialRetained {
+    pub fn prepare_native_submission(&mut self) -> Result<NativeCredentialSubmission<'_>> {
+        let control = self.control();
+        let gate = self.service.store.dispatch_guard().map_err(persistence)?;
+        control.available()?;
+        journal::current_core(&self.service, &gate, &self.core)?;
+        if control.phase() != SetupPhase::CredentialRetained
+            || journal::latest(&self.service, &gate, self.allocation.binding.connection)?.as_ref()
+                != self.intent.as_ref().map(|intent| &intent.record)
+        {
             return Err(unavailable());
         }
-        self.control().set(SetupPhase::NativeAttempted);
-        let result = self
-            .credential
-            .as_mut()
-            .ok_or_else(unavailable)?
-            .attempt_add()
-            .map_err(persistence)?;
-        if result != ExternalCredentialCompletion::Added {
-            return Err(unavailable());
-        }
-        self.current()?;
-        Ok(())
+        // Spend before issuing custody, including when the desktop subsequently
+        // rejects source/ledger validation or abandons the borrowed submission.
+        control.set(SetupPhase::NativeAttempted);
+        Ok(NativeCredentialSubmission {
+            service: &self.service,
+            core: &self.core,
+            gate,
+            credential: self.credential.as_mut().ok_or_else(unavailable)?,
+            control,
+        })
     }
     pub fn register(&mut self) -> Result<()> {
         self.current()?;
@@ -322,6 +406,132 @@ impl CredentialSetup {
         self.control().set(SetupPhase::RecoveryRequired);
     }
 }
+/// The actual add-only native vault owner moves into one retained broker. There
+/// is no recovery constructor and no raw token getter or caller effect callback.
+pub(super) struct BrokerCredential {
+    credential: NativeExternalCredential,
+    binding: ExternalCredentialBinding,
+    control: SetupControl,
+}
+impl CredentialSetup {
+    pub(super) fn take_broker_credential(
+        &mut self,
+        source: &super::grant::BrokerSource,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+        broker: super::broker::BrokerStop,
+    ) -> Result<BrokerCredential> {
+        source.current(gate)?;
+        if !Arc::ptr_eq(&self.service, &source.service)
+            || !Arc::ptr_eq(&self.core, &source.core)
+            || self.allocation.original != source.setup_original()
+            || self.control().phase() != SetupPhase::Registered
+            || &self.allocation.binding != source.account()
+        {
+            return Err(unavailable());
+        }
+        self.control().available()?;
+        let b = &self.allocation.binding;
+        let binding = ExternalCredentialBinding {
+            connection_id: b.connection,
+            account_id: b.account,
+            reference_id: b.reference,
+            authorization_generation: b.authorization_generation,
+            credential_generation: b.credential_generation,
+            configuration_digest: b.configuration.digest().into(),
+        };
+        {
+            let control = self.control();
+            let mut brokers = control.0.brokers.lock().map_err(persistence)?;
+            if brokers.len() >= 16 {
+                return Err(unavailable());
+            }
+            brokers.push(broker.clone());
+            if control.stopped() {
+                broker.stop();
+                return Err(unavailable());
+            }
+        }
+        let credential = self.credential.take().ok_or_else(unavailable)?;
+        Ok(BrokerCredential {
+            credential,
+            binding,
+            control: self.control(),
+        })
+    }
+}
+impl BrokerCredential {
+    pub(super) fn construct(
+        &mut self,
+        client: &reqwest::Client,
+        body: Vec<u8>,
+        session: Option<&str>,
+    ) -> Result<reqwest::Request> {
+        self.control.available()?;
+        let request = self
+            .credential
+            .with_native_secret(&self.binding, |secret| {
+                let mut authorization = Zeroizing::new(b"Bearer ".to_vec());
+                authorization.extend_from_slice(secret);
+                let mut header = reqwest::header::HeaderValue::from_bytes(&authorization)
+                    .map_err(|_| unavailable())?;
+                header.set_sensitive(true);
+                let mut builder = client
+                    .post(super::github::ENDPOINT)
+                    .header(reqwest::header::AUTHORIZATION, header)
+                    .header(reqwest::header::CONTENT_TYPE, "application/json")
+                    .header(
+                        reqwest::header::ACCEPT,
+                        "application/json, text/event-stream",
+                    )
+                    .header(reqwest::header::ACCEPT_ENCODING, "identity")
+                    .header("MCP-Protocol-Version", "2025-11-25")
+                    .body(body);
+                if let Some(session) = session {
+                    builder = builder.header("Mcp-Session-Id", session);
+                }
+                builder.build().map_err(|_| unavailable())
+            })
+            .map_err(persistence)??;
+        self.control.available()?;
+        Ok(request)
+    }
+}
+
+#[cfg(test)]
+impl ConsentSource {
+    // Local-consent storage fixture only. This never constructs a live vault,
+    // dispatch permit or production credential setup and calls no Keychain API.
+    pub(super) fn test_registered(
+        service: &Arc<CoordinatorService>,
+        core: &Arc<CoreSession>,
+    ) -> Self {
+        let allocation =
+            NativeAllocation::new(GithubReadConfiguration::for_repository("org", "repo").unwrap())
+                .unwrap();
+        let control = allocation.control();
+        let mut intent =
+            OriginalWrite::pending(service, core, allocation.original, allocation.binding).unwrap();
+        intent.write(core).unwrap();
+        let mut registration = intent.registered(core).unwrap();
+        registration.write(core).unwrap();
+        control.set(SetupPhase::Registered);
+        Self {
+            service: Arc::clone(service),
+            core: Arc::clone(core),
+            record: registration.record,
+            control,
+        }
+    }
+    pub(super) fn test_copy(&self) -> Self {
+        Self {
+            service: Arc::clone(&self.service),
+            core: Arc::clone(&self.core),
+            record: self.record.clone(),
+            control: self.control.clone(),
+        }
+    }
+}
+
 #[cfg(test)]
 #[path = "external_connections_setup_tests.rs"]
 mod tests;

@@ -1,0 +1,41 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "supervisor_execution",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.36s
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 18s
+     Running tests/supervisor_execution.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/supervisor_execution-a2049447c06b44a0)
+
+running 11 tests
+test concurrent_registration_and_dispatch_duplicates_preserve_original_receipt_once ... ok
+test initial_planning_accepts_draft_zero_without_a_workspace_or_writer_generation ... ok
+test legacy_worker_projection_and_receipt_keep_their_original_serialized_shape ... ok
+test prepared_supervisor_survives_restart_as_unsubmitted_and_needs_nonexecution_proof ... ok
+test result_and_close_proofs_must_match_exact_supervisor_attempt_and_dispatch ... ok
+test same_team_waits_for_stop_and_reconciliation_but_independent_worker_is_unchanged ... ok
+test separate_store_handles_admit_only_one_supervisor_for_the_team ... ok
+test sqlcipher_reopen_fences_supervisor_and_requires_resolution_before_new_generation ... ok
+test supervisor_authority_requires_complete_phase_specific_bindings ... ok
+test supervisor_lineage_cannot_regress_or_rebind_a_team_after_closing ... ok
+test worker_and_supervisor_authority_and_dispatch_identities_cannot_cross_scopes ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+

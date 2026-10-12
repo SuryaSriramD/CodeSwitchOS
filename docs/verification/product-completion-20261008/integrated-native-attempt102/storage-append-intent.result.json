@@ -1,0 +1,28 @@
+{
+  "name": "storage-append-intent",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "append_intent_census_reader_authenticates_native_recipe_expected_refs_and_missing_original",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-11T20:45:59.641Z",
+  "finishedAt": "2026-10-11T20:46:01.208Z",
+  "durationMs": 1566,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "46309e5a67a277fa39aaab83dc7534ae31bb8e53ca2b8c6d8efdff22d98c9ee7",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

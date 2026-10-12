@@ -5,7 +5,10 @@
 //! supply an observed proof. The trusted runner must establish those facts.
 use crate::{Error, Result};
 use codeswitch_providers::ProviderKind;
-use codeswitch_storage::{NewEvent, ProjectionGuard, ProjectionUpdate, Store};
+use codeswitch_storage::{
+    CommitInventory, InventoryAttribution, InventoryOwnership, NewEvent, ProjectionGuard,
+    ProjectionUpdate, Store,
+};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
@@ -874,13 +877,20 @@ impl<'a> ExecutionAuthority<'a> {
             digest: digest.into(),
         })
         .map_err(persistence)?;
-        match self.store.commit_guarded(
+        // The aggregate and its original events are shared application
+        // bookkeeping. This neither invents project attribution nor establishes
+        // complete linkage to the resources referenced by embedded run state.
+        // Historical receipts are recovered before this fresh write path; their
+        // original un-inventoried fingerprints are never rewritten or adopted.
+        match self.store.commit_with_inventory(
             KEY,
             expected_revision,
             command_id,
             &value,
             &[NewEvent::new(EVENTS, "executionAuthorityChanged", event)],
+            &[],
             guards,
+            &shared_core_inventory(),
         ) {
             Ok(result) => Ok(ExecutionReceipt {
                 snapshot: next,
@@ -1480,3 +1490,25 @@ fn digest(value: &impl Serialize) -> Result<String> {
 fn persistence(error: impl std::fmt::Display) -> Error {
     Error::Persistence(error.to_string())
 }
+
+fn shared_core_inventory() -> CommitInventory {
+    let application = InventoryAttribution {
+        ownership: InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        // No external resource is owned by this aggregate publication. Embedded
+        // references require their domain's separate reachability/owner census;
+        // this list is not evidence that no such references exist.
+        resources: vec![],
+    };
+    CommitInventory {
+        primary: application.clone(),
+        command: application.clone(),
+        companions: BTreeMap::new(),
+        events: vec![application],
+    }
+}
+#[cfg(test)]
+#[path = "execution_inventory_tests.rs"]
+mod inventory_tests;

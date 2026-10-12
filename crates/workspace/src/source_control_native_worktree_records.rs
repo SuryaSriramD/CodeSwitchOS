@@ -1,10 +1,8 @@
 //! Bounded private worktree-journal inspection, with repeated exact source and
 //! physical phase observations. Records are history, never deletion authority.
 use super::*;
-fn snapshot(
-    repository: &GitRepository,
-    deadline: Instant,
-) -> ScmResult<(Vec<ManagedWorktree>, Vec<(String, Vec<u8>)>)> {
+type JournalSnapshot = (Vec<ManagedWorktree>, Vec<(String, Vec<u8>)>);
+fn snapshot(repository: &GitRepository, deadline: Instant) -> ScmResult<JournalSnapshot> {
     let mut rows = Vec::new();
     let mut records = Vec::new();
     for (count, entry) in std::fs::read_dir(repository.common_dir())?.enumerate() {

@@ -31,6 +31,14 @@ impl Budget {
             Ok(())
         }
     }
+    // Leave most of the unchanged 32 MiB / five-second limit for the next
+    // proof and native publication. This only chooses a smaller page; it never
+    // clears a failed budget or catches a failed read as successful coverage.
+    pub(super) fn allow_batch_read(&self) -> bool {
+        !self.failed
+            && self.bytes < 8 * 1024 * 1024
+            && self.began.elapsed() < std::time::Duration::from_secs(1)
+    }
     #[cfg(test)]
     pub(super) fn spent(&self) -> usize {
         self.bytes

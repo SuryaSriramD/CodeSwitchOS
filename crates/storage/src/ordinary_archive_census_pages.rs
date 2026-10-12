@@ -229,6 +229,10 @@ pub(super) struct Record {
     pub search: Option<search::Stage>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub search_page: Option<search::Page>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub requests: Option<requests::Stage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub request_page: Option<requests::Page>,
 }
 impl Record {
     pub fn command(&self) -> String {
@@ -357,6 +361,28 @@ impl Record {
         } else if self.search_page.is_some() {
             return Err(Error::IntegrityFailed);
         }
+        if let Some(stage) = &self.requests {
+            stage.validate()?;
+            if !self
+                .search
+                .as_ref()
+                .ok_or(Error::IntegrityFailed)?
+                .complete()
+                || self.search_page.is_some()
+                || self.projection_page.is_some()
+                || self.event_page.is_some()
+                || self.surface_page.is_some()
+                || self.original_page.is_some()
+                || self.page.is_some()
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            if let Some(page) = &self.request_page {
+                page.validate(&self.manifest, stage)?;
+            }
+        } else if self.request_page.is_some() {
+            return Err(Error::IntegrityFailed);
+        }
         if let Some(page) = &self.page {
             page.validate(&self.manifest)?;
             if self.revision == 1
@@ -440,6 +466,13 @@ impl Recipe {
             });
         }
         if let Some(page) = &record.projection_page {
+            updates.push(ProjectionUpdate {
+                key: page.key()?,
+                expected_revision: 0,
+                value: serde_json::to_value(page)?,
+            });
+        }
+        if let Some(page) = &record.request_page {
             updates.push(ProjectionUpdate {
                 key: page.key()?,
                 expected_revision: 0,

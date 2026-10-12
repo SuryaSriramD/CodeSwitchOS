@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "finishedAt": "2026-10-12T10:42:12.890Z",
+  "status": "failed",
+  "sourceStable": true,
+  "interrupted": false,
+  "checksPath": "docs/verification/product-completion-20261008/integrated-browser-attempt21/checks.json"
+}

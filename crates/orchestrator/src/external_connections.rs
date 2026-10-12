@@ -2,10 +2,23 @@
 //! Metadata and recovered receipts never reconstruct a live credential owner.
 #[path = "external_connections_github.rs"]
 pub mod github;
+#[path = "external_connections_grant.rs"]
+pub mod grant;
 #[path = "external_connections_journal.rs"]
 mod journal;
 #[path = "external_connections_setup.rs"]
 pub mod setup;
+
+#[path = "external_connections_broker.rs"]
+pub mod broker;
+#[path = "external_connections_broker_journal.rs"]
+mod broker_journal;
+#[path = "external_connections_mcp_http.rs"]
+mod mcp_http;
+#[path = "external_connections_mcp_wire.rs"]
+mod mcp_wire;
+#[path = "external_connections_protocol.rs"]
+mod protocol;
 
 use crate::{Error, Result};
 fn unavailable() -> Error {

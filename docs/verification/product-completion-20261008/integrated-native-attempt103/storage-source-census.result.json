@@ -1,0 +1,27 @@
+{
+  "name": "storage-source-census",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "ordinary_archive::migration::census::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T08:57:34.795Z",
+  "finishedAt": "2026-10-12T10:01:57.257Z",
+  "durationMs": 3862462,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "9a337a699536a3e632cc50a9d034eca6aed58ee55eb1a953974789e3c9f717ea",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

@@ -1,0 +1,25 @@
+{
+  "timing": "After native103 and frontend17 completed; no source qualification running.",
+  "records": [
+    {
+      "original": ".git/objects/pack/._pack-1301313b20ca34cf2836c1226d40e4840f3790cc.idx",
+      "preserved": ".git/codex-sidecar-recovery-20261011/pack-1301313b20ca34cf2836c1226d40e4840f3790cc.idx.appledouble",
+      "length": 4096,
+      "magic": "0005160700020000",
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "realCounterpartPresentAtRecordedCheck": false,
+      "realPackOrIndexModified": false,
+      "note": "Previously quarantined after checking real counterpart; background Git pack replacement has since removed that real index. No further mutation."
+    },
+    {
+      "original": ".git/objects/pack/._pack-4a0540789145c2e1c658b212c04043bcc30a081a.idx",
+      "preserved": ".git/codex-sidecar-recovery-20261011/pack-4a0540789145c2e1c658b212c04043bcc30a081a.idx.appledouble",
+      "length": 4096,
+      "magic": "0005160700020000",
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+      "realCounterpartPresentAtRecordedCheck": true,
+      "realPackOrIndexModified": false,
+      "note": "Quarantined during this operation after checking the real counterpart."
+    }
+  ]
+}

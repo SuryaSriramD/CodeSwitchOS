@@ -18,10 +18,10 @@ const legacySourcePath = path => !path.split('/').some(part => part.startsWith('
   /^(apps\/|crates\/|packages\/|scripts\/|extension-fixtures\/|Cargo\.(toml|lock)$|package\.json$|pnpm[^/]*|\.cargo\/)/.test(path);
 const sourcePath = path => legacySourcePath(path) || /^rust-toolchain(\.toml)?$/.test(path) ||
   // Wire fixtures are compiled into native tests and imported by frontend tests.
-  /^docs\/fixtures\//.test(path) && !path.split('/').some(part => part.startsWith('._') || part === '.DS_Store');
+  (/^(docs\/fixtures|\.github\/workflows)\//.test(path) && !path.split('/').some(part => part.startsWith('._') || part === '.DS_Store'));
 // Restrict Git discovery before filesystem traversal; omitted documentation,
 // evidence and user notes were already excluded by sourcePath below.
-const sourceScopes = ['apps', 'crates', 'packages', 'scripts', 'extension-fixtures', 'Cargo.toml', 'Cargo.lock', 'package.json', 'pnpm*', '.cargo', 'rust-toolchain', 'rust-toolchain.toml', 'docs/fixtures'];
+const sourceScopes = ['apps', 'crates', 'packages', 'scripts', 'extension-fixtures', 'Cargo.toml', 'Cargo.lock', 'package.json', 'pnpm*', '.cargo', 'rust-toolchain', 'rust-toolchain.toml', 'docs/fixtures', '.github/workflows'];
 const safePath = path => text(path) && !isAbsolute(path) && !path.includes('\\') && !path.split('/').some(part => ['..', '.', ''].includes(part));
 
 async function entry(root, path) {

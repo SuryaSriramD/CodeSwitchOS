@@ -1,16 +1,24 @@
 //! First consumable paged census lane. Source facts alone never authorize old
 //! backfill, body publication, activation, cleanup or removal of a lifetime cap.
 use super::*;
+#[path = "ordinary_archive_census_adapters.rs"]
+mod adapters;
 #[path = "ordinary_archive_census_event_relations.rs"]
 mod event_relations;
 #[path = "ordinary_archive_census_originals.rs"]
 mod originals;
 #[path = "ordinary_archive_census_pages.rs"]
 mod pages;
+#[path = "ordinary_archive_census_physical.rs"]
+mod physical;
 #[path = "ordinary_archive_census_projection_resources.rs"]
 mod projection_resources;
 #[path = "ordinary_archive_census_proof.rs"]
 mod proof;
+#[path = "ordinary_archive_census_recovery.rs"]
+mod recovery;
+#[path = "ordinary_archive_census_requests.rs"]
+mod requests;
 #[path = "ordinary_archive_census_search.rs"]
 mod search;
 #[path = "ordinary_archive_census_source.rs"]
@@ -34,6 +42,8 @@ pub enum ArchiveSourceCensusPhase {
     ProjectionResourcesCollected,
     CollectingSearchRelations,
     SearchRelationsCollected,
+    CollectingRequestRelations,
+    RequestRelationsCollected,
     Revalidating,
     Interrupted,
 }
@@ -57,9 +67,16 @@ pub struct ArchiveSourceCensusProgress {
     pub deferred_event_inventory_rows: u64,
     pub search_relation_rows: u64,
     pub search_relation_blockers: u64,
+    pub request_relation_nodes: u64,
+    pub request_relation_leaves: u64,
+    pub request_relation_blockers: u64,
     pub projection_resource_rows: u64,
     pub projection_resource_blockers: u64,
     pub deferred_projection_rows: u64,
+    pub physical_reference_format: Option<u32>,
+    pub physical_references: u64,
+    pub physical_authenticated_blobs: u64,
+    pub physical_reference_blockers: u64,
     pub phase: ArchiveSourceCensusPhase,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -77,6 +94,7 @@ pub struct ArchiveSourceCensusRun {
     pending: Option<Recipe>,
     attempted: bool,
     source: Option<source::CachedSource>,
+    cold: Option<recovery::Cold>,
     progress: ArchiveSourceCensusProgress,
 }
 impl ArchiveSourceCensusRun {
@@ -136,8 +154,38 @@ impl ArchiveSourceCensusRun {
             .projection_resources
             .as_ref()
             .map_or(0, projection_resources::Stage::deferred);
+        self.progress.physical_reference_format = record
+            .projection_resources
+            .as_ref()
+            .and_then(projection_resources::Stage::physical_format);
+        self.progress.physical_references = record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::physical_references);
+        self.progress.physical_authenticated_blobs = record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::physical_authenticated);
+        self.progress.physical_reference_blockers = record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::physical_blockers);
+        self.progress.request_relation_nodes =
+            record.requests.as_ref().map_or(0, requests::Stage::count);
+        self.progress.request_relation_leaves =
+            record.requests.as_ref().map_or(0, requests::Stage::leaves);
+        self.progress.request_relation_blockers = record
+            .requests
+            .as_ref()
+            .map_or(0, requests::Stage::blockers);
         if self.progress.phase != ArchiveSourceCensusPhase::Interrupted {
-            self.progress.phase = if let Some(stage) = &record.search {
+            self.progress.phase = if let Some(stage) = &record.requests {
+                if stage.complete() {
+                    ArchiveSourceCensusPhase::RequestRelationsCollected
+                } else {
+                    ArchiveSourceCensusPhase::CollectingRequestRelations
+                }
+            } else if let Some(stage) = &record.search {
                 if stage.complete() {
                     ArchiveSourceCensusPhase::SearchRelationsCollected
                 } else {
@@ -202,8 +250,15 @@ fn progress(m: &Manifest, phase: ArchiveSourceCensusPhase) -> Result<ArchiveSour
         projection_resource_rows: 0,
         projection_resource_blockers: 0,
         deferred_projection_rows: 0,
+        physical_reference_format: None,
+        physical_references: 0,
+        physical_authenticated_blobs: 0,
+        physical_reference_blockers: 0,
         search_relation_rows: 0,
         search_relation_blockers: 0,
+        request_relation_nodes: 0,
+        request_relation_leaves: 0,
+        request_relation_blockers: 0,
         phase,
     })
 }
@@ -234,6 +289,8 @@ fn next_record(
         projection_page: None,
         search: run.record.as_ref().and_then(|v| v.search.clone()),
         search_page: None,
+        requests: run.record.as_ref().and_then(|v| v.requests.clone()),
+        request_page: None,
     })
 }
 fn first_command(c: &Connection, name: &str, b: &mut proof::Budget) -> Result<String> {
@@ -282,6 +339,8 @@ impl Store {
             projection_page: None,
             search: None,
             search_page: None,
+            requests: None,
+            request_page: None,
         };
         let pending = Recipe::new(record)?;
         b.add(0)?;
@@ -298,11 +357,12 @@ impl Store {
             pending: Some(pending),
             attempted: false,
             source: None,
+            cold: None,
         })
     }
-    /// Exact persisted originals are historical observations. This first lane
-    /// deliberately has no cold write-resume API: the complete visited ranges
-    /// and surviving global/Q/private controls must be revalidated first.
+    /// Exact persisted originals are historical observations. Inspection alone
+    /// never resumes work; the separate retained recovery owner revalidates all
+    /// supported visited source pages before census-only continuation.
     pub fn inspect_archive_source_census(
         &self,
         dispatch: &DispatchGuard<'_>,
@@ -397,6 +457,41 @@ impl Store {
             .search
             .as_ref()
             .map_or(0, search::Stage::blockers);
+        result.physical_reference_format = current
+            .record
+            .projection_resources
+            .as_ref()
+            .and_then(projection_resources::Stage::physical_format);
+        result.physical_references = current
+            .record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::physical_references);
+        result.physical_authenticated_blobs = current
+            .record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::physical_authenticated);
+        result.physical_reference_blockers = current
+            .record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::physical_blockers);
+        result.request_relation_nodes = current
+            .record
+            .requests
+            .as_ref()
+            .map_or(0, requests::Stage::count);
+        result.request_relation_leaves = current
+            .record
+            .requests
+            .as_ref()
+            .map_or(0, requests::Stage::leaves);
+        result.request_relation_blockers = current
+            .record
+            .requests
+            .as_ref()
+            .map_or(0, requests::Stage::blockers);
         b.add(0)?;
         tx.commit()?;
         Ok(result)
@@ -406,12 +501,33 @@ impl Store {
         dispatch: &DispatchGuard<'_>,
         run: &mut ArchiveSourceCensusRun,
     ) -> Result<ArchiveSourceCensusStep> {
-        self.step_source_census_observed(dispatch, run, |_| Ok(()))
+        self.step_source_census_with_blobs_observed(dispatch, run, None, |_| Ok(()))
     }
+    /// Continue the original census with the coordinator's retained blob store.
+    /// Physical observations stay bound to authenticated resource references;
+    /// this does not enumerate filesystem orphans or authorize cleanup.
+    pub fn step_archive_source_census_with_blobs(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        run: &mut ArchiveSourceCensusRun,
+        blobs: &BlobStore,
+    ) -> Result<ArchiveSourceCensusStep> {
+        self.step_source_census_with_blobs_observed(dispatch, run, Some(blobs), |_| Ok(()))
+    }
+    #[cfg(test)]
     fn step_source_census_observed(
         &self,
         dispatch: &DispatchGuard<'_>,
         run: &mut ArchiveSourceCensusRun,
+        observer: impl FnMut(observation::CommitBoundary) -> Result<()>,
+    ) -> Result<ArchiveSourceCensusStep> {
+        self.step_source_census_with_blobs_observed(dispatch, run, None, observer)
+    }
+    fn step_source_census_with_blobs_observed(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        run: &mut ArchiveSourceCensusRun,
+        blobs: Option<&BlobStore>,
         mut observer: impl FnMut(observation::CommitBoundary) -> Result<()>,
     ) -> Result<ArchiveSourceCensusStep> {
         self.dispatch_gate.validate(dispatch)?;
@@ -438,6 +554,9 @@ impl Store {
             }
             run.accept(record);
             return Ok(run.view(true));
+        }
+        if run.cold.is_some() && run.progress.phase == ArchiveSourceCensusPhase::Revalidating {
+            return recovery::step(&mut c, &self.key, run, &mut b);
         }
         if matches!(
             run.progress.phase,
@@ -561,11 +680,17 @@ impl Store {
                 run.pending = Some(Recipe::new(projection_resources::begin(
                     &tx, &self.key, run, &mut b,
                 )?)?);
-            } else if let Some(record) = projection_resources::next(&tx, &self.key, run, &mut b)? {
+            } else if let Some(record) =
+                projection_resources::next(blobs, &tx, &self.key, run, &mut b)?
+            {
                 run.pending = Some(Recipe::new(record)?);
             } else if run.record.as_ref().is_some_and(|v| v.search.is_none()) {
                 run.pending = Some(Recipe::new(search::begin(&tx, &self.key, run, &mut b)?)?);
             } else if let Some(record) = search::next(&tx, &self.key, run, &mut b)? {
+                run.pending = Some(Recipe::new(record)?);
+            } else if run.record.as_ref().is_some_and(|v| v.requests.is_none()) {
+                run.pending = Some(Recipe::new(requests::begin(&tx, &self.key, run, &mut b)?)?);
+            } else if let Some(record) = requests::next(&tx, &self.key, run, &mut b)? {
                 run.pending = Some(Recipe::new(record)?);
             }
         }

@@ -475,4 +475,161 @@ fn same_original_driver_collects_projection_resources_and_search_without_releasi
         complete.projection_resource_rows
     );
     assert_eq!(cold.search_relation_rows, complete.search_relation_rows);
+    // Continue through the same production adapter and application-instance
+    // owner. The empty authenticated root still requires its own durable page.
+    driver.step_source_pages().unwrap();
+    assert_eq!(
+        driver.source_progress().unwrap().phase,
+        ArchiveSourceCensusPhase::CollectingRequestRelations
+    );
+    driver.step_source_pages().unwrap();
+    let reverse = driver.source_progress().unwrap();
+    assert_eq!(
+        reverse.phase,
+        ArchiveSourceCensusPhase::RequestRelationsCollected
+    );
+    assert_eq!(reverse.run_id, original);
+    assert_eq!(reverse.request_relation_nodes, 1);
+    assert_eq!(reverse.request_relation_leaves, 0);
+    assert_eq!(reverse.request_relation_blockers, 0);
+    assert!(Arc::ptr_eq(&original_slot, &driver.native));
+    assert_eq!(
+        collection.observe().unwrap().entries().len(),
+        before.entries().len()
+    );
+    assert!(OriginBackfillDriver::open_source_pages(&s.backend, &ledger, s.project).is_err());
+    let cold = s
+        .f
+        .service
+        .inspect_ordinary_history_source_census(&s.f.session, s.project, reverse.epoch, original)
+        .unwrap();
+    assert_eq!(cold.phase, ArchiveSourceCensusPhase::Revalidating);
+    assert_eq!(cold.request_relation_nodes, 1);
+    assert_eq!(cold.request_relation_leaves, 0);
+}
+
+#[test]
+fn actual_cold_driver_revalidates_original_pages_before_continuing_and_retains_its_native_fence() {
+    let s = Setup::new();
+    let old_ledger = NativeActivity::new();
+    let mut original =
+        OriginBackfillDriver::open_source_pages(&s.backend, &old_ledger, s.project).unwrap();
+    for _ in 0..12 {
+        if original.source_progress().unwrap().phase
+            == ArchiveSourceCensusPhase::SourceFactsCollected
+        {
+            break;
+        }
+        original.step_source_pages().unwrap();
+    }
+    let saved = original.source_progress().unwrap();
+    assert_eq!(saved.phase, ArchiveSourceCensusPhase::SourceFactsCollected);
+    drop(original);
+    assert!(OriginBackfillDriver::reopen_source_pages(
+        &s.backend,
+        &old_ledger,
+        s.project,
+        saved.epoch,
+        saved.run_id
+    )
+    .is_err());
+    // A replacement application ledger supplies new native custody. The saved
+    // census run selects history only and must revalidate before continuation.
+    let ledger = NativeActivity::new();
+    let mut recovered = OriginBackfillDriver::reopen_source_pages(
+        &s.backend,
+        &ledger,
+        s.project,
+        saved.epoch,
+        saved.run_id,
+    )
+    .unwrap();
+    let weak = Arc::downgrade(&recovered.native);
+    assert_eq!(
+        recovered.source_progress().unwrap().phase,
+        ArchiveSourceCensusPhase::Revalidating
+    );
+    let key = format!(
+        "ordinary.archive.v1.census-run.{}.{}",
+        saved.epoch, saved.run_id
+    );
+    let before = s.store.load_projection(&key).unwrap();
+    for _ in 0..24 {
+        if recovered.source_progress().unwrap().phase != ArchiveSourceCensusPhase::Revalidating {
+            break;
+        }
+        assert!(recovered.step_source_pages().unwrap().recovered);
+        assert_eq!(s.store.load_projection(&key).unwrap(), before);
+    }
+    let validated = recovered.source_progress().unwrap();
+    assert_eq!(validated, saved);
+    recovered.step_source_pages().unwrap();
+    let next = recovered.source_progress().unwrap();
+    assert_eq!(next.run_id, saved.run_id);
+    assert_eq!(next.revision, saved.revision + 1);
+    assert_eq!(next.phase, ArchiveSourceCensusPhase::CollectingOriginals);
+    drop(recovered);
+    assert!(weak.upgrade().unwrap().lock().unwrap().is_some());
+    let collection = ledger.collect().unwrap();
+    assert!(collection
+        .observe()
+        .unwrap()
+        .entries()
+        .iter()
+        .any(|entry| entry.family == Family::ArchiveBackfill
+            && entry.state == State::LostRecoveryRequired));
+    assert!(!collection.observe().unwrap().missing_coverage().is_empty());
+}
+
+#[test]
+fn actual_cold_driver_rechecks_visited_original_chain_pages_before_advancing_the_same_run() {
+    let s = Setup::new();
+    let old_ledger = NativeActivity::new();
+    let mut original =
+        OriginBackfillDriver::open_source_pages(&s.backend, &old_ledger, s.project).unwrap();
+    for _ in 0..32 {
+        if original.source_progress().unwrap().original_pages > 0 {
+            break;
+        }
+        original.step_source_pages().unwrap();
+    }
+    let saved = original.source_progress().unwrap();
+    assert_eq!(saved.original_pages, 1);
+    drop(original);
+    let ledger = NativeActivity::new();
+    let mut recovered = OriginBackfillDriver::reopen_source_pages(
+        &s.backend,
+        &ledger,
+        s.project,
+        saved.epoch,
+        saved.run_id,
+    )
+    .unwrap();
+    let key = format!(
+        "ordinary.archive.v1.census-run.{}.{}",
+        saved.epoch, saved.run_id
+    );
+    let before = s.store.load_projection(&key).unwrap();
+    for _ in 0..40 {
+        if recovered.source_progress().unwrap().phase != ArchiveSourceCensusPhase::Revalidating {
+            break;
+        }
+        assert!(recovered.step_source_pages().unwrap().recovered);
+        assert_eq!(s.store.load_projection(&key).unwrap(), before);
+    }
+    assert_eq!(recovered.source_progress().unwrap(), saved);
+    recovered.step_source_pages().unwrap();
+    let next = recovered.source_progress().unwrap();
+    assert_eq!(next.run_id, saved.run_id);
+    assert_eq!(next.revision, saved.revision + 1);
+    drop(recovered);
+    assert!(ledger
+        .collect()
+        .unwrap()
+        .observe()
+        .unwrap()
+        .entries()
+        .iter()
+        .any(|entry| entry.family == Family::ArchiveBackfill
+            && entry.state == State::LostRecoveryRequired));
 }

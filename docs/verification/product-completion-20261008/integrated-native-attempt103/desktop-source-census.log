@@ -1,0 +1,53 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::domain_backfill::driver::source_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.55s
+Private runner staged: ed5e9b2ca8b979b8ed931bd7829a1dab58bc8f6b46ee32c345590ec60833d63d
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 9 tests
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::actual_driver_consumes_source_pages_and_lost_adapter_keeps_original_native_slot ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::closed_collection_refuses_new_source_owner_while_admitted_step_invalidates_observation ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::failed_open_is_held_and_other_project_cannot_bypass_the_global_source_slot ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::original_core_loss_refuses_first_intent_and_keeps_charged_native_owner ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::poisoned_slot_precedes_native_open_and_failed_postcheck_retains_actual_original ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_command_surfaces_without_retiring_its_native_obligation ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_event_relations_without_retiring_its_native_obligation ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_projection_resources_and_search_without_releasing_custody ... FAILED
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_continues_into_durable_q_range_without_new_activity_owner ... ok
+
+failures:
+
+---- direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_projection_resources_and_search_without_releasing_custody stdout ----
+
+thread 'direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_projection_resources_and_search_without_releasing_custody' (5019821) panicked at apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs:460:5:
+assertion `left == right` failed
+  left: 4
+ right: 0
+
+
+failures:
+    direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_projection_resources_and_search_without_releasing_custody
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 1344 filtered out; finished in 24.32s
+
+error: test failed, to rerun pass `-p codeswitch-desktop --lib`

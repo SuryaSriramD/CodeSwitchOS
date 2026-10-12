@@ -1,4 +1,8 @@
 export * from "./learning-review";
+import type { ExternalBrokerApi } from "./external-broker";
+export * from "./external-broker";
+import type { ExternalConsentApi } from "./external-consent";
+export * from "./external-consent";
 import type { ExternalCredentialSetupApi } from "./external-credentials";
 export type { ExternalCredentialSetupApi, ExternalCredentialSetupView, ExternalCredentialSetupPhase } from "./external-credentials";
 export * from "./checkpoint-search";
@@ -901,6 +905,8 @@ export interface CoordinatorApi extends Partial<CheckpointSearchApi>, FileEviden
   previewContext(request: ContextPreviewRequest): Promise<ContextPackage>;
   providerReadiness(): Promise<ProviderReadiness[]>;
   externalCredentials: ExternalCredentialSetupApi | null;
+  externalConsent: ExternalConsentApi | null;
+  externalBroker: ExternalBrokerApi | null;
   getConnections(): Promise<ConnectionRegistry>;
   inspectCodexRuntime(request: InspectCodexRuntimeRequest): Promise<RuntimeInspectionRecord>;
   getRuntimeInspection(request: InspectCodexRuntimeRequest): Promise<RuntimeInspectionRecord | null>;

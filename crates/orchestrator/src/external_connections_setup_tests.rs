@@ -55,7 +55,7 @@ fn setup_persists_only_original_pending_metadata_and_never_project_grant_or_toke
     assert!(setup.begin_entry().is_err());
     assert!(setup.register().is_err()); // No native Added evidence.
     setup.control().stop();
-    assert!(setup.add_native_credential().is_err()); // Does not call Keychain.
+    assert!(setup.prepare_native_submission().is_err()); // Does not call Keychain.
 }
 #[test]
 fn abandoning_or_stopping_entry_never_reopens_or_calls_native_vault() {
@@ -65,7 +65,7 @@ fn abandoning_or_stopping_entry_never_reopens_or_calls_native_vault() {
     drop(permit);
     assert!(setup.control().stopped());
     assert!(setup.begin_entry().is_err());
-    assert!(setup.add_native_credential().is_err());
+    assert!(setup.prepare_native_submission().is_err());
     assert!(setup.register().is_err());
     let mut setup = f.setup();
     let permit = setup.begin_entry().unwrap();
@@ -173,5 +173,72 @@ fn stop_does_not_wait_for_store_dispatch_or_setup_custody() {
     drop(_gate);
     drop(_held);
     worker.join().unwrap();
-    assert_eq!(result.unwrap(), true);
+    assert!(result.unwrap());
+}
+
+#[test]
+fn native_add_boundary_holds_actual_core_gate_but_stop_stays_independent() {
+    let f = Fixture::new();
+    let mut setup = f.setup();
+    let permit = setup.begin_entry().unwrap();
+    setup
+        .retain_entry(
+            permit
+                .enter(Zeroizing::new(b"synthetic_token".to_vec()))
+                .unwrap(),
+        )
+        .unwrap();
+    let service = Arc::clone(&f.service);
+    let stop = setup.control();
+    let (begin, begun) = std::sync::mpsc::channel();
+    let (finished, completion) = std::sync::mpsc::channel();
+    let worker = std::thread::spawn(move || {
+        begun.recv().unwrap();
+        finished
+            .send(service.begin_execution_lifecycle().is_ok())
+            .unwrap();
+    });
+    let submission = setup.prepare_native_submission().unwrap();
+    begin.send(()).unwrap();
+    assert!(completion
+        .recv_timeout(std::time::Duration::from_millis(100))
+        .is_err());
+    stop.stop();
+    assert!(stop.stopped());
+    // Deliberately drop the genuine guarded submission without calling Keychain.
+    drop(submission);
+    assert!(setup.prepare_native_submission().is_err());
+    assert!(completion
+        .recv_timeout(std::time::Duration::from_secs(5))
+        .unwrap());
+    worker.join().unwrap();
+    assert!(setup.register().is_err());
+}
+
+#[test]
+fn original_setup_stop_cancels_linked_broker_without_store_or_vault_wait() {
+    let f = Fixture::new();
+    let setup = f.setup();
+    let allocation = super::super::broker::NativeBrokerAllocation::new();
+    let broker = allocation.stop_handle();
+    setup
+        .control()
+        .0
+        .brokers
+        .lock()
+        .unwrap()
+        .push(broker.clone());
+    let gate = f.service.store.dispatch_guard().unwrap();
+    let stop = setup.control();
+    let (send, receive) = std::sync::mpsc::channel();
+    let handle = std::thread::spawn(move || {
+        stop.stop();
+        send.send(()).unwrap();
+    });
+    receive
+        .recv_timeout(std::time::Duration::from_secs(2))
+        .unwrap();
+    assert!(broker.stopped());
+    drop(gate);
+    handle.join().unwrap();
 }

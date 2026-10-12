@@ -1,0 +1,27 @@
+{
+  "name": "request-census-point",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "request_claims::census_point::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T08:56:50.092Z",
+  "finishedAt": "2026-10-12T08:57:29.988Z",
+  "durationMs": 39896,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "9a36eea5bcf660ac598a619111ffb55303b6065044bf9d66b23ca4dcab4c3bbe",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

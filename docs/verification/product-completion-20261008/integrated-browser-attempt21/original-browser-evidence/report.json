@@ -1,0 +1,325 @@
+{
+  "schema": 2,
+  "started": "2026-10-12T10:38:43.348Z",
+  "engine": "webkit",
+  "runtime": {
+    "node": "v25.5.0",
+    "platform": "darwin",
+    "architecture": "arm64",
+    "playwright": {
+      "module": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+      "version": "1.62.1"
+    },
+    "browserVersion": "26.5"
+  },
+  "console": [],
+  "pageErrors": [],
+  "requests": [],
+  "cancelledWorkerRequests": [],
+  "workers": [],
+  "phases": [],
+  "qualification": "Headless browser fixture with actual pinned archives and read-only fixture IPC. This does not qualify installed Tauri/Wry, native asset admission, Keychain, or provider accounts.",
+  "bootstrap": [
+    {
+      "stage": "source_capture_started",
+      "elapsedMs": 67
+    },
+    {
+      "stage": "source_capture_completed",
+      "elapsedMs": 53180
+    },
+    {
+      "stage": "fixture_extraction_started",
+      "elapsedMs": 53764
+    },
+    {
+      "stage": "fixture_extraction_completed",
+      "elapsedMs": 54090
+    },
+    {
+      "stage": "vite_listening",
+      "elapsedMs": 57837
+    },
+    {
+      "stage": "browser_launched",
+      "elapsedMs": 69277
+    },
+    {
+      "stage": "module_preparation_started",
+      "elapsedMs": 69885
+    },
+    {
+      "stage": "module_preparation_completed",
+      "elapsedMs": 70200
+    },
+    {
+      "stage": "navigation_started",
+      "elapsedMs": 70269
+    }
+  ],
+  "source": {
+    "before": "source-before.json",
+    "sha256": "f923465b708117e0f1df2aa4d909cb238556611bb77872cd76faa23b4522a071",
+    "identitySha256": "4ffabc75b7fa58457ee84212c6e5f520ffe94422dfecbe4eb4c9f1ceb495693c",
+    "git": {
+      "commit": "1740f6528bbbfd618ac8c73d5d7c8efdd47fb367",
+      "branch": "codex/core-beta",
+      "dirty": [
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_claude.rs.orig",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_tests.rs.orig",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/lib.rs.orig",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/providers/src/ordinary_runtime_owner.rs.orig",
+          "index": "?",
+          "worktree": "?"
+        }
+      ]
+    },
+    "unchanged": true,
+    "after": "source-after.json",
+    "afterSha256": "f923465b708117e0f1df2aa4d909cb238556611bb77872cd76faa23b4522a071",
+    "afterIdentitySha256": "4ffabc75b7fa58457ee84212c6e5f520ffe94422dfecbe4eb4c9f1ceb495693c"
+  },
+  "browserExecutable": "/private/tmp/codeswitch-playwright-20261012/webkit-2336/pw_run.sh",
+  "fixtures": [
+    {
+      "path": "extension-fixtures/upstream/prettier-vscode-12.4.0.vsix",
+      "bytes": 3643663,
+      "sha256": "fb730ea4306d09cdc0a3aaa9e9baae28058cc97a4fbfce8b056b377a0639a9fe"
+    },
+    {
+      "path": "extension-fixtures/upstream/vscode-yaml-1.24.0-298.vsix",
+      "bytes": 1052814,
+      "sha256": "0668758312a7fa6beda259ca5a6849d90c5d519df6415edbe246c135e06d7168"
+    }
+  ],
+  "workerBoundarySha256": "8918430aad90db61851b3c5b68e82f1e662d833b2085d7ce242351fdf133eb31",
+  "packages": [
+    {
+      "id": "esbenp.prettier-vscode",
+      "version": "12.4.0",
+      "hash": "fb730ea4306d09cdc0a3aaa9e9baae28058cc97a4fbfce8b056b377a0639a9fe",
+      "browserEntry": "dist/web-extension.cjs",
+      "files": 88
+    },
+    {
+      "id": "redhat.vscode-yaml",
+      "version": "1.24.0",
+      "hash": "0668758312a7fa6beda259ca5a6849d90c5d519df6415edbe246c135e06d7168",
+      "browserEntry": "dist/extension-web.js",
+      "files": 40
+    }
+  ],
+  "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' blob: ipc: http://ipc.localhost; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-src 'self'",
+  "harnessError": "page.goto: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:55466/__smoke\", waiting until \"domcontentloaded\"\u001b[22m\n\n    at /Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-smoke.cjs:113:14",
+  "pendingRequests": [
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-api.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70316
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/monaco-editor.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70316
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-api_monaco.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70316
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-extensions-service-override.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70325
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-files-service-override.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70325
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-configuration-service-override.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70325
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-model-service-override.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70325
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-languages-service-override.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70325
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-textmate-service-override.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70325
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-theme-service-override.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70325
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-output-service-override.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70325
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-notifications-service-override.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70325
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-editor-service-override.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70331
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-api_assets.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70331
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-api_vscode_vs_base_common_uri.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70331
+    },
+    {
+      "path": "/@fs/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-api@37.1.0/node_modules/@codingame/monaco-vscode-api/workers/editor.worker.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70331
+    },
+    {
+      "path": "/@fs/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-api@37.1.0/node_modules/@codingame/monaco-vscode-api/workers/extensionHost.worker.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70331
+    },
+    {
+      "path": "/@fs/Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/@codingame+monaco-vscode-textmate-service-override@37.1.0/node_modules/@codingame/monaco-vscode-textmate-service-override/worker.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70332
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-json-default-extension.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70332
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-css-default-extension.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70332
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-html-default-extension.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70332
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-json-language-features-default-extension.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70332
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-css-language-features-default-extension.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70332
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-html-language-features-default-extension.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70332
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-theme-defaults-default-extension.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70332
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-typescript-basics-default-extension.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70332
+    },
+    {
+      "path": "/@fs/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/vite-cache/deps/@codingame_monaco-vscode-rust-default-extension.js",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70332
+    },
+    {
+      "path": "/src/features/ide/editor-filesystem.ts",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70332
+    },
+    {
+      "path": "/src/features/extensions/worker-boundary.ts",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70332
+    },
+    {
+      "path": "/src/features/ide/editor-lifecycle.ts",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70332
+    },
+    {
+      "path": "/src/features/extensions/editor-theme.ts",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70332
+    },
+    {
+      "path": "/src/features/extensions/settings.ts",
+      "local": true,
+      "resourceType": "script",
+      "startedMs": 70332
+    }
+  ],
+  "finished": "2026-10-12T10:41:55.899Z",
+  "passed": false,
+  "status": "failed",
+  "phaseErrors": []
+}

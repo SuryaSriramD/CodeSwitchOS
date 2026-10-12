@@ -1,0 +1,66 @@
+[
+  {
+    "name": "editor-browser",
+    "command": [
+      "pnpm",
+      "test:editor-browser"
+    ],
+    "scope": "Source browser extension fixtures; installed Tauri assets are separate",
+    "status": "failed",
+    "startedAt": "2026-10-12T10:29:21.507Z",
+    "finishedAt": "2026-10-12T10:32:23.957Z",
+    "recordedAt": "2026-10-12T10:32:23.957Z",
+    "durationMs": 182450,
+    "exitCode": 1,
+    "signal": null,
+    "interrupted": false,
+    "hostBefore": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        2.9345703125,
+        3.40283203125,
+        3.54345703125
+      ],
+      "freeMemoryBytes": 455507968,
+      "totalMemoryBytes": 25769803776
+    },
+    "hostAfter": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        2.96923828125,
+        3.51025390625,
+        3.578125
+      ],
+      "freeMemoryBytes": 1405599744,
+      "totalMemoryBytes": 25769803776
+    },
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261008/integrated-browser-attempt20/editor-browser.log",
+        "sha256": "ac2145382c5a419bc417e799b61dda6f27ea3ff3ccb89bcd53f62d99a56a74be"
+      }
+    ],
+    "reason": "Command did not exit successfully; inspect the retained log."
+  },
+  {
+    "name": "Source identity remained unchanged",
+    "scope": "Source files, Git identity, dependency locks and observed toolchain across this run",
+    "status": "passed",
+    "method": "Compare release-evidence schema-2 snapshots before, after each command and at completion",
+    "recordedAt": "2026-10-12T10:33:25.717Z",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261008/integrated-browser-attempt20/source-before.json",
+        "sha256": "5abc94ba93a5c36b1a827d798cb7a23e0e78ca2a3f9ffda14a818859a5b119d4"
+      },
+      {
+        "path": "docs/verification/product-completion-20261008/integrated-browser-attempt20/source-after.json",
+        "sha256": "c88986884fe8f6221cde2349a1be5d0c32681c5270dce42eb574e59f4296dcf6"
+      }
+    ]
+  }
+]

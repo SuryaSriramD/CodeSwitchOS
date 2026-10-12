@@ -559,3 +559,82 @@ pub(crate) fn read_one(
     charge(0)?;
     Ok((next, None))
 }
+
+/// Read-only original bytes for native archive adapters, reauthenticated from
+/// the selected physical fact. No deserializer or execution authority escapes.
+pub(crate) struct AdapterOriginal {
+    pub(crate) primary: String,
+    pub(crate) command: String,
+    pub(crate) projection_json: String,
+    pub(crate) result: CommitResult,
+    pub(crate) concerns_archive: bool,
+}
+impl Fact {
+    pub(crate) fn adapter_original(
+        &self,
+        c: &Connection,
+        key: &[u8; 32],
+        cut: &Cut,
+        charge: &mut impl FnMut(usize) -> Result<()>,
+    ) -> Result<Option<AdapterOriginal>> {
+        self.validate()?;
+        if self.surface != Surface::Command
+            || !matches!(
+                self.relation,
+                Relation::Protected | Relation::ContinuityOnly
+            )
+        {
+            return Ok(None);
+        }
+        let selected = row(c, self.surface, self.rowid, charge)?.ok_or(Error::IntegrityFailed)?;
+        if selected.digest != self.row_digest
+            || hex::encode(Sha256::digest(selected.locator.as_bytes())) != self.locator_digest
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        if private_command(&selected.locator) {
+            return Ok(None);
+        }
+        verify_chain(c, key, &cut.chain, charge)?;
+        let q = receipt_command(&selected.locator);
+        let (receipt, digest) = receipt_charged(c, key, &q, charge)?;
+        if receipt.anchor_digest != cut.chain.anchor_digest
+            || receipt.sequence > cut.chain.terminal.sequence
+            || receipt.original.command_id != selected.locator
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        if self.original.as_ref() != Some(&authenticate_original(c, &receipt, digest, charge)?) {
+            return Err(Error::IntegrityFailed);
+        }
+        original_preflight(c, &selected.locator, charge)?;
+        let original = original(c, &selected.locator)?.ok_or(Error::IntegrityFailed)?;
+        archive_exclusion::charge_private(
+            c,
+            &receipt.footprint.key,
+            &receipt.footprint.command,
+            true,
+            charge,
+        )?;
+        let footprint = footprint::read(c, &receipt)?.ok_or(Error::IntegrityFailed)?;
+        let concerns_archive = footprint.writes.iter().any(|v| archive_adapter_key(&v.key))
+            || original
+                .events
+                .iter()
+                .any(|(event, _)| event.kind == "ordinary.archive.publication.v1");
+        let result = serde_json::from_str(&original.result_json)?;
+        charge(0)?;
+        Ok(Some(AdapterOriginal {
+            primary: original.key,
+            command: original.command,
+            projection_json: original.projection_json,
+            result,
+            concerns_archive,
+        }))
+    }
+}
+fn archive_adapter_key(key: &str) -> bool {
+    key.starts_with("ordinary.archive.")
+        || key.starts_with("desktop.direct-chat-journal.")
+        || key.starts_with("ordinary-chat.outbox-stage.")
+}

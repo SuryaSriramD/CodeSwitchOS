@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "sourceStable": true,
+  "outcomes": [
+    {
+      "name": "application",
+      "command": [
+        "pnpm",
+        "check"
+      ],
+      "startedAt": "2026-10-12T08:18:51.624Z",
+      "finishedAt": "2026-10-12T08:29:19.127Z",
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "status": "passed",
+      "logSha256": "be72b9af469d03f9a62ecd63567c7e119f529f18c8535b66a96b2ac40e94dd44"
+    }
+  ]
+}

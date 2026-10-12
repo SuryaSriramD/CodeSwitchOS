@@ -40,7 +40,7 @@ pub(super) struct Record {
     pub binding: AccountBinding,
     pub state: AccountState,
 }
-fn key(connection: Uuid) -> String {
+pub(super) fn key(connection: Uuid) -> String {
     format!("external.connection.v1.{connection}")
 }
 fn command(request: Uuid, revision: u64) -> String {
@@ -236,10 +236,7 @@ impl OriginalWrite {
                 if previous.state == AccountState::PendingCredential
                     && previous.binding == self.record.binding
                     && previous.request == self.record.request
-                    && Some(digest(&previous)?) == self.record.previous_digest =>
-            {
-                ()
-            }
+                    && Some(digest(&previous)?) == self.record.previous_digest => {}
             _ => return Err(unavailable()),
         }
         let receipt = self

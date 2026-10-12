@@ -1,0 +1,10 @@
+{
+  "original": ".git/objects/pack/._pack-ff02133d1e4e7dd1b9f0380bb315cd41470ca089.idx",
+  "preserved": ".git/codex-sidecar-recovery-20261011/pack-ff02133d1e4e7dd1b9f0380bb315cd41470ca089.idx.appledouble",
+  "length": 4096,
+  "magic": "0005160700020000",
+  "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+  "realCounterpartPresent": true,
+  "realPackOrIndexModified": false,
+  "timing": "After both frozen native103 and frontend17 processes completed."
+}

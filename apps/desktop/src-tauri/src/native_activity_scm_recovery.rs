@@ -221,7 +221,7 @@ impl Task {
         let mut slot = self.slot.lock().map_err(|_| UNAVAILABLE)?;
         let mut ledger = owner.lock()?;
         self.exact(&ledger)?;
-        if slot.attempted || self.cancelled.load(Ordering::Acquire) {
+        if ledger.capture.is_some() || slot.attempted || self.cancelled.load(Ordering::Acquire) {
             return Err(UNAVAILABLE.into());
         }
         slot.attempted = true;
@@ -233,14 +233,26 @@ impl Task {
                 .name("scm-recovery-original".into())
                 .spawn(move || {
                     let result = if wait.recv().is_ok() {
-                        task.run()
+                        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| task.run()))
+                            .unwrap_or_else(|_| Err(UNAVAILABLE.into()))
                     } else {
                         Err(UNAVAILABLE.into())
                     };
-                    if let Ok(wakes) = task.finish_error_or_return(result) {
-                        for wake in wakes {
-                            wake.wake();
+                    let mut wakes = Vec::new();
+                    let outcome = match result {
+                        Ok(wake) => {
+                            wakes.extend(wake);
+                            Ok(())
                         }
+                        Err(error) => Err(error),
+                    };
+                    let final_wake = match task.finish_error_or_return(outcome) {
+                        Ok(wake) => wake,
+                        Err(error) => task.fail_reply(error),
+                    };
+                    wakes.extend(final_wake);
+                    for wake in wakes {
+                        wake.wake();
                     }
                 })
                 .map_err(|_| UNAVAILABLE)?,
@@ -270,6 +282,11 @@ impl Task {
         let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
         let runtime = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
         self.matches_runtime(&runtime)?;
+        // A normal reply poll may briefly own this slot. Wait before acquiring
+        // Store, so an observer cannot turn a valid receipt into a permanent
+        // failed publication. No slot owner waits for Store; ledger acquisition
+        // inside the final Store gate remains nonblocking.
+        let mut slot = self.slot.lock().map_err(|_| UNAVAILABLE)?;
         self.resources
             .service()
             .publish_source_control_recovery_receipt(
@@ -280,19 +297,21 @@ impl Task {
                 |value| {
                     let no_launch = interval.finish();
                     let successful = no_launch.is_some() && value.is_some();
-                    self.publish(Ok(value), successful)
+                    self.publish(&mut slot, Ok(value), successful)
                 },
             )
             .map_err(|e| e.to_string())?
     }
     fn publish(
         &self,
+        slot: &mut Slot,
         result: Result<Option<ScmOperation>>,
         verified: bool,
     ) -> Result<Option<Waker>> {
-        let mut slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
         let owner = self.owner.upgrade().ok_or(UNAVAILABLE)?;
-        let mut ledger = owner.lock()?;
+        // Other native custody paths can hold the ledger before Store. Never
+        // wait for that lock while this final source-publication gate is held.
+        let mut ledger = owner.inner.try_lock().map_err(|_| UNAVAILABLE)?;
         self.exact(&ledger)?;
         if slot.reply.is_some() || slot.consumed || self.cancelled.load(Ordering::Acquire) {
             return Err(UNAVAILABLE.into());
@@ -302,19 +321,17 @@ impl Task {
         slot.reply = Some(result);
         Ok(slot.waiter.take())
     }
-    fn finish_error_or_return(&self, result: Result<Option<Waker>>) -> Result<Vec<Waker>> {
-        let mut wakes = Vec::new();
+    fn finish_error_or_return(&self, result: Result<()>) -> Result<Option<Waker>> {
         let mut slot = self.slot.lock().map_err(|_| UNAVAILABLE)?;
         let owner = self.owner.upgrade().ok_or(UNAVAILABLE)?;
         let mut ledger = owner.lock()?;
         self.exact(&ledger)?;
         match result {
-            Ok(Some(wake)) => wakes.push(wake),
-            Ok(None) => {}
+            Ok(()) => {}
             Err(error) => {
+                slot.published = false;
                 if slot.reply.is_none() && !slot.consumed && !self.cancelled.load(Ordering::Acquire)
                 {
-                    slot.published = false;
                     slot.reply = Some(Err(error));
                 }
             }
@@ -326,10 +343,19 @@ impl Task {
             .get_mut(&(Family::ScmRecovery, self.id))
             .ok_or(UNAVAILABLE)?
             .state = State::ReturnedRecoveryRequired;
-        if let Some(wake) = slot.waiter.take() {
-            wakes.push(wake);
+        Ok(slot.waiter.take())
+    }
+    // Called only after the fixed run and all Store/runtime guards have ended.
+    // Poisoned/lost ledger custody must still end the IPC negatively; it never
+    // supplies a proof or removes any retained entry, resource, or thread.
+    fn fail_reply(&self, error: String) -> Option<Waker> {
+        let mut slot = self.slot.lock().unwrap_or_else(|p| p.into_inner());
+        slot.published = false;
+        slot.returned = true;
+        if !slot.consumed && !self.cancelled.load(Ordering::Acquire) {
+            slot.reply = Some(Err(error));
         }
-        Ok(wakes)
+        slot.waiter.take()
     }
 }
 impl Future for Reply {

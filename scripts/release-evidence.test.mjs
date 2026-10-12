@@ -41,7 +41,7 @@ test('source-scoped discovery retains every source category including untracked 
   const expected = ['apps/main.ts', 'crates/source.rs', 'packages/space name/source.ts', 'scripts/check.mjs',
     'extension-fixtures/a.vsix', 'Cargo.toml', 'Cargo.lock', 'package.json', 'pnpm-lock.yaml',
     'pnpm-workspace.yaml', 'pnpm-extra/nested', '.cargo/config.toml', 'rust-toolchain', 'rust-toolchain.toml',
-    'docs/fixtures/wire.json'];
+    'docs/fixtures/wire.json', '.github/workflows/source.yml'];
   for (const path of [...expected, 'docs/verification/result.json', 'PRODUCT_TRACKER.md', 'apps/._main.ts']) {
     await mkdir(dirname(join(root, path)), { recursive: true });
     await writeFile(join(root, path), path === 'package.json' ? '{}' : path === 'rust-toolchain' ? 'stable' : path === 'rust-toolchain.toml' ? '[toolchain]\nchannel = "stable"\n' : 'fixture');
@@ -51,6 +51,9 @@ test('source-scoped discovery retains every source category including untracked 
   assert.deepEqual(captured.git.dirty.map(input => input.path).sort(), expected.sort());
   await writeFile(join(root, 'docs/verification/result.json'), 'later evidence');
   unchanged(captured, await sourceSnapshot(root));
+  await writeFile(join(root, '.github/workflows/source.yml'), 'changed qualification recipe');
+  const changed = await sourceSnapshot(root);
+  assert.throws(() => unchanged(captured, changed), /Source changed.*source.yml/);
 });
 
 test('evidence records symbolic link identity without reading its target', async t => {

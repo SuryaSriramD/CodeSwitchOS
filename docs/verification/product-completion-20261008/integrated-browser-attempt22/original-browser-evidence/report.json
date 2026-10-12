@@ -1,0 +1,93 @@
+{
+  "schema": 2,
+  "started": "2026-10-12T10:51:51.363Z",
+  "engine": "webkit",
+  "runtime": {
+    "node": "v25.5.0",
+    "platform": "darwin",
+    "architecture": "arm64",
+    "playwright": {
+      "module": "/Users/suryasriramduvvuri/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+      "version": "1.62.1"
+    }
+  },
+  "console": [],
+  "pageErrors": [],
+  "requests": [],
+  "cancelledWorkerRequests": [],
+  "workers": [],
+  "phases": [],
+  "qualification": "Headless browser fixture with actual pinned archives and read-only fixture IPC. This does not qualify installed Tauri/Wry, native asset admission, Keychain, or provider accounts.",
+  "bootstrap": [
+    {
+      "stage": "source_capture_started",
+      "elapsedMs": 20
+    },
+    {
+      "stage": "source_capture_completed",
+      "elapsedMs": 2642
+    },
+    {
+      "stage": "fixture_extraction_started",
+      "elapsedMs": 2827
+    },
+    {
+      "stage": "fixture_extraction_completed",
+      "elapsedMs": 2925
+    }
+  ],
+  "source": {
+    "before": "source-before.json",
+    "sha256": "d7b506d401f4533a1dae5cd08822cd9d78db62715e7fe4914f6d782f6f0cefc4",
+    "identitySha256": "b16cedc301ba46bbfa1ef8502dfd1c9a485694426383aa02323a7d4c657a7f4d",
+    "git": {
+      "commit": "ce9e47f604f1dc74fa44c63a11e89a933a77acde",
+      "branch": "codex/core-beta",
+      "dirty": [
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_claude.rs.orig",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/direct_chat_tests.rs.orig",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "apps/desktop/src-tauri/src/lib.rs.orig",
+          "index": "?",
+          "worktree": "?"
+        },
+        {
+          "path": "crates/providers/src/ordinary_runtime_owner.rs.orig",
+          "index": "?",
+          "worktree": "?"
+        }
+      ]
+    },
+    "unchanged": true,
+    "after": "source-after.json",
+    "afterSha256": "d7b506d401f4533a1dae5cd08822cd9d78db62715e7fe4914f6d782f6f0cefc4",
+    "afterIdentitySha256": "b16cedc301ba46bbfa1ef8502dfd1c9a485694426383aa02323a7d4c657a7f4d"
+  },
+  "browserExecutable": "/private/tmp/codeswitch-playwright-20261012/webkit-2336/pw_run.sh",
+  "fixtures": [
+    {
+      "path": "extension-fixtures/upstream/prettier-vscode-12.4.0.vsix",
+      "bytes": 3643663,
+      "sha256": "fb730ea4306d09cdc0a3aaa9e9baae28058cc97a4fbfce8b056b377a0639a9fe"
+    },
+    {
+      "path": "extension-fixtures/upstream/vscode-yaml-1.24.0-298.vsix",
+      "bytes": 1052814,
+      "sha256": "0668758312a7fa6beda259ca5a6849d90c5d519df6415edbe246c135e06d7168"
+    }
+  ],
+  "harnessError": "Error: listen EPERM: operation not permitted 127.0.0.1\n    at Server.setupListenHandle [as _listen2] (node:net:1918:21)\n    at listenInCluster (node:net:1997:12)\n    at node:net:2206:7\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)",
+  "pendingRequests": [],
+  "finished": "2026-10-12T10:52:01.826Z",
+  "passed": false,
+  "status": "failed",
+  "phaseErrors": []
+}

@@ -1,0 +1,27 @@
+{
+  "name": "supervisor-execution",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "supervisor_execution",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-11T18:24:25.904Z",
+  "finishedAt": "2026-10-11T18:25:48.170Z",
+  "durationMs": 82266,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "ea46088df687c051aea50000bef2fa482e3d3421dc47c6a28b34930666784525",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

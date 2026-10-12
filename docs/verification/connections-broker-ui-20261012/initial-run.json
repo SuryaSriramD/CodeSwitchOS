@@ -1,0 +1,12 @@
+{
+  "scope": "Broker UI draft; source digests will be recorded with final verification",
+  "command": "vitest run --root apps/desktop src/external-broker-api.test.ts src/ExternalBrokerControls.test.tsx src/external-consent-api.test.ts src/ExternalProjectConsent.test.tsx src/ExternalCredentialSetup.test.tsx src/Connections.test.tsx",
+  "exitCode": 1,
+  "durationSeconds": 188.23,
+  "adapterFilesPassed": 2,
+  "testsPassed": 10,
+  "failedToStart": ["ExternalCredentialSetup.test.tsx", "Connections.test.tsx", "ExternalProjectConsent.test.tsx", "ExternalBrokerControls.test.tsx"],
+  "failure": "Four vitest fork workers failed to start: Timeout waiting for worker to respond. These UI files are not counted as passing or assertion failures.",
+  "typecheckExitCode": 0,
+  "followup": "Rerun one worker with existing assertions and deadlines unchanged"
+}

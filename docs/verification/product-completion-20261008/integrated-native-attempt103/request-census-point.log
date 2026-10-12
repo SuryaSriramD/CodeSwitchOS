@@ -1,0 +1,45 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "request_claims::census_point::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 36.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 4 tests
+test request_claims::census_point::tests::malformed_head_digest_refuses_before_unbounded_root_decode ... ok
+test request_claims::census_point::tests::missing_merkle_or_original_private_evidence_never_becomes_negative_membership ... FAILED
+test request_claims::census_point::tests::positive_join_authenticates_exact_root_identity_and_original_without_authority ... ok
+test request_claims::census_point::tests::repeated_point_reads_charge_the_entire_bounded_path_each_time ... ok
+
+failures:
+
+---- request_claims::census_point::tests::missing_merkle_or_original_private_evidence_never_becomes_negative_membership stdout ----
+
+thread 'request_claims::census_point::tests::missing_merkle_or_original_private_evidence_never_becomes_negative_membership' (5009298) panicked at crates/storage/src/request_claim_census_point_tests.rs:171:14:
+called `Result::unwrap()` on an `Err` value: SqliteFailure(Error { code: ConstraintViolation, extended_code: 787 }, Some("FOREIGN KEY constraint failed"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    request_claims::census_point::tests::missing_merkle_or_original_private_evidence_never_becomes_negative_membership
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 837 filtered out; finished in 0.81s
+
+error: test failed, to rerun pass `-p codeswitch-storage --lib`

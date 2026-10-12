@@ -1,0 +1,27 @@
+{
+  "name": "native-external-grant",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::external_grant::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T08:28:09.935Z",
+  "finishedAt": "2026-10-12T08:28:46.727Z",
+  "durationMs": 36791,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "a7c5424950ab22d0cf6dada1d9b97f37efc8528ba6b8d802d1277be5971b9962",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

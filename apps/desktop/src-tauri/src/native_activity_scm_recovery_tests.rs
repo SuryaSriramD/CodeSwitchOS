@@ -2,10 +2,7 @@ use super::*;
 use crate::native_activity::resources::tests::Fixture as Sources;
 use codeswitch_orchestrator::{Actor, Command, Operation};
 use codeswitch_workspace::source_control::ScmAction;
-use std::{
-    task::Wake,
-    time::{Duration, Instant},
-};
+use std::time::{Duration, Instant};
 struct Fixture {
     sources: Sources,
     _root: tempfile::TempDir,
@@ -100,13 +97,8 @@ impl Fixture {
         })
     }
 }
-struct Noop;
-impl Wake for Noop {
-    fn wake(self: Arc<Self>) {}
-}
 fn poll(reply: &mut Reply) -> Poll<Result<Option<ScmOperation>>> {
-    let wake = Waker::from(Arc::new(Noop));
-    Pin::new(reply).poll(&mut Context::from_waker(&wake))
+    Pin::new(reply).poll(&mut Context::from_waker(Waker::noop()))
 }
 fn finished(task: &Task) {
     let end = Instant::now() + Duration::from_secs(10);
@@ -159,8 +151,8 @@ fn exact_fallback_receipts_retain_handle_before_release_and_retire_only_actual_j
     }
 }
 #[test]
-fn changed_core_abandoned_reply_and_missing_original_keep_recovery_resources() {
-    for mode in 0..3 {
+fn changed_core_abandoned_missing_and_panicking_replies_keep_recovery_resources() {
+    for mode in 0..4 {
         let f = Fixture::new();
         let request = if mode == 2 {
             let Request::Lookup(mut r) = f.lookup() else {
@@ -177,6 +169,7 @@ fn changed_core_abandoned_reply_and_missing_original_keep_recovery_resources() {
         *task.before_publish.lock().unwrap() = Some(Box::new(move || {
             entered.send(()).unwrap();
             wait.recv_timeout(Duration::from_secs(10)).unwrap();
+            assert_ne!(mode, 3, "injected original recovery worker panic");
         }));
         let reply = task.spawn().unwrap();
         observed.recv_timeout(Duration::from_secs(10)).unwrap();
@@ -224,7 +217,11 @@ fn reserved_recovery_worker_joins_consumed_predecessors_and_never_replays_origin
         let task = f.task(request);
         let mut reply = task.spawn().unwrap();
         finished(&task);
-        assert!(matches!(poll(&mut reply), Poll::Ready(Ok(Some(_)))));
+        let outcome = poll(&mut reply);
+        assert!(
+            matches!(outcome, Poll::Ready(Ok(Some(_)))),
+            "poll {n}: {outcome:?}"
+        );
         drop(reply);
         if let Some(old) = prior.take() {
             assert_eq!(old.slot.lock().unwrap().joined, Some(true));
@@ -249,4 +246,112 @@ fn reserved_recovery_worker_joins_consumed_predecessors_and_never_replays_origin
         .unwrap()
         .entries
         .contains_key(&(Family::Scm, f.request.request_id)));
+}
+
+#[test]
+fn store_gated_publication_refuses_busy_ledger_without_waiting_or_releasing_custody() {
+    let f = Fixture::new();
+    let task = f.task(f.lookup());
+    let expected = f
+        .sources
+        .service
+        .source_control_existing_request(&f.sources.session, &f.request)
+        .unwrap();
+    let service = Arc::clone(&f.sources.service);
+    let session = Arc::clone(&f.sources.session);
+    let lookup = task.request.lookup();
+    let retained = Arc::clone(&task);
+    let (entered, entered_rx) = mpsc::sync_channel(1);
+    let (finished, finished_rx) = mpsc::sync_channel(1);
+    let ledger = f.activity.lock().unwrap();
+    let worker = std::thread::spawn(move || {
+        let mut slot = retained.slot.lock().unwrap();
+        let result = service.publish_source_control_recovery_receipt(
+            &session,
+            &lookup,
+            None,
+            &expected,
+            |value| {
+                entered.send(()).unwrap();
+                retained.publish(&mut slot, Ok(value), true)
+            },
+        );
+        finished
+            .send(result.is_ok_and(|inner| inner.is_err()))
+            .unwrap();
+    });
+    let entered = entered_rx.recv_timeout(Duration::from_secs(5));
+    let result = finished_rx.recv_timeout(Duration::from_secs(5));
+    // Always release before fixture joins, including a regression that blocks.
+    drop(ledger);
+    worker.join().unwrap();
+    entered.unwrap();
+    assert!(result.unwrap());
+    assert!(!task.slot.lock().unwrap().published);
+    assert!(f
+        .activity
+        .lock()
+        .unwrap()
+        .scm_recoveries
+        .contains_key(&task.id));
+    assert!(f
+        .activity
+        .lock()
+        .unwrap()
+        .resources
+        .contains_key(&(Family::ScmRecovery, task.id)));
+}
+
+#[test]
+fn poisoned_ledger_ends_original_waiter_negatively_and_keeps_all_custody() {
+    let f = Fixture::new();
+    let task = f.task(f.lookup());
+    let (entered, observed) = mpsc::sync_channel(1);
+    let (release, wait) = mpsc::sync_channel(1);
+    *task.before_publish.lock().unwrap() = Some(Box::new(move || {
+        entered.send(()).unwrap();
+        wait.recv_timeout(Duration::from_secs(10)).unwrap();
+    }));
+    let mut reply = task.spawn().unwrap();
+    observed.recv_timeout(Duration::from_secs(10)).unwrap();
+    struct WakeSignal(mpsc::SyncSender<()>);
+    impl std::task::Wake for WakeSignal {
+        fn wake(self: Arc<Self>) {
+            let _ = self.0.try_send(());
+        }
+    }
+    let (wake, woken) = mpsc::sync_channel(1);
+    let wake = Waker::from(Arc::new(WakeSignal(wake)));
+    assert!(matches!(
+        Pin::new(&mut reply).poll(&mut Context::from_waker(&wake)),
+        Poll::Pending
+    ));
+    let poisoned = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let _held = f.activity.inner.lock().unwrap();
+        panic!("injected original ledger poison");
+    }));
+    assert!(poisoned.is_err());
+    release.send(()).unwrap();
+    let wake_result = woken.recv_timeout(Duration::from_secs(10));
+    finished(&task);
+    wake_result.unwrap();
+    assert!(matches!(poll(&mut reply), Poll::Ready(Err(_))));
+    assert!(!task.joinable());
+    let ledger = f.activity.inner.lock().unwrap_or_else(|p| p.into_inner());
+    assert!(ledger.scm_recoveries.contains_key(&task.id));
+    assert!(ledger
+        .resources
+        .contains_key(&(Family::ScmRecovery, task.id)));
+    assert!(ledger
+        .entries
+        .contains_key(&(Family::Scm, f.request.request_id)));
+    drop(ledger);
+    task.slot
+        .lock()
+        .unwrap()
+        .handle
+        .take()
+        .unwrap()
+        .join()
+        .unwrap();
 }

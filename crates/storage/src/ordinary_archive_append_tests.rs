@@ -593,3 +593,306 @@ fn lifecycle_change_after_new_observation_refuses_first_publication() {
         RequestClaimInspection::UnusedAtRoot { .. }
     ));
 }
+
+#[test]
+fn append_intent_census_reader_authenticates_native_recipe_expected_refs_and_missing_original() {
+    use publication::blob_intent;
+    let p = Prepared::new();
+    let guards: Vec<_> = p
+        .changes
+        .iter()
+        .map(|v| ProjectionGuard {
+            key: v.key(),
+            expected_revision: v.expected_revision(),
+        })
+        .collect();
+    let core = Uuid::new_v4();
+    let gate = p.f.store.dispatch_guard().unwrap();
+    let name = format!(
+        "ordinary.archive.v1.blob-intent.{}.{}",
+        p.spec.project_id, p.spec.request_id
+    );
+    let command = format!(
+        "ordinary-archive-blob-intent:v1:{}:{}",
+        p.spec.project_id, p.spec.request_id
+    );
+    {
+        let c = p.f.store.lock().unwrap();
+        assert!(
+            blob_intent::read_in_charged(&c, &APP_KEY, &name, &command, &mut |_| Ok(()))
+                .unwrap()
+                .is_none()
+        );
+        assert!(
+            blob_intent::read_in_charged(&c, &APP_KEY, &name, &command, &mut |_| Err(
+                Error::InvalidInput
+            ))
+            .is_err()
+        );
+    }
+    for _ in 0..2 {
+        p.f.store
+            .retain_archive_append_blob_intent(
+                &gate,
+                &p.intent,
+                core,
+                1,
+                &p.record,
+                &p.changes,
+                &guards,
+                &p.spec.lifecycle_guard,
+            )
+            .unwrap();
+    }
+    assert!(matches!(
+        p.f.store
+            .inspect_request_claim(p.spec.project_id, p.spec.request_id)
+            .unwrap(),
+        RequestClaimInspection::UnusedAtRoot { .. }
+    ));
+    let c = p.f.store.lock().unwrap();
+    let before: u64 = c
+        .query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
+        .unwrap();
+    let mut bytes = 0;
+    let (record, result) = blob_intent::read_in_charged(&c, &APP_KEY, &name, &command, &mut |n| {
+        bytes += n;
+        Ok(())
+    })
+    .unwrap()
+    .unwrap();
+    assert_eq!(record.identity, p.record.identity);
+    assert_eq!(record.epoch, p.spec.epoch);
+    assert_eq!(result.revision, 1);
+    let expected: std::collections::BTreeMap<_, _> = p
+        .changes
+        .iter()
+        .filter_map(|v| v.body().map(|b| (b.hash.clone(), b.clone())))
+        .collect();
+    assert_eq!(
+        record.census_expected_blobs().unwrap(),
+        expected.into_values().collect::<Vec<_>>()
+    );
+    let mut remaining = bytes;
+    let mut charge = |n| {
+        remaining = remaining.checked_sub(n).ok_or(Error::InvalidInput)?;
+        Ok(())
+    };
+    assert!(
+        blob_intent::read_in_charged(&c, &APP_KEY, &name, &command, &mut charge)
+            .unwrap()
+            .is_some()
+    );
+    assert!(blob_intent::read_in_charged(&c, &APP_KEY, &name, &command, &mut charge).is_err());
+    assert!(blob_intent::read_in_charged(&c, &[17; 32], &name, &command, &mut |_| Ok(())).is_err());
+    assert_eq!(
+        before,
+        c.query_row::<u64, _, _>("SELECT count(*) FROM commands", [], |r| r.get(0))
+            .unwrap()
+    );
+    // The original P/public rows are gone while Q/private evidence survives.
+    // Neither this optional reader nor the native retry may infer absence.
+    c.pragma_update(None, "foreign_keys", false).unwrap();
+    c.execute("DELETE FROM data_inventory_references WHERE (record_kind='command' AND record_id=?1) OR (record_kind='projection' AND record_id=?2)",params![command,name]).unwrap();
+    c.execute("DELETE FROM data_inventory_records WHERE (record_kind='command' AND record_id=?1) OR (record_kind='projection' AND record_id=?2)",params![command,name]).unwrap();
+    c.execute(
+        "DELETE FROM data_inventory_commits WHERE command_id=?1",
+        [&command],
+    )
+    .unwrap();
+    c.execute("DELETE FROM commands WHERE command_id=?1", [&command])
+        .unwrap();
+    c.execute("DELETE FROM projections WHERE projection_key=?1", [&name])
+        .unwrap();
+    assert!(blob_intent::read_in_charged(&c, &APP_KEY, &name, &command, &mut |_| Ok(())).is_err());
+    drop(c);
+    assert!(p
+        .f
+        .store
+        .retain_archive_append_blob_intent(
+            &gate,
+            &p.intent,
+            core,
+            1,
+            &p.record,
+            &p.changes,
+            &guards,
+            &p.spec.lifecycle_guard
+        )
+        .is_err());
+}
+
+#[test]
+fn native_request_publication_census_joins_children_after_head_change_and_body_loss() {
+    let p = Prepared::new();
+    let gate = p.f.store.dispatch_guard().unwrap();
+    p.f.store
+        .publish_prepared_archive_request(
+            &gate,
+            &p.blobs,
+            p.intent,
+            &p.spec,
+            &p.record,
+            &p.changes,
+            &[],
+        )
+        .unwrap();
+    let command = p.spec.request_id.to_string();
+    let original =
+        p.f.store
+            .authenticated_command_projection(&p.record.identity.request_key(), &command)
+            .unwrap()
+            .unwrap();
+    let request: ProtectedRequestRecord = serde_json::from_value(original.projection).unwrap();
+    let mut bytes = 0usize;
+    let first = {
+        let c = p.f.store.lock().unwrap();
+        let before = c.total_changes();
+        let joined = publication::census::request(&c, &APP_KEY, &request, &command, &mut |n| {
+            bytes += n;
+            Ok(())
+        })
+        .unwrap()
+        .unwrap();
+        let value = serde_json::to_value(&joined).unwrap();
+        assert!(value["children"].as_array().unwrap().len() >= 3);
+        assert_eq!(value["publication"], p.spec.request_id.to_string());
+        assert_eq!(value["project"], p.spec.project_id.to_string());
+        let mut remaining = bytes;
+        let mut charge = |n| {
+            remaining = remaining.checked_sub(n).ok_or(Error::InvalidInput)?;
+            Ok(())
+        };
+        assert!(
+            publication::census::request(&c, &APP_KEY, &request, &command, &mut charge)
+                .unwrap()
+                .is_some()
+        );
+        assert!(
+            publication::census::request(&c, &APP_KEY, &request, &command, &mut charge).is_err()
+        );
+        assert!(
+            publication::census::request(&c, &[29; 32], &request, &command, &mut |_| Ok(()))
+                .is_err()
+        );
+        assert_eq!(before, c.total_changes());
+        joined
+    };
+    let child = &p.changes[0];
+    let mut replacement = child.value().unwrap();
+    replacement["catalog"]["title"] = json!("later current head");
+    let owner = child.attribution();
+    p.f.store
+        .commit_with_inventory_with_dispatch(
+            &gate,
+            &child.key(),
+            1,
+            "later-child-head",
+            &replacement,
+            &[],
+            &[],
+            &[],
+            &CommitInventory {
+                primary: owner.clone(),
+                command: owner,
+                companions: Default::default(),
+                events: vec![],
+            },
+        )
+        .unwrap();
+    // Historical joins retain expected body ownership after content removal;
+    // they deliberately do not report that physical reachability is complete.
+    for body in p.changes.iter().filter_map(ArchiveRecordChange::body) {
+        let file =
+            p.f.dir
+                .path()
+                .join("blobs")
+                .join(format!("{}.blob", body.hash));
+        if file.exists() {
+            std::fs::remove_file(file).unwrap();
+        }
+        assert!(p.blobs.get(body).is_err());
+    }
+    let c = p.f.store.lock().unwrap();
+    assert_eq!(
+        publication::census::request(&c, &APP_KEY, &request, &command, &mut |_| Ok(()))
+            .unwrap()
+            .unwrap(),
+        first
+    );
+    let child_command = format!("ordinary-record:{}:0", p.spec.request_id);
+    let original_child = inventory::authenticated_command_projection_bounded_in(
+        &c,
+        &child.key(),
+        &child_command,
+        1024 * 1024,
+    )
+    .unwrap()
+    .unwrap();
+    let mut selected = commit_engine::execution_receipts::census_range::surfaces::AdapterOriginal {
+        primary: child.key(),
+        command: child_command.clone(),
+        projection_json: serde_json::to_string(&original_child.projection).unwrap(),
+        result: original_child.result,
+        concerns_archive: true,
+    };
+    let captured = || request_claims::census_point::RootBinding {
+        epoch: p.spec.epoch,
+        revision: p.spec.expected_root_revision + 1,
+        command: &command,
+    };
+    let mut reverse_bytes = 0;
+    let reverse =
+        publication::census::request_child(&c, &APP_KEY, captured(), &selected, &mut |n| {
+            reverse_bytes += n;
+            Ok(())
+        })
+        .unwrap()
+        .unwrap();
+    let reverse_value = serde_json::to_value(&reverse).unwrap();
+    assert_eq!(reverse_value["ordinal"], 0);
+    assert_eq!(reverse_value["identity"]["requestId"], command);
+    assert_eq!(
+        reverse_value["parent"],
+        serde_json::to_value(&first).unwrap()
+    );
+    let mut remaining = reverse_bytes;
+    let mut charge = |n| {
+        remaining = remaining.checked_sub(n).ok_or(Error::InvalidInput)?;
+        Ok(())
+    };
+    assert_eq!(
+        publication::census::request_child(&c, &APP_KEY, captured(), &selected, &mut charge)
+            .unwrap()
+            .unwrap(),
+        reverse
+    );
+    assert!(
+        publication::census::request_child(&c, &APP_KEY, captured(), &selected, &mut charge)
+            .is_err()
+    );
+    selected.projection_json = "{}".into();
+    assert!(
+        publication::census::request_child(&c, &APP_KEY, captured(), &selected, &mut |_| Ok(()))
+            .is_err()
+    );
+    selected.projection_json = serde_json::to_string(&original_child.projection).unwrap();
+    selected.command = format!("ordinary-record:{}:00", p.spec.request_id);
+    assert!(
+        publication::census::request_child(&c, &APP_KEY, captured(), &selected, &mut |_| Ok(()))
+            .is_err()
+    );
+    selected.command = child_command.clone();
+    c.pragma_update(None, "foreign_keys", false).unwrap();
+    c.execute("DELETE FROM commands WHERE command_id=?1", [child_command])
+        .unwrap();
+    let before = c.total_changes();
+    assert!(
+        publication::census::request(&c, &APP_KEY, &request, &command, &mut |_| Ok(())).is_err()
+    );
+    assert!(
+        publication::census::request_child(&c, &APP_KEY, captured(), &selected, &mut |_| Ok(()))
+            .is_err()
+    );
+    assert_eq!(before, c.total_changes());
+}

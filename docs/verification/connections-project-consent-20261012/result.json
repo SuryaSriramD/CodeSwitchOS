@@ -1,0 +1,32 @@
+{
+  "scope": "Frontend consent only; native source changes are not covered by this run.",
+  "sourceRevision": "c1973b0d15ef9e02ccac443a205fbd39ac133170",
+  "files": {
+    "apps/desktop/src/ExternalCredentialSetup.tsx": "40bb15ad7bf266d3c5e1c956078c1fb4b0db04c90702aac8be12b800014e6fcb",
+    "apps/desktop/src/ExternalProjectConsent.tsx": "0ab437eada56c2b3a05242bab500f0d094888390196788b055d57e19dbb28c6c",
+    "apps/desktop/src/ExternalProjectConsent.test.tsx": "dff3555e4cbe4e57fd01156550b7c0b3dab15bcf846d5ef23880817a5d83e578",
+    "apps/desktop/src/external-consent-api.ts": "155cd4f5c984007f8c5c071571cfcba089338efce92eedcb7cad49bd72616406",
+    "apps/desktop/src/external-consent-api.test.ts": "6b9b08f99b3bd5dc82c23f04b266efacfd06795ebe6dcbfee1257a6b2f3b2686",
+    "apps/desktop/src/api.ts": "83fdb3d79723d84f4da6ccf4bb26f4ddb696c59b5767f6ffe56cfa91ed8407e9",
+    "apps/desktop/src/demo.ts": "d926b8e8a85c16bcdb88149d7535834d2212ce3f9db3ca81a7e75dcac647eef8",
+    "packages/shared/src/index.ts": "b5dffcf393194767139c489d29c70d680d84da3730839f414825ddb5ceac629f",
+    "packages/shared/src/external-consent.ts": "cb7bdaa6a09a3e8480cabaaec0bb1278f25719babab04932c6db53b88d93f778"
+  },
+  "frontend": {
+    "command": "apps/desktop/node_modules/.bin/vitest run --root apps/desktop src/external-consent-api.test.ts src/ExternalProjectConsent.test.tsx src/ExternalCredentialSetup.test.tsx src/Connections.test.tsx",
+    "exitCode": 0,
+    "filesPassed": 4,
+    "testsPassed": 28
+  },
+  "typecheck": {
+    "command": "apps/desktop/node_modules/.bin/tsc --noEmit --project apps/desktop/tsconfig.json",
+    "exitCode": 0
+  },
+  "notRun": [
+    "native compilation and execution (central integration lead owns run)",
+    "installed positive Keychain setup to consent journey",
+    "remote connector dispatch",
+    "local beta acceptance",
+    "public distribution qualification"
+  ]
+}

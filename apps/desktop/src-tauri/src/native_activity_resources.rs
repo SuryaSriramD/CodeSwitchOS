@@ -8,6 +8,14 @@ use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scope {
+    ExternalBroker {
+        original: Uuid,
+        project: Uuid,
+    },
+    ExternalProjectGrant {
+        original: Uuid,
+        project: Uuid,
+    },
     LearningReview {
         original: Uuid,
         project: Uuid,
@@ -130,6 +138,12 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (Self::ExternalBroker { original, project }, Family::ExternalBroker) => {
+                !original.is_nil() && !project.is_nil()
+            }
+            (Self::ExternalProjectGrant { original, project }, Family::ExternalProjectGrant) => {
+                !original.is_nil() && !project.is_nil()
+            }
             (Self::LearningReview { original, project }, Family::LearningReview) => {
                 !original.is_nil() && !project.is_nil()
             }
@@ -392,6 +406,32 @@ impl Resources {
         Arc::ptr_eq(&self.service, &other.service)
             && Arc::ptr_eq(&self.session, &other.session)
             && Arc::ptr_eq(&self._blobs, &other._blobs)
+    }
+    pub(super) fn external_broker(&self, original: Uuid, project: Uuid) -> Result<Arc<Self>> {
+        let mut resources = self.external_consent(original, project)?;
+        Arc::get_mut(&mut resources).ok_or(UNAVAILABLE)?._scope =
+            Scope::ExternalBroker { original, project };
+        Ok(resources)
+    }
+    pub(super) fn external_consent(&self, original: Uuid, project: Uuid) -> Result<Arc<Self>> {
+        if original.is_nil() || project.is_nil() {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(Arc::new(Self {
+            release_identity: std::sync::OnceLock::new(),
+            release_download: std::sync::OnceLock::new(),
+            service: Arc::clone(&self.service),
+            session: Arc::clone(&self.session),
+            _blobs: Arc::clone(&self._blobs),
+            _application_lock: self
+                ._application_lock
+                .try_clone()
+                .map_err(|_| UNAVAILABLE)?,
+            _scope: Scope::ExternalProjectGrant { original, project },
+            archive_publications: std::sync::OnceLock::new(),
+            archive_source_census: std::sync::OnceLock::new(),
+            archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
+        }))
     }
     pub(super) fn bind_ticket(&self, ticket: &mut Ticket, scope: Scope) -> Result<Arc<Self>> {
         ticket.bind_original(

@@ -26,6 +26,9 @@ mod tests {
             11 => "assigned IPv4 control unavailable",
             12 => "fixture receive-right allocation failed",
             13 => "fixture send-reference creation failed",
+            14 => "normal bootstrap observation failed",
+            15 => "private subset requestor allocation failed",
+            16 => "private bootstrap subset creation failed",
             17 => "original transfer version validation failed",
             18 => "malformed transfer unexpectedly had the accepted version",
             19 => "original fileport socket validation failed",
@@ -37,6 +40,9 @@ mod tests {
             25 => "released-port competitor control failed",
             26 => "inner child cleanup failed",
             27 => "fixture receive/send reference cleanup failed",
+            28 => "exact subset death notification registration failed",
+            29 => "private service was not absent from the normal namespace",
+            30 => "private subset service registration failed",
             31 => "receive timed out",
             32 => "receive message exceeds fixed bound",
             33 => "receive failed",
@@ -59,12 +65,22 @@ mod tests {
             50 => "child registration restoration failed",
             51 => "fork or parent registration restoration failed",
             52 => "standalone mode is invalid",
+            57 => "private subset lookup did not return the original receiver",
+            58 => "private child spawn attributes failed",
+            59 => "private child spawn failed",
             60..=63 => "standalone SDK launch failed",
             64 => "standalone outer deadline exceeded",
             65 => "standalone original wait ownership failed",
             66 => "standalone original reap failed",
             67 => "standalone exited unexpectedly",
             68 => "standalone original group cleanup failed",
+            69 => "private subset requestor cleanup failed",
+            70 => "exact private subset death notification or rights check failed",
+            71 => "private subset send/dead-name reference cleanup failed",
+            72 => "private subset notification receiver cleanup failed",
+            73 => "normal bootstrap observation reference cleanup failed",
+            74 => "parent normal bootstrap changed across child spawn",
+            77 => "private subset parent was not the exact normal namespace",
             80 => "receive timed out; original inner child had not exited",
             81 => "receive timed out; original inner child rejected inherited parent right",
             82 => "receive timed out; original inner socket creation failed",
@@ -81,11 +97,21 @@ mod tests {
             93 => "receive timed out; child registration syscall failed",
             94 => "receive timed out; child registration readback failed",
             95 => "receive timed out; child registration names differed",
+            96 => "receive timed out; private child input or bootstrap observation failed",
+            97 => "receive timed out; private child service lookup failed",
+            98 => "private subset RPC refused bootstrap privilege",
+            99 => "private subset RPC failed with another fixed error class",
+            100 => "private subset RPC returned no valid right",
+            101 => "private subset RPC returned the normal namespace right",
+            102 => "private subset RPC destination was invalid",
+            103 => "private subset RPC method was unavailable",
+            104 => "private subset RPC was unsupported",
+            105 => "private subset RPC refused kernel access",
             _ => "other fixed probe stage",
         }
     }
     fn diagnostic(result: i32) -> String {
-        if !(100000..196000).contains(&result) {
+        if !(100000..206000).contains(&result) {
             return stage_name(result).into();
         }
         let encoded = result - 100000;
@@ -145,6 +171,50 @@ mod tests {
         }
         // Old source's combined result remains historical, not relabelled.
         assert!(diagnostic(188041).contains("original inner registration restoration failed"));
+    }
+
+    #[test]
+    fn subset_failure_diagnostics_keep_isolation_cleanup_and_child_lookup_distinct() {
+        assert_eq!(
+            diagnostic(29),
+            "private service was not absent from the normal namespace"
+        );
+        assert_eq!(
+            diagnostic(70),
+            "exact private subset death notification or rights check failed"
+        );
+        assert_eq!(
+            diagnostic(77),
+            "private subset parent was not the exact normal namespace"
+        );
+        assert_eq!(diagnostic(197041), "receive timed out; private child service lookup failed; cleanup: retained original observed; group signal denied (EPERM); original reaped");
+        // Old registered-slot evidence retains its old interpretation.
+        assert!(diagnostic(192041).contains("inherited original service right was absent"));
+    }
+
+    #[test]
+    fn subset_rpc_and_returned_right_failures_remain_distinct_without_relabelling_history() {
+        for (code, expected) in [
+            (198041, "private subset RPC refused bootstrap privilege"),
+            (
+                199041,
+                "private subset RPC failed with another fixed error class",
+            ),
+            (200041, "private subset RPC returned no valid right"),
+            (
+                201041,
+                "private subset RPC returned the normal namespace right",
+            ),
+            (202041, "private subset RPC destination was invalid"),
+            (203041, "private subset RPC method was unavailable"),
+            (204041, "private subset RPC was unsupported"),
+            (205041, "private subset RPC refused kernel access"),
+        ] {
+            let value = diagnostic(code);
+            assert!(value.starts_with(expected));
+            assert!(value.ends_with("group signal denied (EPERM); original reaped"));
+        }
+        assert!(diagnostic(116041).starts_with("private bootstrap subset creation failed;"));
     }
 
     #[test]
