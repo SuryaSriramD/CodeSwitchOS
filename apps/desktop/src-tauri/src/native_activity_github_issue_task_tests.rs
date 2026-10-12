@@ -69,7 +69,13 @@ fn negative_original(
 }
 fn finished(task: &Task) {
     let end = Instant::now() + Duration::from_secs(5);
-    while !task.view().unwrap().joined {
+    loop {
+        // Status deliberately uses try_lock while the same original worker or
+        // its retained observer publishes. Temporary contention is not a
+        // completed join and must not start another operation or reset time.
+        if task.view().is_ok_and(|view| view.joined) {
+            return;
+        }
         assert!(Instant::now() < end);
         std::thread::yield_now();
     }
