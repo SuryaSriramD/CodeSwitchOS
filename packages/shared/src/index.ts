@@ -1,3 +1,4 @@
+export * from "./learning-memory";
 export * from "./learning-review";
 import type { ExternalBrokerApi } from "./external-broker";
 export * from "./external-broker";

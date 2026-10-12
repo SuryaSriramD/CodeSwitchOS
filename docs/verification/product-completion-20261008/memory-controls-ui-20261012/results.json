@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "sourceBase": "c3759281",
+  "sourceHashes": {
+    "packages/shared/src/learning-memory.ts": "866184392165545aae6f651de2ee21215f13422462322641df60f16cd43f7d28",
+    "apps/desktop/src/learning-memory-owner.ts": "fbc1e2b632bba6b1d49a08a03a6570f01cba5bad908826c3980dfd747ba35413",
+    "apps/desktop/src/learning-memory-api.ts": "da6d5e368453b7724bba611a6faf45d0eefaaad77d1d6a9341c6a813176c27de",
+    "apps/desktop/src/LearningMemoryControls.tsx": "2a03321d245c91f133d85abd08de395e9b8d60a0db42bd918df2ac19eb44942a",
+    "apps/desktop/src/learning-memory.test.tsx": "b3e807cf8fb658651e08e1346eb6087825c71b3806618d6149bb1bc3eefb7b16",
+    "apps/desktop/src/LearningProposals.tsx": "87e9d15b907506e228abfa0ed0ef044555ab1bad58fcb337f6a35f98042ce3e9",
+    "apps/desktop/src/features/learning/LearningEvaluation.tsx": "b830005a97f4e6a4ac6bebd82d8e834bf1a18993d071354512fe90e8d7835adb",
+    "apps/desktop/src/learning-api.ts": "7f30bd22c89a353716ec1a362bd9c66c41c5b9e6e2d5342ab1bd17d9fc35cec2",
+    "apps/desktop/src/learning-owner.ts": "c649de5ad308b59f58a756be14366b930eaccb3b6bb19cd7ea87ea9647c1355b",
+    "packages/shared/src/index.ts": "ff8a72464662ebbab66c7df535b513ad2dc5cba0256f87a2d8c6d1fe67991155"
+  },
+  "typecheck": {
+    "result": "pass",
+    "command": "node apps/desktop/node_modules/typescript/bin/tsc --noEmit -p apps/desktop/tsconfig.json"
+  },
+  "focused": {
+    "result": "pass",
+    "files": 3,
+    "tests": 68,
+    "durationSeconds": 7.16,
+    "command": "node node_modules/vitest/vitest.mjs run src/learning-memory.test.tsx src/learning-review.test.tsx src/LearningProposals.test.tsx"
+  },
+  "priorResult": {
+    "focusedTests": 67,
+    "focused": "pass",
+    "typecheck": "failed: test mock signature inferred an empty parameter tuple; corrected without changing runtime behavior"
+  },
+  "native": "not run by this specialist; central native115 pending",
+  "installed": "not run",
+  "remaining": [
+    "per-item control export adapter in preview-bound native export pipeline",
+    "installed accessibility and upgraded-store qualification",
+    "automatic review inference remains unavailable pending genuine restricted runtime qualification"
+  ]
+}
