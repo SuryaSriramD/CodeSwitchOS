@@ -1,0 +1,31 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "external_connections::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T11:42:50.509Z",
+  "host": {
+    "loadAverage": [
+      3.724609375,
+      3.67236328125,
+      3.56689453125
+    ],
+    "freeMemoryBytes": 1018036224
+  },
+  "diagnosticEnvironment": {
+    "CODESWITCH_INTEGRATION_AUTH_TIMING": null,
+    "CODESWITCH_REQUEST_CLAIM_CRASH_TRIALS": null,
+    "CODESWITCH_REQUEST_CLAIM_CRASH_SEED": null
+  },
+  "launch": "caffeinate -i; temporary idle sleep inhibition only"
+}

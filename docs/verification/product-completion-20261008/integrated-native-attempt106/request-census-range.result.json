@@ -1,0 +1,27 @@
+{
+  "name": "request-census-range",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "request_claims::census_range::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T11:54:31.779Z",
+  "finishedAt": "2026-10-12T11:54:36.611Z",
+  "durationMs": 4831,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "81915cbe0642be32846b4e8e54ddc86457fb048eb0da4d9d2980a22f01e77bba",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

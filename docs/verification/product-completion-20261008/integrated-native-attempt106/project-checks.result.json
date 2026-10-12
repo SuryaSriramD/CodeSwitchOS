@@ -1,0 +1,27 @@
+{
+  "name": "project-checks",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "project_checks::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T11:46:36.085Z",
+  "finishedAt": "2026-10-12T11:46:40.211Z",
+  "durationMs": 4125,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "b2c19b60ee3fb8f2c2d8a94e0134e9073cc4d30ac25a94076d7f5f3d679ce4b4",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

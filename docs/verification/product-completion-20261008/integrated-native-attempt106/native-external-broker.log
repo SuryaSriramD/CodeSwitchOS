@@ -1,0 +1,95 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::external_broker::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: a32b58a91c3192084bbaded94f65f291efdcf8ff1f15f40e5ba4d44bf7b352e4
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.3
+   Compiling zerovec v0.11.8
+   Compiling phf_macros v0.13.1
+   Compiling tinystr v0.8.4
+   Compiling icu_locale_core v2.3.0
+   Compiling potential_utf v0.1.6
+   Compiling zerotrie v0.2.5
+   Compiling icu_provider v2.3.1
+   Compiling icu_collections v2.3.0
+   Compiling thiserror v1.0.69
+   Compiling icu_normalizer v2.3.0
+   Compiling icu_properties v2.3.0
+   Compiling phf v0.13.1
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling tokio v1.53.1
+   Compiling url v2.5.8
+   Compiling web_atoms v0.2.6
+   Compiling cssparser v0.36.0
+   Compiling markup5ever v0.38.0
+   Compiling futures-util v0.3.34
+   Compiling selectors v0.36.1
+   Compiling html5ever v0.38.0
+   Compiling indexmap v2.14.2
+   Compiling schemars v0.8.22
+   Compiling dom_query v0.27.0
+   Compiling plist v1.10.1
+   Compiling json-patch v3.0.1
+   Compiling urlpattern v0.3.0
+   Compiling tauri-utils v2.9.3
+   Compiling tracing v0.1.44
+   Compiling tauri-build v2.6.3
+   Compiling hyper v1.11.1
+   Compiling hyper-util v0.1.20
+   Compiling tower v0.5.3
+   Compiling tauri v2.11.5
+   Compiling tokio-rustls v0.26.6
+   Compiling futures-executor v0.3.34
+   Compiling futures v0.3.34
+   Compiling tao v0.35.3
+   Compiling hyper-rustls v0.27.10
+   Compiling tauri-codegen v2.6.3
+   Compiling git2 v0.20.4
+   Compiling wry v0.55.1
+   Compiling tower-http v0.6.11
+   Compiling tauri-runtime v2.11.3
+   Compiling sse-stream v0.2.4
+   Compiling tokio-util v0.7.19
+   Compiling tokio-stream v0.1.19
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+   Compiling serialize-to-javascript v0.1.2
+   Compiling rmcp v3.5.0
+   Compiling reqwest v0.13.5
+   Compiling tauri-runtime-wry v2.11.4
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling tauri-macros v2.6.3
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+   Compiling filedescriptor v0.8.3
+   Compiling portable-pty v0.9.0
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling zip v2.4.2
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 04s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 2 tests
+test native_activity::external_broker::tests::renderer_cannot_supply_activation_endpoint_credential_or_original_call_identity ... ok
+test native_activity::external_broker::tests::unknown_or_unapproved_original_cannot_create_a_broker_worker ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1374 filtered out; finished in 0.00s
+

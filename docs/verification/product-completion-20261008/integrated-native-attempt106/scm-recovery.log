@@ -1,0 +1,35 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::scm_recovery::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.46s
+Private runner staged: a32b58a91c3192084bbaded94f65f291efdcf8ff1f15f40e5ba4d44bf7b352e4
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.81s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 5 tests
+test native_activity::scm_recovery::tests::changed_core_abandoned_missing_and_panicking_replies_keep_recovery_resources ... ok
+test native_activity::scm_recovery::tests::exact_fallback_receipts_retain_handle_before_release_and_retire_only_actual_joined_poll ... ok
+test native_activity::scm_recovery::tests::poisoned_ledger_ends_original_waiter_negatively_and_keeps_all_custody ... ok
+test native_activity::scm_recovery::tests::reserved_recovery_worker_joins_consumed_predecessors_and_never_replays_original ... ok
+test native_activity::scm_recovery::tests::store_gated_publication_refuses_busy_ledger_without_waiting_or_releasing_custody ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1371 filtered out; finished in 1.72s
+

@@ -1,0 +1,33 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "request_claims::reviewer_namespace::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 6 tests
+test request_claims::reviewer_namespace::tests::complete_dense_original_and_reverse_physical_coverage_is_read_only ... ok
+test request_claims::reviewer_namespace::tests::historical_schema_control_cannot_masquerade_as_a_native_private_recipe ... ok
+test request_claims::reviewer_namespace::tests::missing_public_original_with_protected_witnesses_never_means_empty_namespace ... ok
+test request_claims::reviewer_namespace::tests::same_store_write_and_replacement_interrupt_original_census ... ok
+test request_claims::reviewer_namespace::tests::surviving_orphan_in_any_reverse_family_cannot_complete ... ok
+test request_claims::reviewer_namespace::tests::unknown_protected_reviewer_family_is_a_blocker_not_prefix_exemption ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 865 filtered out; finished in 1.56s
+

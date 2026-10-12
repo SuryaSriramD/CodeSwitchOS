@@ -1,0 +1,44 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "execution::inventory_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 2 tests
+test execution::inventory_tests::fresh_core_original_inventory_recovers_exactly_after_reopen_without_project_authority ... ok
+test execution::inventory_tests::legacy_core_duplicate_retains_its_uninventoried_native_recipe ... FAILED
+
+failures:
+
+---- execution::inventory_tests::legacy_core_duplicate_retains_its_uninventoried_native_recipe stdout ----
+
+thread 'execution::inventory_tests::legacy_core_duplicate_retains_its_uninventoried_native_recipe' (5274387) panicked at crates/orchestrator/src/execution_inventory_tests.rs:167:60:
+called `Result::unwrap()` on an `Err` value: IntegrityFailed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    execution::inventory_tests::legacy_core_duplicate_retains_its_uninventoried_native_recipe
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2234 filtered out; finished in 0.24s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

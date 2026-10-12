@@ -1,0 +1,31 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "request_claims::census_point::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 4 tests
+test request_claims::census_point::tests::malformed_head_digest_refuses_before_unbounded_root_decode ... ok
+test request_claims::census_point::tests::missing_merkle_or_original_private_evidence_never_becomes_negative_membership ... ok
+test request_claims::census_point::tests::positive_join_authenticates_exact_root_identity_and_original_without_authority ... ok
+test request_claims::census_point::tests::repeated_point_reads_charge_the_entire_bounded_path_each_time ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 867 filtered out; finished in 1.26s
+

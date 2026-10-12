@@ -1,0 +1,18 @@
+{
+  "sourceRevision": "3fe8813",
+  "sourceStable": true,
+  "scopes": 33,
+  "passedTests": 398,
+  "failedTests": 8,
+  "ignoredTests": 1,
+  "format": "passed",
+  "strictClippy": "passed",
+  "allRuntimeScopesExecuted": true,
+  "repairs": {
+    "externalConnections": "4018419: explicit existing per-client TLS configuration in chunked notification fixture; unchanged content/deadline assertions",
+    "executionInventory": "Exact owner read of existing unowned legacy event must fail IntegrityFailed; preview must remain Unmapped. No production changes.",
+    "executionApplication": "Legacy writer invalidates current projection attribution; expect Unmapped and independently prove original Core record/event ownership remains intact. No production changes.",
+    "nativeLearningReview": "47e97de: observe actual reply-slot/Store wait under unchanged five-second bound before Stop assertion",
+    "storageSourceCensus": "Four corruption recovery fixtures still under investigation; preserve originals and no passing claim."
+  }
+}

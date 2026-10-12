@@ -1,0 +1,50 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::learning_review::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: a32b58a91c3192084bbaded94f65f291efdcf8ff1f15f40e5ba4d44bf7b352e4
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 8 tests
+test native_activity::learning_review::tests::altered_original_request_and_poisoned_reply_never_release_retained_resources ... ok
+test native_activity::learning_review::tests::exact_original_thread_is_retained_and_receipt_requires_join_and_publication_consumption ... ok
+test native_activity::learning_review::tests::independent_stop_remains_available_with_runtime_store_and_activity_locks_held ... ok
+test native_activity::learning_review::tests::lifecycle_and_capture_fences_reject_original_queued_metadata_writes ... ok
+test native_activity::learning_review::tests::missing_task_with_any_surviving_custody_cannot_acknowledge_as_absent ... ok
+test native_activity::learning_review::tests::queued_runtime_service_core_blob_and_lease_replacements_never_adopt_new_sources ... ok
+test native_activity::learning_review::tests::reply_observer_contention_cannot_abort_original_metadata_execution ... ok
+test native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement ... FAILED
+
+failures:
+
+---- native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement stdout ----
+
+thread 'native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement' (5275441) panicked at apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs:191:5:
+assertion failed: status(&f.activity, request.request_id).is_err()
+
+
+failures:
+    native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 1368 filtered out; finished in 0.63s
+
+error: test failed, to rerun pass `-p codeswitch-desktop --lib`

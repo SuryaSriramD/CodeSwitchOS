@@ -1,0 +1,43 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::domain_backfill::driver::source_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s
+Private runner staged: a32b58a91c3192084bbaded94f65f291efdcf8ff1f15f40e5ba4d44bf7b352e4
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.65s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 13 tests
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::actual_cold_driver_rechecks_visited_original_chain_pages_before_advancing_the_same_run ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::actual_cold_driver_revalidates_original_pages_before_continuing_and_retains_its_native_fence ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::actual_core_restart_revalidates_mutable_inventory_and_only_its_control_suffix ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::actual_core_startup_is_checkpointed_before_the_same_cold_census_can_continue ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::actual_driver_consumes_source_pages_and_lost_adapter_keeps_original_native_slot ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::closed_collection_refuses_new_source_owner_while_admitted_step_invalidates_observation ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::failed_open_is_held_and_other_project_cannot_bypass_the_global_source_slot ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::original_core_loss_refuses_first_intent_and_keeps_charged_native_owner ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::poisoned_slot_precedes_native_open_and_failed_postcheck_retains_actual_original ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_command_surfaces_without_retiring_its_native_obligation ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_event_relations_without_retiring_its_native_obligation ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_projection_resources_and_search_without_releasing_custody ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_continues_into_durable_q_range_without_new_activity_owner ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 1363 filtered out; finished in 63.61s
+

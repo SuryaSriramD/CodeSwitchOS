@@ -1,0 +1,31 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "ordinary_archive::migration::census::physical::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.57s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 4 tests
+test ordinary_archive::migration::census::physical::tests::exact_ciphertext_authentication_and_missing_content_remain_distinct ... ok
+test ordinary_archive::migration::census::physical::tests::maximum_ordinary_body_is_charged_before_each_physical_read ... ok
+test ordinary_archive::migration::census::physical::tests::symlinked_blob_is_not_authenticated_or_followed ... ok
+test ordinary_archive::migration::census::physical::tests::unsupported_and_unproven_resources_are_explicit_blockers ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 867 filtered out; finished in 7.23s
+

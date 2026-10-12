@@ -1,0 +1,27 @@
+{
+  "name": "conversation-admission",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "admission::conversation::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T11:53:07.944Z",
+  "finishedAt": "2026-10-12T11:53:32.478Z",
+  "durationMs": 24533,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "c221753c57be979924a987acf449c1f7c0033346a9a81914afeaa125aa26e6b4",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

@@ -1,0 +1,133 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "ordinary_archive::migration::census::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 75 tests
+test ordinary_archive::migration::census::tests::adapter_tests::actual_frozen_request_page_joins_original_to_captured_global_claim_root ... ok
+test ordinary_archive::migration::census::tests::adapter_tests::actual_pages_keep_narrow_exclusions_frozen_sources_controls_and_pending_joins_separate ... ok
+test ordinary_archive::migration::census::tests::adapter_tests::adapter_original_rechecks_same_cut_identity_private_witness_and_every_read_budget ... ok
+test ordinary_archive::migration::census::tests::adapter_tests::archive_namespace_selects_native_decoder_and_cannot_bless_a_synthetic_recipe ... ok
+test ordinary_archive::migration::census::tests::adapter_tests::legacy_adapter_omission_keeps_exact_bytes_and_cannot_resume_as_current_coverage ... ok
+test ordinary_archive::migration::census::tests::adapter_tests::typed_page_lost_ack_recovers_original_before_source_loss_and_never_resumes_writes ... ok
+test ordinary_archive::migration::census::tests::cold_inspection_is_revalidating_only_and_requires_original_intent_plus_latest_page ... ok
+test ordinary_archive::migration::census::tests::control_tests::baseline_page_membership_is_anchored_without_upgrading_legacy_execution ... ok
+test ordinary_archive::migration::census::tests::control_tests::missing_expected_baseline_child_refuses_even_when_no_physical_child_survives ... ok
+test ordinary_archive::migration::census::tests::control_tests::valid_unrelated_baseline_page_cannot_enter_the_anchor_membership ... ok
+test ordinary_archive::migration::census::tests::durable_intent_precedes_source_loading_and_actual_pages_remain_global_blockers ... ok
+test ordinary_archive::migration::census::tests::event_relation_tests::actual_ack_after_cut_interrupts_instead_of_relabeling_the_original_observation ... ok
+test ordinary_archive::migration::census::tests::event_relation_tests::actual_driver_intent_pages_and_terminal_observation_keep_acknowledged_originals ... ok
+test ordinary_archive::migration::census::tests::event_relation_tests::changed_schema_bytes_ordinal_footprint_attribution_and_delivery_identity_refuse ... ok
+test ordinary_archive::migration::census::tests::event_relation_tests::independent_missing_survivors_remain_blockers_instead_of_an_empty_relation ... ok
+test ordinary_archive::migration::census::tests::event_relation_tests::maximum_coordinate_refuses_without_publishing_a_stage ... ok
+test ordinary_archive::migration::census::tests::event_relation_tests::original_stage_and_page_lost_ack_remain_receipt_first_after_source_loss ... ok
+test ordinary_archive::migration::census::tests::event_relation_tests::raw_inventory_only_orphan_and_signed_outbox_survivors_are_never_filtered_away ... ok
+test ordinary_archive::migration::census::tests::event_relation_tests::repeated_event_original_public_proof_reads_spend_the_same_budget ... ok
+test ordinary_archive::migration::census::tests::failed_first_write_keeps_one_original_recipe_and_cannot_replay_from_absence ... ok
+test ordinary_archive::migration::census::tests::lost_intent_ack_recovers_before_private_source_loss_without_replacement ... ok
+test ordinary_archive::migration::census::tests::lost_page_ack_recovers_exact_companion_and_does_not_advance_a_second_page ... ok
+test ordinary_archive::migration::census::tests::missing_original_or_q_never_reapplies_the_attempted_run_intent ... ok
+test ordinary_archive::migration::census::tests::original_boundary_requires_protected_footprint_and_exact_event_schema ... ok
+test ordinary_archive::migration::census::tests::originals_tests::actual_driver_publishes_stage_intent_then_multiple_exact_original_pages ... ok
+test ordinary_archive::migration::census::tests::originals_tests::changed_execution_source_is_required_and_unknown_stage_write_never_retries ... ok
+test ordinary_archive::migration::census::tests::originals_tests::empty_or_legacy_chain_preserves_original_anchor_kind_without_global_readiness ... ok
+test ordinary_archive::migration::census::tests::originals_tests::every_selected_original_requires_q_p_footprint_and_unchanged_event_schema ... ok
+test ordinary_archive::migration::census::tests::originals_tests::exact_terminal_original_and_duplicate_sequence_cannot_be_replaced_by_latest ... ok
+test ordinary_archive::migration::census::tests::originals_tests::historical_cut_does_not_adopt_later_originals_or_continue_after_foreign_write ... ok
+test ordinary_archive::migration::census::tests::originals_tests::lost_stage_or_page_ack_recovers_before_missing_original_source_without_remint ... ok
+test ordinary_archive::migration::census::tests::originals_tests::repeated_exact_range_reads_charge_again_and_final_zero_refuses_without_writes ... ok
+test ordinary_archive::migration::census::tests::originals_tests::source_only_record_bytes_omit_new_fields_and_old_receipt_stays_exact ... ok
+test ordinary_archive::migration::census::tests::outbox_fact_requires_retained_original_inventory_not_only_source_observation ... ok
+test ordinary_archive::migration::census::tests::projection_resource_tests::actual_driver_accounts_for_moving_own_heads_without_adopting_them_as_coverage ... ok
+test ordinary_archive::migration::census::tests::projection_resource_tests::event_inventory_aliases_are_refused_before_sqlite_integer_coercion ... ok
+test ordinary_archive::migration::census::tests::projection_resource_tests::legitimate_projection_replacement_drops_only_its_previous_references ... ok
+test ordinary_archive::migration::census::tests::projection_resource_tests::missing_changed_extra_reference_and_missing_private_proof_refuse ... ok
+test ordinary_archive::migration::census::tests::projection_resource_tests::missing_original_inventory_and_record_survivors_block_instead_of_disappearing ... ok
+test ordinary_archive::migration::census::tests::projection_resource_tests::own_locator_scope_and_repeated_proof_budget_are_checked_on_every_read ... ok
+test ordinary_archive::migration::census::tests::projection_resource_tests::primary_command_event_shared_references_match_authenticated_owners_in_both_directions ... ok
+test ordinary_archive::migration::census::tests::projection_resource_tests::projection_stage_and_page_lost_ack_recover_only_original_after_source_loss ... ok
+test ordinary_archive::migration::census::tests::projection_resource_tests::selected_reference_resource_requires_the_original_full_private_attribution ... ok
+test ordinary_archive::migration::census::tests::recovery_tests::cold_lost_page_ack_selects_the_exact_committed_original_and_never_reapplies_it ... ok
+test ordinary_archive::migration::census::tests::recovery_tests::cold_original_chain_intent_partial_and_complete_pages_are_regenerated_before_continuation ... ok
+test ordinary_archive::migration::census::tests::recovery_tests::cold_original_intent_partial_page_and_complete_source_resume_without_replaying_saved_pages ... ok
+test ordinary_archive::migration::census::tests::recovery_tests::cold_original_range_refuses_a_missing_previously_visited_private_witness ... FAILED
+test ordinary_archive::migration::census::tests::recovery_tests::cold_recovery_rechecks_earlier_original_private_page_and_actual_source_bytes ... FAILED
+test ordinary_archive::migration::census::tests::recovery_tests::cold_recovery_rejects_new_connection_and_intervening_writes_without_new_publication ... ok
+test ordinary_archive::migration::census::tests::recovery_tests::cold_scope_and_later_unrevalidated_ranges_never_restore_continuation ... ok
+test ordinary_archive::migration::census::tests::recovery_tests::legacy_v1_recipe_bytes_stay_original_and_mutable_recovery_stays_unavailable ... ok
+test ordinary_archive::migration::census::tests::recovery_tests::v2_current_core_checkpoint_is_native_guarded_original_and_cold_recoverable ... ok
+test ordinary_archive::migration::census::tests::recovery_tests::v2_mutable_inventory_pages_and_exact_post_cut_controls_survive_native_restart ... ok
+test ordinary_archive::migration::census::tests::recovery_tests::v2_mutable_recovery_never_adopts_an_unprotected_post_cut_survivor_or_old_row_relocation ... FAILED
+test ordinary_archive::migration::census::tests::recovery_tests::v2_restart_refuses_wrong_core_unrelated_successor_and_missing_private_startup ... FAILED
+test ordinary_archive::migration::census::tests::repeated_actual_root_read_and_orphan_head_are_charged_before_allocation ... ok
+test ordinary_archive::migration::census::tests::repeated_real_source_slice_spends_aggregate_before_second_allocation ... ok
+test ordinary_archive::migration::census::tests::request_relation_tests::actual_driver_collects_exact_reverse_request_tree_without_releasing_archive_gate ... ok
+test ordinary_archive::migration::census::tests::request_relation_tests::reverse_stage_and_page_lost_ack_recover_original_before_root_loss_without_new_owner ... ok
+test ordinary_archive::migration::census::tests::root_original_q_cannot_be_replaced_by_the_completed_identity_checkpoint ... ok
+test ordinary_archive::migration::census::tests::same_connection_or_external_source_drift_interrupts_without_new_control_write ... ok
+test ordinary_archive::migration::census::tests::search_tests::actual_driver_publishes_search_pages_and_keeps_cold_activation_blocked ... ok
+test ordinary_archive::migration::census::tests::search_tests::equal_logical_bytes_cannot_replace_event_schema_original_or_footprint_proof ... ok
+test ordinary_archive::migration::census::tests::search_tests::logical_search_is_bidirectional_and_original_authenticated ... ok
+test ordinary_archive::migration::census::tests::search_tests::missing_search_or_event_and_signed_orphans_are_not_empty_success ... ok
+test ordinary_archive::migration::census::tests::search_tests::repeated_search_reads_consume_budget_and_maximum_coordinate_refuses ... ok
+test ordinary_archive::migration::census::tests::search_tests::search_stage_and_page_lost_ack_recover_only_the_original_after_source_loss ... ok
+test ordinary_archive::migration::census::tests::surfaces_tests::actual_driver_publishes_fixed_intent_and_finishes_all_three_surfaces_with_blockers_visible ... ok
+test ordinary_archive::migration::census::tests::surfaces_tests::changed_public_inventory_or_q_cannot_be_recorded_as_authenticated_relation ... ok
+test ordinary_archive::migration::census::tests::surfaces_tests::command_inventory_and_commit_only_orphans_remain_explicit_missing_originals ... ok
+test ordinary_archive::migration::census::tests::surfaces_tests::every_repeated_real_row_and_proof_read_spends_shared_budget_and_final_failure_is_not_swallowed ... ok
+test ordinary_archive::migration::census::tests::surfaces_tests::foreign_change_behind_cursor_interrupts_same_owner_and_old_optional_bytes_stay_exact ... ok
+test ordinary_archive::migration::census::tests::surfaces_tests::maximum_coordinate_refuses_before_stage_publication ... ok
+test ordinary_archive::migration::census::tests::surfaces_tests::signed_zero_and_negative_command_coordinates_are_included_not_used_as_authority ... ok
+test ordinary_archive::migration::census::tests::surfaces_tests::unknown_stage_or_page_ack_recovers_exact_original_before_source_loss_without_remint ... ok
+
+failures:
+
+---- ordinary_archive::migration::census::tests::recovery_tests::cold_original_range_refuses_a_missing_previously_visited_private_witness stdout ----
+
+thread 'ordinary_archive::migration::census::tests::recovery_tests::cold_original_range_refuses_a_missing_previously_visited_private_witness' (5325530) panicked at crates/storage/src/ordinary_archive_census_recovery_tests.rs:311:69:
+called `Result::unwrap()` on an `Err` value: IntegrityFailed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- ordinary_archive::migration::census::tests::recovery_tests::cold_recovery_rechecks_earlier_original_private_page_and_actual_source_bytes stdout ----
+
+thread 'ordinary_archive::migration::census::tests::recovery_tests::cold_recovery_rechecks_earlier_original_private_page_and_actual_source_bytes' (5325559) panicked at crates/storage/src/ordinary_archive_census_recovery_tests.rs:112:73:
+called `Result::unwrap()` on an `Err` value: IntegrityFailed
+
+---- ordinary_archive::migration::census::tests::recovery_tests::v2_mutable_recovery_never_adopts_an_unprotected_post_cut_survivor_or_old_row_relocation stdout ----
+
+thread 'ordinary_archive::migration::census::tests::recovery_tests::v2_mutable_recovery_never_adopts_an_unprotected_post_cut_survivor_or_old_row_relocation' (5326384) panicked at crates/storage/src/ordinary_archive_census_recovery_tests.rs:584:70:
+called `Result::unwrap()` on an `Err` value: IntegrityFailed
+
+---- ordinary_archive::migration::census::tests::recovery_tests::v2_restart_refuses_wrong_core_unrelated_successor_and_missing_private_startup stdout ----
+
+thread 'ordinary_archive::migration::census::tests::recovery_tests::v2_restart_refuses_wrong_core_unrelated_successor_and_missing_private_startup' (5326824) panicked at crates/storage/src/ordinary_archive_census_recovery_tests.rs:469:70:
+called `Result::unwrap()` on an `Err` value: IntegrityFailed
+
+
+failures:
+    ordinary_archive::migration::census::tests::recovery_tests::cold_original_range_refuses_a_missing_previously_visited_private_witness
+    ordinary_archive::migration::census::tests::recovery_tests::cold_recovery_rechecks_earlier_original_private_page_and_actual_source_bytes
+    ordinary_archive::migration::census::tests::recovery_tests::v2_mutable_recovery_never_adopts_an_unprotected_post_cut_survivor_or_old_row_relocation
+    ordinary_archive::migration::census::tests::recovery_tests::v2_restart_refuses_wrong_core_unrelated_successor_and_missing_private_startup
+
+test result: FAILED. 71 passed; 4 failed; 0 ignored; 0 measured; 796 filtered out; finished in 354.47s
+
+error: test failed, to rerun pass `-p codeswitch-storage --lib`

@@ -1,0 +1,33 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "request_claims::reviewer::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 6 tests
+test request_claims::reviewer::tests::bounded_authentication_charges_before_read_and_has_no_partial_result ... ok
+test request_claims::reviewer::tests::dormant_read_is_unavailable_and_format_two_is_not_accepted_before_cutover ... ok
+test request_claims::reviewer::tests::identity_substitution_unknown_fields_and_queue_attempt_aliases_refuse ... ok
+test request_claims::reviewer::tests::missing_original_q_or_private_footprint_cannot_be_omitted_or_reclassified_unused ... ok
+test request_claims::reviewer::tests::ordinary_leaf_json_and_hash_remain_exactly_version_one ... ok
+test request_claims::reviewer::tests::typed_original_join_binds_queue_and_distinct_attempt_without_mutation ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 865 filtered out; finished in 0.41s
+

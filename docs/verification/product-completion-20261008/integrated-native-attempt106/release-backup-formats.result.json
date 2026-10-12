@@ -1,0 +1,27 @@
+{
+  "name": "release-backup-formats",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "original_store_source_creates_and_revalidates_one_exact_borrowed_package",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T11:42:16.856Z",
+  "finishedAt": "2026-10-12T11:42:50.474Z",
+  "durationMs": 33616,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "a0a9921fa9132a7181930041373b0149128d43e5d8d744b80a2b6be6d2853097",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

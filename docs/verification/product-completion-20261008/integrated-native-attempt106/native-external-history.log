@@ -1,0 +1,40 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::external_history::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.34s
+Private runner staged: a32b58a91c3192084bbaded94f65f291efdcf8ff1f15f40e5ba4d44bf7b352e4
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.13s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 9 tests
+test native_activity::external_history::tests::actual_readers_join_and_page_beyond_the_active_owner_bound ... ok
+test native_activity::external_history::tests::closed_capture_rejects_a_new_reader_before_native_thread_creation ... ok
+test native_activity::external_history::tests::current_core_replacement_before_publication_rejects_original_read ... ok
+test native_activity::external_history::tests::lost_prepare_reply_is_discoverable_and_stops_the_same_unstarted_reader ... ok
+test native_activity::external_history::tests::lost_read_reply_keeps_the_original_handle_until_status_joins_it ... ok
+test native_activity::external_history::tests::replacing_the_core_after_prepare_cannot_rebind_the_original_reader ... ok
+test native_activity::external_history::tests::status_slot_contention_does_not_discard_the_original_publication ... ok
+test native_activity::external_history::tests::stop_remains_responsive_while_original_reader_waits_for_actual_store ... ok
+test native_activity::external_history::tests::stopped_unstarted_read_retires_without_claiming_a_thread_join ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 1367 filtered out; finished in 0.43s
+

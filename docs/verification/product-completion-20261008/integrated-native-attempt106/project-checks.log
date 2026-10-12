@@ -1,0 +1,56 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "project_checks::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 27 tests
+test project_checks::tests::competing_store_approval_and_revocation_commit_only_one_current_revision ... ok
+test project_checks::tests::definitions_preserve_literal_argv_and_never_touch_program_or_working_directory ... ok
+test project_checks::tests::disable_allows_explicit_reapproval_but_revoked_version_never_returns ... ok
+test project_checks::tests::explicit_check_and_version_caps_never_overwrite_prior_approvals ... ok
+test project_checks::tests::fresh_core_reads_historical_definitions_and_stale_core_cannot_change_or_read ... ok
+test project_checks::tests::history_is_bounded_descending_and_a_pinned_cursor_excludes_newer_versions ... ok
+test project_checks::tests::immutable_definition_projection_tampering_cannot_be_approved ... ok
+test project_checks::tests::intact_older_authenticated_head_cannot_hide_later_disable_or_revoke ... ok
+test project_checks::tests::inventory::actual_post_commit_error_and_store_close_reopen_recover_one_immutable_inventory ... ok
+test project_checks::tests::inventory::changed_definition_cannot_be_approved_or_reclassified_by_a_new_receipt ... ok
+test project_checks::tests::inventory::current_project_companion_without_original_source_cannot_attribute_a_fresh_check ... ok
+test project_checks::tests::inventory::different_projects_have_disjoint_catalog_definition_receipts_and_no_shared_check_resources ... ok
+test project_checks::tests::inventory::forged_current_catalog_and_rollback_do_not_gain_new_inventory ... ok
+test project_checks::tests::inventory::fresh_coordinator_project_receipt_keeps_its_ownership_after_new_check_mapping ... ok
+test project_checks::tests::inventory::fresh_proposal_preserves_exact_old_payloads_and_maps_only_sql_records ... ok
+test project_checks::tests::inventory::immutable_companion_collision_fails_atomically_without_new_catalog_command_or_event ... ok
+test project_checks::tests::inventory::legacy_exact_retry_stays_unmapped_then_only_new_approval_is_attributed ... ok
+test project_checks::tests::inventory::proposal_update_approval_disable_reapproval_revoke_and_history_keep_exact_ownership ... ok
+test project_checks::tests::inventory::simultaneous_duplicate_proposal_has_one_event_and_one_exact_ownership_commit ... ok
+test project_checks::tests::inventory::stale_revision_actor_and_core_failures_add_no_ownership ... ok
+test project_checks::tests::inventory::wrong_original_event_project_cannot_be_retried_or_used_as_new_catalog_source ... ok
+test project_checks::tests::lost_ack_duplicate_and_changed_payload_preserve_original_receipt_without_reapproval ... ok
+test project_checks::tests::off_selected_receipt_reconciles_history_but_mutation_cannot_bypass_selection ... ok
+test project_checks::tests::only_user_can_authorize_and_hash_revision_or_scope_mismatch_never_commits ... ok
+test project_checks::tests::proposal_exact_approval_and_replacement_are_distinct_inert_facts ... ok
+test project_checks::tests::reopen_authenticates_original_sources_and_unknown_receipt_is_read_only ... ok
+test project_checks::tests::unsafe_or_oversized_definitions_fail_without_persistence ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 2209 filtered out; finished in 3.65s
+

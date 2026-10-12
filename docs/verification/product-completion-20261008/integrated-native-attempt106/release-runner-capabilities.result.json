@@ -1,0 +1,27 @@
+{
+  "name": "release-runner-capabilities",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--lib",
+    "build_compatibility::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T11:42:09.604Z",
+  "finishedAt": "2026-10-12T11:42:16.851Z",
+  "durationMs": 7247,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "326166fc6a5c435c9078fb69029ff784f7937baae71be1bdc258e9cd94419fa3",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

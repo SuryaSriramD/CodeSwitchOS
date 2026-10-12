@@ -1,0 +1,27 @@
+{
+  "name": "release-compatibility",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "release_update::compatibility::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T11:39:41.777Z",
+  "finishedAt": "2026-10-12T11:42:07.590Z",
+  "durationMs": 145815,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "d5b7e22ea473c5fc358151e99d02b3ab24ab87dbe3d14f2da0394c0acfc4c23a",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

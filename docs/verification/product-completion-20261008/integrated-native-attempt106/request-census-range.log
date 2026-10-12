@@ -1,0 +1,31 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "request_claims::census_range::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 4 tests
+test request_claims::census_range::tests::a_new_valid_request_root_cannot_be_adopted_by_an_existing_reverse_cursor ... ok
+test request_claims::census_range::tests::empty_and_occupied_roots_have_exact_reverse_leaf_coverage_without_writes ... ok
+test request_claims::census_range::tests::missing_tree_nodes_refuse_and_nonroot_missing_original_is_an_occupied_blocker ... ok
+test request_claims::census_range::tests::reverse_pages_reject_omitted_frontiers_changed_facts_and_repeated_budget_exhaustion ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 867 filtered out; finished in 4.38s
+

@@ -1,0 +1,27 @@
+{
+  "name": "native-process-evidence",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "native_process_evidence::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T11:46:44.344Z",
+  "finishedAt": "2026-10-12T11:46:45.702Z",
+  "durationMs": 1357,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "5e691a047d91373881c36c72f79e189fbefcb68c35a367a38fceb086d9f52758",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

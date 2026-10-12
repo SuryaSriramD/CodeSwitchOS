@@ -1,0 +1,27 @@
+{
+  "name": "release-legacy-digest",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "legacy_missing_request_format_roundtrips_with_unchanged_original_digest",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T11:42:08.748Z",
+  "finishedAt": "2026-10-12T11:42:09.180Z",
+  "durationMs": 431,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "faf9e0a00f614fe3ed60e2ef0b967dad74539801a89b0e0835a5e5d3ba0bc157",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

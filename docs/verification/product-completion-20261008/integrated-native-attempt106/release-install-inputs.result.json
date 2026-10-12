@@ -1,0 +1,27 @@
+{
+  "name": "release-install-inputs",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "release_update::bundle::preservation::inputs::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T11:42:07.619Z",
+  "finishedAt": "2026-10-12T11:42:08.745Z",
+  "durationMs": 1126,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "ed8fd7411182ceb296100d6d4f5d87f5660d69c8fcdf4184fedbe95efb780f55",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

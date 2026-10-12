@@ -1,0 +1,27 @@
+{
+  "name": "execution-application",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "execution::application::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T11:46:24.073Z",
+  "finishedAt": "2026-10-12T11:46:36.078Z",
+  "durationMs": 12005,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "7ba1b7d9f192e8a50a7547149d58d45af7a356ef7824f68a349518d45ea1a28e",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

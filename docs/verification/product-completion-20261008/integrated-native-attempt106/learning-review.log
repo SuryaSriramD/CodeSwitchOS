@@ -1,0 +1,38 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "learning_review::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 9 tests
+test learning_review::tests::authenticated_sources_deduplicate_and_cancellation_recovers_original_after_restart ... ok
+test learning_review::tests::deleted_source_or_protected_original_never_creates_a_replacement_job ... ok
+test learning_review::tests::duplicate_settings_original_does_not_change_newer_policy ... ok
+test learning_review::tests::fixed_metadata_submission_retains_store_and_can_execute_only_once ... ok
+test learning_review::tests::fresh_disabled_producer_never_reads_invalid_evidence_or_creates_a_job ... ok
+test learning_review::tests::missing_public_settings_is_unavailable_and_cannot_reset_an_enabled_project ... ok
+test learning_review::tests::original_native_terminal_observation_produces_only_an_opted_in_queue_job ... ok
+test learning_review::tests::paged_queue_exceeds_one_catalog_page_without_rehydrating_all_jobs ... ok
+test learning_review::tests::quota_clock_rollback_and_unknown_submissions_never_recycle_a_reservation ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 2227 filtered out; finished in 2.35s
+

@@ -1,0 +1,27 @@
+{
+  "name": "learning-context",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "learning_evaluation::tests::context_delivery::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-12T11:46:45.706Z",
+  "finishedAt": "2026-10-12T11:53:03.768Z",
+  "durationMs": 378061,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "01dfbe21198a44eb0eb9d99a623593a8efe39f629c1d67b61ab4ef257011c2b4",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

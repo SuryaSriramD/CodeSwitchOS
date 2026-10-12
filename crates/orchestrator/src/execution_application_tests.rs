@@ -1265,6 +1265,16 @@ fn legacy_companion_seal_and_ack_keep_original_tuple_bytes_without_inventory_bac
         InventoryRecordKind::{Command, Event, Projection},
     };
     let f = Fixture::new();
+    let original_core = f
+        .store
+        .load_command_evidence(KEY, "original-core")
+        .unwrap()
+        .unwrap();
+    let original_owner = f
+        .store
+        .event_ownership(original_core.events[0].sequence)
+        .unwrap()
+        .unwrap();
     let r = f.reservation("a");
     let project = r.project_id;
     let j = step(r.id, 1);
@@ -1340,18 +1350,27 @@ fn legacy_companion_seal_and_ack_keep_original_tuple_bytes_without_inventory_bac
             .iter()
             .find(|r| r.kind == kind && r.id == id)
             .unwrap();
-        assert_eq!(
-            row.disposition,
-            if kind == Projection && id == KEY {
-                // The fresh startup was application-owned; this intentionally
-                // un-inventoried legacy overwrite cannot adopt that attribution.
-                InventoryDisposition::Stale
-            } else {
-                InventoryDisposition::Unmapped
-            }
-        );
+        // The legacy writer invalidates the current projection mapping in
+        // the same transaction. It neither retains stale attribution nor
+        // invents a new owner for this uninventoried companion.
+        assert_eq!(row.disposition, InventoryDisposition::Unmapped);
         assert!(row.ownership.is_none());
     }
+    // Invalidating the current head must preserve the exact startup original
+    // and its authenticated historical ownership.
+    assert_eq!(
+        f.store
+            .load_command_evidence(KEY, "original-core")
+            .unwrap()
+            .unwrap(),
+        original_core
+    );
+    assert_eq!(
+        f.store
+            .event_ownership(original_core.events[0].sequence)
+            .unwrap(),
+        Some(original_owner)
+    );
     // Upgrading the request's inventory does not retrofit or acknowledge the
     // immutable old command under a new seal.
     let upgraded = inventoried_application_companion(c, Some(project));

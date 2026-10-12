@@ -163,10 +163,22 @@ fn legacy_core_duplicate_retains_its_uninventoried_native_recipe() {
         .unwrap();
     let before = inventory(&store);
     let original = store.load_command_evidence(KEY, command).unwrap().unwrap();
-    assert_eq!(
-        store.event_ownership(original.events[0].sequence).unwrap(),
-        None
-    );
+    // Exact owner reads reject an existing event with no authenticated
+    // attribution. None means no event exists, not unproven legacy ownership.
+    assert!(matches!(
+        store.event_ownership(original.events[0].sequence),
+        Err(codeswitch_storage::Error::IntegrityFailed)
+    ));
+    let legacy_event = before
+        .records
+        .iter()
+        .find(|record| {
+            record.kind == InventoryRecordKind::Event
+                && record.id == original.events[0].sequence.to_string()
+        })
+        .unwrap();
+    assert_eq!(legacy_event.disposition, InventoryDisposition::Unmapped);
+    assert!(legacy_event.ownership.is_none());
     let duplicate = ExecutionAuthority::new(&store)
         .begin_core(command, 0)
         .unwrap();

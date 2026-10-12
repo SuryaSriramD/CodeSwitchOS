@@ -1,0 +1,53 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::provider::claude::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+Private runner staged: a32b58a91c3192084bbaded94f65f291efdcf8ff1f15f40e5ba4d44bf7b352e4
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 23 tests
+test direct_chat::provider::claude::tests::changed_echo_does_not_confirm_delivery_or_release_as_success ... ok
+test direct_chat::provider::claude::tests::command_lifecycle_is_retained_without_replacing_input_or_result_evidence ... ok
+test direct_chat::provider::claude::tests::command_lifecycle_requires_the_pinned_bounded_shape_and_session ... ok
+test direct_chat::provider::claude::tests::control_replay_requires_exact_fully_written_response_and_never_grants_again ... ok
+test direct_chat::provider::claude::tests::declined_command_does_not_execute_and_canceled_request_is_never_replied_to ... ok
+test direct_chat::provider::claude::tests::duplex_approvals_questions_edits_and_resume_have_exact_receipts ... ok
+test direct_chat::provider::claude::tests::initialization_and_interrupt_responses_require_sent_requests_and_single_success ... ok
+test direct_chat::provider::claude::tests::input_replay_preserves_exact_identity_and_text_across_wire_representations ... ok
+test direct_chat::provider::claude::tests::installed_claude_edits_checks_resumes_and_stops ... ignored, Uses the signed-in Claude subscription in a disposable local project
+test direct_chat::provider::claude::tests::invalid_command_lifecycle_never_acknowledges_or_qualifies_the_turn ... ok
+test direct_chat::provider::claude::tests::invalid_replay_stays_uncertain_and_preserves_the_first_protocol_error ... ok
+test direct_chat::provider::claude::tests::normalized_input_replay_is_retained_before_one_delivery_acknowledgment ... ok
+test direct_chat::provider::claude::tests::quota_frames_cannot_override_missing_terminal_acknowledgment_or_protocol_failure ... ok
+test direct_chat::provider::claude::tests::sdk_mcp_initializes_and_binds_project_calls_to_native_request_identity ... ok
+test direct_chat::provider::claude::tests::sdk_mcp_rejects_foreign_server_inactive_calls_and_changed_identity_reuse ... ok
+test direct_chat::provider::claude::tests::selected_settings_reach_claude_launch_and_resume_without_fabricated_observation ... ok
+test direct_chat::provider::claude::tests::stop_interrupts_pending_permission_without_sending_approval ... ok
+test direct_chat::provider::claude::tests::stop_write_tests::claude_raw_mcp_retention_failure_prevents_project_dispatch ... ok
+test direct_chat::provider::claude::tests::stop_write_tests::claude_stop_after_reply_retrieval_sends_only_original_interrupt ... ok
+test direct_chat::provider::claude::tests::stop_write_tests::claude_stop_during_raw_mcp_observation_does_not_dispatch_project_tool ... ok
+test direct_chat::provider::claude::tests::structured_failure_streams_keep_quota_distinct_from_other_causes ... ok
+test direct_chat::provider::claude::tests::successful_terminal_and_independent_stop_override_earlier_quota_signals ... ok
+test direct_chat::provider::claude::tests::unsupported_progress_diagnostic_exposes_only_bounded_protocol_identifiers ... ok
+
+test result: ok. 22 passed; 0 failed; 1 ignored; 0 measured; 1353 filtered out; finished in 41.45s
+
