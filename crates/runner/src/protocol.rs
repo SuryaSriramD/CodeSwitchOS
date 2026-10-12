@@ -19,6 +19,8 @@ pub const RELEASE_PREPARATION_PROTOCOL_VERSION: u32 = 7;
 pub const RELEASE_PRESERVATION_PROTOCOL_VERSION: u32 = 8;
 /// Fixed installed-release verification; never artifact, inference or install authority.
 pub const RELEASE_INSTALLED_IDENTITY_PROTOCOL_VERSION: u32 = 9;
+/// Restricted reviewer correlation; qualification and spending remain native.
+pub const LEARNING_REVIEW_PROTOCOL_VERSION: u32 = 10;
 pub const MAX_CONTROL_FRAME_BYTES: usize = 64 * 1024;
 pub const MAX_RESULT_FRAME_BYTES: usize = 128 * 1024;
 pub const MAX_CAPTURE_BYTES: usize = 64 * 1024;
@@ -33,6 +35,14 @@ pub const MAX_PENDING_RESULT_FRAMES: usize = 256;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 pub enum RunnerScope {
+    LearningReview {
+        #[serde(rename = "projectId")]
+        project_id: Uuid,
+        #[serde(rename = "jobId")]
+        job_id: Uuid,
+        #[serde(rename = "attemptId")]
+        attempt_id: Uuid,
+    },
     ReleaseInstalledIdentity {
         #[serde(rename = "requestId")]
         request_id: Uuid,
@@ -355,6 +365,7 @@ impl RunnerLaunch {
     pub fn validate(&self) -> Result<(), ProtocolError> {
         self.binding.validate()?;
         let supported = match self.binding.scope {
+            RunnerScope::LearningReview { .. } => LEARNING_REVIEW_PROTOCOL_VERSION,
             RunnerScope::ReleaseInstalledIdentity { .. } => {
                 RELEASE_INSTALLED_IDENTITY_PROTOCOL_VERSION
             }
@@ -368,6 +379,11 @@ impl RunnerLaunch {
             RunnerScope::ProjectWriter { .. } | RunnerScope::Supervisor { .. } => PROTOCOL_VERSION,
         };
         if self.protocol_version != supported {
+            return Err(ProtocolError::Invalid);
+        }
+        if matches!(self.binding.scope, RunnerScope::LearningReview { .. })
+            && (self.policy.max_runtime_ms > 120_000 || self.policy.io_mode != RunnerIoMode::Duplex)
+        {
             return Err(ProtocolError::Invalid);
         }
         self.command.validate_policy(&self.policy)
@@ -405,6 +421,19 @@ impl RunnerCommand {
 impl RunnerBinding {
     fn validate(&self) -> Result<(), ProtocolError> {
         let invalid_identity = match self.scope {
+            RunnerScope::LearningReview {
+                project_id,
+                job_id,
+                attempt_id,
+            } => {
+                project_id.is_nil()
+                    || job_id.is_nil()
+                    || attempt_id.is_nil()
+                    || job_id == attempt_id
+                    || !self.run_id.is_nil()
+                    || !self.action_id.is_nil()
+                    || !self.dispatch_id.is_nil()
+            }
             RunnerScope::ReleaseInstalledIdentity {
                 request_id,
                 source_digest,
@@ -551,6 +580,72 @@ impl FrameDecoder {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reviewer_v10_has_distinct_originals_no_writer_identity_and_fixed_deadline() {
+        let project_id = Uuid::new_v4();
+        let job_id = Uuid::new_v4();
+        let attempt_id = Uuid::new_v4();
+        let launch = RunnerLaunch {
+            protocol_version: LEARNING_REVIEW_PROTOCOL_VERSION,
+            binding: RunnerBinding {
+                core_instance: Uuid::new_v4(),
+                core_generation: 1,
+                run_id: Uuid::nil(),
+                action_id: Uuid::nil(),
+                dispatch_id: Uuid::nil(),
+                runner_instance: Uuid::new_v4(),
+                authority_digest: "a".repeat(64),
+                scope: RunnerScope::LearningReview {
+                    project_id,
+                    job_id,
+                    attempt_id,
+                },
+            },
+            command: RunnerCommand {
+                program: "/bin/fixture-not-executed".into(),
+                arguments: vec![],
+                working_directory: "/".into(),
+                environment: BTreeMap::new(),
+            },
+            policy: RunnerPolicy {
+                heartbeat_timeout_ms: 500,
+                max_runtime_ms: 120_000,
+                stop_grace_ms: 0,
+                max_output_bytes: 4096,
+                io_mode: RunnerIoMode::Duplex,
+            },
+        };
+        launch.validate().unwrap();
+        for version in 1..10 {
+            let mut wrong = launch.clone();
+            wrong.protocol_version = version;
+            assert!(wrong.validate().is_err());
+        }
+        let mut wrong = launch.clone();
+        wrong.policy.max_runtime_ms = 120_001;
+        assert!(wrong.validate().is_err());
+        let mut wrong = launch.clone();
+        wrong.policy.io_mode = RunnerIoMode::TerminalCapture;
+        assert!(wrong.validate().is_err());
+        let mut wrong = launch.clone();
+        wrong.binding.run_id = Uuid::new_v4();
+        assert!(wrong.validate().is_err());
+        let mut wrong = launch.clone();
+        wrong.binding.scope = RunnerScope::LearningReview {
+            project_id,
+            job_id,
+            attempt_id: job_id,
+        };
+        assert!(wrong.validate().is_err());
+        let mut wrong = launch;
+        wrong.binding.scope = RunnerScope::LearningReview {
+            project_id,
+            job_id,
+            attempt_id: Uuid::nil(),
+        };
+        assert!(wrong.validate().is_err());
+    }
 
     #[test]
     fn release_preservation_v8_requires_original_source_and_excludes_older_purposes() {

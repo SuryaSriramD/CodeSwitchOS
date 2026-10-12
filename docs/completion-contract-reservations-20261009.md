@@ -34,3 +34,33 @@ optional memory fields preserve formats 1–4 byte-for-byte. The original previe
 transaction owns all pages. Save authenticates the original pages and rechecks
 selected active/source/control/access/lifecycle bindings. Historical controls
 are observations, not active context, promotion, or execution authority.
+
+
+### Restricted reviewer native submission (2026-10-12)
+
+The integration lead reserves runner protocol **10** for the distinct
+`LearningReview { project_id, job_id, attempt_id }` scope, with nil ordinary
+run/action/dispatch fields, duplex input and a hard maximum of 120 seconds.
+Existing runner protocols retain their numbers and bytes. The measured helper
+advertises bit 10 only together with this actual protocol handler.
+
+At schema 9, `learning.review.submission.v1.<attempt UUID>` and fixed originals
+`learning-review-submission:<attempt UUID>:<revision>` hold project-owned,
+protected submission observations. The original typed global attempt remains
+separate from the historical queue UUID. The native owner consumes the actual
+fresh reservation once; it has no history, renderer or retry constructor.
+Current settings, quota, job, scheduler, admission, account, qualification,
+signed policy, Core, lifecycle and redacted evidence must agree at each input
+boundary. First input intent is persisted before the native write. Original
+submission reads authenticate P/Q/private footprints and cannot reconstruct an
+owner or return a new dispatch permit.
+
+The lower owner retains its original RunnerClient through uncertain launch,
+attachment, output and Stop. It parses a bounded, typed proposal/omission and
+continues parsing the full response tail during negative completion stop.
+Terminal history stores native facts and output digests, never captured raw
+stdout/stderr. A helper-joined observation alone cannot release quota, the
+application-wide slot, descendant custody or project resources. Real desktop
+runtime/activity ownership, settled accounting and a genuinely qualified
+no-tool runtime remain separate required joins; file measurement or this
+protocol profile cannot satisfy qualification.

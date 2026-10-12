@@ -101,6 +101,69 @@ impl Store {
         self.validate_dispatch_guard(gate)?;
         Ok(Some(projection))
     }
+    /// Historical read of one fixed reviewer submission transition. The native
+    /// attempt UUID and revision derive both locators; this cannot mint a
+    /// scheduler owner, fresh claim, current proof, or input permission.
+    pub fn read_learning_review_submission_original_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        project: Uuid,
+        attempt: Uuid,
+        revision: u64,
+    ) -> Result<Option<Projection>> {
+        self.validate_dispatch_guard(gate)?;
+        if project.is_nil() || attempt.is_nil() || revision == 0 || revision > 1024 {
+            return Err(Error::InvalidInput);
+        }
+        let name = format!("learning.review.submission.v1.{attempt}");
+        let command = format!("learning-review-submission:{attempt}:{revision}");
+        let at = Instant::now();
+        let mut bytes = 0usize;
+        let mut charge = |next: usize| -> Result<()> {
+            bytes = bytes.checked_add(next).ok_or(Error::InvalidInput)?;
+            if bytes > 8 * 1024 * 1024 || at.elapsed() > Duration::from_secs(5) {
+                return Err(Error::InvalidInput);
+            }
+            evidence_read_budget::charge(next).map_err(Into::into)
+        };
+        let mut c = self.lock()?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        if !command_evidence_present(&tx, &command, &mut charge)? {
+            // Restriction-only locator observation. A fresh write still needs
+            // its actual one-use typed global reviewer claim and guarded commit.
+            tx.commit()?;
+            self.validate_dispatch_guard(gate)?;
+            return Ok(None);
+        }
+        original_companion::charge_original(&tx, &name, &command, &mut charge)?;
+        let proof = inventory::authenticated_command_projection_in(&tx, &name, &command)?
+            .ok_or(Error::IntegrityFailed)?;
+        if proof.ownership != InventoryOwnership::project(project.to_string())
+            || proof.result.revision != revision
+            || proof.result.first_sequence.is_some()
+            || proof.result.last_sequence.is_some()
+            || proof.projection.get("project") != Some(&Value::from(project.to_string()))
+            || proof.projection.get("attempt") != Some(&Value::from(attempt.to_string()))
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        let projection = Projection {
+            revision,
+            value: proof.projection,
+        };
+        original_companion::authenticate_primary(
+            &tx,
+            &self.key,
+            &name,
+            &command,
+            &projection,
+            &mut charge,
+        )?;
+        charge(0)?;
+        tx.commit()?;
+        self.validate_dispatch_guard(gate)?;
+        Ok(Some(projection))
+    }
     /// A known original UUID is a lookup locator, never a dispatch capability.
     /// Surviving protected witnesses make a missing public original an error.
     pub fn read_learning_review_original_with_dispatch(
@@ -201,3 +264,7 @@ fn review_key(project: Uuid, name: &str) -> bool {
                         .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
             })
 }
+
+#[cfg(test)]
+#[path = "execution_receipts_learning_review_tests.rs"]
+mod submission_tests;

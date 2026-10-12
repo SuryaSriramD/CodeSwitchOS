@@ -26,6 +26,10 @@ use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use uuid::Uuid;
 
+#[path = "qualification_reviewer.rs"]
+mod reviewer;
+pub use reviewer::QualifiedReviewerRegistration;
+
 const SCOPE: &str = "application:native-qualification";
 const MAX_AGE_MS: u64 = 24 * 60 * 60 * 1000;
 

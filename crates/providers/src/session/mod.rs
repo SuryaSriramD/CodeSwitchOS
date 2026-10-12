@@ -8,6 +8,8 @@ mod codex;
 mod input_answers;
 mod permissions;
 mod questions;
+mod reviewer;
+pub use reviewer::{ReviewerProposal, ReviewerProposalRisk, ReviewerResponse};
 
 pub use claude::ClaudeSession;
 pub use codex::CodexSession;
@@ -58,6 +60,8 @@ pub struct SessionProfile {
     worker_input_answers: Option<input_answers::WorkerInputAnswersProfile>,
     #[serde(skip_serializing_if = "Option::is_none")]
     worker_context_reads: Option<WorkerReadProfile>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    learning_review: Option<reviewer::ReviewerProfile>,
 }
 
 impl SessionProfile {
@@ -97,6 +101,7 @@ impl SessionProfile {
             supervisor_reads: None,
             worker_input_answers: None,
             worker_context_reads: None,
+            learning_review: None,
         })
     }
     /// Select the pinned experimental named-profile protocol. These references
@@ -122,6 +127,7 @@ impl SessionProfile {
             || self.access != SessionAccess::ReadOnly
             || self.worker_input_answers.is_some()
             || self.worker_context_reads.is_some()
+            || self.learning_review.is_some()
         {
             return Err(SessionError::UnsupportedProfile);
         }
@@ -137,6 +143,7 @@ impl SessionProfile {
         if self.provider != ProviderKind::Codex
             || self.runtime_version != "0.153.4"
             || self.supervisor_reads.is_some()
+            || self.learning_review.is_some()
         {
             return Err(SessionError::UnsupportedProfile);
         }
@@ -152,6 +159,7 @@ impl SessionProfile {
         if self.provider != ProviderKind::Codex
             || self.runtime_version != "0.153.4"
             || self.supervisor_reads.is_some()
+            || self.learning_review.is_some()
         {
             return Err(SessionError::UnsupportedProfile);
         }
@@ -160,6 +168,25 @@ impl SessionProfile {
     }
     pub fn has_worker_context_reads_v1(&self) -> bool {
         self.worker_context_reads.is_some()
+    }
+
+    /// Fixed no-tool protocol intent, never evidence of native containment.
+    /// Qualification must independently prove the exact startup configuration.
+    pub fn with_codex_learning_review_v1(mut self) -> Result<Self, SessionError> {
+        if self.provider != ProviderKind::Codex
+            || self.runtime_version != "0.153.4"
+            || self.access != SessionAccess::ReadOnly
+            || self.supervisor_reads.is_some()
+            || self.worker_context_reads.is_some()
+            || self.worker_input_answers.is_some()
+        {
+            return Err(SessionError::UnsupportedProfile);
+        }
+        self.learning_review = Some(reviewer::ReviewerProfile::fixed());
+        Ok(self)
+    }
+    pub fn has_learning_review_v1(&self) -> bool {
+        self.learning_review.is_some()
     }
 
     pub fn digest(&self) -> String {

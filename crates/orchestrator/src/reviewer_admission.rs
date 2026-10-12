@@ -92,12 +92,23 @@ impl crate::service::CoordinatorService {
         subject: &LearningReview,
     ) -> Result<codeswitch_storage::ReviewerAttemptReservation> {
         let gate = self.store.dispatch_guard().map_err(persistence)?;
+        self.reserve_learning_review_attempt_with_dispatch(session, subject, &gate)
+    }
+    pub(crate) fn reserve_learning_review_attempt_with_dispatch(
+        &self,
+        session: &CoreSession,
+        subject: &LearningReview,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+    ) -> Result<codeswitch_storage::ReviewerAttemptReservation> {
+        self.store
+            .validate_dispatch_guard(gate)
+            .map_err(persistence)?;
         let admission =
             AdmissionService::with_runtime_policy_trust(&self.store, self.runtime_policy_trust);
         let execution = admission.current_core(session)?;
         let mut guards = crate::learning_review::registered(self, session, subject.project_id)?;
         // Disabled learning exits before evidence preparation or model work.
-        let settings = crate::learning_review::settings(self, &gate, subject.project_id)?
+        let settings = crate::learning_review::settings(self, gate, subject.project_id)?
             .ok_or_else(|| denied("Learning settings are unavailable"))?;
         if !settings.enabled || settings.revision != subject.settings_revision {
             return Err(denied(
@@ -121,8 +132,7 @@ impl crate::service::CoordinatorService {
         {
             return Err(denied("Foreground or unresolved inference has priority"));
         }
-        let job =
-            crate::learning_review::read_job(self, &gate, subject.project_id, subject.job_id)?;
+        let job = crate::learning_review::read_job(self, gate, subject.project_id, subject.job_id)?;
         if job.revision != subject.expected_job_revision
             || job.evidence_digest != subject.manifest_digest
             || job.lifecycle_generation != subject.lifecycle_generation
@@ -173,7 +183,7 @@ impl crate::service::CoordinatorService {
         guards.extend(crate::qualification::profile_guard(&self.store, &profile)?);
         let (runtime_policy, runtime_guard) = crate::runtime_policy::storage::bind_guarded(
             &self.store,
-            &gate,
+            gate,
             self.runtime_policy_trust,
             subject.connection.provider,
             &subject.connection.runtime_version,
@@ -201,10 +211,7 @@ impl crate::service::CoordinatorService {
             },
         )
         .map_err(|e| denied(&e.to_string()))?;
-        let budget = self
-            .store
-            .evidence_read_budget(&gate)
-            .map_err(persistence)?;
+        let budget = self.store.evidence_read_budget(gate).map_err(persistence)?;
         let source = crate::learning::native::resolve(self, subject.project_id, &job.evidence.pin)?;
         let decoded: serde_json::Value =
             serde_json::from_str(&source.context).map_err(persistence)?;
@@ -254,7 +261,7 @@ impl crate::service::CoordinatorService {
             },
         };
         self.store
-            .reserve_reviewer_attempt_with_dispatch(&gate, &spec)
+            .reserve_reviewer_attempt_with_dispatch(gate, &spec)
             .map_err(persistence)
     }
 }

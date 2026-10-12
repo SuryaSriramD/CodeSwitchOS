@@ -248,6 +248,7 @@ impl CodexSession {
             || self.profile.has_supervisor_reads_v1()
             || self.profile.has_worker_context_reads_v1()
             || self.profile.has_codex_worker_input_answers_v1()
+            || self.profile.has_learning_review_v1()
         {
             // Named permissions and their provenance are experimental in the
             // pinned schema. An initialize error fences; never retry as legacy.
@@ -273,7 +274,8 @@ impl CodexSession {
         }
         if (self.profile.has_supervisor_reads_v1()
             || self.profile.has_worker_context_reads_v1()
-            || self.profile.has_codex_worker_input_answers_v1())
+            || self.profile.has_codex_worker_input_answers_v1()
+            || self.profile.has_learning_review_v1())
             && resume.is_some()
         {
             return Err(SessionError::UnsupportedProfile);
@@ -296,6 +298,13 @@ impl CodexSession {
         }
         if let Some(reads) = &self.profile.worker_context_reads {
             params["dynamicTools"] = reads.tools.clone();
+        }
+        if self.profile.has_learning_review_v1() {
+            params["approvalPolicy"] = json!("never");
+            params["ephemeral"] = json!(true);
+            // Empty dynamic tools do not disable native builtins; exact native
+            // qualification is separately required before startup and input.
+            params["dynamicTools"] = json!([]);
         }
         if let Some(native_id) = resume {
             params["threadId"] = json!(native_id);
@@ -355,6 +364,10 @@ impl CodexSession {
                 .expect("object")
                 .remove("sandboxPolicy");
             params["permissions"] = json!(named.turn_profile().id());
+        }
+        if self.profile.has_learning_review_v1() {
+            params["approvalPolicy"] = json!("never");
+            params["outputSchema"] = super::reviewer::output_schema();
         }
         let id = self.allocate(Pending::Turn)?;
         let output = OutboundFrame::turn(
@@ -978,6 +991,7 @@ impl CodexSession {
     fn receive_inner(&mut self, bytes: &[u8]) -> Result<Vec<SessionEvent>, SessionError> {
         let value = if self.profile.has_supervisor_reads_v1()
             || self.profile.has_worker_context_reads_v1()
+            || self.profile.has_learning_review_v1()
         {
             parse_read_profile(bytes)?
         } else {
@@ -1254,7 +1268,12 @@ impl CodexSession {
         settings["model"] == self.profile.model
             && settings["modelProvider"] == "openai"
             && settings["cwd"] == json!(self.profile.cwd)
-            && settings["approvalPolicy"] == "untrusted"
+            && settings["approvalPolicy"]
+                == if self.profile.has_learning_review_v1() {
+                    "never"
+                } else {
+                    "untrusted"
+                }
             && settings["approvalsReviewer"] == "user"
     }
     fn observe_named_permissions(
