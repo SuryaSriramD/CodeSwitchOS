@@ -316,13 +316,13 @@ impl PublicationSubmission<'_> {
         Ok(self.record.preview.clone())
     }
 }
-fn key(project: Uuid, original: Uuid) -> String {
+pub(super) fn key(project: Uuid, original: Uuid) -> String {
     format!("project.github.publication.v1.{project}.{original}")
 }
-fn command(original: Uuid, revision: u64) -> String {
+pub(super) fn command(original: Uuid, revision: u64) -> String {
     format!("github-publication:v1:{original}:record:{revision}")
 }
-fn inventory(project: Uuid) -> CommitInventory {
+pub(super) fn inventory(project: Uuid) -> CommitInventory {
     let attribution = InventoryAttribution {
         ownership: InventoryOwnership::project(project.to_string()),
         resources: vec![],
@@ -414,4 +414,35 @@ pub(crate) fn test_issue_source(
     project: Uuid,
 ) -> Uuid {
     broker_journal::test_completed_issue(service, core, project, false)
+}
+
+pub(super) fn require_current_lifecycle(
+    service: &CoordinatorService,
+    gate: &DispatchGuard<'_>,
+    project: Uuid,
+    original: Uuid,
+    generation: u64,
+) -> Result<()> {
+    read(service, gate, project, original)?;
+    let proof = service
+        .store
+        .authenticated_command_projection(&key(project, original), &command(original, 1))
+        .map_err(persistence)?
+        .ok_or_else(unavailable)?;
+    let record: Record = serde_json::from_value(proof.projection).map_err(persistence)?;
+    if record.lifecycle_generation != generation {
+        return Err(unavailable());
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+pub(super) fn test_workflow_fixture() -> (
+    tempfile::TempDir,
+    Arc<CoordinatorService>,
+    Arc<CoreSession>,
+    PublicationPreview,
+    codeswitch_workspace::source_control::NativePublicationGitData,
+) {
+    tests::workflow_fixture()
 }

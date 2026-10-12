@@ -811,3 +811,107 @@ impl Drop for RevocationSubmission<'_> {
 #[cfg(test)]
 #[path = "external_connections_publication_grant_tests.rs"]
 mod tests;
+
+/// Retained positive source for the fixed publication journal. This has no
+/// credential getter or transport issuer; historical approval cannot mint it.
+pub(super) struct PublicationSource {
+    pub(super) service: Arc<CoordinatorService>,
+    pub(super) core: Arc<crate::execution::CoreSession>,
+    source: ConsentSource,
+    selection: GrantSelection,
+    record: GrantRecord,
+    stop: GrantStop,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(super) struct PublicationSourceBinding {
+    pub(super) setup: Uuid,
+    pub(super) consent: Uuid,
+    pub(super) generation: u64,
+    pub(super) digest: String,
+    pub(super) connection: Uuid,
+    pub(super) account: Uuid,
+    pub(super) authorization_generation: u64,
+    pub(super) credential_generation: u64,
+    pub(super) configuration_digest: String,
+    pub(super) lifecycle_generation: u64,
+    pub(super) working_copy: WorkingCopyBinding,
+}
+impl GrantOwner {
+    pub(super) fn publication_source(&self) -> Result<PublicationSource> {
+        if self.state != GrantState::Approved {
+            return Err(unavailable());
+        }
+        let source = PublicationSource {
+            service: Arc::clone(&self.source.service),
+            core: Arc::clone(&self.source.core),
+            source: self.source.retain_publication_metadata(),
+            selection: self.original.selection.clone(),
+            record: self.record.clone(),
+            stop: self.original.stop.clone(),
+        };
+        let gate = source.service.store.dispatch_guard().map_err(persistence)?;
+        source.current(&gate)?;
+        drop(gate);
+        Ok(source)
+    }
+}
+impl PublicationSource {
+    pub(super) fn binding(&self) -> Result<PublicationSourceBinding> {
+        Ok(PublicationSourceBinding {
+            setup: self.record.setup_original,
+            consent: self.record.original,
+            generation: self.record.generation,
+            digest: digest(&self.record)?,
+            connection: self.record.connection,
+            account: self.record.account,
+            authorization_generation: self.record.authorization_generation,
+            credential_generation: self.record.credential_generation,
+            configuration_digest: self.record.configuration.digest().into(),
+            lifecycle_generation: self.record.lifecycle_generation,
+            working_copy: self.record.working_copy.clone(),
+        })
+    }
+    pub(super) fn current(&self, gate: &DispatchGuard<'_>) -> Result<Vec<ProjectionGuard>> {
+        self.stop.available()?;
+        if self.record.rights
+            != [
+                PublicationRight::DraftPullRequest,
+                PublicationRight::NewBranch,
+            ]
+        {
+            return Err(unavailable());
+        }
+        let (mut current, prior) =
+            capture(&self.source, gate, self.record.original, &self.selection)?;
+        if prior.as_ref() != Some(&self.record) {
+            return Err(unavailable());
+        }
+        current.revision = self.record.revision;
+        current.generation = self.record.generation;
+        current.previous_digest = self.record.previous_digest.clone();
+        if current != self.record {
+            return Err(unavailable());
+        }
+        let mut guards = current.guards;
+        guards.push(ProjectionGuard {
+            key: key(self.record.project, self.record.connection),
+            expected_revision: self.record.revision,
+        });
+        guards.sort_by(|a, b| a.key.cmp(&b.key));
+        self.stop.available()?;
+        Ok(guards)
+    }
+    pub(super) fn negative_guards(&self, gate: &DispatchGuard<'_>) -> Result<Vec<ProjectionGuard>> {
+        let core = journal::current_core(&self.service, gate, &self.core)?;
+        let lifecycle = active_project_fence(&self.service.store, self.record.project)?;
+        if lifecycle.generation != self.record.lifecycle_generation {
+            return Err(unavailable());
+        }
+        journal::observe_original(&self.service, gate, &self.source.record)?;
+        authenticate(&self.service, gate, &self.record, &value(&self.record)?)?;
+        let mut guards = vec![core, lifecycle.projection_guard];
+        guards.sort_by(|a, b| a.key.cmp(&b.key));
+        Ok(guards)
+    }
+}
