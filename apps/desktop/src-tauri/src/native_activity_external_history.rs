@@ -5,10 +5,13 @@ use crate::DesktopRuntime;
 use codeswitch_orchestrator::external_connections::history::{HistoryRequest, HistoryValue};
 use serde::Serialize;
 use std::{
+    future::Future,
+    pin::Pin,
     sync::{
         atomic::{AtomicBool, Ordering},
         Weak,
     },
+    task::{Context, Poll, Waker},
     thread::JoinHandle,
 };
 use tokio::sync::oneshot;
@@ -24,6 +27,9 @@ pub(crate) struct View {
 }
 struct Slot {
     handle: Option<JoinHandle<()>>,
+    observer: Option<tauri::async_runtime::JoinHandle<()>>,
+    observer_done: bool,
+    native_joined: bool,
     started: bool,
     returned: bool,
     joined: bool,
@@ -88,6 +94,9 @@ pub(crate) fn prepare(
         store_started: AtomicBool::new(false),
         slot: Mutex::new(Slot {
             handle: None,
+            observer: None,
+            observer_done: false,
+            native_joined: false,
             started: false,
             returned: false,
             joined: false,
@@ -139,12 +148,10 @@ pub(crate) fn status(activity: &Arc<NativeActivity>, original: Uuid) -> Result<V
     if candidate.close_stopped_preparation()? {
         return candidate.view();
     }
-    let finished = {
-        let slot = candidate.slot.try_lock().map_err(|_| UNAVAILABLE)?;
-        slot.joined || slot.handle.as_ref().is_some_and(JoinHandle::is_finished)
-    };
+    candidate.observe_join()?;
+    let finished = candidate.slot.try_lock().map_err(|_| UNAVAILABLE)?.joined;
     // A dropped IPC await never loses the original handle. A subsequent status
-    // joins/discards its stale read; it cannot return cached private content.
+    // retires/discards its completed stale read; it cannot return cached content.
     if finished && !candidate.waiting.load(Ordering::Acquire) {
         let _ = candidate.finish();
     }
@@ -186,14 +193,11 @@ pub(crate) async fn read(activity: &Arc<NativeActivity>, original: Uuid) -> Resu
     }
     let _awaiting = Awaiting(&task.waiting);
     let _ = done.await;
-    // Publication has finished before this notification. Yield only for the
-    // same original thread's final return; never block an async executor join.
+    // This notification follows the original OS join. Observe actual retained
+    // async-task completion without ever blocking status or an executor thread.
     loop {
-        let finished = {
-            let slot = task.slot.lock().map_err(|_| UNAVAILABLE)?;
-            slot.handle.as_ref().is_some_and(JoinHandle::is_finished)
-        };
-        if finished {
+        task.observe_join()?;
+        if task.slot.try_lock().map_err(|_| UNAVAILABLE)?.observer_done {
             break;
         }
         tokio::task::yield_now().await;
@@ -251,11 +255,23 @@ impl Task {
                     slot.returned = true;
                     slot.result = Some(Err(error));
                 }
-                // All runtime/Store/activity/slot guards are gone before waking.
-                let _ = done.send(());
             })
             .map_err(|_| UNAVAILABLE)?;
         slot.handle = Some(handle);
+        let (observe, observe_wait) = std::sync::mpsc::sync_channel(1);
+        let original = Arc::downgrade(self);
+        let observer = tauri::async_runtime::spawn_blocking(move || {
+            if observe_wait.recv().is_ok() {
+                if let Some(original) = original.upgrade() {
+                    original.join_original();
+                }
+            }
+            // Original handles and all source/slot/ledger locks are gone before
+            // the observer notifies its one original awaiting read.
+            let _ = done.send(());
+        });
+        slot.observer = Some(observer);
+        observe.try_send(()).map_err(|_| UNAVAILABLE)?;
         self.waiting.store(true, Ordering::Release);
         release.send(()).map_err(|_| UNAVAILABLE)?;
         Ok(completion)
@@ -373,25 +389,61 @@ impl Task {
         drop(task);
         Ok(true)
     }
-    fn finish(&self) -> Result<HistoryValue> {
-        let handle = {
-            let mut slot = self.slot.lock().map_err(|_| UNAVAILABLE)?;
-            if let Some(handle) = &slot.handle {
-                if !handle.is_finished() {
-                    return Err(UNAVAILABLE.into());
-                }
-            } else if !slot.joined {
-                return Err(UNAVAILABLE.into());
-            }
-            slot.handle.take()
-        };
-        let joined = handle.map(|handle| handle.join().is_ok());
-        let mut slot = self.slot.lock().map_err(|_| UNAVAILABLE)?;
-        if let Some(joined) = joined {
-            slot.joined = joined;
+    fn join_original(&self) {
+        let handle = self
+            .slot
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .handle
+            .take();
+        let joined = handle.is_some_and(|handle| handle.join().is_ok());
+        let mut slot = self.slot.lock().unwrap_or_else(|p| p.into_inner());
+        slot.native_joined = joined;
+        if !joined {
+            slot.result = Some(Err(UNAVAILABLE.into()));
         }
-        let joined = slot.joined;
-        let result = if joined && slot.published && !self.stopped.load(Ordering::Acquire) {
+    }
+    fn observe_join(&self) -> Result<()> {
+        let mut slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
+        if slot
+            .observer
+            .as_ref()
+            .is_some_and(|handle| handle.inner().is_finished())
+        {
+            let mut cx = Context::from_waker(Waker::noop());
+            if let Some(observer) = slot.observer.as_mut() {
+                if let Poll::Ready(result) = Pin::new(observer).poll(&mut cx) {
+                    slot.observer = None;
+                    slot.observer_done = true;
+                    slot.joined = result.is_ok() && slot.native_joined;
+                    if !slot.joined {
+                        slot.result = Some(Err(UNAVAILABLE.into()));
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+    fn finish(&self) -> Result<HistoryValue> {
+        self.observe_join()?;
+        let mut slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
+        if !slot.joined || !slot.observer_done || slot.observer.is_some() {
+            return Err(UNAVAILABLE.into());
+        }
+        let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
+        let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+        self.exact(&inner)?;
+        if !inner
+            .resources
+            .get(&(Family::ExternalHistory, self.original))
+            .is_some_and(|held| Arc::ptr_eq(held, &self.resources))
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        // Keep the original response until every retirement check succeeds.
+        // Transient ledger contention cannot consume a reply or its custody.
+        next(&mut inner)?;
+        let result = if slot.published && !self.stopped.load(Ordering::Acquire) {
             slot.result
                 .take()
                 .unwrap_or_else(|| Err(UNAVAILABLE.into()))
@@ -404,44 +456,28 @@ impl Task {
             started: slot.started,
             stopped: self.stopped.load(Ordering::Acquire),
             returned: slot.returned,
-            joined,
+            joined: true,
         };
-        // This closed family can only perform synchronous authenticated SQL
-        // reads. Its actual joined thread owns no process/SDK descendants. A
-        // compact recent observation is retained; no execution grant is released.
-        drop(slot);
-        if joined {
-            let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
-            let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
-            self.exact(&inner)?;
-            if !inner
-                .resources
-                .get(&(Family::ExternalHistory, self.original))
-                .is_some_and(|r| Arc::ptr_eq(r, &self.resources))
-            {
-                return Err(UNAVAILABLE.into());
-            }
-            next(&mut inner)?;
-            inner
-                .entries
-                .remove(&(Family::ExternalHistory, self.original));
-            let ledger = inner
-                .resources
-                .remove(&(Family::ExternalHistory, self.original));
-            let task = inner.external_history_tasks.remove(&self.original);
-            inner.external_history_retired.push_back(view);
-            if inner.external_history_retired.len() > 64 {
-                inner.external_history_retired.pop_front();
-            }
-            drop(inner);
-            activity
-                .external_history_controls
-                .lock()
-                .unwrap_or_else(|p| p.into_inner())
-                .remove(&self.original);
-            drop(task);
-            drop(ledger);
+        inner
+            .entries
+            .remove(&(Family::ExternalHistory, self.original));
+        let ledger = inner
+            .resources
+            .remove(&(Family::ExternalHistory, self.original));
+        let task = inner.external_history_tasks.remove(&self.original);
+        inner.external_history_retired.push_back(view);
+        if inner.external_history_retired.len() > 64 {
+            inner.external_history_retired.pop_front();
         }
+        drop(inner);
+        drop(slot);
+        activity
+            .external_history_controls
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .remove(&self.original);
+        drop(task);
+        drop(ledger);
         result
     }
 }
@@ -490,6 +526,20 @@ mod tests {
             .build()
             .unwrap()
     }
+    fn wait_joined(original: &Task) {
+        let deadline = Instant::now() + Duration::from_secs(2);
+        loop {
+            original.observe_join().unwrap();
+            if original.slot.lock().unwrap().joined {
+                return;
+            }
+            assert!(
+                Instant::now() < deadline,
+                "original history join did not finish"
+            );
+            std::thread::sleep(Duration::from_millis(1));
+        }
+    }
     #[test]
     fn actual_readers_join_and_page_beyond_the_active_owner_bound() {
         let (_sources, runtime, activity, project) = fixture();
@@ -537,19 +587,7 @@ mod tests {
         assert!(original.slot.try_lock().is_err());
         drop(gate);
         executor().block_on(done).unwrap();
-        let deadline = Instant::now() + Duration::from_secs(2);
-        while !original
-            .slot
-            .lock()
-            .unwrap()
-            .handle
-            .as_ref()
-            .unwrap()
-            .is_finished()
-            && Instant::now() < deadline
-        {
-            std::thread::sleep(Duration::from_millis(1));
-        }
+        wait_joined(&original);
         assert!(original.finish().is_err());
         assert!(status(&activity, view.original).unwrap().joined);
     }
@@ -561,19 +599,7 @@ mod tests {
         let done = original.start().unwrap();
         drop(done);
         original.waiting.store(false, Ordering::Release);
-        let deadline = Instant::now() + Duration::from_secs(2);
-        while !original
-            .slot
-            .lock()
-            .unwrap()
-            .handle
-            .as_ref()
-            .unwrap()
-            .is_finished()
-            && Instant::now() < deadline
-        {
-            std::thread::sleep(Duration::from_millis(1));
-        }
+        wait_joined(&original);
         assert!(status(&activity, view.original).unwrap().joined);
         assert!(executor().block_on(read(&activity, view.original)).is_err());
         let fresh = prepare(&activity, &runtime, request(project)).unwrap();
@@ -599,19 +625,7 @@ mod tests {
         }
         release.send(()).unwrap();
         executor().block_on(done).unwrap();
-        let deadline = Instant::now() + Duration::from_secs(2);
-        while !original
-            .slot
-            .lock()
-            .unwrap()
-            .handle
-            .as_ref()
-            .unwrap()
-            .is_finished()
-            && Instant::now() < deadline
-        {
-            std::thread::sleep(Duration::from_millis(1));
-        }
+        wait_joined(&original);
         assert!(!original.slot.lock().unwrap().published);
         assert!(original.finish().is_err());
         assert!(status(&activity, view.original).unwrap().joined);
@@ -667,19 +681,7 @@ mod tests {
         ));
         drop(polling);
         executor().block_on(done).unwrap();
-        let deadline = Instant::now() + Duration::from_secs(2);
-        while !original
-            .slot
-            .lock()
-            .unwrap()
-            .handle
-            .as_ref()
-            .unwrap()
-            .is_finished()
-            && Instant::now() < deadline
-        {
-            std::thread::sleep(Duration::from_millis(1));
-        }
+        wait_joined(&original);
         assert!(matches!(
             original.finish().unwrap(),
             HistoryValue::Page { .. }
@@ -729,5 +731,71 @@ mod tests {
             .unwrap()
             .external_history_tasks
             .is_empty());
+    }
+    struct Teardown(Option<Box<dyn FnOnce()>>);
+    impl Drop for Teardown {
+        fn drop(&mut self) {
+            if let Some(run) = self.0.take() {
+                run();
+            }
+        }
+    }
+    thread_local! { static TEARDOWN: std::cell::RefCell<Option<Teardown>> = const { std::cell::RefCell::new(None) }; }
+    #[test]
+    fn actual_tls_teardown_keeps_status_and_stop_responsive_until_observer_completion() {
+        let (_sources, runtime, activity, project) = fixture();
+        let view = prepare(&activity, &runtime, request(project)).unwrap();
+        let original = task(&activity, view.original).unwrap();
+        let (teardown, entered) = std::sync::mpsc::sync_channel(1);
+        let (release, wait) = std::sync::mpsc::sync_channel(1);
+        *original.before_publish.lock().unwrap() = Some(Box::new(move || {
+            TEARDOWN.with(|slot| {
+                *slot.borrow_mut() = Some(Teardown(Some(Box::new(move || {
+                    teardown.send(()).unwrap();
+                    wait.recv_timeout(Duration::from_secs(5)).unwrap();
+                }))))
+            });
+        }));
+        let done = original.start().unwrap();
+        entered.recv_timeout(Duration::from_secs(5)).unwrap();
+        let controller = Arc::clone(&activity);
+        let id = original.original;
+        let (sent, received) = std::sync::mpsc::sync_channel(1);
+        let inspect = std::thread::spawn(move || {
+            let seen = status(&controller, id);
+            let stopped = stop(&controller, id);
+            sent.send((seen, stopped)).unwrap();
+        });
+        let responsive = received.recv_timeout(Duration::from_secs(2));
+        assert!(original.slot.try_lock().is_ok());
+        assert!(runtime.try_lock().is_ok());
+        assert!(activity.inner.try_lock().is_ok());
+        release.send(()).unwrap();
+        inspect.join().unwrap();
+        let (seen, stopped) = responsive.expect("status or Stop blocked on original TLS teardown");
+        assert!(!seen.unwrap().joined);
+        stopped.unwrap();
+        executor().block_on(done).unwrap();
+        wait_joined(&original);
+        assert!(original.finish().is_err());
+        assert!(status(&activity, id).unwrap().joined);
+    }
+    #[test]
+    fn completed_original_reply_survives_retirement_ledger_contention() {
+        let (_sources, runtime, activity, project) = fixture();
+        let view = prepare(&activity, &runtime, request(project)).unwrap();
+        let original = task(&activity, view.original).unwrap();
+        executor().block_on(original.start().unwrap()).unwrap();
+        wait_joined(&original);
+        let inner = activity.inner.lock().unwrap();
+        assert!(original.finish().is_err());
+        assert!(original.slot.lock().unwrap().result.is_some());
+        assert!(inner.external_history_tasks.contains_key(&view.original));
+        drop(inner);
+        assert!(matches!(
+            original.finish().unwrap(),
+            HistoryValue::Page { .. }
+        ));
+        assert!(status(&activity, view.original).unwrap().joined);
     }
 }
