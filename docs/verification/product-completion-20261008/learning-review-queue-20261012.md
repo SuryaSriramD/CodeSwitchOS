@@ -107,3 +107,28 @@ joins for both domains, exact identity substitution, missing original/Q/private
 records, read budget refusal, and dormant/format2 rejection. Rustfmt and diff checks
 pass; these tests have not run in the specialist checkout (native compilation is
 owned by the integration lead).
+
+
+### Native namespace coverage producer
+
+A retained `ReviewerNamespaceCensus` now performs actual bounded coverage, with
+one dense protected original or one physical row per step. It authenticates the
+entire Q chain, P and private write footprints, including reviewer companions,
+then reverses physical commands, inventory commits/records, projections, events,
+outbox, search rows and resource references. Native anchor/private controls use
+their exact internal recipe; prefixes cannot exempt a record. Ordinary mutable
+projections require their exact original companion proof. Unknown review families,
+missing witnesses and orphan rows refuse instead of producing empty membership.
+
+The owner is tied to the actual Store instance and connection change stamp.
+Unrelated writes or a failed read interrupt it; progress and digests have no
+constructor that can recreate a completed owner. This is read-only and not cold
+resume or execution authority. FreshStore-anchored histories can complete only
+after all scans; LegacyUnproven baselines remain unavailable until their routing
+membership adapter is implemented. The next importer must use every authenticated
+historical write, including missing current heads, rather than surviving heads.
+
+Six source regressions cover successful read-only coverage, changed/replaced
+stores, reverse-surface damage, missing original/private evidence, unknown reviewer
+families and forged private projections. Source review found no coverage blocker;
+rustfmt/diff checks pass. Native tests remain unrun in this specialist checkout.
