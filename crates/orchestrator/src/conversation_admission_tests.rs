@@ -90,6 +90,7 @@ impl Fixture {
             Store::open(directory.path().join("test.db"), &[17; 32]).unwrap(),
         );
         let session = service.begin_execution_lifecycle().unwrap();
+        crate::admission::initialization::initialize_fixture(&service, &session);
         let state = service
             .execute(Command {
                 command_id: Uuid::new_v4().to_string(),
@@ -190,7 +191,7 @@ impl Fixture {
             .update_setting(
                 &session,
                 &Uuid::new_v4().to_string(),
-                0,
+                admission.snapshot().unwrap().revision,
                 &Actor::User,
                 AdmissionSetting::SetProjectPolicy(ProjectAdmissionPolicy {
                     project_id: project,
@@ -206,7 +207,7 @@ impl Fixture {
             .update_setting(
                 &session,
                 &Uuid::new_v4().to_string(),
-                1,
+                admission.snapshot().unwrap().revision,
                 &Actor::User,
                 AdmissionSetting::SetAccountLimit(AccountAttemptLimit {
                     connection_id: connection.id,

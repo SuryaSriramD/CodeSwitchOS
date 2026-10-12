@@ -26,6 +26,11 @@ impl Fixture {
         let root = directory.path().canonicalize().unwrap();
         let service =
             CoordinatorService::new(Store::open(root.join("qualification.db"), &KEY).unwrap());
+        let session = ExecutionAuthority::new(&service.store)
+            .begin_core("fixture-core", 0)
+            .unwrap()
+            .session;
+        crate::admission::initialization::initialize_fixture(&service, &session);
         let observation = ConnectionObservation {
             provider: ProviderKind::Codex,
             installed: true,
@@ -64,17 +69,13 @@ impl Fixture {
             runtime_version: connection.version.clone(),
             configuration_digest: "b".repeat(64),
         };
-        let session = ExecutionAuthority::new(&service.store)
-            .begin_core("fixture-core", 0)
-            .unwrap()
-            .session;
         let project_id = Uuid::new_v4();
         let profile_id = Uuid::new_v4();
         AdmissionService::new(&service.store)
             .update_setting(
                 &session,
                 "fixture-policy",
-                0,
+                1,
                 &Actor::User,
                 AdmissionSetting::SetProjectPolicy(ProjectAdmissionPolicy {
                     project_id,
@@ -238,7 +239,7 @@ fn complete_synthetic_coverage_cannot_enroll_or_record_a_production_profile() {
             &f.session,
             f.target.id,
             "synthetic-enroll-refused",
-            1,
+            2,
             f.launch.clone(),
             AcknowledgmentCapability::Unavailable
         )
@@ -267,7 +268,7 @@ fn complete_synthetic_coverage_cannot_enroll_or_record_a_production_profile() {
         measurement_digest: observation.record.measurement_digest.clone(),
     });
     assert!(AdmissionService::new(&f.service.store)
-        .record_profile(&f.session, "synthetic-profile-refused", 1, claim)
+        .record_profile(&f.session, "synthetic-profile-refused", 2, claim)
         .is_err());
     assert!(AdmissionService::new(&f.service.store)
         .snapshot()
@@ -624,10 +625,10 @@ fn incomplete_qualification_reference_is_rejected_at_the_profile_write_gate() {
         measurement_digest: measured.record.measurement_digest,
     });
     assert!(AdmissionService::new(&f.service.store)
-        .record_profile(&f.session, "incomplete-reference", 1, observation)
+        .record_profile(&f.session, "incomplete-reference", 2, observation)
         .is_err());
     let admission = AdmissionService::new(&f.service.store).snapshot().unwrap();
-    assert_eq!(admission.revision, 1);
+    assert_eq!(admission.revision, 2);
     assert!(admission.profiles.is_empty());
 }
 
@@ -657,7 +658,7 @@ fn legacy_rust_fixture_profile_cannot_create_a_sealed_desktop_registration() {
     )
     .unwrap();
     let registered = AdmissionService::new(&f.service.store)
-        .record_profile(&f.session, "legacy-fixture-only", 1, legacy)
+        .record_profile(&f.session, "legacy-fixture-only", 2, legacy)
         .unwrap();
     assert!(registered.profiles[&f.target.profile_id]
         .qualification

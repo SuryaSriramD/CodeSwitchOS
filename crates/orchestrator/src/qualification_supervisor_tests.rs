@@ -26,6 +26,11 @@ impl Fixture {
         let root = directory.path().canonicalize().unwrap();
         let service =
             CoordinatorService::new(Store::open(root.join("qualification.db"), &KEY).unwrap());
+        let session = ExecutionAuthority::new(&service.store)
+            .begin_core("fixture-core", 0)
+            .unwrap()
+            .session;
+        crate::admission::initialization::initialize_fixture(&service, &session);
         let observation = ConnectionObservation {
             provider: ProviderKind::Codex,
             installed: true,
@@ -64,17 +69,13 @@ impl Fixture {
             runtime_version: connection.version.clone(),
             configuration_digest: "b".repeat(64),
         };
-        let session = ExecutionAuthority::new(&service.store)
-            .begin_core("fixture-core", 0)
-            .unwrap()
-            .session;
         let project_id = Uuid::new_v4();
         let profile_id = Uuid::new_v4();
         AdmissionService::new(&service.store)
             .update_setting(
                 &session,
                 "fixture-policy",
-                0,
+                1,
                 &Actor::User,
                 AdmissionSetting::SetProjectPolicy(ProjectAdmissionPolicy {
                     project_id,
@@ -196,7 +197,7 @@ fn supervisor_file_measurement_cannot_enroll_or_register_an_active_run() {
             &f.session,
             f.target.id,
             "no-enrollment",
-            1,
+            2,
             f.launch.clone(),
             AcknowledgmentCapability::Unavailable
         )
@@ -378,7 +379,7 @@ fn complete_synthetic_supervisor_coverage_cannot_enroll_or_register() {
             &f.session,
             f.target.id,
             "synthetic-supervisor-enroll-refused",
-            1,
+            2,
             f.launch.clone(),
             AcknowledgmentCapability::Unavailable,
         )

@@ -63,6 +63,8 @@ impl Fixture {
         let path = directory.path().join("admission.db");
         let coordinator =
             crate::runtime_policy::tests::fixture_service(Store::open(&path, &KEY).unwrap());
+        let initial_session = coordinator.begin_execution_lifecycle().unwrap();
+        crate::admission::initialization::initialize_fixture(&coordinator, &initial_session);
         let observation = ConnectionObservation {
             provider: ProviderKind::Codex,
             installed: true,
@@ -105,7 +107,10 @@ impl Fixture {
         drop(coordinator);
         let store = Store::open(&path, &KEY).unwrap();
         let session = ExecutionAuthority::new(&store)
-            .begin_core(&id(), 0)
+            .begin_core(
+                &id(),
+                ExecutionAuthority::new(&store).snapshot().unwrap().revision,
+            )
             .unwrap()
             .session;
         let f = Self {

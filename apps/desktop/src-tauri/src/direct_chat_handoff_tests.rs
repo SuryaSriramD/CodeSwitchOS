@@ -172,6 +172,7 @@ impl HandoffFixture {
             codeswitch_storage::Store::open(temp.path().join("state.db"), &[91; 32]).unwrap(),
         ));
         let session = Arc::new(coordinator.begin_execution_lifecycle().unwrap());
+        crate::startup::initialize_admission_fixture(&coordinator, &session);
         let state = coordinator
             .execute(Command {
                 command_id: Uuid::new_v4().to_string(),

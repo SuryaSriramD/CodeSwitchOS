@@ -35,6 +35,8 @@ use uuid::Uuid;
 pub(crate) const KEY: &str = "execution.admission.v1";
 #[path = "conversation_admission.rs"]
 pub mod conversation;
+#[path = "admission_initialization.rs"]
+pub mod initialization;
 #[path = "reviewer_admission.rs"]
 pub mod reviewer;
 #[path = "supervisor_read_tools.rs"]
@@ -747,19 +749,9 @@ impl<'a> AdmissionService<'a> {
         })
     }
     pub fn snapshot(&self) -> Result<AdmissionSnapshot> {
-        let Some(projection) = self
-            .store
-            .read_admission_projection()
-            .map_err(persistence)?
-        else {
-            return Ok(AdmissionSnapshot::default());
-        };
-        let snapshot: AdmissionSnapshot =
-            serde_json::from_value(projection.value).map_err(persistence)?;
-        if snapshot.revision != projection.revision {
-            return Err(Error::Persistence("Admission revision mismatch".into()));
-        }
-        Ok(snapshot)
+        self.positive_snapshot()?.ok_or_else(|| {
+            denied("Admission is unavailable until native initialization completes. Missing history cannot recreate policy or attempt limits.")
+        })
     }
 
     pub fn update_setting(

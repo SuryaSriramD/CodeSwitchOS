@@ -1074,6 +1074,9 @@ fn open_service(
         execution_session,
         application_ownership,
     );
+    unpublished.with_unpublished(|resources| {
+        startup.initialize_admission(resources.service(), resources.session());
+    });
     let capture_state = unpublished.with_unpublished(|resources| {
         CaptureState::restore(resources.service(), resources.session())
     })?;
