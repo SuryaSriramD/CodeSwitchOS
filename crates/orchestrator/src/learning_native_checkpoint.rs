@@ -117,7 +117,9 @@ pub(super) fn resolve(
     let codec = service.checkpoint_evidence_codec.ok_or_else(|| Error::InvalidState("The native checkpoint evidence codec is unavailable. No substitute evidence was selected.".into()))?;
     let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;
     let selected = reference.selector();
-    let captured = service.ordinary_history_checkpoint_with_dispatch(gate, session, blobs, project, reference.conversation_id,
+    let captured = service.ordinary_history_checkpoint_bounded_with_dispatch(gate, session, blobs, project,         reference.conversation_id,
+        (reference.header_source.canonical_body_bytes.parse().map_err(persist)?,
+            reference.handoff_source.as_ref().map(|v| v.canonical_body_bytes.parse::<u64>()).transpose().map_err(persist)?.unwrap_or(0)),
         |header| (codec.locate)(project, &selected, header),
         |header, handoff| {
             reference.sources().require_matches(header, handoff)?;

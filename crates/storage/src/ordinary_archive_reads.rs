@@ -144,6 +144,18 @@ impl Store {
         project: Uuid,
         id: Uuid,
     ) -> Result<ArchiveRecordRead<ArchiveConversationView>> {
+        self.read_archive_conversation_bounded(dispatch, blobs, project, id, MAX_BODY_BYTES)
+    }
+    /// A lower caller byte ceiling is checked against the authenticated BlobRef
+    /// before opening or allocating any body. This never enlarges archive limits.
+    pub fn read_archive_conversation_bounded(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        blobs: &BlobStore,
+        project: Uuid,
+        id: Uuid,
+        max_body_bytes: u64,
+    ) -> Result<ArchiveRecordRead<ArchiveConversationView>> {
         self.dispatch_gate.validate(dispatch)?;
         if id.is_nil() {
             return Err(Error::InvalidInput);
@@ -154,7 +166,7 @@ impl Store {
             let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
             let (epoch, lifecycle_revision) = scope(&tx, &self.key, project)?;
             let (record, proof) = conversation(&tx, &self.key, project, id)?;
-            let body = authenticated_body(blobs, &record.body)?;
+            let body = authenticated_body_bounded(blobs, &record.body, max_body_bytes)?;
             tx.commit()?;
             Ok(ArchiveBodyView {
                 record,
@@ -197,6 +209,17 @@ impl Store {
         project: Uuid,
         id: Uuid,
     ) -> Result<ArchiveRecordRead<ArchiveDomainView>> {
+        self.read_archive_domain_bounded(dispatch, blobs, kind, project, id, MAX_BODY_BYTES)
+    }
+    pub fn read_archive_domain_bounded(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        blobs: &BlobStore,
+        kind: ArchiveDomainKind,
+        project: Uuid,
+        id: Uuid,
+        max_body_bytes: u64,
+    ) -> Result<ArchiveRecordRead<ArchiveDomainView>> {
         self.dispatch_gate.validate(dispatch)?;
         if id.is_nil() {
             return Err(Error::InvalidInput);
@@ -212,7 +235,7 @@ impl Store {
             if record.kind != kind || record.project_id != project || record.id != id {
                 return Err(Error::IntegrityFailed);
             }
-            let body = authenticated_body(blobs, &record.body)?;
+            let body = authenticated_body_bounded(blobs, &record.body, max_body_bytes)?;
             tx.commit()?;
             Ok(ArchiveBodyView {
                 record,
@@ -265,6 +288,16 @@ fn page_limit(limit: usize) -> Result<()> {
     }
 }
 
+fn authenticated_body_bounded(
+    blobs: &BlobStore,
+    reference: &BlobRef,
+    max_body_bytes: u64,
+) -> Result<Vec<u8>> {
+    if max_body_bytes == 0 || max_body_bytes > MAX_BODY_BYTES || reference.size > max_body_bytes {
+        return Err(Error::InvalidInput);
+    }
+    authenticated_body(blobs, reference)
+}
 fn authenticated_body(blobs: &BlobStore, reference: &BlobRef) -> Result<Vec<u8>> {
     crate::evidence_read_budget::archive_body(reference)?;
     blobs.get(reference).map_err(|error| match error {
