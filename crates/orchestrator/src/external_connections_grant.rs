@@ -447,6 +447,92 @@ impl GrantOwner {
     }
 }
 
+/// Native-only live consent custody for the broker. This is issued solely from
+/// this process's acknowledged fresh approval; inspection cannot reconstruct it.
+pub(super) struct BrokerSource {
+    pub(super) service: Arc<CoordinatorService>,
+    pub(super) core: Arc<crate::execution::CoreSession>,
+    source: ConsentSource,
+    selection: GrantSelection,
+    record: GrantRecord,
+    stop: GrantStop,
+}
+impl GrantOwner {
+    pub(super) fn into_broker_source(self) -> Result<BrokerSource> {
+        if self.state != GrantState::Approved {
+            return Err(unavailable());
+        }
+        let source = BrokerSource {
+            service: Arc::clone(&self.source.service),
+            core: Arc::clone(&self.source.core),
+            source: self.source,
+            selection: self.original.selection,
+            record: self.record,
+            stop: self.original.stop,
+        };
+        let gate = source.service.store.dispatch_guard().map_err(persistence)?;
+        source.current(&gate)?;
+        drop(gate);
+        Ok(source)
+    }
+}
+impl BrokerSource {
+    pub(super) fn current(&self, gate: &DispatchGuard<'_>) -> Result<Vec<ProjectionGuard>> {
+        self.stop.available()?;
+        let (mut current, prior) =
+            capture(&self.source, gate, self.record.original, &self.selection)?;
+        if prior.as_ref() != Some(&self.record) {
+            return Err(unavailable());
+        }
+        current.revision = self.record.revision;
+        current.generation = self.record.generation;
+        current.previous_digest = self.record.previous_digest.clone();
+        if current != self.record {
+            return Err(unavailable());
+        }
+        let mut guards = current.guards;
+        guards.push(ProjectionGuard {
+            key: key(self.record.project, self.record.connection),
+            expected_revision: self.record.revision,
+        });
+        guards.sort_by(|a, b| a.key.cmp(&b.key));
+        self.stop.available()?;
+        Ok(guards)
+    }
+    pub(super) fn account(&self) -> &journal::AccountBinding {
+        &self.source.record.binding
+    }
+    pub(super) fn setup_original(&self) -> Uuid {
+        self.record.setup_original
+    }
+    pub(super) fn approval_original(&self) -> Uuid {
+        self.record.original
+    }
+    pub(super) fn project(&self) -> Uuid {
+        self.record.project
+    }
+    pub(super) fn consent_digest(&self) -> Result<String> {
+        digest(&self.record)
+    }
+    pub(super) fn tool_arguments(
+        &self,
+        tool: &str,
+        input: &serde_json::Value,
+    ) -> Result<serde_json::Value> {
+        self.stop.available()?;
+        let right = match tool {
+            "get_file_contents" => ReadRight::Files,
+            "issue_read" => ReadRight::Issues,
+            "pull_request_read" => ReadRight::PullRequests,
+            _ => return Err(unavailable()),
+        };
+        if !self.record.rights.contains(&right) {
+            return Err(unavailable());
+        }
+        self.record.configuration.read_arguments(tool, input)
+    }
+}
+
 fn prepare_gate<'a>(
     source: &'a ConsentSource,
     original: &NativeGrantAllocation,
