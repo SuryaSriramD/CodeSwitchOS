@@ -330,8 +330,12 @@ fn missing_private_approval_or_intent_refuses_original_read_without_new_writes()
             "execution-continuity:footprint:v1:{:x}",
             Sha256::digest(publication::command(f.binding.workflow, revision).as_bytes())
         );
+        // Deliberate disposable-store corruption: leave every surviving
+        // original/inventory witness in place so the exact reader must refuse.
+        let corruption = f.sql();
+        corruption.execute_batch("PRAGMA foreign_keys=OFF").unwrap();
         assert_eq!(
-            f.sql()
+            corruption
                 .execute("DELETE FROM commands WHERE command_id=?1", [private])
                 .unwrap(),
             1
