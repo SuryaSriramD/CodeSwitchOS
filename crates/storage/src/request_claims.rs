@@ -491,18 +491,36 @@ pub(super) fn prepare_historical_genesis(
         return Err(Error::IntegrityFailed);
     }
     Ok(PreparedHistoricalGenesis {
-        root: seal_root(
-            key,
-            RootBody {
-                version: 1,
-                epoch: epoch.to_string(),
-                revision: 1,
-                root_hash: empty_hashes()[0].clone(),
-                previous_digest: None,
-                command_id: command.to_string(),
-            },
-        )?,
+        root: serde_json::from_value(historical_genesis_event(key, epoch, command)?.payload)?,
     })
+}
+/// Pure fixed recipe reconstruction for authenticated historical metadata.
+/// This event cannot publish a root or mint a claim. The actual publisher still
+/// requires its native owner and checks the dormant head and node tables.
+pub(super) fn historical_genesis_event(
+    key: &[u8; 32],
+    epoch: Uuid,
+    command: Uuid,
+) -> Result<NewEvent> {
+    if epoch.is_nil() || command.is_nil() {
+        return Err(Error::InvalidInput);
+    }
+    let root = seal_root(
+        key,
+        RootBody {
+            version: 1,
+            epoch: epoch.to_string(),
+            revision: 1,
+            root_hash: empty_hashes()[0].clone(),
+            previous_digest: None,
+            command_id: command.to_string(),
+        },
+    )?;
+    Ok(NewEvent::new(
+        ROOT_PROJECT,
+        ROOT_EVENT,
+        serde_json::to_value(root)?,
+    ))
 }
 impl PreparedHistoricalGenesis {
     pub(super) fn event(&self) -> Result<NewEvent> {
