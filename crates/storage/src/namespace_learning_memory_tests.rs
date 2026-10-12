@@ -616,6 +616,151 @@ fn activated_memory_format_is_verified_in_the_actual_keyed_upgrade_package() {
     verified.revalidate_with_dispatch(&f.store, &gate).unwrap();
     assert_eq!(
         crate::SUPPORTED_CONVERSATION_ADMISSION_FORMATS,
-        (1 << 1) | (1 << 2)
+        (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4)
     );
+}
+#[test]
+fn provider_and_memory_activation_orders_authenticate_both_witnesses_and_format_four() {
+    for memory_first in [false, true] {
+        let f = Fixture::new();
+        let blobs = crate::BlobStore::open(f._directory.path().join("blobs"), &KEY).unwrap();
+        assert_eq!(blobs.put(b"metadata fixture").unwrap(), f.record.metadata);
+        if memory_first {
+            f.initialize();
+        }
+        let lock = crate::RetainedApplicationLock::acquire(f._directory.path()).unwrap();
+        let output = tempfile::Builder::new()
+            .permissions(std::fs::Permissions::from_mode(0o700))
+            .tempdir()
+            .unwrap();
+        let destination =
+            crate::BackupDestination::open_existing_parent(output.path().join("package")).unwrap();
+        let gate = f.store.dispatch_guard().unwrap();
+        let mut census = f
+            .store
+            .begin_native_namespace_census_with_dispatch(
+                &gate,
+                NativeNamespaceSelection::ProviderConnections,
+                Uuid::new_v4(),
+            )
+            .unwrap();
+        for _ in 0..1000 {
+            if census.progress().unwrap().complete {
+                break;
+            }
+            f.store
+                .advance_native_namespace_census_with_dispatch(&gate, &mut census)
+                .unwrap();
+        }
+        assert!(census.progress().unwrap().complete);
+        let mut owner = f
+            .store
+            .prepare_upgrade_backup(
+                &gate,
+                crate::UpgradeBackupLocks {
+                    base: &lock,
+                    selected: None,
+                },
+                Uuid::new_v4(),
+                &destination,
+                crate::BackupOptions::default(),
+                || Ok(()),
+            )
+            .unwrap();
+        let verified = owner.create_verified().unwrap();
+        assert_eq!(
+            verified.conversation_admission_format(),
+            Some(if memory_first { 2 } else { 1 })
+        );
+        f.store
+            .initialize_empty_provider_connections_with_backup_with_dispatch(
+                &gate,
+                &mut census,
+                &verified,
+                &[ProjectionGuard {
+                    key: CORE.into(),
+                    expected_revision: 1,
+                }],
+            )
+            .unwrap();
+        drop(owner);
+        drop(gate);
+        if !memory_first {
+            f.warm(NativeNamespaceSelection::LearningProposal {
+                project: f.record.project,
+                proposal: f.record.proposal,
+            });
+            f.warm(NativeNamespaceSelection::LearningEvaluation {
+                project: f.record.project,
+            });
+            f.initialize();
+        }
+        let gate = f.store.dispatch_guard().unwrap();
+        assert!(f
+            .store
+            .learning_memory_controls_activated_with_dispatch(&gate)
+            .unwrap());
+        assert!(f
+            .store
+            .provider_connections_current_activated_with_dispatch(&gate)
+            .unwrap());
+        let c = f.store.lock().unwrap();
+        assert_eq!(
+            c.query_row(
+                "SELECT version FROM storage_format_versions WHERE format='conversation_admission'",
+                [],
+                |r| r.get::<_, i64>(0)
+            )
+            .unwrap(),
+            4
+        );
+        crate::verify_schema(&c, &KEY).unwrap();
+        for downgrade in [1, 2, 3] {
+            c.execute("UPDATE storage_format_versions SET version=?1 WHERE format='conversation_admission'",[downgrade]).unwrap();
+            assert!(crate::verify_schema(&c, &KEY).is_err());
+        }
+    }
+}
+#[test]
+fn memory_publication_cannot_promote_a_provider_bit_without_its_protected_activation() {
+    let f = Fixture::new();
+    f.store
+        .lock()
+        .unwrap()
+        .execute(
+            "UPDATE storage_format_versions SET version=3 WHERE format='conversation_admission'",
+            [],
+        )
+        .unwrap();
+    f.warm(NativeNamespaceSelection::LearningProposal {
+        project: f.record.project,
+        proposal: f.record.proposal,
+    });
+    f.warm(NativeNamespaceSelection::LearningEvaluation {
+        project: f.record.project,
+    });
+    let mut run = f.census();
+    let gate = f.store.dispatch_guard().unwrap();
+    let before = f.counts();
+    assert!(f
+        .store
+        .initialize_learning_memory_control_with_dispatch(&gate, &mut run, &f.record)
+        .is_err());
+    assert_eq!(f.counts(), before);
+    assert_eq!(
+        f.store
+            .lock()
+            .unwrap()
+            .query_row(
+                "SELECT version FROM storage_format_versions WHERE format='conversation_admission'",
+                [],
+                |r| r.get::<_, i64>(0)
+            )
+            .unwrap(),
+        3
+    );
+    assert!(f
+        .store
+        .provider_connections_current_activated_with_dispatch(&gate)
+        .is_err());
 }

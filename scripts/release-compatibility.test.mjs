@@ -146,3 +146,19 @@ test('memory-aware admission readers require V4 with no inference from older cap
   }
   const helper = fixture('helper'); helper.writeBigUInt64LE(2n, 361); await assert.rejects(parse(helper, 'helper'));
 });
+
+test('provider-current combinations require explicit V4 application reader bits', async () => {
+  for (const [mask, expected] of [[6n, [1, 2]], [10n, [1, 3]], [18n, [1, 4]], [30n, [1, 2, 3, 4]]]) {
+    const bytes = fixture('application'); bytes.writeBigUInt64LE(mask, 361);
+    const actual = await parse(bytes);
+    assert.deepEqual(actual.recognizedConversationAdmissionFormats, expected);
+    assert.equal(actual.ordinaryActivationSupported, false);
+    assert.ok(bytes.subarray(369, 384).every(value => value === 0));
+  }
+  for (const mask of [32n, 34n, 62n]) {
+    const bytes = fixture('application'); bytes.writeBigUInt64LE(mask, 361); await assert.rejects(parse(bytes));
+  }
+  for (const mask of [10n, 18n, 30n]) {
+    const bytes = fixture('helper'); bytes.writeBigUInt64LE(mask, 361); await assert.rejects(parse(bytes, 'helper'));
+  }
+});

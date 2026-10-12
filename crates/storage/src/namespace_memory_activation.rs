@@ -50,8 +50,8 @@ fn inventory() -> CommitInventory {
 fn occupied(c: &Connection, budget: &mut Budget) -> Result<bool> {
     execution_receipts::fixed_original_evidence_present(c, KEY, COMMAND, &mut |n| budget.charge(n))
 }
-/// Format 1 with any fixed original survivor is a downgrade, not clean absence.
-/// Format 2 requires the actual original first control and full fixed recipe.
+/// Formats 1/3 omit memory activation; any fixed witness forbids that state.
+/// Formats 2/4 require the actual original first control and full fixed recipe.
 pub(crate) fn verify(c: &Connection, key: &[u8; 32]) -> Result<bool> {
     let mut budget = Budget::new();
     budget.charge(4096)?;
@@ -60,13 +60,13 @@ pub(crate) fn verify(c: &Connection, key: &[u8; 32]) -> Result<bool> {
         [FORMAT],
         |r| r.get(0),
     )?;
-    if format == 1 {
+    if matches!(format, 1 | 3) {
         if occupied(c, &mut budget)? {
             return Err(Error::IntegrityFailed);
         }
         return Ok(false);
     }
-    if format != 2 {
+    if !matches!(format, 2 | 4) {
         return Err(Error::IntegrityFailed);
     }
     original_companion::charge_original(c, KEY, COMMAND, &mut |n| budget.charge(n))?;
@@ -144,6 +144,9 @@ pub(super) fn publish(
     control: &memory::NativeMemoryControlRecord,
     observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
 ) -> Result<bool> {
+    // A combined marker is meaningful only when the independent provider bit
+    // already has its exact protected original. Never upgrade a forged 3 to 4.
+    provider_connections::verify(c, key)?;
     if verify(c, key)? {
         return Ok(false);
     }
@@ -172,7 +175,7 @@ pub(super) fn publish(
         return Err(Error::IntegrityFailed);
     }
     if c.execute(
-        "UPDATE storage_format_versions SET version=2 WHERE format=?1 AND version=1",
+        "UPDATE storage_format_versions SET version=CASE version WHEN 1 THEN 2 WHEN 3 THEN 4 END WHERE format=?1 AND version IN (1,3)",
         [FORMAT],
     )? != 1
     {

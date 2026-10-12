@@ -51,7 +51,7 @@ pub struct BinaryCompatibilityObservation {
     /// Absent before V3. Schema or other evidence readers never imply support.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub recognized_canonical_chat_evidence_formats: Option<Vec<u32>>,
-    /// Absent before V4. Older admission cannot enforce per-item memory controls.
+    /// Absent before V4. Reader bits independently cover memory and provider-current admission combinations.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub recognized_conversation_admission_formats: Option<Vec<u32>>,
     pub ordinary_activation_supported: bool,
@@ -179,7 +179,7 @@ fn decode_stamp(
                         && (claims & 2 == 0 || claims & !6 != 0))
                     || ((current || canonical_evidence)
                         && (canonical & 2 == 0 || canonical & !6 != 0))
-                    || (current && (admission & 2 == 0 || admission & !6 != 0))
+                    || (current && (admission & 2 == 0 || admission & !30 != 0))
             }
             Kind::Helper => {
                 min != 0

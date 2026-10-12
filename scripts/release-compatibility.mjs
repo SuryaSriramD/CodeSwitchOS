@@ -20,7 +20,7 @@ function decodeStamp(bytes, kind, uuid) {
   const canonical = current || canonicalEvidence ? bytes.readBigUInt64LE(97) : 0n;
   if (kind === 'application' ? (current || canonicalEvidence) && ((canonical & 2n) === 0n || (canonical & ~6n) !== 0n) : canonical !== 0n) throw bad();
   const admission = current ? bytes.readBigUInt64LE(105) : 0n;
-  if (kind === 'application' ? current && ((admission & 2n) === 0n || (admission & ~6n) !== 0n) : admission !== 0n) throw bad();
+  if (kind === 'application' ? current && ((admission & 2n) === 0n || (admission & ~30n) !== 0n) : admission !== 0n) throw bad();
   const text = bytes.subarray(41, 41 + count).toString('utf8');
   if (!/^(0|[1-9][0-9]{0,9})\.(0|[1-9][0-9]{0,9})\.(0|[1-9][0-9]{0,9})$/.test(text)) throw bad();
   const [major, minor, patch] = text.split('.').map(Number);

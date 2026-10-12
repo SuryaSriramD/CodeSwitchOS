@@ -302,3 +302,24 @@ fn memory_admission_change_requires_both_exact_binary_readers() {
         assert!(blockers(&source, Some(&current), Some(&current), contract(), 7).contains(&denied));
     }
 }
+
+#[test]
+fn provider_current_and_combined_backup_formats_reject_older_candidate_or_rollback() {
+    let summary = summary();
+    let mut older = caps();
+    older.application.recognized_conversation_admission_formats = Some(vec![1, 2]);
+    let mut current = older.clone();
+    current
+        .application
+        .recognized_conversation_admission_formats = Some(vec![1, 2, 3, 4]);
+    let mut source = formats(&summary);
+    let denied = InstallInputCompatibilityBlocker::ConversationAdmissionFormatUnsupported;
+    for format in [3, 4] {
+        source.conversation_admission = Some(format);
+        assert!(blockers(&source, Some(&older), Some(&current), contract(), 7).contains(&denied));
+        assert!(blockers(&source, Some(&current), Some(&older), contract(), 7).contains(&denied));
+        assert!(blockers(&source, Some(&current), Some(&current), contract(), 7).is_empty());
+    }
+    source.conversation_admission = Some(5);
+    assert!(blockers(&source, Some(&current), Some(&current), contract(), 7).contains(&denied));
+}

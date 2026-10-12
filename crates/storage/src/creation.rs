@@ -24,6 +24,7 @@ pub struct FreshStoreCreation<'a> {
     store: &'a Store,
     binding: CreationBinding,
     archive_taken: bool,
+    provider_taken: bool,
 }
 impl Store {
     /// Takes the only creation witness from this actual successful open. An
@@ -44,6 +45,7 @@ impl Store {
             store: self,
             binding,
             archive_taken: false,
+            provider_taken: false,
         };
         original.validate_for_store_with_dispatch(self, dispatch)?;
         Ok(original)
@@ -83,6 +85,26 @@ impl FreshStoreCreation<'_> {
         self.archive_taken = true;
         self.validate_for_store_with_dispatch(self.store, dispatch)?;
         crate::ordinary_archive::fresh_bootstrap_from_creation(
+            self.store,
+            dispatch,
+            blobs,
+            &self.binding.anchor_digest,
+        )
+    }
+    /// One additional closed metadata derivative from this same creation. It
+    /// neither consumes nor changes the archive derivative or enrollment order.
+    #[cfg(unix)]
+    pub fn take_provider_connections_bootstrap(
+        &mut self,
+        dispatch: &DispatchGuard<'_>,
+        blobs: &crate::BlobStore,
+    ) -> Result<crate::FreshProviderConnectionsBootstrap> {
+        if self.provider_taken {
+            return Err(Error::InvalidInput);
+        }
+        self.provider_taken = true;
+        self.validate_for_store_with_dispatch(self.store, dispatch)?;
+        crate::namespace_initialization::provider_connections::fresh::from_creation(
             self.store,
             dispatch,
             blobs,

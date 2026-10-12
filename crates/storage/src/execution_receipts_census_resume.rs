@@ -36,6 +36,11 @@ impl CoreCheckpoint {
         }
         Ok(())
     }
+    /// Historical original identity from this authenticated fixed checkpoint.
+    /// This accessor issues no Core or source-resumption authority.
+    pub(crate) fn original_command(&self) -> &str {
+        &self.command
+    }
     pub(crate) fn guard(&self) -> ProjectionGuard {
         ProjectionGuard {
             key: EXECUTION.into(),

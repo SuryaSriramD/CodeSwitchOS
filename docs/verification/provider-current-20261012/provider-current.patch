@@ -1,0 +1,2102 @@
+--- a/crates/storage/src/creation.rs
++++ b/crates/storage/src/creation.rs
+@@ -24,6 +24,7 @@
+     store: &'a Store,
+     binding: CreationBinding,
+     archive_taken: bool,
++    provider_taken: bool,
+ }
+ impl Store {
+     /// Takes the only creation witness from this actual successful open. An
+@@ -44,6 +45,7 @@
+             store: self,
+             binding,
+             archive_taken: false,
++            provider_taken: false,
+         };
+         original.validate_for_store_with_dispatch(self, dispatch)?;
+         Ok(original)
+@@ -89,6 +91,26 @@
+             &self.binding.anchor_digest,
+         )
+     }
++    /// One additional closed metadata derivative from this same creation. It
++    /// neither consumes nor changes the archive derivative or enrollment order.
++    #[cfg(unix)]
++    pub fn take_provider_connections_bootstrap(
++        &mut self,
++        dispatch: &DispatchGuard<'_>,
++        blobs: &crate::BlobStore,
++    ) -> Result<crate::FreshProviderConnectionsBootstrap> {
++        if self.provider_taken {
++            return Err(Error::InvalidInput);
++        }
++        self.provider_taken = true;
++        self.validate_for_store_with_dispatch(self.store, dispatch)?;
++        crate::namespace_initialization::provider_connections::fresh::from_creation(
++            self.store,
++            dispatch,
++            blobs,
++            &self.binding.anchor_digest,
++        )
++    }
+     /// Historical binding metadata only; these bytes cannot recreate this owner.
+     pub fn original_anchor_digest(&self) -> &str {
+         &self.binding.anchor_digest
+--- a/crates/storage/src/execution_receipts_census_resume.rs
++++ b/crates/storage/src/execution_receipts_census_resume.rs
+@@ -36,6 +36,11 @@
+         }
+         Ok(())
+     }
++    /// Historical original identity from this authenticated fixed checkpoint.
++    /// This accessor issues no Core or source-resumption authority.
++    pub(crate) fn original_command(&self) -> &str {
++        &self.command
++    }
+     pub(crate) fn guard(&self) -> ProjectionGuard {
+         ProjectionGuard {
+             key: EXECUTION.into(),
+--- a/crates/storage/src/lib.rs
++++ b/crates/storage/src/lib.rs
+@@ -30,6 +30,8 @@
+     learning_memory_next_state, NativeMemoryCandidate, NativeMemoryControlRecord,
+     NativeMemoryOperation, NativeMemoryStage, NativeMemoryState, NativeMemoryStatus,
+ };
++#[cfg(unix)]
++pub use namespace_initialization::provider_connections::fresh::FreshProviderConnectionsBootstrap;
+ pub use namespace_initialization::{
+     NativeNamespaceCensus, NativeNamespaceProgress, NativeNamespaceReceipt,
+     NativeNamespaceSelection,
+@@ -148,7 +150,7 @@
+ pub const SUPPORTED_DIRECT_CHAT_JOURNAL_FORMATS: u64 = (1 << 2) | (1 << 3);
+ /// Bit N declares the actual native admission format reader. Format 2 requires
+ /// its protected first memory-control activation; the bit grants no execution.
+-pub const SUPPORTED_CONVERSATION_ADMISSION_FORMATS: u64 = (1 << 1) | (1 << 2);
++pub const SUPPORTED_CONVERSATION_ADMISSION_FORMATS: u64 = (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4);
+ const MAX_PAGE_SIZE: usize = 1_000;
+ const MAX_COMMIT_BYTES: usize = 8 * 1024 * 1024;
+ const MAX_DEPENDENT_PROJECTIONS: usize = 64;
+@@ -1115,6 +1117,7 @@
+                 .optional()?;
+             if format == "conversation_admission" && found >= 9 {
+                 namespace_initialization::memory_activation::verify(connection, key)?;
++                namespace_initialization::provider_connections::verify(connection, key)?;
+             } else if version != Some(1) {
+                 return Err(Error::IntegrityFailed);
+             }
+--- a/crates/storage/src/namespace_current.rs
++++ b/crates/storage/src/namespace_current.rs
+@@ -78,6 +78,25 @@
+         namespace::authenticate_selected(c, key, selected, &projection, &original, charge)?;
+     authenticate_version_companion(c, key, selected, &projection, &original, charge)?;
+     authenticate_reviewer_selection(c, selection, selected, &projection, charge)?;
++    if matches!(selection, NativeNamespaceSelection::ProviderConnections) {
++        charge(1024)?;
++        if binding.primary != selected
++            || inventory::projection_revision_with_ownership_in(c, selected)?
++                != Some((projection.revision, selection.attribution().ownership))
++            || projection
++                .value
++                .pointer("/registry/revision")
++                .and_then(Value::as_u64)
++                != Some(projection.revision)
++            || !projection
++                .value
++                .pointer("/registry/connections")
++                .is_some_and(Value::is_array)
++        {
++            return Err(Error::IntegrityFailed);
++        }
++    }
++
+     if let NativeNamespaceSelection::CanonicalChatEvidence {
+         project,
+         conversation,
+@@ -426,6 +445,42 @@
+         charge(0)?;
+         Ok(projection)
+     }
++    /// Closed source binding for the provider compatibility transaction. Only
++    /// an already completed protected-current cache can supply this digest.
++    pub(super) fn provider_connections_source_in(
++        &self,
++        c: &Connection,
++        charge: &mut impl FnMut(usize) -> Result<()>,
++    ) -> Result<(Projection, String, String)> {
++        let projection = self.require_native_namespace_current_in(
++            c,
++            NativeNamespaceSelection::ProviderConnections,
++            charge,
++        )?;
++        let cache = self
++            .namespace_current
++            .lock()
++            .map_err(|_| Error::LockPoisoned)?;
++        let selected = NativeNamespaceSelection::ProviderConnections.selected()?;
++        let binding = cache.entries.get(&selected).ok_or(Error::IntegrityFailed)?;
++        let cut = cache.cut.as_ref().ok_or(Error::IntegrityFailed)?;
++        if cache.stamp != Some(stamp(c)?) {
++            return Err(Error::IntegrityFailed);
++        }
++        let bytes = serde_json::to_vec(&(
++            "CodeSwitchOS/provider-current-source/v1",
++            cut,
++            (
++                &binding.primary,
++                &binding.original,
++                binding.sequence,
++                binding.revision,
++                &binding.digest,
++            ),
++        ))?;
++        charge(bytes.len())?;
++        Ok((projection, binding.original.clone(), hash(&bytes)))
++    }
+     /// Notification belongs only to the complete Store-owned native transaction.
+     /// It cannot seed a proof, interpret a public row as current, or recover an
+     /// interrupted proof. Failure invalidates the cache; the commit stays real.
+--- a/crates/storage/src/namespace_initialization.rs
++++ b/crates/storage/src/namespace_initialization.rs
+@@ -13,6 +13,8 @@
+ #[serde(tag = "domain", rename_all = "kebab-case")]
+ pub enum NativeNamespaceSelection {
+     Admission,
++    /// Application provider bindings; empty state requires the closed native initializer.
++    ProviderConnections,
+     ExternalReadGrant {
+         project: Uuid,
+         connection: Uuid,
+@@ -56,6 +58,7 @@
+     fn domain(&self) -> &'static str {
+         match self {
+             Self::Admission => "admission",
++            Self::ProviderConnections => "provider-connections",
+             Self::ExternalReadGrant { .. } => "external-read-grant",
+             Self::GitHubPublicationGrant { .. } => "github-publication-grant",
+             Self::LearningMemoryControl { .. } => "learning-memory-control",
+@@ -71,6 +74,7 @@
+     fn selected(&self) -> Result<String> {
+         match self {
+             Self::Admission => Ok("execution.admission.v1".into()),
++            Self::ProviderConnections => Ok("providers.connections.v1".into()),
+             Self::LearningReviewScheduler => Ok("learning.review.scheduler.v1".into()),
+             Self::LearningReviewSettings { project } | Self::LearningReviewQuota { project } => {
+                 if project.is_nil() {
+@@ -150,6 +154,9 @@
+     fn command(&self, original: Uuid) -> Result<String> {
+         Ok(match self {
+             Self::Admission => format!("native-admission-bootstrap:v1:{original}"),
++            Self::ProviderConnections => {
++                format!("native-provider-connections-bootstrap:v1:{original}")
++            }
+             Self::LearningMemoryControl { .. } => format!("learning-memory-control:v1:{original}"),
+             Self::ExternalReadGrant { .. } => format!("external-grant:v1:{original}:record:1"),
+             Self::GitHubPublicationGrant { .. } => {
+@@ -166,7 +173,7 @@
+     }
+     fn attribution(&self) -> InventoryAttribution {
+         match self {
+-            Self::Admission | Self::LearningReviewScheduler => app(),
++            Self::Admission | Self::ProviderConnections | Self::LearningReviewScheduler => app(),
+             Self::ExternalReadGrant { project, .. }
+             | Self::GitHubPublicationGrant { project, .. }
+             | Self::LearningMemoryControl { project, .. }
+@@ -282,9 +289,12 @@
+ ) -> Result<()> {
+     let selected = key.starts_with(PREFIX)
+         || key == memory_activation::KEY
+-        || updates
+-            .iter()
+-            .any(|u| u.key.starts_with(PREFIX) || u.key == memory_activation::KEY);
++        || key == provider_connections::KEY
++        || updates.iter().any(|u| {
++            u.key.starts_with(PREFIX)
++                || u.key == memory_activation::KEY
++                || u.key == provider_connections::KEY
++        });
+     if selected != permit.is_some() || permit.is_some_and(|p| p.fingerprint != fingerprint) {
+         return Err(Error::InvalidInput);
+     }
+@@ -419,7 +429,24 @@
+         guards: &[ProjectionGuard],
+         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+     ) -> Result<NativeNamespaceReceipt> {
++        self.initialize_native_namespace_with_provider(gate, run, value, guards, None, observer)
++    }
++    #[allow(clippy::too_many_arguments)]
++    fn initialize_native_namespace_with_provider(
++        &self,
++        gate: &DispatchGuard<'_>,
++        run: &mut NativeNamespaceCensus,
++        value: &Value,
++        guards: &[ProjectionGuard],
++        provider: Option<provider_connections::Authority>,
++        observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
++    ) -> Result<NativeNamespaceReceipt> {
+         self.validate_dispatch_guard(gate)?;
++        if matches!(run.selection, NativeNamespaceSelection::ProviderConnections)
++            != provider.is_some()
++        {
++            return Err(Error::InvalidInput);
++        }
+         if run.interrupted || run.consumed || run.instance != self.archive_instance {
+             return Err(Error::InvalidInput);
+         }
+@@ -444,6 +471,9 @@
+         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+         if stamp(&tx)? != run.stamp {
+             return Err(Error::IntegrityFailed);
++        }
++        if let Some(authority) = &provider {
++            authority.validate_initialization(&tx, &self.key, run, value)?;
+         }
+         let selected = run.selection.selected()?;
+         let control = run.selection.bootstrap()?;
+@@ -520,6 +550,11 @@
+             let control = serde_json::from_value(value.clone())?;
+             memory_activation::publish(&tx, &self.key, &control, observer)?;
+         }
++        if let Some(authority) = &provider {
++            provider_connections::publish(
++                &tx, &self.key, &command, 1, value, guards, authority, observer,
++            )?;
++        }
+         budget.charge(0)?;
+         observer(observation::CommitBoundary::BeforeCommit)?;
+         tx.commit()?;
+@@ -576,6 +611,7 @@
+             &["draftPullRequest", "newBranch"]
+         }
+         NativeNamespaceSelection::Admission
++        | NativeNamespaceSelection::ProviderConnections
+         | NativeNamespaceSelection::LearningMemoryControl { .. }
+         | NativeNamespaceSelection::CanonicalChatEvidence { .. }
+         | NativeNamespaceSelection::LearningEvaluation { .. }
+@@ -834,3 +870,6 @@
+ 
+ #[path = "namespace_memory_activation.rs"]
+ pub(crate) mod memory_activation;
++
++#[path = "namespace_provider_connections.rs"]
++pub(crate) mod provider_connections;
+--- a/crates/storage/src/namespace_learning_memory_tests.rs
++++ b/crates/storage/src/namespace_learning_memory_tests.rs
+@@ -616,6 +616,151 @@
+     verified.revalidate_with_dispatch(&f.store, &gate).unwrap();
+     assert_eq!(
+         crate::SUPPORTED_CONVERSATION_ADMISSION_FORMATS,
+-        (1 << 1) | (1 << 2)
++        (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4)
+     );
+ }
++#[test]
++fn provider_and_memory_activation_orders_authenticate_both_witnesses_and_format_four() {
++    for memory_first in [false, true] {
++        let f = Fixture::new();
++        let blobs = crate::BlobStore::open(f._directory.path().join("blobs"), &KEY).unwrap();
++        assert_eq!(blobs.put(b"metadata fixture").unwrap(), f.record.metadata);
++        if memory_first {
++            f.initialize();
++        }
++        let lock = crate::RetainedApplicationLock::acquire(f._directory.path()).unwrap();
++        let output = tempfile::Builder::new()
++            .permissions(std::fs::Permissions::from_mode(0o700))
++            .tempdir()
++            .unwrap();
++        let destination =
++            crate::BackupDestination::open_existing_parent(output.path().join("package")).unwrap();
++        let gate = f.store.dispatch_guard().unwrap();
++        let mut census = f
++            .store
++            .begin_native_namespace_census_with_dispatch(
++                &gate,
++                NativeNamespaceSelection::ProviderConnections,
++                Uuid::new_v4(),
++            )
++            .unwrap();
++        for _ in 0..1000 {
++            if census.progress().unwrap().complete {
++                break;
++            }
++            f.store
++                .advance_native_namespace_census_with_dispatch(&gate, &mut census)
++                .unwrap();
++        }
++        assert!(census.progress().unwrap().complete);
++        let mut owner = f
++            .store
++            .prepare_upgrade_backup(
++                &gate,
++                crate::UpgradeBackupLocks {
++                    base: &lock,
++                    selected: None,
++                },
++                Uuid::new_v4(),
++                &destination,
++                crate::BackupOptions::default(),
++                || Ok(()),
++            )
++            .unwrap();
++        let verified = owner.create_verified().unwrap();
++        assert_eq!(
++            verified.conversation_admission_format(),
++            Some(if memory_first { 2 } else { 1 })
++        );
++        f.store
++            .initialize_empty_provider_connections_with_backup_with_dispatch(
++                &gate,
++                &mut census,
++                &verified,
++                &[ProjectionGuard {
++                    key: CORE.into(),
++                    expected_revision: 1,
++                }],
++            )
++            .unwrap();
++        drop(owner);
++        drop(gate);
++        if !memory_first {
++            f.warm(NativeNamespaceSelection::LearningProposal {
++                project: f.record.project,
++                proposal: f.record.proposal,
++            });
++            f.warm(NativeNamespaceSelection::LearningEvaluation {
++                project: f.record.project,
++            });
++            f.initialize();
++        }
++        let gate = f.store.dispatch_guard().unwrap();
++        assert!(f
++            .store
++            .learning_memory_controls_activated_with_dispatch(&gate)
++            .unwrap());
++        assert!(f
++            .store
++            .provider_connections_current_activated_with_dispatch(&gate)
++            .unwrap());
++        let c = f.store.lock().unwrap();
++        assert_eq!(
++            c.query_row(
++                "SELECT version FROM storage_format_versions WHERE format='conversation_admission'",
++                [],
++                |r| r.get::<_, i64>(0)
++            )
++            .unwrap(),
++            4
++        );
++        crate::verify_schema(&c, &KEY).unwrap();
++        for downgrade in [1, 2, 3] {
++            c.execute("UPDATE storage_format_versions SET version=?1 WHERE format='conversation_admission'",[downgrade]).unwrap();
++            assert!(crate::verify_schema(&c, &KEY).is_err());
++        }
++    }
++}
++#[test]
++fn memory_publication_cannot_promote_a_provider_bit_without_its_protected_activation() {
++    let f = Fixture::new();
++    f.store
++        .lock()
++        .unwrap()
++        .execute(
++            "UPDATE storage_format_versions SET version=3 WHERE format='conversation_admission'",
++            [],
++        )
++        .unwrap();
++    f.warm(NativeNamespaceSelection::LearningProposal {
++        project: f.record.project,
++        proposal: f.record.proposal,
++    });
++    f.warm(NativeNamespaceSelection::LearningEvaluation {
++        project: f.record.project,
++    });
++    let mut run = f.census();
++    let gate = f.store.dispatch_guard().unwrap();
++    let before = f.counts();
++    assert!(f
++        .store
++        .initialize_learning_memory_control_with_dispatch(&gate, &mut run, &f.record)
++        .is_err());
++    assert_eq!(f.counts(), before);
++    assert_eq!(
++        f.store
++            .lock()
++            .unwrap()
++            .query_row(
++                "SELECT version FROM storage_format_versions WHERE format='conversation_admission'",
++                [],
++                |r| r.get::<_, i64>(0)
++            )
++            .unwrap(),
++        3
++    );
++    assert!(f
++        .store
++        .provider_connections_current_activated_with_dispatch(&gate)
++        .is_err());
++}
+--- a/crates/storage/src/namespace_memory_activation.rs
++++ b/crates/storage/src/namespace_memory_activation.rs
+@@ -50,8 +50,8 @@
+ fn occupied(c: &Connection, budget: &mut Budget) -> Result<bool> {
+     execution_receipts::fixed_original_evidence_present(c, KEY, COMMAND, &mut |n| budget.charge(n))
+ }
+-/// Format 1 with any fixed original survivor is a downgrade, not clean absence.
+-/// Format 2 requires the actual original first control and full fixed recipe.
++/// Formats 1/3 omit memory activation; any fixed witness forbids that state.
++/// Formats 2/4 require the actual original first control and full fixed recipe.
+ pub(crate) fn verify(c: &Connection, key: &[u8; 32]) -> Result<bool> {
+     let mut budget = Budget::new();
+     budget.charge(4096)?;
+@@ -60,13 +60,13 @@
+         [FORMAT],
+         |r| r.get(0),
+     )?;
+-    if format == 1 {
++    if matches!(format, 1 | 3) {
+         if occupied(c, &mut budget)? {
+             return Err(Error::IntegrityFailed);
+         }
+         return Ok(false);
+     }
+-    if format != 2 {
++    if !matches!(format, 2 | 4) {
+         return Err(Error::IntegrityFailed);
+     }
+     original_companion::charge_original(c, KEY, COMMAND, &mut |n| budget.charge(n))?;
+@@ -144,6 +144,9 @@
+     control: &memory::NativeMemoryControlRecord,
+     observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ ) -> Result<bool> {
++    // A combined marker is meaningful only when the independent provider bit
++    // already has its exact protected original. Never upgrade a forged 3 to 4.
++    provider_connections::verify(c, key)?;
+     if verify(c, key)? {
+         return Ok(false);
+     }
+@@ -172,7 +175,7 @@
+         return Err(Error::IntegrityFailed);
+     }
+     if c.execute(
+-        "UPDATE storage_format_versions SET version=2 WHERE format=?1 AND version=1",
++        "UPDATE storage_format_versions SET version=CASE version WHEN 1 THEN 2 WHEN 3 THEN 4 END WHERE format=?1 AND version IN (1,3)",
+         [FORMAT],
+     )? != 1
+     {
+--- /dev/null
++++ b/crates/storage/src/namespace_provider_connections.rs
+@@ -0,0 +1,487 @@
++//! Closed provider-current compatibility activation. A source-bound live backup
++//! and completed native source proof precede the one atomic format transition.
++//! Historical activation metadata is never a current registry or dispatch grant.
++use super::*;
++pub(super) const KEY: &str = "native.provider-connections.current.v1";
++const COMMAND: &str = "native-provider-connections:v1:activation";
++const SELECTED: &str = "providers.connections.v1";
++const FORMAT: &str = "conversation_admission";
++#[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++struct Activation {
++    format: u32,
++    registry_original: String,
++    registry_revision: u64,
++    registry_digest: String,
++    source_digest: String,
++    recovery: Recovery,
++    guards: Vec<ProjectionGuard>,
++}
++#[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
++#[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
++enum Recovery {
++    Backup {
++        request: Uuid,
++        package_digest: String,
++    },
++    Fresh {
++        creation_instance: Uuid,
++        anchor_digest: String,
++        creation_digest: String,
++        original: Uuid,
++        cohort_request: Uuid,
++        core_original: String,
++        directory_binding: String,
++        closed_source_digest: String,
++    },
++}
++/// Constructed only while borrowing the live backup and exact dispatch owner.
++/// The parent initializer cannot construct fields or substitute a saved record.
++pub(super) struct Authority {
++    stamp: (u64, u64),
++    source_digest: String,
++    marker: i64,
++    recovery: Recovery,
++    #[cfg(unix)]
++    fresh_files: Option<crate::blobs::inventory::Inventory>,
++}
++fn digest(value: &str) -> bool {
++    value.len() == 64
++        && value
++            .bytes()
++            .all(|v| v.is_ascii_hexdigit() && !v.is_ascii_uppercase())
++}
++fn marker(c: &Connection) -> Result<i64> {
++    Ok(c.query_row(
++        "SELECT version FROM storage_format_versions WHERE format=?1",
++        [FORMAT],
++        |r| r.get(0),
++    )?)
++}
++fn inventory() -> CommitInventory {
++    CommitInventory {
++        primary: app(),
++        command: app(),
++        companions: Default::default(),
++        events: vec![],
++    }
++}
++fn valid_guards(guards: &[ProjectionGuard]) -> bool {
++    !guards.is_empty()
++        && guards.len() <= 16
++        && guards
++            .iter()
++            .any(|g| g.key == CORE && g.expected_revision > 0)
++        && !guards.windows(2).any(|w| w[0].key >= w[1].key)
++}
++fn empty(original: Uuid, source: &str) -> Result<Value> {
++    if original.is_nil() || original.get_version_num() != 4 || !digest(source) {
++        return Err(Error::InvalidInput);
++    }
++    Ok(
++        serde_json::json!({"registry":{"revision":1,"connections":[]},"digest":hash(&serde_json::to_vec(&("CodeSwitchOS/native-provider-connections-bootstrap/v1", original, source))?)}),
++    )
++}
++fn validate_registry(revision: u64, value: &Value) -> Result<()> {
++    if revision == 0
++        || value.pointer("/registry/revision").and_then(Value::as_u64) != Some(revision)
++        || !value
++            .pointer("/registry/connections")
++            .is_some_and(Value::is_array)
++        || !value
++            .get("digest")
++            .and_then(Value::as_str)
++            .is_some_and(digest)
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    Ok(())
++}
++impl Authority {
++    fn backup(
++        store: &Store,
++        gate: &DispatchGuard<'_>,
++        backup: &VerifiedUpgradeBackup<'_, '_>,
++        source_digest: String,
++        expected_stamp: (u64, u64),
++    ) -> Result<Self> {
++        if !digest(&source_digest) {
++            return Err(Error::InvalidInput);
++        }
++        // The callback borrows genuine native quiescence. Do not call it while
++        // holding Store: a legitimate callback may inspect retained metadata.
++        backup
++            .revalidate_with_dispatch(store, gate)
++            .map_err(|_| Error::IntegrityFailed)?;
++        let package_digest = backup
++            .package_binding_digest()
++            .map_err(|_| Error::IntegrityFailed)?;
++        let request = backup.request_id();
++        let marker = backup
++            .conversation_admission_format()
++            .ok_or(Error::IntegrityFailed)?;
++        if request.is_nil() || !digest(&package_digest) || !matches!(marker, 1 | 2) {
++            return Err(Error::IntegrityFailed);
++        }
++        store.validate_dispatch_guard(gate)?;
++        // The subsequent Immediate transaction rechecks this exact completed
++        // census/cache stamp. No write between backup validation and publication
++        // can become an accepted new source cut.
++        Ok(Self {
++            stamp: expected_stamp,
++            source_digest,
++            marker,
++            recovery: Recovery::Backup {
++                request,
++                package_digest,
++            },
++            #[cfg(unix)]
++            fresh_files: None,
++        })
++    }
++    pub(super) fn validate_initialization(
++        &self,
++        c: &Connection,
++        key: &[u8; 32],
++        run: &NativeNamespaceCensus,
++        value: &Value,
++    ) -> Result<()> {
++        self.validate(c, key)?;
++        if run.selection != NativeNamespaceSelection::ProviderConnections
++            || self.stamp != run.stamp
++            || self.source_digest != run.scan.digest()
++            || *value != empty(run.original, run.scan.digest())?
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        Ok(())
++    }
++    fn validate_files(&self) -> Result<()> {
++        #[cfg(unix)]
++        match (&self.recovery, &self.fresh_files) {
++            (
++                Recovery::Fresh {
++                    directory_binding, ..
++                },
++                Some(files),
++            ) if files.binding()? == *directory_binding => {}
++            (Recovery::Backup { .. }, None) => {}
++            _ => return Err(Error::IntegrityFailed),
++        }
++        Ok(())
++    }
++    fn validate(&self, c: &Connection, key: &[u8; 32]) -> Result<()> {
++        if stamp(c)? != self.stamp || marker(c)? != self.marker || verify(c, key)? {
++            return Err(Error::IntegrityFailed);
++        }
++        self.validate_files()?;
++        // Memory's independent witness must agree with the other marker bit.
++        memory_activation::verify(c, key)?;
++        Ok(())
++    }
++}
++/// Formats 1/2 require absence of every fixed activation witness. Formats 3/4
++/// authenticate the exact first activation and original registry independently
++/// of any later public registry head. This is compatibility, not latestness.
++pub(crate) fn verify(c: &Connection, key: &[u8; 32]) -> Result<bool> {
++    let mut b = Budget::new();
++    b.charge(4096)?;
++    let format = marker(c)?;
++    if matches!(format, 1 | 2) {
++        if execution_receipts::fixed_original_evidence_present(c, KEY, COMMAND, &mut |n| {
++            b.charge(n)
++        })? {
++            return Err(Error::IntegrityFailed);
++        }
++        return Ok(false);
++    }
++    if !matches!(format, 3 | 4) {
++        return Err(Error::IntegrityFailed);
++    }
++    original_companion::charge_original(c, KEY, COMMAND, &mut |n| b.charge(n))?;
++    let original = inventory::authenticated_command_projection_in(c, KEY, COMMAND)?
++        .ok_or(Error::IntegrityFailed)?;
++    let saved: Activation = serde_json::from_value(original.projection.clone())?;
++    if saved.format != 1
++        || original.result.revision != 1
++        || original.ownership != app().ownership
++        || saved.registry_original.is_empty()
++        || saved.registry_original.len() > 256
++        || !digest(&saved.registry_digest)
++        || !digest(&saved.source_digest)
++        || !valid_guards(&saved.guards)
++        || !saved
++            .guards
++            .iter()
++            .any(|g| g.key == SELECTED && g.expected_revision == saved.registry_revision)
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    match &saved.recovery {
++        Recovery::Backup {
++            request,
++            package_digest,
++        } => {
++            if request.is_nil() || !digest(package_digest) {
++                return Err(Error::IntegrityFailed);
++            }
++        }
++        Recovery::Fresh {
++            creation_instance,
++            anchor_digest,
++            creation_digest,
++            original,
++            cohort_request,
++            core_original,
++            directory_binding,
++            closed_source_digest,
++        } => {
++            if creation_instance.is_nil()
++                || original.is_nil()
++                || original.get_version_num() != 4
++                || cohort_request.is_nil()
++                || core_original.is_empty()
++                || core_original.len() > 256
++                || [
++                    anchor_digest,
++                    creation_digest,
++                    directory_binding,
++                    closed_source_digest,
++                ]
++                .iter()
++                .any(|v| !digest(v))
++                || saved.registry_original
++                    != NativeNamespaceSelection::ProviderConnections.command(*original)?
++                || saved.registry_revision != 1
++            {
++                return Err(Error::IntegrityFailed);
++            }
++        }
++    }
++    original_companion::charge_original(c, SELECTED, &saved.registry_original, &mut |n| {
++        b.charge(n)
++    })?;
++    let registry =
++        inventory::authenticated_command_projection_in(c, SELECTED, &saved.registry_original)?
++            .ok_or(Error::IntegrityFailed)?;
++    if registry.result.revision != saved.registry_revision
++        || registry.ownership != app().ownership
++        || hash(&serde_json::to_vec(&registry.projection)?) != saved.registry_digest
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    validate_registry(saved.registry_revision, &registry.projection)?;
++    if let Recovery::Fresh { original, .. } = &saved.recovery {
++        if registry.projection != empty(*original, &saved.source_digest)? {
++            return Err(Error::IntegrityFailed);
++        }
++    }
++    original_companion::authenticate_primary(
++        c,
++        key,
++        SELECTED,
++        &saved.registry_original,
++        &Projection {
++            revision: saved.registry_revision,
++            value: registry.projection,
++        },
++        &mut |n| b.charge(n),
++    )?;
++    let value = serde_json::to_value(&saved)?;
++    let inventory = inventory();
++    let prepared = PreparedCommit::new(
++        KEY,
++        0,
++        COMMAND,
++        &value,
++        &[],
++        &[],
++        &saved.guards,
++        Some(&inventory),
++        0,
++    )?;
++    b.charge(prepared.commit_bytes)?;
++    execution_receipts::authenticate_guarded_witness_charged(c, key, &prepared, &mut |n| {
++        b.charge(n)
++    })?;
++    let head: Option<(u64, String)> = c
++        .query_row(
++            "SELECT revision,value_json FROM projections WHERE projection_key=?1",
++            [KEY],
++            |r| Ok((r.get(0)?, bounded_text(r, 1, 16384)?)),
++        )
++        .optional()?;
++    let Some((revision, json)) = head else {
++        return Err(Error::IntegrityFailed);
++    };
++    if revision != 1 || serde_json::from_str::<Value>(&json)? != value {
++        return Err(Error::IntegrityFailed);
++    }
++    b.charge(0)?;
++    Ok(true)
++}
++#[allow(clippy::too_many_arguments)]
++pub(super) fn publish(
++    c: &rusqlite::Transaction<'_>,
++    key: &[u8; 32],
++    original: &str,
++    revision: u64,
++    value: &Value,
++    guards: &[ProjectionGuard],
++    authority: &Authority,
++    observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
++) -> Result<Projection> {
++    // For initialization the selected original was just written in this outer
++    // transaction, so stamp validation happened before that fixed first write.
++    if marker(c)? != authority.marker || verify(c, key)? || !valid_guards(guards) {
++        return Err(Error::IntegrityFailed);
++    }
++    validate_registry(revision, value)?;
++    let mut fixed_guards = guards.to_vec();
++    if fixed_guards.iter().any(|g| g.key == SELECTED) {
++        return Err(Error::InvalidInput);
++    }
++    fixed_guards.push(ProjectionGuard {
++        key: SELECTED.into(),
++        expected_revision: revision,
++    });
++    fixed_guards.sort_by(|a, b| a.key.cmp(&b.key));
++    if fixed_guards.len() > 16 {
++        return Err(Error::InvalidInput);
++    }
++    authority.validate_files()?;
++    let saved = Activation {
++        format: 1,
++        registry_original: original.into(),
++        registry_revision: revision,
++        registry_digest: hash(&serde_json::to_vec(value)?),
++        source_digest: authority.source_digest.clone(),
++        recovery: authority.recovery.clone(),
++        guards: fixed_guards,
++    };
++    let value = serde_json::to_value(&saved)?;
++    let inventory = inventory();
++    let prepared = PreparedCommit::new(
++        KEY,
++        0,
++        COMMAND,
++        &value,
++        &[],
++        &[],
++        &saved.guards,
++        Some(&inventory),
++        0,
++    )?;
++    let permit = Permit {
++        fingerprint: prepared.namespace_fingerprint().into(),
++    };
++    if prepared
++        .with_namespace(permit)
++        .apply(c, key, observer)?
++        .duplicate
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    if c.execute("UPDATE storage_format_versions SET version=CASE version WHEN 1 THEN 3 WHEN 2 THEN 4 END WHERE format=?1 AND version=?2",rusqlite::params![FORMAT,authority.marker])? != 1 { return Err(Error::IntegrityFailed); }
++    if !verify(c, key)? {
++        return Err(Error::IntegrityFailed);
++    }
++    memory_activation::verify(c, key)?;
++    authority.validate_files()?;
++    Ok(Projection { revision: 1, value })
++}
++impl Store {
++    /// Historical format observation only. A true result cannot replace a
++    /// completed current namespace proof at preparation or the outbound gate.
++    pub fn provider_connections_current_activated_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++    ) -> Result<bool> {
++        self.validate_dispatch_guard(gate)?;
++        let mut c = self.lock()?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let activated = verify(&tx, &self.key)?;
++        tx.commit()?;
++        Ok(activated)
++    }
++    /// Fixed empty metadata initialization. Existing stores require the actual
++    /// live backup even when the complete protected namespace is empty.
++    pub fn initialize_empty_provider_connections_with_backup_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        run: &mut NativeNamespaceCensus,
++        backup: &VerifiedUpgradeBackup<'_, '_>,
++        guards: &[ProjectionGuard],
++    ) -> Result<NativeNamespaceReceipt> {
++        if run.selection != NativeNamespaceSelection::ProviderConnections
++            || !run.progress()?.complete
++            || run.scan.namespace_writes() != 0
++        {
++            return Err(Error::InvalidInput);
++        }
++        let authority = Authority::backup(self, gate, backup, run.scan.digest().into(), run.stamp)?;
++        let value = empty(run.original, run.scan.digest())?;
++        self.initialize_native_namespace_with_provider(
++            gate,
++            run,
++            &value,
++            guards,
++            Some(authority),
++            &mut |_| Ok(()),
++        )
++    }
++    /// Activates only an already owned and completely proven current registry.
++    /// No absent or legacy-unowned head is adopted; the backup stays borrowed
++    /// through this guarded transaction and is invalidated by the commit.
++    pub fn activate_provider_connections_with_backup_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        backup: &VerifiedUpgradeBackup<'_, '_>,
++        guards: &[ProjectionGuard],
++    ) -> Result<Projection> {
++        self.validate_dispatch_guard(gate)?;
++        if !valid_guards(guards) {
++            return Err(Error::InvalidInput);
++        }
++        let (before, value, original, source) = {
++            let c = self.lock()?;
++            let mut b = Budget::new();
++            let (value, original, source) =
++                self.provider_connections_source_in(&c, &mut |n| b.charge(n))?;
++            (stamp(&c)?, value, original, source)
++        };
++        let authority = Authority::backup(self, gate, backup, source, before)?;
++        let mut c = self.lock()?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
++        authority.validate(&tx, &self.key)?;
++        let mut b = Budget::new();
++        let (current, current_original, current_source) =
++            self.provider_connections_source_in(&tx, &mut |n| b.charge(n))?;
++        if current != value
++            || current_original != original
++            || current_source != authority.source_digest
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        let projection = publish(
++            &tx,
++            &self.key,
++            &original,
++            value.revision,
++            &value.value,
++            guards,
++            &authority,
++            &mut |_| Ok(()),
++        )?;
++        tx.commit()?;
++        self.advance_namespace_cache_after_native_commit(&c, before, COMMAND);
++        Ok(projection)
++    }
++}
++#[cfg(test)]
++#[path = "namespace_provider_connections_tests.rs"]
++mod tests;
++
++#[cfg(unix)]
++#[path = "namespace_provider_connections_fresh.rs"]
++pub(crate) mod fresh;
+--- /dev/null
++++ b/crates/storage/src/namespace_provider_connections_fresh.rs
+@@ -0,0 +1,221 @@
++//! Current-open, single-use exception to the recovery-backup requirement. Only
++//! an actually empty creation and the exact cohort -> beginCore startup recipe
++//! can reach this metadata initializer. No saved form recreates this owner.
++use super::*;
++use crate::commit_engine::execution_receipts::census_range::{fresh_archive, resume};
++const COHORT: &str = "release.cohort.enrollment.v1";
++const COHORT_ORIGINAL: &str = "release-cohort:enrollment:v1";
++pub struct FreshProviderConnectionsBootstrap {
++    instance: Uuid,
++    anchor: String,
++    creation_digest: String,
++    original: Uuid,
++    files: Option<crate::blobs::inventory::Inventory>,
++    attempted: bool,
++}
++impl FreshProviderConnectionsBootstrap {
++    /// Original metadata identity only; never a reissuance constructor.
++    pub fn original_request_id(&self) -> Uuid {
++        self.original
++    }
++}
++fn dormant(c: &Connection, b: &mut Budget) -> Result<()> {
++    const EXPECTED: [(&str, i64); 8] = [
++        ("canonical_chat_evidence", 1),
++        ("compact_activity_receipts", 1),
++        ("conversation_admission", 1),
++        ("direct_chat_journal", 2),
++        ("execution_continuity", 1),
++        ("ordinary_archive_records", 2),
++        ("project_lifecycle", 1),
++        ("request_claim_archive", 1),
++    ];
++    if c.pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0))? != 9 {
++        return Err(Error::IntegrityFailed);
++    }
++    let mut query =
++        c.prepare("SELECT format,version FROM storage_format_versions ORDER BY format LIMIT 9")?;
++    let mut rows = query.query([])?;
++    for (name, version) in EXPECTED {
++        b.charge(512)?;
++        let row = rows.next()?.ok_or(Error::IntegrityFailed)?;
++        if bounded_text(row, 0, 256)? != name || row.get::<_, i64>(1)? != version {
++            return Err(Error::IntegrityFailed);
++        }
++    }
++    if rows.next()?.is_some() {
++        return Err(Error::IntegrityFailed);
++    }
++    for table in [
++        "request_claim_nodes",
++        "request_claim_roots",
++        "ordinary_archive_catalog",
++        "ordinary_archive_turns",
++        "ordinary_archive_active",
++    ] {
++        b.charge(512)?;
++        if c.query_row(&format!("SELECT EXISTS(SELECT 1 FROM {table})"), [], |r| {
++            r.get::<_, bool>(0)
++        })? {
++            return Err(Error::IntegrityFailed);
++        }
++    }
++    if c.query_row("SELECT count(*) FROM request_claim_head",[],|r|r.get::<_,u64>(0))?!=1
++        || c.query_row("SELECT revision!=0 OR commit_digest IS NOT NULL FROM request_claim_head WHERE singleton=1",[],|r|r.get::<_,bool>(0))? { return Err(Error::IntegrityFailed); }
++    Ok(())
++}
++pub(crate) fn from_creation(
++    store: &Store,
++    gate: &DispatchGuard<'_>,
++    blobs: &BlobStore,
++    anchor: &str,
++) -> Result<FreshProviderConnectionsBootstrap> {
++    store.validate_dispatch_guard(gate)?;
++    blobs.validate_fresh_archive_location(store, gate)?;
++    let mut b = Budget::new();
++    let mut files = blobs.open_inventory(&store.key)?;
++    if files.next(&store.key, &mut |n| b.charge(n))?.is_some() {
++        return Err(Error::IntegrityFailed);
++    }
++    let c = store.lock()?;
++    dormant(&c, &mut b)?;
++    if execution_receipts::fresh_creation_anchor(&c, &store.key)? != anchor {
++        return Err(Error::IntegrityFailed);
++    }
++    let creation_digest = fresh_archive::authenticate(&c, &store.key, &[], &mut |n| b.charge(n))?;
++    files.binding()?;
++    b.charge(0)?;
++    store.validate_dispatch_guard(gate)?;
++    Ok(FreshProviderConnectionsBootstrap {
++        instance: store.archive_instance,
++        anchor: anchor.into(),
++        creation_digest,
++        original: Uuid::new_v4(),
++        files: Some(files),
++        attempted: false,
++    })
++}
++impl Store {
++    /// No archive freeze or provider authorization is performed. The caller must
++    /// still retain the actual native startup locks and keep runtime unpublished.
++    /// A crash loses this fresh opportunity; historical recovery reads only the
++    /// exact committed original, and an uncommitted retry needs a live backup.
++    #[allow(clippy::too_many_arguments)]
++    pub fn initialize_empty_provider_connections_from_creation_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        base: &CurrentReleaseBase<'_, '_>,
++        creation: &mut FreshProviderConnectionsBootstrap,
++        run: &mut NativeNamespaceCensus,
++        native_core: (Uuid, u64),
++        guards: &[ProjectionGuard],
++    ) -> Result<NativeNamespaceReceipt> {
++        self.initialize_empty_provider_connections_from_creation_observed(
++            gate,
++            base,
++            creation,
++            run,
++            native_core,
++            guards,
++            &mut |_| Ok(()),
++        )
++    }
++    #[allow(clippy::too_many_arguments)]
++    fn initialize_empty_provider_connections_from_creation_observed(
++        &self,
++        gate: &DispatchGuard<'_>,
++        base: &CurrentReleaseBase<'_, '_>,
++        creation: &mut FreshProviderConnectionsBootstrap,
++        run: &mut NativeNamespaceCensus,
++        native_core: (Uuid, u64),
++        guards: &[ProjectionGuard],
++        observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
++    ) -> Result<NativeNamespaceReceipt> {
++        if creation.attempted {
++            return Err(Error::InvalidInput);
++        }
++        creation.attempted = true;
++        base.revalidate_with_dispatch(self, gate)
++            .map_err(|_| Error::IntegrityFailed)?;
++        if creation.instance != self.archive_instance
++            || run.instance != self.archive_instance
++            || run.original != creation.original
++            || run.selection != NativeNamespaceSelection::ProviderConnections
++            || !run.progress()?.complete
++            || run.scan.namespace_writes() != 0
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        let files = creation.files.take().ok_or(Error::IntegrityFailed)?;
++        let mut b = Budget::new();
++        let c = self.lock()?;
++        if stamp(&c)? != run.stamp {
++            return Err(Error::IntegrityFailed);
++        }
++        dormant(&c, &mut b)?;
++        if execution_receipts::fresh_creation_anchor(&c, &self.key)? != creation.anchor {
++            return Err(Error::IntegrityFailed);
++        }
++        original_companion::charge_original(&c, COHORT, COHORT_ORIGINAL, &mut |n| b.charge(n))?;
++        let (cohort_request, anchor) =
++            crate::release_cohort::archive_bootstrap_original(&c, &self.key)?;
++        if anchor != creation.anchor {
++            return Err(Error::IntegrityFailed);
++        }
++        let checkpoint = resume::current(
++            &c,
++            &self.key,
++            COHORT,
++            COHORT_ORIGINAL,
++            Some(native_core),
++            &mut |n| b.charge(n),
++        )?
++        .ok_or(Error::IntegrityFailed)?;
++        if guards != [checkpoint.guard()] {
++            return Err(Error::IntegrityFailed);
++        }
++        let closed_source_digest = fresh_archive::authenticate(
++            &c,
++            &self.key,
++            &[
++                (COHORT, COHORT_ORIGINAL),
++                (CORE, checkpoint.original_command()),
++            ],
++            &mut |n| b.charge(n),
++        )?;
++        let directory_binding = files.binding()?;
++        let recovery = Recovery::Fresh {
++            creation_instance: creation.instance,
++            anchor_digest: creation.anchor.clone(),
++            creation_digest: creation.creation_digest.clone(),
++            original: creation.original,
++            cohort_request,
++            core_original: checkpoint.original_command().into(),
++            directory_binding,
++            closed_source_digest,
++        };
++        let authority = Authority {
++            stamp: run.stamp,
++            source_digest: run.scan.digest().into(),
++            marker: 1,
++            recovery,
++            fresh_files: Some(files),
++        };
++        b.charge(0)?;
++        drop(c);
++        base.revalidate_with_dispatch(self, gate)
++            .map_err(|_| Error::IntegrityFailed)?;
++        let value = empty(run.original, run.scan.digest())?;
++        self.initialize_native_namespace_with_provider(
++            gate,
++            run,
++            &value,
++            guards,
++            Some(authority),
++            observer,
++        )
++    }
++}
++#[cfg(test)]
++#[path = "namespace_provider_connections_fresh_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/crates/storage/src/namespace_provider_connections_fresh_tests.rs
+@@ -0,0 +1,385 @@
++//! Fixed metadata fixtures exercise genuine encrypted creation/cohort custody.
++//! Core-shaped originals are synthetic; actual Coordinator startup is qualified
++//! separately. No fixture creates a provider profile or grants inference.
++use super::*;
++use serde_json::json;
++use std::os::unix::fs::PermissionsExt;
++const SECRET: [u8; 32] = [213; 32];
++struct Fixture {
++    root: tempfile::TempDir,
++    _lock: RetainedApplicationLock,
++    lease: RetainedApplicationLockLease,
++    store: Store,
++    blobs: BlobStore,
++}
++impl Fixture {
++    fn new() -> Self {
++        let root = tempfile::Builder::new()
++            .permissions(std::fs::Permissions::from_mode(0o700))
++            .tempdir()
++            .unwrap();
++        let lock = RetainedApplicationLock::acquire(root.path()).unwrap();
++        let lease = lock.lease().unwrap();
++        let store = Store::open(root.path().join("projects.db"), &SECRET).unwrap();
++        let blobs = BlobStore::open(root.path().join("blobs"), &SECRET).unwrap();
++        Self {
++            root,
++            _lock: lock,
++            lease,
++            store,
++            blobs,
++        }
++    }
++    fn derive(&self) -> FreshProviderConnectionsBootstrap {
++        let gate = self.store.dispatch_guard().unwrap();
++        let mut creation = self.store.take_fresh_creation(&gate).unwrap();
++        let archive = creation.take_archive_bootstrap(&gate, &self.blobs).unwrap();
++        let owner = creation
++            .take_provider_connections_bootstrap(&gate, &self.blobs)
++            .unwrap();
++        assert!(creation
++            .take_provider_connections_bootstrap(&gate, &self.blobs)
++            .is_err());
++        let base = self
++            .store
++            .release_base_with_dispatch(&gate, &self.lease)
++            .unwrap();
++        self.store
++            .prepare_release_cohort_enrollment(&gate, base, creation)
++            .unwrap()
++            .persist(&gate)
++            .unwrap();
++        // The separate archive derivative remains valid before beginCore; this
++        // does not persist its freeze or alter either native metadata identity.
++        let base = self
++            .store
++            .release_base_with_dispatch(&gate, &self.lease)
++            .unwrap();
++        let _archive = self
++            .store
++            .prepare_fresh_archive_bootstrap(&gate, &base, archive)
++            .unwrap();
++        owner
++    }
++    fn core(&self) -> (Uuid, u64) {
++        let instance = Uuid::new_v4();
++        let command = "provider-startup-core";
++        let value = json!({"snapshot":{"revision":1,"coreInstance":instance,"coreGeneration":1},"digest":hash(&serde_json::to_vec(&("beginCore",command,0u64)).unwrap())});
++        let mut attribution = inventory();
++        attribution.events.push(app());
++        self.store
++            .commit_with_inventory(
++                CORE,
++                0,
++                command,
++                &value,
++                &[NewEvent::new(
++                    "application:execution",
++                    "executionAuthorityChanged",
++                    json!({"type":"coreStarted","coreGeneration":1,"coreInstance":instance}),
++                )],
++                &[],
++                &[],
++                &attribution,
++            )
++            .unwrap();
++        (instance, 1)
++    }
++    fn census(&self, gate: &DispatchGuard<'_>, original: Uuid) -> Result<NativeNamespaceCensus> {
++        let mut run = self.store.begin_native_namespace_census_with_dispatch(
++            gate,
++            NativeNamespaceSelection::ProviderConnections,
++            original,
++        )?;
++        for _ in 0..1000 {
++            if run.progress()?.complete {
++                return Ok(run);
++            }
++            self.store
++                .advance_native_namespace_census_with_dispatch(gate, &mut run)?;
++        }
++        Err(Error::InvalidInput)
++    }
++    fn counts(&self) -> (u64, u64, u64) {
++        self.store.lock().unwrap().query_row("SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM events),(SELECT count(*) FROM projections)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap()
++    }
++}
++fn guards() -> Vec<ProjectionGuard> {
++    vec![ProjectionGuard {
++        key: CORE.into(),
++        expected_revision: 1,
++    }]
++}
++#[test]
++fn only_actual_creation_exact_cohort_core_and_empty_physical_store_skip_recovery_backup() {
++    let f = Fixture::new();
++    let mut owner = f.derive();
++    let original = owner.original_request_id();
++    let core = f.core();
++    let gate = f.store.dispatch_guard().unwrap();
++    let base = f.store.release_base_with_dispatch(&gate, &f.lease).unwrap();
++    let mut run = f.census(&gate, original).unwrap();
++    let receipt = f
++        .store
++        .initialize_empty_provider_connections_from_creation_with_dispatch(
++            &gate,
++            &base,
++            &mut owner,
++            &mut run,
++            core,
++            &guards(),
++        )
++        .unwrap();
++    assert_eq!(receipt.original, original);
++    assert_eq!(
++        receipt.projection.value["registry"],
++        json!({"revision":1,"connections":[]})
++    );
++    assert_eq!(marker(&f.store.lock().unwrap()).unwrap(), 3);
++    assert!(f
++        .store
++        .read_archive_migration_freeze(&gate)
++        .unwrap()
++        .is_none());
++    let c = f.store.lock().unwrap();
++    assert_eq!(
++        c.query_row(
++            "SELECT version FROM storage_format_versions WHERE format='direct_chat_journal'",
++            [],
++            |r| r.get::<_, i64>(0)
++        )
++        .unwrap(),
++        2
++    );
++    assert_eq!(
++        c.query_row("SELECT count(*) FROM request_claim_roots", [], |r| r
++            .get::<_, u64>(0))
++            .unwrap(),
++        0
++    );
++    drop(c);
++    let after = f.counts();
++    assert!(f
++        .store
++        .initialize_empty_provider_connections_from_creation_with_dispatch(
++            &gate,
++            &base,
++            &mut owner,
++            &mut run,
++            core,
++            &guards()
++        )
++        .is_err());
++    assert_eq!(f.counts(), after);
++    drop(gate);
++    let reopened = Store::open(f.root.path().join("projects.db"), &SECRET).unwrap();
++    let gate = reopened.dispatch_guard().unwrap();
++    assert!(reopened.take_fresh_creation(&gate).is_err());
++    let saved = reopened
++        .read_native_namespace_initialization_with_dispatch(
++            &gate,
++            NativeNamespaceSelection::ProviderConnections,
++            original,
++        )
++        .unwrap()
++        .unwrap();
++    assert_eq!(saved.projection, receipt.projection);
++    assert_eq!(saved.result, receipt.result);
++    assert!(reopened
++        .read_native_namespace_current_with_dispatch(
++            &gate,
++            NativeNamespaceSelection::ProviderConnections
++        )
++        .is_err());
++}
++#[test]
++fn unrelated_original_blob_drift_wrong_core_and_replaced_directory_spend_fresh_attempt_without_writes(
++) {
++    for damage in 0..5 {
++        let f = Fixture::new();
++        let mut owner = f.derive();
++        let mut core = f.core();
++        match damage {
++            0 => {
++                f.store
++                    .commit_with_inventory(
++                        "unrelated",
++                        0,
++                        "unrelated-original",
++                        &json!({"v":1}),
++                        &[],
++                        &[],
++                        &[],
++                        &inventory(),
++                    )
++                    .unwrap();
++            }
++            1 => {
++                f.blobs
++                    .put(b"owned-or-unowned-content-still-needs-backup")
++                    .unwrap();
++            }
++            2 => {
++                core.0 = Uuid::new_v4();
++            }
++            3 => {
++                std::fs::rename(f.root.path().join("blobs"), f.root.path().join("old-blobs"))
++                    .unwrap();
++                let _replacement = BlobStore::open(f.root.path().join("blobs"), &SECRET).unwrap();
++            }
++            _ => {
++                f.store
++                    .lock()
++                    .unwrap()
++                    .execute(
++                        "INSERT INTO request_claim_nodes(hash,node_json) VALUES(?1,'{}')",
++                        [hash(b"orphan-request-node")],
++                    )
++                    .unwrap();
++            }
++        }
++        let gate = f.store.dispatch_guard().unwrap();
++        let base = f.store.release_base_with_dispatch(&gate, &f.lease).unwrap();
++        let mut run = f.census(&gate, owner.original).unwrap();
++        let before = f.counts();
++        assert!(f
++            .store
++            .initialize_empty_provider_connections_from_creation_with_dispatch(
++                &gate,
++                &base,
++                &mut owner,
++                &mut run,
++                core,
++                &guards()
++            )
++            .is_err());
++        assert!(owner.attempted);
++        assert_eq!(f.counts(), before);
++        assert_eq!(marker(&f.store.lock().unwrap()).unwrap(), 1);
++        assert!(f.store.load_projection(SELECTED).unwrap().is_none());
++    }
++}
++#[test]
++fn existing_empty_reopen_and_nonempty_creation_cannot_derive_new_backup_exemption() {
++    let f = Fixture::new();
++    let reopened = Store::open(f.root.path().join("projects.db"), &SECRET).unwrap();
++    let gate = reopened.dispatch_guard().unwrap();
++    assert!(reopened.take_fresh_creation(&gate).is_err());
++    drop(gate);
++    f.blobs.put(b"existing-content").unwrap();
++    let gate = f.store.dispatch_guard().unwrap();
++    let mut creation = f.store.take_fresh_creation(&gate).unwrap();
++    assert!(creation
++        .take_provider_connections_bootstrap(&gate, &f.blobs)
++        .is_err());
++    assert!(creation
++        .take_provider_connections_bootstrap(&gate, &f.blobs)
++        .is_err());
++}
++#[test]
++fn lost_reply_cold_recovery_reads_only_original_and_partial_publication_is_atomic() {
++    for lost in [false, true] {
++        let f = Fixture::new();
++        let mut owner = f.derive();
++        let original = owner.original;
++        let core = f.core();
++        let gate = f.store.dispatch_guard().unwrap();
++        let base = f.store.release_base_with_dispatch(&gate, &f.lease).unwrap();
++        let mut run = f.census(&gate, original).unwrap();
++        let before = f.counts();
++        assert!(f
++            .store
++            .initialize_empty_provider_connections_from_creation_observed(
++                &gate,
++                &base,
++                &mut owner,
++                &mut run,
++                core,
++                &guards(),
++                &mut |boundary| {
++                    if boundary
++                        == if lost {
++                            observation::CommitBoundary::Committed
++                        } else {
++                            observation::CommitBoundary::BeforeCommit
++                        }
++                    {
++                        return Err(Error::InvalidInput);
++                    }
++                    Ok(())
++                }
++            )
++            .is_err());
++        assert!(owner.attempted && run.consumed);
++        if !lost {
++            assert_eq!(f.counts(), before);
++        }
++        drop(gate);
++        let reopened = Store::open(f.root.path().join("projects.db"), &SECRET).unwrap();
++        let gate = reopened.dispatch_guard().unwrap();
++        assert!(reopened.take_fresh_creation(&gate).is_err());
++        let saved = reopened
++            .read_native_namespace_initialization_with_dispatch(
++                &gate,
++                NativeNamespaceSelection::ProviderConnections,
++                original,
++            )
++            .unwrap();
++        assert_eq!(saved.is_some(), lost);
++        assert_eq!(
++            reopened
++                .provider_connections_current_activated_with_dispatch(&gate)
++                .unwrap(),
++            lost
++        );
++        let current = reopened.read_native_namespace_current_with_dispatch(
++            &gate,
++            NativeNamespaceSelection::ProviderConnections,
++        );
++        if lost {
++            assert!(current.is_err());
++        } else {
++            assert!(current.unwrap().is_none());
++        }
++    }
++}
++#[test]
++fn missing_original_private_witness_cannot_be_replaced_by_public_startup_shapes() {
++    for private in [false, true] {
++        let f = Fixture::new();
++        let mut owner = f.derive();
++        let core = f.core();
++        let gate = f.store.dispatch_guard().unwrap();
++        let base = f.store.release_base_with_dispatch(&gate, &f.lease).unwrap();
++        let mut run = f.census(&gate, owner.original).unwrap();
++        let c = f.store.lock().unwrap();
++        c.pragma_update(None, "foreign_keys", "OFF").unwrap();
++        let original = if private {
++            format!(
++                "execution-continuity:footprint:v1:{}",
++                hash(b"provider-startup-core")
++            )
++        } else {
++            "provider-startup-core".into()
++        };
++        assert_eq!(
++            c.execute("DELETE FROM commands WHERE command_id=?1", [original])
++                .unwrap(),
++            1
++        );
++        drop(c);
++        let before = f.counts();
++        assert!(f
++            .store
++            .initialize_empty_provider_connections_from_creation_with_dispatch(
++                &gate,
++                &base,
++                &mut owner,
++                &mut run,
++                core,
++                &guards()
++            )
++            .is_err());
++        assert_eq!(f.counts(), before);
++    }
++}
+--- /dev/null
++++ b/crates/storage/src/namespace_provider_connections_tests.rs
+@@ -0,0 +1,512 @@
++//! Actual encrypted Store, complete native source cuts and keyed live backups.
++//! These metadata fixtures grant no provider execution or runtime qualification.
++use super::*;
++use serde_json::json;
++use std::os::unix::fs::PermissionsExt;
++const SECRET: [u8; 32] = [212; 32];
++struct Fixture {
++    root: tempfile::TempDir,
++    _output: tempfile::TempDir,
++    store: Store,
++    _blobs: BlobStore,
++    lock: RetainedApplicationLock,
++    destination: BackupDestination,
++}
++fn private_temp() -> tempfile::TempDir {
++    tempfile::Builder::new()
++        .permissions(std::fs::Permissions::from_mode(0o700))
++        .tempdir()
++        .unwrap()
++}
++impl Fixture {
++    fn new() -> Self {
++        let root = private_temp();
++        let output = private_temp();
++        let lock = RetainedApplicationLock::acquire(root.path()).unwrap();
++        let store = Store::open(root.path().join("projects.db"), &SECRET).unwrap();
++        let blobs = BlobStore::open(root.path().join("blobs"), &SECRET).unwrap();
++        store
++            .commit_with_inventory(
++                CORE,
++                0,
++                "provider-fixture-core",
++                &json!({"revision":1}),
++                &[],
++                &[],
++                &[],
++                &inventory(),
++            )
++            .unwrap();
++        let destination =
++            BackupDestination::open_existing_parent(output.path().join("package")).unwrap();
++        Self {
++            root,
++            _output: output,
++            store,
++            _blobs: blobs,
++            lock,
++            destination,
++        }
++    }
++    fn backup<'a>(
++        &'a self,
++        gate: &'a DispatchGuard<'a>,
++    ) -> crate::BackupResult<crate::UpgradeBackupSource<'a>> {
++        self.store.prepare_upgrade_backup(
++            gate,
++            UpgradeBackupLocks {
++                base: &self.lock,
++                selected: None,
++            },
++            Uuid::new_v4(),
++            &self.destination,
++            BackupOptions::default(),
++            || Ok(()),
++        )
++    }
++    fn census(&self, gate: &DispatchGuard<'_>) -> NativeNamespaceCensus {
++        let mut run = self
++            .store
++            .begin_native_namespace_census_with_dispatch(
++                gate,
++                NativeNamespaceSelection::ProviderConnections,
++                Uuid::new_v4(),
++            )
++            .unwrap();
++        for _ in 0..1000 {
++            if run.progress().unwrap().complete {
++                return run;
++            }
++            self.store
++                .advance_native_namespace_census_with_dispatch(gate, &mut run)
++                .unwrap();
++        }
++        panic!("native provider absence proof did not complete")
++    }
++    fn existing(&self, revision: u64, original: &str, value: &Value) {
++        self.store
++            .commit_with_inventory(
++                SELECTED,
++                revision - 1,
++                original,
++                value,
++                &[],
++                &[],
++                &[],
++                &inventory(),
++            )
++            .unwrap();
++    }
++}
++fn warm(store: &Store, gate: &DispatchGuard<'_>) {
++    let mut run = store
++        .prepare_native_namespace_current_with_dispatch(
++            gate,
++            NativeNamespaceSelection::ProviderConnections,
++        )
++        .unwrap()
++        .unwrap();
++    for _ in 0..1000 {
++        if run.progress().complete {
++            return;
++        }
++        store
++            .advance_native_namespace_current_with_dispatch(gate, &mut run)
++            .unwrap();
++    }
++    panic!("native provider current proof did not complete")
++}
++fn guards() -> Vec<ProjectionGuard> {
++    vec![ProjectionGuard {
++        key: CORE.into(),
++        expected_revision: 1,
++    }]
++}
++fn value(revision: u64) -> Value {
++    json!({"registry":{"revision":revision,"connections":[]},"digest":hash(&revision.to_be_bytes())})
++}
++fn counts(store: &Store) -> (u64, u64, u64) {
++    store.lock().unwrap().query_row("SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM events),(SELECT count(*) FROM projections)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap()
++}
++#[test]
++fn live_backup_empty_initializer_activates_atomically_and_cold_history_does_not_warm_current() {
++    let f = Fixture::new();
++    let gate = f.store.dispatch_guard().unwrap();
++    let mut run = f.census(&gate);
++    let original = run.original;
++    let mut source = f.backup(&gate).unwrap();
++    let verified = source.create_verified().unwrap();
++    assert_eq!(verified.conversation_admission_format(), Some(1));
++    let receipt = f
++        .store
++        .initialize_empty_provider_connections_with_backup_with_dispatch(
++            &gate,
++            &mut run,
++            &verified,
++            &guards(),
++        )
++        .unwrap();
++    assert_eq!(
++        receipt.projection.value["registry"],
++        json!({"revision":1,"connections":[]})
++    );
++    assert_eq!(marker(&f.store.lock().unwrap()).unwrap(), 3);
++    assert!(f
++        .store
++        .provider_connections_current_activated_with_dispatch(&gate)
++        .unwrap());
++    assert!(verified.revalidate_with_dispatch(&f.store, &gate).is_err());
++    let after = counts(&f.store);
++    assert!(f
++        .store
++        .initialize_empty_provider_connections_with_backup_with_dispatch(
++            &gate,
++            &mut run,
++            &verified,
++            &guards()
++        )
++        .is_err());
++    assert_eq!(counts(&f.store), after);
++    drop(source);
++    drop(gate);
++    let reopened = Store::open(f.root.path().join("projects.db"), &SECRET).unwrap();
++    let gate = reopened.dispatch_guard().unwrap();
++    let historical = reopened
++        .read_native_namespace_initialization_with_dispatch(
++            &gate,
++            NativeNamespaceSelection::ProviderConnections,
++            original,
++        )
++        .unwrap()
++        .unwrap();
++    assert_eq!(historical.projection, receipt.projection);
++    assert_eq!(historical.result, receipt.result);
++    assert!(reopened
++        .read_native_namespace_current_with_dispatch(
++            &gate,
++            NativeNamespaceSelection::ProviderConnections
++        )
++        .is_err());
++    warm(&reopened, &gate);
++    assert_eq!(
++        reopened
++            .read_native_namespace_current_with_dispatch(
++                &gate,
++                NativeNamespaceSelection::ProviderConnections
++            )
++            .unwrap(),
++        Some(receipt.projection)
++    );
++    assert_eq!(counts(&reopened), after);
++}
++#[test]
++fn owned_existing_registry_requires_complete_current_proof_and_keeps_history_original() {
++    let f = Fixture::new();
++    let old = value(1);
++    f.existing(1, "provider-original-one", &old);
++    let gate = f.store.dispatch_guard().unwrap();
++    let mut source = f.backup(&gate).unwrap();
++    let verified = source.create_verified().unwrap();
++    let before = counts(&f.store);
++    assert!(f
++        .store
++        .activate_provider_connections_with_backup_with_dispatch(&gate, &verified, &guards())
++        .is_err());
++    assert_eq!(counts(&f.store), before);
++    warm(&f.store, &gate);
++    let activation = f
++        .store
++        .activate_provider_connections_with_backup_with_dispatch(&gate, &verified, &guards())
++        .unwrap();
++    assert_eq!(
++        activation.value["registryOriginal"],
++        json!("provider-original-one")
++    );
++    assert_eq!(
++        f.store
++            .read_native_namespace_current_with_dispatch(
++                &gate,
++                NativeNamespaceSelection::ProviderConnections
++            )
++            .unwrap()
++            .unwrap()
++            .value,
++        old
++    );
++    drop(source);
++    drop(gate);
++    f.existing(2, "provider-original-two", &value(2));
++    let gate = f.store.dispatch_guard().unwrap();
++    assert!(f
++        .store
++        .provider_connections_current_activated_with_dispatch(&gate)
++        .unwrap());
++    assert_eq!(
++        f.store
++            .read_native_namespace_current_with_dispatch(
++                &gate,
++                NativeNamespaceSelection::ProviderConnections
++            )
++            .unwrap()
++            .unwrap()
++            .revision,
++        2
++    );
++}
++#[test]
++fn backup_cannot_be_substituted_by_foreign_store_or_used_after_an_actual_source_write() {
++    for foreign in [false, true] {
++        let f = Fixture::new();
++        let other = Fixture::new();
++        let gate = f.store.dispatch_guard().unwrap();
++        let other_gate = other.store.dispatch_guard().unwrap();
++        let mut run = f.census(&gate);
++        let mut source = if foreign {
++            other.backup(&other_gate)
++        } else {
++            f.backup(&gate)
++        }
++        .unwrap();
++        let verified = source.create_verified().unwrap();
++        if !foreign {
++            f.store
++                .commit_with_inventory_with_dispatch(
++                    &gate,
++                    "provider-fixture-other",
++                    0,
++                    "provider-fixture-other-original",
++                    &json!({"revision":1}),
++                    &[],
++                    &[],
++                    &[],
++                    &inventory(),
++                )
++                .unwrap();
++        }
++        let before = counts(&f.store);
++        assert!(f
++            .store
++            .initialize_empty_provider_connections_with_backup_with_dispatch(
++                &gate,
++                &mut run,
++                &verified,
++                &guards()
++            )
++            .is_err());
++        assert_eq!(marker(&f.store.lock().unwrap()).unwrap(), 1);
++        assert_eq!(counts(&f.store), before);
++    }
++}
++#[test]
++fn original_backup_and_census_do_not_adopt_missing_selected_history_or_stale_public_head() {
++    let f = Fixture::new();
++    let old = value(1);
++    f.existing(1, "provider-first", &old);
++    let saved: (String,String,String) = f.store.lock().unwrap().query_row("SELECT origin_command_id,content_hash,ownership_json FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1",[SELECTED],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap();
++    f.existing(2, "provider-disconnect", &value(2));
++    let c = f.store.lock().unwrap();
++    c.execute(
++        "UPDATE projections SET revision=1,value_json=?2 WHERE projection_key=?1",
++        rusqlite::params![SELECTED, serde_json::to_string(&old).unwrap()],
++    )
++    .unwrap();
++    c.execute("UPDATE data_inventory_records SET origin_command_id=?2,content_hash=?3,ownership_json=?4 WHERE record_kind='projection' AND record_id=?1",rusqlite::params![SELECTED,saved.0,saved.1,saved.2]).unwrap();
++    drop(c);
++    let gate = f.store.dispatch_guard().unwrap();
++    let before = counts(&f.store);
++    let prepared = f.store.prepare_native_namespace_current_with_dispatch(
++        &gate,
++        NativeNamespaceSelection::ProviderConnections,
++    );
++    match prepared {
++        Err(_) => {}
++        Ok(Some(mut run)) => {
++            let mut refused = false;
++            for _ in 0..1000 {
++                assert!(
++                    !run.progress().complete,
++                    "rolled-back provider head must never become current"
++                );
++                if f.store
++                    .advance_native_namespace_current_with_dispatch(&gate, &mut run)
++                    .is_err()
++                {
++                    refused = true;
++                    break;
++                }
++            }
++            assert!(refused && run.progress().interrupted && !run.progress().complete);
++        }
++        Ok(None) => panic!("retained old public head must not become absence"),
++    }
++    assert!(f
++        .store
++        .read_native_namespace_current_with_dispatch(
++            &gate,
++            NativeNamespaceSelection::ProviderConnections
++        )
++        .is_err());
++    assert_eq!(counts(&f.store), before);
++}
++#[test]
++fn downgrade_missing_fixed_head_and_missing_original_witness_refuse_store_open() {
++    for damage in 0..4 {
++        let f = Fixture::new();
++        let gate = f.store.dispatch_guard().unwrap();
++        let mut run = f.census(&gate);
++        let mut source = f.backup(&gate).unwrap();
++        let verified = source.create_verified().unwrap();
++        f.store
++            .initialize_empty_provider_connections_with_backup_with_dispatch(
++                &gate,
++                &mut run,
++                &verified,
++                &guards(),
++            )
++            .unwrap();
++        drop(source);
++        let c = f.store.lock().unwrap();
++        c.execute_batch("PRAGMA foreign_keys=OFF").unwrap();
++        match damage {
++            0 => {
++                c.execute(
++                    "UPDATE storage_format_versions SET version=1 WHERE format=?1",
++                    [FORMAT],
++                )
++                .unwrap();
++            }
++            1 => {
++                c.execute("DELETE FROM projections WHERE projection_key=?1", [KEY])
++                    .unwrap();
++            }
++            2 => {
++                assert_eq!(
++                    c.execute(
++                        "DELETE FROM projections WHERE projection_key=?1",
++                        [format!(
++                            "execution.continuity.footprint.v1.{}",
++                            hash(COMMAND.as_bytes())
++                        )],
++                    )
++                    .unwrap(),
++                    1
++                );
++            }
++            _ => {
++                c.execute(
++                    "DELETE FROM storage_format_versions WHERE format=?1",
++                    [FORMAT],
++                )
++                .unwrap();
++            }
++        }
++        drop(c);
++        drop(gate);
++        assert!(Store::open(f.root.path().join("projects.db"), &SECRET).is_err());
++    }
++}
++#[test]
++fn generic_fixed_activation_and_provider_initializer_cannot_mint_reserved_authority() {
++    let f = Fixture::new();
++    let gate = f.store.dispatch_guard().unwrap();
++    let mut run = f.census(&gate);
++    let before = counts(&f.store);
++    assert!(f
++        .store
++        .initialize_native_namespace(&gate, &mut run, &value(1), &guards(), &mut |_| Ok(()))
++        .is_err());
++    assert!(f
++        .store
++        .commit_with_inventory_with_dispatch(
++            &gate,
++            KEY,
++            0,
++            COMMAND,
++            &json!({"format":1}),
++            &[],
++            &[],
++            &[],
++            &inventory()
++        )
++        .is_err());
++    assert_eq!(counts(&f.store), before);
++    assert_eq!(marker(&f.store.lock().unwrap()).unwrap(), 1);
++}
++#[test]
++fn fixed_initializer_faults_never_split_registry_activation_and_marker_and_lost_ack_is_historical()
++{
++    for failure in 0..5 {
++        let f = Fixture::new();
++        let gate = f.store.dispatch_guard().unwrap();
++        let mut run = f.census(&gate);
++        let original = run.original;
++        let mut source = f.backup(&gate).unwrap();
++        let verified = source.create_verified().unwrap();
++        let authority = Authority::backup(
++            &f.store,
++            &gate,
++            &verified,
++            run.scan.digest().into(),
++            run.stamp,
++        )
++        .unwrap();
++        let value = empty(original, run.scan.digest()).unwrap();
++        let before = counts(&f.store);
++        let mut staged = 0;
++        let result = f.store.initialize_native_namespace_with_provider(
++            &gate,
++            &mut run,
++            &value,
++            &guards(),
++            Some(authority),
++            &mut |boundary| {
++                if boundary == observation::CommitBoundary::ProjectionStaged {
++                    staged += 1;
++                }
++                if (failure < 3
++                    && boundary == observation::CommitBoundary::ProjectionStaged
++                    && staged == failure + 1)
++                    || (failure == 3 && boundary == observation::CommitBoundary::BeforeCommit)
++                    || (failure == 4 && boundary == observation::CommitBoundary::Committed)
++                {
++                    return Err(Error::InvalidInput);
++                }
++                Ok(())
++            },
++        );
++        assert!(result.is_err());
++        assert!(run.consumed);
++        if failure < 4 {
++            assert_eq!(counts(&f.store), before);
++            assert_eq!(marker(&f.store.lock().unwrap()).unwrap(), 1);
++            assert!(!f
++                .store
++                .provider_connections_current_activated_with_dispatch(&gate)
++                .unwrap());
++            assert!(f.store.load_projection(SELECTED).unwrap().is_none());
++        } else {
++            assert_eq!(marker(&f.store.lock().unwrap()).unwrap(), 3);
++            let original = f
++                .store
++                .read_native_namespace_initialization_with_dispatch(
++                    &gate,
++                    NativeNamespaceSelection::ProviderConnections,
++                    original,
++                )
++                .unwrap()
++                .unwrap();
++            assert_eq!(original.projection.value, value);
++            assert!(f
++                .store
++                .provider_connections_current_activated_with_dispatch(&gate)
++                .unwrap());
++            assert!(f
++                .store
++                .read_native_namespace_current_with_dispatch(
++                    &gate,
++                    NativeNamespaceSelection::ProviderConnections
++                )
++                .is_err());
++        }
++    }
++}

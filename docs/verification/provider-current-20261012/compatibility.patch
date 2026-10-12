@@ -1,0 +1,136 @@
+--- a/crates/runner/src/build_compatibility.rs
++++ b/crates/runner/src/build_compatibility.rs
+@@ -102,7 +102,7 @@
+             && data.request_claim_readers & (1 << 1) != 0
+             && data.canonical_chat_evidence_readers & !6 == 0
+             && data.canonical_chat_evidence_readers & (1 << 1) != 0
+-            && data.conversation_admission_readers & !6 == 0
++            && data.conversation_admission_readers & !30 == 0
+             && data.conversation_admission_readers & (1 << 1) != 0
+     );
+     // The ordinary-history consumer cutover is not yet qualified. Presence of
+--- a/crates/orchestrator/src/release_update/compatibility.rs
++++ b/crates/orchestrator/src/release_update/compatibility.rs
+@@ -51,7 +51,7 @@
+     /// Absent before V3. Schema or other evidence readers never imply support.
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub recognized_canonical_chat_evidence_formats: Option<Vec<u32>>,
+-    /// Absent before V4. Older admission cannot enforce per-item memory controls.
++    /// Absent before V4. Reader bits independently cover memory and provider-current admission combinations.
+     #[serde(default, skip_serializing_if = "Option::is_none")]
+     pub recognized_conversation_admission_formats: Option<Vec<u32>>,
+     pub ordinary_activation_supported: bool,
+@@ -179,7 +179,7 @@
+                         && (claims & 2 == 0 || claims & !6 != 0))
+                     || ((current || canonical_evidence)
+                         && (canonical & 2 == 0 || canonical & !6 != 0))
+-                    || (current && (admission & 2 == 0 || admission & !6 != 0))
++                    || (current && (admission & 2 == 0 || admission & !30 != 0))
+             }
+             Kind::Helper => {
+                 min != 0
+--- a/scripts/release-compatibility.mjs
++++ b/scripts/release-compatibility.mjs
+@@ -20,7 +20,7 @@
+   const canonical = current || canonicalEvidence ? bytes.readBigUInt64LE(97) : 0n;
+   if (kind === 'application' ? (current || canonicalEvidence) && ((canonical & 2n) === 0n || (canonical & ~6n) !== 0n) : canonical !== 0n) throw bad();
+   const admission = current ? bytes.readBigUInt64LE(105) : 0n;
+-  if (kind === 'application' ? current && ((admission & 2n) === 0n || (admission & ~6n) !== 0n) : admission !== 0n) throw bad();
++  if (kind === 'application' ? current && ((admission & 2n) === 0n || (admission & ~30n) !== 0n) : admission !== 0n) throw bad();
+   const text = bytes.subarray(41, 41 + count).toString('utf8');
+   if (!/^(0|[1-9][0-9]{0,9})\.(0|[1-9][0-9]{0,9})\.(0|[1-9][0-9]{0,9})$/.test(text)) throw bad();
+   const [major, minor, patch] = text.split('.').map(Number);
+--- a/crates/orchestrator/src/release_update/compatibility_tests.rs
++++ b/crates/orchestrator/src/release_update/compatibility_tests.rs
+@@ -71,7 +71,7 @@
+     );
+     assert_eq!(
+         app.recognized_conversation_admission_formats,
+-        Some(vec![1, 2])
++        Some(vec![1, 2, 3, 4])
+     );
+     assert_eq!(app.build_uuid, "01".repeat(16));
+     let helper = parse_bytes(&fixture(Kind::Helper), Kind::Helper).unwrap();
+@@ -370,3 +370,33 @@
+     wide(&mut helper, 361, 2);
+     assert!(parse_bytes(&helper, Kind::Helper).is_err());
+ }
++
++#[test]
++fn provider_current_admission_combinations_require_explicit_v4_reader_bits() {
++    for (mask, expected) in [
++        (6, vec![1, 2]),
++        (10, vec![1, 3]),
++        (18, vec![1, 4]),
++        (30, vec![1, 2, 3, 4]),
++    ] {
++        let mut app = fixture(Kind::Application);
++        wide(&mut app, 361, mask);
++        let actual = parse_bytes(&app, Kind::Application).unwrap();
++        assert_eq!(
++            actual.recognized_conversation_admission_formats,
++            Some(expected)
++        );
++        assert!(!actual.ordinary_activation_supported);
++        assert!(app[369..384].iter().all(|byte| *byte == 0));
++    }
++    for mask in [32, 34, 62] {
++        let mut app = fixture(Kind::Application);
++        wide(&mut app, 361, mask);
++        assert!(parse_bytes(&app, Kind::Application).is_err());
++    }
++    for mask in [10, 18, 30] {
++        let mut helper = fixture(Kind::Helper);
++        wide(&mut helper, 361, mask);
++        assert!(parse_bytes(&helper, Kind::Helper).is_err());
++    }
++}
+--- a/scripts/release-compatibility.test.mjs
++++ b/scripts/release-compatibility.test.mjs
+@@ -146,3 +146,19 @@
+   }
+   const helper = fixture('helper'); helper.writeBigUInt64LE(2n, 361); await assert.rejects(parse(helper, 'helper'));
+ });
++
++test('provider-current combinations require explicit V4 application reader bits', async () => {
++  for (const [mask, expected] of [[6n, [1, 2]], [10n, [1, 3]], [18n, [1, 4]], [30n, [1, 2, 3, 4]]]) {
++    const bytes = fixture('application'); bytes.writeBigUInt64LE(mask, 361);
++    const actual = await parse(bytes);
++    assert.deepEqual(actual.recognizedConversationAdmissionFormats, expected);
++    assert.equal(actual.ordinaryActivationSupported, false);
++    assert.ok(bytes.subarray(369, 384).every(value => value === 0));
++  }
++  for (const mask of [32n, 34n, 62n]) {
++    const bytes = fixture('application'); bytes.writeBigUInt64LE(mask, 361); await assert.rejects(parse(bytes));
++  }
++  for (const mask of [10n, 18n, 30n]) {
++    const bytes = fixture('helper'); bytes.writeBigUInt64LE(mask, 361); await assert.rejects(parse(bytes, 'helper'));
++  }
++});
+--- a/crates/orchestrator/src/release_update/install_inputs_tests.rs
++++ b/crates/orchestrator/src/release_update/install_inputs_tests.rs
+@@ -302,3 +302,24 @@
+         assert!(blockers(&source, Some(&current), Some(&current), contract(), 7).contains(&denied));
+     }
+ }
++
++#[test]
++fn provider_current_and_combined_backup_formats_reject_older_candidate_or_rollback() {
++    let summary = summary();
++    let mut older = caps();
++    older.application.recognized_conversation_admission_formats = Some(vec![1, 2]);
++    let mut current = older.clone();
++    current
++        .application
++        .recognized_conversation_admission_formats = Some(vec![1, 2, 3, 4]);
++    let mut source = formats(&summary);
++    let denied = InstallInputCompatibilityBlocker::ConversationAdmissionFormatUnsupported;
++    for format in [3, 4] {
++        source.conversation_admission = Some(format);
++        assert!(blockers(&source, Some(&older), Some(&current), contract(), 7).contains(&denied));
++        assert!(blockers(&source, Some(&current), Some(&older), contract(), 7).contains(&denied));
++        assert!(blockers(&source, Some(&current), Some(&current), contract(), 7).is_empty());
++    }
++    source.conversation_admission = Some(5);
++    assert!(blockers(&source, Some(&current), Some(&current), contract(), 7).contains(&denied));
++}

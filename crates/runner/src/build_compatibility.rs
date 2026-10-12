@@ -103,7 +103,7 @@ pub const fn application_stamp(version: &str, data: DataFormats) -> [u8; STAMP_B
             && data.request_claim_readers & (1 << 1) != 0
             && data.canonical_chat_evidence_readers & !6 == 0
             && data.canonical_chat_evidence_readers & (1 << 1) != 0
-            && data.conversation_admission_readers & !6 == 0
+            && data.conversation_admission_readers & !30 == 0
             && data.conversation_admission_readers & (1 << 1) != 0
     );
     // The ordinary-history consumer cutover is not yet qualified. Presence of

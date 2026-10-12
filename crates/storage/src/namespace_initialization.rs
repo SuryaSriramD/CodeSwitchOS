@@ -13,6 +13,8 @@ const MAX_VALUE: usize = 64 * 1024;
 #[serde(tag = "domain", rename_all = "kebab-case")]
 pub enum NativeNamespaceSelection {
     Admission,
+    /// Application provider bindings; empty state requires the closed native initializer.
+    ProviderConnections,
     ExternalReadGrant {
         project: Uuid,
         connection: Uuid,
@@ -56,6 +58,7 @@ impl NativeNamespaceSelection {
     fn domain(&self) -> &'static str {
         match self {
             Self::Admission => "admission",
+            Self::ProviderConnections => "provider-connections",
             Self::ExternalReadGrant { .. } => "external-read-grant",
             Self::GitHubPublicationGrant { .. } => "github-publication-grant",
             Self::LearningMemoryControl { .. } => "learning-memory-control",
@@ -71,6 +74,7 @@ impl NativeNamespaceSelection {
     fn selected(&self) -> Result<String> {
         match self {
             Self::Admission => Ok("execution.admission.v1".into()),
+            Self::ProviderConnections => Ok("providers.connections.v1".into()),
             Self::LearningReviewScheduler => Ok("learning.review.scheduler.v1".into()),
             Self::LearningReviewSettings { project } | Self::LearningReviewQuota { project } => {
                 if project.is_nil() {
@@ -150,6 +154,9 @@ impl NativeNamespaceSelection {
     fn command(&self, original: Uuid) -> Result<String> {
         Ok(match self {
             Self::Admission => format!("native-admission-bootstrap:v1:{original}"),
+            Self::ProviderConnections => {
+                format!("native-provider-connections-bootstrap:v1:{original}")
+            }
             Self::LearningMemoryControl { .. } => format!("learning-memory-control:v1:{original}"),
             Self::ExternalReadGrant { .. } => format!("external-grant:v1:{original}:record:1"),
             Self::GitHubPublicationGrant { .. } => {
@@ -166,7 +173,7 @@ impl NativeNamespaceSelection {
     }
     fn attribution(&self) -> InventoryAttribution {
         match self {
-            Self::Admission | Self::LearningReviewScheduler => app(),
+            Self::Admission | Self::ProviderConnections | Self::LearningReviewScheduler => app(),
             Self::ExternalReadGrant { project, .. }
             | Self::GitHubPublicationGrant { project, .. }
             | Self::LearningMemoryControl { project, .. }
@@ -282,9 +289,12 @@ pub(crate) fn check_reserved(
 ) -> Result<()> {
     let selected = key.starts_with(PREFIX)
         || key == memory_activation::KEY
-        || updates
-            .iter()
-            .any(|u| u.key.starts_with(PREFIX) || u.key == memory_activation::KEY);
+        || key == provider_connections::KEY
+        || updates.iter().any(|u| {
+            u.key.starts_with(PREFIX)
+                || u.key == memory_activation::KEY
+                || u.key == provider_connections::KEY
+        });
     if selected != permit.is_some() || permit.is_some_and(|p| p.fingerprint != fingerprint) {
         return Err(Error::InvalidInput);
     }
@@ -419,7 +429,24 @@ impl Store {
         guards: &[ProjectionGuard],
         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
     ) -> Result<NativeNamespaceReceipt> {
+        self.initialize_native_namespace_with_provider(gate, run, value, guards, None, observer)
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn initialize_native_namespace_with_provider(
+        &self,
+        gate: &DispatchGuard<'_>,
+        run: &mut NativeNamespaceCensus,
+        value: &Value,
+        guards: &[ProjectionGuard],
+        provider: Option<provider_connections::Authority>,
+        observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+    ) -> Result<NativeNamespaceReceipt> {
         self.validate_dispatch_guard(gate)?;
+        if matches!(run.selection, NativeNamespaceSelection::ProviderConnections)
+            != provider.is_some()
+        {
+            return Err(Error::InvalidInput);
+        }
         if run.interrupted || run.consumed || run.instance != self.archive_instance {
             return Err(Error::InvalidInput);
         }
@@ -444,6 +471,9 @@ impl Store {
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
         if stamp(&tx)? != run.stamp {
             return Err(Error::IntegrityFailed);
+        }
+        if let Some(authority) = &provider {
+            authority.validate_initialization(&tx, &self.key, run, value)?;
         }
         let selected = run.selection.selected()?;
         let control = run.selection.bootstrap()?;
@@ -520,6 +550,11 @@ impl Store {
             let control = serde_json::from_value(value.clone())?;
             memory_activation::publish(&tx, &self.key, &control, observer)?;
         }
+        if let Some(authority) = &provider {
+            provider_connections::publish(
+                &tx, &self.key, &command, 1, value, guards, authority, observer,
+            )?;
+        }
         budget.charge(0)?;
         observer(observation::CommitBoundary::BeforeCommit)?;
         tx.commit()?;
@@ -576,6 +611,7 @@ fn valid_rights(selection: &NativeNamespaceSelection, value: Option<&Value>) -> 
             &["draftPullRequest", "newBranch"]
         }
         NativeNamespaceSelection::Admission
+        | NativeNamespaceSelection::ProviderConnections
         | NativeNamespaceSelection::LearningMemoryControl { .. }
         | NativeNamespaceSelection::CanonicalChatEvidence { .. }
         | NativeNamespaceSelection::LearningEvaluation { .. }
@@ -834,3 +870,6 @@ pub(crate) mod memory;
 
 #[path = "namespace_memory_activation.rs"]
 pub(crate) mod memory_activation;
+
+#[path = "namespace_provider_connections.rs"]
+pub(crate) mod provider_connections;

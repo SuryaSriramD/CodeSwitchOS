@@ -30,6 +30,8 @@ pub use namespace_initialization::memory::{
     learning_memory_next_state, NativeMemoryCandidate, NativeMemoryControlRecord,
     NativeMemoryOperation, NativeMemoryStage, NativeMemoryState, NativeMemoryStatus,
 };
+#[cfg(unix)]
+pub use namespace_initialization::provider_connections::fresh::FreshProviderConnectionsBootstrap;
 pub use namespace_initialization::{
     NativeNamespaceCensus, NativeNamespaceProgress, NativeNamespaceReceipt,
     NativeNamespaceSelection,
@@ -148,7 +150,7 @@ pub const DIRECT_CHAT_JOURNAL_ACTIVATED_FORMAT: i64 = 3;
 pub const SUPPORTED_DIRECT_CHAT_JOURNAL_FORMATS: u64 = (1 << 2) | (1 << 3);
 /// Bit N declares the actual native admission format reader. Format 2 requires
 /// its protected first memory-control activation; the bit grants no execution.
-pub const SUPPORTED_CONVERSATION_ADMISSION_FORMATS: u64 = (1 << 1) | (1 << 2);
+pub const SUPPORTED_CONVERSATION_ADMISSION_FORMATS: u64 = (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4);
 const MAX_PAGE_SIZE: usize = 1_000;
 const MAX_COMMIT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_DEPENDENT_PROJECTIONS: usize = 64;
@@ -1115,6 +1117,7 @@ fn verify_schema(connection: &Connection, key: &[u8; 32]) -> Result<()> {
                 .optional()?;
             if format == "conversation_admission" && found >= 9 {
                 namespace_initialization::memory_activation::verify(connection, key)?;
+                namespace_initialization::provider_connections::verify(connection, key)?;
             } else if version != Some(1) {
                 return Err(Error::IntegrityFailed);
             }

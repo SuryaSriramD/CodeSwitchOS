@@ -1,0 +1,13 @@
+{
+  "status": "source-integrated-native-not-run",
+  "storageSourcePatchSha256": "cb37159dcd84fc02a64dc73729f08f5bbea7d062decde8602d911e351348eb13",
+  "schema": 9,
+  "admissionFormats": {
+    "1": "neither",
+    "2": "memory",
+    "3": "provider-current",
+    "4": "both"
+  },
+  "compatibility": "V4 independent reader bits, prior binaries refuse3/4; helper bits remainzero; no activated ordinary runtime",
+  "qualification": "source-reviewed; new fresh/backup/current regressions await native run"
+}

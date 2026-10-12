@@ -71,7 +71,7 @@ fn passive_fields_bind_actual_native_constants_without_activation() {
     );
     assert_eq!(
         app.recognized_conversation_admission_formats,
-        Some(vec![1, 2])
+        Some(vec![1, 2, 3, 4])
     );
     assert_eq!(app.build_uuid, "01".repeat(16));
     let helper = parse_bytes(&fixture(Kind::Helper), Kind::Helper).unwrap();
@@ -369,4 +369,34 @@ fn memory_admission_requires_v4_and_never_infers_support_from_canonical_evidence
     );
     wide(&mut helper, 361, 2);
     assert!(parse_bytes(&helper, Kind::Helper).is_err());
+}
+
+#[test]
+fn provider_current_admission_combinations_require_explicit_v4_reader_bits() {
+    for (mask, expected) in [
+        (6, vec![1, 2]),
+        (10, vec![1, 3]),
+        (18, vec![1, 4]),
+        (30, vec![1, 2, 3, 4]),
+    ] {
+        let mut app = fixture(Kind::Application);
+        wide(&mut app, 361, mask);
+        let actual = parse_bytes(&app, Kind::Application).unwrap();
+        assert_eq!(
+            actual.recognized_conversation_admission_formats,
+            Some(expected)
+        );
+        assert!(!actual.ordinary_activation_supported);
+        assert!(app[369..384].iter().all(|byte| *byte == 0));
+    }
+    for mask in [32, 34, 62] {
+        let mut app = fixture(Kind::Application);
+        wide(&mut app, 361, mask);
+        assert!(parse_bytes(&app, Kind::Application).is_err());
+    }
+    for mask in [10, 18, 30] {
+        let mut helper = fixture(Kind::Helper);
+        wide(&mut helper, 361, mask);
+        assert!(parse_bytes(&helper, Kind::Helper).is_err());
+    }
 }

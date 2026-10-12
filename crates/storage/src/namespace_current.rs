@@ -78,6 +78,25 @@ fn candidate(
         namespace::authenticate_selected(c, key, selected, &projection, &original, charge)?;
     authenticate_version_companion(c, key, selected, &projection, &original, charge)?;
     authenticate_reviewer_selection(c, selection, selected, &projection, charge)?;
+    if matches!(selection, NativeNamespaceSelection::ProviderConnections) {
+        charge(1024)?;
+        if binding.primary != selected
+            || inventory::projection_revision_with_ownership_in(c, selected)?
+                != Some((projection.revision, selection.attribution().ownership))
+            || projection
+                .value
+                .pointer("/registry/revision")
+                .and_then(Value::as_u64)
+                != Some(projection.revision)
+            || !projection
+                .value
+                .pointer("/registry/connections")
+                .is_some_and(Value::is_array)
+        {
+            return Err(Error::IntegrityFailed);
+        }
+    }
+
     if let NativeNamespaceSelection::CanonicalChatEvidence {
         project,
         conversation,
@@ -425,6 +444,42 @@ impl Store {
         }
         charge(0)?;
         Ok(projection)
+    }
+    /// Closed source binding for the provider compatibility transaction. Only
+    /// an already completed protected-current cache can supply this digest.
+    pub(super) fn provider_connections_source_in(
+        &self,
+        c: &Connection,
+        charge: &mut impl FnMut(usize) -> Result<()>,
+    ) -> Result<(Projection, String, String)> {
+        let projection = self.require_native_namespace_current_in(
+            c,
+            NativeNamespaceSelection::ProviderConnections,
+            charge,
+        )?;
+        let cache = self
+            .namespace_current
+            .lock()
+            .map_err(|_| Error::LockPoisoned)?;
+        let selected = NativeNamespaceSelection::ProviderConnections.selected()?;
+        let binding = cache.entries.get(&selected).ok_or(Error::IntegrityFailed)?;
+        let cut = cache.cut.as_ref().ok_or(Error::IntegrityFailed)?;
+        if cache.stamp != Some(stamp(c)?) {
+            return Err(Error::IntegrityFailed);
+        }
+        let bytes = serde_json::to_vec(&(
+            "CodeSwitchOS/provider-current-source/v1",
+            cut,
+            (
+                &binding.primary,
+                &binding.original,
+                binding.sequence,
+                binding.revision,
+                &binding.digest,
+            ),
+        ))?;
+        charge(bytes.len())?;
+        Ok((projection, binding.original.clone(), hash(&bytes)))
     }
     /// Notification belongs only to the complete Store-owned native transaction.
     /// It cannot seed a proof, interpret a public row as current, or recover an
