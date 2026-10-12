@@ -331,3 +331,76 @@ pub(crate) fn revoke_github_publication_consent(
 ) -> Result<crate::native_activity::github_publication_grant::View, String> {
     crate::native_activity::github_publication_grant::revoke(&state.native_activity, original)
 }
+
+#[tauri::command]
+pub(crate) fn prepare_github_publication_workflow(
+    state: State<'_, DesktopState>,
+    request: crate::native_activity::github_publication_workflow::Selection,
+) -> Result<crate::native_activity::github_publication_workflow::View, String> {
+    crate::native_activity::github_publication_workflow::prepare(&state.native_activity, request)
+}
+#[tauri::command]
+pub(crate) fn github_publication_workflow_status(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<crate::native_activity::github_publication_workflow::View, String> {
+    crate::native_activity::github_publication_workflow::status(&state.native_activity, original)
+}
+#[tauri::command]
+pub(crate) fn get_github_publication_workflows(
+    state: State<'_, DesktopState>,
+) -> Result<Vec<crate::native_activity::github_publication_workflow::View>, String> {
+    crate::native_activity::github_publication_workflow::list(&state.native_activity)
+}
+#[tauri::command]
+pub(crate) fn approve_github_publication_content(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+    digest: String,
+) -> Result<crate::native_activity::github_publication_workflow::View, String> {
+    crate::native_activity::github_publication_workflow::approve(
+        &state.native_activity,
+        original,
+        digest,
+    )
+}
+#[tauri::command]
+pub(crate) fn activate_github_publication_workflow(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<crate::native_activity::github_publication_workflow::View, String> {
+    crate::native_activity::github_publication_workflow::activate(&state.native_activity, original)
+}
+#[tauri::command]
+pub(crate) fn cancel_github_publication_workflow(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<(), String> {
+    crate::native_activity::github_publication_workflow::stop(&state.native_activity, original)
+}
+#[tauri::command]
+pub(crate) fn prepare_github_publication_action(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+    after: Option<Uuid>,
+    reconciliation: bool,
+) -> Result<crate::native_activity::github_publication_workflow::View, String> {
+    crate::native_activity::github_publication_workflow::prepare_action(
+        &state.native_activity,
+        original,
+        after,
+        reconciliation,
+    )
+}
+#[tauri::command]
+pub(crate) fn submit_github_publication_action(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+    action: Uuid,
+) -> Result<crate::native_activity::github_publication_workflow::View, String> {
+    crate::native_activity::github_publication_workflow::submit_action(
+        &state.native_activity,
+        original,
+        action,
+    )
+}

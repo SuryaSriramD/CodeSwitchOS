@@ -28,6 +28,10 @@ pub(crate) enum Scope {
         original: Uuid,
         project: Uuid,
     },
+    GithubPublicationWorkflow {
+        original: Uuid,
+        project: Uuid,
+    },
     GithubPublicationGrant {
         original: Uuid,
         project: Uuid,
@@ -154,6 +158,10 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (
+                Self::GithubPublicationWorkflow { original, project },
+                Family::GithubPublicationWorkflow,
+            ) => !original.is_nil() && !project.is_nil(),
             (
                 Self::GithubPublicationGrant { original, project },
                 Family::GithubPublicationGrant,
@@ -480,6 +488,16 @@ impl Resources {
         let mut resources = self.external_consent(original, project)?;
         Arc::get_mut(&mut resources).ok_or(UNAVAILABLE)?._scope =
             Scope::ExternalBroker { original, project };
+        Ok(resources)
+    }
+    pub(super) fn github_publication_workflow(
+        &self,
+        original: Uuid,
+        project: Uuid,
+    ) -> Result<Arc<Self>> {
+        let mut resources = self.external_consent(original, project)?;
+        Arc::get_mut(&mut resources).ok_or(UNAVAILABLE)?._scope =
+            Scope::GithubPublicationWorkflow { original, project };
         Ok(resources)
     }
     pub(super) fn github_publication_consent(

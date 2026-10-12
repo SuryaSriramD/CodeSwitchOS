@@ -563,3 +563,45 @@ impl Task {
 #[cfg(test)]
 #[path = "native_activity_github_publication_grant_tests.rs"]
 mod tests;
+
+impl Task {
+    pub(super) fn workflow_resources(
+        &self,
+        original: Uuid,
+    ) -> Result<(Uuid, Weak<Mutex<DesktopRuntime>>, Arc<Resources>)> {
+        Ok((
+            self.project,
+            self.runtime.clone(),
+            self.resources
+                .github_publication_workflow(original, self.project)?,
+        ))
+    }
+    pub(super) fn validate_publication_sources(
+        &self,
+        runtime: &DesktopRuntime,
+        inner: &Inner,
+    ) -> Result<()> {
+        self.validate(runtime, inner)?;
+        if self.phase.load(Ordering::Acquire) != Phase::Approved as u8
+            || !self.original_commit_observed.load(Ordering::Acquire)
+            || self.original_revocation_observed.load(Ordering::Acquire)
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(())
+    }
+    pub(super) fn prepare_publication_workflow(&self, activity:&NativeActivity,runtime:&DesktopRuntime,preview:Uuid,check:codeswitch_orchestrator::integration_check_evidence::NativeCheckEvidenceRef,stop:codeswitch_workspace::VolumeCancellation)->Result<codeswitch_orchestrator::external_connections::publication_workflow::NativePublicationWorkflow>{
+        {
+            let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+            self.validate_publication_sources(runtime, &inner)?;
+        }
+        let owner = self.owner.lock().map_err(|_| UNAVAILABLE)?;
+        let result=codeswitch_orchestrator::external_connections::publication_workflow::NativePublicationWorkflow::prepare(owner.grant.as_ref().ok_or(UNAVAILABLE)?,preview,check,self.resources.blobs(),stop).map_err(|_|UNAVAILABLE)?;
+        let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+        self.validate_publication_sources(runtime, &inner)?;
+        Ok(result)
+    }
+    pub(super) fn retain_publication_transport(&self,workflow:codeswitch_orchestrator::external_connections::publication_workflow::NativePublicationWorkflow)->Result<Arc<codeswitch_orchestrator::external_connections::publication_workflow::PublicationHttpOwner>>{
+        self.setup.retain_publication_transport(workflow)
+    }
+}

@@ -413,3 +413,10 @@ impl Task {
 #[cfg(test)]
 #[path = "native_activity_github_publication_credential_tests.rs"]
 mod tests;
+
+impl Task {
+    pub(super) fn retain_publication_transport(&self,workflow:codeswitch_orchestrator::external_connections::publication_workflow::NativePublicationWorkflow)->Result<Arc<codeswitch_orchestrator::external_connections::publication_workflow::PublicationHttpOwner>>{
+        let mut setup = self.setup.lock().map_err(|_| UNAVAILABLE)?;
+        codeswitch_orchestrator::external_connections::publication_workflow::PublicationHttpOwner::retain(workflow,&mut setup).map_err(|_|UNAVAILABLE.into())
+    }
+}

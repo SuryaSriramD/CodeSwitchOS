@@ -75,6 +75,8 @@ pub(crate) mod external_history;
 pub(crate) mod external_publication;
 #[path = "native_activity_learning_review.rs"]
 pub(crate) mod learning_review;
+#[path = "native_activity_github_publication_workflow.rs"]
+pub(crate) mod github_publication_workflow;
 
 const LIMIT: usize = 4096;
 const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
@@ -89,6 +91,7 @@ pub(crate) enum Family {
     ExternalCredentialSetup,
     GithubPublicationCredential,
     GithubPublicationGrant,
+    GithubPublicationWorkflow,
     ExternalProjectGrant,
     CandidateRead,
     CandidateCreate,
@@ -148,6 +151,7 @@ struct Inner {
     external_history_retired: std::collections::VecDeque<external_history::View>,
     external_broker_tasks: BTreeMap<Uuid, Arc<external_broker::Task>>,
     external_grant_tasks: BTreeMap<Uuid, Arc<external_grant::Task>>,
+    github_publication_workflow_tasks: BTreeMap<Uuid, Arc<github_publication_workflow::Task>>,
     github_publication_grant_tasks: BTreeMap<Uuid, Arc<github_publication_grant::Task>>,
     external_credential_tasks: BTreeMap<Uuid, Arc<external_credential::Task>>,
     github_publication_credential_tasks: BTreeMap<Uuid, Arc<github_publication_credential::Task>>,
@@ -186,6 +190,8 @@ pub(crate) struct NativeActivity {
     external_history_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     external_broker_controls:
         Mutex<BTreeMap<Uuid, codeswitch_orchestrator::external_connections::broker::BrokerStop>>,
+    github_publication_workflow_controls:
+        Mutex<BTreeMap<Uuid, github_publication_workflow::Control>>,
     github_publication_grant_controls: Mutex<
         BTreeMap<Uuid, codeswitch_orchestrator::external_connections::publication_grant::GrantStop>,
     >,
@@ -236,6 +242,7 @@ impl NativeActivity {
             external_history_controls: Mutex::new(BTreeMap::new()),
             external_broker_controls: Mutex::new(BTreeMap::new()),
             external_grant_controls: Mutex::new(BTreeMap::new()),
+            github_publication_workflow_controls: Mutex::new(BTreeMap::new()),
             github_publication_grant_controls: Mutex::new(BTreeMap::new()),
             external_credential_controls: Mutex::new(BTreeMap::new()),
             github_publication_credential_controls: Mutex::new(BTreeMap::new()),
@@ -247,6 +254,7 @@ impl NativeActivity {
                 external_history_retired: std::collections::VecDeque::new(),
                 external_broker_tasks: BTreeMap::new(),
                 external_grant_tasks: BTreeMap::new(),
+                github_publication_workflow_tasks: BTreeMap::new(),
                 github_publication_grant_tasks: BTreeMap::new(),
                 external_credential_tasks: BTreeMap::new(),
                 github_publication_credential_tasks: BTreeMap::new(),

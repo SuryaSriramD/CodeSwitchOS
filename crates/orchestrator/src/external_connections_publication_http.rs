@@ -479,6 +479,9 @@ pub struct NativePublicationSubmission<'a> {
     peer: SocketAddr,
 }
 impl NativePublicationDispatch {
+    pub fn belongs_to(&self, owner: &PublicationHttpOwner) -> bool {
+        std::ptr::eq(self.owner.as_ref(), owner)
+    }
     pub fn original(&self) -> Uuid {
         self.slot.original
     }
