@@ -48,6 +48,16 @@ describe("saved worker qualification", () => {
     expect(screen.getByText(/Provider execution remains unavailable/)).toBeInTheDocument();
     expect(screen.getByText(/sequence 3, revision 1/)).toBeInTheDocument();
   });
+  it("reports unproven historical ownership without enabling execution", async () => {
+    const api = fixture(); const result = page(); const item = evidence();
+    item.sources[0]!.projectOwnershipAuthenticated = false;
+    item.issues.push("unprovenLegacyOwnership"); result.items = [item]; result.scannedRecords = 1;
+    api.getWorkerQualification.mockResolvedValue(result);
+    render(<WorkerQualification api={api} jobId={jobId} jobRevision={2} />); await read();
+    expect(screen.getByText("Historical project ownership is unproven")).toBeInTheDocument();
+    expect(screen.getByText(/Provider execution remains unavailable/)).toBeInTheDocument();
+    expect(api.prepareWorkerTurn).not.toHaveBeenCalled();
+  });
   it("keeps partial empty scans distinct from complete absence and paginates explicitly", async () => {
     const api = fixture(); const first = page(); first.scannedRecords = 64; first.nextCursor = "opaque-next";
     api.getWorkerQualification.mockResolvedValueOnce(first).mockImplementationOnce(async input => {

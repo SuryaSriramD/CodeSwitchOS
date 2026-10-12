@@ -20,7 +20,9 @@ use codeswitch_providers::{
     qualification::{measure_launch_files, verify_file_identity},
     ChargeExposure, ConnectionAuthMode, ProviderKind,
 };
-use codeswitch_storage::{NewEvent, ProjectionGuard, Store};
+use codeswitch_storage::{
+    CommitInventory, InventoryAttribution, InventoryOwnership, NewEvent, ProjectionGuard, Store,
+};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
@@ -137,6 +139,7 @@ pub struct QualificationSource {
     pub event_sequence: u64,
     pub revision: u64,
     pub event_digest: String,
+    pub project_ownership_authenticated: bool,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -149,6 +152,7 @@ pub enum QualificationIssue {
     FilesChanged,
     ScopeChanged,
     MissingNativeEvidence,
+    UnprovenLegacyOwnership,
 }
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -335,14 +339,16 @@ impl<'a> QualificationService<'a> {
         record.binding.working_directory.verify()?;
         guards.push(execution);
         self.store
-            .commit_guarded_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 &gate,
                 &key(record.id),
                 0,
                 &record.command_id,
                 &value(record)?,
                 &[event(record)?],
+                &[],
                 &guards,
+                &qualification_inventory(record.binding.project_id),
             )
             .map_err(persist)?;
         drop(gate);
@@ -384,14 +390,16 @@ impl<'a> QualificationService<'a> {
         record.revoked = true;
         record.revocation_command = Some(command_id.into());
         self.store
-            .commit_guarded_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 &gate,
                 &key(id),
                 expected_revision,
                 command_id,
                 &value(&record)?,
                 &[event(&record)?],
+                &[],
                 &[execution],
+                &qualification_inventory(record.binding.project_id),
             )
             .map_err(persist)?;
         drop(gate);
@@ -636,6 +644,12 @@ impl<'a> QualificationService<'a> {
         if record.provenance == QualificationProvenance::Synthetic {
             issues.push(QualificationIssue::Synthetic);
         }
+        if sources
+            .iter()
+            .any(|source| !source.project_ownership_authenticated)
+        {
+            issues.push(QualificationIssue::UnprovenLegacyOwnership);
+        }
         let registry = connections::load_registry(self.store)?;
         if !connection_matches(&registry, &record.binding.connection) {
             issues.push(QualificationIssue::AccountChanged);
@@ -742,9 +756,16 @@ impl<'a> QualificationService<'a> {
     ) -> Result<QualificationSource> {
         let proof = self
             .store
-            .load_command_evidence(&key(record.id), command)
+            .read_native_qualification_original(
+                record.binding.project_id,
+                record.id,
+                command,
+                record.revision,
+            )
             .map_err(persist)?
             .ok_or_else(invalid)?;
+        let project_ownership_authenticated = proof.project_owned;
+        let proof = proof.evidence;
         let expected = event(record)?;
         if proof.result.revision != record.revision
             || proof.projection != value(record)?
@@ -765,6 +786,7 @@ impl<'a> QualificationService<'a> {
             event_sequence: source.sequence,
             revision: record.revision,
             event_digest: digest(source)?,
+            project_ownership_authenticated,
         })
     }
 }
@@ -1020,6 +1042,21 @@ fn invalid() -> Error {
 }
 fn denied(message: &str) -> Error {
     Error::Permission(message.into())
+}
+
+// The event's historical scope remains byte-stable; its complete payload is
+// bound to exactly this project, independently of that scope label.
+fn qualification_inventory(project: Uuid) -> CommitInventory {
+    let owned = InventoryAttribution {
+        ownership: InventoryOwnership::project(project.to_string()),
+        resources: vec![],
+    };
+    CommitInventory {
+        primary: owned.clone(),
+        command: owned.clone(),
+        events: vec![owned],
+        companions: Default::default(),
+    }
 }
 
 #[cfg(test)]
