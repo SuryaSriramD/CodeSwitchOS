@@ -131,7 +131,7 @@ impl SessionControl {
         let _latch = self.0.released.lock().unwrap_or_else(|p| p.into_inner());
         self.0.startup_wake.notify_all();
     }
-    fn wait_for_release(&self) -> bool {
+    pub(super) fn wait_for_release(&self) -> bool {
         let mut released = self.0.released.lock().unwrap_or_else(|p| p.into_inner());
         while !*released && !self.cancelled() {
             released = self
@@ -142,7 +142,7 @@ impl SessionControl {
         }
         *released && !self.cancelled()
     }
-    fn release_original(&self) -> Result<()> {
+    pub(super) fn release_original(&self) -> Result<()> {
         let mut released = self.0.released.lock().map_err(persistence)?;
         if *released || self.cancelled() {
             return Err(unavailable());

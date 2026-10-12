@@ -1,0 +1,264 @@
+use super::*;
+use std::{
+    io::{Read, Write},
+    net::TcpListener,
+    sync::atomic::{AtomicUsize, Ordering},
+};
+fn local_client() -> reqwest::Client {
+    reqwest::Client::builder()
+        .tls_backend_preconfigured(tls_configuration().unwrap())
+        .no_proxy()
+        .http1_only()
+        .redirect(reqwest::redirect::Policy::none())
+        .retry(reqwest::retry::never())
+        .pool_max_idle_per_host(0)
+        .connect_timeout(Duration::from_secs(2))
+        .timeout(Duration::from_secs(2))
+        .build()
+        .unwrap()
+}
+fn server(response: Vec<u8>) -> (SocketAddr, JoinHandle<()>, Arc<AtomicUsize>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = listener.local_addr().unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let count = Arc::new(AtomicUsize::new(0));
+    let observed = Arc::clone(&count);
+    let thread = std::thread::spawn(move || {
+        let deadline = Instant::now() + Duration::from_secs(3);
+        loop {
+            match listener.accept() {
+                Ok((mut stream, _)) => {
+                    observed.fetch_add(1, Ordering::SeqCst);
+                    stream
+                        .set_read_timeout(Some(Duration::from_secs(2)))
+                        .unwrap();
+                    stream
+                        .set_write_timeout(Some(Duration::from_secs(2)))
+                        .unwrap();
+                    let mut request = Vec::new();
+                    let mut byte = [0; 1];
+                    while !request.ends_with(b"\r\n\r\n") && request.len() < 16384 {
+                        if stream.read(&mut byte).unwrap_or(0) == 0 {
+                            break;
+                        }
+                        request.push(byte[0]);
+                    }
+                    let _ = stream.write_all(&response);
+                    // This fixture owns exactly one connection. The client must
+                    // not retry redirects, truncation or an uncertain response.
+                    break;
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                    assert!(
+                        Instant::now() < deadline,
+                        "original local HTTP request did not arrive"
+                    );
+                    std::thread::sleep(Duration::from_millis(2));
+                }
+                Err(e) => panic!("owned local listener failed: {e}"),
+            }
+        }
+    });
+    (address, thread, count)
+}
+fn runtime() -> tokio::runtime::Runtime {
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+}
+#[test]
+fn exact_native_rest_routes_do_not_admit_foreign_urls_or_broad_ref_queries() {
+    let (_directory, _service, _core, preview, bundle) = publication::test_workflow_fixture();
+    let plan = publication_rest::freeze(&bundle, &preview).unwrap();
+    let client = local_client();
+    for index in 0..plan.request_count() {
+        let original = plan.request(index).unwrap();
+        let fixed =
+            FixedRequest::from_preview(&preview, &original, PublicationHttpRoute::SubmitNext)
+                .unwrap();
+        assert_eq!(fixed.url.as_str(), format!("{ENDPOINT}{}", original.path()));
+        assert_eq!(fixed.body, original.body());
+        assert_eq!(fixed.method, reqwest::Method::POST);
+        let inspected =
+            FixedRequest::from_preview(&preview, &original, PublicationHttpRoute::InspectOriginal)
+                .unwrap();
+        assert_eq!(inspected.method, reqwest::Method::GET);
+        assert!(inspected.body.is_empty());
+        assert_eq!(inspected.url.host_str(), Some(HOST));
+        match original.kind() {
+            PublicationRestKind::NewBranch => assert!(inspected
+                .url
+                .path()
+                .ends_with(&format!("/git/ref/heads/{}", preview.head_branch))),
+            PublicationRestKind::DraftPullRequest => {
+                let pairs = inspected
+                    .url
+                    .query_pairs()
+                    .collect::<std::collections::BTreeMap<_, _>>();
+                assert_eq!(
+                    pairs.get("head").unwrap(),
+                    &format!("{}:{}", preview.owner, preview.head_branch)
+                );
+                assert_eq!(pairs.get("base").unwrap(), &preview.base_branch);
+                assert_eq!(pairs.get("state").unwrap(), "all");
+                assert_eq!(pairs.len(), 5);
+            }
+            _ => assert!(inspected.url.path().ends_with(original.expected_oid())),
+        }
+    }
+    for url in [
+        "http://api.github.com/repos/o/r",
+        "https://api.github.com:8443/repos/o/r",
+        "https://token@api.github.com/repos/o/r",
+        "https://other.invalid/repos/o/r",
+        "https://api.github.com/repos/o/r#ignored",
+    ] {
+        let fixed = FixedRequest {
+            configuration_digest: "a".repeat(64),
+            method: reqwest::Method::POST,
+            url: url.parse().unwrap(),
+            body: vec![],
+        };
+        assert!(fixed
+            .build(
+                &client,
+                reqwest::header::HeaderValue::from_static("Bearer wire-fixture")
+            )
+            .is_err());
+    }
+}
+#[test]
+fn bounded_complete_original_http_body_and_peer_are_required() {
+    let runtime = runtime();
+    for (response,success) in [
+        (b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}".to_vec(),true),
+        (b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 3\r\nConnection: close\r\n\r\n{}".to_vec(),false),
+        (b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_vec(),false),
+        (b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Type: text/plain\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}".to_vec(),false),
+        (b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Encoding: gzip\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}".to_vec(),false),
+        (b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nLink: <https://other.invalid>; rel=next\r\nContent-Length: 2\r\nConnection: close\r\n\r\n[]".to_vec(),false),
+        (format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",MAX_RESPONSE+1).into_bytes(),false),
+    ] {
+        let (address,thread,count)=server(response);let client=local_client();
+        let request=client.get(format!("http://{address}/original")).build().unwrap();
+        let result=runtime.block_on(exchange(client,request,address));
+        thread.join().unwrap();assert_eq!(count.load(Ordering::SeqCst),1);assert_eq!(result.is_ok(),success);
+    }
+    let (address,thread,_)=server(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}".to_vec());
+    let client = local_client();
+    let request = client
+        .get(format!("http://{address}/original"))
+        .build()
+        .unwrap();
+    assert!(runtime
+        .block_on(exchange(client, request, "127.0.0.2:443".parse().unwrap()))
+        .is_err());
+    thread.join().unwrap();
+}
+#[test]
+fn lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected() {
+    let (address,thread,count)=server(b"HTTP/1.1 201 Created\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}".to_vec());
+    let runtime = runtime();
+    let original = Uuid::new_v4();
+    let approval = Uuid::new_v4();
+    let slot = ExchangeSlot {
+        original: Uuid::new_v4(),
+        state: Mutex::new(ExchangeState::Prepared),
+    };
+    runtime.block_on(async {
+        let make = || {
+            let client = local_client();
+            let request = client
+                .post(format!("http://{address}/original"))
+                .build()
+                .unwrap();
+            ExchangeStart {
+                client,
+                request,
+                peer: address,
+                original,
+                approval,
+                request_digest: "a".repeat(64),
+                route: PublicationResponseRoute::Submission,
+            }
+        };
+        // Simulate a caller losing the returned acknowledgment. The native slot
+        // retains the actual child; no second worker is created to recover it.
+        let _lost_ack = begin_exchange(
+            &mut slot.state.lock().unwrap(),
+            make(),
+            SessionControl::new(),
+        );
+        assert!(begin_exchange(
+            &mut slot.state.lock().unwrap(),
+            make(),
+            SessionControl::new()
+        )
+        .is_err());
+        tokio::time::timeout(Duration::from_secs(3), async {
+            loop {
+                if join_child(&slot).is_ok() {
+                    break;
+                }
+                tokio::time::sleep(Duration::from_millis(2)).await;
+            }
+        })
+        .await
+        .unwrap();
+        join_child(&slot).unwrap();
+    });
+    thread.join().unwrap();
+    assert_eq!(count.load(Ordering::SeqCst), 1);
+    let state = slot.state.lock().unwrap();
+    let ExchangeState::Joined(Some(response)) = &*state else {
+        panic!("original joined response missing")
+    };
+    assert_eq!(response.original, original);
+    assert_eq!(response.approval, approval);
+    assert_eq!(response.status, 201);
+    assert_eq!(response.body, b"{}");
+}
+#[test]
+fn stop_before_dequeue_refuses_first_poll_and_wakes_same_unreleased_thread() {
+    let latch = SessionControl::new();
+    let stop = PublicationStop {
+        control: SessionControl::new(),
+        workflow: VolumeCancellation::default(),
+        startup: Arc::new(Mutex::new(Some((Uuid::new_v4(), latch.clone())))),
+    };
+    let waiter = latch.clone();
+    let thread = std::thread::spawn(move || waiter.wait_for_release());
+    stop.stop();
+    assert!(!thread.join().unwrap());
+    assert!(latch.release_original().is_err());
+    let client = local_client();
+    let request = client.post("http://127.0.0.1:1/never").build().unwrap();
+    let mut state = ExchangeState::Prepared;
+    assert!(begin_exchange(
+        &mut state,
+        ExchangeStart {
+            client,
+            request,
+            peer: "127.0.0.1:1".parse().unwrap(),
+            original: Uuid::new_v4(),
+            approval: Uuid::new_v4(),
+            request_digest: "a".repeat(64),
+            route: PublicationResponseRoute::Submission
+        },
+        stop.control
+    )
+    .is_err());
+    assert!(matches!(state, ExchangeState::Prepared));
+}
+#[test]
+fn production_client_rejects_unqualified_endpoint_before_any_request() {
+    for peer in [
+        "127.0.0.1:443",
+        "192.168.1.1:443",
+        "1.1.1.1:80",
+        "[::1]:443",
+    ] {
+        assert!(client(peer.parse().unwrap()).is_err());
+    }
+}
