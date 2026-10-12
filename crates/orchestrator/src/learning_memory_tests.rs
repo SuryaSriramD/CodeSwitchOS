@@ -143,7 +143,7 @@ fn exact_promoted_memory_controls_keep_evaluation_lineage_and_support_versioned_
     assert!(next.next_before.is_none());
     let after = f.service.active_learning(&f.session, f.project).unwrap();
     assert_eq!(before.revision, after.revision);
-    assert_eq!(before.selected, after.selected);
+    assert!(before.selected == after.selected);
     assert_eq!(after.selected.unwrap().evaluation_id, evaluation.id);
 }
 #[test]
