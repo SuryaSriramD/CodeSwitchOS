@@ -177,6 +177,10 @@ fn missing_changed_extra_reference_and_missing_private_proof_refuse() {
         let f = Fixture::new(0);
         publish(&f, "resource-damaged", "object");
         publish(&f, "resource-tail", "tail");
+        // Obtain the original cut before corruption. New native controls also
+        // authenticate their dependencies and may already refuse a damaged P/Q.
+        let run = begin(&f);
+        let cut = cut(&f, &run);
         match mode {
             0=>f.damage("DELETE FROM data_inventory_references WHERE record_kind='projection' AND record_id=?1","resource-damaged"),
             1=>f.damage("UPDATE data_inventory_references SET reference_json='{}' WHERE record_kind='projection' AND record_id=?1","resource-damaged"),
@@ -185,9 +189,7 @@ fn missing_changed_extra_reference_and_missing_private_proof_refuse() {
             4=>f.damage("DELETE FROM commands WHERE command_id=?1",&format!("execution-continuity:footprint:v1:{}",hex::encode(Sha256::digest(b"resource-damaged")))),
             _=> {let c=f.store.lock().unwrap();c.execute("INSERT INTO data_inventory_references(record_kind,record_id,resource_kind,resource_id,reference_json) VALUES('projection','resource-damaged','managedResource','extra',?1)",[serde_json::to_string(&InventoryResource{kind:InventoryResourceKind::ManagedResource,identity:"extra".into(),bytes:Some(1)}).unwrap()]).unwrap();},
         }
-        let run = begin(&f);
         let before = f.counts();
-        let cut = cut(&f, &run);
         assert!(collect(&f, &run, &cut).is_err());
         assert_eq!(f.counts(), before);
     }

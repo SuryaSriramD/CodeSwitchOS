@@ -19,6 +19,14 @@ fn all(f: &Fixture, run: &mut ArchiveSourceCensusRun) -> Vec<Value> {
         }
         f.step(run).unwrap();
         let page = serde_json::to_value(&run.record.as_ref().unwrap().surface_page).unwrap();
+        facts.extend(
+            page.get("following")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter(|item| item.get("adapter").is_some())
+                .cloned(),
+        );
         if page.get("adapter").is_some() {
             facts.push(page);
         }
@@ -251,7 +259,15 @@ fn typed_page_lost_ack_recovers_original_before_source_loss_and_never_resumes_wr
             surfaces::next(&c, &KEY, &run, &mut b).unwrap().unwrap()
         };
         let page = serde_json::to_value(&candidate.surface_page).unwrap();
-        if page["adapter"]["detail"].get("frozenSource").is_some() {
+        if std::iter::once(&page)
+            .chain(
+                page.get("following")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten(),
+            )
+            .any(|item| item["adapter"]["detail"].get("frozenSource").is_some())
+        {
             selected = true;
             break;
         }
