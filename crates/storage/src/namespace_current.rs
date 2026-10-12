@@ -76,7 +76,74 @@ fn candidate(
         namespace::authenticate_selected(c, key, selected, &projection, &original, &mut |n| {
             b.charge(n)
         })?;
+    authenticate_version_companion(c, key, selected, &projection, &original, b)?;
     Ok(Some((projection, binding)))
+}
+fn authenticate_version_companion(
+    c: &Connection,
+    key: &[u8; 32],
+    selected: &str,
+    projection: &Projection,
+    original: &str,
+    b: &mut Budget,
+) -> Result<()> {
+    let version_key = if let Some(suffix) = selected.strip_prefix("learning-proposal:") {
+        if projection
+            .value
+            .pointer("/request/reference/version")
+            .and_then(Value::as_u64)
+            != Some(projection.revision)
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        format!("learning-version:{suffix}:{}", projection.revision)
+    } else if let Some(suffix) = selected.strip_prefix("project.learning.memory-control.v1.") {
+        if projection.value.get("revision").and_then(Value::as_u64) != Some(projection.revision) {
+            return Err(Error::IntegrityFailed);
+        }
+        format!(
+            "project.learning.memory-control-version.v1.{suffix}.{}",
+            projection.revision
+        )
+    } else {
+        return Ok(());
+    };
+    b.charge(512)?;
+    let length: usize = c
+        .query_row(
+            "SELECT length(CAST(value_json AS BLOB)) FROM projections WHERE projection_key=?1",
+            [&version_key],
+            |r| r.get(0),
+        )
+        .optional()?
+        .ok_or(Error::IntegrityFailed)?;
+    if length > MAX_COMMIT_BYTES {
+        return Err(Error::InvalidInput);
+    }
+    b.charge(length)?;
+    let (revision, bytes): (u64, String) = c.query_row(
+        "SELECT revision,value_json FROM projections WHERE projection_key=?1",
+        [&version_key],
+        |r| Ok((r.get(0)?, bounded_text(r, 1, MAX_COMMIT_BYTES)?)),
+    )?;
+    let companion = Projection {
+        revision,
+        value: serde_json::from_str(&bytes)?,
+    };
+    b.charge(512)?;
+    let origin: String = c.query_row("SELECT origin_command_id FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1", [&version_key], |r| bounded_text(r,0,256)).optional()?.ok_or(Error::IntegrityFailed)?;
+    if revision != 1 || companion.value != projection.value || origin != original {
+        return Err(Error::IntegrityFailed);
+    }
+    original_companion::authenticate(
+        c,
+        key,
+        selected,
+        original,
+        &version_key,
+        &companion,
+        &mut |n| b.charge(n),
+    )
 }
 impl Store {
     /// A public head can be proposed for bounded native inspection, never used

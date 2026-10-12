@@ -1112,3 +1112,253 @@ fn current_cache_follows_committed_lost_ack_and_requires_reproof_after_rollback(
         }
     }
 }
+
+#[test]
+fn memory_control_census_counts_only_its_exact_head_and_version_namespace() {
+    let (_dir, store) = fixture();
+    let project = Uuid::new_v4();
+    let proposal = Uuid::new_v4();
+    let selection = NativeNamespaceSelection::LearningMemoryControl { project, proposal };
+    let before = counts(&store);
+    assert_eq!(
+        census(&store, selection.clone(), Uuid::new_v4())
+            .progress()
+            .unwrap()
+            .namespace_writes,
+        0
+    );
+    assert_eq!(counts(&store), before);
+    for (suffix, count) in [("1", 1), ("malformed", 2)] {
+        // Even a malformed prior version may never imply an unused namespace.
+        // This is a receipt/census fixture, not a fixed control initializer.
+        let version =
+            format!("project.learning.memory-control-version.v1.{project}.{proposal}.{suffix}");
+        let attribution = InventoryAttribution::project(project.to_string());
+        store
+            .commit_with_inventory(
+                &version,
+                0,
+                &format!("memory-version-fixture:{suffix}"),
+                &json!({"revision":1}),
+                &[],
+                &[],
+                &[],
+                &CommitInventory {
+                    primary: attribution.clone(),
+                    command: attribution,
+                    events: vec![],
+                    companions: Default::default(),
+                },
+            )
+            .unwrap();
+        assert_eq!(
+            census(&store, selection.clone(), Uuid::new_v4())
+                .progress()
+                .unwrap()
+                .namespace_writes,
+            count
+        );
+        assert_eq!(
+            census(
+                &store,
+                NativeNamespaceSelection::LearningMemoryControl {
+                    project,
+                    proposal: Uuid::new_v4()
+                },
+                Uuid::new_v4()
+            )
+            .progress()
+            .unwrap()
+            .namespace_writes,
+            0
+        );
+    }
+    let mut occupied = census(&store, selection.clone(), Uuid::new_v4());
+    let gate = store.dispatch_guard().unwrap();
+    assert!(store
+        .initialize_empty_admission_with_dispatch(&gate, &mut occupied, &guards())
+        .is_err());
+    assert!(store
+        .read_native_namespace_initialization_with_dispatch(&gate, selection, Uuid::new_v4())
+        .is_err());
+}
+
+#[test]
+fn memory_control_current_is_exact_and_advances_only_actual_native_head_writes() {
+    let (_dir, store) = fixture();
+    let project = Uuid::new_v4();
+    let proposal = Uuid::new_v4();
+    let selection = NativeNamespaceSelection::LearningMemoryControl { project, proposal };
+    let name = selection.selected().unwrap();
+    let publish = |revision: u64| {
+        let version =
+            format!("project.learning.memory-control-version.v1.{project}.{proposal}.{revision}");
+        let attribution = InventoryAttribution::project(project.to_string());
+        let value = json!({"revision":revision,"disabled":revision == 2});
+        store
+            .commit_with_inventory(
+                &name,
+                revision - 1,
+                &format!("memory-current-fixture:{revision}"),
+                &value,
+                &[],
+                &[ProjectionUpdate {
+                    key: version.clone(),
+                    expected_revision: 0,
+                    value,
+                }],
+                &[],
+                &CommitInventory {
+                    primary: attribution.clone(),
+                    command: attribution.clone(),
+                    events: vec![],
+                    companions: [(version, attribution)].into(),
+                },
+            )
+            .unwrap();
+    };
+    publish(1);
+    assert!(store
+        .read_native_namespace_current(selection.clone())
+        .is_err());
+    let gate = store.dispatch_guard().unwrap();
+    let mut inspection = store
+        .prepare_native_namespace_current_with_dispatch(&gate, selection.clone())
+        .unwrap()
+        .unwrap();
+    let before = counts(&store);
+    for _ in 0..1000 {
+        if inspection.progress().complete {
+            break;
+        }
+        store
+            .advance_native_namespace_current_with_dispatch(&gate, &mut inspection)
+            .unwrap();
+    }
+    assert!(inspection.progress().complete);
+    assert_eq!(counts(&store), before);
+    assert_eq!(
+        store
+            .read_native_namespace_current(selection.clone())
+            .unwrap()
+            .unwrap()
+            .revision,
+        1
+    );
+    drop(gate);
+    publish(2);
+    assert_eq!(
+        store
+            .read_native_namespace_current(selection.clone())
+            .unwrap()
+            .unwrap()
+            .value,
+        json!({"revision":2,"disabled":true})
+    );
+    store
+        .lock()
+        .unwrap()
+        .execute(
+            "UPDATE projections SET value_json=value_json WHERE projection_key=?1",
+            [&name],
+        )
+        .unwrap();
+    assert!(store.read_native_namespace_current(selection).is_err());
+}
+
+#[test]
+fn learning_current_only_selectors_cannot_initialize_and_proposal_requires_its_original_version() {
+    let (_dir, store) = fixture();
+    let project = Uuid::new_v4();
+    let proposal = Uuid::new_v4();
+    let selections = [
+        NativeNamespaceSelection::LearningEvaluation { project },
+        NativeNamespaceSelection::LearningProposal { project, proposal },
+    ];
+    let gate = store.dispatch_guard().unwrap();
+    let before = counts(&store);
+    for selection in &selections {
+        assert!(store
+            .begin_native_namespace_census_with_dispatch(&gate, selection.clone(), Uuid::new_v4())
+            .is_err());
+        assert!(store
+            .read_native_namespace_initialization_with_dispatch(
+                &gate,
+                selection.clone(),
+                Uuid::new_v4()
+            )
+            .is_err());
+        assert!(store
+            .prepare_native_namespace_current_with_dispatch(&gate, selection.clone())
+            .unwrap()
+            .is_none());
+    }
+    assert_eq!(counts(&store), before);
+    drop(gate);
+    let selected = &selections[1];
+    let head = selected.selected().unwrap();
+    let version = format!("learning-version:{project}:{proposal}:1");
+    // Receipt-only fixture: the domain consumer separately authenticates the
+    // complete native stage/candidate. This exercises exact version custody.
+    let value = json!({"request":{"reference":{"version":1}}});
+    let attribution = InventoryAttribution::project(project.to_string());
+    store
+        .commit_with_inventory(
+            &head,
+            0,
+            "learning-current-fixture",
+            &value,
+            &[],
+            &[ProjectionUpdate {
+                key: version.clone(),
+                expected_revision: 0,
+                value: value.clone(),
+            }],
+            &[],
+            &CommitInventory {
+                primary: attribution.clone(),
+                command: attribution.clone(),
+                events: vec![],
+                companions: [(version.clone(), attribution)].into(),
+            },
+        )
+        .unwrap();
+    let gate = store.dispatch_guard().unwrap();
+    let mut inspection = store
+        .prepare_native_namespace_current_with_dispatch(&gate, selected.clone())
+        .unwrap()
+        .unwrap();
+    for _ in 0..1000 {
+        if inspection.progress().complete {
+            break;
+        }
+        store
+            .advance_native_namespace_current_with_dispatch(&gate, &mut inspection)
+            .unwrap();
+    }
+    assert!(inspection.progress().complete);
+    assert_eq!(
+        store
+            .read_native_namespace_current(selected.clone())
+            .unwrap()
+            .unwrap()
+            .value,
+        value
+    );
+    store
+        .lock()
+        .unwrap()
+        .execute(
+            "UPDATE projections SET value_json='{}' WHERE projection_key=?1",
+            [&version],
+        )
+        .unwrap();
+    let before = counts(&store);
+    assert!(store
+        .read_native_namespace_current(selected.clone())
+        .is_err());
+    assert!(store
+        .prepare_native_namespace_current_with_dispatch(&gate, selected.clone())
+        .is_err());
+    assert_eq!(counts(&store), before);
+}
