@@ -16,7 +16,7 @@ export function GithubIssueTask({api, project, session, issue, issueNumber, enab
       <label>Implementation instructions<textarea maxLength={16384} value={instructions} onChange={e=>setInstructions(e.target.value)}/></label>
       <button className="button secondary" disabled={!title.trim() || !instructions.trim() || state.pending} onClick={()=>{void owner.prepare(provider,title,instructions);}}>Prepare local task</button>
     </fieldset>
-    <button className="button secondary" disabled={state.pending} onClick={()=>{void owner.refresh();}}>Refresh retained issue tasks</button>
+    <button className="button secondary" disabled={state.refreshing} onClick={()=>{void owner.refresh();}}>Refresh retained issue tasks</button>
     {state.pending && <button className="button secondary" onClick={()=>{void owner.stop();}}>Stop local preparation</button>}
     {state.failure && <p role="alert">{state.failure}</p>}
     {state.rows.map(row=><article key={row.original} aria-label={`Local issue task ${row.original}`}>
