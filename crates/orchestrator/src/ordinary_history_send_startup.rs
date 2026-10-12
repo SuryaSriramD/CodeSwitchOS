@@ -18,7 +18,10 @@ use codeswitch_providers::{
 use std::collections::VecDeque;
 #[path = "ordinary_history_send_output.rs"]
 mod output;
-pub use output::{NativeOrdinaryOutputBatch, NativeOrdinaryOutputEvidenceProgress};
+pub use output::{
+    NativeOrdinaryOutputBatch, NativeOrdinaryOutputChildSource,
+    NativeOrdinaryOutputEvidenceProgress,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OrdinaryStartupProgress {

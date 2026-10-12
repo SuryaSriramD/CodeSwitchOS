@@ -366,7 +366,10 @@ for line in sys.stdin.buffer:
   if fault=='config':v['config']['chatgpt_base_url']='https://example.invalid'
  elif m=='thread/start':v={'thread':{'id':'native-fixture-thread'},'model':r['params'].get('model'),'reasoningEffort':r['params'].get('config',{}).get('model_reasoning_effort')}
  elif m=='turn/start':
-  os.write(1,line)
+  if fault=='output-children':
+   frames=[{'id':4,'result':{'turn':{'id':'original-native-turn'}}},{'method':'item/completed','params':{'threadId':'native-fixture-thread','turnId':'original-native-turn','item':{'id':'original-item','type':'agentMessage','text':'Exact retained answer'}}}]
+   os.write(1,b''.join(json.dumps(frame).encode()+b'\n' for frame in frames))
+  else:os.write(1,line)
   continue
  else:raise Exception('unexpected input')
  os.write(1,json.dumps({'id':r['id'],'result':v}).encode()+b'\n')
