@@ -12,10 +12,10 @@ pub(crate) mod domain_census;
 mod reviewer;
 pub use reviewer::{ReviewerRequestDomain, ReviewerRequestIdentity, ReviewerRequestInspection};
 
-/// Passive binary compatibility stamp: bit 0 is archive format 1, bit 1 is
-/// format 2. Keep this bound to the versions accepted by `verify_schema`.
+/// Passive binary compatibility stamp: bit N denotes archive format N, as in
+/// the direct-chat journal compatibility mask. Keep this bound to the versions accepted by `verify_schema`.
 /// Typed decoding alone does not enable format-2 opening or restoration.
-pub const SUPPORTED_REQUEST_CLAIM_ARCHIVE_FORMATS: u64 = 1;
+pub const SUPPORTED_REQUEST_CLAIM_ARCHIVE_FORMATS: u64 = 1 << 1;
 
 const ROOT_EVENT: &str = "native.request_claim.root.v1";
 const ROOT_PROJECT: &str = "codeswitch-request-claims";
@@ -1232,7 +1232,7 @@ pub(super) fn verify_schema(c: &Connection) -> Result<()> {
         |r| r.get(0),
     )?;
     let supported = version.is_some_and(|v| {
-        (1..=64).contains(&v) && SUPPORTED_REQUEST_CLAIM_ARCHIVE_FORMATS & (1u64 << (v - 1)) != 0
+        (1..64).contains(&v) && SUPPORTED_REQUEST_CLAIM_ARCHIVE_FORMATS & (1u64 << v) != 0
     });
     if !supported || !head {
         return Err(Error::IntegrityFailed);
