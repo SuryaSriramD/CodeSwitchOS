@@ -10,6 +10,11 @@ export interface PublicationGitDataManifest {
   commits: { oid: string; tree: string; parents: string[]; author: PublicationGitIdentity; committer: PublicationGitIdentity; message: string }[];
   blobCount: number; treeCount: number; objectBytes: number;
 }
+export interface PublicationRestManifest {
+  format: 1; apiVersion: "2022-11-28"; configurationDigest: string; gitDataDigest: string;
+  objectRequests: number; serializedBodyBytes: number; objectRequestsDigest: string;
+  branchRequestDigest: string; pullRequestDigest: string; draftBody: string; digest: string;
+}
 export interface GithubPublicationPreview {
   original: string; project: string; issueAction: string; issueNumber: number; issueEvidenceDigest: string;
   owner: string; repository: string; workingCopy: WorkingCopyBinding;
@@ -20,6 +25,7 @@ export interface GithubPublicationPreview {
   };
   baseBranch: string; headBranch: string; title: string; body: string; contentDigest: string;
   gitData?: PublicationGitDataManifest;
+  restPlan?: PublicationRestManifest;
 }
 export interface GithubPublicationApi {
   prepare(selection: GithubPublicationSelection): Promise<ExternalHistoryReadView>;

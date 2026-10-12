@@ -44,3 +44,6 @@ pub mod publication_grant;
 
 #[path = "external_connections_publication_checks.rs"]
 pub mod publication_checks;
+
+#[path = "external_connections_publication_rest.rs"]
+pub mod publication_rest;

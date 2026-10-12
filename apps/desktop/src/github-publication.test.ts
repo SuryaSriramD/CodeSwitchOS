@@ -77,3 +77,29 @@ describe("exact Git object manifest", () => {
     ]) { const value = withManifest(); change(value); expect(() => parsePublicationPreview(value, project, original)).toThrow(); }
   });
 });
+
+
+describe("frozen publication requests", () => {
+  function frozen() {
+    const value = preview(), who = { name: "Native author", email: "author@example.invalid", timestamp: 1700000000, offsetMinutes: 330 };
+    value.gitData = { format: 1, digest: "a".repeat(64), baseCommit: value.snapshot.baseCommit, commits: [{ oid: value.snapshot.commit, tree: value.snapshot.tree, parents: [value.snapshot.baseCommit], author: who, committer: who, message: "Exact message\n" }], blobCount: 1, treeCount: 1, objectBytes: 512 };
+    value.restPlan = { format: 1, apiVersion: "2022-11-28", configurationDigest: "b".repeat(64), gitDataDigest: value.gitData.digest, objectRequests: 3, serializedBodyBytes: 800, objectRequestsDigest: "c".repeat(64), branchRequestDigest: "d".repeat(64), pullRequestDigest: "e".repeat(64), draftBody: `${value.body}\n\n<!-- CodeSwitchOS publication ${original}; Git Data ${value.gitData.digest} -->`, digest: "f".repeat(64) };
+    return value;
+  }
+  it("accepts exact original object and draft body bindings, retaining old omission", () => {
+    const value = frozen(); expect(parsePublicationPreview(value, project, original)).toEqual(value);
+    expect(parsePublicationPreview(preview(), project, original)).not.toHaveProperty("restPlan");
+  });
+  it("rejects body, object, count, version and field drift", () => {
+    for (const change of [
+      (v: GithubPublicationPreview) => { v.restPlan!.draftBody += "changed"; },
+      (v: GithubPublicationPreview) => { v.restPlan!.gitDataDigest = "b".repeat(64); },
+      (v: GithubPublicationPreview) => { v.restPlan!.objectRequests += 1; },
+      (v: GithubPublicationPreview) => { v.restPlan!.serializedBodyBytes = 96 * 1024 * 1024 + 1; },
+      (v: GithubPublicationPreview) => { Object.assign(v.restPlan!, { apiVersion: "future" }); },
+      (v: GithubPublicationPreview) => { Object.assign(v.restPlan!, { token: "foreign" }); },
+      (v: GithubPublicationPreview) => { delete v.gitData; },
+      (v: GithubPublicationPreview) => { Object.assign(v, { restPlan: null }); },
+    ]) { const value = frozen(); change(value); expect(() => parsePublicationPreview(value, project, original)).toThrow(); }
+  });
+});

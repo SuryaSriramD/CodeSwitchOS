@@ -191,6 +191,7 @@ fn legacy_preview_omits_new_manifest_and_retains_original_digest_bytes() {
     let mut submission = allocation.prepare(&f.service, &f.core).unwrap();
     // Reconstruct the pre-manifest fixed record fixture only; no authority.
     submission.record.preview.git_data = None;
+    submission.record.preview.rest_plan = None;
     submission.record.preview.content_digest = content_digest(&submission.record.preview).unwrap();
     assert!(serde_json::to_value(&submission.record.preview)
         .unwrap()
@@ -205,4 +206,189 @@ fn legacy_preview_omits_new_manifest_and_retains_original_digest_bytes() {
         .unwrap()
         .get("gitData")
         .is_none());
+}
+
+#[test]
+fn frozen_rest_bodies_preserve_native_objects_and_exact_original_draft() {
+    use super::super::publication_rest::{self, PublicationRestKind};
+    use base64::{engine::general_purpose::STANDARD, Engine};
+    let f = Fixture::new(false);
+    let mut allocation = NativePublicationAllocation::new(f.selection.clone()).unwrap();
+    let submission = allocation.prepare(&f.service, &f.core).unwrap();
+    let bundle = submission.capture.materialize_git_data().unwrap();
+    let preview = &submission.record.preview;
+    let plan = publication_rest::freeze(&bundle, preview).unwrap();
+    assert_eq!(preview.rest_plan.as_ref(), Some(plan.manifest()));
+    assert_eq!(plan.request_count(), bundle.objects().len() + 2);
+    let mut total = 0;
+    for (index, object) in bundle.objects().iter().enumerate() {
+        let request = plan.request(index).unwrap();
+        total += request.body().len();
+        let body: Value = serde_json::from_slice(request.body()).unwrap();
+        assert!(request.path().starts_with(&format!(
+            "/repos/{}/{}/git/",
+            preview.owner, preview.repository
+        )));
+        assert_eq!(request.digest().len(), 64);
+        assert!(body.get("token").is_none());
+        use codeswitch_workspace::source_control::PublicationGitObject::*;
+        match object {
+            Blob { oid, bytes } => {
+                assert_eq!(request.kind(), PublicationRestKind::Blob);
+                assert_eq!(request.expected_oid(), oid);
+                assert_eq!(body["encoding"], "base64");
+                assert_eq!(
+                    STANDARD.decode(body["content"].as_str().unwrap()).unwrap(),
+                    *bytes
+                );
+            }
+            Tree { oid, entries } => {
+                assert_eq!(request.kind(), PublicationRestKind::Tree);
+                assert_eq!(request.expected_oid(), oid);
+                assert!(body.get("base_tree").is_none());
+                assert_eq!(body["tree"].as_array().unwrap().len(), entries.len());
+                for (sent, entry) in body["tree"].as_array().unwrap().iter().zip(entries) {
+                    assert_eq!(sent["path"], entry.name);
+                    assert_eq!(sent["sha"], entry.oid);
+                    assert_eq!(sent["mode"], format!("{:06o}", entry.mode));
+                }
+            }
+            Commit(commit) => {
+                assert_eq!(request.kind(), PublicationRestKind::Commit);
+                assert_eq!(request.expected_oid(), commit.oid);
+                assert_eq!(body["message"], commit.message);
+                assert_eq!(body["tree"], commit.tree);
+                assert_eq!(body["parents"], serde_json::json!(commit.parents));
+                for (key, who) in [("author", &commit.author), ("committer", &commit.committer)] {
+                    assert_eq!(body[key]["name"], who.name);
+                    assert_eq!(body[key]["email"], who.email);
+                    let date =
+                        chrono::DateTime::parse_from_rfc3339(body[key]["date"].as_str().unwrap())
+                            .unwrap();
+                    assert_eq!(date.timestamp(), who.timestamp);
+                    assert_eq!(date.offset().local_minus_utc(), who.offset_minutes * 60);
+                }
+            }
+        }
+    }
+    let branch = plan.request(bundle.objects().len()).unwrap();
+    let pr = plan.request(bundle.objects().len() + 1).unwrap();
+    let branch_body: Value = serde_json::from_slice(branch.body()).unwrap();
+    assert_eq!(
+        branch_body,
+        serde_json::json!({"ref":format!("refs/heads/{}", preview.head_branch),"sha":preview.snapshot.commit})
+    );
+    let pr_body: Value = serde_json::from_slice(pr.body()).unwrap();
+    assert_eq!(pr_body["draft"], true);
+    assert_eq!(pr_body["maintainer_can_modify"], false);
+    assert_eq!(pr_body["body"], plan.manifest().draft_body);
+    assert!(pr_body.get("issue").is_none());
+    assert_eq!(plan.manifest().branch_request_digest, branch.digest());
+    assert_eq!(plan.manifest().pull_request_digest, pr.digest());
+    assert_eq!(
+        plan.manifest().serialized_body_bytes,
+        total + branch.body().len() + pr.body().len()
+    );
+    assert!(plan.request(plan.request_count()).is_err());
+    let mut changed = preview.clone();
+    changed.head_branch = "unrelated".into();
+    assert!(publication_rest::freeze(&bundle, &changed).is_err());
+    changed = preview.clone();
+    changed.title.push_str(" changed");
+    assert!(publication_rest::freeze(&bundle, &changed).is_err());
+    changed = preview.clone();
+    changed.git_data.as_mut().unwrap().digest = "e".repeat(64);
+    assert!(publication_rest::freeze(&bundle, &changed).is_err());
+}
+
+#[test]
+fn remote_observations_never_turn_missing_or_conflicting_replies_into_retry_permission() {
+    use super::super::publication_rest::{self, PublicationRemoteObservation::*};
+    let f = Fixture::new(false);
+    let mut allocation = NativePublicationAllocation::new(f.selection.clone()).unwrap();
+    let submission = allocation.prepare(&f.service, &f.core).unwrap();
+    let bundle = submission.capture.materialize_git_data().unwrap();
+    let preview = &submission.record.preview;
+    let plan = publication_rest::freeze(&bundle, preview).unwrap();
+    let branch = plan.request(bundle.objects().len()).unwrap();
+    let before = f.count();
+    assert_eq!(
+        branch.observe_object_or_ref(404, b"{}").unwrap(),
+        Unresolved
+    );
+    assert_eq!(
+        branch.observe_object_or_ref(503, b"unavailable").unwrap(),
+        Unresolved
+    );
+    assert_eq!(plan.observe_pull_requests(200, b"[]").unwrap(), Unresolved);
+    let reference = serde_json::json!({"ref":format!("refs/heads/{}",preview.head_branch),"object":{"type":"commit","sha":preview.snapshot.commit}});
+    let bytes = |v: &Value| serde_json::to_vec(v).unwrap();
+    assert_eq!(
+        branch
+            .observe_object_or_ref(200, &bytes(&reference))
+            .unwrap(),
+        Branch {
+            oid: preview.snapshot.commit.clone()
+        }
+    );
+    for path in ["/ref", "/object/sha", "/object/type"] {
+        let mut wrong = reference.clone();
+        *wrong.pointer_mut(path).unwrap() = Value::String("wrong".into());
+        assert_eq!(
+            branch.observe_object_or_ref(200, &bytes(&wrong)).unwrap(),
+            Conflict
+        );
+    }
+    let full = format!("{}/{}", preview.owner, preview.repository);
+    let row = serde_json::json!({"number":43,"state":"open","draft":true,"title":preview.title,"body":plan.manifest().draft_body,"head":{"ref":preview.head_branch,"sha":preview.snapshot.commit,"repo":{"full_name":full}},"base":{"ref":preview.base_branch,"repo":{"full_name":full}}});
+    assert_eq!(
+        plan.observe_pull_requests(200, &bytes(&serde_json::json!([row.clone()])))
+            .unwrap(),
+        PullRequest {
+            number: 43,
+            closed: false
+        }
+    );
+    for path in [
+        "/head/ref",
+        "/head/sha",
+        "/head/repo/full_name",
+        "/base/ref",
+        "/base/repo/full_name",
+        "/body",
+        "/title",
+        "/state",
+    ] {
+        let mut wrong = row.clone();
+        *wrong.pointer_mut(path).unwrap() = Value::String("wrong".into());
+        assert_eq!(
+            plan.observe_pull_requests(200, &bytes(&serde_json::json!([wrong])))
+                .unwrap(),
+            Conflict
+        );
+    }
+    assert_eq!(
+        plan.observe_pull_requests(200, &bytes(&serde_json::json!([row.clone(), row])))
+            .unwrap(),
+        Conflict
+    );
+    let object = plan.request(0).unwrap();
+    assert_eq!(
+        object
+            .observe_object_or_ref(
+                201,
+                &bytes(&serde_json::json!({"sha":object.expected_oid()}))
+            )
+            .unwrap(),
+        Object {
+            oid: object.expected_oid().into()
+        }
+    );
+    assert_eq!(
+        object
+            .observe_object_or_ref(201, &bytes(&serde_json::json!({"sha":"wrong"})))
+            .unwrap(),
+        Conflict
+    );
+    assert_eq!(f.count(), before);
 }

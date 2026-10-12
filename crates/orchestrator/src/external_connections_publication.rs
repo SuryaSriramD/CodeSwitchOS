@@ -93,6 +93,8 @@ pub struct PublicationPreview {
     pub content_digest: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub git_data: Option<PublicationGitDataManifest>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rest_plan: Option<super::publication_rest::PublicationRestManifest>,
 }
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -234,7 +236,13 @@ impl NativePublicationAllocation {
             body: request.body.clone(),
             content_digest: String::new(),
             git_data: Some(git_data.manifest().clone()),
+            rest_plan: None,
         };
+        preview.rest_plan = Some(
+            super::publication_rest::freeze(&git_data, &preview)?
+                .manifest()
+                .clone(),
+        );
         preview.content_digest = content_digest(&preview)?;
         let record = Record {
             format: 1,

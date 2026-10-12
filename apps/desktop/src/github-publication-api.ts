@@ -18,7 +18,7 @@ function selection(input: GithubPublicationSelection) {
 }
 export function parsePublicationPreview(input: unknown, project: string, original: string): GithubPublicationPreview {
   if (new TextEncoder().encode(JSON.stringify(input)).length > 512 * 1024) throw unavailable();
-  const v = object(input, ["original", "project", "issueAction", "issueNumber", "issueEvidenceDigest", "owner", "repository", "workingCopy", "snapshot", "baseBranch", "headBranch", "title", "body", "contentDigest", ...(input && typeof input === "object" && Object.hasOwn(input, "gitData") ? ["gitData"] : [])]);
+  const v = object(input, ["original", "project", "issueAction", "issueNumber", "issueEvidenceDigest", "owner", "repository", "workingCopy", "snapshot", "baseBranch", "headBranch", "title", "body", "contentDigest", ...["gitData", "restPlan"].filter(key => input && typeof input === "object" && Object.hasOwn(input, key))]);
   const w = object(v.workingCopy, ["projectId", "workingCopyId", "rootGeneration"]), s = object(v.snapshot, ["repositoryId", "stateToken", "commit", "tree", "baseCommit", "baseTree", "files", "patch", "patchDigest"]);
   if (v.original !== original || v.project !== project || !uuid(v.original) || !uuid(v.project) || !uuid(v.issueAction) || !Number.isSafeInteger(v.issueNumber) || (v.issueNumber as number) < 1 || (v.issueNumber as number) > 2147483647
     || !hash(v.issueEvidenceDigest) || !text(v.owner, 39) || !text(v.repository, 100) || !hash(v.contentDigest)
@@ -34,6 +34,7 @@ export function parsePublicationPreview(input: unknown, project: string, origina
   });
   if (new Set(paths).size !== paths.length || paths.some((p, i) => i > 0 && p <= paths[i - 1]!)) throw unavailable();
   if (Object.hasOwn(v, "gitData")) gitData(v.gitData, s);
+  if (Object.hasOwn(v, "restPlan")) restPlan(v.restPlan, v);
   return structuredClone(input) as GithubPublicationPreview;
 }
 function gitData(input: unknown, snapshot: Record<string, unknown>) {
@@ -54,6 +55,15 @@ function gitData(input: unknown, snapshot: Record<string, unknown>) {
   }
   const last = v.commits.at(-1) as Record<string, unknown>;
   if (last.oid !== snapshot.commit || last.tree !== snapshot.tree) throw unavailable();
+}
+
+function restPlan(input: unknown, preview: Record<string, unknown>) {
+  const v = object(input, ["format", "apiVersion", "configurationDigest", "gitDataDigest", "objectRequests", "serializedBodyBytes", "objectRequestsDigest", "branchRequestDigest", "pullRequestDigest", "draftBody", "digest"]);
+  const data = preview.gitData as Record<string, unknown> | undefined;
+  if (!data || v.format !== 1 || v.apiVersion !== "2022-11-28" || [v.configurationDigest, v.gitDataDigest, v.objectRequestsDigest, v.branchRequestDigest, v.pullRequestDigest, v.digest].some(v => !hash(v))
+    || v.gitDataDigest !== data.digest || !Number.isSafeInteger(v.objectRequests) || v.objectRequests !== (data.blobCount as number) + (data.treeCount as number) + (data.commits as unknown[]).length
+    || !Number.isSafeInteger(v.serializedBodyBytes) || (v.serializedBodyBytes as number) < 1 || (v.serializedBodyBytes as number) > 96 * 1024 * 1024
+    || v.draftBody !== `${preview.body}\n\n<!-- CodeSwitchOS publication ${preview.original}; Git Data ${data.digest} -->`) throw unavailable();
 }
 
 function view(input: unknown, original?: string): ExternalHistoryReadView {
