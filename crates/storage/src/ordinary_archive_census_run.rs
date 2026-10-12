@@ -595,21 +595,10 @@ impl Store {
                 return Err(Error::IntegrityFailed);
             }
             proof::record(&tx, &self.key, &run.manifest.key(), &old.command(), &mut b)?;
-            if old.format == 2 {
-                // A live owner permits no intervening write. Cold recovery may
-                // retain exactly one authenticated current-Core checkpoint.
-                let expected = run.pending.as_ref().and_then(|p| p.record.resume.as_ref());
-                if expected.is_none() {
-                    commit_engine::execution_receipts::census_range::resume::current(
-                        &tx,
-                        &self.key,
-                        &run.manifest.key(),
-                        &old.command(),
-                        None,
-                        &mut |n| b.add(n),
-                    )?;
-                }
-            }
+            // A live owner already binds this exact connection's data_version
+            // and total_changes. Cold recovery proves the complete native Q
+            // interval before restoring that fence; no second global-head
+            // decode is needed on each ordinary same-connection page step.
         }
         if run.pending.is_none() {
             let mut cursor = run

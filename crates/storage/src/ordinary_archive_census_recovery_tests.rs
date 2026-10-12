@@ -176,6 +176,10 @@ fn cold_recovery_rejects_new_connection_and_intervening_writes_without_new_publi
 fn cold_scope_and_later_unrevalidated_ranges_never_restore_continuation() {
     let f = Fixture::new(1);
     let mut original = f.open();
+    // Original v1 mutable cuts lack exact own-row snapshots and remain refused.
+    let mut legacy = original.pending.take().unwrap().record;
+    legacy.format = 1;
+    original.pending = Some(Recipe::new(legacy).unwrap());
     f.finish(&mut original);
     let p = original.progress().clone();
     let before = f.counts();
@@ -502,4 +506,103 @@ fn legacy_v1_recipe_bytes_stay_original_and_mutable_recovery_stays_unavailable()
         reopen(&store, recovered.progress()),
         Err(Error::RequestClaimArchiveUnavailable)
     ));
+}
+
+fn partial_surfaces(f: &Fixture) -> ArchiveSourceCensusRun {
+    let mut run = f.open();
+    let head = hex::encode(Sha256::digest(b"execution.continuity.head.v1"));
+    for _ in 0..60 {
+        if let Some(record) = &run.record {
+            let value = serde_json::to_value(record).unwrap();
+            let page = &value["surfacePage"];
+            let is_head =
+                |fact: &Value| fact["surface"] == "inventory" && fact["locatorDigest"] == head;
+            if is_head(&page["fact"])
+                || page["following"]
+                    .as_array()
+                    .is_some_and(|rows| rows.iter().any(|item| is_head(&item["fact"])))
+            {
+                assert!(run.progress().deferred_inventory_rows > 0);
+                return run;
+            }
+        }
+        f.step(&mut run).unwrap();
+    }
+    panic!("bounded command surface fixture did not produce a page");
+}
+fn verify_surface_without_writes(f: &Fixture, store: &Store, run: &mut ArchiveSourceCensusRun) {
+    let before = f.counts();
+    for _ in 0..512 {
+        if run.progress().phase != ArchiveSourceCensusPhase::Revalidating {
+            assert_eq!(f.counts(), before);
+            return;
+        }
+        assert!(advance(store, run).unwrap().recovered);
+        assert_eq!(f.counts(), before);
+    }
+    panic!("bounded mutable census fixture did not finish");
+}
+#[test]
+fn v2_mutable_inventory_pages_and_exact_post_cut_controls_survive_native_restart() {
+    let f = Fixture::new(1);
+    let original = partial_surfaces(&f);
+    let saved = original.progress().clone();
+    let instance = Uuid::new_v4();
+    native_core_fixture(&f.store, "mutable-census-core", instance, 1, 0);
+    let store = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+    let mut recovered = reopen_core(&store, &saved, instance, 1).unwrap();
+    verify_surface_without_writes(&f, &store, &mut recovered);
+    assert_eq!(recovered.progress(), &saved);
+    assert!(recovered.pending.as_ref().unwrap().record.resume.is_some());
+    advance(&store, &mut recovered).unwrap();
+    assert_eq!(
+        recovered.progress().command_surface_rows,
+        saved.command_surface_rows
+    );
+    advance(&store, &mut recovered).unwrap();
+    assert!(recovered.progress().command_surface_rows > saved.command_surface_rows);
+    let nextstore = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+    let mut twice = reopen_core(&nextstore, recovered.progress(), instance, 1).unwrap();
+    verify_surface_without_writes(&f, &nextstore, &mut twice);
+    assert_eq!(twice.record, recovered.record);
+    assert!(matches!(
+        publication::activation(&nextstore.lock().unwrap()),
+        Err(Error::RequestClaimArchiveUnavailable)
+    ));
+}
+#[test]
+fn v2_mutable_recovery_never_adopts_an_unprotected_post_cut_survivor_or_old_row_relocation() {
+    for damage in 0..3 {
+        let f = Fixture::new(1);
+        let original = partial_surfaces(&f);
+        let saved = original.progress().clone();
+        match damage {
+            0=>f.damage("INSERT INTO projections(projection_key,revision,value_json) VALUES(?1,1,'{}')","ordinary.archive.v1.census-page.forged"),
+            1=>f.damage("UPDATE data_inventory_records SET rowid=(SELECT MAX(rowid)+1 FROM data_inventory_records) WHERE record_kind='command' AND record_id=?1",&format!("execution-continuity:footprint:v1:{}",hex::encode(Sha256::digest(b"census-source-original")))),
+            _=>f.damage("DELETE FROM commands WHERE command_id=?1",&format!("execution-continuity:footprint:v1:{}",hex::encode(Sha256::digest(original.record.as_ref().unwrap().command().as_bytes())))),
+        }
+        let store = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+        let before = f.counts();
+        let opened = reopen(&store, &saved);
+        if let Ok(mut recovered) = opened {
+            let mut refused = false;
+            for _ in 0..512 {
+                if advance(&store, &mut recovered).is_err() {
+                    refused = true;
+                    break;
+                }
+                assert_eq!(
+                    recovered.progress().phase,
+                    ArchiveSourceCensusPhase::Revalidating
+                );
+            }
+            assert!(refused);
+            assert_eq!(
+                recovered.progress().phase,
+                ArchiveSourceCensusPhase::Interrupted
+            );
+            assert!(advance(&store, &mut recovered).is_err());
+        }
+        assert_eq!(f.counts(), before);
+    }
 }

@@ -450,3 +450,6 @@ pub(crate) mod controls;
 
 #[path = "execution_receipts_census_resume.rs"]
 pub(crate) mod resume;
+
+#[path = "execution_receipts_census_suffix.rs"]
+pub(crate) mod suffix;

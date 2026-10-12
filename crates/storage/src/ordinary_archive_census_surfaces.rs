@@ -152,7 +152,11 @@ pub(super) fn begin(
     {
         return Err(Error::IntegrityFailed);
     }
-    let cut = surfaces::capture(c, key, &mut |n| b.add(n))?;
+    let cut = if old.format == 2 {
+        surfaces::capture_owned(c, key, &run.manifest.key(), &mut |n| b.add(n))?
+    } else {
+        surfaces::capture(c, key, &mut |n| b.add(n))?
+    };
     let cursor = cut.initial();
     b.serialized(old)?;
     let mut record = next_record(run, old.cursor.clone(), None)?;
@@ -273,4 +277,136 @@ pub(super) fn next(
     record.surface_page = page;
     record.validate()?;
     Ok(Some(record))
+}
+
+pub(super) fn cold_supported(record: &Record) -> bool {
+    record.format == 2
+        && record.surfaces.as_ref().is_some_and(|s| {
+            s.adapter_format == Some(1)
+                && s.cut.owned_by(&record.manifest.key())
+                && s.cut.suffix().is_some()
+        })
+}
+pub(super) fn suffix(
+    record: &Record,
+) -> Option<&commit_engine::execution_receipts::census_range::suffix::Cut> {
+    record.surfaces.as_ref()?.cut.suffix()
+}
+/// Recompute the saved exact batch size. Recovery never lets a wall-clock
+/// batching decision change which previously published facts it authenticates.
+pub(super) fn revalidate(
+    c: &Connection,
+    key: &[u8; 32],
+    previous: &Record,
+    selected: &Record,
+    b: &mut proof::Budget,
+) -> Result<()> {
+    if !cold_supported(selected) {
+        return Err(Error::RequestClaimArchiveUnavailable);
+    }
+    let mut expected = previous.clone();
+    expected.revision = selected.revision;
+    expected.publication = selected.publication;
+    expected.previous_command = Some(previous.command());
+    expected.page = None;
+    expected.original_page = None;
+    expected.resume = None;
+    let selected_stage = selected.surfaces.as_ref().ok_or(Error::IntegrityFailed)?;
+    let Some(prior) = &previous.surfaces else {
+        if !previous
+            .originals
+            .as_ref()
+            .ok_or(Error::IntegrityFailed)?
+            .complete()?
+            || !selected_stage.cut.follows(&previous.command())
+            || selected_stage.original_command != previous.command()
+            || selected_stage.original_digest != pages::digest(previous)?
+            || selected_stage.cursor != selected_stage.cut.initial()
+            || selected_stage.pages != 0
+            || selected_stage.last_page.is_some()
+            || selected_stage.adapter_rows != 0
+            || selected_stage.adapter_blockers != 0
+            || selected.surface_page.is_some()
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        expected.surfaces = Some(selected_stage.clone());
+        expected.surface_page = None;
+        if expected != *selected {
+            return Err(Error::IntegrityFailed);
+        }
+        return b.add(0);
+    };
+    if prior.complete() {
+        return Err(Error::IntegrityFailed);
+    }
+    let mut stage = prior.clone();
+    let total = selected
+        .surface_page
+        .as_ref()
+        .map_or(0, |p| 1 + p.following.len());
+    let mut after = stage.cursor.clone();
+    let mut observed = None;
+    if total == 0 {
+        let (next, fact) = surfaces::read_one(c, key, &stage.cut, &after, &mut |n| b.add(n))?;
+        if fact.is_some() || !next.complete() {
+            return Err(Error::IntegrityFailed);
+        }
+        after = next;
+    }
+    for index in 0..total {
+        let (next, fact) = surfaces::read_one(c, key, &stage.cut, &after, &mut |n| b.add(n))?;
+        let fact = fact.ok_or(Error::IntegrityFailed)?;
+        let adapter = fact
+            .adapter_original(c, key, &stage.cut, &mut |n| b.add(n))?
+            .map(|original| adapters::observe(c, key, &previous.manifest, &fact, original, b))
+            .transpose()?;
+        if let Some(adapter) = &adapter {
+            stage.adapter_rows = stage
+                .adapter_rows
+                .checked_add(1)
+                .ok_or(Error::InvalidInput)?;
+            stage.adapter_blockers = stage
+                .adapter_blockers
+                .checked_add(u64::from(adapter.blocked()))
+                .ok_or(Error::InvalidInput)?;
+        }
+        if index == 0 {
+            observed = Some(Page {
+                role: Role::CommandSurfaces,
+                epoch: previous.manifest.epoch,
+                run: previous.manifest.run,
+                original_digest: stage.original_digest.clone(),
+                cut_digest: pages::digest(&stage.cut)?,
+                previous: stage.last_page.clone(),
+                before: stage.cursor.clone(),
+                after: next.clone(),
+                fact,
+                following: vec![],
+                adapter,
+            });
+        } else {
+            observed
+                .as_mut()
+                .ok_or(Error::IntegrityFailed)?
+                .following
+                .push(Following {
+                    after: next.clone(),
+                    fact,
+                    adapter,
+                });
+        }
+        after = next;
+    }
+    if let Some(page) = &observed {
+        stage.pages = stage.pages.checked_add(1).ok_or(Error::InvalidInput)?;
+        stage.last_page = Some(page.digest()?);
+    }
+    stage.cursor = after;
+    expected.surfaces = Some(stage);
+    expected.surface_page = observed;
+    if expected != *selected {
+        return Err(Error::IntegrityFailed);
+    }
+    b.add(0)
 }
