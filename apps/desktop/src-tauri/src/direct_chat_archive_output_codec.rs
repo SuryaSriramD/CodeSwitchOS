@@ -99,6 +99,7 @@ fn encode_inner(input: &OrdinaryOutputCodecInput<'_>) -> Result<OrdinaryOutputCo
             working_copy: copy,
             working_copy_root: root,
             selected_skill: original_turn.selected_skill.as_ref(),
+            recall: original_turn.recall.as_ref(),
         },
         header: &header,
         turn: mutation::TurnUpdate::Replace(&turn),

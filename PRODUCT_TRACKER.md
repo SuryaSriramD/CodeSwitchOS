@@ -6,6 +6,8 @@ Updated: 12 October 2026
 
 ## Current completion baseline
 
+Native attempt **125** on unchanged exact `d182f48b` passed formatting and reached desktop compilation. Strict compilation found a shared consent-join module loaded twice and a missing original recall binding in the output codec. All **48** test scopes were **not run**. The repair must preserve native worker ownership and the exact original recall selection; no lint suppression, assertion change or deadline extension qualifies as a fix. [Exact result](docs/verification/product-completion-20261008/integrated-native-attempt125/result.json).
+
 Application attempt **18** passed the complete `pnpm check` on unchanged exact `6c059e1f`: packaging checks, TypeScript, **2,947 UI tests** across **223 files** (one skipped), **20 IDE-service tests**, the production build and packaged-editor asset verification. This is source qualification, not installed provider or beta acceptance. [Exact result](docs/verification/product-completion-20261008/integrated-frontend-attempt18/result.json).
 
 Native attempt **124** on the same unchanged `6c059e1f` passed formatting, then strict compilation found the new memory-export inspector calling a boolean progress field as a method. The one-line correction reads that field directly; no assertion, deadline or admission predicate changed. All **48** native test scopes were **not run** and require a new exact-source run. [Exact result](docs/verification/product-completion-20261008/integrated-native-attempt124/result.json).

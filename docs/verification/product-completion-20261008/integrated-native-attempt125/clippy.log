@@ -1,0 +1,39 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.12s
+Private runner staged: f00f4aa2e713c172a485f615a76ef2a71d5c55df6bdae2d6222693950bb5f5be
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error: file is loaded as a module multiple times: `apps/desktop/src-tauri/src/native_activity_consent_join.rs`
+  |
+  = help: replace all but one `mod` item with `use` items
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#duplicate_mod
+  = note: `-D clippy::duplicate-mod` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(clippy::duplicate_mod)]`
+
+error[E0063]: missing field `recall` in initializer of `direct_chat::archive_codec::mutation::OriginalRequest<'_>`
+  --> apps/desktop/src-tauri/src/direct_chat_archive_output_codec.rs:92:19
+   |
+92 |         original: mutation::OriginalRequest {
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^ missing `recall`
+
+For more information about this error, try `rustc --explain E0063`.
+error: could not compile `codeswitch-desktop` (lib) due to 2 previous errors
