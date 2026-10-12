@@ -334,8 +334,7 @@ fn legacy_adapter_omission_keeps_exact_bytes_and_cannot_resume_as_current_covera
     assert_eq!(before, f.counts());
 }
 
-#[test]
-fn actual_frozen_request_page_joins_original_to_captured_global_claim_root() {
+pub(super) fn occupied_fixture() -> (Fixture, Uuid, Uuid, Uuid) {
     let dir = tempfile::tempdir().unwrap();
     let store = Store::open(dir.path().join("state.db"), &KEY).unwrap();
     let project = Uuid::new_v4();
@@ -366,6 +365,11 @@ fn actual_frozen_request_page_joins_original_to_captured_global_claim_root() {
         blobs,
         project,
     };
+    (f, request, project, turn)
+}
+#[test]
+fn actual_frozen_request_page_joins_original_to_captured_global_claim_root() {
+    let (f, request, project, turn) = occupied_fixture();
     let mut run = f.open();
     let pages = all(&f, &mut run);
     let requests: Vec<_> = pages
