@@ -97,7 +97,8 @@ impl BundleWriter {
                 None,
                 "codeswitchos.ordinary-history.v1"
                 | "codeswitchos.project-evidence.v2"
-                | "codeswitchos.project-evidence.v3",
+                | "codeswitchos.project-evidence.v3"
+                | "codeswitchos.project-evidence.v5",
             ) if self.checkpoint_count == 0 && self.checkpoint_bytes == 0 => Ok(()),
             _ => {
                 Err("The written checkpoint selection does not match the original preview.".into())

@@ -27,6 +27,8 @@ const INDEX_LIMIT: usize = 64 * 1024;
 
 #[path = "writer_checkpoints.rs"]
 mod checkpoints;
+#[path = "writer_memory.rs"]
+mod memory;
 
 pub(super) struct Destination {
     parent: File,
@@ -148,6 +150,8 @@ pub(super) struct BundleWriter {
     final_attempted: bool,
     checkpoint_count: u32,
     checkpoint_bytes: u64,
+    memory_count: u32,
+    memory_bytes: u64,
 }
 pub(super) struct FinalManifest {
     pub bytes: Vec<u8>,
@@ -272,6 +276,8 @@ impl RetainedOutput {
             final_attempted: false,
             checkpoint_count: 0,
             checkpoint_bytes: 0,
+            memory_count: 0,
+            memory_bytes: 0,
         }));
         self.writer()?.verify_file()?;
         Ok(())
@@ -388,6 +394,12 @@ impl BundleWriter {
             return Err("The final export was already prepared.".into());
         }
         self.verify_file()?;
+        if !chunk.memory.is_empty() {
+            if !chunk.rows.is_empty() || !chunk.checkpoints.is_empty() {
+                return Err("Export source kinds were mixed.".into());
+            }
+            return self.write_memory_rows(&chunk.memory, fence);
+        }
         if !chunk.checkpoints.is_empty() {
             if !chunk.rows.is_empty() {
                 return Err("Export source kinds cannot share a chunk.".into());
@@ -544,10 +556,12 @@ impl BundleWriter {
         })?;
         let stamp = self.verify_prefix(fence)?;
         self.verify_checkpoint_selection(selection)?;
+        self.verify_memory_selection(selection)?;
         let (format,scope)=match selection.format.as_str() {
             "codeswitchos.ordinary-history.v1" => ("codeswitchos.ordinary-history.tar.v1","canonical ordinary chat, including recovered journal snapshots"),
             "codeswitchos.project-evidence.v2" => ("codeswitchos.project-evidence.tar.v2","selected canonical chat and native observations; exact domain coverage and omissions are frozen in selection"),
             "codeswitchos.project-evidence.v3" => ("codeswitchos.project-evidence.tar.v3","selected canonical chat, native observations and user-staged learning proposals; original domain coverage and omissions are frozen in selection"),
+            "codeswitchos.project-evidence.v5" => ("codeswitchos.project-evidence.tar.v5","canonical event evidence plus exact selected active learning and historical controls; no complete memory catalogue or execution authority"),
             "codeswitchos.project-evidence.v4" => ("codeswitchos.project-evidence.tar.v4","canonical event evidence plus only explicitly selected continuation checkpoints; no project-wide checkpoint completeness or authenticated active-memory selection is asserted"),
             _ => return Err("Unsupported original export format.".into()),
         };

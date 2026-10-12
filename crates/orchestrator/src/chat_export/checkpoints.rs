@@ -459,6 +459,7 @@ impl CoordinatorService {
             coverage,
             omissions,
             checkpoints: Some(selection),
+            memory: None,
             selection: None,
             file_name: None,
             destination: None,

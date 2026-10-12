@@ -19,6 +19,7 @@ fn row(index: u32) -> ArchiveExportCheckpointRow {
 }
 fn seal(rows: &[ArchiveExportCheckpointRow]) -> ArchiveExportPreviewSeal {
     ArchiveExportPreviewSeal {
+        memory: None,
         format: "codeswitchos.project-evidence.v4".into(),
         project_id: Uuid::from_u128(1),
         lifecycle_generation: 0,
@@ -141,4 +142,59 @@ fn legacy_manifest_cannot_claim_selected_bytes_and_changed_prefix_refuses_final_
         .prepare_manifest(Uuid::new_v4(), &seal(&rows), &mut plain)
         .is_err());
     assert!(!members(&path).iter().any(|v| v.0 == "manifest.json"));
+}
+
+#[test]
+fn memory_parts_preserve_selected_provenance_and_finish_with_v5_manifest() {
+    let dir = tempfile::tempdir().unwrap();
+    let (path, mut writer) = output(&dir);
+    let memory=ArchiveExportMemoryRow{index:0,project_id:Uuid::from_u128(1),source_digest:"a".repeat(64),normalized:serde_json::to_vec(&json!({"schema":"codeswitchos.learning-memory.evidence.v1","kind":"activeLearningSelection","executionAvailable":false,"omissions":["Historical observation; no execution grant"]})).unwrap()};
+    let bytes = memory.normalized.len() as u64;
+    writer.write_memory_rows(&[memory], &mut plain).unwrap();
+    let mut selected = seal(&[]);
+    selected.format = "codeswitchos.project-evidence.v5".into();
+    selected.checkpoints = None;
+    selected.memory = Some(ArchiveExportMemorySelection {
+        preview_operation_id: Uuid::new_v4(),
+        codec: "codeswitchos.learning-memory.evidence.v1".into(),
+        count: 1,
+        active_selection_revision: Some(1),
+        controls: vec![],
+        normalized_bytes: bytes,
+        digest: "d".repeat(64),
+        max_selected: 17,
+        max_normalized_bytes: 1048576,
+    });
+    let manifest = writer
+        .prepare_manifest(Uuid::new_v4(), &selected, &mut plain)
+        .unwrap();
+    writer.write_final_manifest(&manifest).unwrap();
+    let entries = members(&path);
+    assert_eq!(entries.len(), 4);
+    assert!(entries[0].0.starts_with("memory-"));
+    assert!(entries[1].0.starts_with("memory-objects-"));
+    assert_eq!(entries[3].0, "manifest.json");
+    let objects: serde_json::Value = serde_json::from_slice(&entries[1].1).unwrap();
+    assert_eq!(objects["domain"], "selectedLearningMemory");
+    assert_eq!(objects["selectionIndex"], 0);
+    assert!(objects.get("eventId").is_none());
+    let manifest: serde_json::Value = serde_json::from_slice(&entries[3].1).unwrap();
+    assert_eq!(manifest["format"], "codeswitchos.project-evidence.tar.v5");
+    assert_eq!(manifest["selection"]["memory"]["count"], 1);
+}
+#[test]
+fn memory_aggregate_and_original_order_are_checked_before_any_part_write() {
+    for overflow in [false, true] {
+        let dir = tempfile::tempdir().unwrap();
+        let (path, mut writer) = output(&dir);
+        let row = ArchiveExportMemoryRow {
+            index: if overflow { 0 } else { 1 },
+            project_id: Uuid::from_u128(1),
+            source_digest: "a".repeat(64),
+            normalized: vec![b'x'; if overflow { 1048577 } else { 1 }],
+        };
+        assert!(writer.write_memory_rows(&[row], &mut plain).is_err());
+        assert_eq!(std::fs::metadata(path).unwrap().len(), 0);
+        assert_eq!(writer.progress().part_count, 0);
+    }
 }

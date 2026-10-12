@@ -1,4 +1,4 @@
-import type { ChatExportCheckpointSelector, ChatExportContext, ChatExportCoverage, ChatExportInspectRequest, ChatExportListRequest, ChatExportOperation, ChatExportPage, ChatExportPreviewSeal, ChatExportTotals } from "@codeswitchos/shared";
+import type { ChatExportCheckpointSelector, ChatExportMemoryInput, ChatExportContext, ChatExportCoverage, ChatExportInspectRequest, ChatExportListRequest, ChatExportOperation, ChatExportPage, ChatExportPreviewSeal, ChatExportTotals } from "@codeswitchos/shared";
 function requireValue(value: unknown): asserts value { if (!value) throw new Error("The export status is inconsistent or belongs to another project. Inspect the original operation again."); }
 function object(value: unknown): asserts value is Record<string, unknown> { requireValue(value && typeof value === "object" && !Array.isArray(value)); }
 const integer = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) >= 0;
@@ -34,10 +34,18 @@ function checkpoints(value: NonNullable<ChatExportOperation["checkpoints"]>) {
   const seen = new Set<string>();
   for (const item of value.selectors) { checkpointSelector(item); requireValue(!seen.has(item.conversationId)); seen.add(item.conversationId); }
 }
+function memory(value: NonNullable<ChatExportOperation["memory"]>, project: string) {
+ object(value); requireValue(uuid(value.previewOperationId) && value.codec === "codeswitchos.learning-memory.evidence.v1" && value.maxSelected === 17 && value.maxNormalizedBytes === 1048576 && integer(value.count) && value.count > 0 && value.count <= 17 && integer(value.normalizedBytes) && value.normalizedBytes > 0 && value.normalizedBytes <= 1048576 && hash(value.digest) && (value.activeSelectionRevision === null || integer(value.activeSelectionRevision) && value.activeSelectionRevision > 0) && Array.isArray(value.controls) && value.controls.length <= 16 && value.count === value.controls.length + Number(value.activeSelectionRevision !== null));
+ const seen = new Set<string>();
+ for (const s of value.controls) { object(s); object(s.candidate); const key=`${s.proposal}:${s.revision}`;
+ requireValue(uuid(s.proposal) && uuid(s.original) && s.original[14] === "4" && integer(s.revision) && s.revision > 0 && s.candidate.projectId === project && s.candidate.proposalId === s.proposal && integer(s.candidate.version) && s.candidate.version > 0 && hash(s.candidate.candidateDigest) && !seen.has(key)); seen.add(key); }
+}
 function preview(value: ChatExportPreviewSeal, operation: ChatExportOperation) {
   object(value); totals(value.totals); coverage(value.domainCoverage); strings(value.omissions);
-  requireValue(["codeswitchos.ordinary-history.v1", "codeswitchos.project-evidence.v2", "codeswitchos.project-evidence.v3", "codeswitchos.project-evidence.v4"].includes(value.format) && value.projectId === operation.projectId && value.lifecycleGeneration === operation.lifecycleGeneration && value.throughSequence === operation.watermark && hash(value.evidenceDigest) && hash(value.previewDigest));
-  requireValue(canonical(value.checkpoints) === canonical(operation.checkpoints));
+  requireValue(["codeswitchos.ordinary-history.v1", "codeswitchos.project-evidence.v2", "codeswitchos.project-evidence.v3", "codeswitchos.project-evidence.v4", "codeswitchos.project-evidence.v5"].includes(value.format) && value.projectId === operation.projectId && value.lifecycleGeneration === operation.lifecycleGeneration && value.throughSequence === operation.watermark && hash(value.evidenceDigest) && hash(value.previewDigest));
+  requireValue(canonical(value.checkpoints) === canonical(operation.checkpoints) && canonical(value.memory) === canonical(operation.memory));
+  requireValue((value.format === "codeswitchos.project-evidence.v5") === (value.memory !== undefined));
+  if (value.memory) requireValue(operation.progress.memory?.afterIndex === value.memory.count && operation.progress.memory.normalizedBytes === value.memory.normalizedBytes && operation.progress.memory.digest === value.memory.digest);
   requireValue((value.format === "codeswitchos.project-evidence.v4") === (value.checkpoints !== undefined));
   if (value.checkpoints) requireValue(operation.progress.checkpoints?.afterIndex === value.checkpoints.count && operation.progress.checkpoints.normalizedBytes === value.checkpoints.normalizedBytes && operation.progress.checkpoints.digest === value.checkpoints.digest);
   requireValue(operation.progress.afterSequence === operation.watermark && value.evidenceDigest === operation.progress.evidenceDigest && totalKeys.every(key => value.totals[key] === operation.progress.totals[key]));
@@ -60,6 +68,14 @@ export function validateChatExportOperation(value: ChatExportOperation, request:
     if (progress.afterIndex === value.checkpoints.count) requireValue(progress.digest === value.checkpoints.digest && progress.normalizedBytes === value.checkpoints.normalizedBytes);
     if (value.phase === "saved") requireValue(progress.afterIndex === value.checkpoints.count);
   } else requireValue(value.progress.checkpoints === undefined);
+  requireValue(!(value.memory && value.checkpoints));
+  if (value.memory !== undefined) {
+    memory(value.memory,value.projectId); const progress=value.progress.memory; object(progress);
+    requireValue(integer(progress.afterIndex) && progress.afterIndex <= value.memory.count && integer(progress.normalizedBytes) && progress.normalizedBytes <= value.memory.normalizedBytes && hash(progress.digest));
+    if (value.operationKind === "preview") requireValue(value.memory.previewOperationId === value.operationId);
+    if (progress.afterIndex === value.memory.count) requireValue(progress.digest === value.memory.digest && progress.normalizedBytes === value.memory.normalizedBytes);
+    if (value.phase === "saved") requireValue(progress.afterIndex === value.memory.count);
+  } else requireValue(value.progress.memory === undefined);
   switch (value.phase) {
     case "preparing": case "cancelRequested": break;
     case "choosingDestination": case "writing": requireValue(value.operationKind === "save"); break;
@@ -91,9 +107,10 @@ function canonical(value: unknown): string {
 }
 export function acceptExportUpdate(previous: ChatExportOperation | null, next: ChatExportOperation) {
   if (!previous || previous.operationId !== next.operationId) return true;
-  requireValue(canonical(previous.checkpoints) === canonical(next.checkpoints));
+  requireValue(canonical(previous.checkpoints) === canonical(next.checkpoints) && canonical(previous.memory) === canonical(next.memory));
   requireValue(previous.projectId === next.projectId && previous.lifecycleGeneration === next.lifecycleGeneration && previous.operationKind === next.operationKind && previous.watermark === next.watermark);
   if (next.controlRevision < previous.controlRevision || next.progress.revision < previous.progress.revision) return false;
+  if (previous.progress.memory && next.progress.memory) requireValue(next.progress.memory.afterIndex >= previous.progress.memory.afterIndex && next.progress.memory.normalizedBytes >= previous.progress.memory.normalizedBytes);
   if (previous.progress.checkpoints && next.progress.checkpoints) requireValue(next.progress.checkpoints.afterIndex >= previous.progress.checkpoints.afterIndex && next.progress.checkpoints.normalizedBytes >= previous.progress.checkpoints.normalizedBytes);
   requireValue(canonical(previous.domainCoverage) === canonical(next.domainCoverage) && canonical(previous.omissions) === canonical(next.omissions));
   if (previous.progress.revision === next.progress.revision) requireValue(canonical(previous.progress) === canonical(next.progress));
@@ -116,3 +133,6 @@ export function acceptExportUpdate(previous: ChatExportOperation | null, next: C
 export function sameCheckpointSelection(left: ChatExportOperation["checkpoints"], right: ChatExportOperation["checkpoints"]) { return canonical(left) === canonical(right); }
 
 export function sameCheckpointSelector(left: ChatExportCheckpointSelector, right: ChatExportCheckpointSelector) { return canonical(left) === canonical(right); }
+
+export function sameMemorySelection(left: ChatExportOperation["memory"], right: ChatExportOperation["memory"]) { return canonical(left) === canonical(right); }
+export function matchesMemoryInput(value: ChatExportOperation["memory"], selected: ChatExportMemoryInput) { return !!value && value.activeSelectionRevision === selected.activeSelectionRevision && canonical(value.controls) === canonical(selected.controls); }

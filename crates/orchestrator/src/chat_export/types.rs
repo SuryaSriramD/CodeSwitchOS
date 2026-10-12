@@ -73,6 +73,8 @@ pub struct ArchiveExportPreviewSeal {
     pub preview_digest: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub checkpoints: Option<super::checkpoints::ArchiveExportCheckpointSelection>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory: Option<super::memory::ArchiveExportMemorySelection>,
     pub domain_coverage: Vec<ArchiveExportCoverage>,
     pub omissions: Vec<String>,
 }
@@ -107,6 +109,8 @@ pub struct ArchiveExportProgress {
     pub after_sequence: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub checkpoints: Option<super::checkpoints::ArchiveExportCheckpointProgress>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory: Option<super::memory::ArchiveExportMemoryProgress>,
     pub totals: ArchiveExportTotals,
     pub evidence_digest: String,
     pub written_bytes: u64,
@@ -123,6 +127,8 @@ pub struct ArchiveExportOperation {
     pub operation_kind: ArchiveExportKind,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub checkpoints: Option<super::checkpoints::ArchiveExportCheckpointSelection>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory: Option<super::memory::ArchiveExportMemorySelection>,
     #[serde(flatten)]
     pub state: ArchiveExportPhase,
     pub watermark: u64,

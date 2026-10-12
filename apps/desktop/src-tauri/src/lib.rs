@@ -1468,6 +1468,7 @@ pub fn run() {
             chat_export::list_chat_export_operations,
             chat_export::preview_chat_export,
             chat_export::checkpoints::preview_checkpoint_export,
+            chat_export::memory::preview_memory_export,
             chat_export::save_chat_export,
             chat_export::inspect_chat_export,
             chat_export::cancel_chat_export,

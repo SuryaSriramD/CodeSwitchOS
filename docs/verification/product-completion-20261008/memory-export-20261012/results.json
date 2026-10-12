@@ -1,0 +1,24 @@
+{
+  "frontend": {
+    "typecheck": "passed",
+    "focusedTests": 54,
+    "testFiles": 5,
+    "durationSeconds": 2.44,
+    "sourceSha256": {
+      "apps/desktop/src/ChatArchiveExport.tsx": "6e0993bae5865051357c4170cf01cc949466697c813acb94118f17352ec20f4b",
+      "apps/desktop/src/LearningMemoryControls.tsx": "d92711b20cd5fdd6ac375882795b1724614f7b1c09731f2eee2994516ed46a38",
+      "apps/desktop/src/MemoryArchiveExport.test.tsx": "3122fb26192e4b413f005cf63e6147d85459060fcaf09aaa7a6f05eafbd5d30c",
+      "apps/desktop/src/chat-export-api.ts": "f3f5a253f7906ac976982ac903fb273ee173a041e5380440f0dfe59fb4b09b31",
+      "apps/desktop/src/chat-export-owner.ts": "8ba5e55ff610a79aab99bd4154e62e14ae62e25600ffbeabe5ceea658937150a",
+      "apps/desktop/src/chat-export-validation.ts": "dfb014784289b7a4d76da08efb838377d8bba960e0b0341a0878239c67a78f96",
+      "apps/desktop/src/learning-owner.ts": "9c60d52f07d19d7ee72c01dc0166a7522ad2643ab1d8cba69bc8fddc412fec30",
+      "packages/shared/src/chat-export.ts": "8f106c5549327c08aca247290286584ecbc275449d68e7616bca925891df6cd6"
+    }
+  },
+  "native": "not-run; integration lead owns Cargo",
+  "review": {
+    "storage": "protected originals/pages/source authentication plus same aggregate budget source-reviewed",
+    "connections": "native custody and exact original UI method capture source-reviewed"
+  },
+  "priorAttempts": "First TypeScript run exposed a mechanical extra parameter; repaired. Original log retained. Earlier 51-test pass precedes three added source replacement regressions."
+}

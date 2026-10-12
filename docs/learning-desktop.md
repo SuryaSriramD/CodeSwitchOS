@@ -49,3 +49,28 @@ Each UI operation retains its exact native request before await. Normal results 
 Before preparing a comparison, the UI runs the actual retained native inspection. Cold ordinary turn preparation likewise advances native current-source proof under its original turn owner, preserving Stop, connection and writer checks before provider launch. The first genuine control atomically activates memory-aware admission format 2; old schema-9 readers refuse it and keyed upgrade backups record the actual format. An active context manifest freezes per-item restrictions, activation format, source identities and omissions, and rechecks them at outbound submission.
 
 The focused UI result is recorded in `verification/product-completion-20261008/memory-controls-ui-20261012/results.json`: 68 tests across three files and full desktop typecheck passed. A subsequent source-switch correction passed 69 tests and typecheck; its separate `source-correction.json` retains the exact changed-file hashes. Native and installed qualification are separate. Per-item control export through the preview-bound native export pipeline remains unfinished; existing staged-proposal export continues to state that it does not establish current memory controls or active selection.
+
+
+Memory evidence export now uses the retained native preview/save owner. The
+Memory controls panel offers explicit historical versions and the inspected
+active-selection revision. Format 5 freezes at most one active selection and
+sixteen controls, with a combined 1 MiB normalized limit. Active text carries
+its exact included/omitted source manifest; historical controls retain their
+original stage/control/version provenance while omitting candidate bodies.
+Historical controls do not assert current inclusion. The native worker warms
+bounded current proofs before retaining the output registry. Save and selected
+chunk reads reauthenticate original pages and exact current source/control/
+lifecycle bindings; changed or unavailable evidence refuses rather than
+substituting newer data. Lost replies retain original handles and partial files.
+The UI freezes native methods before submit, keeps original status and Stop,
+and invalidates Save on native-source replacement. Formats 1–4 omit new fields
+and retain their original serialized commitments. No execution or promotion
+authority is exported.
+
+The focused frontend suite passed 54 tests across five files and TypeScript
+passed. Active export requires protected current evaluation and proposal heads even
+before memory-control activation; historical staged versions use their exact
+protected original companion proof. Native source regressions cover actual promoted context/control export,
+source loss, control drift, protected-current invalidation, lifecycle fencing,
+original page corruption, duplicate recovery and bounded tar output. Those
+native tests and installed acceptance remain pending centralized qualification.

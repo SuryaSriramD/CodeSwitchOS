@@ -159,6 +159,7 @@ impl CoordinatorService {
                 (None, None) => false,
                 _ => true,
             }
+            || !super::memory::complete(selection.memory.as_ref(), progress.view.memory.as_ref())
             || seal.preview_digest != selection.preview_digest
             || record.file_name.as_deref() != Some(&seal.file_name)
             || !valid_hash(&seal.manifest_sha256)

@@ -953,3 +953,35 @@ pub(crate) fn context_control(
         state: control.state,
     })
 }
+
+// Historical export validates the exact staged version; it does not require the
+// old candidate to remain the current proposal and never reconstructs context.
+pub(crate) fn authenticate_export_stage(
+    service: &CoordinatorService,
+    gate: &DispatchGuard<'_>,
+    record: &NativeMemoryControlRecord,
+) -> Result<()> {
+    let stage = ledger::read_version(
+        &service.store,
+        record.project,
+        record.proposal,
+        record.candidate.version,
+    )?;
+    let reference: LearningCandidateRef =
+        serde_json::from_value(serde_json::to_value(&record.candidate).map_err(persist)?)
+            .map_err(persist)?;
+    if context_source::retained_resources(service, gate, &reference)? != record.resources {
+        return Err(unavailable());
+    }
+
+    if serde_json::to_value(&stage.head.request.reference).map_err(persist)?
+        != serde_json::to_value(&record.candidate).map_err(persist)?
+        || stage.head.metadata != record.metadata
+        || stage.head.resources != record.resources
+        || serde_json::to_value(&stage.source).map_err(persist)?
+            != serde_json::to_value(&record.stage).map_err(persist)?
+    {
+        return Err(unavailable());
+    }
+    Ok(())
+}
