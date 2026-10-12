@@ -20,6 +20,17 @@ fn main() -> std::process::ExitCode {
             return std::process::ExitCode::from(2);
         }
         #[cfg(unix)]
+        if mode == codeswitch_runner::external_dns::ARGUMENT {
+            if let (Some(endpoint), Some(challenge)) = (arguments.next(), arguments.next()) {
+                if arguments.next().is_none() {
+                    return std::process::ExitCode::from(codeswitch_runner::external_dns::serve(
+                        &endpoint, &challenge,
+                    ));
+                }
+            }
+            return std::process::ExitCode::from(2);
+        }
+        #[cfg(unix)]
         if mode == codeswitch_runner::release_dns::ARGUMENT {
             if let (Some(host), Some(challenge)) = (arguments.next(), arguments.next()) {
                 if arguments.next().is_none() {

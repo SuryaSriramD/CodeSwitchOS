@@ -19,6 +19,8 @@ pub const RELEASE_PREPARATION_PROTOCOL_VERSION: u32 = 7;
 pub const RELEASE_PRESERVATION_PROTOCOL_VERSION: u32 = 8;
 /// Fixed installed-release verification; never artifact, inference or install authority.
 pub const RELEASE_INSTALLED_IDENTITY_PROTOCOL_VERSION: u32 = 9;
+/// Fixed external endpoint resolution, never beta, transport or tool authority.
+pub const EXTERNAL_CONNECTION_DNS_PROTOCOL_VERSION: u32 = 11;
 pub const MAX_CONTROL_FRAME_BYTES: usize = 64 * 1024;
 pub const MAX_RESULT_FRAME_BYTES: usize = 128 * 1024;
 pub const MAX_CAPTURE_BYTES: usize = 64 * 1024;
@@ -33,6 +35,19 @@ pub const MAX_PENDING_RESULT_FRAMES: usize = 256;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 pub enum RunnerScope {
+    ExternalConnectionDns {
+        #[serde(rename = "projectId")]
+        project_id: Uuid,
+        #[serde(rename = "sessionId")]
+        session_id: Uuid,
+        #[serde(rename = "setupId")]
+        setup_id: Uuid,
+        #[serde(rename = "approvalId")]
+        approval_id: Uuid,
+        #[serde(rename = "configurationDigest")]
+        configuration_digest: [u8; 32],
+        endpoint: ExternalDnsEndpoint,
+    },
     ReleaseInstalledIdentity {
         #[serde(rename = "requestId")]
         request_id: Uuid,
@@ -83,6 +98,34 @@ pub enum RunnerScope {
         attempt_id: Uuid,
         stage: QualificationExperimentStage,
     },
+}
+/// Fixed native service targets. No renderer hostname, port or URL is accepted.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ExternalDnsEndpoint {
+    Mcp,
+    GitHubApi,
+}
+impl ExternalDnsEndpoint {
+    pub const fn host(self) -> &'static str {
+        match self {
+            Self::Mcp => "api.githubcopilot.com",
+            Self::GitHubApi => "api.github.com",
+        }
+    }
+    pub const fn argument(self) -> &'static str {
+        match self {
+            Self::Mcp => "mcp",
+            Self::GitHubApi => "github-api",
+        }
+    }
+    pub fn parse(value: &std::ffi::OsStr) -> Option<Self> {
+        match value.to_str()? {
+            "mcp" => Some(Self::Mcp),
+            "github-api" => Some(Self::GitHubApi),
+            _ => None,
+        }
+    }
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -355,6 +398,7 @@ impl RunnerLaunch {
     pub fn validate(&self) -> Result<(), ProtocolError> {
         self.binding.validate()?;
         let supported = match self.binding.scope {
+            RunnerScope::ExternalConnectionDns { .. } => EXTERNAL_CONNECTION_DNS_PROTOCOL_VERSION,
             RunnerScope::ReleaseInstalledIdentity { .. } => {
                 RELEASE_INSTALLED_IDENTITY_PROTOCOL_VERSION
             }
@@ -369,6 +413,24 @@ impl RunnerLaunch {
         };
         if self.protocol_version != supported {
             return Err(ProtocolError::Invalid);
+        }
+        if let RunnerScope::ExternalConnectionDns { endpoint, .. } = self.binding.scope {
+            if self.command.arguments
+                != [
+                    "--external-dns-v1".to_owned(),
+                    endpoint.argument().to_owned(),
+                    self.binding.runner_instance.to_string(),
+                ]
+                || self.command.working_directory != std::path::Path::new("/")
+                || !self.command.environment.is_empty()
+                || self.policy.heartbeat_timeout_ms != 500
+                || self.policy.max_runtime_ms != 3_000
+                || self.policy.stop_grace_ms != 0
+                || self.policy.max_output_bytes != 4096
+                || self.policy.io_mode != RunnerIoMode::TerminalCapture
+            {
+                return Err(ProtocolError::Invalid);
+            }
         }
         self.command.validate_policy(&self.policy)
     }
@@ -405,6 +467,23 @@ impl RunnerCommand {
 impl RunnerBinding {
     fn validate(&self) -> Result<(), ProtocolError> {
         let invalid_identity = match self.scope {
+            RunnerScope::ExternalConnectionDns {
+                project_id,
+                session_id,
+                setup_id,
+                approval_id,
+                configuration_digest,
+                ..
+            } => {
+                project_id.is_nil()
+                    || session_id.is_nil()
+                    || setup_id.is_nil()
+                    || approval_id.is_nil()
+                    || configuration_digest == [0; 32]
+                    || !self.run_id.is_nil()
+                    || !self.action_id.is_nil()
+                    || !self.dispatch_id.is_nil()
+            }
             RunnerScope::ReleaseInstalledIdentity {
                 request_id,
                 source_digest,

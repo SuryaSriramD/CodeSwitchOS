@@ -11,6 +11,7 @@ pub const fn protocol_mask() -> u64 {
         | (1u64 << RELEASE_PREPARATION_PROTOCOL_VERSION)
         | (1u64 << RELEASE_PRESERVATION_PROTOCOL_VERSION)
         | (1u64 << RELEASE_INSTALLED_IDENTITY_PROTOCOL_VERSION)
+        | (1u64 << EXTERNAL_CONNECTION_DNS_PROTOCOL_VERSION)
 }
 pub struct DataFormats {
     pub schema_max: u32,

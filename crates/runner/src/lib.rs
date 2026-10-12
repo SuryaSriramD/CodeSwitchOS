@@ -30,3 +30,6 @@ pub mod ordinary_dns;
 pub mod egress_canary_v2;
 #[cfg(unix)]
 pub mod egress_owned_ipv4;
+
+#[cfg(unix)]
+pub mod external_dns;
