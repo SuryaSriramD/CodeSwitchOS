@@ -349,6 +349,19 @@ fn remote_observations_never_turn_missing_or_conflicting_replies_into_retry_perm
             closed: false
         }
     );
+    assert_eq!(
+        plan.observe_created_pull_request(201, &bytes(&row))
+            .unwrap(),
+        PullRequest {
+            number: 43,
+            closed: false
+        }
+    );
+    assert_eq!(
+        plan.observe_created_pull_request(200, &bytes(&row))
+            .unwrap(),
+        Unresolved
+    );
     for path in [
         "/head/ref",
         "/head/sha",
@@ -391,4 +404,20 @@ fn remote_observations_never_turn_missing_or_conflicting_replies_into_retry_perm
         Conflict
     );
     assert_eq!(f.count(), before);
+}
+
+pub(super) fn workflow_fixture() -> (
+    tempfile::TempDir,
+    Arc<CoordinatorService>,
+    Arc<CoreSession>,
+    PublicationPreview,
+    codeswitch_workspace::source_control::NativePublicationGitData,
+) {
+    let f = Fixture::new(false);
+    let mut allocation = NativePublicationAllocation::new(f.selection.clone()).unwrap();
+    let mut submission = allocation.prepare(&f.service, &f.core).unwrap();
+    let bundle = submission.capture.materialize_git_data().unwrap();
+    let preview = submission.commit().unwrap();
+    drop(submission);
+    (f.directory, f.service, f.core, preview, bundle)
 }

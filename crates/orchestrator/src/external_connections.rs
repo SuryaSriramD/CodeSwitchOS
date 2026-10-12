@@ -47,3 +47,6 @@ pub mod publication_checks;
 
 #[path = "external_connections_publication_rest.rs"]
 pub mod publication_rest;
+
+#[path = "external_connections_publication_workflow.rs"]
+pub mod publication_workflow;

@@ -145,6 +145,14 @@ pub struct ConsentSource {
     control: SetupControl,
 }
 impl ConsentSource {
+    pub(super) fn retain_publication_metadata(&self) -> Self {
+        Self {
+            service: Arc::clone(&self.service),
+            core: Arc::clone(&self.core),
+            record: self.record.clone(),
+            control: self.control.clone(),
+        }
+    }
     pub(super) fn current(&self, gate: &codeswitch_storage::DispatchGuard<'_>) -> Result<()> {
         self.control.available()?;
         journal::current_core(&self.service, gate, &self.core)?;

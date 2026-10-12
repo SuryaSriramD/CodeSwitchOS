@@ -1,0 +1,7 @@
+# Publication original journal source checkpoint
+
+Six source-only journal regressions use real saved native Git previews and actual authenticated SQL commits. Their inert record fixtures test exact cold original reads, missing original private witnesses, competing content approvals, lost intent acknowledgments and duplicate recipes, conflicting observations, and unresolved lookup/Stop monotonicity. They do not construct `NativePublicationWorkflow`, a qualified runtime, a sealed network response, a credential owner or any remote effect. Positive workflow readiness is intentionally not synthesized.
+
+Rustfmt and whitespace checks passed. Native compile/test execution is not run in this checkout; central integration owns Cargo. Prior REST preview frontend typecheck and 23 tests passed at 663a35d; this increment changes only native source and documentation.
+
+Source-backed remaining items: the real check ledger still lacks descendant/workspace/candidate qualification and cannot satisfy the workflow readiness gate; the runtime/response types have no production issuer; the desktop still needs retained async approval and publication workers plus UI; actual repository-scoped vault/HTTPS execution and read-only reconciliation need original-handle custody at dispatch; installed authenticated GitHub and both-provider journeys remain unrun. The reserved records and private arming boundary are not a completed or qualified GitHub publication feature.

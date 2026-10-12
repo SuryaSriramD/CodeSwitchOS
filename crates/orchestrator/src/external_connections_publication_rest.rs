@@ -378,3 +378,44 @@ impl PublicationRestPlan<'_> {
         })
     }
 }
+
+/// Only the retained workflow uses this after freeze authenticated the complete
+/// sealed native bundle. Rebuilding one body avoids reserializing all objects
+/// for every intent while retaining exact repository and manifest binding.
+pub(super) fn frozen_request(
+    bundle: &NativePublicationGitData,
+    preview: &PublicationPreview,
+    index: usize,
+) -> Result<PublicationRestRequest> {
+    let saved = preview.rest_plan.as_ref().ok_or_else(unavailable)?;
+    let configuration =
+        GithubPublicationConfiguration::for_repository(&preview.owner, &preview.repository)?;
+    if preview.git_data.as_ref() != Some(bundle.manifest())
+        || saved.git_data_digest != bundle.manifest().digest
+        || saved.configuration_digest != configuration.digest()
+        || saved.object_requests != bundle.objects().len()
+    {
+        return Err(unavailable());
+    }
+    request(bundle, preview, &configuration, index)
+}
+
+impl PublicationRestPlan<'_> {
+    /// A POST /pulls result is a single object; reconciliation is a separate
+    /// bounded exact-head/base list. Both bind the identical frozen PR content.
+    pub fn observe_created_pull_request(
+        &self,
+        status: u16,
+        body: &[u8],
+    ) -> Result<PublicationRemoteObservation> {
+        if body.len() > MAX_BODY {
+            return Err(unavailable());
+        }
+        if status != 201 {
+            return Ok(PublicationRemoteObservation::Unresolved);
+        }
+        let row: Value = serde_json::from_slice(body).map_err(persistence)?;
+        let rows = serde_json::to_vec(&vec![row]).map_err(persistence)?;
+        self.observe_pull_requests(200, &rows)
+    }
+}
