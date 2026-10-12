@@ -1,0 +1,39 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.34s
+Private runner staged: 816ceca733ae86f957498c11f3a80fc00f0c908bffa81bc42169c0cf8224b5bb
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error[E0609]: no field `command_id` on type `codeswitch_storage::AuthenticatedCommandProjection`
+   --> crates/orchestrator/src/external_connections_publication.rs:361:18
+    |
+361 |         || proof.command_id != command(original, 1)
+    |                  ^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `projection`, `result`, `ownership`
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `codeswitch-orchestrator` (lib) due to 1 previous error
