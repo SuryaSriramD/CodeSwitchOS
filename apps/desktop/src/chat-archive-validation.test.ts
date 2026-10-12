@@ -47,3 +47,27 @@ describe("canonical chat wire and scope", () => {
     expect(() => validateChatBackfill({ ...progress, source: { commandId: "old", revision: 1, snapshotSha256: "a".repeat(64), conversation: 0, turn: 0, entry: 0 } })).toThrow();
   });
 });
+
+
+it("reads native format 2 with explicit omissions and refuses format or native outcome substitution", () => {
+  const native = exact().event;
+  native.format = 2;
+  native.raw = { status: "omitted", reason: "Raw native transport content is omitted." };
+  native.data = { kind: "nativeTransportBatch", observation: {
+    format: 1, batchSequence: 1, batchDigest: "a".repeat(64),
+    stdout: { bytes: 7, chunks: 1, digest: "b".repeat(64) }, stderr: { bytes: 0, chunks: 0, digest: "c".repeat(64) },
+    exitObserved: true, exitCode: null, exitSignal: null,
+    cleanup: { state: "drained", streamComplete: true, captureComplete: true, cancelled: true, timedOut: false },
+  } };
+  expect(validateChatEvidenceEvent(native, request)).toEqual(native);
+  expect(chatEvidenceText(native.data)).toContain("Exit code: unavailable");
+  for (const mutate of [
+    (v: ChatEvidenceEvent) => { v.format = 1; },
+    (v: ChatEvidenceEvent) => { v.raw = { status: "unavailable", reason: "missing" }; },
+    (v: ChatEvidenceEvent) => { if (v.data.kind === "nativeTransportBatch") v.data.observation.exitCode = -1; },
+    (v: ChatEvidenceEvent) => { if (v.data.kind === "nativeTransportBatch") { v.data.observation.exitCode = 0; v.data.observation.exitObserved = false; } },
+    (v: ChatEvidenceEvent) => { if (v.data.kind === "nativeTransportBatch") { v.data.observation.exitCode = 0; v.data.observation.exitSignal = 9; } },
+    (v: ChatEvidenceEvent) => { if (v.data.kind === "nativeTransportBatch") v.data.observation.stdout.bytes = 2097153; },
+  ]) { const bad = structuredClone(native); mutate(bad); expect(() => validateChatEvidenceEvent(bad, request)).toThrow(); }
+  const old = exact().event; old.format = 2; expect(() => validateChatEvidenceEvent(old, request)).toThrow();
+});

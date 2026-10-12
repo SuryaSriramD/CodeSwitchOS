@@ -14,6 +14,12 @@ use std::collections::BTreeSet;
 use uuid::Uuid;
 
 const FORMAT: u32 = 1;
+const NATIVE_FORMAT: u32 = 2;
+#[path = "chat_evidence_native_transport.rs"]
+mod native_transport;
+pub use native_transport::{
+    NativeTransportCleanup, NativeTransportObservation, NativeTransportStream,
+};
 pub(crate) const EVENT_KIND: &str = "ordinaryChatEvidence";
 const MAX_EVENTS: usize = 32;
 const MAX_REQUEST_BYTES: usize = 1024 * 1024;
@@ -43,6 +49,11 @@ pub struct ChatEvidenceIdentity {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
 pub enum ChatEvidenceData {
+    /// Exact native capture facts; raw bytes are explicitly omitted. This does
+    /// not establish provider success, command success or owner settlement.
+    NativeTransportBatch {
+        observation: NativeTransportObservation,
+    },
     UserMessage {
         text: String,
     },
@@ -205,7 +216,42 @@ impl CoordinatorService {
         request: &AppendChatEvidence,
         checkpoint: Option<codeswitch_storage::ProjectionUpdate>,
     ) -> Result<ChatEvidenceReceipt> {
+        self.append_chat_evidence_internal(session, blobs, request, checkpoint, false)
+    }
+
+    fn append_chat_evidence_internal(
+        &self,
+        session: &CoreSession,
+        blobs: &BlobStore,
+        request: &AppendChatEvidence,
+        checkpoint: Option<codeswitch_storage::ProjectionUpdate>,
+        native: bool,
+    ) -> Result<ChatEvidenceReceipt> {
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        self.append_chat_evidence_with_dispatch(&gate, session, blobs, request, checkpoint, native)
+    }
+    fn append_chat_evidence_with_dispatch(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+        session: &CoreSession,
+        blobs: &BlobStore,
+        request: &AppendChatEvidence,
+        checkpoint: Option<codeswitch_storage::ProjectionUpdate>,
+        native: bool,
+    ) -> Result<ChatEvidenceReceipt> {
         validate_request(request)?;
+        let contains_native = request
+            .observations
+            .iter()
+            .any(|o| matches!(o.data, ChatEvidenceData::NativeTransportBatch { .. }));
+        if native != contains_native
+            || (native && (checkpoint.is_some() || request.observations.len() != 1))
+        {
+            return Err(invalid(
+                "Native transport evidence requires its retained original output batch.",
+            ));
+        }
+        let format = if native { NATIVE_FORMAT } else { FORMAT };
         if request.observations.iter().any(|observation| {
             matches!(
                 observation.data,
@@ -235,7 +281,6 @@ impl CoordinatorService {
         let request_digest = digest(request)?;
         let key = head_key(request.identity.conversation_id);
         let command = command_key(request.command_id);
-        let gate = self.store.dispatch_guard().map_err(persist)?;
         let core_revision = working_copy::check_session(self, session)?;
         let lifecycle = crate::project_lifecycle::active_project_fence(
             &self.store,
@@ -271,7 +316,11 @@ impl CoordinatorService {
         {
             return Err(invalid("The evidence project is not registered."));
         }
-        let current = self.store.load_projection(&key).map_err(persist)?;
+        let current = if native {
+            Some(self.store.read_native_namespace_current_with_dispatch(gate, codeswitch_storage::NativeNamespaceSelection::CanonicalChatEvidence { project: request.identity.project_id, conversation: request.identity.conversation_id }).map_err(persist)?.ok_or_else(|| invalid("The original canonical evidence head is unavailable; it cannot be initialized from absence."))?)
+        } else {
+            self.store.load_projection(&key).map_err(persist)?
+        };
         let (revision, last_sequence) = match current {
             None => (0, 0),
             Some(projection) => {
@@ -310,6 +359,13 @@ impl CoordinatorService {
             &request.identity.project_id.to_string(),
             request.observations.len(),
         );
+        if native {
+            // Only non-content counts/digests/identity survive redaction. This
+            // application provenance keeps the format activation recoverable.
+            inventory.primary.ownership.application = true;
+            inventory.command.ownership.application = true;
+            inventory.events[0].ownership.application = true;
+        }
         for (offset, observation) in request.observations.iter().enumerate() {
             let raw = match &observation.raw {
                 RawChatEvidenceInput::Captured {
@@ -339,7 +395,7 @@ impl CoordinatorService {
             let normalized = serde_json::to_value(&observation.data).map_err(persist)?;
             let sanitized = redact_value(&normalized);
             let event = ChatEvidenceEvent {
-                format: FORMAT,
+                format,
                 command_id: request.command_id,
                 event_id: observation.event_id,
                 conversation_sequence: receipt.first_conversation_sequence + offset as u64,
@@ -381,29 +437,31 @@ impl CoordinatorService {
                 },
             );
         }
-        self.store
-            .commit_with_inventory_with_dispatch(
-                &gate,
-                &key,
-                revision,
-                &command,
-                &serde_json::to_value(Head {
-                    format: FORMAT,
-                    receipt: receipt.clone(),
-                })
-                .map_err(persist)?,
-                &events,
-                &updates,
-                &[
-                    ProjectionGuard {
-                        key: crate::execution::KEY.into(),
-                        expected_revision: core_revision,
-                    },
-                    lifecycle.projection_guard,
-                ],
-                &inventory,
-            )
-            .map_err(persist)?;
+        let head = serde_json::to_value(Head {
+            format,
+            receipt: receipt.clone(),
+        })
+        .map_err(persist)?;
+        let guards = [
+            ProjectionGuard {
+                key: crate::execution::KEY.into(),
+                expected_revision: core_revision,
+            },
+            lifecycle.projection_guard,
+        ];
+        if native {
+            self.store
+                .commit_native_transport_evidence_with_dispatch(
+                    gate, &key, revision, &command, &head, &events, &guards, &inventory,
+                )
+                .map_err(persist)?;
+        } else {
+            self.store
+                .commit_with_inventory_with_dispatch(
+                    gate, &key, revision, &command, &head, &events, &updates, &guards, &inventory,
+                )
+                .map_err(persist)?;
+        }
         Ok(receipt)
     }
 
@@ -555,7 +613,19 @@ pub(crate) fn decode_batch(
     project: Uuid,
     conversation: Uuid,
 ) -> Result<ChatEvidenceBatch> {
-    let head: Head = serde_json::from_value(original.projection).map_err(persist)?;
+    let head: Head = serde_json::from_value(original.projection.clone()).map_err(persist)?;
+    if head.format == NATIVE_FORMAT {
+        store
+            .authenticate_native_transport_evidence(
+                &head_key(conversation),
+                &command_key(head.receipt.command_id),
+                &codeswitch_storage::Projection {
+                    revision: original.result.revision,
+                    value: original.projection.clone(),
+                },
+            )
+            .map_err(persist)?;
+    }
     validate_head(&head, project, conversation)?;
     let receipt = head.receipt;
     if receipt.revision != original.result.revision
@@ -570,7 +640,8 @@ pub(crate) fn decode_batch(
             return Err(invalid("Conversation evidence source is inconsistent."));
         }
         let event: ChatEvidenceEvent = serde_json::from_value(row.payload).map_err(persist)?;
-        if event.format != FORMAT
+        if event.format != head.format
+            || !matches!(event.format, FORMAT | NATIVE_FORMAT)
             || event.command_id != receipt.command_id
             || event.identity.project_id != project
             || event.identity.conversation_id != conversation
@@ -581,11 +652,20 @@ pub(crate) fn decode_batch(
         // Persisted shape/UUIDs are not ownership authority. Authenticate actual
         // immutable row bytes and their original attribution before any page,
         // raw read, duplicate acknowledgment, or recovery can expose this batch.
-        if store.event_ownership(row.sequence).map_err(persist)?
-            != Some(codeswitch_storage::InventoryOwnership::project(
-                project.to_string(),
-            ))
-        {
+        let mut expected_ownership =
+            codeswitch_storage::InventoryOwnership::project(project.to_string());
+        if let ChatEvidenceData::NativeTransportBatch { observation } = &event.data {
+            observation.validate()?;
+            if event.format != NATIVE_FORMAT
+                || !matches!(event.raw, RawChatEvidence::Omitted { .. })
+            {
+                return Err(invalid("Native transport evidence format is inconsistent."));
+            }
+            expected_ownership.application = true;
+        } else if event.format != FORMAT {
+            return Err(invalid("Provider evidence format is inconsistent."));
+        }
+        if store.event_ownership(row.sequence).map_err(persist)? != Some(expected_ownership) {
             return Err(invalid(
                 "Conversation evidence event ownership is inconsistent.",
             ));
@@ -596,7 +676,7 @@ pub(crate) fn decode_batch(
 }
 fn validate_head(head: &Head, project: Uuid, conversation: Uuid) -> Result<()> {
     let r = &head.receipt;
-    if head.format != FORMAT
+    if !matches!(head.format, FORMAT | NATIVE_FORMAT)
         || r.project_id != project
         || r.conversation_id != conversation
         || r.command_id.is_nil()
@@ -646,6 +726,17 @@ pub(crate) fn validate_request(request: &AppendChatEvidence) -> Result<()> {
     codeswitch_storage::screen_bytes(&identity_bytes).map_err(persist)?;
     let mut ids = BTreeSet::new();
     for observation in &request.observations {
+        if let ChatEvidenceData::NativeTransportBatch {
+            observation: native,
+        } = &observation.data
+        {
+            native.validate()?;
+            if !matches!(observation.raw, RawChatEvidenceInput::Omitted { .. }) {
+                return Err(invalid(
+                    "Native transport content must be explicitly omitted.",
+                ));
+            }
+        }
         if matches!(
             observation.data,
             ChatEvidenceData::HistoricalSnapshot { .. }

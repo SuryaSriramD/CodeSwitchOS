@@ -7,7 +7,8 @@ use codeswitch_orchestrator::ordinary_history::OrdinaryStartupOutput;
 use codeswitch_orchestrator::{
     admission::conversation::{egress::NativeGuardedLaunch, RetainedConversationProfile},
     ordinary_history::{
-        NativeOrdinaryOutputBatch, NativeOrdinarySendControl, OrdinarySendDisposition as SendPhase,
+        NativeOrdinaryOutputBatch, NativeOrdinaryOutputEvidenceProgress as Evidence,
+        NativeOrdinarySendControl, OrdinarySendDisposition as SendPhase,
         OrdinaryStartupProgress as Startup,
     },
 };
@@ -15,6 +16,7 @@ use std::thread::JoinHandle;
 
 const OUTPUT_RESERVE: usize = 2 * 1024 * 1024;
 const STARTUP_LIMIT: Duration = Duration::from_secs(120);
+const EVIDENCE_LIMIT: Duration = Duration::from_secs(120);
 /// Only the genuine native qualifier can supply both fields. There is no IPC
 /// decoder, Clone, saved-profile constructor or accepting issuer in this module.
 pub(in crate::direct_chat) struct PreparedLaunch {
@@ -385,18 +387,44 @@ impl ChatService {
             }
             std::thread::sleep(Duration::from_millis(10));
         }
-        let mut pending = self.pending_publications.lock().map_err(|_| INVALID)?;
-        pending.stop_send_startup(key)?;
-        if progress == Startup::InputHeld {
-            if let Some(output) = pending.capture_send_startup_output(key)? {
-                pending.hold_worker_output_batch(key, output)?;
+        {
+            let mut pending = self.pending_publications.lock().map_err(|_| INVALID)?;
+            pending.stop_send_startup(key)?;
+            if progress == Startup::InputHeld {
+                if let Some(output) = pending.capture_send_startup_output(key)? {
+                    pending.hold_worker_output_batch(key, output)?;
+                } else {
+                    pending.set_worker_phase(key, Phase::RecoveryRequired)?;
+                    return Ok(());
+                }
             } else {
                 pending.set_worker_phase(key, Phase::RecoveryRequired)?;
+                return Ok(());
             }
-        } else {
-            pending.set_worker_phase(key, Phase::RecoveryRequired)?;
         }
-        Ok(())
+        // This is original metadata settlement after negative Stop, not a new
+        // positive dispatch. Each bounded proof step releases the pending ledger.
+        // The genuine consumed batch and its one receipt request remain in Send
+        // on interruption, error, or lost outward acknowledgment.
+        let evidence_started = Instant::now();
+        loop {
+            if self.lifecycle.closing.load(Ordering::Acquire)
+                || evidence_started.elapsed() >= EVIDENCE_LIMIT
+            {
+                return Err("Original output remains retained for evidence recovery".into());
+            }
+            let mut pending = self.pending_publications.lock().map_err(|_| INVALID)?;
+            match pending.advance_send_output_evidence(key)? {
+                Evidence::Inspecting => {}
+                Evidence::Prepared => {
+                    pending.publish_send_output_evidence(key)?;
+                    return Ok(());
+                }
+                Evidence::Published => return Ok(()),
+            }
+            drop(pending);
+            std::thread::yield_now();
+        }
     }
     fn worker_positive(&self, control: &NativeOrdinarySendControl, started: Instant) -> Result<()> {
         if control.requested() || started.elapsed() >= STARTUP_LIMIT {

@@ -20,6 +20,7 @@ pub(super) struct PreparedCommit<'a> {
     continuity_projection_count: usize,
     additional_commit_bytes: usize,
     namespace: Option<crate::namespace_initialization::Permit>,
+    canonical: Option<crate::canonical_chat_evidence::Permit>,
 }
 impl<'a> PreparedCommit<'a> {
     pub(super) fn namespace_fingerprint(&self) -> &str {
@@ -30,6 +31,10 @@ impl<'a> PreparedCommit<'a> {
         permit: crate::namespace_initialization::Permit,
     ) -> Self {
         self.namespace = Some(permit);
+        self
+    }
+    pub(super) fn with_canonical(mut self, permit: crate::canonical_chat_evidence::Permit) -> Self {
+        self.canonical = Some(permit);
         self
     }
     pub(super) fn dependent_count(&self) -> usize {
@@ -253,6 +258,7 @@ impl<'a> PreparedCommit<'a> {
             continuity_projection_count,
             additional_commit_bytes,
             namespace: None,
+            canonical: None,
         })
     }
 
@@ -272,6 +278,14 @@ impl<'a> PreparedCommit<'a> {
             &self.updates,
             &self.fingerprint,
             self.namespace.as_ref(),
+        )?;
+        crate::canonical_chat_evidence::check_reserved(
+            self.key,
+            self.command_id,
+            self.new_events,
+            &self.updates,
+            &self.fingerprint,
+            self.canonical.as_ref(),
         )?;
         let key = self.key;
         let expected_revision = self.expected_revision;

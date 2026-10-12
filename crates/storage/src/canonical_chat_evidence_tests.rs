@@ -1,0 +1,311 @@
+//! Actual protected storage originals and atomic compatibility state. The body
+//! below tests the lower metadata recipe; genuine byte custody is qualified by
+//! the orchestrator's local-process tests, not by this synthetic payload.
+use super::*;
+use serde_json::json;
+const TEST_KEY: [u8; 32] = [203; 32];
+struct Native {
+    name: String,
+    command: String,
+    head: Value,
+    events: Vec<NewEvent>,
+    guards: Vec<ProjectionGuard>,
+    attribution: CommitInventory,
+}
+impl Native {
+    fn prepare(store: &Store) -> Self {
+        let core = "execution.authority.v1";
+        if store.load_projection(core).unwrap().is_none() {
+            store
+                .commit_with_inventory(
+                    core,
+                    0,
+                    "canonical-test-core",
+                    &json!({"generation":1}),
+                    &[],
+                    &[],
+                    &[],
+                    &inventory(),
+                )
+                .unwrap();
+        }
+        let project = Uuid::new_v4();
+        let conversation = Uuid::new_v4();
+        let command = Uuid::new_v4();
+        let name = format!("ordinary-chat.evidence.v1:{conversation}");
+        let attribution = CommitInventory::project(&project.to_string(), 0);
+        store
+            .commit_with_inventory(
+                &name,
+                0,
+                &format!("ordinary-chat.evidence:{}", Uuid::new_v4()),
+                &json!({"format":1,"receipt":{"projectId":project,"conversationId":conversation}}),
+                &[],
+                &[],
+                &[],
+                &attribution,
+            )
+            .unwrap();
+        let head = json!({"format":2,"receipt":{"projectId":project,"conversationId":conversation,"commandId":command}});
+        let event = NewEvent::new(
+            project.to_string(),
+            "ordinaryChatEvidence",
+            json!({"format":2,"commandId":command,"identity":{"projectId":project,"conversationId":conversation},"data":{"kind":"nativeTransportBatch","observation":{"format":1}},"raw":{"status":"omitted","reason":"storage recipe fixture"}}),
+        );
+        let mut attribution = CommitInventory::project(&project.to_string(), 1);
+        attribution.primary.ownership.application = true;
+        attribution.command.ownership.application = true;
+        attribution.events[0].ownership.application = true;
+        Self {
+            name,
+            command: format!("ordinary-chat.evidence:{command}"),
+            head,
+            events: vec![event],
+            guards: vec![
+                ProjectionGuard {
+                    key: core.into(),
+                    expected_revision: store.load_projection(core).unwrap().unwrap().revision,
+                },
+                ProjectionGuard {
+                    key: format!("project.lifecycle.v1.{project}"),
+                    expected_revision: 0,
+                },
+            ],
+            attribution,
+        }
+    }
+    fn publish(
+        &self,
+        store: &Store,
+        observer: &mut impl FnMut(CommitBoundary) -> Result<()>,
+    ) -> Result<CommitResult> {
+        let gate = store.dispatch_guard()?;
+        store.commit_native_transport_evidence_observed(
+            &gate,
+            &self.name,
+            1,
+            &self.command,
+            &self.head,
+            &self.events,
+            &self.guards,
+            &self.attribution,
+            observer,
+        )
+    }
+}
+fn fixture() -> (tempfile::TempDir, Store, Native) {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(dir.path().join("store.db"), &TEST_KEY).unwrap();
+    let native = Native::prepare(&store);
+    (dir, store, native)
+}
+fn counts(store: &Store) -> (u64, u64, u64, i64) {
+    store.lock().unwrap().query_row("SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM projections),(SELECT count(*) FROM events),(SELECT version FROM storage_format_versions WHERE format='canonical_chat_evidence')",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).unwrap()
+}
+/// Reused only by the real borrowed backup package test.
+pub(crate) fn publish_fixture(store: &Store) {
+    Native::prepare(store)
+        .publish(store, &mut |_| Ok(()))
+        .unwrap();
+}
+#[test]
+fn first_native_receipt_activates_atomically_and_cold_duplicate_keeps_original() {
+    let (dir, store, native) = fixture();
+    assert_eq!(verify(&store.lock().unwrap(), &TEST_KEY).unwrap(), 1);
+    let result = native.publish(&store, &mut |_| Ok(())).unwrap();
+    assert!(!result.duplicate);
+    assert_eq!(verify(&store.lock().unwrap(), &TEST_KEY).unwrap(), 2);
+    let before = counts(&store);
+    drop(store);
+    let reopened = Store::open(dir.path().join("store.db"), &TEST_KEY).unwrap();
+    let recovered = native.publish(&reopened, &mut |_| Ok(())).unwrap();
+    assert!(recovered.duplicate);
+    assert_eq!(recovered.revision, result.revision);
+    assert_eq!(recovered.first_sequence, result.first_sequence);
+    assert_eq!(recovered.last_sequence, result.last_sequence);
+    assert_eq!(counts(&reopened), before);
+    reopened
+        .authenticate_native_transport_evidence(
+            &native.name,
+            &native.command,
+            &Projection {
+                revision: 2,
+                value: native.head,
+            },
+        )
+        .unwrap();
+}
+#[test]
+fn interruption_at_each_actual_publication_boundary_has_no_half_activation() {
+    for (target, occurrence) in [
+        (CommitBoundary::EventStaged, 1),
+        (CommitBoundary::ProjectionStaged, 1),
+        (CommitBoundary::ProjectionStaged, 2),
+        (CommitBoundary::BeforeCommit, 1),
+        (CommitBoundary::Committed, 1),
+    ] {
+        let (dir, store, native) = fixture();
+        let before = counts(&store);
+        let mut seen = 0;
+        assert!(native
+            .publish(&store, &mut |boundary| {
+                if boundary == target {
+                    seen += 1;
+                    if seen == occurrence {
+                        return Err(Error::InvalidInput);
+                    }
+                }
+                Ok(())
+            })
+            .is_err());
+        assert_eq!(seen, occurrence);
+        if target == CommitBoundary::Committed {
+            assert_eq!(counts(&store).3, 2)
+        } else {
+            assert_eq!(counts(&store), before)
+        }
+        drop(store);
+        let reopened = Store::open(dir.path().join("store.db"), &TEST_KEY).unwrap();
+        let receipt = native.publish(&reopened, &mut |_| Ok(())).unwrap();
+        assert_eq!(receipt.duplicate, target == CommitBoundary::Committed);
+        assert_eq!(verify(&reopened.lock().unwrap(), &TEST_KEY).unwrap(), 2);
+    }
+}
+#[test]
+fn reserved_native_originals_cannot_be_minted_by_generic_commit() {
+    let (_dir, store, native) = fixture();
+    let before = counts(&store);
+    assert!(store
+        .commit_with_inventory(
+            &native.name,
+            1,
+            &native.command,
+            &native.head,
+            &native.events,
+            &[],
+            &native.guards,
+            &native.attribution
+        )
+        .is_err());
+    assert!(store
+        .commit_with_inventory(
+            CONTROL,
+            0,
+            ACTIVATION,
+            &json!({"format":2}),
+            &[],
+            &[],
+            &[],
+            &inventory()
+        )
+        .is_err());
+    assert_eq!(counts(&store), before);
+}
+#[test]
+fn damaged_or_rolled_back_compatibility_never_opens_as_format_one() {
+    for damage in 0..8 {
+        let (dir, store, native) = fixture();
+        native.publish(&store, &mut |_| Ok(())).unwrap();
+        let c = store.lock().unwrap();
+        c.pragma_update(None, "foreign_keys", "OFF").unwrap();
+        match damage {
+            0 => {
+                c.execute(
+                    "UPDATE storage_format_versions SET version=1 WHERE format=?1",
+                    [FORMAT_NAME],
+                )
+                .unwrap();
+            }
+            1 => {
+                c.execute(
+                    "DELETE FROM storage_format_versions WHERE format=?1",
+                    [FORMAT_NAME],
+                )
+                .unwrap();
+            }
+            2 => {
+                c.execute(
+                    "UPDATE storage_format_versions SET version=99 WHERE format=?1",
+                    [FORMAT_NAME],
+                )
+                .unwrap();
+            }
+            3 => {
+                c.execute(
+                    "DELETE FROM commands WHERE command_id=?1",
+                    [format!(
+                        "execution-continuity:footprint:v1:{:x}",
+                        Sha256::digest(ACTIVATION.as_bytes())
+                    )],
+                )
+                .unwrap();
+            }
+            4 => {
+                c.execute(
+                    "DELETE FROM commands WHERE command_id=?1",
+                    [format!(
+                        "execution-continuity:footprint:v1:{:x}",
+                        Sha256::digest(native.command.as_bytes())
+                    )],
+                )
+                .unwrap();
+            }
+            5 => {
+                c.execute(
+                    "DELETE FROM commands WHERE command_id=?1",
+                    [&native.command],
+                )
+                .unwrap();
+            }
+            6 => {
+                c.execute("DELETE FROM projections WHERE projection_key=?1", [CONTROL])
+                    .unwrap();
+            }
+            7 => {
+                c.execute(
+                    "UPDATE storage_format_versions SET version=1 WHERE format=?1",
+                    [FORMAT_NAME],
+                )
+                .unwrap();
+                c.execute(
+                    "DELETE FROM data_inventory_records WHERE origin_command_id=?1",
+                    [ACTIVATION],
+                )
+                .unwrap();
+                c.execute(
+                    "DELETE FROM data_inventory_commits WHERE command_id=?1",
+                    [ACTIVATION],
+                )
+                .unwrap();
+                c.execute("DELETE FROM commands WHERE command_id=?1", [ACTIVATION])
+                    .unwrap();
+                c.execute("DELETE FROM projections WHERE projection_key=?1", [CONTROL])
+                    .unwrap();
+            }
+            _ => unreachable!(),
+        }
+        assert!(verify(&c, &TEST_KEY).is_err(), "damage {damage}");
+        drop(c);
+        assert!(native.publish(&store, &mut |_| Ok(())).is_err());
+        drop(store);
+        assert!(
+            Store::open(dir.path().join("store.db"), &TEST_KEY).is_err(),
+            "damage {damage}"
+        );
+    }
+}
+#[test]
+fn format_two_without_its_protected_original_is_unavailable() {
+    let (dir, store, _native) = fixture();
+    store
+        .lock()
+        .unwrap()
+        .execute(
+            "UPDATE storage_format_versions SET version=2 WHERE format=?1",
+            [FORMAT_NAME],
+        )
+        .unwrap();
+    assert!(verify(&store.lock().unwrap(), &TEST_KEY).is_err());
+    drop(store);
+    assert!(Store::open(dir.path().join("store.db"), &TEST_KEY).is_err());
+}

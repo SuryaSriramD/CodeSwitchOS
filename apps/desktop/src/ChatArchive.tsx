@@ -4,7 +4,7 @@ import { historyOwner } from "./project-history-owner";
 import { chatEvidenceKinds, chatEvidenceText, validateChatArchivePage, validateChatBackfill, validateChatEvidenceRead, validateChatEvidenceSearch } from "./chat-archive-validation";
 
 type Api = Partial<ChatArchiveApi> & { transport: string };
-const labels: Record<ChatEvidenceKind, string> = { userMessage: "User message", assistantMessage: "Assistant message", providerObservation: "Provider observation", providerCommandResult: "Provider command result", fileObservation: "File observation", turnStatus: "Turn status", checkpointReference: "Checkpoint reference", historicalSnapshot: "Recovered snapshot" };
+const labels: Record<ChatEvidenceKind, string> = { userMessage: "User message", assistantMessage: "Assistant message", providerObservation: "Provider observation", providerCommandResult: "Provider command result", fileObservation: "File observation", turnStatus: "Turn status", checkpointReference: "Checkpoint reference", historicalSnapshot: "Recovered snapshot", nativeTransportBatch: "Native transport observation" };
 export function ChatArchive({ api, snapshot, onSelect }: { api: Api; snapshot: { revision: number; project: { id: string } | null }; onSelect?: (value: ChatEvidenceReadResult) => void }) {
   const projectId = snapshot.project?.id;
   if (!projectId || !api.searchChatEvidence || !api.readChatEvidenceEvent) return null;
@@ -82,6 +82,7 @@ function ArchiveContent({ api, projectId, onSelect }: { api: Api; projectId: str
     return <article key={event.eventId} aria-label={`Saved ${event.data.kind}`}>
       <p><strong>{labels[event.data.kind]}</strong> · {event.identity.provider} · observation {event.conversationSequence}</p>
       <p>Saved {event.recordedAt}{event.normalizedRedacted ? " · redacted" : ""}</p>
+      {event.data.kind === "nativeTransportBatch" && <p>Native byte capture and process observations. Raw content is omitted; these facts do not settle parsed results or writer ownership.</p>}
       {event.data.kind === "providerCommandResult" && <p>Result reported through the provider protocol; independent native checks are recorded separately.</p>}
       {event.data.kind === "historicalSnapshot" && <><p>Recovered from a bounded historical snapshot.</p><ul>{event.data.source.omissions.map((item, index) => <li key={index}>{item}</li>)}</ul></>}
       <pre>{chatEvidenceText(event.data)}</pre>

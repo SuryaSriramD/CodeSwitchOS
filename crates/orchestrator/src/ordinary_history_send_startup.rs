@@ -18,7 +18,7 @@ use codeswitch_providers::{
 use std::collections::VecDeque;
 #[path = "ordinary_history_send_output.rs"]
 mod output;
-pub use output::NativeOrdinaryOutputBatch;
+pub use output::{NativeOrdinaryOutputBatch, NativeOrdinaryOutputEvidenceProgress};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OrdinaryStartupProgress {
@@ -117,6 +117,7 @@ pub(super) struct NativeOrdinaryStartup {
     output_uncertain: bool,
     output_sequence: u64,
     output_batch: Option<Arc<output::RetainedOutput>>,
+    output_evidence: Option<output::OutputEvidence>,
 }
 impl CoordinatorService {
     /// Pure preparation from the genuine live qualification. It does not grant
@@ -313,6 +314,7 @@ impl CoordinatorService {
             output_uncertain: false,
             output_sequence: 0,
             output_batch: None,
+            output_evidence: None,
         }));
         Ok(())
     }

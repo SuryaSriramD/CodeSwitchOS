@@ -96,3 +96,202 @@ fn only_the_same_live_batch_can_prepare_original_bookkeeping() {
     assert_eq!(repeated.sequence(), 1);
     f.assert_held();
 }
+
+fn seed_original_evidence(f: &Fixture) -> crate::chat_evidence::AppendChatEvidence {
+    use crate::chat_evidence::*;
+    let original = f.owner.identity();
+    let request = AppendChatEvidence {
+        command_id: Uuid::new_v4(),
+        expected_revision: 0,
+        identity: ChatEvidenceIdentity {
+            project_id: original.project_id,
+            conversation_id: original.conversation_id,
+            turn_id: original.turn_id,
+            originating_request_id: original.request_id,
+            run_id: None,
+            provider: Provider::Codex,
+            native_session_id: None,
+            account_binding: None,
+            runtime_version: None,
+            runtime_fingerprint: None,
+            requested_model: None,
+            effective_model: None,
+            requested_effort: None,
+            effective_effort: None,
+            admission_id: None,
+        },
+        observations: vec![ChatObservationInput {
+            event_id: Uuid::new_v4(),
+            source_event_id: None,
+            data: ChatEvidenceData::UserMessage {
+                text: "Native output fixture original user input".into(),
+            },
+            normalized_pre_redacted: false,
+            raw: RawChatEvidenceInput::Unavailable {
+                reason: "User input has no provider raw event".into(),
+            },
+        }],
+    };
+    f.service
+        .append_chat_evidence(&f.session, &f.owner.append.blobs, &request)
+        .unwrap();
+    request
+}
+fn prepare_evidence(f: &mut Fixture) {
+    for _ in 0..2000 {
+        match f
+            .service
+            .advance_ordinary_history_output_evidence(&f.session, &mut f.owner)
+            .unwrap()
+        {
+            NativeOrdinaryOutputEvidenceProgress::Inspecting => {}
+            NativeOrdinaryOutputEvidenceProgress::Prepared => return,
+            NativeOrdinaryOutputEvidenceProgress::Published => panic!("fixture has not published"),
+        }
+    }
+    panic!("bounded original evidence inspection did not finish")
+}
+#[test]
+fn genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it() {
+    use crate::chat_evidence::*;
+    let mut f = input_sent();
+    seed_original_evidence(&f);
+    let batch = capture(&mut f);
+    prepare_evidence(&mut f);
+    let request = f
+        .owner
+        .startup
+        .as_ref()
+        .unwrap()
+        .output_evidence
+        .as_ref()
+        .unwrap()
+        .request
+        .as_ref()
+        .unwrap()
+        .clone();
+    // Even this exact native payload has no accepting public/provider append route.
+    assert!(f
+        .service
+        .append_chat_evidence(&f.session, &f.owner.append.blobs, &request)
+        .is_err());
+    let blobs = Arc::clone(&f.owner.append.blobs);
+    let receipt = f
+        .service
+        .publish_ordinary_history_output_evidence(&f.session, &blobs, &mut f.owner)
+        .unwrap();
+    assert!(!receipt.duplicate);
+    assert_eq!(receipt.revision, 2);
+    // Lose both the outward receipt and native in-memory ACK. Only the original
+    // persisted receipt can be recovered; the request itself remains retained.
+    f.owner
+        .startup
+        .as_mut()
+        .unwrap()
+        .output_evidence
+        .as_mut()
+        .unwrap()
+        .receipt = None;
+    let recovered = f
+        .service
+        .publish_ordinary_history_output_evidence(&f.session, &blobs, &mut f.owner)
+        .unwrap();
+    assert!(recovered.duplicate);
+    assert_eq!(receipt.command_id, recovered.command_id);
+    assert_eq!(receipt.request_digest, recovered.request_digest);
+    let original = f.owner.identity();
+    let page = f
+        .service
+        .read_chat_evidence(
+            &f.session,
+            original.project_id,
+            original.conversation_id,
+            None,
+            None,
+            16,
+        )
+        .unwrap();
+    assert_eq!(page.batches.len(), 2);
+    let event = &page.batches[1].events[0];
+    assert_eq!(event.format, 2);
+    assert!(matches!(event.raw, RawChatEvidence::Omitted { .. }));
+    let ChatEvidenceData::NativeTransportBatch { observation } = &event.data else {
+        panic!()
+    };
+    assert_eq!(
+        observation,
+        &NativeTransportObservation::capture(&batch).unwrap()
+    );
+    assert!(!observation.exit_observed);
+    assert_eq!(observation.exit_code, None);
+    assert!(std::ptr::eq(capture(&mut f).output(), batch.output()));
+    assert!(f
+        .service
+        .ordinary_history_startup_output(&f.session, &mut f.owner)
+        .is_err());
+    f.assert_held();
+}
+#[test]
+fn selected_head_change_does_not_rebase_retained_native_original() {
+    let mut f = input_sent();
+    let mut source = seed_original_evidence(&f);
+    let batch = capture(&mut f);
+    prepare_evidence(&mut f);
+    let retained = f
+        .owner
+        .startup
+        .as_ref()
+        .unwrap()
+        .output_evidence
+        .as_ref()
+        .unwrap()
+        .request
+        .as_ref()
+        .unwrap()
+        .command_id;
+    source.command_id = Uuid::new_v4();
+    source.expected_revision = 1;
+    source.observations[0].event_id = Uuid::new_v4();
+    f.service
+        .append_chat_evidence(&f.session, &f.owner.append.blobs, &source)
+        .unwrap();
+    let blobs = Arc::clone(&f.owner.append.blobs);
+    assert!(f
+        .service
+        .publish_ordinary_history_output_evidence(&f.session, &blobs, &mut f.owner)
+        .is_err());
+    assert_eq!(
+        f.owner
+            .startup
+            .as_ref()
+            .unwrap()
+            .output_evidence
+            .as_ref()
+            .unwrap()
+            .request
+            .as_ref()
+            .unwrap()
+            .command_id,
+        retained
+    );
+    let id = f.owner.identity();
+    assert!(f
+        .service
+        .chat_evidence_receipt(&f.session, id.project_id, id.conversation_id, retained)
+        .unwrap()
+        .is_none());
+    assert!(std::ptr::eq(capture(&mut f).output(), batch.output()));
+    f.assert_held();
+}
+#[test]
+fn absent_original_evidence_never_initializes_from_consumed_output() {
+    let mut f = input_sent();
+    let batch = capture(&mut f);
+    assert!(f
+        .service
+        .advance_ordinary_history_output_evidence(&f.session, &mut f.owner)
+        .is_err());
+    assert!(f.owner.startup.as_ref().unwrap().output_evidence.is_none());
+    assert!(std::ptr::eq(capture(&mut f).output(), batch.output()));
+    f.assert_held();
+}

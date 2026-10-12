@@ -49,9 +49,11 @@ impl NativeNamespaceCurrent {
 fn candidate(
     c: &Connection,
     key: &[u8; 32],
-    selected: &str,
+    selection: &NativeNamespaceSelection,
     b: &mut Budget,
 ) -> Result<Option<(Projection, namespace::Binding)>> {
+    let selected = selection.selected()?;
+    let selected = selected.as_str();
     b.charge(512)?;
     let metadata:Option<(u64,usize)>=c.query_row("SELECT revision,length(CAST(value_json AS BLOB)) FROM projections WHERE projection_key=?1",[selected],|r|Ok((r.get(0)?,r.get(1)?))).optional()?;
     let Some((revision, length)) = metadata else {
@@ -77,6 +79,29 @@ fn candidate(
             b.charge(n)
         })?;
     authenticate_version_companion(c, key, selected, &projection, &original, b)?;
+    if let NativeNamespaceSelection::CanonicalChatEvidence {
+        project,
+        conversation,
+    } = selection
+    {
+        if binding.primary != selected
+            || projection.value.pointer("/receipt/projectId")
+                != Some(&Value::from(project.to_string()))
+            || projection.value.pointer("/receipt/conversationId")
+                != Some(&Value::from(conversation.to_string()))
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        execution_receipts::charge_inventoried_fixed(c, selected, &original, &mut |n| b.charge(n))?;
+        let proof = inventory::authenticated_command_projection_in(c, selected, &original)?
+            .ok_or(Error::IntegrityFailed)?;
+        if proof.ownership.projects != [project.to_string()]
+            || (proof.ownership.application
+                && projection.value.get("format") != Some(&Value::from(2)))
+        {
+            return Err(Error::IntegrityFailed);
+        }
+    }
     Ok(Some((projection, binding)))
 }
 fn authenticate_version_companion(
@@ -160,7 +185,7 @@ impl Store {
         let before = stamp(&c)?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
         let mut b = Budget::new();
-        let Some((_, candidate)) = candidate(&tx, &self.key, &selected, &mut b)? else {
+        let Some((_, candidate)) = candidate(&tx, &self.key, &selection, &mut b)? else {
             let mut cache = self
                 .namespace_current
                 .lock()
@@ -239,9 +264,8 @@ impl Store {
         scan.advance(&tx, &self.key, &mut |n| b.charge(n))?;
         let complete = scan.complete()?;
         if complete {
-            let selected = owner.selection.selected()?;
-            let (_, actual) =
-                candidate(&tx, &self.key, &selected, &mut b)?.ok_or(Error::IntegrityFailed)?;
+            let (_, actual) = candidate(&tx, &self.key, &owner.selection, &mut b)?
+                .ok_or(Error::IntegrityFailed)?;
             if scan.latest() != Some(&actual) || actual != owner.candidate {
                 return Err(Error::IntegrityFailed);
             }
@@ -302,7 +326,7 @@ impl Store {
         let before = stamp(&c)?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
         let mut b = Budget::new();
-        let candidate = candidate(&tx, &self.key, &selected, &mut b)?;
+        let candidate = candidate(&tx, &self.key, &selection, &mut b)?;
         if candidate.is_none() {
             let mut cache = self
                 .namespace_current

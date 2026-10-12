@@ -1362,3 +1362,63 @@ fn learning_current_only_selectors_cannot_initialize_and_proposal_requires_its_o
         .is_err());
     assert_eq!(counts(&store), before);
 }
+
+#[test]
+fn canonical_current_proof_is_project_scoped_even_when_conversation_key_matches() {
+    let (_dir, store) = fixture();
+    let project = Uuid::new_v4();
+    let conversation = Uuid::new_v4();
+    let selected = NativeNamespaceSelection::CanonicalChatEvidence {
+        project,
+        conversation,
+    };
+    let key = selected.selected().unwrap();
+    let value = json!({"format":1,"receipt":{"projectId":project,"conversationId":conversation}});
+    store
+        .commit_with_inventory(
+            &key,
+            0,
+            &format!("ordinary-chat.evidence:{}", Uuid::new_v4()),
+            &value,
+            &[],
+            &[],
+            &[],
+            &CommitInventory::project(&project.to_string(), 0),
+        )
+        .unwrap();
+    let gate = store.dispatch_guard().unwrap();
+    assert!(store
+        .begin_native_namespace_census_with_dispatch(&gate, selected.clone(), Uuid::new_v4())
+        .is_err());
+    let mut proof = store
+        .prepare_native_namespace_current_with_dispatch(&gate, selected.clone())
+        .unwrap()
+        .unwrap();
+    for _ in 0..500 {
+        if proof.progress().complete {
+            break;
+        }
+        store
+            .advance_native_namespace_current_with_dispatch(&gate, &mut proof)
+            .unwrap();
+    }
+    assert!(proof.progress().complete);
+    assert_eq!(
+        store
+            .read_native_namespace_current_with_dispatch(&gate, selected)
+            .unwrap()
+            .unwrap()
+            .value,
+        value
+    );
+    let wrong = NativeNamespaceSelection::CanonicalChatEvidence {
+        project: Uuid::new_v4(),
+        conversation,
+    };
+    assert!(store
+        .read_native_namespace_current_with_dispatch(&gate, wrong.clone())
+        .is_err());
+    assert!(store
+        .prepare_native_namespace_current_with_dispatch(&gate, wrong)
+        .is_err());
+}

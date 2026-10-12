@@ -98,6 +98,7 @@ fn original_store_source_creates_and_revalidates_one_exact_borrowed_package() {
         verified.indexed_record_format(),
         Some(i64::from(crate::ordinary_archive::INDEXED_RECORD_FORMAT))
     );
+    assert_eq!(verified.canonical_chat_evidence_format(), Some(1));
     assert!(!verified.archive_activation_authenticated());
     assert!(!verified.archive_migration_frozen());
     assert!(!verified.summary().execution_available);
@@ -615,4 +616,15 @@ fn external_intent_file_preserves_source_snapshot_but_package_digest_never_masks
         .is_err());
     f.mutate(&gate).unwrap();
     assert!(verified.package_binding_digest().is_err());
+}
+
+#[test]
+fn actual_native_format_two_is_in_the_authenticated_borrowed_upgrade_package() {
+    let f = Fixture::new();
+    crate::canonical_chat_evidence::tests::publish_fixture(&f.store);
+    let gate = f.store.dispatch_guard().unwrap();
+    let mut source = f.prepare(&gate, Uuid::new_v4()).unwrap();
+    let verified = source.create_verified().unwrap();
+    assert_eq!(verified.canonical_chat_evidence_format(), Some(2));
+    verified.revalidate_with_dispatch(&f.store, &gate).unwrap();
 }

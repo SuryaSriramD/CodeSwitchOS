@@ -25,6 +25,11 @@ pub enum NativeNamespaceSelection {
         project: Uuid,
         proposal: Uuid,
     },
+    /// Current inspection only; the project scopes the existing conversation key.
+    CanonicalChatEvidence {
+        project: Uuid,
+        conversation: Uuid,
+    },
     /// Current inspection only; no empty/default or initializer is available.
     LearningEvaluation {
         project: Uuid,
@@ -42,6 +47,7 @@ impl NativeNamespaceSelection {
             Self::ExternalReadGrant { .. } => "external-read-grant",
             Self::GitHubPublicationGrant { .. } => "github-publication-grant",
             Self::LearningMemoryControl { .. } => "learning-memory-control",
+            Self::CanonicalChatEvidence { .. } => "canonical-chat-evidence-current",
             Self::LearningEvaluation { .. } => "learning-evaluation-current",
             Self::LearningProposal { .. } => "learning-proposal-current",
         }
@@ -49,6 +55,15 @@ impl NativeNamespaceSelection {
     fn selected(&self) -> Result<String> {
         match self {
             Self::Admission => Ok("execution.admission.v1".into()),
+            Self::CanonicalChatEvidence {
+                project,
+                conversation,
+            } => {
+                if project.is_nil() || conversation.is_nil() {
+                    return Err(Error::InvalidInput);
+                }
+                Ok(format!("ordinary-chat.evidence.v1:{conversation}"))
+            }
             Self::LearningEvaluation { project } => {
                 if project.is_nil() {
                     return Err(Error::InvalidInput);
@@ -106,9 +121,9 @@ impl NativeNamespaceSelection {
             Self::GitHubPublicationGrant { .. } => {
                 format!("github-publication-grant:v1:{original}:record:1")
             }
-            Self::LearningEvaluation { .. } | Self::LearningProposal { .. } => {
-                return Err(Error::InvalidInput)
-            }
+            Self::CanonicalChatEvidence { .. }
+            | Self::LearningEvaluation { .. }
+            | Self::LearningProposal { .. } => return Err(Error::InvalidInput),
         })
     }
     fn attribution(&self) -> InventoryAttribution {
@@ -117,6 +132,7 @@ impl NativeNamespaceSelection {
             Self::ExternalReadGrant { project, .. }
             | Self::GitHubPublicationGrant { project, .. }
             | Self::LearningMemoryControl { project, .. }
+            | Self::CanonicalChatEvidence { project, .. }
             | Self::LearningEvaluation { project }
             | Self::LearningProposal { project, .. } => {
                 InventoryAttribution::project(project.to_string())
@@ -242,7 +258,8 @@ impl Store {
         }
         if matches!(
             selection,
-            NativeNamespaceSelection::LearningEvaluation { .. }
+            NativeNamespaceSelection::CanonicalChatEvidence { .. }
+                | NativeNamespaceSelection::LearningEvaluation { .. }
                 | NativeNamespaceSelection::LearningProposal { .. }
         ) {
             return Err(Error::InvalidInput);
@@ -496,6 +513,7 @@ fn valid_rights(selection: &NativeNamespaceSelection, value: Option<&Value>) -> 
         }
         NativeNamespaceSelection::Admission
         | NativeNamespaceSelection::LearningMemoryControl { .. }
+        | NativeNamespaceSelection::CanonicalChatEvidence { .. }
         | NativeNamespaceSelection::LearningEvaluation { .. }
         | NativeNamespaceSelection::LearningProposal { .. } => return false,
     };
@@ -541,6 +559,7 @@ impl Store {
         if matches!(
             selection,
             NativeNamespaceSelection::LearningMemoryControl { .. }
+                | NativeNamespaceSelection::CanonicalChatEvidence { .. }
                 | NativeNamespaceSelection::LearningEvaluation { .. }
                 | NativeNamespaceSelection::LearningProposal { .. }
         ) {
