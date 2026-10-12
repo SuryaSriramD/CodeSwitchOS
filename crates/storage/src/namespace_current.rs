@@ -97,6 +97,27 @@ fn candidate(
         }
     }
 
+    if let NativeNamespaceSelection::NativeQualification {
+        project,
+        qualification,
+    } = selection
+    {
+        if binding.primary != selected
+            || !(1..=2).contains(&projection.revision)
+            || projection.value.get("id") != Some(&Value::from(qualification.to_string()))
+            || projection.value.get("revision").and_then(Value::as_u64) != Some(projection.revision)
+            || projection.value.pointer("/binding/projectId")
+                != Some(&Value::from(project.to_string()))
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        execution_receipts::charge_inventoried_fixed(c, selected, &original, charge)?;
+        let proof = inventory::authenticated_command_projection_in(c, selected, &original)?
+            .ok_or(Error::IntegrityFailed)?;
+        if proof.ownership != InventoryOwnership::project(project.to_string()) {
+            return Err(Error::IntegrityFailed);
+        }
+    }
     if let NativeNamespaceSelection::CanonicalChatEvidence {
         project,
         conversation,
@@ -480,6 +501,52 @@ impl Store {
         ))?;
         charge(bytes.len())?;
         Ok((projection, binding.original.clone(), hash(&bytes)))
+    }
+    /// Exact completed native qualification inspection only. Restored data or
+    /// another Store allocation cannot substitute for this retained owner.
+    /// Errors preserve the original proof; no retry owner or cache is created.
+    pub fn read_native_qualification_current_owner_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        owner: &NativeNamespaceCurrent,
+    ) -> Result<Projection> {
+        self.validate_dispatch_guard(gate)?;
+        if owner.instance != self.archive_instance
+            || !owner.complete
+            || owner.interrupted
+            || !matches!(
+                owner.selection,
+                NativeNamespaceSelection::NativeQualification { .. }
+            )
+        {
+            return Err(Error::InvalidInput);
+        }
+        let selected = owner.selection.selected()?;
+        let mut c = self.lock()?;
+        let before = stamp(&c)?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let mut budget = Budget::new();
+        let (projection, binding) =
+            candidate(&tx, &self.key, &owner.selection, &mut |n| budget.charge(n))?
+                .ok_or(Error::IntegrityFailed)?;
+        if binding != owner.candidate {
+            return Err(Error::IntegrityFailed);
+        }
+        let cache = self
+            .namespace_current
+            .lock()
+            .map_err(|_| Error::LockPoisoned)?;
+        if cache.stamp != Some(before) || cache.entries.get(&selected) != Some(&binding) {
+            return Err(Error::RequestClaimArchiveUnavailable);
+        }
+        drop(cache);
+        budget.charge(0)?;
+        tx.commit()?;
+        if stamp(&c)? != before {
+            return Err(Error::IntegrityFailed);
+        }
+        self.validate_dispatch_guard(gate)?;
+        Ok(projection)
     }
     /// Notification belongs only to the complete Store-owned native transaction.
     /// It cannot seed a proof, interpret a public row as current, or recover an

@@ -15,6 +15,11 @@ pub enum NativeNamespaceSelection {
     Admission,
     /// Application provider bindings; empty state requires the closed native initializer.
     ProviderConnections,
+    /// Current protected qualification only; no default or initializer.
+    NativeQualification {
+        project: Uuid,
+        qualification: Uuid,
+    },
     ExternalReadGrant {
         project: Uuid,
         connection: Uuid,
@@ -59,6 +64,7 @@ impl NativeNamespaceSelection {
         match self {
             Self::Admission => "admission",
             Self::ProviderConnections => "provider-connections",
+            Self::NativeQualification { .. } => "native-qualification-current",
             Self::ExternalReadGrant { .. } => "external-read-grant",
             Self::GitHubPublicationGrant { .. } => "github-publication-grant",
             Self::LearningMemoryControl { .. } => "learning-memory-control",
@@ -75,6 +81,15 @@ impl NativeNamespaceSelection {
         match self {
             Self::Admission => Ok("execution.admission.v1".into()),
             Self::ProviderConnections => Ok("providers.connections.v1".into()),
+            Self::NativeQualification {
+                project,
+                qualification,
+            } => {
+                if project.is_nil() || qualification.is_nil() {
+                    return Err(Error::InvalidInput);
+                }
+                Ok(format!("native.qualification.v1.{qualification}"))
+            }
             Self::LearningReviewScheduler => Ok("learning.review.scheduler.v1".into()),
             Self::LearningReviewSettings { project } | Self::LearningReviewQuota { project } => {
                 if project.is_nil() {
@@ -165,6 +180,7 @@ impl NativeNamespaceSelection {
             Self::CanonicalChatEvidence { .. }
             | Self::LearningEvaluation { .. }
             | Self::LearningProposal { .. }
+            | Self::NativeQualification { .. }
             | Self::LearningReviewSettings { .. }
             | Self::LearningReviewQuota { .. }
             | Self::LearningReviewJob { .. }
@@ -180,6 +196,7 @@ impl NativeNamespaceSelection {
             | Self::CanonicalChatEvidence { project, .. }
             | Self::LearningEvaluation { project }
             | Self::LearningProposal { project, .. }
+            | Self::NativeQualification { project, .. }
             | Self::LearningReviewSettings { project }
             | Self::LearningReviewQuota { project }
             | Self::LearningReviewJob { project, .. } => {
@@ -316,6 +333,7 @@ impl Store {
             NativeNamespaceSelection::CanonicalChatEvidence { .. }
                 | NativeNamespaceSelection::LearningEvaluation { .. }
                 | NativeNamespaceSelection::LearningProposal { .. }
+                | NativeNamespaceSelection::NativeQualification { .. }
                 | NativeNamespaceSelection::LearningReviewSettings { .. }
                 | NativeNamespaceSelection::LearningReviewQuota { .. }
                 | NativeNamespaceSelection::LearningReviewJob { .. }
@@ -616,6 +634,7 @@ fn valid_rights(selection: &NativeNamespaceSelection, value: Option<&Value>) -> 
         | NativeNamespaceSelection::CanonicalChatEvidence { .. }
         | NativeNamespaceSelection::LearningEvaluation { .. }
         | NativeNamespaceSelection::LearningProposal { .. }
+        | NativeNamespaceSelection::NativeQualification { .. }
         | NativeNamespaceSelection::LearningReviewSettings { .. }
         | NativeNamespaceSelection::LearningReviewQuota { .. }
         | NativeNamespaceSelection::LearningReviewJob { .. }
@@ -666,6 +685,7 @@ impl Store {
                 | NativeNamespaceSelection::CanonicalChatEvidence { .. }
                 | NativeNamespaceSelection::LearningEvaluation { .. }
                 | NativeNamespaceSelection::LearningProposal { .. }
+                | NativeNamespaceSelection::NativeQualification { .. }
                 | NativeNamespaceSelection::LearningReviewSettings { .. }
                 | NativeNamespaceSelection::LearningReviewQuota { .. }
                 | NativeNamespaceSelection::LearningReviewJob { .. }
