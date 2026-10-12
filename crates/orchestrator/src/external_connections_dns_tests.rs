@@ -158,6 +158,90 @@ fn cancelled_original_never_pins_early_bytes_and_retains_actual_cleanup() {
     assert!(owner.advance().is_err());
 }
 #[test]
+fn changed_measured_helper_spends_original_before_launch_without_a_replacement_child() {
+    use std::io::Write;
+
+    let challenge = Uuid::new_v4();
+    let (directory, mut owner) = fixture(&script(&payload(challenge), "sys.exit(0)"), challenge);
+    let copied = directory.path().join("measured-watchdog");
+    std::fs::copy(&owner.binding.helper.path, &copied).unwrap();
+    std::fs::set_permissions(&copied, std::fs::Permissions::from_mode(0o700)).unwrap();
+    owner.binding.helper = codeswitch_providers::qualification::measure_runtime_file(&copied)
+        .unwrap()
+        .runtime()
+        .clone();
+    // The actual measured native helper changes after allocation. Its bytes
+    // must be rejected before RunnerClient can launch the fixed local child.
+    std::fs::OpenOptions::new()
+        .append(true)
+        .open(&copied)
+        .unwrap()
+        .write_all(b"changed-after-native-measurement")
+        .unwrap();
+    assert!(owner.start().is_err());
+    assert!(owner.claimed);
+    assert!(owner.launch.is_none());
+    assert!(owner.client.is_none());
+    assert!(owner.advance().is_err());
+    assert!(owner.start().is_err());
+    owner.cancel();
+    // A spent launch with no retained client remains conservative; this test
+    // does not convert pre-launch failure into release or retry authority.
+    assert!(!owner.cleanup().unwrap());
+    assert!(owner.client.is_none());
+}
+#[test]
+fn early_valid_bytes_cannot_extend_original_three_second_deadline_or_replace_cleanup() {
+    let challenge = Uuid::new_v4();
+    let marker_directory = tempfile::tempdir().unwrap();
+    let marker = marker_directory.path().join("reply-flushed");
+    let tail = format!(
+        "open({}, 'wb').close()\ntime.sleep(30)",
+        serde_json::to_string(marker.to_str().unwrap()).unwrap()
+    );
+    let (_directory, mut owner) = fixture(&script(&payload(challenge), &tail), challenge);
+    owner.start().unwrap();
+    let deadline = owner.deadline.unwrap();
+    let original_client = std::ptr::from_ref(owner.client.as_deref().unwrap());
+    while !marker.exists() {
+        assert!(owner.advance().unwrap().is_none());
+        assert!(
+            Instant::now() < deadline,
+            "fixed original reply did not flush"
+        );
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    assert!(!owner.terminal);
+    loop {
+        if Instant::now() >= deadline {
+            assert!(owner.advance().is_err());
+            break;
+        }
+        match owner.advance() {
+            Ok(None) => std::thread::sleep(Duration::from_millis(1)),
+            Ok(Some(_)) => panic!("early reply qualified before the actual terminal"),
+            Err(_) => break,
+        }
+    }
+    assert!(Instant::now() >= deadline);
+    assert_eq!(owner.deadline, Some(deadline));
+    assert!(owner.cancelled);
+    assert!(!owner.terminal);
+    assert!(std::ptr::eq(
+        owner.client.as_deref().unwrap(),
+        original_client
+    ));
+    assert!(owner.start().is_err());
+    assert!(owner.advance().is_err());
+    cleanup(&mut owner);
+    assert!(owner.terminal);
+    assert!(std::ptr::eq(
+        owner.client.as_deref().unwrap(),
+        original_client
+    ));
+    assert_eq!(owner.deadline, Some(deadline));
+}
+#[test]
 fn cancelled_unstarted_original_never_launches() {
     let challenge = Uuid::new_v4();
     let (_directory, mut owner) = fixture(&script(&payload(challenge), "sys.exit(0)"), challenge);
