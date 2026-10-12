@@ -695,3 +695,106 @@ fn legacy_rust_fixture_profile_cannot_create_a_sealed_desktop_registration() {
         registered.revision
     );
 }
+
+#[test]
+fn actual_measurement_and_revocation_are_project_owned_and_close_cold_source_coverage() {
+    let f = Fixture::new();
+    let first = f.save();
+    assert!(first
+        .sources
+        .iter()
+        .all(|source| source.project_ownership_authenticated));
+    let revoked = f
+        .service
+        .qualification()
+        .revoke(&f.session, f.target.id, 1, "owned-revocation")
+        .unwrap();
+    assert!(!revoked.execution_eligible);
+    assert!(revoked
+        .sources
+        .iter()
+        .all(|source| source.project_ownership_authenticated));
+    let cold = Store::open(f.directory.path().join("qualification.db"), &KEY).unwrap();
+    let gate = cold.dispatch_guard().unwrap();
+    let mut run = cold
+        .prepare_native_namespace_current_with_dispatch(
+            &gate,
+            codeswitch_storage::NativeNamespaceSelection::Admission,
+        )
+        .unwrap()
+        .unwrap();
+    for _ in 0..4096 {
+        if run.progress().complete {
+            break;
+        }
+        cold.advance_native_namespace_current_with_dispatch(&gate, &mut run)
+            .unwrap();
+    }
+    assert!(run.progress().complete);
+    assert!(cold
+        .read_native_namespace_current_with_dispatch(
+            &gate,
+            codeswitch_storage::NativeNamespaceSelection::Admission
+        )
+        .unwrap()
+        .is_some());
+    let original = cold
+        .read_native_qualification_original(
+            f.target.project_id,
+            f.target.id,
+            &first.record.command_id,
+            1,
+        )
+        .unwrap()
+        .unwrap();
+    assert_eq!(original.evidence.projection, value(&first.record).unwrap());
+    assert!(original.project_owned);
+}
+
+#[test]
+fn real_legacy_measurement_retry_after_owned_revocation_preserves_unproven_scope() {
+    let f = Fixture::new();
+    let observation = f.observe();
+    let service = f.service.qualification();
+    let gate = f.service.store.dispatch_guard().unwrap();
+    let mut guards = service
+        .current_binding(
+            &observation.record.binding.connection,
+            f.target.project_id,
+            f.target.policy_revision,
+            f.target.profile_id,
+        )
+        .unwrap();
+    guards.push(service.current(&f.session).unwrap());
+    f.service
+        .store
+        .commit_guarded_with_dispatch(
+            &gate,
+            &key(f.target.id),
+            0,
+            &observation.record.command_id,
+            &value(&observation.record).unwrap(),
+            &[event(&observation.record).unwrap()],
+            &guards,
+        )
+        .unwrap();
+    drop(gate);
+    let legacy = service.inspect(&f.session, f.target.id).unwrap();
+    assert!(!legacy.sources[0].project_ownership_authenticated);
+    assert!(legacy
+        .issues
+        .contains(&QualificationIssue::UnprovenLegacyOwnership));
+    let revoked = service
+        .revoke(&f.session, f.target.id, 1, "revoke-legacy")
+        .unwrap();
+    let retried = service
+        .record_measurement(&f.session, &observation)
+        .unwrap();
+    assert_eq!(
+        value(&retried.record).unwrap(),
+        value(&revoked.record).unwrap()
+    );
+    assert!(!retried.execution_eligible);
+    assert!(!retried.sources[0].project_ownership_authenticated);
+    assert!(retried.sources[1].project_ownership_authenticated);
+}

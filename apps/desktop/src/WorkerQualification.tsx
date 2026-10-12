@@ -18,6 +18,7 @@ const issues: Record<QualificationIssue | QualificationBindingIssue, string> = {
   policyChanged: "Project policy changed", filesChanged: "Measured files changed", scopeChanged: "Working directory changed",
   missingNativeEvidence: "Required native evidence is missing", workspaceUnavailable: "No current workspace allocation",
   workspaceChanged: "Workspace binding changed", providerChanged: "Assignment provider changed",
+  unprovenLegacyOwnership: "Historical project ownership is unproven",
 };
 const errorText = "Qualification history could not be verified for this selection. Refresh the workspace and try again.";
 const uuid = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value) && value !== "00000000-0000-0000-0000-000000000000";
@@ -54,9 +55,10 @@ function validate(page: WorkerQualificationPage, request: WorkerQualificationReq
       || (item.revoked && !item.issues.includes("revoked"))
       || (item.provenance === "synthetic" && !item.issues.includes("synthetic"))
       || (item.missingGates.length > 0 && !item.issues.includes("missingNativeEvidence"))
+      || (item.sources?.some(source => source.projectOwnershipAuthenticated === false) && !item.issues.includes("unprovenLegacyOwnership"))
       || (item.provider !== binding.provider && !item.bindingIssues.includes("providerChanged"))
       || !Array.isArray(item.sources) || item.sources.length !== item.revision
-      || item.sources.some((source, index) => !uuid(source.eventId) || source.revision !== index + 1 || !positive(source.eventSequence) || !hash(source.eventDigest))) throw new Error("invalid evidence");
+      || item.sources.some((source, index) => !uuid(source.eventId) || source.revision !== index + 1 || !positive(source.eventSequence) || !hash(source.eventDigest) || (source.projectOwnershipAuthenticated !== undefined && typeof source.projectOwnershipAuthenticated !== "boolean"))) throw new Error("invalid evidence");
     ids.add(item.id);
   }
 }

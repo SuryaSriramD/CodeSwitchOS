@@ -7,7 +7,7 @@ export const qualificationGates = [
   "networkBoundary", "optionalSurfaceControls", "descendantLifecycle", "nativeBuildTools", "priorUserToolScope",
 ] as const;
 export type QualificationGate = typeof qualificationGates[number];
-export type QualificationIssue = "revoked" | "expired" | "synthetic" | "accountChanged" | "policyChanged" | "filesChanged" | "scopeChanged" | "missingNativeEvidence";
+export type QualificationIssue = "revoked" | "expired" | "synthetic" | "accountChanged" | "policyChanged" | "filesChanged" | "scopeChanged" | "missingNativeEvidence" | "unprovenLegacyOwnership";
 export type QualificationBindingIssue = "workspaceUnavailable" | "workspaceChanged" | "providerChanged";
 export interface WorkerQualificationRequest { jobId: string; expectedJobRevision: number; after: string | null; limit: number; }
 export interface WorkerQualificationBinding {
@@ -21,7 +21,7 @@ export interface WorkerQualificationItem {
   measuredAtMs: number; expiresAtMs: number; provenance: "nativeFileMeasurement" | "synthetic";
   observedGates: QualificationGate[]; missingGates: QualificationGate[]; issues: QualificationIssue[];
   bindingIssues: QualificationBindingIssue[]; revoked: boolean;
-  sources: { commandId: string; eventId: string; eventSequence: number; revision: number; eventDigest: string }[];
+  sources: { commandId: string; eventId: string; eventSequence: number; revision: number; eventDigest: string; projectOwnershipAuthenticated?: boolean }[];
 }
 export interface WorkerQualificationPage {
   request: WorkerQualificationRequest; binding: WorkerQualificationBinding; capturedAt: string;

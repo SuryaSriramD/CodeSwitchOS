@@ -1,0 +1,7 @@
+# Qualification original ownership source checkpoint
+
+Fresh measurement and revocation writes use the exact project inventory for the unchanged direct record and single event. Historical reads authenticate the saved protected original, its request fingerprint, private footprint and exact original event; historical guard revisions are not reconstructed from account/Core generations. An old no-inventory original remains explicitly ownership-unproven and cannot qualify execution. New inventory loss or inconsistent surviving inventory refuses; complete loss of original ownership metadata can only yield unproven historical content, never positive scope or readiness.
+
+Real-store regressions cover original reads after revocation, genuine legacy measurement followed by an owned revocation, missing public/private/event/inventory evidence, equal public record/event alteration, and zero repair writes. The actual native file-measurement/revocation regression additionally closes a cold bounded source inspection (and remains execution-ineligible). It depends on the centrally integrated Connections writer attribution repair.
+
+Source formatting and whitespace checks only. No Cargo, provider execution, network request or installed qualification was run in this checkout. Protected-latest selection/warming is a separate follow-up; neither this repair nor the existing file-only producer qualifies a reviewer or other process.

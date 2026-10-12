@@ -1154,3 +1154,7 @@ mod admission;
 #[path = "execution_receipts_provider_context.rs"]
 mod provider_context;
 pub use provider_context::ProviderContextKind;
+
+#[path = "execution_receipts_qualification.rs"]
+mod qualification;
+pub use qualification::NativeQualificationOriginal;

@@ -64,3 +64,9 @@ application-wide slot, descendant custody or project resources. Real desktop
 runtime/activity ownership, settled accounting and a genuinely qualified
 no-tool runtime remain separate required joins; file measurement or this
 protocol profile cannot satisfy qualification.
+
+### Native qualification original ownership and current selection (2026-10-12)
+
+The existing `native.qualification.v1.<qualification UUID>` direct record remains byte-stable. Fresh measurement/revocation commits now attribute their primary, command and one unchanged `application:native-qualification` event to the exact `binding.projectId`, with no resources or companions. Original command IDs, measurement digest and event payloads remain unchanged. The fixed original reader authenticates protected P/Q/private content and the original event; it reports genuine pre-inventory history as ownership-unproven, never as current execution authority.
+
+`NativeQualification { project, qualification }` is reserved as a closed **current-only** native namespace selection. There is no default, absence certificate or initializer for qualification. The current candidate must bind its exact record ID/revision/project and project inventory, and completed native inspection must detect a retained newer protected revocation even if its public head was rolled back. The historical-reader/writer increment does not itself close that currentness or runtime-qualification gate. Schema remains 9.
