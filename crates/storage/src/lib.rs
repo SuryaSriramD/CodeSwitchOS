@@ -80,6 +80,7 @@ pub use release_cohort::{CurrentReleaseCohort, ReleaseCohortEnrollment, ReleaseC
 pub use request_claims::{
     FreshRequestClaim, RequestClaimCommit, RequestClaimInspection, RequestClaimSpec,
     ReviewerRequestDomain, ReviewerRequestIdentity, ReviewerRequestInspection,
+    SUPPORTED_REQUEST_CLAIM_ARCHIVE_FORMATS,
 };
 
 #[cfg(feature = "fault-injection")]
