@@ -228,8 +228,16 @@ impl CoordinatorService {
             core_generation: session.generation(),
             revoked: false,
         };
+        let mut inventory =
+            admission_inventory(vec![InventoryAttribution::project(project.to_string())]);
+        inventory
+            .companions
+            .insert(replacement_key.clone(), application_attribution());
+        inventory
+            .companions
+            .insert(index_key.clone(), application_attribution());
         self.store
-            .commit_with_updates_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 &gate,
                 KEY,
                 revision,
@@ -259,6 +267,7 @@ impl CoordinatorService {
                     },
                 ],
                 &[lifecycle.projection_guard],
+                &inventory,
             )
             .map_err(persistence)?;
         Ok(authorization.replacement_profile_id)

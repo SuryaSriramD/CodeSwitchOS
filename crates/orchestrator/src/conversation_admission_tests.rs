@@ -984,6 +984,10 @@ fn profile_authorization_retry_returns_original_result_after_disconnect_without_
         .service
         .authorize_conversation_profile(&f.session, &f.owners(), &original, &authorization)
         .unwrap();
+    assert_shared_admission_original(
+        &f,
+        &format!("conversation-profile-consent:{}", authorization.view().id),
+    );
     let revision = AdmissionService::new(&f.service.store)
         .snapshot()
         .unwrap()
@@ -1251,6 +1255,7 @@ fn native_explicit_usage_approval_is_consumed_once_by_exact_turn() {
     let mut f = Fixture::new(ChargeExposure::Unknown, ConversationPurpose::DirectedTurn);
     let challenge = usage_challenge(&f);
     let id = approve_usage(&f, &challenge).unwrap();
+    assert_shared_admission_original(&f, &format!("conversation-usage-approval:{id}"));
     assert_eq!(approve_usage(&f, &challenge).unwrap(), id);
     f.request.acknowledgment_id = Some(id);
     let receipt = f.admit().unwrap();
@@ -1436,6 +1441,10 @@ fn setup_requires_explicit_finite_limits_and_never_approves_current_usage() {
     f.service
         .enroll_conversation_policy(&f.session, &f.owners(), &f.request, &enrollment, &selection)
         .unwrap();
+    assert_shared_admission_original(
+        &f,
+        &format!("conversation-enrollment:{}", enrollment.view().id),
+    );
     f.service
         .enroll_conversation_policy(&f.session, &f.owners(), &f.request, &enrollment, &selection)
         .unwrap();
@@ -1876,4 +1885,57 @@ fn actual_conversation_admission_and_claim_own_shared_counters_and_project_event
         .unwrap();
     assert_eq!(claim.ownership, app);
     assert!(f.admit().unwrap().permit.is_none());
+}
+
+fn assert_shared_admission_original(f: &Fixture, command: &str) {
+    let original = f
+        .service
+        .store
+        .authenticated_command_projection(crate::admission::KEY, command)
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        original.ownership,
+        InventoryOwnership {
+            application: true,
+            projects: vec![]
+        }
+    );
+    assert_eq!(
+        f.service
+            .store
+            .read_admission_original(crate::admission::KEY, command)
+            .unwrap()
+            .unwrap()
+            .revision,
+        original.result.revision
+    );
+    assert_eq!(
+        AdmissionService::new(&f.service.store)
+            .snapshot()
+            .unwrap()
+            .revision,
+        original.result.revision
+    );
+    let sequence = original.result.first_sequence.unwrap();
+    assert_eq!(original.result.last_sequence, Some(sequence));
+    let inventory = f
+        .service
+        .store
+        .project_deletion_inventory(&f.writer.working_copy.project_id.to_string())
+        .unwrap();
+    let event = inventory
+        .records
+        .iter()
+        .find(|record| {
+            record.kind == codeswitch_storage::InventoryRecordKind::Event
+                && record.id == sequence.to_string()
+        })
+        .unwrap();
+    assert_eq!(
+        event.ownership,
+        Some(InventoryOwnership::project(
+            f.writer.working_copy.project_id.to_string()
+        ))
+    );
 }

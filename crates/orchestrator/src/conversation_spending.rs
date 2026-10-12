@@ -190,7 +190,7 @@ impl CoordinatorService {
             .acknowledgments
             .insert(approval.id, approval.ack.clone());
         self.store
-            .commit_guarded_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 &gate,
                 KEY,
                 revision,
@@ -201,7 +201,9 @@ impl CoordinatorService {
                     "conversationUsageApproved",
                     serde_json::json!({"approvalId":approval.id,"dispatchId":request.dispatch_id}),
                 )],
+                &[],
                 &[lifecycle.projection_guard],
+                &admission_inventory(vec![InventoryAttribution::project(project.to_string())]),
             )
             .map_err(persistence)?;
         Ok(approval.id)
