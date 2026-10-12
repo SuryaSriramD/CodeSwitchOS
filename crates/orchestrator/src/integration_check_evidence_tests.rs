@@ -581,3 +581,43 @@ fn publication_compares_complete_authenticated_candidate_but_keeps_unqualified_c
         assert!(!called.get());
     });
 }
+
+#[test]
+fn publication_required_status_cannot_hide_another_failed_or_unknown_check() {
+    use crate::external_connections::publication_checks::{required_status, RequiredCheckStatus};
+    with_observation(|_, _, actual| {
+        assert_eq!(required_status(actual), RequiredCheckStatus::Unverified);
+        // Classification-only copies; they are never persisted or accepted by
+        // the original ledger and never construct check/publication authority.
+        for outcome in [
+            CheckCommandOutcome::ExitNonzero,
+            CheckCommandOutcome::Unknown,
+        ] {
+            let mut classification = actual.clone();
+            classification
+                .definitions
+                .push(classification.definitions[0].clone());
+            classification
+                .request
+                .checks
+                .push(classification.request.checks[0].clone());
+            let mut other = classification.results[0].clone();
+            other.index = 1;
+            other.outcome = outcome;
+            other.exit_code = if outcome == CheckCommandOutcome::ExitNonzero {
+                Some(2)
+            } else {
+                None
+            };
+            classification.results.push(other);
+            assert_eq!(
+                classification.results[0].outcome,
+                CheckCommandOutcome::ExitZero
+            );
+            assert_eq!(
+                required_status(&classification),
+                RequiredCheckStatus::Failed
+            );
+        }
+    });
+}

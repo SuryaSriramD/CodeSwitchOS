@@ -33,9 +33,19 @@ pub enum PublicationCheckBlocker {
     CandidateUnvalidated,
     RequiredSelectionMissing,
     RequiredChecksIncomplete,
+    RequiredCheckFailed,
+    RequiredChecksUnverified,
     PublicationReviewRequired,
     PublicationApprovalRequired,
     QualifiedPublicationRuntimeRequired,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum RequiredCheckStatus {
+    Incomplete,
+    Failed,
+    Unverified,
+    Verified,
 }
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -50,6 +60,7 @@ pub struct PublicationCheckEvidence {
     pub tree_matches: bool,
     pub required_check_count: usize,
     pub observed_check_count: usize,
+    pub required_check_status: RequiredCheckStatus,
     pub native_check: NativeCheckEvidenceReadResult,
     pub blockers: Vec<PublicationCheckBlocker>,
 }
@@ -198,6 +209,7 @@ pub(super) fn publish<T>(
         tree_matches: matches,
         required_check_count: record.definitions.len(),
         observed_check_count: record.results.len(),
+        required_check_status: required_status(record),
         native_check,
         blockers,
     }))
@@ -239,6 +251,11 @@ fn blockers(
             values.push(why);
         }
     }
+    match required_status(record) {
+        RequiredCheckStatus::Failed => values.push(RequiredCheckFailed),
+        RequiredCheckStatus::Unverified => values.push(RequiredChecksUnverified),
+        _ => {}
+    }
     // These data readers cannot attest review/approval or a qualified remote
     // runtime. Even exact content and ExitZero never create an outbound permit.
     values.extend([
@@ -247,4 +264,45 @@ fn blockers(
         QualifiedPublicationRuntimeRequired,
     ]);
     values
+}
+
+/// Aggregate every fixed selected definition/result, not just the displayed
+/// immutable observation. Caller authenticates the complete ledger first.
+pub(crate) fn required_status(
+    record: &integration_checks::IntegrationCheckRecord,
+) -> RequiredCheckStatus {
+    if record.results.iter().any(|result| {
+        result.outcome != CheckCommandOutcome::ExitZero
+            || result.reason != Some(codeswitch_runner::StopReason::ProcessExited)
+            || result.exit_code != Some(0)
+            || result.signal.is_some()
+    }) {
+        return RequiredCheckStatus::Failed;
+    }
+    if record.definitions.is_empty()
+        || record.results.len() != record.definitions.len()
+        || record.definitions.len() != record.request.checks.len()
+    {
+        return RequiredCheckStatus::Incomplete;
+    }
+    if record.synthetic_runtime
+        || record.required_selection.is_none()
+        || record
+            .definitions
+            .iter()
+            .zip(&record.request.checks)
+            .any(|(definition, pin)| &definition.pin != pin)
+        || record.results.iter().enumerate().any(|(index, result)| {
+            result.index != index
+                || !result.output_complete
+                || !result.tree_unchanged
+                || !result.current_inputs
+                || !result.descendant_quiescence_verified
+                || !result.workspace_reconciled
+                || !result.candidate_validated
+        })
+    {
+        return RequiredCheckStatus::Unverified;
+    }
+    RequiredCheckStatus::Verified
 }
