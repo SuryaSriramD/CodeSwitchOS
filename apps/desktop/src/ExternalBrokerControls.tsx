@@ -1,3 +1,4 @@
+import { GithubIssueTask } from "./GithubIssueTask";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { CoordinatorApi, ExternalActionStatus, ExternalBrokerApi, ExternalBrokerView, ExternalConsentView, ExternalReadSelection } from "@codeswitchos/shared";
 import { brokerIdentity } from "./external-broker-api";
@@ -64,6 +65,7 @@ export function ExternalBrokerControls({api,browser,consent}:{api:CoordinatorApi
       {row.actions.map(action=><div key={action.original} aria-label={`GitHub read ${action.original}`}><p>{cache.selections.has(action.original)?describe(cache.selections.get(action.original)!):"Retained native read"} · {action.stopped?"Stop requested":action.phase}</p><small>Read reference: {action.original}</small>
         <button className="button secondary" disabled={!ready||action.phase!=="prepared"||action.stopped||cache.attempted.has(action.original)||!cache.selections.has(action.original)} onClick={()=>submitRead(row,action)}>Send prepared read</button>
         <button className="button secondary" onClick={()=>stop(row,action)}>{action.stopped?"Request read Stop again":"Stop read"}</button>
+        {cache.selections.get(action.original)?.kind === "issue" && action.phase === "completed" && <GithubIssueTask api={api} project={row.project} session={row.original} issue={action.original} issueNumber={(cache.selections.get(action.original) as {number:number}).number} enabled={ready && !action.stopped}/> }
       </div>)}
       <p className="fine-print">{row.sdkJoined?"The original session has ended. Check any reads with an uncertain outcome.":row.stopped?"Stop has been requested. Refresh this session to check pending reads.":"Refresh this session to check the progress of its reads."}</p>
     </article>;})}

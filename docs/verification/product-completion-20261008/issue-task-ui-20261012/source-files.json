@@ -1,0 +1,11 @@
+{
+  "packages/shared/src/github-issue-task.ts": "3bfb0ccac8d0ed53cfe941b044911638c482370ef9bf3a472a3a6876d2725a15",
+  "packages/shared/src/index.ts": "85ccf9ad8ad7cb81b3bc2a38f9da99b4108ec1b2f8209c48437d4d207740a949",
+  "apps/desktop/src/github-issue-task-api.ts": "ab52fa16df3cc2919349768102afc257233893a6ffb46053b1ac73bb55928e09",
+  "apps/desktop/src/github-issue-task-owner.ts": "67c5309061060577cc4ead51c8b8a223ea72aada5f51806eaa7672f395781490",
+  "apps/desktop/src/GithubIssueTask.tsx": "c64b651279700e0ecaf19b088c781676630ab257619a9338fa31a021337e5629",
+  "apps/desktop/src/github-issue-task.test.tsx": "b35fa53ea74553ae10a5fa6b757d5878630c46fef95a07c31ae32b61b1180a14",
+  "apps/desktop/src/ExternalBrokerControls.tsx": "5cbed9fd3edd5bff7d2048ada905416da2e9cdea92ed227b389e4152ef02e336",
+  "apps/desktop/src/api.ts": "a25f4f469efd559d1a559d9a18211af8917215f32cf8c760c5fc2863dc21ddc6",
+  "apps/desktop/src/demo.ts": "f7d154747558b2b9791cdfa8ac24c0f92bb61ac654e84cb3ccd1ac8d3684f8ac"
+}
