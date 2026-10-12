@@ -12,6 +12,14 @@ const TABLES: [&str; 8] = [
     "event_search",
     "data_inventory_references",
 ];
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Binding {
+    pub(crate) primary: String,
+    pub(crate) original: String,
+    pub(crate) sequence: u64,
+    pub(crate) revision: u64,
+    pub(crate) digest: String,
+}
 pub(crate) struct Scan {
     cut: RangeCut,
     cursor: RangeCursor,
@@ -23,6 +31,7 @@ pub(crate) struct Scan {
     selected: String,
     bootstrap: String,
     chain: String,
+    latest: Option<Binding>,
 }
 impl Scan {
     pub(crate) fn capture(
@@ -63,7 +72,14 @@ impl Scan {
             selected: selected.into(),
             bootstrap: bootstrap.into(),
             chain,
+            latest: None,
         })
+    }
+    pub(crate) fn cut(&self) -> RangeCut {
+        self.cut.clone()
+    }
+    pub(crate) fn latest(&self) -> Option<&Binding> {
+        self.latest.as_ref()
     }
     pub(crate) fn originals(&self) -> u64 {
         self.cursor.sequence()
@@ -100,6 +116,18 @@ impl Scan {
             let footprint = footprint::read(c, &receipt)?.ok_or(Error::IntegrityFailed)?;
             let mut selected = vec![];
             for write in footprint.writes {
+                if write.key == self.selected {
+                    if self.latest.as_ref().map_or(0, |v| v.revision) != write.before_revision {
+                        return Err(Error::IntegrityFailed);
+                    }
+                    self.latest = Some(Binding {
+                        primary: receipt.original.primary_key.clone(),
+                        original: receipt.original.command_id.clone(),
+                        sequence: receipt.sequence,
+                        revision: write.after_revision,
+                        digest: write.value_digest.clone(),
+                    });
+                }
                 if write.key == self.selected || write.key == self.bootstrap {
                     self.namespace_writes = self
                         .namespace_writes
@@ -309,4 +337,95 @@ fn physical(
         }
     }
     Ok(selected)
+}
+
+/// One exact committed native successor. This is called only from a Store-owned
+/// complete transaction whose pre/post stamp is retained, never from a caller's
+/// "append-only" assertion. The full original recipe and private footprint are
+/// reauthenticated before a completed current proof can move its cut.
+pub(crate) struct AppliedWrite {
+    pub(crate) key: String,
+    pub(crate) before: u64,
+    pub(crate) binding: Binding,
+}
+pub(crate) struct Append {
+    pub(crate) cut: RangeCut,
+    pub(crate) writes: Vec<AppliedWrite>,
+}
+pub(crate) fn append(
+    c: &Connection,
+    key: &[u8; 32],
+    previous: &RangeCut,
+    command: &str,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<Append> {
+    let current = super::capture(c, key, charge)?;
+    if current.anchor_kind != previous.anchor_kind
+        || current.anchor_digest != previous.anchor_digest
+        || current.baseline != previous.baseline
+        || current.baseline_through != previous.baseline_through
+        || previous.terminal.sequence.checked_add(1) != Some(current.terminal.sequence)
+        || current.terminal.command.as_ref() != Some(&receipt_command(command))
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let (cursor, facts) = read_page(c, key, &current, &previous.terminal, 1, charge)?;
+    if cursor != current.terminal || facts.len() != 1 {
+        return Err(Error::IntegrityFailed);
+    }
+    let (receipt, _) = receipt_charged(c, key, &receipt_command(command), charge)?;
+    archive_exclusion::charge_private(
+        c,
+        &receipt.footprint.key,
+        &receipt.footprint.command,
+        true,
+        charge,
+    )?;
+    let content = footprint::read(c, &receipt)?.ok_or(Error::IntegrityFailed)?;
+    let writes = content
+        .writes
+        .into_iter()
+        .map(|write| AppliedWrite {
+            key: write.key,
+            before: write.before_revision,
+            binding: Binding {
+                primary: receipt.original.primary_key.clone(),
+                original: receipt.original.command_id.clone(),
+                sequence: receipt.sequence,
+                revision: write.after_revision,
+                digest: write.value_digest,
+            },
+        })
+        .collect();
+    Ok(Append {
+        cut: current,
+        writes,
+    })
+}
+pub(crate) fn authenticate_selected(
+    c: &Connection,
+    key: &[u8; 32],
+    selected: &str,
+    projection: &Projection,
+    original: &str,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<Binding> {
+    let (receipt, digest) = receipt_charged(c, key, &receipt_command(original), charge)?;
+    if receipt.original.command_id != original {
+        return Err(Error::IntegrityFailed);
+    }
+    authenticate_original(c, &receipt, digest, charge)?;
+    let primary = &receipt.original.primary_key;
+    if primary == selected {
+        original_companion::authenticate_primary(c, key, primary, original, projection, charge)?;
+    } else {
+        original_companion::authenticate(c, key, primary, original, selected, projection, charge)?;
+    }
+    Ok(Binding {
+        primary: primary.clone(),
+        original: original.into(),
+        sequence: receipt.sequence,
+        revision: projection.revision,
+        digest: footprint::value_digest(&projection.value)?,
+    })
 }

@@ -20,6 +20,9 @@ mod keychain;
 mod latest_command;
 mod namespace_initialization;
 mod native_check_search;
+pub use namespace_initialization::current::{
+    NativeNamespaceCurrent, NativeNamespaceCurrentProgress,
+};
 pub use namespace_initialization::{
     NativeNamespaceCensus, NativeNamespaceProgress, NativeNamespaceReceipt,
     NativeNamespaceSelection,
@@ -276,6 +279,7 @@ pub struct Store {
     dispatch_gate: dispatch_gate::DispatchGate,
     archive_instance: Uuid,
     creation: Mutex<Option<creation::CreationBinding>>,
+    namespace_current: Mutex<namespace_initialization::current::Cache>,
 }
 
 impl Store {
@@ -333,6 +337,7 @@ impl Store {
             dispatch_gate,
             archive_instance: Uuid::new_v4(),
             creation: Mutex::new(creation),
+            namespace_current: Mutex::new(Default::default()),
         })
     }
 
@@ -759,6 +764,7 @@ impl Store {
                 .unwrap_or(0),
         )?;
         let mut connection = self.lock()?;
+        let namespace_before = namespace_initialization::current::stamp(&connection)?;
         let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
         observer(observation::CommitBoundary::TransactionOpened)?;
         if let Some(claim) = claim {
@@ -773,6 +779,7 @@ impl Store {
         }
         observer(observation::CommitBoundary::BeforeCommit)?;
         transaction.commit()?;
+        self.advance_namespace_cache_after_native_commit(&connection, namespace_before, command_id);
         observer(observation::CommitBoundary::Committed)?;
         Ok(result)
     }
