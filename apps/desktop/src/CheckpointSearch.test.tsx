@@ -16,6 +16,18 @@ const exact = (): CheckpointEvidenceObservation => ({ state: "available", eviden
 function api() { return { transport: "native", searchCheckpointEvidence: vi.fn<CheckpointSearchApi["searchCheckpointEvidence"]>().mockResolvedValue(result()), readSearchedCheckpointEvidence: vi.fn<CheckpointSearchApi["readSearchedCheckpointEvidence"]>().mockResolvedValue(exact()) }; }
 function find() { fireEvent.change(screen.getByRole("textbox", { name: "Checkpoint conversation title" }), { target: { value: "saved" } }); fireEvent.click(screen.getByRole("button", { name: "Search checkpoint titles" })); }
 describe("checkpoint title discovery", () => {
+  it("offers only the exact inspected checkpoint and drops selection after scope changes", async () => {
+    const source = api(), onSelect = vi.fn(); const ui = render(<CheckpointSearch api={source} snapshot={snapshot} onSelect={onSelect} />);
+    expect(screen.queryByRole("button", { name: "Use this checkpoint evidence" })).not.toBeInTheDocument();
+    find(); fireEvent.click(await screen.findByRole("button", { name: "Read exact checkpoint" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Use this checkpoint evidence" }));
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith(hit().reference);
+    expect(source.readSearchedCheckpointEvidence).toHaveBeenCalledTimes(1);
+    ui.rerender(<CheckpointSearch api={source} snapshot={{ revision: 2, project: { id: conversation } }} onSelect={onSelect} />);
+    expect(screen.queryByRole("button", { name: "Use this checkpoint evidence" })).not.toBeInTheDocument();
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
   it("uses actual search then exact reference read, with no fabricated event or positive action", async () => {
     const source = api(); render(<CheckpointSearch api={source} snapshot={snapshot} />); expect(source.searchCheckpointEvidence).not.toHaveBeenCalled(); find();
     fireEvent.click(await screen.findByRole("button", { name: "Read exact checkpoint" }));

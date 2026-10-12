@@ -22,6 +22,9 @@ mod evidence;
 #[path = "learning_native_evidence.rs"]
 pub(crate) mod native;
 pub use native::{LearningNativeObservation, LearningNativePin};
+#[path = "learning_native_checkpoint.rs"]
+mod checkpoint;
+pub use checkpoint::{LearningCheckpointReference, NativeCheckpointEvidenceCodec};
 #[path = "learning_context_source.rs"]
 pub(crate) mod context_source;
 #[path = "learning_export.rs"]
@@ -91,11 +94,23 @@ impl LearningProposals<'_> {
             let resolved = draft
                 .evidence
                 .iter()
-                .map(|r| evidence::resolve(self.service, draft.scope.expected_project_id, r))
+                .map(|r| {
+                    evidence::resolve(
+                        self.service,
+                        &_gate,
+                        session,
+                        blobs,
+                        draft.scope.expected_project_id,
+                        r,
+                    )
+                })
                 .collect::<Result<Vec<_>>>()?;
             let baseline = match &draft.content {
                 LearningContent::SkillPatch { baseline, .. } => Some(evidence::resolve(
                     self.service,
+                    &_gate,
+                    session,
+                    blobs,
                     draft.scope.expected_project_id,
                     &LearningEvidenceRequest::SkillVersion {
                         reference: baseline.clone(),
@@ -191,7 +206,7 @@ impl LearningProposals<'_> {
         if current.as_ref().map(|s| &s.source) != prior.as_ref().map(|s| &s.source) {
             return Err(invalid());
         }
-        recheck_sources(self.service, &prepared, &_gate)?;
+        recheck_sources(self.service, &prepared, &_gate, session, blobs)?;
         Ok(prepared)
     }
     /// Exact durable ACK recovery precedes fresh-admission checks and never needs a preview.
@@ -240,7 +255,7 @@ impl LearningProposals<'_> {
         {
             let _gate = store.dispatch_guard().map_err(persist)?;
             selected(self.service, session, &request.scope)?;
-            recheck_sources(self.service, p, &_gate)?;
+            recheck_sources(self.service, p, &_gate, session, blobs)?;
         }
         for e in p.evidence.iter().chain(p.baseline.iter()) {
             e.authenticate_bytes(blobs)?;
@@ -261,7 +276,7 @@ impl LearningProposals<'_> {
             let _gate = store.dispatch_guard().map_err(persist)?;
             selected(self.service, session, &request.scope)?;
             recheck_lifecycle(self.service, p)?;
-            recheck_sources(self.service, p, &_gate)?;
+            recheck_sources(self.service, p, &_gate, session, blobs)?;
             if let Some(b) = &p.bundle {
                 if Some(blobs.put(b).map_err(persist)?) != head.proposed_bundle {
                     return Err(invalid());
@@ -293,7 +308,7 @@ impl LearningProposals<'_> {
             request.expected_version,
             p.view.candidate.previous.as_ref(),
         )?;
-        recheck_sources(self.service, p, &gate)?;
+        recheck_sources(self.service, p, &gate, session, blobs)?;
         ledger::commit(store, &gate, &head, &guards)
     }
     pub fn receipt(
@@ -431,9 +446,16 @@ impl LearningProposals<'_> {
                 .then(|| self.service.store.evidence_read_budget(&_gate))
                 .transpose()
                 .map_err(persist)?;
-            let resolved = evidence::resolve(self.service, project, &evidence::request(e))
-                .ok()
-                .filter(|s| s.view() == *e);
+            let resolved = evidence::resolve(
+                self.service,
+                &_gate,
+                session,
+                blobs,
+                project,
+                &evidence::request(e),
+            )
+            .ok()
+            .filter(|s| s.view() == *e);
             if let Some(budget) = read_budget {
                 budget.check().map_err(persist)?;
             }
@@ -448,8 +470,15 @@ impl LearningProposals<'_> {
             .then(|| self.service.store.evidence_read_budget(&_gate))
             .transpose()
             .map_err(persist)?;
-        let same = evidence::resolve(self.service, project, &evidence::request(e))
-            .is_ok_and(|s| s.view() == *e);
+        let same = evidence::resolve(
+            self.service,
+            &_gate,
+            session,
+            blobs,
+            project,
+            &evidence::request(e),
+        )
+        .is_ok_and(|s| s.view() == *e);
         if let Some(budget) = read_budget {
             budget.check().map_err(persist)?;
         }
@@ -649,6 +678,8 @@ fn recheck_sources(
     service: &CoordinatorService,
     p: &PreparedLearningProposal,
     gate: &codeswitch_storage::DispatchGuard<'_>,
+    session: &CoreSession,
+    blobs: &BlobStore,
 ) -> Result<()> {
     let read_budget = p
         .evidence
@@ -660,6 +691,9 @@ fn recheck_sources(
     for s in p.evidence.iter().chain(p.baseline.iter()) {
         let current = evidence::resolve(
             service,
+            gate,
+            session,
+            blobs,
             p.scope.expected_project_id,
             &evidence::request(&s.view()),
         )?;

@@ -51,6 +51,8 @@ fn sha(value: &impl Serialize) -> Result<String> {
 }
 pub(crate) fn candidate(
     service: &CoordinatorService,
+    gate: &codeswitch_storage::DispatchGuard<'_>,
+    session: &CoreSession,
     reference: &LearningCandidateRef,
     blobs: &BlobStore,
     limits: &mut ContextReadLimits,
@@ -75,11 +77,17 @@ pub(crate) fn candidate(
     let mut evidence_sources = Vec::new();
     for evidence in candidate.evidence.iter().chain(candidate.baseline.iter()) {
         limits.source()?;
-        if let Some(blob) = evidence::blob(evidence) {
-            limits.blob(blob)?;
+        for blob in evidence::source_resources(evidence)? {
+            limits.blob(&blob)?;
         }
-        let retained =
-            evidence::resolve(service, reference.project_id, &evidence::request(evidence))?;
+        let retained = evidence::resolve(
+            service,
+            gate,
+            session,
+            blobs,
+            reference.project_id,
+            &evidence::request(evidence),
+        )?;
         if retained.view() != *evidence {
             return Err(invalid());
         }

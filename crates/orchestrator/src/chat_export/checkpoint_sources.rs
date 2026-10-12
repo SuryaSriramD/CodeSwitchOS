@@ -46,7 +46,7 @@ impl ArchiveExportCheckpointSource {
     }
 }
 impl ArchiveExportCheckpointSources {
-    pub(super) fn valid(&self) -> bool {
+    pub(crate) fn valid(&self) -> bool {
         self.header.valid()
             && self.handoff.as_ref().is_none_or(|v| {
                 v.valid()
@@ -54,7 +54,7 @@ impl ArchiveExportCheckpointSources {
                     && v.lifecycle_revision == self.header.lifecycle_revision
             })
     }
-    pub(super) fn require_matches(
+    pub(crate) fn require_matches(
         &self,
         header: &ArchiveConversationView,
         handoff: Option<&ArchiveDomainView>,

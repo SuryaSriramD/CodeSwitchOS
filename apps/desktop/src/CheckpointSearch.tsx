@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import type { ChatExportApi, ChatExportCheckpointSelector, CheckpointSearchApi, CheckpointSearchHit, CheckpointSearchObservation, CheckpointSearchRequest, Provider } from "@codeswitchos/shared";
+import type { ChatExportApi, ChatExportCheckpointSelector, CheckpointSearchReference, CheckpointSearchApi, CheckpointSearchHit, CheckpointSearchObservation, CheckpointSearchRequest, Provider } from "@codeswitchos/shared";
 import { CheckpointArchiveExport } from "./ChatArchiveExport";
 import type { CheckpointEvidenceObservation } from "./continuation-checkpoint-evidence";
 import { validCheckpointTitle, validateCheckpointSearch, validateSearchedCheckpoint } from "./checkpoint-search-validation";
 type Api = Partial<CheckpointSearchApi & ChatExportApi> & { transport: string };
 type Shown = { epoch: number; serial: number; busy?: boolean; result?: CheckpointSearchObservation; request?: CheckpointSearchRequest; exact?: CheckpointEvidenceObservation; error?: boolean };
 /** One bounded page and exact reread; exports use the existing API/project owner. */
-export function CheckpointSearch({ api, snapshot }: { api: Api; snapshot: { revision: number; project: { id: string } | null } }) {
+export function CheckpointSearch({ api, snapshot, onSelect }: { api: Api; snapshot: { revision: number; project: { id: string } | null }; onSelect?: (reference: CheckpointSearchReference) => void }) {
   const [query, setQuery] = useState(""), [provider, setProvider] = useState<Provider | "">("");
   const key = JSON.stringify([snapshot.project?.id, snapshot.revision, api.transport, query, provider]);
   const current = useRef({ key, api, search: api.searchCheckpointEvidence, read: api.readSearchedCheckpointEvidence, epoch: 0, serial: 0, pending: false });
@@ -69,6 +69,7 @@ export function CheckpointSearch({ api, snapshot }: { api: Api; snapshot: { revi
     </>}
     {shown?.exact?.state === "unavailable" && <p role="status">{shown.exact.reason}</p>}
     {shown?.exact?.state === "available" && <section aria-label="Exact searched checkpoint"><h3>Saved checkpoint · read only</h3><pre>{shown.exact.evidence.content}</pre><ul>{[...shown.exact.evidence.recordedOmissions, ...shown.exact.evidence.omissions].map((note, i) => <li key={i}>{note}</li>)}</ul><p>Original create command <code>{shown.exact.evidence.checkpointCommandId}</code></p></section>}
+    {onSelect && evidence && <button type="button" className="button secondary" disabled={!native || shown?.busy} onClick={() => onSelect({ projectId: evidence.projectId, conversationId: evidence.conversationId, checkpointCommandId: evidence.checkpointCommandId, expectedDigest: evidence.contentSha256, headerSource: structuredClone(evidence.headerSource), handoffSource: structuredClone(evidence.handoffSource) })}>Use this checkpoint evidence</button>}
     {api.getChatExportContext && api.previewCheckpointExport && <CheckpointArchiveExport api={api} projectId={projectId}
       snapshotRevision={snapshot.revision} checkpoint={selected} enabled={native && !!selected && !shown?.busy}
       observationGeneration={current.current.serial} />}

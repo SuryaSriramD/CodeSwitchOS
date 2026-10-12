@@ -3,6 +3,7 @@ import type { LearningCandidate, LearningCandidateRef, LearningDataQuery, Learni
 import { learningOwner, type LearningApiOwner, type LearningProject } from "./learning-owner";
 import { evidenceRequest, learningEvidencePin, sameLearning, validateLearningDraft } from "./learning-validation";
 import { readSkillFile, skillSha256 } from "./skills-hub-file";
+import { CheckpointSearch } from "./CheckpointSearch";
 import { ChatArchive } from "./ChatArchive";
 import { FileEvidence } from "./FileEvidence";
 import { NativeCheckEvidence } from "./NativeCheckEvidence";
@@ -279,6 +280,7 @@ export function LearningProposals({ api, projectId, projectRevision, projectName
           <ChatArchive api={api} snapshot={{ revision: projectRevision, project: { id: form.project.id } }} onSelect={value => addEvidence({ kind: "nativeObservation", pin: { kind: "ordinaryChat", conversationId: value.event.identity.conversationId, commandId: value.event.commandId, eventId: value.event.eventId } })} />
           <FileEvidence api={api} snapshot={{ revision: projectRevision, project: { id: form.project.id } }} onSelect={value => addEvidence({ kind: "nativeObservation", pin: { kind: "file", reference: value.observation.reference } })} />
           <NativeCheckEvidence api={api} snapshot={{ revision: projectRevision, project: { id: form.project.id } }} onSelect={value => addEvidence({ kind: "nativeObservation", pin: { kind: "check", reference: value.reference } })} />
+          <CheckpointSearch api={api} snapshot={{ revision: projectRevision, project: { id: form.project.id } }} onSelect={reference => addEvidence({ kind: "nativeObservation", pin: { kind: "checkpoint", reference } })} />
           <NativeProcessEvidence api={api} snapshot={{ revision: projectRevision, project: { id: form.project.id } }} onSelect={value => addEvidence({ kind: "nativeObservation", pin: { kind: "process", reference: value.reference } })} />
         </details>}
 

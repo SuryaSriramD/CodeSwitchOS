@@ -47,12 +47,15 @@ impl Retained {
 }
 pub(super) fn resolve(
     service: &CoordinatorService,
+    gate: &codeswitch_storage::DispatchGuard<'_>,
+    session: &CoreSession,
+    blobs: &BlobStore,
     project: Uuid,
     request: &LearningEvidenceRequest,
 ) -> Result<Retained> {
     match request {
         LearningEvidenceRequest::NativeObservation { pin } => Ok(Retained::Native(Box::new(
-            native::resolve(service, project, pin)?,
+            native::resolve_scoped(service, gate, session, blobs, project, pin)?,
         ))),
         LearningEvidenceRequest::ImportedHistorySection { pin } => Ok(Retained::History(Box::new(
             project_history::learning::source(service, project, pin)?,
@@ -81,9 +84,20 @@ pub(super) fn blob(e: &LearningEvidence) -> Option<&BlobRef> {
     match e {
         LearningEvidence::ImportedHistorySection { blob, .. }
         | LearningEvidence::SkillVersion { blob, .. } => Some(blob),
-        // Native normalized evidence is embedded in the authenticated candidate
-        // metadata, so it creates no independent/shared source blob reference.
+        // Native observations may retain multiple source bodies. Use
+        // source_resources for complete reachability, not this legacy single blob.
         LearningEvidence::NativeObservation { .. } => None,
+    }
+}
+/// Full authenticated source reachability; old single-blob evidence keeps the
+/// exact existing inventory bytes. Fresh publication still rechecks the source.
+pub(super) fn source_resources(e: &LearningEvidence) -> Result<Vec<BlobRef>> {
+    match e {
+        LearningEvidence::NativeObservation { observation } => {
+            native::validate(observation)?;
+            native::source_resources(&observation.pin)
+        }
+        _ => Ok(blob(e).cloned().into_iter().collect()),
     }
 }
 pub(super) fn validate_request(r: &LearningEvidenceRequest) -> Result<()> {

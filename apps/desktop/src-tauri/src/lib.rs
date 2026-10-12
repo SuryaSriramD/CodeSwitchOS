@@ -1062,7 +1062,8 @@ fn open_service(
     // capability before publishing Core. No freeze blocks the legacy writer.
     drop(startup.retain_release_cohort_and_prepare_archive(&store, &application_lock, &blobs));
     let service = CoordinatorService::new_for_application(store, directory.join("workspaces"))
-        .map_err(|error| format!("Application working-copy binding could not open: {error}"))?;
+        .map_err(|error| format!("Application working-copy binding could not open: {error}"))?
+        .with_checkpoint_evidence_codec(direct_chat::checkpoint_evidence::export::learning_codec());
     let execution_session = service
         .begin_execution_lifecycle()
         .map_err(|error| format!("Execution recovery could not initialize: {error}"))?;

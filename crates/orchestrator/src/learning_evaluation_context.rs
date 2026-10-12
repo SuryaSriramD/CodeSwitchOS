@@ -98,15 +98,17 @@ fn reviewed(r: &EvaluationRecord) -> Result<()> {
     }
     Ok(())
 }
-struct Lineage<'a> {
+struct Lineage<'a, 's> {
     service: &'a CoordinatorService,
+    gate: &'a DispatchGuard<'s>,
+    session: &'a CoreSession,
     blobs: &'a BlobStore,
     ledger: &'a Ledger,
     seen: BTreeSet<Uuid>,
     limits: context_source::ContextReadLimits,
     items: Vec<LearningContextItem>,
 }
-impl Lineage<'_> {
+impl Lineage<'_, '_> {
     fn promoted(&mut self, selection: Option<&ActiveLearningSelection>) -> Result<String> {
         let Some(selection) = selection else {
             return Ok(String::new());
@@ -122,6 +124,8 @@ impl Lineage<'_> {
         let prior = self.promoted(r.active_before.as_ref())?;
         let (_, next, source) = context_source::candidate(
             self.service,
+            self.gate,
+            self.session,
             &r.view.candidate,
             self.blobs,
             &mut self.limits,
@@ -170,6 +174,8 @@ fn snapshot(
     let ledger = observed.as_ref().unwrap_or(&empty);
     let mut lineage = Lineage {
         service,
+        gate,
+        session,
         blobs,
         ledger,
         seen: BTreeSet::new(),
@@ -220,8 +226,14 @@ fn snapshot(
             {
                 return Err(bad());
             }
-            let (_, candidate, source) =
-                context_source::candidate(service, &r.view.candidate, blobs, &mut lineage.limits)?;
+            let (_, candidate, source) = context_source::candidate(
+                service,
+                gate,
+                session,
+                &r.view.candidate,
+                blobs,
+                &mut lineage.limits,
+            )?;
             if candidate != r.view.candidate_context {
                 return Err(bad());
             }
@@ -306,26 +318,38 @@ fn manifest_key(request: Uuid) -> String {
 fn manifest_command(request: Uuid) -> String {
     format!("provider-learning-context:{request}")
 }
-fn manifest_inventory(manifest: &LearningContextManifest) -> CommitInventory {
+fn manifest_inventory(manifest: &LearningContextManifest) -> Result<CommitInventory> {
     // This request references exact bytes. Shared source ownership remains
     // shared; neither this manifest nor its inventory grants execution.
     let mut resources = std::collections::BTreeMap::new();
     for item in &manifest.sources {
         let source = &item.source;
+        let mut evidence_resources = Vec::new();
+        for evidence in &source.evidence {
+            evidence_resources.extend(evidence.blob.iter().cloned());
+            if let crate::learning::LearningEvidenceRequest::NativeObservation { pin } =
+                &evidence.request
+            {
+                evidence_resources.extend(crate::learning::native::source_resources(pin)?);
+            }
+        }
         for blob in std::iter::once(&source.metadata)
             .chain(source.proposed_bundle.iter())
-            .chain(source.evidence.iter().filter_map(|e| e.blob.as_ref()))
+            .chain(evidence_resources.iter())
         {
-            resources.insert(
-                blob.hash.clone(),
-                codeswitch_storage::InventoryResource::blob(blob),
-            );
+            let resource = codeswitch_storage::InventoryResource::blob(blob);
+            if resources
+                .insert(blob.hash.clone(), resource.clone())
+                .is_some_and(|prior| prior != resource)
+            {
+                return Err(bad());
+            }
         }
     }
     let mut inventory = CommitInventory::project(&manifest.project_id.to_string(), 0);
     inventory.primary.resources = resources.into_values().collect();
     inventory.command.resources = inventory.primary.resources.clone();
-    inventory
+    Ok(inventory)
 }
 fn authenticate_original_manifest(
     service: &CoordinatorService,
@@ -345,7 +369,7 @@ fn authenticate_original_manifest(
             &serde_json::to_value(manifest).map_err(fail)?,
             &[],
             &[],
-            &manifest_inventory(manifest),
+            &manifest_inventory(manifest)?,
         )
         .map_err(fail)?;
     Ok(())
@@ -384,7 +408,7 @@ pub(crate) fn retain(
             return Err(bad());
         }
     } else {
-        let inventory = manifest_inventory(&prepared.manifest);
+        let inventory = manifest_inventory(&prepared.manifest)?;
         service
             .store
             .commit_with_inventory_with_dispatch(

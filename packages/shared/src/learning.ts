@@ -1,4 +1,5 @@
 /** Proposed data only: nothing here is evaluation, approval or active context. */
+import type { CheckpointSearchReference } from "./checkpoint-search";
 import type { FileEvidenceRef } from "./file-evidence";
 import type { NativeCheckEvidenceRef } from "./native-check-evidence";
 import type { NativeProcessEvidenceRef } from "./native-process-evidence";
@@ -45,7 +46,8 @@ export type LearningNativePin =
     | { kind: "ordinaryChat"; conversationId: string; commandId: string; eventId: string }
     | { kind: "file"; reference: FileEvidenceRef }
     | { kind: "check"; reference: NativeCheckEvidenceRef }
-    | { kind: "process"; reference: NativeProcessEvidenceRef };
+    | { kind: "process"; reference: NativeProcessEvidenceRef }
+    | { kind: "checkpoint"; reference: CheckpointSearchReference };
 export interface LearningNativeObservation {
     format: 1;
     projectId: string;
