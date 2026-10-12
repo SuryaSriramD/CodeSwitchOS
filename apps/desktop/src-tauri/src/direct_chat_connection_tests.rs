@@ -8,7 +8,7 @@ use codeswitch_providers::{
 
 #[test]
 fn signed_disable_blocks_new_turn_while_original_receipt_and_stop_remain_available() {
-    let f = Fixture::held("hold");
+    let f = Fixture::held_with_provider_current("hold");
     let request = f.request("Original turn", None);
     let first = f
         .service
@@ -44,7 +44,7 @@ fn signed_disable_allows_only_original_negative_approval_reply() {
         provider::ApprovalDecision::Decline,
         provider::ApprovalDecision::ApproveOnce,
     ] {
-        let f = Fixture::new("approval");
+        let f = Fixture::with_provider_current("approval");
         let first = f.start("Await permission");
         let awaiting = f.await_request(&first.id);
         crate::runtime_policy_fixture::install(&f.service.backend.service, 2, false);
@@ -123,7 +123,7 @@ fn disconnect(f: &Fixture) {
 
 #[test]
 fn saved_disconnect_blocks_send_and_refresh_does_not_reconnect_signed_in_cli() {
-    let f = Fixture::new("success");
+    let f = Fixture::with_provider_current("success");
     connect(&f, 'a');
     disconnect(&f);
     f.service.inspect(ChatProvider::Codex, true).unwrap();
@@ -148,7 +148,7 @@ fn saved_disconnect_blocks_send_and_refresh_does_not_reconnect_signed_in_cli() {
 
 #[test]
 fn lost_original_send_receipt_remains_readable_after_disconnect_without_resubmission() {
-    let f = Fixture::new("success");
+    let f = Fixture::with_provider_current("success");
     connect(&f, 'a');
     let request = f.request("One original dispatch", None);
     let started = f
@@ -173,7 +173,7 @@ fn lost_original_send_receipt_remains_readable_after_disconnect_without_resubmis
 
 #[test]
 fn queued_provider_binding_is_invalidated_while_original_stop_remains_available() {
-    let f = Fixture::held("hold");
+    let f = Fixture::held_with_provider_current("hold");
     init_git(&f.root);
     connect(&f, 'a');
     f.service
@@ -208,7 +208,7 @@ fn queued_provider_binding_is_invalidated_while_original_stop_remains_available(
 
 #[test]
 fn disconnect_prevents_pending_permission_input_without_erasing_original_owner() {
-    let f = Fixture::new("approval");
+    let f = Fixture::with_provider_current("approval");
     connect(&f, 'a');
     let started = f.start("Run check after permission");
     let awaiting = f.await_request(&started.id);
@@ -244,7 +244,7 @@ fn disconnect_prevents_pending_permission_input_without_erasing_original_owner()
 
 #[test]
 fn saved_disconnect_blocks_helpers_of_an_original_live_parent() {
-    let f = Fixture::held("hold");
+    let f = Fixture::held_with_provider_current("hold");
     init_git(&f.root);
     connect(&f, 'a');
     let mut request = f.request("Original parent", None);
@@ -292,7 +292,7 @@ fn saved_disconnect_blocks_helpers_of_an_original_live_parent() {
 fn saved_disconnect_blocks_both_native_evaluation_arms_before_claiming_their_grants() {
     use super::evaluation_admission_tests::LearningFixture;
     use codeswitch_orchestrator::learning_evaluation::{EvaluationArm, PrepareLearningEvaluation};
-    let f = Fixture::new("context");
+    let f = Fixture::with_provider_current("context");
     init_git(&f.root);
     connect(&f, 'a');
     let native = &f.service.backend;

@@ -21,7 +21,7 @@ struct Case {
 }
 impl Case {
     fn new() -> Self {
-        Self::from_fixture(Fixture::new())
+        Self::from_fixture(Fixture::with_provider_current())
     }
     fn from_fixture(f: Fixture) -> Self {
         let identity = f.identity.clone();
@@ -71,7 +71,7 @@ impl Case {
         .unwrap()
     }
     fn db(&self) -> rusqlite::Connection {
-        let c = rusqlite::Connection::open(self.files.path().join("state.db")).unwrap();
+        let c = rusqlite::Connection::open(self.files.path().join("projects.db")).unwrap();
         c.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
             .unwrap();
         c
@@ -297,7 +297,7 @@ fn different_blob_or_service_owner_cannot_take_a_prepared_request_even_on_same_f
         let mut other = c.owner();
         if replace_service {
             other.service = Arc::new(CoordinatorService::new(
-                Store::open(c.files.path().join("state.db"), &[71; 32]).unwrap(),
+                Store::open(c.files.path().join("projects.db"), &[71; 32]).unwrap(),
             ));
         } else {
             other.blobs = Arc::new(
@@ -334,7 +334,7 @@ fn original_core_lifecycle_closing_and_mode_changes_remove_unsubmitted_authority
                 c.db().execute("UPDATE storage_format_versions SET version=2 WHERE format='direct_chat_journal'",[]).unwrap();
             }
             _ => {
-                let store = Store::open(c.files.path().join("state.db"), &[71; 32]).unwrap();
+                let store = Store::open(c.files.path().join("projects.db"), &[71; 32]).unwrap();
                 store.commit_with_inventory(&codeswitch_orchestrator::project_lifecycle::project_lifecycle_key(c.identity.project_id),0,&Uuid::new_v4().to_string(),&serde_json::json!({"schema_version":1,"project_id":c.identity.project_id,"generation":1,"state":"deleting"}),&[],&[],&[],&codeswitch_storage::CommitInventory::project(&c.identity.project_id.to_string(),0)).unwrap();
             }
         }
@@ -448,7 +448,7 @@ fn selected_header_is_exact_and_held_owner_never_becomes_settled_from_preparatio
 
 #[test]
 fn final_take_rechecks_ttl_and_recovery_requires_protected_original_not_a_blank_selection() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     f.remove_original_body();
     let c = Case::from_fixture(f);
     let at = Instant::now();

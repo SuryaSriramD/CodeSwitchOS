@@ -29,6 +29,7 @@ pub(super) struct Fixture {
     pub(super) chat: ChatService,
     pub(super) identity: RequestIdentity,
     store: Store,
+    database: PathBuf,
     original: Conversation,
     turn_blob: BlobRef,
     temp: tempfile::TempDir,
@@ -37,16 +38,56 @@ impl Fixture {
     pub(super) fn new() -> Self {
         Self::with_provider_requests(vec![])
     }
+    pub(super) fn with_provider_current() -> Self {
+        Self::with_provider_requests_and_current(vec![], true)
+    }
     fn with_provider_requests(requests: Vec<PendingRequest>) -> Self {
-        let temp = tempfile::tempdir().unwrap();
+        Self::with_provider_requests_and_current(requests, false)
+    }
+    fn with_provider_requests_and_current(
+        requests: Vec<PendingRequest>,
+        current_provider: bool,
+    ) -> Self {
+        use std::os::unix::fs::PermissionsExt;
+        let temp = tempfile::Builder::new()
+            .permissions(std::fs::Permissions::from_mode(0o700))
+            .tempdir()
+            .unwrap();
+        let native = current_provider
+            .then(|| crate::runtime_policy_fixture::provider_current_backend(temp.path(), &KEY));
         let root = temp.path().join("project");
         std::fs::create_dir(&root).unwrap();
         let root = root.canonicalize().unwrap();
-        let database = temp.path().join("state.db");
-        let service = Arc::new(CoordinatorService::new(
-            Store::open(&database, &KEY).unwrap(),
-        ));
-        let session = Arc::new(service.begin_execution_lifecycle().unwrap());
+        let database = temp.path().join(if current_provider {
+            "projects.db"
+        } else {
+            "state.db"
+        });
+        let (service, session, blobs, application_lock, workspace_root) =
+            if let Some(native) = native {
+                (
+                    native.service,
+                    native.session,
+                    native.blobs,
+                    native._application_lock,
+                    native.workspace_root,
+                )
+            } else {
+                let service = Arc::new(CoordinatorService::new(
+                    Store::open(&database, &KEY).unwrap(),
+                ));
+                let session = Arc::new(service.begin_execution_lifecycle().unwrap());
+                let blobs = Arc::new(
+                    codeswitch_storage::BlobStore::open(temp.path().join("blobs"), &KEY).unwrap(),
+                );
+                (
+                    service,
+                    session,
+                    blobs,
+                    File::create(temp.path().join("lock")).unwrap().into(),
+                    temp.path().join("workspaces"),
+                )
+            };
         let project: Uuid = service
             .execute(Command {
                 command_id: Uuid::new_v4().to_string(),
@@ -68,8 +109,6 @@ impl Fixture {
             .unwrap();
         // A second Store handle is setup-only; no guard spans a service read.
         let store = Store::open(&database, &KEY).unwrap();
-        let blobs =
-            Arc::new(codeswitch_storage::BlobStore::open(temp.path().join("blobs"), &KEY).unwrap());
         let native = activate_empty(&store);
         let gate = store.dispatch_guard().unwrap();
         let intent = store
@@ -272,8 +311,8 @@ impl Fixture {
         let backend = Backend {
             service,
             session,
-            _application_lock: File::create(temp.path().join("lock")).unwrap().into(),
-            workspace_root: temp.path().join("workspaces"),
+            _application_lock: application_lock,
+            workspace_root,
             blobs,
         };
         let pending_publications = pending::PendingPublications::new(&backend).unwrap();
@@ -315,11 +354,20 @@ impl Fixture {
             chat,
             identity,
             store,
+            database,
             original,
             turn_blob,
             temp,
         };
         f.deliver_question(raw, text);
+        if current_provider {
+            let backend = &f.chat.backend;
+            crate::runtime_policy_fixture::warm_provider_current(
+                &backend.service,
+                &backend.session,
+                &backend._application_lock,
+            );
+        }
         f
     }
     /// Actual native request/append and desktop DTO encoding, with fixture-only
@@ -487,8 +535,11 @@ impl Fixture {
             provider: ChatProvider::Codex,
         }
     }
+    fn database_path(&self) -> &std::path::Path {
+        &self.database
+    }
     pub(super) fn remove_exact_projection(&self, key: &str) {
-        let connection = rusqlite::Connection::open(self.temp.path().join("state.db")).unwrap();
+        let connection = rusqlite::Connection::open(self.database_path()).unwrap();
         connection
             .pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
             .unwrap();
@@ -505,7 +556,7 @@ impl Fixture {
         );
     }
     pub(super) fn remove_active_and_latest_discovery(&self) {
-        let connection = rusqlite::Connection::open(self.temp.path().join("state.db")).unwrap();
+        let connection = rusqlite::Connection::open(self.database_path()).unwrap();
         connection
             .pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
             .unwrap();

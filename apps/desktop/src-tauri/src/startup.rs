@@ -966,3 +966,10 @@ mod tests {
 #[cfg(test)]
 #[path = "native_activity_startup_tests.rs"]
 mod native_activity_tests;
+
+/// Test composition uses the same original startup controller. This creates no
+/// initialized metadata, current proof, application lease or provider grant.
+#[cfg(test)]
+pub(crate) fn provider_fixture_control() -> StartupControl {
+    StartupControl::new()
+}

@@ -33,8 +33,54 @@ impl Fixture {
         fixture
     }
 
+    fn held_with_provider_current(mode: &str) -> Self {
+        let mut fixture = Self::with_provider_current(mode);
+        Arc::get_mut(&mut fixture.service).unwrap().tools.timeout = Duration::from_secs(30);
+        fixture
+    }
+
+    fn with_provider_current(mode: &str) -> Self {
+        Self::new_with_current_provider(mode, true)
+    }
+
     fn new(mode: &str) -> Self {
-        let temp = tempfile::tempdir().unwrap();
+        Self::new_with_current_provider(mode, false)
+    }
+
+    fn new_with_current_provider(mode: &str, current_provider: bool) -> Self {
+        let temp = tempfile::Builder::new()
+            .permissions(fs::Permissions::from_mode(0o700))
+            .tempdir()
+            .unwrap();
+        let backend = if current_provider {
+            let native =
+                crate::runtime_policy_fixture::provider_current_backend(temp.path(), &[71; 32]);
+            Backend {
+                service: native.service,
+                session: native.session,
+                _application_lock: native._application_lock,
+                workspace_root: native.workspace_root,
+                blobs: native.blobs,
+            }
+        } else {
+            let coordinator = Arc::new(crate::runtime_policy_fixture::coordinator(
+                Store::open(temp.path().join("state.db"), &[71; 32]).unwrap(),
+            ));
+            let session = Arc::new(coordinator.begin_execution_lifecycle().unwrap());
+            crate::startup::initialize_admission_fixture(&coordinator, &session);
+            let lock = File::create(temp.path().join("application.lock")).unwrap();
+            lock.try_lock_exclusive().unwrap();
+            Backend {
+                service: coordinator,
+                session,
+                _application_lock: lock.into(),
+                workspace_root: temp.path().join("workspaces"),
+                blobs: Arc::new(
+                    codeswitch_storage::BlobStore::open(temp.path().join("blobs"), &[71; 32])
+                        .unwrap(),
+                ),
+            }
+        };
         let root = temp.path().join("project");
         fs::create_dir(&root).unwrap();
         let program = temp.path().join("codex");
@@ -44,12 +90,8 @@ impl Fixture {
         )
         .unwrap();
         fs::set_permissions(&program, fs::Permissions::from_mode(0o700)).unwrap();
-        let coordinator = Arc::new(crate::runtime_policy_fixture::coordinator(
-            Store::open(temp.path().join("state.db"), &[71; 32]).unwrap(),
-        ));
-        let session = Arc::new(coordinator.begin_execution_lifecycle().unwrap());
-        crate::startup::initialize_admission_fixture(&coordinator, &session);
-        let snapshot = coordinator
+        let snapshot = backend
+            .service
             .execute(Command {
                 command_id: Uuid::new_v4().to_string(),
                 expected_revision: 0,
@@ -60,20 +102,9 @@ impl Fixture {
                 },
             })
             .unwrap();
-        let lock = File::create(temp.path().join("application.lock")).unwrap();
-        lock.try_lock_exclusive().unwrap();
         let service = Arc::new(
             ChatService::open(
-                Backend {
-                    service: coordinator,
-                    session,
-                    _application_lock: lock.into(),
-                    workspace_root: temp.path().join("workspaces"),
-                    blobs: Arc::new(
-                        codeswitch_storage::BlobStore::open(temp.path().join("blobs"), &[71; 32])
-                            .unwrap(),
-                    ),
-                },
+                backend,
                 Tools {
                     codex: Some(program),
                     git: Some("/usr/bin/git".into()),
@@ -85,6 +116,15 @@ impl Fixture {
             )
             .unwrap(),
         );
+        if current_provider {
+            // Complete setup reads on the actual current namespace after the
+            // project/journal initialization, before any test turn is prepared.
+            crate::runtime_policy_fixture::warm_provider_current(
+                &service.backend.service,
+                &service.backend.session,
+                &service.backend._application_lock,
+            );
+        }
         Self {
             _temp: temp,
             service,
