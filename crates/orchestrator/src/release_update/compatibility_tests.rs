@@ -61,6 +61,7 @@ fn passive_fields_bind_actual_native_constants_without_activation() {
     assert_eq!(app.default_journal_format, 2);
     assert_eq!(app.activated_journal_format, 3);
     assert_eq!(app.recognized_journal_formats, vec![2, 3]);
+    assert_eq!(app.recognized_request_claim_archive_formats, Some(vec![1]));
     assert_eq!(app.build_uuid, "01".repeat(16));
     let helper = parse_bytes(&fixture(Kind::Helper), Kind::Helper).unwrap();
     assert_eq!(helper.schema_max, 0);
@@ -78,6 +79,40 @@ fn exact_protocol_set_refuses_old_or_unknown_future_capabilities() {
             assert!(parse_bytes(&bytes, kind).is_err());
         }
     }
+}
+#[test]
+fn request_claim_support_is_explicit_and_never_inferred_from_legacy_schema() {
+    let mut legacy = fixture(Kind::Application);
+    legacy[256..272].copy_from_slice(LEGACY_MAGIC);
+    legacy[274] = 1;
+    legacy[345..353].fill(0);
+    let observed = parse_bytes(&legacy, Kind::Application).unwrap();
+    assert_eq!(
+        observed.schema_max,
+        codeswitch_storage::supported_schema_version() as u32
+    );
+    assert_eq!(observed.recognized_request_claim_archive_formats, None);
+    assert!(serde_json::to_value(&observed)
+        .unwrap()
+        .get("recognizedRequestClaimArchiveFormats")
+        .is_none());
+    let mut current = fixture(Kind::Application);
+    wide(&mut current, 345, 6);
+    assert_eq!(
+        parse_bytes(&current, Kind::Application)
+            .unwrap()
+            .recognized_request_claim_archive_formats,
+        Some(vec![1, 2])
+    );
+    for mask in [0, 1, 4, 8, u64::MAX] {
+        wide(&mut current, 345, mask);
+        assert!(parse_bytes(&current, Kind::Application).is_err());
+    }
+    let mut helper = fixture(Kind::Helper);
+    wide(&mut helper, 345, 2);
+    assert!(parse_bytes(&helper, Kind::Helper).is_err());
+    legacy[274] = 2;
+    assert!(parse_bytes(&legacy, Kind::Application).is_err());
 }
 #[test]
 fn malformed_architecture_commands_and_sections_are_bounded() {
@@ -130,7 +165,7 @@ fn unsupported_or_ambiguous_stamp_never_claims_compatibility() {
     for (at, value) in [
         (16, 2),
         (17, 1),
-        (18, 2),
+        (18, 3),
         (19, 1),
         (32, 0),
         (40, 33),
@@ -156,7 +191,7 @@ fn resource_must_match_both_actual_uuids_versions_and_capabilities() {
     let app = File::open(app).unwrap();
     let helper = File::open(helper).unwrap();
     let value = BundleCompatibilityObservation {
-        format: 1,
+        format: 2,
         platform: "macos_aarch64".into(),
         application: binary(&app, Kind::Application).unwrap(),
         helper: binary(&helper, Kind::Helper).unwrap(),

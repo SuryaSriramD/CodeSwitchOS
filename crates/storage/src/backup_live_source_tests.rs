@@ -99,6 +99,7 @@ fn original_store_source_creates_and_revalidates_one_exact_borrowed_package() {
         Some(i64::from(crate::ordinary_archive::INDEXED_RECORD_FORMAT))
     );
     assert!(!verified.archive_activation_authenticated());
+    assert_eq!(verified.request_claim_archive_format(), Some(1));
     assert!(!verified.archive_migration_frozen());
     assert!(!verified.summary().execution_available);
     verified.revalidate_with_dispatch(&f.store, &gate).unwrap();

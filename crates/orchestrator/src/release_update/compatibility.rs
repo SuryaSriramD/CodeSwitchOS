@@ -2,7 +2,7 @@
 //! These serializable observations are never installation or rollback authority.
 use super::{persist, refusal, ReleaseVersion};
 use crate::Result;
-use codeswitch_runner::build_compatibility::{MAGIC, STAMP_BYTES};
+use codeswitch_runner::build_compatibility::{LEGACY_MAGIC, MAGIC, STAMP_BYTES};
 use serde::{Deserialize, Serialize};
 use std::{fs::File, os::unix::fs::FileExt};
 
@@ -23,6 +23,7 @@ pub const fn compiled_application_capabilities(version: &str) -> [u8; STAMP_BYTE
             journal_default: codeswitch_storage::DIRECT_CHAT_JOURNAL_DEFAULT_FORMAT as u32,
             journal_activated: codeswitch_storage::DIRECT_CHAT_JOURNAL_ACTIVATED_FORMAT as u32,
             journal_readers: codeswitch_storage::SUPPORTED_DIRECT_CHAT_JOURNAL_FORMATS,
+            request_claim_readers: codeswitch_storage::SUPPORTED_REQUEST_CLAIM_ARCHIVE_FORMATS,
         },
     )
 }
@@ -38,6 +39,9 @@ pub struct BinaryCompatibilityObservation {
     pub default_journal_format: u32,
     pub activated_journal_format: u32,
     pub recognized_journal_formats: Vec<u32>,
+    /// Absent in legacy stamps. Schema compatibility never fills this in.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recognized_request_claim_archive_formats: Option<Vec<u32>>,
     pub ordinary_activation_supported: bool,
     pub runner_protocols: Vec<u32>,
 }
@@ -105,14 +109,17 @@ fn decode_stamp(
     uuid: String,
 ) -> Result<BinaryCompatibilityObservation> {
     let count = usize::from(bytes[40]);
-    if &bytes[..16] != MAGIC
+    let current = &bytes[..16] == MAGIC && bytes[18] == 2;
+    let legacy = &bytes[..16] == LEGACY_MAGIC && bytes[18] == 1;
+    if (!current && !legacy)
         || bytes[16] != kind.number()
         || bytes[17] > 1
-        || bytes[18] != 1
         || bytes[19] != 0
         || !(1..=32).contains(&count)
         || bytes[41 + count..73].iter().any(|v| *v != 0)
-        || bytes[89..].iter().any(|v| *v != 0)
+        || bytes[if current { 97 } else { 89 }..]
+            .iter()
+            .any(|v| *v != 0)
     {
         return Err(bad());
     }
@@ -123,6 +130,7 @@ fn decode_stamp(
     let default = u32_at(bytes, 73);
     let activated = u32_at(bytes, 77);
     let readers = u64_at(bytes, 81);
+    let claims = if current { u64_at(bytes, 89) } else { 0 };
     // The current format recognizes only these native protocol versions. Future
     // protocols or an activated ordinary format require a deliberate reader update.
     if mask != codeswitch_runner::build_compatibility::protocol_mask()
@@ -135,6 +143,7 @@ fn decode_stamp(
                     || default != 2
                     || activated != 3
                     || readers != 12
+                    || (current && (claims & 2 == 0 || claims & !6 != 0))
             }
             Kind::Helper => {
                 min != 0
@@ -143,6 +152,7 @@ fn decode_stamp(
                     || default != 0
                     || activated != 0
                     || readers != 0
+                    || claims != 0
             }
         }
     {
@@ -157,6 +167,8 @@ fn decode_stamp(
         default_journal_format: default,
         activated_journal_format: activated,
         recognized_journal_formats: (0..64).filter(|bit| readers & (1u64 << bit) != 0).collect(),
+        recognized_request_claim_archive_formats: current
+            .then(|| (0..64).filter(|bit| claims & (1u64 << bit) != 0).collect()),
         ordinary_activation_supported: false,
         runner_protocols: (0..64).filter(|bit| mask & (1u64 << bit) != 0).collect(),
     })
@@ -272,7 +284,20 @@ pub(super) fn match_resource(
         return Err(bad());
     }
     let value: BundleCompatibilityObservation = serde_json::from_slice(bytes).map_err(|_| bad())?;
-    if value.format != 1
+    let expected_format = if value
+        .application
+        .recognized_request_claim_archive_formats
+        .is_some()
+        || value
+            .helper
+            .recognized_request_claim_archive_formats
+            .is_some()
+    {
+        2
+    } else {
+        1
+    };
+    if value.format != expected_format
         || value.platform != "macos_aarch64"
         || value.application != binary(app, Kind::Application)?
         || value.helper != binary(helper, Kind::Helper)?

@@ -163,6 +163,7 @@ pub struct UpgradeBackupSource<'a> {
 struct Compatibility {
     journal: i64,
     indexed: Option<i64>,
+    request_claims: Option<i64>,
     activated: bool,
     frozen: bool,
 }
@@ -388,6 +389,10 @@ impl<'owner> UpgradeBackupSource<'owner> {
                 |r| r.get::<_, i64>(0),
             )?;
             let indexed=connection.query_row("SELECT version FROM storage_format_versions WHERE format='ordinary_archive_records'",[],|r|r.get::<_,i64>(0)).optional()?;
+            let request_claims = connection.query_row(
+                "SELECT version FROM storage_format_versions WHERE format='request_claim_archive'",
+                [], |r| r.get::<_, i64>(0),
+            ).optional()?;
             let frozen = match crate::ordinary_archive::guard_legacy_writes(
                 &connection,
                 &self.store.key,
@@ -400,6 +405,7 @@ impl<'owner> UpgradeBackupSource<'owner> {
             self.compatibility = Some(Compatibility {
                 journal,
                 indexed,
+                request_claims,
                 activated: journal == crate::DIRECT_CHAT_JOURNAL_ACTIVATED_FORMAT,
                 frozen,
             });
@@ -501,6 +507,15 @@ impl VerifiedUpgradeBackup<'_, '_> {
             .as_ref()
             .expect("verified compatibility")
             .indexed
+    }
+    /// Actual keyed package format, captured after schema authentication. The
+    /// source/version fence remains held by this original backup owner.
+    pub fn request_claim_archive_format(&self) -> Option<i64> {
+        self.owner
+            .compatibility
+            .as_ref()
+            .expect("verified compatibility")
+            .request_claims
     }
     pub fn archive_activation_authenticated(&self) -> bool {
         self.owner

@@ -15,6 +15,7 @@ fn actual() -> BundleCompatibilityObservation {
         default_journal_format: 2,
         activated_journal_format: 3,
         recognized_journal_formats: vec![2, 3],
+        recognized_request_claim_archive_formats: None,
         ordinary_activation_supported: false,
         runner_protocols: vec![3, 4, 5, 6, 7, 8, 9],
     };
@@ -41,6 +42,16 @@ fn packaging_fixture_matches_exact_separate_passive_binary_identities() {
         serde_json::to_value(value).unwrap(),
         serde_json::from_slice::<serde_json::Value>(&bytes()).unwrap()
     );
+}
+#[test]
+fn identity_matches_new_passive_format_without_changing_release_identity_bytes() {
+    let mut actual = actual();
+    actual.format = 2;
+    actual.application.recognized_request_claim_archive_formats = Some(vec![1]);
+    actual.helper.recognized_request_claim_archive_formats = Some(vec![]);
+    assert!(ReleaseIdentityResource::parse(&bytes(), &actual).is_ok());
+    actual.format = 3;
+    assert!(ReleaseIdentityResource::parse(&bytes(), &actual).is_err());
 }
 #[test]
 fn missing_development_unknown_duplicate_and_oversized_metadata_refuse() {

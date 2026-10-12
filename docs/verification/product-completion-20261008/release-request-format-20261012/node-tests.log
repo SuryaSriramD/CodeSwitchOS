@@ -1,0 +1,25 @@
+✔ passive binary parser binds independent app/helper UUIDs and explicit unsupported activation (2.437ms)
+✔ v9 exact protocol set refuses an older v8-only or unknown future helper (0.25625ms)
+✔ architecture, load-command, range and section bounds fail closed before large allocations (0.347375ms)
+✔ missing/duplicate identities and foreign capability sections are rejected (0.146833ms)
+✔ unknown flags, reserved bytes, versions and active ordinary claims are not accepted (0.352375ms)
+✔ exclusive resource generation matches actual artifacts and reset removes stale claims (20.197459ms)
+✔ symlink/hardlink artifacts never become packaging compatibility inputs (2.347125ms)
+✔ missing binary never silently reuses a previously generated resource (9.981917ms)
+✔ request-index support is explicit; legacy schema and helper cannot supply it (0.432833ms)
+✔ resource format distinguishes explicit request readers from legacy unknown support (12.11925ms)
+✔ packaging identity agrees with native fixture but never includes rollout or authority (34.673333ms)
+✔ explicit descriptor rejects inferred channels, unsafe sequence and mismatched binaries (0.2455ms)
+✔ development preparation and explicit reset remove any stale release identity (11.383791ms)
+✔ ordinary native test or development resource discovery never rewrites an existing release identity (6.091ms)
+✔ failed explicit binary preparation preserves only the unprovisioned placeholder (10.489417ms)
+✔ actual passive parser and explicit producer match the shared resource bytes (12.011625ms)
+✔ descriptor is bounded regular no-follow input, with no alias or directory reads (1.609208ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 192.123041

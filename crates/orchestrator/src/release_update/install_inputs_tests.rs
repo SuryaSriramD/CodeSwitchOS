@@ -31,6 +31,7 @@ fn caps() -> BundleCompatibilityObservation {
         default_journal_format: 2,
         activated_journal_format: 3,
         recognized_journal_formats: vec![2, 3],
+        recognized_request_claim_archive_formats: Some(vec![1]),
         ordinary_activation_supported: false,
         runner_protocols: vec![3, 4, 5, 6, 7, 8, 9],
     };
@@ -41,8 +42,9 @@ fn caps() -> BundleCompatibilityObservation {
     helper.default_journal_format = 0;
     helper.activated_journal_format = 0;
     helper.recognized_journal_formats.clear();
+    helper.recognized_request_claim_archive_formats = Some(vec![]);
     BundleCompatibilityObservation {
-        format: 1,
+        format: 2,
         platform: "macos_aarch64".into(),
         application,
         helper,
@@ -60,6 +62,7 @@ fn formats(summary: &BackupSummary) -> BackupFormats<'_> {
         summary,
         journal: 2,
         indexed: Some(2),
+        request_claims: Some(1),
         activated: false,
         frozen: false,
     }
@@ -70,6 +73,31 @@ fn exact_equal_schema_and_unactivated_formats_match_only_compatibility() {
     let caps = caps();
     assert!(blockers(&formats(&summary), Some(&caps), Some(&caps), contract(), 7).is_empty());
     assert!(!caps.application.ordinary_activation_supported);
+}
+#[test]
+fn request_format_change_blocks_same_schema_rollback_and_unknown_legacy_caps() {
+    let summary = summary();
+    let previous = caps();
+    let mut candidate = previous.clone();
+    candidate
+        .application
+        .recognized_request_claim_archive_formats = Some(vec![1, 2]);
+    let mut source = formats(&summary);
+    source.request_claims = Some(2);
+    let denied = InstallInputCompatibilityBlocker::RequestClaimFormatUnsupported;
+    assert!(blockers(&source, Some(&previous), Some(&candidate), contract(), 7).contains(&denied));
+    assert!(blockers(&source, Some(&candidate), Some(&previous), contract(), 7).contains(&denied));
+    assert!(blockers(&source, Some(&candidate), Some(&candidate), contract(), 7).is_empty());
+    let mut legacy = previous.clone();
+    legacy.application.recognized_request_claim_archive_formats = None;
+    source.request_claims = Some(1);
+    assert!(blockers(&source, Some(&legacy), Some(&candidate), contract(), 7).contains(&denied));
+    for value in [None, Some(0), Some(-1), Some(3), Some(i64::MAX)] {
+        source.request_claims = value;
+        assert!(
+            blockers(&source, Some(&candidate), Some(&candidate), contract(), 7).contains(&denied)
+        );
+    }
 }
 #[test]
 fn recognized_format_three_never_implies_ordinary_activation_support() {

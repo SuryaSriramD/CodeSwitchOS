@@ -5,20 +5,23 @@ import { randomUUID } from 'node:crypto';
 import { dirname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const MAGIC = Buffer.from('CSWBUILD-CAPS-V1'), STAMP = 128, MAX_FILE = 1024 ** 3;
+const LEGACY_MAGIC = Buffer.from('CSWBUILD-CAPS-V1'), MAGIC = Buffer.from('CSWBUILD-CAPS-V2'), STAMP = 128, MAX_FILE = 1024 ** 3;
 const bad = () => new Error('Compiled compatibility metadata is missing, invalid or unsupported.');
 const exactName = (bytes, value) => bytes.subarray(0, value.length).equals(Buffer.from(value)) && bytes.subarray(value.length).every(v => v === 0);
 const bound = (value, maximum) => { if (value > BigInt(maximum)) throw bad(); return Number(value); };
 function decodeStamp(bytes, kind, uuid) {
   const count = bytes[40], min = bytes.readUInt32LE(20), max = bytes.readUInt32LE(24), indexed = bytes.readUInt32LE(28), mask = bytes.readBigUInt64LE(32);
-  if (!bytes.subarray(0, 16).equals(MAGIC) || bytes[16] !== (kind === 'application' ? 1 : 2) || bytes[17] !== 0 || bytes[18] !== 1 || bytes[19] !== 0 || count < 1 || count > 32 || !bytes.subarray(41 + count, 73).every(v => v === 0) || !bytes.subarray(89).every(v => v === 0) || mask !== 1016n) throw bad();
+  const current = bytes.subarray(0, 16).equals(MAGIC) && bytes[18] === 2, legacy = bytes.subarray(0, 16).equals(LEGACY_MAGIC) && bytes[18] === 1;
+  if ((!current && !legacy) || bytes[16] !== (kind === 'application' ? 1 : 2) || bytes[17] !== 0 || bytes[19] !== 0 || count < 1 || count > 32 || !bytes.subarray(41 + count, 73).every(v => v === 0) || !bytes.subarray(current ? 97 : 89).every(v => v === 0) || mask !== 1016n) throw bad();
   const defaultFormat = bytes.readUInt32LE(73), activatedFormat = bytes.readUInt32LE(77), readers = bytes.readBigUInt64LE(81);
   if (kind === 'application' ? min !== 1 || max < min || indexed === 0 || defaultFormat !== 2 || activatedFormat !== 3 || readers !== 12n : min !== 0 || max !== 0 || indexed !== 0 || defaultFormat !== 0 || activatedFormat !== 0 || readers !== 0n) throw bad();
+  const claims = current ? bytes.readBigUInt64LE(89) : 0n;
+  if (kind === 'application' ? current && ((claims & 2n) === 0n || (claims & ~6n) !== 0n) : claims !== 0n) throw bad();
   const text = bytes.subarray(41, 41 + count).toString('utf8');
   if (!/^(0|[1-9][0-9]{0,9})\.(0|[1-9][0-9]{0,9})\.(0|[1-9][0-9]{0,9})$/.test(text)) throw bad();
   const [major, minor, patch] = text.split('.').map(Number);
   if ([major, minor, patch].some(n => n > 0xffffffff)) throw bad();
-  return { buildUuid: uuid, version: { major, minor, patch }, schemaMin: min, schemaMax: max, indexedRecordFormat: indexed, defaultJournalFormat: defaultFormat, activatedJournalFormat: activatedFormat, recognizedJournalFormats: Array.from({ length: 64 }, (_, bit) => bit).filter(bit => (readers & (1n << BigInt(bit))) !== 0n), ordinaryActivationSupported: false, runnerProtocols: Array.from({ length: 64 }, (_, bit) => bit).filter(bit => (mask & (1n << BigInt(bit))) !== 0n) };
+  return { buildUuid: uuid, version: { major, minor, patch }, schemaMin: min, schemaMax: max, indexedRecordFormat: indexed, defaultJournalFormat: defaultFormat, activatedJournalFormat: activatedFormat, recognizedJournalFormats: Array.from({ length: 64 }, (_, bit) => bit).filter(bit => (readers & (1n << BigInt(bit))) !== 0n), ...(current ? { recognizedRequestClaimArchiveFormats: Array.from({ length: 64 }, (_, bit) => bit).filter(bit => (claims & (1n << BigInt(bit))) !== 0n) } : {}), ordinaryActivationSupported: false, runnerProtocols: Array.from({ length: 64 }, (_, bit) => bit).filter(bit => (mask & (1n << BigInt(bit))) !== 0n) };
 }
 export async function parseCapabilities(length, kind, read) {
   if (!['application', 'helper'].includes(kind) || length < 32 || length > MAX_FILE) throw bad();
@@ -97,7 +100,7 @@ export async function initializeCompatibilityResource(root, reset = false) {
 export async function produceCompatibilityResource({ root, application, helper, version }) {
   const app = await readCapabilities(application, 'application'), runner = await readCapabilities(helper, 'helper');
   if (JSON.stringify(app.version) !== JSON.stringify(version) || JSON.stringify(runner.version) !== JSON.stringify(version) || JSON.stringify(app.runnerProtocols) !== JSON.stringify(runner.runnerProtocols)) throw bad();
-  const resource = { format: 1, platform: 'macos_aarch64', application: app, helper: runner };
+  const resource = { format: app.recognizedRequestClaimArchiveFormats !== undefined || runner.recognizedRequestClaimArchiveFormats !== undefined ? 2 : 1, platform: 'macos_aarch64', application: app, helper: runner };
   await publish(resourcePath(root), resource);
   return resource;
 }

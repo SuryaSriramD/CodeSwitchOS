@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "command": [
+    "node",
+    "--test",
+    "scripts/release-compatibility.test.mjs",
+    "scripts/release-identity.test.mjs"
+  ],
+  "passed": 17,
+  "failed": 0,
+  "source": [
+    {
+      "path": "scripts/release-compatibility.mjs",
+      "sha256": "63770af7384c019628aea8662eb5ea6e2b365f39c2750e72e8d2c750adb43ae6"
+    },
+    {
+      "path": "scripts/release-compatibility.test.mjs",
+      "sha256": "012c398bbd76ecf833a107d533e2c5e9933e9848bdf7923d2712ef36e4879b88"
+    },
+    {
+      "path": "scripts/release-identity.mjs",
+      "sha256": "662a094afe16ebdbf7ec54bee64d1915f2f75da27ac860a62f329a6a7c53bad7"
+    },
+    {
+      "path": "scripts/release-identity.test.mjs",
+      "sha256": "d413be27b22e7354e79b15d6010994f0181b758996c53deab4b20293520347de"
+    }
+  ],
+  "nativeQualification": "pending frozen integrated-native-attempt106",
+  "scope": "Packaging fixture checks only; no application launch, install or signing."
+}

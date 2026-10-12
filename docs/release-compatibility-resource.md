@@ -20,3 +20,13 @@ Remaining producers/gates:
 - Central native compilation, actual Mach-O section retention, the before-bundle resource destination, real signed app/helper verification and signed release qualification remain required. Only disposable JavaScript fixtures were executed in this checkpoint.
 
 Validation selectors: `release_update::compatibility::tests` (5 new native tests); `build_compatibility::tests` (1 new helper test); existing `release_update::bundle::preservation::tests` now checks missing legacy metadata; `node --test scripts/release-compatibility.test.mjs scripts/runner-packaging.test.mjs scripts/release-archive-preflight.test.mjs` (23 fixture tests).
+
+## Request-index format compatibility (12 October 2026)
+
+The current schema is 9. Newly compiled app/helper stamps use CSWBUILD-CAPS-V2, payload version2, and the same128-byte bounds. Bytes89–96 carry the application's actual SUPPORTED_REQUEST_CLAIM_ARCHIVE_FORMATS mask (bitN means formatN); helper data capabilities remain zero. Native and packaging readers independently accept exact V1 or V2 layouts. The current application still opens only request format1; typed reviewer decoding does not activate format2.
+
+V1 observations omit recognizedRequestClaimArchiveFormats and remain unknown, even for schema9. V2 resources use format2; legacy-only resources keep format1 and their serialized fields. Unknown bits, inconsistent magic/version, nonzero helper data masks and unbound JSON capability changes refuse. No existing app or store is modified.
+
+The live verified-backup owner now retains the actual request_claim_archive value read from its keyed, schema-authenticated package. Install-input comparison requires explicit support by both the previous and candidate binaries. Missing legacy capability, missing package format or a format mismatch adds RequestClaimFormatUnsupported. Equal schema numbers cannot remove that blocker. The installer and rollback execution gates remain separately incomplete.
+
+Seventeen JavaScript compatibility/identity checks passed with exact file digests in [the evidence record](verification/product-completion-20261008/release-request-format-20261012/result.json). New native stamp/decision/package assertions await the next frozen native batch.
