@@ -255,6 +255,7 @@ enum Job {
     },
 }
 struct Shared {
+    issue_source: Option<Arc<BrokerSource>>,
     actions: Mutex<BTreeMap<Uuid, Arc<Action>>>,
     control: SessionControl,
 }
@@ -266,6 +267,16 @@ pub struct BrokerHandle {
     original: Uuid,
 }
 impl BrokerHandle {
+    pub fn issue_context(&self) -> Result<super::issue_task::NativeIssueContext> {
+        if self.shared.control.cancelled() {
+            return Err(unavailable());
+        }
+        Ok(super::issue_task::NativeIssueContext::new(
+            Arc::clone(self.shared.issue_source.as_ref().ok_or_else(unavailable)?),
+            self.original,
+            BrokerStop(self.shared.control.clone()),
+        ))
+    }
     pub fn original(&self) -> Uuid {
         self.original
     }
@@ -443,6 +454,7 @@ pub fn retain(
     let credential = setup.take_broker_credential(&source, &gate, BrokerStop(control.clone()))?;
     drop(gate);
     let shared = Arc::new(Shared {
+        issue_source: Some(Arc::clone(&source)),
         actions: Mutex::new(BTreeMap::new()),
         control: control.clone(),
     });
@@ -796,6 +808,7 @@ pub(super) fn test_durable_admission(source: &BrokerSource) {
     let (send, mut receive) = mpsc::channel(8);
     let handle = BrokerHandle {
         shared: Arc::new(Shared {
+            issue_source: None,
             actions: Mutex::new(BTreeMap::new()),
             control: SessionControl::new(),
         }),
@@ -870,6 +883,7 @@ pub(super) fn test_durable_admission(source: &BrokerSource) {
     let (send, mut fresh_queue) = mpsc::channel(8);
     let restored = BrokerHandle {
         shared: Arc::new(Shared {
+            issue_source: None,
             actions: Mutex::new(BTreeMap::new()),
             control: SessionControl::new(),
         }),

@@ -549,7 +549,7 @@ fn store_baseline(
     project_id: Uuid,
     baseline: &AgentBaseline,
 ) -> Result<()> {
-    store_baseline_with_original_lifecycle(service, session, project_id, baseline, None)
+    store_baseline_with_original_lifecycle(service, session, project_id, baseline, None, None)
 }
 fn store_baseline_with_original_lifecycle(
     service: &CoordinatorService,
@@ -557,12 +557,16 @@ fn store_baseline_with_original_lifecycle(
     project_id: Uuid,
     baseline: &AgentBaseline,
     original: Option<&crate::project_lifecycle::ActiveProjectFence>,
+    issue: Option<&crate::external_connections::issue_task::IssueCopyFence>,
 ) -> Result<()> {
     let key = format!(
         "project.agent-baseline.v1.{project_id}.{}",
         baseline.snapshot().id()
     );
     let initial_gate = service.store.dispatch_guard().map_err(persist)?;
+    if let Some(issue) = issue {
+        issue.require(&initial_gate)?;
+    }
     check_session(service, session)?;
     let lifecycle = match original {
         Some(original) => {
@@ -586,6 +590,9 @@ fn store_baseline_with_original_lifecycle(
         let digest = format!("{:x}", Sha256::digest(chunk));
         let chunk_key = format!("{key}.chunk.{index}.{digest}");
         let gate = service.store.dispatch_guard().map_err(persist)?;
+        if let Some(issue) = issue {
+            issue.require(&gate)?;
+        }
         let revision = check_session(service, session)?;
         require_baseline_lifecycle(service, project_id, &lifecycle)?;
         if service
@@ -618,6 +625,9 @@ fn store_baseline_with_original_lifecycle(
     // Publication is the final small atomic commit. A partial write has no
     // manifest and cannot be mistaken for a complete runnable baseline.
     let gate = service.store.dispatch_guard().map_err(persist)?;
+    if let Some(issue) = issue {
+        issue.require(&gate)?;
+    }
     let revision = check_session(service, session)?;
     require_baseline_lifecycle(service, project_id, &lifecycle)?;
     if service

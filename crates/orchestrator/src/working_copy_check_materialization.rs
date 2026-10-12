@@ -72,6 +72,7 @@ impl CoordinatorService {
             original.project_id,
             baseline,
             Some(lifecycle),
+            None,
         )?;
         self.materialize_original_agent_copy(
             session,

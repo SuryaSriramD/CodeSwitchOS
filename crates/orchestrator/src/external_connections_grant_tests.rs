@@ -1138,3 +1138,111 @@ fn intact_older_public_head_cannot_replace_a_later_protected_generation() {
         .is_err());
     assert_eq!(f.counts(), before);
 }
+
+#[test]
+fn original_issue_task_preallocates_one_copy_and_cold_evidence_cannot_rematerialize() {
+    use super::super::{
+        broker::{ActionPhase, NativeBrokerAllocation},
+        issue_task::{
+            IssueTaskPhase, IssueTaskSelection, NativeIssueAllocation, NativeIssueContext,
+        },
+    };
+    for mode in 0..4 {
+        let f = Fixture::new();
+        let root = f.directory.path().join("repo");
+        let repo = git2::Repository::open(&root).unwrap();
+        std::fs::write(root.join("issue.txt"), b"immutable source\n").unwrap();
+        let mut index = repo.index().unwrap();
+        index.add_path(std::path::Path::new("issue.txt")).unwrap();
+        index.write().unwrap();
+        let tree = repo.find_tree(index.write_tree().unwrap()).unwrap();
+        let who = git2::Signature::now("Local issue fixture", "issue@example.invalid").unwrap();
+        repo.commit(Some("HEAD"), &who, &who, "source", &tree, &[])
+            .unwrap();
+        let source = Arc::new(approved_broker_source(&f));
+        let mut action = original_action(&source);
+        let gate = f.service.store.dispatch_guard().unwrap();
+        action
+            .claim(&source, &gate, serde_json::json!(41), "c".repeat(64))
+            .unwrap();
+        // Inert authenticated protocol evidence fixture: no real transport,
+        // credential, beta qualifier or provider submission is created.
+        action.finish(&source, &gate, ActionPhase::Completed, Some(serde_json::json!({"content":[{"type":"text","text":"Synthetic original issue"}],"isError":false})), None).unwrap();
+        drop(gate);
+        let broker = NativeBrokerAllocation::new();
+        let context = NativeIssueContext::new(
+            Arc::clone(&source),
+            action.record().binding.session,
+            broker.stop_handle(),
+        );
+        let mut allocation = NativeIssueAllocation::new(IssueTaskSelection {
+            project: source.project(),
+            project_revision: f.selection.project_revision,
+            issue_action: action.record().original,
+            provider: crate::Provider::Codex,
+            title: "Implement selected issue".into(),
+            instructions: "Use the recorded issue as external source context.".into(),
+        })
+        .unwrap();
+        let original = allocation.original();
+        let stop = allocation.stop();
+        let mut submission = allocation
+            .prepare(&f.service, &source.core, context)
+            .unwrap();
+        let mut task = submission.commit().unwrap();
+        assert!(submission.commit().is_err());
+        drop(submission);
+        let pending = task.view();
+        assert_eq!(pending.phase, IssueTaskPhase::CopyIntent);
+        assert!(pending.prepared_copy.is_none());
+        let parent = f.directory.path().join("issue-copies");
+        let before = f.counts();
+        match mode {
+            1 => stop.cancel(),
+            2 => broker.stop_handle().stop(),
+            3 => {
+                f.service.begin_execution_lifecycle().unwrap();
+            }
+            _ => {}
+        }
+        if mode == 0 {
+            let launches = GitLaunchObservation::begin();
+            let prepared = task.materialize(&parent).unwrap();
+            assert!(launches.finish().is_some());
+            assert_eq!(prepared.phase, IssueTaskPhase::Prepared);
+            assert_eq!(prepared.copy_id, pending.copy_id);
+            assert_eq!(
+                prepared.prepared_copy.as_ref().unwrap().working_copy_id,
+                pending.copy_id
+            );
+            let copies = f
+                .service
+                .managed_agent_copies_process_free(&source.core, source.project())
+                .unwrap();
+            assert_eq!(copies.len(), 1);
+            assert_eq!(
+                std::fs::read(copies[0].root.join("issue.txt")).unwrap(),
+                b"immutable source\n"
+            );
+            let after = f.counts();
+            assert!(task.materialize(&parent).is_err());
+            assert_eq!(f.counts(), after);
+            let restarted = f.service.begin_execution_lifecycle().unwrap();
+            let after = f.counts();
+            let saved = f
+                .service
+                .publish_github_issue_task_record(&restarted, source.project(), original, 2, |v| v)
+                .unwrap();
+            assert_eq!(
+                serde_json::to_value(saved).unwrap(),
+                serde_json::to_value(prepared).unwrap()
+            );
+            assert_eq!(f.counts(), after);
+        } else {
+            assert!(task.materialize(&parent).is_err());
+            assert!(!parent.exists());
+            assert_eq!(f.counts().2, before.2);
+            assert!(task.materialize(&parent).is_err());
+        }
+    }
+}
