@@ -508,3 +508,6 @@ mod control_tests;
 
 #[path = "ordinary_archive_census_adapters_tests.rs"]
 mod adapter_tests;
+
+#[path = "ordinary_archive_census_requests_tests.rs"]
+mod request_relation_tests;

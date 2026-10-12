@@ -13,6 +13,8 @@ mod pages;
 mod projection_resources;
 #[path = "ordinary_archive_census_proof.rs"]
 mod proof;
+#[path = "ordinary_archive_census_requests.rs"]
+mod requests;
 #[path = "ordinary_archive_census_search.rs"]
 mod search;
 #[path = "ordinary_archive_census_source.rs"]
@@ -36,6 +38,8 @@ pub enum ArchiveSourceCensusPhase {
     ProjectionResourcesCollected,
     CollectingSearchRelations,
     SearchRelationsCollected,
+    CollectingRequestRelations,
+    RequestRelationsCollected,
     Revalidating,
     Interrupted,
 }
@@ -59,6 +63,9 @@ pub struct ArchiveSourceCensusProgress {
     pub deferred_event_inventory_rows: u64,
     pub search_relation_rows: u64,
     pub search_relation_blockers: u64,
+    pub request_relation_nodes: u64,
+    pub request_relation_leaves: u64,
+    pub request_relation_blockers: u64,
     pub projection_resource_rows: u64,
     pub projection_resource_blockers: u64,
     pub deferred_projection_rows: u64,
@@ -138,8 +145,22 @@ impl ArchiveSourceCensusRun {
             .projection_resources
             .as_ref()
             .map_or(0, projection_resources::Stage::deferred);
+        self.progress.request_relation_nodes =
+            record.requests.as_ref().map_or(0, requests::Stage::count);
+        self.progress.request_relation_leaves =
+            record.requests.as_ref().map_or(0, requests::Stage::leaves);
+        self.progress.request_relation_blockers = record
+            .requests
+            .as_ref()
+            .map_or(0, requests::Stage::blockers);
         if self.progress.phase != ArchiveSourceCensusPhase::Interrupted {
-            self.progress.phase = if let Some(stage) = &record.search {
+            self.progress.phase = if let Some(stage) = &record.requests {
+                if stage.complete() {
+                    ArchiveSourceCensusPhase::RequestRelationsCollected
+                } else {
+                    ArchiveSourceCensusPhase::CollectingRequestRelations
+                }
+            } else if let Some(stage) = &record.search {
                 if stage.complete() {
                     ArchiveSourceCensusPhase::SearchRelationsCollected
                 } else {
@@ -206,6 +227,9 @@ fn progress(m: &Manifest, phase: ArchiveSourceCensusPhase) -> Result<ArchiveSour
         deferred_projection_rows: 0,
         search_relation_rows: 0,
         search_relation_blockers: 0,
+        request_relation_nodes: 0,
+        request_relation_leaves: 0,
+        request_relation_blockers: 0,
         phase,
     })
 }
@@ -236,6 +260,8 @@ fn next_record(
         projection_page: None,
         search: run.record.as_ref().and_then(|v| v.search.clone()),
         search_page: None,
+        requests: run.record.as_ref().and_then(|v| v.requests.clone()),
+        request_page: None,
     })
 }
 fn first_command(c: &Connection, name: &str, b: &mut proof::Budget) -> Result<String> {
@@ -284,6 +310,8 @@ impl Store {
             projection_page: None,
             search: None,
             search_page: None,
+            requests: None,
+            request_page: None,
         };
         let pending = Recipe::new(record)?;
         b.add(0)?;
@@ -399,6 +427,21 @@ impl Store {
             .search
             .as_ref()
             .map_or(0, search::Stage::blockers);
+        result.request_relation_nodes = current
+            .record
+            .requests
+            .as_ref()
+            .map_or(0, requests::Stage::count);
+        result.request_relation_leaves = current
+            .record
+            .requests
+            .as_ref()
+            .map_or(0, requests::Stage::leaves);
+        result.request_relation_blockers = current
+            .record
+            .requests
+            .as_ref()
+            .map_or(0, requests::Stage::blockers);
         b.add(0)?;
         tx.commit()?;
         Ok(result)
@@ -568,6 +611,10 @@ impl Store {
             } else if run.record.as_ref().is_some_and(|v| v.search.is_none()) {
                 run.pending = Some(Recipe::new(search::begin(&tx, &self.key, run, &mut b)?)?);
             } else if let Some(record) = search::next(&tx, &self.key, run, &mut b)? {
+                run.pending = Some(Recipe::new(record)?);
+            } else if run.record.as_ref().is_some_and(|v| v.requests.is_none()) {
+                run.pending = Some(Recipe::new(requests::begin(&tx, &self.key, run, &mut b)?)?);
+            } else if let Some(record) = requests::next(&tx, &self.key, run, &mut b)? {
                 run.pending = Some(Recipe::new(record)?);
             }
         }

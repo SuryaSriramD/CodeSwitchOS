@@ -120,3 +120,23 @@ cut, and deliberately disable SQLite foreign-key enforcement before removing P
 while retaining Q. Their required native refusals are unchanged. New actual-driver
 assertions require bounded multi-row publications, fewer writes than observed rows,
 and unchanged accumulated coverage. Full native requalification remains pending.
+
+
+## Bounded reverse request-root stage (source pending qualification)
+
+The same retained census driver now consumes the captured global request root
+in a subsequent request-relation stage. Each native page visits at most 64
+nonempty tree nodes and four occupied leaves, retaining only a depth-bounded
+frontier. Native hashes bind every branch, path, leaf and ordered page transition.
+Known ordinary-request leaves join to their exact original protected record and
+native P/Q/private proof; unknown namespaces and missing originals remain explicit
+occupied blockers. Missing or corrupt tree nodes fail the page. A later valid root
+cannot replace the original captured root. No unused-request capability is exposed.
+
+New optional stage/page fields preserve old record bytes. Native original-command
+recovery, per-step budgets, read-only cold inspection and the application-instance
+owner continue through this stage. Lost stage/page replies recover the retained
+recipe even when root evidence later disappears, and then remain interrupted.
+This closes a bounded reverse traversal lane only. Global publication families,
+physical blob coverage, prior-range cold revalidation, own-control suffix closure,
+activation and all 10,000-event qualification gates remain open.

@@ -4,6 +4,8 @@ use super::*;
 use hmac::{Hmac, Mac};
 #[path = "request_claim_census_point.rs"]
 pub(crate) mod census_point;
+#[path = "request_claim_census_range.rs"]
+pub(crate) mod census_range;
 #[path = "request_claim_domain_census.rs"]
 pub(crate) mod domain_census;
 

@@ -41,6 +41,43 @@ fn root_preflight(c: &Connection, charge: &mut impl FnMut(usize) -> Result<()>) 
     original_companion::charge_original(c, &primary, &command, charge)
 }
 
+pub(super) fn authenticated_root(
+    c: &Connection,
+    key: &[u8; 32],
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<AuthenticatedRoot> {
+    root_preflight(c, charge)?;
+    let root = current_root(c, key)?.ok_or(Error::IntegrityFailed)?;
+    // Authenticate the root's original P/Q too; the signed root event by itself
+    // must not mask missing schema/private footprint evidence of its producer.
+    let root_primary: String = c.query_row(
+        "SELECT projection_key FROM commands WHERE command_id=?1",
+        [&root.commit.body.command_id],
+        |r| bounded_text(r, 0, 256),
+    )?;
+    original_companion::charge_original(c, &root_primary, &root.commit.body.command_id, charge)?;
+    let root_original = inventory::authenticated_command_projection_bounded_in(
+        c,
+        &root_primary,
+        &root.commit.body.command_id,
+        CLAIM_PROJECTION_BYTES,
+    )?
+    .ok_or(Error::IntegrityFailed)?;
+    original_companion::authenticate_primary(
+        c,
+        key,
+        &root_primary,
+        &root.commit.body.command_id,
+        &Projection {
+            revision: root_original.result.revision,
+            value: root_original.projection,
+        },
+        charge,
+    )?;
+    charge(0)?;
+    Ok(root)
+}
+
 /// The caller supplies its captured root and selected original identity. This
 /// reauthenticates that root, the 256-bit membership path, exact original and
 /// original P/Q/private witness in the caller's existing database snapshot.
@@ -58,8 +95,7 @@ pub(crate) fn authenticate_original(
         return Err(Error::InvalidInput);
     }
     validate_id(captured.command)?;
-    root_preflight(c, charge)?;
-    let root = current_root(c, key)?.ok_or(Error::IntegrityFailed)?;
+    let root = authenticated_root(c, key, charge)?;
     if root.commit.body.epoch != captured.epoch.to_string()
         || root.commit.body.revision != captured.revision
         || root.commit.body.command_id != captured.command
@@ -118,32 +154,6 @@ pub(crate) fn authenticate_original(
         &Projection {
             revision: original.result.revision,
             value: original.projection,
-        },
-        charge,
-    )?;
-    // Authenticate the root's original P/Q too; the signed root event by itself
-    // must not mask missing schema/private footprint evidence of its producer.
-    let root_primary: String = c.query_row(
-        "SELECT projection_key FROM commands WHERE command_id=?1",
-        [captured.command],
-        |r| bounded_text(r, 0, 256),
-    )?;
-    original_companion::charge_original(c, &root_primary, captured.command, charge)?;
-    let root_original = inventory::authenticated_command_projection_bounded_in(
-        c,
-        &root_primary,
-        captured.command,
-        CLAIM_PROJECTION_BYTES,
-    )?
-    .ok_or(Error::IntegrityFailed)?;
-    original_companion::authenticate_primary(
-        c,
-        key,
-        &root_primary,
-        captured.command,
-        &Projection {
-            revision: root_original.result.revision,
-            value: root_original.projection,
         },
         charge,
     )?;
