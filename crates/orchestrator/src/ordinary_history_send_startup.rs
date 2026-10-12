@@ -207,14 +207,19 @@ impl CoordinatorService {
             profile.provider() == input.provider() && owner.original.provider == expected_provider,
         )?;
         let network_bytes = guarded.as_ref().map_or(0, |g| g.network_bytes());
+        let guarded_bytes = guarded
+            .as_ref()
+            .map(|g| g.retained_bytes())
+            .transpose()?
+            .unwrap_or(0);
+        let profile_bytes = profile.retained_bytes()?;
         let bytes = input
             .retained_bytes()
             .map_err(persist)?
             .checked_add(specification_bytes(&spec)?)
-            .and_then(|n| {
-                n.checked_add(guarded.as_ref().map_or(0, |g| g.factory().retained_bytes()))
-            })
-            .and_then(|n| n.checked_add(network_bytes))
+            .and_then(|n| n.checked_add(guarded_bytes))
+            .and_then(|n| n.checked_add(profile_bytes))
+            .and_then(|n| n.checked_add(std::mem::size_of::<PreparedOrdinaryStartup>()))
             .and_then(|n| n.checked_add(codex_home.as_os_str().len()))
             .and_then(|n| n.checked_add(2 * 1024 * 1024))
             .ok_or_else(|| invalid("Original startup exceeds its pending budget."))?;
