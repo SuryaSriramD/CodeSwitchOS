@@ -1,0 +1,42 @@
+{
+  "base": "c276f8be",
+  "depends": "provider consumer patch de72020c (fa6f87f5 artifact)",
+  "patchSha256": "9275b7661bdb9a9ca3984285588da8a580807948444cd8422de56201b7a60143",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/conversation_admission_tests.rs",
+      "baseSha256": "8f5197b79fba151bc1d18fcbf4e55da5b4b29ab5900fc154d68432c3c88d8c94",
+      "editedSha256": "89abc76eabf3bfd2e0add095590de9746dcd8e857ad12111f17f973461e40417"
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "baseSha256": "8299c4572692bb8814dd2485e63598a180ff5bbe923c3019740f1a3d9c967003",
+      "editedSha256": "74e6d1ecf8751f448b2d421fb538dcfb35abdeb15c60b18f8341f827d71a6932"
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_read_tools_tests.rs",
+      "baseSha256": "12b0ef8a4fdaa727d09ce31b1121a0dd1599fac3eb71df2110777b5bee82cd60",
+      "editedSha256": "e7ac049d23737b88d14495289032b1abe77b9dd3136f1c72c75e92db35a8ee6c"
+    },
+    {
+      "path": "crates/orchestrator/src/worker_request_tests.rs",
+      "baseSha256": "c4e7d580f4928c7e42222967d37931c09495709284039e9c2e09713d8dc64fab",
+      "editedSha256": "79423b7f7132475c764e8e33bc94177c3ab7e8dcc63a6d6731929a2ecf5deea8"
+    }
+  ],
+  "review": "Learning scoped source clear",
+  "nativeValidation": "not run; parent sole Cargo cache",
+  "scopes": [
+    "admission::conversation::tests::",
+    "worker_request::tests::",
+    "supervisor_instructions::tests::",
+    "supervisor_read_tools::tests::",
+    "runtime_probe::tests::",
+    "managed_runtime_probe::tests::"
+  ],
+  "notes": [
+    "Real provider fresh initialization before policy/project; existing production trust default preserved for worker fixtures",
+    "All modified database paths now point to same actual projects.db; retained locks stay live",
+    "Runtime and managed runtime probe tests reuse the adapted worker_request fixture and already use its database path and observed connection revision"
+  ]
+}

@@ -1,0 +1,250 @@
+diff --git a/crates/orchestrator/src/conversation_admission_tests.rs b/crates/orchestrator/src/conversation_admission_tests.rs
+--- a/crates/orchestrator/src/conversation_admission_tests.rs
++++ b/crates/orchestrator/src/conversation_admission_tests.rs
+@@ -51,6 +51,7 @@
+ 
+ struct Fixture {
+     _directory: tempfile::TempDir,
++    _provider_lock: codeswitch_storage::RetainedApplicationLock,
+     service: CoordinatorService,
+     session: CoreSession,
+     writer: DirectChatWriter,
+@@ -80,16 +81,23 @@
+         template
+     }
+     fn new(exposure: ChargeExposure, purpose: ConversationPurpose) -> Self {
+-        let directory = tempfile::tempdir().unwrap();
++        let directory = tempfile::Builder::new()
++            .permissions(std::fs::Permissions::from_mode(0o700))
++            .tempdir()
++            .unwrap();
+         let root = directory.path().join("project");
+         std::fs::create_dir(&root).unwrap();
+         let runtime = directory.path().join("fixture-runtime");
+         std::fs::write(&runtime, b"#!/bin/sh\nexit 1\n").unwrap();
+         std::fs::set_permissions(&runtime, std::fs::Permissions::from_mode(0o700)).unwrap();
+-        let service = crate::runtime_policy::tests::fixture_service(
+-            Store::open(directory.path().join("test.db"), &[17; 32]).unwrap(),
+-        );
+-        let session = service.begin_execution_lifecycle().unwrap();
++        let (service, session, provider_lock) =
++            crate::connections::current::tests::fixture_service(directory.path(), &[17; 32]);
++        service
++            .install_runtime_policy(
++                Uuid::new_v4(),
++                &crate::runtime_policy::tests::sign(crate::runtime_policy::tests::payload(1, true)),
++            )
++            .unwrap();
+         crate::admission::initialization::initialize_fixture(&service, &session);
+         let state = service
+             .execute(Command {
+@@ -121,7 +129,7 @@
+             .update_connection(
+                 &ConnectionCommand {
+                     command_id: Uuid::new_v4().to_string(),
+-                    expected_revision: 0,
++                    expected_revision: service.connections().unwrap().revision,
+                     actor: Actor::User,
+                     operation: ConnectionOperation::Connect {
+                         provider: ProviderKind::Codex,
+@@ -229,6 +237,7 @@
+         };
+         Self {
+             _directory: directory,
++            _provider_lock: provider_lock,
+             service,
+             session,
+             writer,
+diff --git a/crates/orchestrator/src/supervisor_instructions_tests.rs b/crates/orchestrator/src/supervisor_instructions_tests.rs
+--- a/crates/orchestrator/src/supervisor_instructions_tests.rs
++++ b/crates/orchestrator/src/supervisor_instructions_tests.rs
+@@ -39,6 +39,7 @@
+ }
+ pub(crate) struct Fixture {
+     pub(crate) directory: tempfile::TempDir,
++    _provider_lock: codeswitch_storage::RetainedApplicationLock,
+     pub(crate) store: Store,
+     pub(crate) session: CoreSession,
+     pub(crate) connection: ConnectionBinding,
+@@ -59,11 +60,20 @@
+         capacity: u32,
+         lifetime_ms: u64,
+     ) -> Self {
+-        let directory = tempfile::tempdir().unwrap();
+-        let path = directory.path().join("admission.db");
+-        let coordinator =
+-            crate::runtime_policy::tests::fixture_service(Store::open(&path, &KEY).unwrap());
+-        let initial_session = coordinator.begin_execution_lifecycle().unwrap();
++        use std::os::unix::fs::PermissionsExt;
++        let directory = tempfile::Builder::new()
++            .permissions(std::fs::Permissions::from_mode(0o700))
++            .tempdir()
++            .unwrap();
++        let path = directory.path().join("projects.db");
++        let (coordinator, initial_session, provider_lock) =
++            crate::connections::current::tests::fixture_service(directory.path(), &KEY);
++        coordinator
++            .install_runtime_policy(
++                Uuid::new_v4(),
++                &crate::runtime_policy::tests::sign(crate::runtime_policy::tests::payload(1, true)),
++            )
++            .unwrap();
+         crate::admission::initialization::initialize_fixture(&coordinator, &initial_session);
+         let observation = ConnectionObservation {
+             provider: ProviderKind::Codex,
+@@ -83,7 +93,7 @@
+             .update_connection(
+                 &ConnectionCommand {
+                     command_id: id(),
+-                    expected_revision: 0,
++                    expected_revision: coordinator.connections().unwrap().revision,
+                     actor: Actor::User,
+                     operation: ConnectionOperation::Connect {
+                         provider: observation.provider,
+@@ -115,6 +125,7 @@
+             .session;
+         let f = Self {
+             directory,
++            _provider_lock: provider_lock,
+             store,
+             session,
+             connection,
+@@ -126,6 +137,7 @@
+             second_worker_profile: Uuid::new_v4(),
+             supervisor_profile: Uuid::new_v4(),
+         };
++        f.refresh_current();
+         f.plan(PlanOperation::Register {
+             project_id: f.project,
+             conversation_id: f.conversation,
+@@ -187,7 +199,7 @@
+         f
+     }
+     pub(crate) fn path(&self) -> PathBuf {
+-        self.directory.path().join("admission.db")
++        self.directory.path().join("projects.db")
+     }
+     pub(crate) fn admission(&self) -> AdmissionService<'_> {
+         crate::runtime_policy::tests::fixture_admission(&self.store)
+@@ -596,8 +608,31 @@
+             } => state.supervisor_runs[&run_id].actions[&action_id].clone(),
+         }
+     }
++    pub(crate) fn refresh_current(&self) {
++        let gate = self.store.dispatch_guard().unwrap();
++        for selection in [
++            codeswitch_storage::NativeNamespaceSelection::Admission,
++            codeswitch_storage::NativeNamespaceSelection::ProviderConnections,
++        ] {
++            let mut current = self
++                .store
++                .prepare_native_namespace_current_with_dispatch(&gate, selection)
++                .unwrap()
++                .unwrap();
++            for _ in 0..1000 {
++                if current.progress().complete {
++                    break;
++                }
++                self.store
++                    .advance_native_namespace_current_with_dispatch(&gate, &mut current)
++                    .unwrap();
++            }
++            assert!(current.progress().complete);
++        }
++    }
+     pub(crate) fn disconnect(&self) {
+         let coordinator = CoordinatorService::new(Store::open(self.path(), &KEY).unwrap());
++        crate::connections::current::tests::warm(&coordinator, &self.session);
+         coordinator
+             .update_connection(
+                 &ConnectionCommand {
+@@ -611,6 +646,8 @@
+                 None,
+             )
+             .unwrap();
++        drop(coordinator);
++        self.refresh_current();
+     }
+     pub(crate) fn assert_not_admitted(&self, prepared: &Prepared, request: &AdmitRequest) {
+         assert_eq!(self.action(prepared).state, ExecutionActionState::Prepared);
+diff --git a/crates/orchestrator/src/supervisor_read_tools_tests.rs b/crates/orchestrator/src/supervisor_read_tools_tests.rs
+--- a/crates/orchestrator/src/supervisor_read_tools_tests.rs
++++ b/crates/orchestrator/src/supervisor_read_tools_tests.rs
+@@ -291,9 +291,9 @@
+                 });
+             }
+             _ => {
+-                let store =
+-                    Store::open(f.directory.path().join("admission.db"), &[97; 32]).unwrap();
++                let store = Store::open(f.directory.path().join("projects.db"), &[97; 32]).unwrap();
+                 let service = CoordinatorService::new(store);
++                crate::connections::current::tests::warm(&service, &f.session);
+                 let registry = service.connections().unwrap();
+                 service
+                     .update_connection(
+diff --git a/crates/orchestrator/src/worker_request_tests.rs b/crates/orchestrator/src/worker_request_tests.rs
+--- a/crates/orchestrator/src/worker_request_tests.rs
++++ b/crates/orchestrator/src/worker_request_tests.rs
+@@ -35,6 +35,7 @@
+ const KEY: [u8; 32] = [19; 32];
+ pub(crate) struct Fixture {
+     pub(crate) _temp: tempfile::TempDir,
++    _provider_lock: codeswitch_storage::RetainedApplicationLock,
+     pub(crate) service: CoordinatorService,
+     pub(crate) session: CoreSession,
+     blobs: BlobStore,
+@@ -45,10 +46,13 @@
+ }
+ impl Fixture {
+     pub(crate) fn new() -> Self {
+-        Self::with_service(CoordinatorService::new)
++        Self::with_service(|mut service| {
++            service.runtime_policy_trust = crate::runtime_policy::PRODUCTION_TRUST;
++            service
++        })
+     }
+ 
+-    fn with_service(create_service: impl FnOnce(Store) -> CoordinatorService) -> Self {
++    fn with_service(configure: impl FnOnce(CoordinatorService) -> CoordinatorService) -> Self {
+         let temp = tempfile::tempdir().unwrap();
+         fs::set_permissions(temp.path(), fs::Permissions::from_mode(0o700)).unwrap();
+         let source = temp.path().join("source");
+@@ -60,9 +64,10 @@
+             .unwrap()
+             .success());
+         fs::write(source.join("app.txt"), "original captured bytes\n").unwrap();
+-        let database = temp.path().join("store.db");
+-        let service = create_service(Store::open(&database, &KEY).unwrap());
+-        let session = service.begin_execution_lifecycle().unwrap();
++        let database = temp.path().join("projects.db");
++        let (service, session, provider_lock) =
++            crate::connections::current::tests::fixture_service(temp.path(), &KEY);
++        let service = configure(service);
+         crate::admission::initialization::initialize_fixture(&service, &session);
+         let blobs = BlobStore::open(temp.path().join("blobs"), &KEY).unwrap();
+         let snapshot = service
+@@ -173,6 +178,7 @@
+         Self {
+             root: temp.path().join("volumes"),
+             _temp: temp,
++            _provider_lock: provider_lock,
+             service,
+             session,
+             blobs,
+@@ -1103,7 +1109,15 @@
+     // This fixture reaches actual native submission. Pin and install the
+     // synthetic policy on the same service retained by its nested native owner;
+     // the ordinary fixture and production constructors keep empty trust.
+-    let f = Fixture::with_service(crate::runtime_policy::tests::fixture_service);
++    let f = Fixture::with_service(|service| {
++        service
++            .install_runtime_policy(
++                Uuid::new_v4(),
++                &crate::runtime_policy::tests::sign(crate::runtime_policy::tests::payload(1, true)),
++            )
++            .unwrap();
++        service
++    });
+     assert!(f.service.runtime_policy_readiness().inference_enabled);
+     let mut delivered_recipient = None;
+     with_ready(&f, |job, workspace| {
