@@ -412,19 +412,49 @@ impl NativeBrokerWorker {
     pub fn finished(&self) -> bool {
         self.handle.as_ref().is_some_and(JoinHandle::is_finished)
     }
-    pub fn join_finished(&mut self) -> Result<bool> {
+    /// Transfer the original finished thread to native join custody. This
+    /// performs no join: a caller must retain the returned owner before
+    /// scheduling its blocking observation, and never infer settlement here.
+    pub fn take_finished_join(&mut self) -> Result<Arc<NativeBrokerJoin>> {
         if !self.finished() {
-            return Ok(false);
+            return Err(unavailable());
         }
-        self.handle
-            .take()
-            .ok_or_else(unavailable)?
-            .join()
-            .map_err(|_| unavailable())?;
-        Ok(true)
+        Ok(Arc::new(NativeBrokerJoin {
+            original: Mutex::new(Some(self.handle.take().ok_or_else(unavailable)?)),
+            outcome: AtomicU8::new(0),
+        }))
     }
     pub fn stop(&self) {
         self.control.cancel();
+    }
+}
+/// Actual original SDK thread custody, retained by the desktop before the
+/// blocking observer is scheduled. It cannot dispatch, release, or recreate SDK
+/// work. Its atomic result survives observer metadata and panic-payload failure.
+pub struct NativeBrokerJoin {
+    original: Mutex<Option<JoinHandle<()>>>,
+    outcome: AtomicU8,
+}
+impl NativeBrokerJoin {
+    pub fn join(&self) {
+        let original = match self.original.lock() {
+            Ok(mut held) => held.take(),
+            Err(_) => return,
+        };
+        if let Some(original) = original {
+            let result = original.join();
+            self.outcome
+                .store(if result.is_ok() { 1 } else { 2 }, Ordering::Release);
+            // Do not drop a user panic payload before recording the actual join.
+            drop(result);
+        }
+    }
+    pub fn outcome(&self) -> Option<bool> {
+        match self.outcome.load(Ordering::Acquire) {
+            1 => Some(true),
+            2 => Some(false),
+            _ => None,
+        }
     }
 }
 impl Drop for NativeBrokerWorker {
@@ -940,8 +970,53 @@ mod startup_tests {
                 std::thread::sleep(Duration::from_millis(1));
             }
             assert!(worker.finished());
-            assert!(worker.join_finished().unwrap());
+            let joined = worker.take_finished_join().unwrap();
+            assert!(worker.take_finished_join().is_err());
+            assert_eq!(joined.outcome(), None);
+            joined.join();
+            assert_eq!(joined.outcome(), Some(true));
             assert!(!entered.load(Ordering::Acquire));
         }
+    }
+    #[test]
+    fn sdk_join_owner_keeps_status_and_negative_stop_independent_of_tls_teardown() {
+        struct Exit(
+            std::sync::mpsc::SyncSender<()>,
+            std::sync::mpsc::Receiver<()>,
+        );
+        impl Drop for Exit {
+            fn drop(&mut self) {
+                self.0.send(()).unwrap();
+                self.1.recv_timeout(Duration::from_secs(5)).unwrap();
+            }
+        }
+        thread_local! {static EXIT:std::cell::RefCell<Option<Exit>>=const{std::cell::RefCell::new(None)};}
+        let control = SessionControl::new();
+        let (entered, wait) = std::sync::mpsc::sync_channel(1);
+        let (release, finish) = std::sync::mpsc::sync_channel(1);
+        let handle = std::thread::spawn(move || {
+            EXIT.with(|v| *v.borrow_mut() = Some(Exit(entered, finish)))
+        });
+        let mut worker = NativeBrokerWorker {
+            handle: Some(handle),
+            control: control.clone(),
+        };
+        wait.recv_timeout(Duration::from_secs(5)).unwrap();
+        let deadline = std::time::Instant::now() + Duration::from_secs(2);
+        while !worker.finished() {
+            assert!(std::time::Instant::now() < deadline);
+            std::thread::yield_now();
+        }
+        let original = worker.take_finished_join().unwrap();
+        let retained = Arc::clone(&original);
+        let observer = std::thread::spawn(move || retained.join());
+        assert_eq!(original.outcome(), None);
+        assert!(worker.take_finished_join().is_err());
+        BrokerStop(control).stop();
+        assert_eq!(original.outcome(), None);
+        release.send(()).unwrap();
+        observer.join().unwrap();
+        assert_eq!(original.outcome(), Some(true));
+        assert!(worker.handle.is_none());
     }
 }
