@@ -9,6 +9,17 @@ mod journal;
 #[path = "external_connections_setup.rs"]
 pub mod setup;
 
+#[path = "external_connections_broker.rs"]
+pub mod broker;
+#[path = "external_connections_broker_journal.rs"]
+mod broker_journal;
+#[path = "external_connections_mcp_http.rs"]
+mod mcp_http;
+#[path = "external_connections_mcp_wire.rs"]
+mod mcp_wire;
+#[path = "external_connections_protocol.rs"]
+mod protocol;
+
 use crate::{Error, Result};
 fn unavailable() -> Error {
     Error::Permission("The original external connection is unavailable. Inspect its original setup; do not submit another attempt.".into())

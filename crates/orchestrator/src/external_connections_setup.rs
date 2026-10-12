@@ -395,6 +395,84 @@ impl CredentialSetup {
         self.control().set(SetupPhase::RecoveryRequired);
     }
 }
+/// The actual add-only native vault owner moves into one retained broker. There
+/// is no recovery constructor and no raw token getter or caller effect callback.
+pub(super) struct BrokerCredential {
+    credential: NativeExternalCredential,
+    binding: ExternalCredentialBinding,
+    control: SetupControl,
+}
+impl CredentialSetup {
+    pub(super) fn take_broker_credential(
+        &mut self,
+        source: &super::grant::BrokerSource,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+    ) -> Result<BrokerCredential> {
+        source.current(gate)?;
+        if !Arc::ptr_eq(&self.service, &source.service)
+            || !Arc::ptr_eq(&self.core, &source.core)
+            || self.allocation.original != source.setup_original()
+            || self.control().phase() != SetupPhase::Registered
+            || &self.allocation.binding != source.account()
+        {
+            return Err(unavailable());
+        }
+        self.control().available()?;
+        let b = &self.allocation.binding;
+        let binding = ExternalCredentialBinding {
+            connection_id: b.connection,
+            account_id: b.account,
+            reference_id: b.reference,
+            authorization_generation: b.authorization_generation,
+            credential_generation: b.credential_generation,
+            configuration_digest: b.configuration.digest().into(),
+        };
+        let credential = self.credential.take().ok_or_else(unavailable)?;
+        Ok(BrokerCredential {
+            credential,
+            binding,
+            control: self.control(),
+        })
+    }
+}
+impl BrokerCredential {
+    pub(super) fn construct(
+        &mut self,
+        client: &reqwest::Client,
+        body: Vec<u8>,
+        session: Option<&str>,
+    ) -> Result<reqwest::Request> {
+        self.control.available()?;
+        let request = self
+            .credential
+            .with_native_secret(&self.binding, |secret| {
+                let mut authorization = Zeroizing::new(b"Bearer ".to_vec());
+                authorization.extend_from_slice(secret);
+                let mut header = reqwest::header::HeaderValue::from_bytes(&authorization)
+                    .map_err(|_| unavailable())?;
+                header.set_sensitive(true);
+                let mut builder = client
+                    .post(super::github::ENDPOINT)
+                    .header(reqwest::header::AUTHORIZATION, header)
+                    .header(reqwest::header::CONTENT_TYPE, "application/json")
+                    .header(
+                        reqwest::header::ACCEPT,
+                        "application/json, text/event-stream",
+                    )
+                    .header(reqwest::header::ACCEPT_ENCODING, "identity")
+                    .header("MCP-Protocol-Version", "2025-11-25")
+                    .body(body);
+                if let Some(session) = session {
+                    builder = builder.header("Mcp-Session-Id", session);
+                }
+                builder.build().map_err(|_| unavailable())
+            })
+            .map_err(persistence)??;
+        self.control.available()?;
+        Ok(request)
+    }
+}
+
 #[cfg(test)]
 impl ConsentSource {
     // Local-consent storage fixture only. This never constructs a live vault,

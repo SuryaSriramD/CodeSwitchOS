@@ -1,0 +1,558 @@
+//! Retained MCP owner. Requests, SDK objects, native credentials and HTTP task
+//! handles remain inside its named current-thread runtime. History is inert.
+use super::{
+    broker_journal as journal,
+    grant::{BrokerSource, GrantOwner},
+    persistence,
+    setup::{BrokerCredential, CredentialSetup},
+    unavailable, Result,
+};
+use crate::execution::CoreSession;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::{
+    collections::BTreeMap,
+    net::SocketAddr,
+    sync::{
+        atomic::{AtomicBool, AtomicU8, Ordering},
+        Arc, Mutex, Weak,
+    },
+    thread::JoinHandle,
+    time::Duration,
+};
+use tokio::sync::{mpsc, Notify};
+use uuid::Uuid;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[repr(u8)]
+pub enum ActionPhase {
+    Queued,
+    Prepared,
+    DispatchClaimed,
+    Completed,
+    StoppedBeforeDispatch,
+    FailedBeforeDispatch,
+    Uncertain,
+    RejectedBeforeDispatch,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum BrokerFailure {
+    Stopped,
+    Unavailable,
+    Bound,
+    Protocol,
+    Authentication,
+    Transport,
+    Journal,
+    CatalogChanged,
+    Qualification,
+}
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ActionStatus {
+    pub original: Uuid,
+    pub phase: ActionPhase,
+    pub stopped: bool,
+    pub failure: Option<BrokerFailure>,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ReadToolRequest {
+    pub tool: String,
+    pub arguments: Value,
+}
+struct Control {
+    stopped: AtomicBool,
+    wake: Notify,
+}
+#[derive(Clone)]
+pub(super) struct SessionControl(Arc<Control>);
+impl SessionControl {
+    pub(super) fn new() -> Self {
+        Self(Arc::new(Control {
+            stopped: AtomicBool::new(false),
+            wake: Notify::new(),
+        }))
+    }
+    pub(super) fn cancelled(&self) -> bool {
+        self.0.stopped.load(Ordering::Acquire)
+    }
+    pub(super) fn cancel(&self) {
+        self.0.stopped.store(true, Ordering::Release);
+        self.0.wake.notify_waiters();
+    }
+    pub(super) async fn cancelled_future(&self) {
+        loop {
+            let wake = self.0.wake.notified();
+            if self.cancelled() {
+                return;
+            }
+            wake.await;
+        }
+    }
+}
+pub(super) struct Action {
+    pub(super) original: Uuid,
+    control: SessionControl,
+    phase: AtomicU8,
+    failure: Mutex<Option<BrokerFailure>>,
+    pub(super) journal: Mutex<Option<journal::ActionJournal>>,
+}
+impl Action {
+    pub(super) fn new() -> Self {
+        Self {
+            original: Uuid::new_v4(),
+            control: SessionControl::new(),
+            phase: AtomicU8::new(ActionPhase::Queued as u8),
+            failure: Mutex::new(None),
+            journal: Mutex::new(None),
+        }
+    }
+    pub(super) fn cancelled(&self) -> bool {
+        self.control.cancelled()
+    }
+    pub(super) async fn cancelled_future(&self) {
+        self.control.cancelled_future().await
+    }
+    pub(super) fn publish(&self, phase: ActionPhase, failure: Option<BrokerFailure>) {
+        *self.failure.lock().unwrap_or_else(|p| p.into_inner()) = failure;
+        self.phase.store(phase as u8, Ordering::Release);
+    }
+    fn status(&self) -> ActionStatus {
+        let phase = match self.phase.load(Ordering::Acquire) {
+            0 => ActionPhase::Queued,
+            1 => ActionPhase::Prepared,
+            2 => ActionPhase::DispatchClaimed,
+            3 => ActionPhase::Completed,
+            4 => ActionPhase::StoppedBeforeDispatch,
+            5 => ActionPhase::FailedBeforeDispatch,
+            _ => ActionPhase::Uncertain,
+        };
+        ActionStatus {
+            original: self.original,
+            phase,
+            stopped: self.cancelled(),
+            failure: *self.failure.lock().unwrap_or_else(|p| p.into_inner()),
+        }
+    }
+}
+/// Opaque qualified runtime custody. No production issuer exists until exact
+/// local-beta and transport/resource qualification has passed. No constructor,
+/// deserialization, caller boolean or historical receipt can create this value.
+/// Its eventual native issuer must retain the actual candidate/resource proof.
+pub struct ExternalTransportActivation {
+    core: Weak<CoreSession>,
+    setup: Uuid,
+    approval: Uuid,
+    configuration: String,
+    peer: SocketAddr,
+    original: Uuid,
+}
+impl ExternalTransportActivation {
+    pub(super) fn peer(&self) -> SocketAddr {
+        self.peer
+    }
+    pub(super) fn matches_source(&self, source: &BrokerSource) -> Result<()> {
+        if self.original.is_nil()
+            || self
+                .core
+                .upgrade()
+                .is_none_or(|core| !Arc::ptr_eq(&core, &source.core))
+            || self.setup != source.setup_original()
+            || self.approval != source.approval_original()
+            || self.configuration != source.account().configuration.digest()
+            || self.peer.port() != 443
+            || !codeswitch_runner::release_dns::public_address(self.peer.ip())
+        {
+            return Err(unavailable());
+        }
+        Ok(())
+    }
+}
+struct Submit {
+    action: Arc<Action>,
+    request: ReadToolRequest,
+}
+struct Shared {
+    actions: Mutex<BTreeMap<Uuid, Arc<Action>>>,
+    control: SessionControl,
+}
+/// Negative controls and bounded metadata only; not an SDK/client/credential.
+#[derive(Clone)]
+pub struct BrokerHandle {
+    shared: Arc<Shared>,
+    send: mpsc::Sender<Submit>,
+    original: Uuid,
+}
+impl BrokerHandle {
+    pub fn original(&self) -> Uuid {
+        self.original
+    }
+    pub fn submit(&self, request: ReadToolRequest) -> Result<ActionStatus> {
+        if self.shared.control.cancelled() {
+            return Err(unavailable());
+        }
+        let mut actions = self.shared.actions.try_lock().map_err(|_| unavailable())?;
+        // Completed rows can be read from durable paging after this projection
+        // evicts them. Original UUIDs are never accepted as new submissions.
+        actions.retain(|_, a| {
+            matches!(
+                a.status().phase,
+                ActionPhase::Queued
+                    | ActionPhase::Prepared
+                    | ActionPhase::DispatchClaimed
+                    | ActionPhase::Uncertain
+            )
+        });
+        if actions.len() >= 8 {
+            return Err(unavailable());
+        }
+        let action = Arc::new(Action::new());
+        let status = action.status();
+        actions.insert(action.original, Arc::clone(&action));
+        if self
+            .send
+            .try_send(Submit {
+                action: Arc::clone(&action),
+                request,
+            })
+            .is_err()
+        {
+            action.publish(
+                ActionPhase::FailedBeforeDispatch,
+                Some(BrokerFailure::Bound),
+            );
+        }
+        Ok(status)
+    }
+    pub fn status(&self, original: Uuid) -> Result<Option<ActionStatus>> {
+        Ok(self
+            .shared
+            .actions
+            .try_lock()
+            .map_err(|_| unavailable())?
+            .get(&original)
+            .map(|a| a.status()))
+    }
+    pub fn active(&self) -> Result<Vec<ActionStatus>> {
+        Ok(self
+            .shared
+            .actions
+            .try_lock()
+            .map_err(|_| unavailable())?
+            .values()
+            .map(|a| a.status())
+            .collect())
+    }
+    pub fn cancel(&self, original: Uuid) -> Result<()> {
+        let actions = self.shared.actions.try_lock().map_err(|_| unavailable())?;
+        if let Some(action) = actions.get(&original) {
+            action.control.cancel();
+        }
+        Ok(())
+    }
+    pub fn stop(&self) {
+        self.shared.control.cancel();
+    }
+}
+/// An actual thread handle is retained before release. A finished callback is
+/// not settlement: the enclosing NativeActivity owner must join this handle.
+pub struct NativeBrokerWorker {
+    handle: Option<JoinHandle<()>>,
+    release: Option<std::sync::mpsc::Sender<()>>,
+    control: SessionControl,
+}
+impl NativeBrokerWorker {
+    pub fn release(&mut self) -> Result<()> {
+        self.release
+            .take()
+            .ok_or_else(unavailable)?
+            .send(())
+            .map_err(|_| unavailable())
+    }
+    pub fn finished(&self) -> bool {
+        self.handle.as_ref().is_some_and(JoinHandle::is_finished)
+    }
+    pub fn join_finished(&mut self) -> Result<bool> {
+        if !self.finished() {
+            return Ok(false);
+        }
+        self.handle
+            .take()
+            .ok_or_else(unavailable)?
+            .join()
+            .map_err(|_| unavailable())?;
+        Ok(true)
+    }
+    pub fn stop(&self) {
+        self.control.cancel();
+    }
+}
+impl Drop for NativeBrokerWorker {
+    fn drop(&mut self) {
+        self.control.cancel(); /* Desktop retains this owner until actual join; Drop grants no settlement. */
+    }
+}
+/// Allocate only after native activity has retained the original setup/consent
+/// resources. The explicit activation argument cannot be supplied by IPC.
+pub fn retain(
+    setup: &mut CredentialSetup,
+    consent: GrantOwner,
+    activation: ExternalTransportActivation,
+) -> Result<(BrokerHandle, NativeBrokerWorker)> {
+    let source = Arc::new(consent.into_broker_source()?);
+    activation.matches_source(&source)?;
+    let gate = source.service.store.dispatch_guard().map_err(persistence)?;
+    source.current(&gate)?;
+    let credential = setup.take_broker_credential(&source, &gate)?;
+    drop(gate);
+    let original = Uuid::new_v4();
+    let control = SessionControl::new();
+    let shared = Arc::new(Shared {
+        actions: Mutex::new(BTreeMap::new()),
+        control: control.clone(),
+    });
+    let (send, receive) = mpsc::channel(8);
+    let (release, wait) = std::sync::mpsc::channel();
+    let actor_shared = Arc::clone(&shared);
+    let actor_control = control.clone();
+    let thread=std::thread::Builder::new().name(format!("codeswitch-mcp-{original}")).spawn(move || {
+        let _scope=tracing::subscriber::set_default(tracing::subscriber::NoSubscriber::default());
+        if wait.recv().is_err() || actor_control.cancelled() {return;}
+        // No ambient subscriber is inherited by runtime-created workers.
+        thread_local! {static TRACE:std::cell::RefCell<Option<tracing::subscriber::DefaultGuard>>=const {std::cell::RefCell::new(None)};}
+        let runtime=tokio::runtime::Builder::new_current_thread().enable_all().max_blocking_threads(1)
+            .on_thread_start(||TRACE.with(|t|*t.borrow_mut()=Some(tracing::subscriber::set_default(tracing::subscriber::NoSubscriber::default()))))
+            .on_thread_stop(||TRACE.with(|t|{t.borrow_mut().take();})).build();
+        if let Ok(runtime)=runtime { runtime.block_on(run(original,source,credential,activation,receive,Arc::clone(&actor_shared))); }
+        actor_control.cancel();
+        for action in actor_shared.actions.lock().unwrap_or_else(|p|p.into_inner()).values() {
+            if matches!(action.status().phase,ActionPhase::Queued|ActionPhase::Prepared|ActionPhase::DispatchClaimed) { action.publish(ActionPhase::Uncertain,Some(BrokerFailure::Unavailable)); }
+        }
+    }).map_err(persistence)?;
+    Ok((
+        BrokerHandle {
+            shared,
+            send,
+            original,
+        },
+        NativeBrokerWorker {
+            handle: Some(thread),
+            release: Some(release),
+            control,
+        },
+    ))
+}
+async fn run(
+    original: Uuid,
+    source: Arc<BrokerSource>,
+    credential: BrokerCredential,
+    activation: ExternalTransportActivation,
+    mut jobs: mpsc::Receiver<Submit>,
+    shared: Arc<Shared>,
+) {
+    use rmcp::{
+        model::{ClientCapabilities, ClientConfig, Implementation, ProtocolVersion},
+        ServiceExt,
+    };
+    let catalog = Arc::new(Mutex::new(None));
+    let (transport, outgoing, incoming) =
+        super::mcp_wire::ClosedTransport::new(original, shared.control.clone());
+    let driver = tokio::spawn(super::mcp_http::drive(
+        original,
+        Arc::clone(&source),
+        credential,
+        activation,
+        shared.control.clone(),
+        Arc::clone(&catalog),
+        outgoing,
+        incoming,
+    ));
+    let config = ClientConfig::new(
+        ClientCapabilities::default(),
+        Implementation::new("CodeSwitchOS", "0.1.0"),
+    )
+    .with_protocol_version(ProtocolVersion::V_2025_11_25);
+    let service = tokio::time::timeout(Duration::from_secs(60), config.serve(transport)).await;
+    if let Ok(Ok(service)) = service {
+        if super::mcp_wire::catalog(service.peer(), original)
+            .await
+            .is_ok()
+        {
+            loop {
+                let job = tokio::select! { _=shared.control.cancelled_future()=>break, job=jobs.recv()=>match job {Some(j)=>j,None=>break} };
+                if prepare(original, &source, &catalog, &job).is_err() {
+                    let attempted = job
+                        .action
+                        .journal
+                        .lock()
+                        .unwrap_or_else(|p| p.into_inner())
+                        .is_some();
+                    job.action.publish(
+                        if attempted {
+                            ActionPhase::Uncertain
+                        } else if job.action.cancelled() {
+                            ActionPhase::StoppedBeforeDispatch
+                        } else {
+                            ActionPhase::FailedBeforeDispatch
+                        },
+                        Some(BrokerFailure::Unavailable),
+                    );
+                    continue;
+                }
+                let arguments = {
+                    let guard = job.action.journal.lock().unwrap_or_else(|p| p.into_inner());
+                    guard
+                        .as_ref()
+                        .expect("prepared original journal")
+                        .record()
+                        .binding
+                        .arguments
+                        .clone()
+                };
+                if super::mcp_wire::call(
+                    service.peer(),
+                    original,
+                    Arc::clone(&job.action),
+                    job.request.tool,
+                    arguments,
+                )
+                .await
+                .is_err()
+                    && matches!(
+                        job.action.status().phase,
+                        ActionPhase::Prepared | ActionPhase::DispatchClaimed
+                    )
+                {
+                    job.action
+                        .publish(ActionPhase::Uncertain, Some(BrokerFailure::Protocol));
+                }
+            }
+        }
+        shared.control.cancel();
+        // Retain and await the actual SDK close future, including its service
+        // task. No timeout drops it and invents a successful native close.
+        let _closed = service.cancel().await;
+    }
+    shared.control.cancel();
+    let _joined = driver.await;
+}
+fn prepare(
+    session: Uuid,
+    source: &BrokerSource,
+    catalog: &Mutex<Option<journal::CapturedCatalog>>,
+    job: &Submit,
+) -> Result<()> {
+    if job.action.cancelled() {
+        return Err(unavailable());
+    }
+    let catalog = catalog.lock().map_err(persistence)?;
+    let catalog = catalog.as_ref().ok_or_else(unavailable)?;
+    if !catalog.tools.contains(&job.request.tool) {
+        return Err(unavailable());
+    }
+    let arguments = source.tool_arguments(&job.request.tool, &job.request.arguments)?;
+    let gate = source.service.store.dispatch_guard().map_err(persistence)?;
+    let guards = source.current(&gate)?;
+    let binding = journal::Binding {
+        project: source.project(),
+        session,
+        setup: source.setup_original(),
+        approval: source.approval_original(),
+        account: source.account().clone(),
+        consent_digest: source.consent_digest()?,
+        catalog_digest: catalog.digest.clone(),
+        tool: job.request.tool.clone(),
+        arguments,
+    };
+    let mut retained = job.action.journal.lock().map_err(persistence)?;
+    if retained.is_some() {
+        return Err(unavailable());
+    }
+    *retained = Some(journal::ActionJournal::new(
+        job.action.original,
+        binding,
+        guards,
+    ));
+    retained
+        .as_mut()
+        .ok_or_else(unavailable)?
+        .write(&source.service, &gate)?;
+    job.action.publish(ActionPhase::Prepared, None);
+    Ok(())
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HistoryPage {
+    pub actions: Vec<ActionStatus>,
+    pub after: Option<String>,
+    pub upper_bound: Option<String>,
+    pub has_more: bool,
+}
+impl crate::service::CoordinatorService {
+    /// Paged authenticated originals, independently of the active native map.
+    /// Restored history can be inspected but never acquires a worker/permit.
+    pub fn external_action_history(
+        &self,
+        core: &CoreSession,
+        project: Uuid,
+        after: Option<&str>,
+        upper_bound: Option<&str>,
+        limit: usize,
+    ) -> Result<HistoryPage> {
+        let gate = self.store.dispatch_guard().map_err(persistence)?;
+        let catalog = self.project_catalog(core)?;
+        if !catalog.projects.iter().any(|p| p.id == project.to_string()) {
+            return Err(unavailable());
+        }
+        crate::project_lifecycle::active_project_fence(&self.store, project)?;
+        let prefix = format!("project.external.action.v1.{project}.");
+        let page = self
+            .store
+            .command_projection_keys_page(&prefix, after, upper_bound, limit)
+            .map_err(persistence)?;
+        let mut actions = Vec::new();
+        for key in &page.keys {
+            let original = key
+                .strip_prefix(&prefix)
+                .and_then(|v| Uuid::parse_str(v).ok())
+                .ok_or_else(unavailable)?;
+            let record = journal::read(self, &gate, project, original)?;
+            actions.push(ActionStatus {
+                original,
+                phase: record.phase,
+                stopped: record.failure == Some(BrokerFailure::Stopped),
+                failure: record.failure,
+            });
+        }
+        Ok(HistoryPage {
+            actions,
+            after: page.keys.last().cloned(),
+            upper_bound: page.upper_bound,
+            has_more: page.has_more,
+        })
+    }
+    pub fn inspect_external_action(
+        &self,
+        core: &CoreSession,
+        project: Uuid,
+        original: Uuid,
+    ) -> Result<ActionStatus> {
+        let gate = self.store.dispatch_guard().map_err(persistence)?;
+        let catalog = self.project_catalog(core)?;
+        if !catalog.projects.iter().any(|p| p.id == project.to_string()) {
+            return Err(unavailable());
+        }
+        crate::project_lifecycle::active_project_fence(&self.store, project)?;
+        let record = journal::read(self, &gate, project, original)?;
+        Ok(ActionStatus {
+            original,
+            phase: record.phase,
+            stopped: record.failure == Some(BrokerFailure::Stopped),
+            failure: record.failure,
+        })
+    }
+}

@@ -229,3 +229,237 @@ fn renderer_cannot_nominate_original_policy_endpoint_or_write_rights() {
     let request = serde_json::json!({"setupOriginal":f.selection.setup_original,"project":f.selection.project,"projectRevision":f.selection.project_revision,"workingCopyId":"original","rights":["files"],"original":Uuid::new_v4()});
     assert!(serde_json::from_value::<GrantSelection>(request).is_err());
 }
+
+fn approved_broker_source(f: &Fixture) -> BrokerSource {
+    let mut owner = f.preview();
+    let preview = owner.preview();
+    owner
+        .prepare_approval(&preview.digest)
+        .unwrap()
+        .commit()
+        .unwrap();
+    owner.into_broker_source().unwrap()
+}
+fn original_action(source: &BrokerSource) -> super::super::broker_journal::ActionJournal {
+    use super::super::broker_journal::{self as journal, Binding};
+    let gate = source.service.store.dispatch_guard().unwrap();
+    let catalog=journal::retain_catalog(source,&gate,br#"{"tools":[{"name":"issue_read","inputSchema":{"type":"object"},"annotations":{"readOnlyHint":true},"future":{"keep":1}}]}"#).unwrap();
+    let arguments = source
+        .tool_arguments(
+            "issue_read",
+            &serde_json::json!({"method":"get","issue_number":1}),
+        )
+        .unwrap();
+    let binding = Binding {
+        project: source.project(),
+        session: Uuid::new_v4(),
+        setup: source.setup_original(),
+        approval: source.approval_original(),
+        account: source.account().clone(),
+        consent_digest: source.consent_digest().unwrap(),
+        catalog_digest: catalog.digest,
+        tool: "issue_read".into(),
+        arguments,
+    };
+    let mut original =
+        journal::ActionJournal::new(Uuid::new_v4(), binding, source.current(&gate).unwrap());
+    original.write(&source.service, &gate).unwrap();
+    original
+}
+#[test]
+fn broker_durable_stages_recover_original_without_another_write() {
+    use super::super::{broker::ActionPhase, broker_journal as journal};
+    let f = Fixture::new();
+    let source = approved_broker_source(&f);
+    let mut original = original_action(&source);
+    let gate = source.service.store.dispatch_guard().unwrap();
+    let id = original.record().original;
+    assert!(original.write(&source.service, &gate).is_err());
+    assert_eq!(
+        journal::read(&source.service, &gate, source.project(), id)
+            .unwrap()
+            .phase,
+        ActionPhase::Prepared
+    );
+    original
+        .claim(&source, &gate, serde_json::json!(42), "a".repeat(64))
+        .unwrap();
+    assert!(original
+        .claim(&source, &gate, serde_json::json!(43), "b".repeat(64))
+        .is_err());
+    original
+        .finish(
+            &source,
+            &gate,
+            ActionPhase::Completed,
+            Some(serde_json::json!({"content":[]})),
+            None,
+        )
+        .unwrap();
+    assert_eq!(
+        journal::read(&source.service, &gate, source.project(), id)
+            .unwrap()
+            .phase,
+        ActionPhase::Completed
+    );
+    assert!(journal::read(&source.service, &gate, Uuid::new_v4(), id).is_err());
+    assert!(original
+        .finish(&source, &gate, ActionPhase::Completed, None, None)
+        .is_err());
+}
+#[test]
+fn broker_catalog_identity_keeps_account_and_unknown_tool_fields() {
+    use super::super::broker_journal as journal;
+    let f = Fixture::new();
+    let source = approved_broker_source(&f);
+    let gate = source.service.store.dispatch_guard().unwrap();
+    let a = journal::retain_catalog(
+        &source,
+        &gate,
+        br#"{"tools":[{"name":"issue_read","inputSchema":{},"future":"a"}]}"#,
+    )
+    .unwrap();
+    let same = journal::retain_catalog(
+        &source,
+        &gate,
+        br#"{"tools":[{"future":"a","inputSchema":{},"name":"issue_read"}]}"#,
+    )
+    .unwrap();
+    let b = journal::retain_catalog(
+        &source,
+        &gate,
+        br#"{"tools":[{"name":"issue_read","inputSchema":{},"future":"b"}]}"#,
+    )
+    .unwrap();
+    assert_eq!(a.digest, same.digest);
+    assert_ne!(a.digest, b.digest);
+    journal::verify_catalog(&source, &gate, &a).unwrap();
+    assert!(
+        journal::retain_catalog(&source, &gate, br#"{"tools":[],"nextCursor":"more"}"#).is_err()
+    );
+}
+#[test]
+fn broker_queued_policy_revocation_and_grant_stop_prevent_claim() {
+    let f = Fixture::new();
+    let source = approved_broker_source(&f);
+    let mut original = original_action(&source);
+    f.policy(2, false);
+    let gate = source.service.store.dispatch_guard().unwrap();
+    assert!(original
+        .claim(&source, &gate, serde_json::json!(1), "c".repeat(64))
+        .is_err());
+    assert_eq!(original.record().stage, 1);
+    drop(gate);
+    let f = Fixture::new();
+    let source = approved_broker_source(&f);
+    let mut original = original_action(&source);
+    source.stop.stop();
+    let gate = source.service.store.dispatch_guard().unwrap();
+    assert!(original
+        .claim(&source, &gate, serde_json::json!(1), "c".repeat(64))
+        .is_err());
+    assert_eq!(original.record().stage, 1);
+}
+#[test]
+fn broker_history_pages_beyond_live_resource_bound_and_survives_new_core() {
+    use super::super::{broker::ActionPhase, broker_journal as journal};
+    let f = Fixture::new();
+    let source = approved_broker_source(&f);
+    let mut identities = Vec::new();
+    for _ in 0..20 {
+        let mut original = original_action(&source);
+        let gate = source.service.store.dispatch_guard().unwrap();
+        identities.push(original.record().original);
+        original
+            .claim(&source, &gate, serde_json::json!(1), "d".repeat(64))
+            .unwrap();
+        original
+            .finish(
+                &source,
+                &gate,
+                ActionPhase::Completed,
+                Some(serde_json::json!({"content":[]})),
+                None,
+            )
+            .unwrap();
+    }
+    let core = source.service.begin_execution_lifecycle().unwrap();
+    let first = source
+        .service
+        .external_action_history(&core, source.project(), None, None, 8)
+        .unwrap();
+    assert_eq!(first.actions.len(), 8);
+    assert!(first.has_more);
+    let second = source
+        .service
+        .external_action_history(
+            &core,
+            source.project(),
+            first.after.as_deref(),
+            first.upper_bound.as_deref(),
+            128,
+        )
+        .unwrap();
+    assert_eq!(second.actions.len(), 12);
+    assert!(!second.has_more);
+    for id in identities {
+        assert_eq!(
+            source
+                .service
+                .inspect_external_action(&core, source.project(), id)
+                .unwrap()
+                .phase,
+            ActionPhase::Completed
+        );
+    }
+    let gate = source.service.store.dispatch_guard().unwrap();
+    assert!(source.current(&gate).is_err());
+    let _ = journal::read(
+        &source.service,
+        &gate,
+        source.project(),
+        first.actions[0].original,
+    )
+    .unwrap();
+}
+
+#[test]
+fn broker_missing_original_protected_command_or_footprint_blocks_claim_and_read() {
+    use super::super::broker_journal as journal;
+    for mode in 0..3 {
+        let f = Fixture::new();
+        let source = approved_broker_source(&f);
+        let mut original = original_action(&source);
+        let id = original.record().original;
+        let command = format!("external-action:v1:{id}:stage:1");
+        let sql = f.sql();
+        sql.pragma_update(None, "foreign_keys", false).unwrap();
+        let remove = if mode == 0 {
+            command.clone()
+        } else {
+            let(protected,value):(String,String)=sql.query_row("SELECT command_id,projection_json FROM commands WHERE projection_key='execution.continuity.head.v1' AND json_extract(projection_json,'$.original.commandId')=?1",[&command],|r|Ok((r.get(0)?,r.get(1)?))).unwrap();
+            if mode == 1 {
+                protected
+            } else {
+                serde_json::from_str::<serde_json::Value>(&value).unwrap()["footprint"]["command"]
+                    .as_str()
+                    .unwrap()
+                    .into()
+            }
+        };
+        assert_eq!(
+            sql.execute("DELETE FROM commands WHERE command_id=?1", [remove])
+                .unwrap(),
+            1
+        );
+        drop(sql);
+        let before = f.counts();
+        let gate = source.service.store.dispatch_guard().unwrap();
+        assert!(journal::read(&source.service, &gate, source.project(), id).is_err());
+        assert!(original
+            .claim(&source, &gate, serde_json::json!(4), "e".repeat(64))
+            .is_err());
+        assert!(original.write(&source.service, &gate).is_err());
+        assert_eq!(f.counts(), before);
+    }
+}
