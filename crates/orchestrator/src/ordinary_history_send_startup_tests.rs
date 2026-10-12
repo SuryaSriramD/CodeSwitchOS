@@ -785,3 +785,6 @@ mod responses_tests;
 
 #[path = "ordinary_history_send_retained_cleanup_tests.rs"]
 mod retained_cleanup_tests;
+
+#[path = "ordinary_history_send_output_tests.rs"]
+mod output_tests;

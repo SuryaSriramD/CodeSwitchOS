@@ -2,10 +2,12 @@
 //! spawn attempt, sealed launch, join and output; lost IPC replies cannot spawn
 //! it again. No saved identity or renderer profile supplies qualified custody.
 use super::*;
+#[cfg(test)]
+use codeswitch_orchestrator::ordinary_history::OrdinaryStartupOutput;
 use codeswitch_orchestrator::{
     admission::conversation::{egress::NativeGuardedLaunch, RetainedConversationProfile},
     ordinary_history::{
-        NativeOrdinarySendControl, OrdinarySendDisposition as SendPhase, OrdinaryStartupOutput,
+        NativeOrdinaryOutputBatch, NativeOrdinarySendControl, OrdinarySendDisposition as SendPhase,
         OrdinaryStartupProgress as Startup,
     },
 };
@@ -61,7 +63,9 @@ pub(super) struct Worker {
     joined: bool,
     // Reading native output consumes it. Retain the exact batch before any
     // parser/publication can fail; a later adapter must acknowledge this owner.
+    #[cfg(test)]
     output: Option<OrdinaryStartupOutput>,
+    retained_output: Option<NativeOrdinaryOutputBatch>,
 }
 struct Active(Arc<Lifecycle>);
 impl Active {
@@ -146,7 +150,9 @@ impl PendingPublications {
                 phase: Phase::SpawnAttempted,
                 join: None,
                 joined: false,
+                #[cfg(test)]
                 output: None,
+                retained_output: None,
             },
         );
         self.originals.retained_bytes = next;
@@ -178,6 +184,21 @@ impl PendingPublications {
         worker.phase = Phase::Startup;
         Ok(())
     }
+    fn hold_worker_output_batch(
+        &mut self,
+        key: PendingKey,
+        output: NativeOrdinaryOutputBatch,
+    ) -> Result<()> {
+        let worker = self.workers.get_mut(&key).ok_or(INVALID)?;
+        checked(worker.retained_output.is_none() && output.original() == &worker.identity)?;
+        let bytes = output.retained_bytes();
+        // The native Send already retains the same sealed allocation before
+        // this outward acknowledgment. A size refusal never discards that read.
+        worker.retained_output = Some(output);
+        worker.phase = Phase::OutputHeld;
+        checked(bytes <= OUTPUT_RESERVE)
+    }
+    #[cfg(test)]
     fn hold_worker_output(&mut self, key: PendingKey, output: OrdinaryStartupOutput) -> Result<()> {
         let worker = self.workers.get_mut(&key).ok_or(INVALID)?;
         checked(worker.output.is_none())?;
@@ -367,8 +388,11 @@ impl ChatService {
         let mut pending = self.pending_publications.lock().map_err(|_| INVALID)?;
         pending.stop_send_startup(key)?;
         if progress == Startup::InputHeld {
-            let output = pending.send_startup_output(key)?;
-            pending.hold_worker_output(key, output)?;
+            if let Some(output) = pending.capture_send_startup_output(key)? {
+                pending.hold_worker_output_batch(key, output)?;
+            } else {
+                pending.set_worker_phase(key, Phase::RecoveryRequired)?;
+            }
         } else {
             pending.set_worker_phase(key, Phase::RecoveryRequired)?;
         }

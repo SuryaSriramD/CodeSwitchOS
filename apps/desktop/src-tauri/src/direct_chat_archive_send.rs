@@ -416,6 +416,16 @@ impl Send {
             .stop_ordinary_history_startup(&mut self.native)
             .map_err(|e| e.to_string())
     }
+    pub(super) fn capture_startup_output(
+        &mut self,
+        current: &Backend,
+    ) -> Result<Option<codeswitch_orchestrator::ordinary_history::NativeOrdinaryOutputBatch>> {
+        self.check_bookkeeping(current)?;
+        self.backend
+            .service
+            .capture_ordinary_history_startup_output(&self.backend.session, &mut self.native)
+            .map_err(|e| e.to_string())
+    }
     pub(super) fn startup_output(
         &mut self,
         current: &Backend,
