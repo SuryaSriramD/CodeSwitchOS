@@ -182,3 +182,6 @@ fn unknown_setup_closed_admission_and_ledger_contention_refuse_without_backend_w
     drop(ledger);
     assert!(list(&activity).unwrap().is_empty());
 }
+
+#[path = "native_activity_consent_join_tests.rs"]
+mod join_regressions;
