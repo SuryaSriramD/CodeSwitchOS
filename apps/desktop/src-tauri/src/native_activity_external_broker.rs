@@ -380,17 +380,24 @@ mod tests {
     fn unknown_or_unapproved_original_cannot_create_a_broker_worker() {
         let activity = NativeActivity::new();
         let original = Uuid::new_v4();
+        let executor = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .unwrap();
         assert!(prepare(&activity, original).is_err());
         assert!(start(&activity, original).is_err());
-        assert!(submit(
-            &activity,
-            original,
-            ReadToolRequest {
-                tool: "issue_read".into(),
-                arguments: serde_json::json!({"method":"get","issue_number":1})
-            }
-        )
-        .is_err());
+        assert!(executor
+            .block_on(prepare_read(
+                &activity,
+                original,
+                ReadToolRequest {
+                    tool: "issue_read".into(),
+                    arguments: serde_json::json!({"method":"get","issue_number":1})
+                }
+            ))
+            .is_err());
+        assert!(executor
+            .block_on(submit(&activity, original, Uuid::new_v4()))
+            .is_err());
         assert!(activity
             .inner
             .lock()

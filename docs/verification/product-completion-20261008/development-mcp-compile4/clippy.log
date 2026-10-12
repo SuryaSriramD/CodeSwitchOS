@@ -1,0 +1,121 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.33s
+Private runner staged: ed5e9b2ca8b979b8ed931bd7829a1dab58bc8f6b46ee32c345590ec60833d63d
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling zerovec v0.11.8
+    Checking toml_edit v0.20.2
+   Compiling phf_macros v0.13.1
+    Checking toml v0.8.2
+   Compiling tinystr v0.8.4
+   Compiling thiserror-impl v1.0.69
+   Compiling icu_locale_core v2.3.0
+   Compiling potential_utf v0.1.6
+   Compiling zerotrie v0.2.5
+   Compiling icu_collections v2.3.0
+   Compiling icu_provider v2.3.1
+   Compiling phf v0.13.1
+   Compiling icu_normalizer v2.3.0
+   Compiling icu_properties v2.3.0
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling web_atoms v0.2.6
+   Compiling cssparser-macros v0.6.1
+   Compiling derive_more-impl v2.1.1
+   Compiling derive_more v2.1.1
+   Compiling cssparser v0.36.0
+   Compiling markup5ever v0.38.0
+   Compiling url v2.5.8
+   Compiling serde_derive_internals v0.29.1
+   Compiling selectors v0.36.1
+   Compiling schemars_derive v0.8.22
+   Compiling html5ever v0.38.0
+   Compiling thiserror v1.0.69
+   Compiling dom_query v0.27.0
+   Compiling schemars v0.8.22
+   Compiling json-patch v3.0.1
+   Compiling urlpattern v0.3.0
+   Compiling tauri-utils v2.9.3
+   Compiling tauri-build v2.6.3
+   Compiling tauri v2.11.5
+   Compiling tauri-codegen v2.6.3
+    Checking tao v0.35.3
+    Checking wry v0.55.1
+    Checking tauri-runtime v2.11.3
+   Compiling serialize-to-javascript-impl v0.1.2
+    Checking serialize-to-javascript v0.1.2
+    Checking tauri-runtime-wry v2.11.4
+   Compiling tauri-macros v2.6.3
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Checking filedescriptor v0.8.3
+    Checking portable-pty v0.9.0
+    Checking zip v2.4.2
+error[E0308]: mismatched types
+   --> apps/desktop/src-tauri/src/native_activity_external_broker.rs:388:13
+    |
+385 |           assert!(submit(
+    |                   ------ arguments to this function are incorrect
+...
+388 | /             ReadToolRequest {
+389 | |                 tool: "issue_read".into(),
+390 | |                 arguments: serde_json::json!({"method":"get","issue_number":1})
+391 | |             }
+    | |_____________^ expected `Uuid`, found `ReadToolRequest`
+    |
+note: function defined here
+   --> apps/desktop/src-tauri/src/native_activity_external_broker.rs:196:21
+    |
+196 | pub(crate) async fn submit(
+    |                     ^^^^^^
+...
+199 |     action: Uuid,
+    |     ------------
+
+error[E0599]: no method named `is_err` found for opaque type `impl Future<Output = Result<ActionStatus, String>>` in the current scope
+   --> apps/desktop/src-tauri/src/native_activity_external_broker.rs:393:10
+    |
+385 |           assert!(submit(
+    |  _________________-
+386 | |             &activity,
+387 | |             original,
+388 | |             ReadToolRequest {
+...   |
+393 | |         .is_err());
+    | |_________-^^^^^^
+    |
+help: there is a method `inspect_err` with a similar name, but with different arguments
+   --> /Users/suryasriramduvvuri/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/futures-util-0.3.34/src/future/try_future/mod.rs:493:5
+    |
+493 | /     fn inspect_err<F>(self, f: F) -> InspectErr<Self, F>
+494 | |     where
+495 | |         F: FnOnce(&Self::Error),
+496 | |         Self: Sized,
+    | |____________________^
+    = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-0702c0e6d53cc230.long-type-1258323407062558527.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+help: consider `await`ing on the `Future` and calling the method on its `Output`
+    |
+393 |         .await.is_err());
+    |          ++++++
+
+Some errors have detailed explanations: E0308, E0599.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `codeswitch-desktop` (lib test) due to 2 previous errors
