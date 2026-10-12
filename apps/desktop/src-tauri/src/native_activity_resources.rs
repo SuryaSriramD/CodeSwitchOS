@@ -8,6 +8,10 @@ use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scope {
+    LearningReview {
+        original: Uuid,
+        project: Uuid,
+    },
     ExternalCredentialSetup {
         original: Uuid,
         connection: Uuid,
@@ -126,6 +130,9 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (Self::LearningReview { original, project }, Family::LearningReview) => {
+                !original.is_nil() && !project.is_nil()
+            }
             (
                 Self::ExternalCredentialSetup {
                     original,
@@ -277,6 +284,32 @@ pub(crate) struct Resources {
         std::sync::OnceLock<Arc<Mutex<crate::direct_chat::ArchivePendingPublications>>>,
 }
 impl Resources {
+    pub(super) fn learning_review(
+        runtime: &crate::DesktopRuntime,
+        original: Uuid,
+        project: Uuid,
+    ) -> Result<Arc<Self>> {
+        let scope = Scope::LearningReview { original, project };
+        if !scope.matches(Family::LearningReview) {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(Arc::new(Self {
+            release_identity: std::sync::OnceLock::new(),
+            release_download: std::sync::OnceLock::new(),
+            service: Arc::clone(&runtime.service),
+            session: Arc::clone(&runtime.execution_session),
+            _blobs: Arc::clone(&runtime.blobs),
+            _application_lock: runtime
+                ._application_lock
+                .try_clone()
+                .map_err(|_| UNAVAILABLE)?,
+            _scope: scope,
+            archive_publications: std::sync::OnceLock::new(),
+            archive_source_census: std::sync::OnceLock::new(),
+            archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
+        }))
+    }
+
     pub(super) fn ide_request_matches(
         &self,
         request: &crate::ide_workspace::ServiceStart,

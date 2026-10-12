@@ -63,6 +63,7 @@ mod ide_workspace;
 mod integration_candidates;
 mod learning_evaluation;
 mod learning_hub;
+mod learning_review;
 mod native_check_evidence_query;
 mod native_export_save;
 mod native_process_evidence_query;
@@ -1335,6 +1336,11 @@ pub fn run() {
             skills_hub::preview_skill_bundle,
             skills_hub::directory::choose_skill_directory,
             skills_hub::directory::preview_skill_directory,
+            learning_review::submit_learning_review_metadata,
+            learning_review::learning_review_metadata_status,
+            learning_review::learning_review_metadata_tasks,
+            learning_review::stop_learning_review_metadata,
+            learning_review::acknowledge_learning_review_metadata,
             learning_hub::reserve_learning_read,
             learning_hub::get_learning_read_reservation,
             learning_hub::preview_learning_bundle,
@@ -1518,6 +1524,7 @@ pub fn run() {
                 app.state::<Arc<direct_chat::ClaudeLoginBroker>>().shutdown();
                 app.state::<Arc<direct_chat::CodexLoginBroker>>().shutdown();
                 learning_evaluation::stop_all_learning_checks();
+                native_activity::learning_review::stop_all(&app.state::<DesktopState>().native_activity);
                 peer_integration::stop_all_checks();
                 app.state::<Arc<ide_workspace::IdeWorkspaceBroker>>().shutdown();
                 app.state::<Arc<ide_workspace::IdeServiceBroker>>().shutdown();

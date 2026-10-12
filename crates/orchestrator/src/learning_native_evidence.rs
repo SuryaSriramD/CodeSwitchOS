@@ -127,7 +127,7 @@ pub(super) fn validate(value: &LearningNativeObservation) -> Result<()> {
 }
 /// Caller holds its native project/Core/lifecycle dispatch gate. Exact domain
 /// readers authenticate original commands and inventory before exposing bytes.
-pub(super) fn resolve(
+pub(crate) fn resolve(
     service: &CoordinatorService,
     project: Uuid,
     pin: &LearningNativePin,

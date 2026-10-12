@@ -1,0 +1,40 @@
+//! Metadata-only IPC; every actual read/write belongs to a retained native thread.
+use crate::{native_activity::learning_review as native, DesktopState};
+use tauri::State;
+use uuid::Uuid;
+#[tauri::command]
+pub(crate) fn submit_learning_review_metadata(
+    state: State<'_, DesktopState>,
+    request: native::Request,
+) -> Result<native::View, String> {
+    let runtime = state.startup.runtime()?;
+    native::submit(&state.native_activity, &runtime, request)
+}
+#[tauri::command]
+pub(crate) fn learning_review_metadata_status(
+    state: State<'_, DesktopState>,
+    request_id: Uuid,
+) -> Result<native::View, String> {
+    native::status(&state.native_activity, request_id)
+}
+#[tauri::command]
+pub(crate) fn learning_review_metadata_tasks(
+    state: State<'_, DesktopState>,
+) -> Result<Vec<native::View>, String> {
+    native::list(&state.native_activity)
+}
+#[tauri::command]
+pub(crate) fn stop_learning_review_metadata(
+    state: State<'_, DesktopState>,
+    request_id: Uuid,
+) -> Result<(), String> {
+    native::stop(&state.native_activity, request_id)
+}
+#[tauri::command]
+pub(crate) fn acknowledge_learning_review_metadata(
+    state: State<'_, DesktopState>,
+    request_id: Uuid,
+    publication: Uuid,
+) -> Result<(), String> {
+    native::acknowledge(&state.native_activity, request_id, publication)
+}

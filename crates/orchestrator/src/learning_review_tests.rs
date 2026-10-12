@@ -419,3 +419,27 @@ fn original_native_terminal_observation_produces_only_an_opted_in_queue_job() {
         assert_eq!(page.quota_remaining, Some(3));
     }
 }
+
+#[test]
+fn fixed_metadata_submission_retains_store_and_can_execute_only_once() {
+    let f = Fixture::new();
+    let request = ReviewSettingsRequest {
+        scope: f.scope(),
+        command_id: Uuid::new_v4(),
+        expected_revision: 1,
+        enabled: true,
+    };
+    let mut submission = f
+        .service
+        .prepare_learning_review_metadata(
+            &f.core,
+            ReviewMetadataOperation::Settings(request.clone()),
+        )
+        .unwrap();
+    assert!(
+        matches!(submission.execute().unwrap(), ReviewMetadataResult::Settings(ref s) if s.revision == 2 && s.original_request.as_ref() == Some(&request))
+    );
+    assert!(submission.execute().is_err());
+    drop(submission);
+    assert_eq!(f.page(0, None, 1).settings.unwrap().revision, 2);
+}
