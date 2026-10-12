@@ -1,0 +1,22 @@
+[
+  {
+    "patch": "/private/tmp/codeswitch-startup-teardown-20261012/startup-teardown.patch",
+    "applied": true
+  },
+  {
+    "patch": "/private/tmp/codeswitch-evidence-dates-20261012/evidence-dates.patch",
+    "applied": true
+  },
+  {
+    "patch": "/private/tmp/codeswitch-canonical-compatibility-20261012/canonical-compatibility.patch",
+    "applied": true
+  },
+  {
+    "patch": "/private/tmp/codeswitch-plan-inventory-fixture-20261012/plan-inventory.patch",
+    "applied": true
+  },
+  {
+    "patch": "/private/tmp/codeswitch-observation-inventory-fixture-20261012/observation-inventory.patch",
+    "applied": true
+  }
+]

@@ -41,7 +41,7 @@ impl ReleaseIdentityResource {
         if value.format != 1
             || !(1..=MAX_SEQUENCE).contains(&value.release_sequence)
             || value.platform != "macos_aarch64"
-            || !matches!(actual.format, 1 | 2)
+            || !matches!(actual.format, 1 | 2 | 3)
             || actual.platform != value.platform
             || !uuid(&value.application_build_uuid)
             || !uuid(&value.helper_build_uuid)

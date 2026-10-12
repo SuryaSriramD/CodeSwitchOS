@@ -1,3 +1,4 @@
+import { evidenceDateMatches, validEvidenceDates } from "./evidence-search-dates";
 import type { NativeProcessBatch, NativeProcessData, NativeProcessEvidenceReadResult, NativeProcessEvidenceRef, NativeProcessEvidenceRole, NativeProcessEvidenceSearchHit, NativeProcessEvidenceSearchRequest, NativeProcessEvidenceSearchResult, NativeProcessIntent, NativeProcessObservation } from "@codeswitchos/shared";
 
 const encoder = new TextEncoder();
@@ -40,7 +41,7 @@ function omissions(value: Record<string, unknown>) { requireEvidence(value.outpu
 
 /** A fresh projection is returned so later caller mutation cannot change validated evidence. */
 export function validateNativeProcessSearch(value: unknown, request: NativeProcessEvidenceSearchRequest): NativeProcessEvidenceSearchResult {
-  requireEvidence(validNativeProcessQuery(request.query)); uuid(request.projectId); integer(request.limit, 1, 20);
+  requireEvidence(validNativeProcessQuery(request.query)); uuid(request.projectId); integer(request.limit, 1, 20); requireEvidence(validEvidenceDates(request.recordedDates));
   if (request.processRunId !== null) uuid(request.processRunId);
   if (request.role !== null) role(request.role);
   const v = object(value, ["projectId", "lifecycleGeneration", "matches", "hasMore", "executionAvailable"]);
@@ -53,7 +54,7 @@ export function validateNativeProcessSearch(value: unknown, request: NativeProce
     const runRevision = JSON.stringify([ref.processRunId, ref.revision]);
     requireEvidence(!commands.has(ref.commandId) && !sequences.has(ref.projectSequence) && !runRevisions.has(runRevision) && (ref.eventId === null || !events.has(ref.eventId)));
     commands.add(ref.commandId); sequences.add(ref.projectSequence); runRevisions.add(runRevision); if (ref.eventId) events.add(ref.eventId);
-    const recordedAt = text(item.recordedAt, 128, 1); requireEvidence(Number.isFinite(Date.parse(recordedAt)));
+    const recordedAt = text(item.recordedAt, 128, 1); requireEvidence(Number.isFinite(Date.parse(recordedAt)) && evidenceDateMatches(recordedAt, request.recordedDates));
     return { reference: ref, role: kind, recordedAt, preview: text(item.preview, 2048), previewTruncated: bool(item.previewTruncated), retainedRedacted: bool(item.retainedRedacted), outputOmitted: true, descendantUnverified: true, executionAvailable: false } satisfies NativeProcessEvidenceSearchHit;
   });
   const hasMore = bool(v.hasMore); requireEvidence(!hasMore || matches.length === request.limit);

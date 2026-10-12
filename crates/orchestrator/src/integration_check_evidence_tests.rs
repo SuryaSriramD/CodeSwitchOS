@@ -24,6 +24,7 @@ fn with_observation(test: impl FnOnce(&Fixture, &BeginIntegrationChecks, &Integr
 }
 fn query(f: &Fixture) -> NativeCheckEvidenceSearchRequest {
     NativeCheckEvidenceSearchRequest {
+        recorded_dates: None,
         project_id: f.requests[0].selection.expected_project_id,
         query: "merged".into(),
         batch_id: None,

@@ -61,7 +61,14 @@ fn passive_fields_bind_actual_native_constants_without_activation() {
     assert_eq!(app.default_journal_format, 2);
     assert_eq!(app.activated_journal_format, 3);
     assert_eq!(app.recognized_journal_formats, vec![2, 3]);
-    assert_eq!(app.recognized_request_claim_archive_formats, Some(vec![1]));
+    assert_eq!(
+        app.recognized_request_claim_archive_formats,
+        Some(vec![1, 2])
+    );
+    assert_eq!(
+        app.recognized_canonical_chat_evidence_formats,
+        Some(vec![1, 2])
+    );
     assert_eq!(app.build_uuid, "01".repeat(16));
     let helper = parse_bytes(&fixture(Kind::Helper), Kind::Helper).unwrap();
     assert_eq!(helper.schema_max, 0);
@@ -85,7 +92,7 @@ fn request_claim_support_is_explicit_and_never_inferred_from_legacy_schema() {
     let mut legacy = fixture(Kind::Application);
     legacy[256..272].copy_from_slice(LEGACY_MAGIC);
     legacy[274] = 1;
-    legacy[345..353].fill(0);
+    legacy[345..361].fill(0);
     let observed = parse_bytes(&legacy, Kind::Application).unwrap();
     assert_eq!(
         observed.schema_max,
@@ -165,7 +172,7 @@ fn unsupported_or_ambiguous_stamp_never_claims_compatibility() {
     for (at, value) in [
         (16, 2),
         (17, 1),
-        (18, 3),
+        (18, 4),
         (19, 1),
         (32, 0),
         (40, 33),
@@ -191,7 +198,7 @@ fn resource_must_match_both_actual_uuids_versions_and_capabilities() {
     let app = File::open(app).unwrap();
     let helper = File::open(helper).unwrap();
     let value = BundleCompatibilityObservation {
-        format: 2,
+        format: 3,
         platform: "macos_aarch64".into(),
         application: binary(&app, Kind::Application).unwrap(),
         helper: binary(&helper, Kind::Helper).unwrap(),
@@ -211,14 +218,20 @@ fn resource_must_match_both_actual_uuids_versions_and_capabilities() {
         .unwrap(),
         value
     );
-    for mode in 0..5 {
+    for mode in 0..7 {
         let mut changed = value.clone();
         match mode {
             0 => changed.application.build_uuid = "03".repeat(16),
             1 => changed.helper.build_uuid = "04".repeat(16),
             2 => changed.application.schema_max += 1,
             3 => changed.application.ordinary_activation_supported = true,
-            _ => changed.helper.version.patch += 1,
+            4 => changed.helper.version.patch += 1,
+            5 => {
+                changed
+                    .application
+                    .recognized_canonical_chat_evidence_formats = Some(vec![1])
+            }
+            _ => changed.format = 2,
         };
         assert!(match_resource(
             &serde_json::to_vec(&changed).unwrap(),
@@ -251,4 +264,51 @@ fn resource_must_match_both_actual_uuids_versions_and_capabilities() {
         expected
     )
     .is_err());
+}
+
+#[test]
+fn canonical_evidence_support_is_explicit_and_legacy_stamps_remain_passive() {
+    for (magic, version, reserved_at) in [(LEGACY_MAGIC, 1, 345), (REQUEST_CLAIM_MAGIC, 2, 353)] {
+        for kind in [Kind::Application, Kind::Helper] {
+            let mut bytes = fixture(kind);
+            bytes[256..272].copy_from_slice(magic);
+            bytes[274] = version;
+            bytes[reserved_at..384].fill(0);
+            let old = parse_bytes(&bytes, kind).unwrap();
+            assert_eq!(old.recognized_canonical_chat_evidence_formats, None);
+            assert!(!serde_json::to_value(&old)
+                .unwrap()
+                .as_object()
+                .unwrap()
+                .contains_key("recognizedCanonicalChatEvidenceFormats"));
+            if version == 2 {
+                assert!(old.recognized_request_claim_archive_formats.is_some());
+            }
+            // New claims in a historically reserved field are invalid, not an
+            // implicit upgrade of the older format's interpretation.
+            wide(&mut bytes, 353, 2);
+            assert!(parse_bytes(&bytes, kind).is_err());
+        }
+    }
+    let mut app = fixture(Kind::Application);
+    wide(&mut app, 353, 2);
+    assert_eq!(
+        parse_bytes(&app, Kind::Application)
+            .unwrap()
+            .recognized_canonical_chat_evidence_formats,
+        Some(vec![1])
+    );
+    for mask in [0, 1, 4, 8, u64::MAX] {
+        wide(&mut app, 353, mask);
+        assert!(parse_bytes(&app, Kind::Application).is_err());
+    }
+    let mut helper = fixture(Kind::Helper);
+    assert_eq!(
+        parse_bytes(&helper, Kind::Helper)
+            .unwrap()
+            .recognized_canonical_chat_evidence_formats,
+        Some(vec![])
+    );
+    wide(&mut helper, 353, 2);
+    assert!(parse_bytes(&helper, Kind::Helper).is_err());
 }

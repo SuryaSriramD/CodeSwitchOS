@@ -21,6 +21,7 @@ use uuid::Uuid;
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct NativeCheckEvidenceSearchRequest {
+    pub recorded_dates: Option<codeswitch_storage::EvidenceSearchDates>,
     pub project_id: Uuid,
     pub query: String,
     pub batch_id: Option<Uuid>,
@@ -252,6 +253,7 @@ impl CoordinatorService {
         let budget = self.store.evidence_read_budget(&gate).map_err(persist)?;
         let lifecycle = scope(self, session, request.project_id)?;
         let filter = NativeCheckSearchScope {
+            recorded_dates: request.recorded_dates.clone(),
             batch_id: request.batch_id.map(|id| id.to_string()),
             outcome: request.outcome.map(|v| match v {
                 CheckCommandOutcome::ExitZero => NativeCheckSearchOutcome::ExitZero,
@@ -274,6 +276,9 @@ impl CoordinatorService {
         for row in rows {
             within(start)?;
             let record = authenticate(self, request.project_id, &row)?;
+            if let Some(dates) = &request.recorded_dates {
+                require(dates.contains(&row.recorded_at).map_err(persist)?)?;
+            }
             require(
                 request
                     .batch_id

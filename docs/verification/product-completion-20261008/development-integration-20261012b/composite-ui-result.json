@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "sourceStable": true,
+  "sourceKind": "Frozen isolated composite of root0f0f696 plus queued frontend changes and date-filter patch; not an integrated release candidate",
+  "typecheck": {
+    "exitCode": 0,
+    "status": "passed"
+  },
+  "vitest": {
+    "exitCode": 0,
+    "status": "passed",
+    "passed": 275,
+    "files": 15
+  },
+  "earlierScaffoldFailure": "scaffold-first-attempt.json",
+  "assembly": "integration.json"
+}

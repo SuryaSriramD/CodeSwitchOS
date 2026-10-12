@@ -68,3 +68,35 @@ fn file_search_is_literal_with_exact_request_and_phase_filters() {
         .unwrap()
         .is_empty());
 }
+
+#[test]
+fn recording_dates_precede_file_newest_first_limit() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(dir.path().join("dated.db"), &[15; 32]).unwrap();
+    let project = Uuid::new_v4();
+    let (original, command) = append(&store, project, project, "needle-old.txt");
+    append(&store, project, project, "needle-new.txt");
+    // Fixed discovery fixtures only, never accepted original evidence.
+    store
+        .lock()
+        .unwrap()
+        .execute("UPDATE events SET recorded_at='2026-10-13T00:00:00Z'", [])
+        .unwrap();
+    store.lock().unwrap().execute("UPDATE events SET recorded_at='2026-10-12T00:00:00Z' WHERE json_extract(payload_json,'$.commandId')=?1",[original.to_string()]).unwrap();
+    let dates = EvidenceSearchDates {
+        from: Some("2026-10-12".into()),
+        through: Some("2026-10-12".into()),
+    };
+    let found = store
+        .search_native_file_candidates_in_dates(
+            &project.to_string(),
+            "needle",
+            None,
+            None,
+            1,
+            Some(&dates),
+        )
+        .unwrap();
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].command_id, command);
+}

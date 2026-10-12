@@ -2,6 +2,7 @@ use super::*;
 use crate::file_operations::evidence::*;
 fn search(f: &Fixture) -> FileEvidenceSearchRequest {
     FileEvidenceSearchRequest {
+        recorded_dates: None,
         project_id: f.request.project_id,
         query: "result.txt".into(),
         request_id: Some(f.request.command_id),
@@ -158,4 +159,39 @@ fn corrupted_original_or_missing_selected_event_never_becomes_valid_history() {
                 .is_err());
         }
     }
+}
+
+#[test]
+fn exact_original_recording_date_is_filtered_without_replacing_its_identity() {
+    let f = Fixture::new();
+    perform(&f);
+    let mut request = search(&f);
+    let all = f
+        .service
+        .search_file_evidence(&f.session, &request)
+        .unwrap();
+    let date = chrono::DateTime::parse_from_rfc3339(&all.matches[0].recorded_at)
+        .unwrap()
+        .naive_utc()
+        .date();
+    request.recorded_dates = Some(codeswitch_storage::EvidenceSearchDates {
+        from: Some(date.to_string()),
+        through: Some(date.to_string()),
+    });
+    let selected = f
+        .service
+        .search_file_evidence(&f.session, &request)
+        .unwrap();
+    assert_eq!(selected.matches[0].reference, all.matches[0].reference);
+    let tomorrow = date.succ_opt().unwrap().to_string();
+    request.recorded_dates = Some(codeswitch_storage::EvidenceSearchDates {
+        from: Some(tomorrow),
+        through: None,
+    });
+    assert!(f
+        .service
+        .search_file_evidence(&f.session, &request)
+        .unwrap()
+        .matches
+        .is_empty());
 }

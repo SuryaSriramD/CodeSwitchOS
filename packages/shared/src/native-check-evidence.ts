@@ -1,3 +1,4 @@
+import type { EvidenceSearchDates } from "./evidence-search-dates";
 import type { ManagedProbeStopReason } from "./managed-runtime-probe";
 
 export type NativeCheckOutcome = "exitZero" | "exitNonzero" | "interrupted" | "unknown";
@@ -7,6 +8,7 @@ export interface NativeCheckEvidenceRef {
   eventId: string; eventSequence: number; revision: number; sourceDigest: string;
 }
 export interface NativeCheckEvidenceSearchRequest {
+  recordedDates?: EvidenceSearchDates;
   projectId: string; query: string; batchId: string | null;
   outcome: NativeCheckOutcome | null; limit: number;
 }

@@ -3,7 +3,8 @@
 use crate::protocol::*;
 pub const STAMP_BYTES: usize = 128;
 pub const LEGACY_MAGIC: &[u8; 16] = b"CSWBUILD-CAPS-V1";
-pub const MAGIC: &[u8; 16] = b"CSWBUILD-CAPS-V2";
+pub const REQUEST_CLAIM_MAGIC: &[u8; 16] = b"CSWBUILD-CAPS-V2";
+pub const MAGIC: &[u8; 16] = b"CSWBUILD-CAPS-V3";
 pub const fn protocol_mask() -> u64 {
     (1u64 << PROTOCOL_VERSION)
         | (1u64 << RUNTIME_PROBE_PROTOCOL_VERSION)
@@ -20,6 +21,7 @@ pub struct DataFormats {
     pub journal_activated: u32,
     pub journal_readers: u64,
     pub request_claim_readers: u64,
+    pub canonical_chat_evidence_readers: u64,
 }
 const fn stamp(kind: u8, version: &str, data: Option<DataFormats>) -> [u8; STAMP_BYTES] {
     assert!(!version.is_empty() && version.len() <= 32);
@@ -30,7 +32,7 @@ const fn stamp(kind: u8, version: &str, data: Option<DataFormats>) -> [u8; STAMP
         n += 1;
     }
     out[16] = kind;
-    out[18] = 2;
+    out[18] = 3;
     if let Some(data) = data {
         let fields = [
             (20, 1),
@@ -61,6 +63,12 @@ const fn stamp(kind: u8, version: &str, data: Option<DataFormats>) -> [u8; STAMP
             out[89 + n] = claims[n];
             n += 1;
         }
+        let canonical = data.canonical_chat_evidence_readers.to_le_bytes();
+        n = 0;
+        while n < 8 {
+            out[97 + n] = canonical[n];
+            n += 1;
+        }
     }
     let mask = protocol_mask().to_le_bytes();
     n = 0;
@@ -84,6 +92,8 @@ pub const fn application_stamp(version: &str, data: DataFormats) -> [u8; STAMP_B
             && data.journal_activated > 0
             && data.request_claim_readers & 1 == 0
             && data.request_claim_readers & (1 << 1) != 0
+            && data.canonical_chat_evidence_readers & !6 == 0
+            && data.canonical_chat_evidence_readers & (1 << 1) != 0
     );
     // The ordinary-history consumer cutover is not yet qualified. Presence of
     // a dormant record parser is not support for activated indexed operation.
@@ -117,6 +127,7 @@ mod tests {
                 journal_activated: 3,
                 journal_readers: 12,
                 request_claim_readers: 1 << 1,
+                canonical_chat_evidence_readers: (1 << 1) | (1 << 2),
             },
         );
         assert_eq!(app[16], 1);
@@ -125,6 +136,8 @@ mod tests {
         assert_eq!(u32::from_le_bytes(app[28..32].try_into().unwrap()), 2);
         assert_eq!(u64::from_le_bytes(app[81..89].try_into().unwrap()), 12);
         assert_eq!(u64::from_le_bytes(app[89..97].try_into().unwrap()), 2);
-        assert!(app[97..].iter().all(|b| *b == 0));
+        assert_eq!(u64::from_le_bytes(app[97..105].try_into().unwrap()), 6);
+        assert!(app[105..].iter().all(|b| *b == 0));
+        assert!(RUNNER_CAPABILITIES[97..105].iter().all(|b| *b == 0));
     }
 }

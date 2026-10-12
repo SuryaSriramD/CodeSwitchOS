@@ -1,0 +1,19 @@
+✔ passive binary parser binds independent app/helper UUIDs and explicit unsupported activation (2.633ms)
+✔ v9 exact protocol set refuses an older v8-only or unknown future helper (0.304208ms)
+✔ architecture, load-command, range and section bounds fail closed before large allocations (0.389583ms)
+✔ missing/duplicate identities and foreign capability sections are rejected (0.154209ms)
+✔ unknown flags, reserved bytes, versions and active ordinary claims are not accepted (0.352208ms)
+✔ exclusive resource generation matches actual artifacts and reset removes stale claims (20.837708ms)
+✔ symlink/hardlink artifacts never become packaging compatibility inputs (2.195334ms)
+✔ missing binary never silently reuses a previously generated resource (9.910167ms)
+✔ request-index support is explicit; legacy schema and helper cannot supply it (0.469792ms)
+✔ resource format distinguishes explicit canonical and request readers from legacy unknown support (15.006584ms)
+✔ canonical evidence readers require V3 and exact native masks on each binary (0.588959ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 137.485208

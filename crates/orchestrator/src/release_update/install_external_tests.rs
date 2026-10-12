@@ -74,6 +74,7 @@ pub(super) fn input() -> FrozenInstallPublicationInput {
         backup_journal_format: 2,
         backup_indexed_record_format: Some(2),
         backup_request_claim_archive_format: Some(1),
+        backup_canonical_chat_evidence_format: Some(1),
         backup_activation_authenticated: false,
         backup_migration_frozen: false,
         previous_capabilities: None,
@@ -132,6 +133,7 @@ fn assert_historical(value: &InstallJournalInspection) {
 fn legacy_missing_request_format_roundtrips_with_unchanged_original_digest() {
     let mut original = input().inputs;
     original.backup_request_claim_archive_format = None;
+    original.backup_canonical_chat_evidence_format = None;
     super::super::inputs::bind_digest(&mut original).unwrap();
     let bytes = serde_json::to_vec(&original).unwrap();
     assert!(!serde_json::from_slice::<serde_json::Value>(&bytes)
@@ -141,6 +143,12 @@ fn legacy_missing_request_format_roundtrips_with_unchanged_original_digest() {
         .contains_key("backupRequestClaimArchiveFormat"));
     let mut retained: InstallInputObservation = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(retained.backup_request_claim_archive_format, None);
+    assert_eq!(retained.backup_canonical_chat_evidence_format, None);
+    assert!(!serde_json::from_slice::<serde_json::Value>(&bytes)
+        .unwrap()
+        .as_object()
+        .unwrap()
+        .contains_key("backupCanonicalChatEvidenceFormat"));
     super::super::inputs::bind_digest(&mut retained).unwrap();
     assert_eq!(retained.digest, original.digest);
     assert_eq!(serde_json::to_vec(&retained).unwrap(), bytes);

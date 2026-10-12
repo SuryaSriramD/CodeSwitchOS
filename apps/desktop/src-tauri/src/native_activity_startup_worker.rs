@@ -4,7 +4,13 @@ use super::{resources::Resources, *};
 use crate::{application_lock::ApplicationLockLease, startup::StartupControl};
 use codeswitch_orchestrator::{execution::CoreSession, service::CoordinatorService};
 use codeswitch_storage::BlobStore;
-use std::{sync::Weak, thread::JoinHandle};
+use std::{
+    sync::{
+        atomic::{AtomicU8, Ordering},
+        Weak,
+    },
+    thread::JoinHandle,
+};
 
 struct TaskState {
     handle: Option<JoinHandle<()>>,
@@ -22,6 +28,9 @@ pub(super) struct Task {
     generation: u64,
     control: StartupControl,
     state: Mutex<TaskState>,
+    // Written once, only after joining the retained native handle. The result
+    // survives a contended task lock instead of losing the consumed handle.
+    native_join: AtomicU8,
 }
 /// Worker-side original ticket. Dropping it preserves the retained task and
 /// any published resources as an unknown obligation.
@@ -64,6 +73,7 @@ impl NativeActivity {
             original,
             generation: ticket.generation,
             control: control.clone(),
+            native_join: AtomicU8::new(0),
             state: Mutex::new(TaskState {
                 handle: None,
                 attached: false,
@@ -176,6 +186,7 @@ impl Task {
         // or task mutex while holding the activity mutex.
         let mut state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
         let owner = self.activity.upgrade().ok_or(UNAVAILABLE)?;
+        self.finish_native_join(&mut state, &owner)?;
         if join
             && state.joined.is_none()
             && state.handle.as_ref().is_some_and(JoinHandle::is_finished)
@@ -191,15 +202,18 @@ impl Task {
             // retain a task mutex across OS join or TLS destructors.
             drop(state);
             let joined = handle.join().is_ok();
+            self.native_join
+                .compare_exchange(
+                    0,
+                    if joined { 1 } else { 2 },
+                    Ordering::Release,
+                    Ordering::Relaxed,
+                )
+                .map_err(|_| UNAVAILABLE)?;
+            #[cfg(test)]
+            tests::after_native_join();
             state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
-            let mut inner = owner.lock()?;
-            self.exact(&inner)?;
-            if !state.joining || state.joined.is_some() || state.handle.is_some() {
-                return Err(UNAVAILABLE.into());
-            }
-            next(&mut inner)?;
-            state.joining = false;
-            state.joined = Some(joined);
+            self.finish_native_join(&mut state, &owner)?;
         }
         let inner = owner.lock()?;
         self.exact(&inner)?;
@@ -216,6 +230,29 @@ impl Task {
             _ => return Err(UNAVAILABLE.into()),
         }
         Ok(self.view(&state, entry))
+    }
+    fn finish_native_join(&self, state: &mut TaskState, owner: &NativeActivity) -> Result<()> {
+        let joined = match self.native_join.load(Ordering::Acquire) {
+            0 if state.joined.is_none() => return Ok(()),
+            1 => true,
+            2 => false,
+            _ => return Err(UNAVAILABLE.into()),
+        };
+        if !state.attached || state.handle.is_some() {
+            return Err(UNAVAILABLE.into());
+        }
+        if !state.joining && state.joined == Some(joined) {
+            return Ok(());
+        }
+        if !state.joining || state.joined.is_some() {
+            return Err(UNAVAILABLE.into());
+        }
+        let mut inner = owner.lock()?;
+        self.exact(&inner)?;
+        next(&mut inner)?;
+        state.joining = false;
+        state.joined = Some(joined);
+        Ok(())
     }
 }
 impl Link {

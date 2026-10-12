@@ -90,6 +90,7 @@ fn check_scope_role_and_attribution_are_applied_before_ranking_and_exact_reads()
         }
     }
     let scope = NativeCheckSearchScope {
+        recorded_dates: None,
         batch_id: None,
         outcome: Some(NativeCheckSearchOutcome::ExitZero),
     };
@@ -154,6 +155,7 @@ fn check_query_bounds_and_unknown_event_schema_never_return_partial_candidates()
             &project.to_string(),
             "needle",
             &NativeCheckSearchScope {
+                recorded_dates: None,
                 batch_id: Some("not-an-original".into()),
                 outcome: None
             },
@@ -209,4 +211,58 @@ fn oversized_selected_check_payload_is_an_error_instead_of_silent_truncation() {
     assert!(store
         .read_native_check_candidate(&project.to_string(), &batch.to_string(), &row.id)
         .is_err());
+}
+
+#[test]
+fn recording_dates_precede_check_ranking_and_normalize_offset_to_utc() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(dir.path().join("dated.db"), &[155; 32]).unwrap();
+    let project = Uuid::new_v4();
+    let batch = Uuid::new_v4();
+    let first = append(
+        &store,
+        project,
+        batch,
+        payload(project, batch, "needle with extra words"),
+        project,
+        "integrationCheckProgress",
+    );
+    let next = Uuid::new_v4();
+    let decoy = append(
+        &store,
+        project,
+        next,
+        payload(project, next, "needle"),
+        project,
+        "integrationCheckProgress",
+    );
+    // Discovery fixtures only; changing public times never authenticates a receipt.
+    store
+        .lock()
+        .unwrap()
+        .execute(
+            "UPDATE events SET recorded_at='2026-10-13T01:00:00+02:00' WHERE sequence=?1",
+            [first.sequence],
+        )
+        .unwrap();
+    store
+        .lock()
+        .unwrap()
+        .execute(
+            "UPDATE events SET recorded_at='2026-10-13T00:00:00Z' WHERE sequence=?1",
+            [decoy.sequence],
+        )
+        .unwrap();
+    let scope = NativeCheckSearchScope {
+        recorded_dates: Some(EvidenceSearchDates {
+            from: Some("2026-10-12".into()),
+            through: Some("2026-10-12".into()),
+        }),
+        ..Default::default()
+    };
+    let found = store
+        .search_native_check_events(&project.to_string(), "needle", &scope, 1)
+        .unwrap();
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].sequence, first.sequence);
 }

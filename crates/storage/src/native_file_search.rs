@@ -91,6 +91,20 @@ impl Store {
         phase: Option<&str>,
         limit: usize,
     ) -> Result<Vec<NativeFileEvidenceCandidate>> {
+        self.search_native_file_candidates_in_dates(project, query, request, phase, limit, None)
+    }
+    #[allow(clippy::too_many_arguments)]
+    pub fn search_native_file_candidates_in_dates(
+        &self,
+        project: &str,
+        query: &str,
+        request: Option<&str>,
+        phase: Option<&str>,
+        limit: usize,
+        recorded_dates: Option<&EvidenceSearchDates>,
+    ) -> Result<Vec<NativeFileEvidenceCandidate>> {
+        let dates = recorded_dates.cloned().unwrap_or_default();
+        dates.validate()?;
         identifier(project)?;
         if query.len() > 4096
             || !(1..=21).contains(&limit)
@@ -109,6 +123,8 @@ impl Store {
         let sql=format!("SELECT {FIELDS} {JOIN} WHERE {SCOPE}
             AND (?3 IS NULL OR json_extract(e.payload_json,'$.commandId')=?3)
             AND (?4 IS NULL OR json_extract(e.payload_json,'$.phase')=?4)
+            AND (?6 IS NULL OR date(substr(e.recorded_at,1,19) || CASE WHEN substr(e.recorded_at,-1)='Z' THEN 'Z' ELSE substr(e.recorded_at,-6) END) >= ?6)
+            AND (?7 IS NULL OR date(substr(e.recorded_at,1,19) || CASE WHEN substr(e.recorded_at,-1)='Z' THEN 'Z' ELSE substr(e.recorded_at,-6) END) <= ?7)
             AND (instr(lower(COALESCE(json_extract(c.projection_json,'$.view.request.operation.kind'),'')),lower(?2))>0
                 OR instr(lower(COALESCE(json_extract(c.projection_json,'$.view.request.operation.path'),'')),lower(?2))>0
                 OR instr(lower(COALESCE(json_extract(c.projection_json,'$.view.request.operation.destination'),'')),lower(?2))>0
@@ -116,8 +132,18 @@ impl Store {
             ORDER BY e.sequence DESC LIMIT ?5");
         let connection = self.lock()?;
         let mut statement = connection.prepare(&sql)?;
-        let rows =
-            statement.query_map(params![project, query.trim(), request, phase, limit], row)?;
+        let rows = statement.query_map(
+            params![
+                project,
+                query.trim(),
+                request,
+                phase,
+                limit,
+                dates.from,
+                dates.through
+            ],
+            row,
+        )?;
         rows.collect::<std::result::Result<Vec<_>, _>>()
             .map_err(Error::from)
     }

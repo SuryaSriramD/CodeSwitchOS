@@ -16,6 +16,7 @@ fn actual() -> BundleCompatibilityObservation {
         activated_journal_format: 3,
         recognized_journal_formats: vec![2, 3],
         recognized_request_claim_archive_formats: None,
+        recognized_canonical_chat_evidence_formats: None,
         ordinary_activation_supported: false,
         runner_protocols: vec![3, 4, 5, 6, 7, 8, 9],
     };
@@ -51,6 +52,12 @@ fn identity_matches_new_passive_format_without_changing_release_identity_bytes()
     actual.helper.recognized_request_claim_archive_formats = Some(vec![]);
     assert!(ReleaseIdentityResource::parse(&bytes(), &actual).is_ok());
     actual.format = 3;
+    actual
+        .application
+        .recognized_canonical_chat_evidence_formats = Some(vec![1, 2]);
+    actual.helper.recognized_canonical_chat_evidence_formats = Some(vec![]);
+    assert!(ReleaseIdentityResource::parse(&bytes(), &actual).is_ok());
+    actual.format = 4;
     assert!(ReleaseIdentityResource::parse(&bytes(), &actual).is_err());
 }
 #[test]

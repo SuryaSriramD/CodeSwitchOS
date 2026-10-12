@@ -6,6 +6,7 @@ use codeswitch_storage::{EventRecord, NativeFileEvidenceCandidate};
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct FileEvidenceSearchRequest {
+    pub recorded_dates: Option<codeswitch_storage::EvidenceSearchDates>,
     pub project_id: Uuid,
     pub query: String,
     pub request_id: Option<Uuid>,
@@ -205,18 +206,26 @@ impl CoordinatorService {
         let lifecycle = scope(self, session, request.project_id)?;
         let rows = self
             .store
-            .search_native_file_candidates(
+            .search_native_file_candidates_in_dates(
                 &request.project_id.to_string(),
                 &request.query,
                 request.request_id.map(|id| id.to_string()).as_deref(),
                 request.phase.as_ref().map(phase),
                 request.limit + 1,
+                request.recorded_dates.as_ref(),
             )
             .map_err(persist)?;
         let mut matches = Vec::with_capacity(rows.len());
         for candidate in rows {
             budget.check().map_err(persist)?;
             let original = authenticate(self, request.project_id, &candidate)?;
+            if let Some(dates) = &request.recorded_dates {
+                require(
+                    dates
+                        .contains(&candidate.event.recorded_at)
+                        .map_err(persist)?,
+                )?;
+            }
             require(
                 request
                     .request_id

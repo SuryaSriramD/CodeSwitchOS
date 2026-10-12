@@ -21,6 +21,7 @@ impl NativeCheckSearchOutcome {
 }
 #[derive(Clone, Debug, Default)]
 pub struct NativeCheckSearchScope {
+    pub recorded_dates: Option<EvidenceSearchDates>,
     pub batch_id: Option<String>,
     pub outcome: Option<NativeCheckSearchOutcome>,
 }
@@ -73,6 +74,8 @@ impl Store {
         if let Some(batch) = &scope.batch_id {
             identifier(batch)?;
         }
+        let dates = scope.recorded_dates.as_ref().cloned().unwrap_or_default();
+        dates.validate()?;
         let literal = query
             .split_whitespace()
             .map(|word| format!("\"{}\"", word.replace('"', "\"\"")))
@@ -91,6 +94,8 @@ impl Store {
                     AND event_search.body=e.payload_json
                     AND (?3 IS NULL OR json_extract(e.payload_json,'$.request.commandId')=?3)
                     AND (?4 IS NULL OR json_extract(e.payload_json,'$.results[0].outcome')=?4)
+                    AND (?6 IS NULL OR date(substr(e.recorded_at,1,19) || CASE WHEN substr(e.recorded_at,-1)='Z' THEN 'Z' ELSE substr(e.recorded_at,-6) END) >= ?6)
+                    AND (?7 IS NULL OR date(substr(e.recorded_at,1,19) || CASE WHEN substr(e.recorded_at,-1)='Z' THEN 'Z' ELSE substr(e.recorded_at,-6) END) <= ?7)
                 ORDER BY score,e.sequence DESC LIMIT ?5
             ) SELECT {FIELDS} FROM ranked JOIN events e ON e.sequence=ranked.sequence
             ORDER BY ranked.score,e.sequence DESC"
@@ -103,7 +108,9 @@ impl Store {
                 project,
                 scope.batch_id,
                 scope.outcome.map(|v| v.key()),
-                limit
+                limit,
+                dates.from,
+                dates.through
             ],
             checked_row,
         )?;

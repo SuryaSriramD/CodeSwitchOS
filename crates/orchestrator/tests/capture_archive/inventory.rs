@@ -87,6 +87,26 @@ fn advance_project(f: &Fixture) {
 #[test]
 fn intent_owns_original_project_rows_but_pending_index_is_application_owned() {
     let f = Fixture::new();
+    let root_references = || {
+        let storage = store(&f);
+        let mut scan = storage
+            .begin_deletion_inventory(&f.project.to_string())
+            .unwrap();
+        let mut references = std::collections::BTreeSet::new();
+        loop {
+            let page = scan.next_page(7).unwrap();
+            for reference in page.resource_references {
+                if reference.resource.kind == InventoryResourceKind::OriginalRepository {
+                    assert!(references.insert((reference.record_kind, reference.record_id)));
+                }
+            }
+            if page.complete {
+                break;
+            }
+        }
+        references
+    };
+    let mut expected_references = root_references();
     let request = f.request("owned-intent", 0);
     let _preparation = f
         .service
@@ -112,7 +132,12 @@ fn intent_owns_original_project_rows_but_pending_index_is_application_owned() {
     );
     assert_eq!(root.resource.bytes, None);
     assert!(!root.resource.identity.contains(f.root.to_str().unwrap()));
-    assert_eq!(root.reference_count, 2);
+    // Opening the project already owns its exact repository references.
+    // This intent adds only its own original command and journal projection.
+    assert!(expected_references.insert((InventoryRecordKind::Command, phase(&request, "intent"))));
+    assert!(expected_references.insert((InventoryRecordKind::Projection, journal(&request))));
+    assert_eq!(root_references(), expected_references);
+    assert_eq!(root.reference_count, expected_references.len());
     assert!(!root.physical_state_verified && !view.confirmation_available);
     assert_eq!(
         fs::read(f.root.join("file.txt")).unwrap(),

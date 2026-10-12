@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "exitCode": 0,
+  "durationMs": 202,
+  "scope": "11 passive packaging tests; isolated copy of actual edited scripts; no native or installed qualification",
+  "sourceHashes": {
+    "crates/runner/src/build_compatibility.rs": "e612f67eb29e60cb16a44612a683ec4afc5892e32c0accef2a506e0caae589c7",
+    "crates/orchestrator/src/release_update/compatibility.rs": "8263cd7d1de038828b0b013b1ea5acb203228e3c24eb674f48f15e9fbdede7b4",
+    "crates/orchestrator/src/release_update/compatibility_tests.rs": "4ce11e64384b3868f212f6cb7357fd3838342633031fd54a5f32563b0656fd60",
+    "crates/orchestrator/src/release_update/install_inputs.rs": "2cf4c84c80090bd462782cbe561ae80ccfab356bdfc47e9401dda694d34bd9a8",
+    "crates/orchestrator/src/release_update/install_inputs_tests.rs": "518b93133ed83259234ed0ed44b67c7cc52063623e11c5949ad9c12d135d9707",
+    "crates/orchestrator/src/release_update/install_external_tests.rs": "e021b9f8ed2955f55db13cf52ab75beac50231a1acef8946dcb2ee48d9163a9a",
+    "crates/orchestrator/src/release_update/installed_identity_resource.rs": "4a483226404028877d029901c72a02c8cfc947787008eabe16afe90faa6cbf14",
+    "crates/orchestrator/src/release_update/installed_identity_resource_tests.rs": "86dbde0546c981e012fc6f1f6c059a04e7e6b487d57a313f4227d3e7176ba07a",
+    "scripts/release-compatibility.mjs": "8a2c7d9886590f1a164f1b47fa73a729a5a0d36e0cd0718add97069281d9f27a",
+    "scripts/release-compatibility.test.mjs": "9f62e8769812e378ffa489075eaada86316b822652d9a0f1109d091aa63979c0"
+  },
+  "logSha256": "c0c29da631ed608f2b590e943ba5539fd541515a240daaffe707fb409dad5460"
+}

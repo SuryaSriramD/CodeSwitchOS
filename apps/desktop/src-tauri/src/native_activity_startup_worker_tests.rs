@@ -354,18 +354,92 @@ impl Drop for Teardown {
     }
 }
 thread_local! { static TEARDOWN: std::cell::RefCell<Option<Teardown>> = const { std::cell::RefCell::new(None) }; }
+thread_local! { static JOIN_BOUNDARY: std::cell::RefCell<Option<Box<dyn FnOnce()>>> = const { std::cell::RefCell::new(None) }; }
+pub(super) fn after_native_join() {
+    JOIN_BOUNDARY.with(|slot| {
+        if let Some(boundary) = slot.borrow_mut().take() {
+            boundary();
+        }
+    });
+}
+
+#[test]
+fn actual_join_result_survives_task_lock_contention_before_ledger_publication() {
+    let f = Fixture::new();
+    let owner = NativeActivity::new();
+    let _startup = start_published(&f, &owner);
+    let collection = Arc::new(owner.collect().unwrap());
+    let task = owner
+        .lock()
+        .unwrap()
+        .startup_workers
+        .values()
+        .next()
+        .unwrap()
+        .clone();
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while !task
+        .state
+        .lock()
+        .unwrap()
+        .handle
+        .as_ref()
+        .unwrap()
+        .is_finished()
+    {
+        assert!(Instant::now() < deadline);
+        std::thread::yield_now();
+    }
+    let (joined, ready) = mpsc::sync_channel(1);
+    let (release, wait) = mpsc::sync_channel(1);
+    let (done, outcome) = mpsc::sync_channel(1);
+    let observed = Arc::clone(&collection);
+    let observer = std::thread::spawn(move || {
+        JOIN_BOUNDARY.with(|slot| {
+            *slot.borrow_mut() = Some(Box::new(move || {
+                joined.send(()).unwrap();
+                wait.recv_timeout(Duration::from_secs(3)).unwrap();
+            }))
+        });
+        let result = observed.observe_startup_workers();
+        let _ = done.send(result);
+    });
+    ready.recv_timeout(Duration::from_secs(3)).unwrap();
+    let held = task.state.lock().unwrap();
+    assert!(held.handle.is_none());
+    assert!(held.joining);
+    assert!(held.joined.is_none());
+    release.send(()).unwrap();
+    assert!(outcome
+        .recv_timeout(Duration::from_secs(3))
+        .unwrap()
+        .is_err());
+    observer.join().unwrap();
+    assert_eq!(task.native_join.load(Ordering::Acquire), 1);
+    drop(held);
+    let recovered = collection.observe_startup_workers().unwrap();
+    assert!(recovered.all_joined_and_published());
+    collection.revalidate_startup_workers(&recovered).unwrap();
+    assert_eq!(owner.lock().unwrap().startup_workers.len(), 1);
+    assert_eq!(task.state.lock().unwrap().joined, Some(true));
+}
+
 #[test]
 fn startup_thread_teardown_does_not_hold_task_or_ledger_mutex() {
     let owner = NativeActivity::new();
     let startup = Arc::new(Startup::<()>::new());
     let (teardown, entered) = mpsc::sync_channel(1);
     let (release, wait) = mpsc::sync_channel(1);
+    let (finished, completion) = mpsc::sync_channel(1);
     startup
         .start_tracked(&owner, move |_| {
             TEARDOWN.with(|slot| {
                 *slot.borrow_mut() = Some(Teardown(Some(Box::new(move || {
-                    teardown.send(()).unwrap();
-                    wait.recv_timeout(Duration::from_secs(3)).unwrap();
+                    // A failed main-thread assertion must remain an ordinary
+                    // test failure, never a second panic in a TLS destructor.
+                    let _ = teardown.send(());
+                    let released = wait.recv_timeout(Duration::from_secs(3)).is_ok();
+                    let _ = finished.send(released);
                 }))))
             });
             Ok(())
@@ -382,22 +456,39 @@ fn startup_thread_teardown_does_not_hold_task_or_ledger_mutex() {
             .unwrap(),
     );
     let deadline = Instant::now() + Duration::from_secs(3);
-    while !task
-        .state
-        .lock()
-        .unwrap()
-        .handle
-        .as_ref()
-        .unwrap()
-        .is_finished()
-    {
-        assert!(Instant::now() < deadline);
-        std::thread::yield_now();
-    }
     let collection = Arc::new(owner.collect().unwrap());
     let observer = Arc::clone(&collection);
-    let joined = std::thread::spawn(move || observer.observe_startup_workers());
+    let (observed, observation) = mpsc::sync_channel(1);
+    let joined = std::thread::spawn(move || {
+        loop {
+            // The main thread intentionally inspects the task's try-lock while
+            // this observer starts. Contention is unavailable, never a joined
+            // result; retry only this read within the same original deadline.
+            let result = observer.observe_startup_workers();
+            if result.is_ok() || Instant::now() >= deadline {
+                let _ = observed.send(result);
+                break;
+            }
+            std::thread::yield_now();
+        }
+    });
+    // Rust may report is_finished either before or after TLS cleanup. Exercise
+    // the actual observer in both cases: it may join without the mutexes, or
+    // return an unsettled observation retaining the original native handle.
+    let mut before_release = None;
     loop {
+        if let Ok(result) = observation.try_recv() {
+            let value = result.unwrap();
+            assert!(value
+                .workers()
+                .all(|worker| matches!(worker.state, WorkerState::Running | WorkerState::Unknown)));
+            assert!(!value.all_joined_and_published());
+            let state = task.state.try_lock().unwrap();
+            assert!(state.handle.is_some());
+            assert!(state.joined.is_none());
+            before_release = Some(value);
+            break;
+        }
         if task.state.try_lock().is_ok_and(|state| state.joining) {
             break;
         }
@@ -407,7 +498,16 @@ fn startup_thread_teardown_does_not_hold_task_or_ledger_mutex() {
     assert!(owner.inner.try_lock().is_ok());
     assert!(task.state.try_lock().is_ok());
     release.send(()).unwrap();
-    let observed = joined.join().unwrap().unwrap();
+    assert!(completion.recv_timeout(Duration::from_secs(3)).unwrap());
+    joined.join().unwrap();
+    let observed = if before_release.is_some() {
+        until_joined(&collection)
+    } else {
+        observation
+            .recv_timeout(Duration::from_secs(3))
+            .unwrap()
+            .unwrap()
+    };
     assert_eq!(
         observed.workers().next().unwrap().state,
         WorkerState::JoinedRecoveryRequired

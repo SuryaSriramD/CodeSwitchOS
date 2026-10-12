@@ -1,3 +1,4 @@
+import { evidenceDateMatches, validEvidenceDates } from "./evidence-search-dates";
 import type { NativeCheckEvidenceReadResult, NativeCheckEvidenceRef, NativeCheckEvidenceSearchHit, NativeCheckEvidenceSearchRequest, NativeCheckEvidenceSearchResult, NativeCheckOutcome, NativeCheckResult } from "@codeswitchos/shared";
 
 const encoder = new TextEncoder();
@@ -28,7 +29,7 @@ function reference(value: unknown): NativeCheckEvidenceRef {
 export function nativeCheckEvidenceKey(v: NativeCheckEvidenceRef): string { return JSON.stringify([v.format, v.projectId, v.batchId, v.commandId, v.eventId, v.eventSequence, v.revision, v.sourceDigest]); }
 export function validNativeCheckQuery(value: string): boolean { return value.length <= 1024 && value.trim().length > 0 && !value.includes("\0") && encoder.encode(value).length <= 4096; }
 export function validateNativeCheckSearch(value: unknown, request: NativeCheckEvidenceSearchRequest): NativeCheckEvidenceSearchResult {
-  requireEvidence(validNativeCheckQuery(request.query)); uuid(request.projectId); integer(request.limit, 1, 20);
+  requireEvidence(validNativeCheckQuery(request.query)); uuid(request.projectId); integer(request.limit, 1, 20); requireEvidence(validEvidenceDates(request.recordedDates));
   if (request.batchId !== null) uuid(request.batchId);
   if (request.outcome !== null) outcome(request.outcome);
   const v = object(value, ["projectId", "lifecycleGeneration", "matches", "hasMore", "omissions", "executionAvailable"]);
@@ -37,6 +38,7 @@ export function validateNativeCheckSearch(value: unknown, request: NativeCheckEv
   const matches = array(v.matches, request.limit).map(raw => {
     const row = object(raw, ["reference", "recordedAt", "title", "preview", "previewTruncated", "outcome", "syntheticRuntime", "executionAvailable"]);
     const ref = reference(row.reference), result = outcome(row.outcome);
+    requireEvidence(evidenceDateMatches(date(row.recordedAt), request.recordedDates));
     requireEvidence(row.executionAvailable === false && ref.projectId === request.projectId && (request.batchId === null || ref.batchId === request.batchId) && (request.outcome === null || result === request.outcome));
     requireEvidence(!ids.has(ref.eventId) && !sequences.has(ref.eventSequence) && !commands.has(ref.commandId));
     ids.add(ref.eventId); sequences.add(ref.eventSequence); commands.add(ref.commandId);

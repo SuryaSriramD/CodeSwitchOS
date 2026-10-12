@@ -110,6 +110,7 @@ fn file(f: &Fixture) -> LearningNativePin {
         .search_file_evidence(
             &f.session,
             &FileEvidenceSearchRequest {
+                recorded_dates: None,
                 project_id: f.project,
                 query: "learning-evidence".into(),
                 request_id: Some(request.command_id),
@@ -149,6 +150,7 @@ fn process(f: &Fixture) -> LearningNativePin {
         .search_native_process_evidence(
             &f.session,
             &NativeProcessEvidenceSearchRequest {
+                recorded_dates: None,
                 project_id: f.project,
                 query: "learning-evidence".into(),
                 process_run_id: Some(original.receipt.process_run_id),

@@ -1,3 +1,4 @@
+import { validEvidenceDates } from "./evidence-search-dates";
 import { useEffect, useRef, useState } from "react";
 import type { NativeProcessEvidenceApi, NativeProcessEvidenceReadResult, NativeProcessEvidenceRole, NativeProcessEvidenceSearchHit, NativeProcessEvidenceSearchResult } from "@codeswitchos/shared";
 import { historyOwner } from "./project-history-owner";
@@ -18,6 +19,9 @@ export function NativeProcessEvidence({ api, snapshot, onSelect }: { api: Api; s
 function ProcessEvidenceContent({ api, projectId, onSelect }: { api: Api; projectId: string; onSelect?: (value: NativeProcessEvidenceReadResult) => void }) {
   const [query, setQuery] = useState("");
   const [role, setRole] = useState<NativeProcessEvidenceRole | "">("");
+  const [fromDate, setFromDate] = useState(""), [throughDate, setThroughDate] = useState("");
+  const recordedDates = fromDate || throughDate ? { from: fromDate || null, through: throughDate || null } : undefined;
+  const datesValid = validEvidenceDates(recordedDates);
   const [search, setSearch] = useState<NativeProcessEvidenceSearchResult | null>(null);
   const [exact, setExact] = useState<NativeProcessEvidenceReadResult | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(false);
@@ -36,8 +40,8 @@ function ProcessEvidenceContent({ api, projectId, onSelect }: { api: Api; projec
     finally { if (current(ticket)) { pending.current = false; setBusy(false); } }
   }
   async function find() {
-    if (!validNativeProcessQuery(query) || !api.searchNativeProcessEvidence) return;
-    const request = { projectId, query, processRunId: null, role: role || null, limit: 20 };
+    if (!datesValid || !validNativeProcessQuery(query) || !api.searchNativeProcessEvidence) return;
+    const request = { projectId, query, processRunId: null, role: role || null, limit: 20, ...(recordedDates ? { recordedDates } : {}) };
     await run(async ticket => {
       setSearch(null);
       const raw = await api.searchNativeProcessEvidence!(request);
@@ -64,7 +68,12 @@ function ProcessEvidenceContent({ api, projectId, onSelect }: { api: Api; projec
     <form onSubmit={event => { event.preventDefault(); void find(); }}>
       <label>Search saved processes<input aria-label="Search saved processes" value={query} maxLength={1024} disabled={!native} onChange={event => { changed(); setQuery(event.target.value); }} /></label>
       <label>Record type<select aria-label="Saved process record type" value={role} disabled={!native} onChange={event => { changed(); setRole(event.target.value as NativeProcessEvidenceRole | ""); }}><option value="">All process records</option><option value="intent">Launch intents</option><option value="observation">Process observations</option></select></label>
-      <button className="button secondary" type="submit" disabled={!native || busy || !validNativeProcessQuery(query)}>Search process evidence</button>
+      <fieldset><legend>Saved process recording dates (UTC)</legend>
+        <label>From<input type="date" aria-label="Saved process from date" value={fromDate} disabled={!native} onChange={event => { changed(); setFromDate(event.target.value); }} /></label>
+        <label>Through<input type="date" aria-label="Saved process through date" value={throughDate} disabled={!native} onChange={event => { changed(); setThroughDate(event.target.value); }} /></label>
+      </fieldset>
+      {!datesValid && <p role="alert">Choose valid UTC dates with the start no later than the end.</p>}
+      <button className="button secondary" type="submit" disabled={!native || busy || !datesValid || !validNativeProcessQuery(query)}>Search process evidence</button>
     </form>
     {busy && <p role="status">Reading saved process evidence…</p>}{error && <p role="alert">{unavailable}</p>}
     {search && <><p>{search.matches.length} matching records.{search.hasMore && " More matches exist; refine the search to see other records."}</p><ul>{search.matches.map(hit => <li key={nativeProcessEvidenceKey(hit.reference)}>

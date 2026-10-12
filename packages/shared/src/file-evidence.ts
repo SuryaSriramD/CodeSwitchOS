@@ -1,3 +1,4 @@
+import type { EvidenceSearchDates } from "./evidence-search-dates";
 /** Historical native filesystem observations; no field authorizes replay. */
 export type FileEvidencePhase = "prepared" | "running" | "completed" | "rejected" | "unknown";
 export type FileEvidenceAction = "createFile" | "createDirectory" | "rename" | "trash";
@@ -11,6 +12,7 @@ export interface FileEvidenceObservation {
   originallyRetainedWriteFence: boolean; executionAvailable: false;
 }
 export interface FileEvidenceSearchRequest {
+  recordedDates?: EvidenceSearchDates;
   projectId: string; query: string; requestId: string | null; phase: FileEvidencePhase | null; limit: number;
 }
 export interface FileEvidenceSearchResult {

@@ -1,3 +1,4 @@
+import { evidenceDateMatches, validEvidenceDates } from "./evidence-search-dates";
 import type { FileEvidencePhase, FileEvidenceAction, FileEvidenceRef, FileEvidenceObservation, FileEvidenceSearchRequest, FileEvidenceSearchResult, FileEvidenceReadResult } from "@codeswitchos/shared";
 
 const encoder = new TextEncoder();
@@ -37,12 +38,13 @@ function observation(value: unknown): FileEvidenceObservation {
   return { reference: reference(v.reference), recordedAt: date(v.recordedAt), action: kind, path: path(v.path), destination, workingCopyId: text(v.workingCopyId, 256, 1), phase: phase(v.phase), detail: v.detail === null ? null : text(v.detail, 8192), originallyRetainedWriteFence: bool(v.originallyRetainedWriteFence), executionAvailable: false };
 }
 export function validateFileEvidenceSearch(value: unknown, request: FileEvidenceSearchRequest): FileEvidenceSearchResult {
-  requireEvidence(validFileEvidenceQuery(request.query)); uuid(request.projectId); integer(request.limit, 1, 20);
+  requireEvidence(validFileEvidenceQuery(request.query)); uuid(request.projectId); integer(request.limit, 1, 20); requireEvidence(validEvidenceDates(request.recordedDates));
   const v = object(value, ["projectId", "lifecycleGeneration", "matches", "hasMore", "omissions", "executionAvailable"]);
   requireEvidence(v.projectId === request.projectId && v.executionAvailable === false);
   if (request.requestId !== null) uuid(request.requestId); if (request.phase !== null) phase(request.phase);
   const matches = array(v.matches, request.limit).map(observation), seen = new Set<string>(); let previous = Number.MAX_SAFE_INTEGER;
   for (const row of matches) {
+    requireEvidence(evidenceDateMatches(row.recordedAt, request.recordedDates));
     const key = fileEvidenceKey(row.reference);
     requireEvidence(row.reference.projectId === request.projectId && (request.requestId === null || row.reference.requestId === request.requestId) && (request.phase === null || row.phase === request.phase) && !seen.has(key) && row.reference.eventSequence < previous);
     seen.add(key); previous = row.reference.eventSequence;

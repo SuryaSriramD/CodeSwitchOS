@@ -1,0 +1,19 @@
+{
+  "status": "source integrated; native qualification pending",
+  "sourceReviews": {
+    "startupJoinRecovery": "Storage source review clear; real join result survives metadata contention; TLS fixture preserves3s bound",
+    "evidenceDates": "Connections source review clear; UTC filters before ranking and after original authentication",
+    "canonicalCompatibility": "Connections source review clear; V3 exact binaries and keyed backup checks",
+    "inventoryFixtures": "Storage source review clear; exact original companion counts and reference identities preserved"
+  },
+  "validation": {
+    "compositeUI": "275tests/15files+TypeScript passed in isolated composite copy; not root candidate qualification",
+    "canonicalPackaging": "11 parser tests passed in isolated edited scripts; native tests not run"
+  },
+  "open": [
+    "Native111 source failures require focused regressions",
+    "Original full-run Stop failure not reproduced in unchanged isolated113; not fixed",
+    "Genuine endpoint containment remains unavailable",
+    "New source not installed or release-qualified"
+  ]
+}

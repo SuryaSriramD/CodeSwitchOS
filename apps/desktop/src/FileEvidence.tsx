@@ -1,3 +1,4 @@
+import { validEvidenceDates } from "./evidence-search-dates";
 import { useEffect, useRef, useState } from "react";
 import type { FileEvidenceApi, FileEvidenceObservation, FileEvidencePhase, FileEvidenceReadResult, FileEvidenceSearchResult } from "@codeswitchos/shared";
 import { historyOwner } from "./project-history-owner";
@@ -12,6 +13,9 @@ export function FileEvidence({ api, snapshot, onSelect }: { api: Api; snapshot: 
 }
 function Content({ api, projectId, onSelect }: { api: Api; projectId: string; onSelect?: (value: FileEvidenceReadResult) => void }) {
   const [query, setQuery] = useState(""), [phase, setPhase] = useState<FileEvidencePhase | "">("");
+  const [fromDate, setFromDate] = useState(""), [throughDate, setThroughDate] = useState("");
+  const recordedDates = fromDate || throughDate ? { from: fromDate || null, through: throughDate || null } : undefined;
+  const datesValid = validEvidenceDates(recordedDates);
   const [search, setSearch] = useState<FileEvidenceSearchResult | null>(null), [exact, setExact] = useState<FileEvidenceReadResult | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(false);
   const epoch = useRef(0), active = useRef(true), pending = useRef(false), native = api.transport === "native";
@@ -26,8 +30,8 @@ function Content({ api, projectId, onSelect }: { api: Api; projectId: string; on
     finally { if (current(ticket)) { pending.current = false; setBusy(false); } }
   }
   async function find() {
-    if (!validFileEvidenceQuery(query) || !api.searchFileEvidence) return;
-    const request = { projectId, query, requestId: null, phase: phase || null, limit: 20 };
+    if (!datesValid || !validFileEvidenceQuery(query) || !api.searchFileEvidence) return;
+    const request = { projectId, query, requestId: null, phase: phase || null, limit: 20, ...(recordedDates ? { recordedDates } : {}) };
     await run(async ticket => {
       setSearch(null); const raw = await api.searchFileEvidence!(request);
       if (current(ticket)) setSearch(validateFileEvidenceSearch(raw, request));
@@ -48,7 +52,12 @@ function Content({ api, projectId, onSelect }: { api: Api; projectId: string; on
     <form onSubmit={event => { event.preventDefault(); void find(); }}>
       <label>Search saved file operations<input aria-label="Search saved file operations" value={query} maxLength={1024} disabled={!native} onChange={event => { changed(); setQuery(event.target.value); }} /></label>
       <label>Recorded state<select aria-label="Saved file operation state" value={phase} disabled={!native} onChange={event => { changed(); setPhase(event.target.value as FileEvidencePhase | ""); }}><option value="">All states</option>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <button type="submit" className="button secondary" disabled={!native || busy || !validFileEvidenceQuery(query)}>Search file evidence</button>
+      <fieldset><legend>Saved file recording dates (UTC)</legend>
+        <label>From<input type="date" aria-label="Saved file from date" value={fromDate} disabled={!native} onChange={event => { changed(); setFromDate(event.target.value); }} /></label>
+        <label>Through<input type="date" aria-label="Saved file through date" value={throughDate} disabled={!native} onChange={event => { changed(); setThroughDate(event.target.value); }} /></label>
+      </fieldset>
+      {!datesValid && <p role="alert">Choose valid UTC dates with the start no later than the end.</p>}
+      <button type="submit" className="button secondary" disabled={!native || busy || !datesValid || !validFileEvidenceQuery(query)}>Search file evidence</button>
     </form>
     {busy && <p role="status">Reading saved file evidence…</p>}
     {error && <p role="alert">Saved file evidence could not be verified. Search again to check access and the original record.</p>}

@@ -9,6 +9,7 @@ pub enum NativeProcessEventRole {
 }
 #[derive(Clone, Debug, Default)]
 pub struct NativeProcessEventSearchScope {
+    pub recorded_dates: Option<EvidenceSearchDates>,
     pub process_run_id: Option<String>,
     pub role: Option<NativeProcessEventRole>,
 }
@@ -30,6 +31,8 @@ impl Store {
         if let Some(run) = &scope.process_run_id {
             validate_id(run)?;
         }
+        let dates = scope.recorded_dates.as_ref().cloned().unwrap_or_default();
+        dates.validate()?;
         let literal = query
             .split_whitespace()
             .map(|word| format!("\"{}\"", word.replace('"', "\"\"")))
@@ -60,6 +63,8 @@ impl Store {
                     AND json_extract(d.ownership_json,'$.application')=0
                     AND json_array_length(d.ownership_json,'$.projects')=1
                     AND json_extract(d.ownership_json,'$.projects[0]')=?2
+                    AND (?6 IS NULL OR date(substr(e.recorded_at,1,19) || CASE WHEN substr(e.recorded_at,-1)='Z' THEN 'Z' ELSE substr(e.recorded_at,-6) END) >= ?6)
+                    AND (?7 IS NULL OR date(substr(e.recorded_at,1,19) || CASE WHEN substr(e.recorded_at,-1)='Z' THEN 'Z' ELSE substr(e.recorded_at,-6) END) <= ?7)
                 ORDER BY score,e.sequence DESC LIMIT ?5
             )
             SELECT e.sequence,e.event_id,e.project_id,e.kind,e.payload_json,e.recorded_at
@@ -67,7 +72,15 @@ impl Store {
             ORDER BY ranked.score,e.sequence DESC",
         )?;
         let rows = statement.query_map(
-            params![literal, project_id, scope.process_run_id, role, limit],
+            params![
+                literal,
+                project_id,
+                scope.process_run_id,
+                role,
+                limit,
+                dates.from,
+                dates.through
+            ],
             event_row,
         )?;
         rows.collect::<std::result::Result<Vec<_>, _>>()
@@ -200,6 +213,7 @@ mod tests {
             );
         }
         let scope = NativeProcessEventSearchScope {
+            recorded_dates: None,
             process_run_id: Some(run),
             role: Some(NativeProcessEventRole::Observation),
         };
@@ -268,5 +282,69 @@ mod tests {
             )
             .unwrap()
             .is_empty());
+    }
+    #[test]
+    fn utc_recording_dates_filter_candidates_before_top_one_ranking() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::open(dir.path().join("dated.db"), &[75; 32]).unwrap();
+        let project = Uuid::new_v4().to_string();
+        let run = Uuid::new_v4().to_string();
+        let first = append(
+            &store,
+            &project,
+            "nativeProcessEvidence",
+            batch(
+                &project,
+                &run,
+                NativeProcessEventRole::Observation,
+                "needle with many unrelated terms",
+            ),
+            Some(&project),
+        );
+        let decoy = append(
+            &store,
+            &project,
+            "nativeProcessEvidence",
+            batch(
+                &project,
+                &run,
+                NativeProcessEventRole::Observation,
+                "needle",
+            ),
+            Some(&project),
+        );
+        // Candidate-only timestamp fixtures are never authenticated originals.
+        store
+            .lock()
+            .unwrap()
+            .execute(
+                "UPDATE events SET recorded_at='2026-10-12T23:59:59.999999999Z' WHERE sequence=?1",
+                [first],
+            )
+            .unwrap();
+        store
+            .lock()
+            .unwrap()
+            .execute(
+                "UPDATE events SET recorded_at='2026-10-13T00:00:00Z' WHERE sequence=?1",
+                [decoy],
+            )
+            .unwrap();
+        let mut scope = NativeProcessEventSearchScope {
+            recorded_dates: Some(EvidenceSearchDates {
+                from: Some("2026-10-12".into()),
+                through: Some("2026-10-12".into()),
+            }),
+            ..Default::default()
+        };
+        let found = store
+            .search_native_process_events(&project, "needle", &scope, 1)
+            .unwrap();
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].sequence, first);
+        scope.recorded_dates.as_mut().unwrap().from = Some("2026-02-29".into());
+        assert!(store
+            .search_native_process_events(&project, "needle", &scope, 1)
+            .is_err());
     }
 }

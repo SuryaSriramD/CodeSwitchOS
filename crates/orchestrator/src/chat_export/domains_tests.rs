@@ -276,6 +276,7 @@ fn changed_original_native_command_refuses_preview_and_never_uses_latest_head() 
     let original = file(&f, "frozen-original.txt");
     file(&f, "later-original.txt");
     let query = crate::file_operations::evidence::FileEvidenceSearchRequest {
+        recorded_dates: None,
         project_id: f.project,
         query: "frozen-original".into(),
         request_id: Some(original),

@@ -18,6 +18,7 @@ export type { ExternalCredentialSetupApi, ExternalCredentialSetupView, ExternalC
 export * from "./checkpoint-search";
 import type { CheckpointSearchApi } from "./checkpoint-search";
 export * from "./file-evidence";
+export * from "./evidence-search-dates";
 import type { FileEvidenceApi } from "./file-evidence";
 export * from "./native-process-evidence";
 export * from "./native-check-evidence";

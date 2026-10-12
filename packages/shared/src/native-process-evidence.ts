@@ -1,3 +1,4 @@
+import type { EvidenceSearchDates } from "./evidence-search-dates";
 import type { WorkingCopyBinding } from "./working-copy";
 
 /** Retained native process evidence never grants execution authority. */
@@ -56,6 +57,7 @@ export interface NativeProcessEvidenceRef {
   projectSequence: number; revision: number; eventId: string | null; requestDigest: string;
 }
 export interface NativeProcessEvidenceSearchRequest {
+  recordedDates?: EvidenceSearchDates;
   projectId: string; query: string; processRunId: string | null;
   role: NativeProcessEvidenceRole | null; limit: number;
 }

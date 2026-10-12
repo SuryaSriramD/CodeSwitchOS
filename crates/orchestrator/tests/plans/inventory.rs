@@ -370,6 +370,7 @@ fn ignored_reply_and_actual_store_reopen_recover_one_original_receipt_and_invent
 #[test]
 fn legacy_exact_retry_is_unchanged_unmapped_then_only_new_mutation_gets_ownership() {
     let f = Fixture::new();
+    let initial_inventory_commits = inventory(&f, f.project).inventory_commit_records;
     let old = legacy_register(&f);
     let saved = f
         .store
@@ -377,7 +378,12 @@ fn legacy_exact_retry_is_unchanged_unmapped_then_only_new_mutation_gets_ownershi
         .unwrap()
         .unwrap();
     let before = inventory(&f, f.project);
-    assert_eq!(before.inventory_commit_records, 0);
+    // This unowned original still adds its two application-owned continuity
+    // records (footprint and receipt). It adds no plan ownership receipt.
+    assert_eq!(
+        before.inventory_commit_records,
+        initial_inventory_commits + 2
+    );
     let receipt = f.registry().execute(&f.session, &old).unwrap();
     assert!(receipt.duplicate);
     assert_eq!(inventory(&f, f.project), before);
@@ -468,6 +474,7 @@ fn valid_shaped_relabel_and_rollback_cannot_become_new_owned_plan_history() {
 fn missing_original_plan_receipt_and_mismatched_event_project_are_not_blessed() {
     for missing in [true, false] {
         let f = Fixture::new();
+        let initial_inventory_commits = inventory(&f, f.project).inventory_commit_records;
         let old = f.register_command();
         let (value, mut event) = old_register_value(&f, &old);
         if missing {
@@ -490,12 +497,16 @@ fn missing_original_plan_receipt_and_mismatched_event_project_are_not_blessed() 
             .execute(&f.session, &f.command(1, PlanOperation::Stop))
             .is_err());
         assert_eq!(inventory(&f, f.project), before);
-        assert_eq!(before.inventory_commit_records, 0);
+        assert_eq!(
+            before.inventory_commit_records,
+            initial_inventory_commits + 2
+        );
     }
 }
 #[test]
 fn simultaneous_duplicate_registration_has_one_ownership_commit_and_immutable_event() {
     let f = Fixture::new();
+    let initial_inventory_commits = inventory(&f, f.project).inventory_commit_records;
     let command = f.register_command();
     let barrier = Arc::new(Barrier::new(3));
     let handles: Vec<_> = (0..2)
@@ -517,7 +528,12 @@ fn simultaneous_duplicate_registration_has_one_ownership_commit_and_immutable_ev
     let receipts: Vec<_> = handles.into_iter().map(|h| h.join().unwrap()).collect();
     assert_eq!(receipts[0].snapshot, receipts[1].snapshot);
     assert_eq!(receipts.iter().filter(|r| r.duplicate).count(), 1);
-    assert_eq!(inventory(&f, f.project).inventory_commit_records, 1);
+    // One original plan inventory commit plus its exact protected footprint
+    // and continuity receipt. The racing duplicate must add no record at all.
+    assert_eq!(
+        inventory(&f, f.project).inventory_commit_records,
+        initial_inventory_commits + 3
+    );
     assert_eq!(
         f.store.replay(&f.project.to_string(), 0, 10).unwrap().len(),
         1

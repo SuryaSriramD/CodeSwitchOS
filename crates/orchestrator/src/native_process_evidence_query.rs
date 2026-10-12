@@ -22,6 +22,7 @@ pub enum NativeProcessEvidenceRole {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct NativeProcessEvidenceSearchRequest {
+    pub recorded_dates: Option<codeswitch_storage::EvidenceSearchDates>,
     pub project_id: Uuid,
     pub query: String,
     pub process_run_id: Option<Uuid>,
@@ -99,6 +100,7 @@ impl CoordinatorService {
         let _gate = self.store.dispatch_guard().map_err(persist)?;
         let scope = access::read(self, session, request.project_id)?;
         let query_scope = NativeProcessEventSearchScope {
+            recorded_dates: request.recorded_dates.clone(),
             process_run_id: request.process_run_id.map(|id| id.to_string()),
             role: request.role.map(|role| match role {
                 NativeProcessEvidenceRole::Intent => NativeProcessEventRole::Intent,
@@ -125,6 +127,13 @@ impl CoordinatorService {
             )?
             .ok_or_else(|| invalid("Original process search evidence is unavailable."))?;
             let role = role_of(&batch)?;
+            if let Some(dates) = &request.recorded_dates {
+                if !dates.contains(&original.recorded_at).map_err(persist)? {
+                    return Err(invalid(
+                        "Process recording date escaped the selected UTC dates.",
+                    ));
+                }
+            }
             if original != row
                 || serde_json::to_value(&batch).map_err(persist)? != row.payload
                 || request

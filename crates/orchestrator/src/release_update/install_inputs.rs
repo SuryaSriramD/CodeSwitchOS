@@ -18,6 +18,7 @@ pub enum InstallInputCompatibilityBlocker {
     JournalFormatUnsupported,
     IndexFormatMismatch,
     RequestClaimFormatUnsupported,
+    CanonicalChatEvidenceFormatUnsupported,
     MigrationFreezeUnsupported,
     ActivationCapabilityUnavailable,
     ManagedRecoveryCoverageUnproven,
@@ -38,6 +39,8 @@ pub struct InstallInputObservation {
     pub backup_indexed_record_format: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub backup_request_claim_archive_format: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub backup_canonical_chat_evidence_format: Option<i64>,
     pub backup_activation_authenticated: bool,
     pub backup_migration_frozen: bool,
     pub previous_capabilities: Option<BundleCompatibilityObservation>,
@@ -79,6 +82,7 @@ struct BackupFormats<'a> {
     journal: i64,
     indexed: Option<i64>,
     request_claims: Option<i64>,
+    canonical_chat_evidence: Option<i64>,
     activated: bool,
     frozen: bool,
 }
@@ -147,6 +151,20 @@ fn blockers(
         {
             out.insert(RequestClaimFormatUnsupported);
         }
+        // The marker was introduced in schema 5. A missing marker or an older
+        // binary's absent capability is not permission to open newer evidence.
+        if (source >= 5 || backup.canonical_chat_evidence.is_some())
+            && !backup
+                .canonical_chat_evidence
+                .and_then(|format| u32::try_from(format).ok())
+                .is_some_and(|format| {
+                    caps.recognized_canonical_chat_evidence_formats
+                        .as_ref()
+                        .is_some_and(|formats| formats.contains(&format))
+                })
+        {
+            out.insert(CanonicalChatEvidenceFormatUnsupported);
+        }
         if u32::try_from(backup.journal).is_err()
             || !caps
                 .recognized_journal_formats
@@ -205,6 +223,7 @@ fn inspect(
         journal: backup.journal_format(),
         indexed: backup.indexed_record_format(),
         request_claims: backup.request_claim_archive_format(),
+        canonical_chat_evidence: backup.canonical_chat_evidence_format(),
         activated: backup.archive_activation_authenticated(),
         frozen: backup.archive_migration_frozen(),
     };
@@ -226,6 +245,7 @@ fn inspect(
         backup_journal_format: formats.journal,
         backup_indexed_record_format: formats.indexed,
         backup_request_claim_archive_format: formats.request_claims,
+        backup_canonical_chat_evidence_format: formats.canonical_chat_evidence,
         backup_activation_authenticated: formats.activated,
         backup_migration_frozen: formats.frozen,
         previous_capabilities: previous_caps,

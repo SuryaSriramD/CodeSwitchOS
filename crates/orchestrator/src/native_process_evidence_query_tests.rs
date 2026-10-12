@@ -64,6 +64,7 @@ impl Fixture {
     }
     fn query(&self) -> NativeProcessEvidenceSearchRequest {
         NativeProcessEvidenceSearchRequest {
+            recorded_dates: None,
             project_id: self.request.project_id,
             query: "needle".into(),
             process_run_id: None,

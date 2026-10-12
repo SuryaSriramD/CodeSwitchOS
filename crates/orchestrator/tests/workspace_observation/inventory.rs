@@ -393,6 +393,8 @@ fn exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills
             references
         };
         let before_references = references();
+        let continuity_key = "execution.continuity.head.v1";
+        let before_continuity = f.store.load_projection(continuity_key).unwrap().unwrap();
         let mut observation_rows = triple(&f, &intent(&c), &format!("observe-intent-{}", id(&c)));
         observation_rows.extend(triple(&f, &expected(&c), &stage_id(&c)));
         observation_rows.extend(triple(&f, &head(&c), &receipt_id(&c)));
@@ -420,9 +422,40 @@ fn exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills
         assert_eq!(r.record.tree_digest, stage.record().tree_digest);
         let after = view(&f);
         // The first ACK settles the original read-only lifecycle exactly once.
-        // It must not backfill or mutate any observation or inventory attribution.
+        // Its protected footprint and mutable continuity head are required;
+        // every preexisting observation and ownership attribution is unchanged.
+        let after_continuity = f.store.load_projection(continuity_key).unwrap().unwrap();
+        assert_eq!(after_continuity.revision, before_continuity.revision + 1);
+        assert_eq!(
+            after_continuity.value["original"]["primaryKey"],
+            format!(
+                "workspace.lifecycle-operation.v1.{}",
+                operation.operation_id
+            )
+        );
+        let operation_identity = serde_json::to_value(&operation).unwrap();
+        assert_eq!(
+            after_continuity.value["original"]["commandId"],
+            format!(
+                "lifecycle-{}-{}-Settled",
+                operation.operation_id,
+                operation_identity["claimId"].as_str().unwrap()
+            )
+        );
         for row in &before.records {
-            if row.ownership.is_some() || observation_rows.contains(&(row.kind, row.id.clone())) {
+            if row.kind == InventoryRecordKind::Projection && row.id == continuity_key {
+                let updated = after
+                    .records
+                    .iter()
+                    .find(|candidate| candidate.kind == row.kind && candidate.id == row.id)
+                    .unwrap();
+                assert_eq!(row.disposition, InventoryDisposition::Application);
+                assert_eq!(updated.disposition, row.disposition);
+                assert_eq!(updated.ownership, row.ownership);
+                assert_ne!(updated.content_hash, row.content_hash);
+            } else if row.ownership.is_some()
+                || observation_rows.contains(&(row.kind, row.id.clone()))
+            {
                 assert_eq!(
                     after
                         .records
@@ -436,7 +469,7 @@ fn exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills
         assert_eq!(references(), before_references);
         assert_eq!(
             after.inventory_commit_records,
-            before.inventory_commit_records
+            before.inventory_commit_records + 2
         );
         assert_eq!(after.stale_records, before.stale_records);
         assert_eq!(

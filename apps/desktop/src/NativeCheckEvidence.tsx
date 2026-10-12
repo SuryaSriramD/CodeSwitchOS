@@ -1,3 +1,4 @@
+import { validEvidenceDates } from "./evidence-search-dates";
 import { useEffect, useRef, useState } from "react";
 import type { NativeCheckEvidenceApi, NativeCheckEvidenceReadResult, NativeCheckOutcome, NativeCheckEvidenceSearchHit, NativeCheckEvidenceSearchResult } from "@codeswitchos/shared";
 import { historyOwner } from "./project-history-owner";
@@ -17,6 +18,9 @@ export function NativeCheckEvidence({ api, snapshot, onSelect }: { api: Api; sna
 function CheckEvidenceContent({ api, projectId, onSelect }: { api: Api; projectId: string; onSelect?: (value: NativeCheckEvidenceReadResult) => void }) {
   const [query, setQuery] = useState("");
   const [outcome, setOutcome] = useState<NativeCheckOutcome | "">("");
+  const [fromDate, setFromDate] = useState(""), [throughDate, setThroughDate] = useState("");
+  const recordedDates = fromDate || throughDate ? { from: fromDate || null, through: throughDate || null } : undefined;
+  const datesValid = validEvidenceDates(recordedDates);
   const [search, setSearch] = useState<NativeCheckEvidenceSearchResult | null>(null);
   const [exact, setExact] = useState<NativeCheckEvidenceReadResult | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(false);
@@ -35,8 +39,8 @@ function CheckEvidenceContent({ api, projectId, onSelect }: { api: Api; projectI
     finally { if (current(ticket)) { pending.current = false; setBusy(false); } }
   }
   async function find() {
-    if (!validNativeCheckQuery(query) || !api.searchNativeCheckEvidence) return;
-    const request = { projectId, query, batchId: null, outcome: outcome || null, limit: 20 };
+    if (!datesValid || !validNativeCheckQuery(query) || !api.searchNativeCheckEvidence) return;
+    const request = { projectId, query, batchId: null, outcome: outcome || null, limit: 20, ...(recordedDates ? { recordedDates } : {}) };
     await run(async ticket => {
       setSearch(null);
       const raw = await api.searchNativeCheckEvidence!(request);
@@ -63,7 +67,12 @@ function CheckEvidenceContent({ api, projectId, onSelect }: { api: Api; projectI
     <form onSubmit={event => { event.preventDefault(); void find(); }}>
       <label>Search saved checks<input aria-label="Search saved checks" value={query} maxLength={1024} disabled={!native} onChange={event => { changed(); setQuery(event.target.value); }} /></label>
       <label>Outcome<select aria-label="Saved check outcome" value={outcome} disabled={!native} onChange={event => { changed(); setOutcome(event.target.value as NativeCheckOutcome | ""); }}><option value="">All outcomes</option>{Object.entries(outcomeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <button className="button secondary" type="submit" disabled={!native || busy || !validNativeCheckQuery(query)}>Search check evidence</button>
+      <fieldset><legend>Saved check recording dates (UTC)</legend>
+        <label>From<input type="date" aria-label="Saved check from date" value={fromDate} disabled={!native} onChange={event => { changed(); setFromDate(event.target.value); }} /></label>
+        <label>Through<input type="date" aria-label="Saved check through date" value={throughDate} disabled={!native} onChange={event => { changed(); setThroughDate(event.target.value); }} /></label>
+      </fieldset>
+      {!datesValid && <p role="alert">Choose valid UTC dates with the start no later than the end.</p>}
+      <button className="button secondary" type="submit" disabled={!native || busy || !datesValid || !validNativeCheckQuery(query)}>Search check evidence</button>
     </form>
     {busy && <p role="status">Reading saved check evidence…</p>}{error && <p role="alert">{unavailable}</p>}
     {search && <>{search.omissions.map((note, i) => <p key={i}>{note}</p>)}<p>{search.matches.length} matching records.{search.hasMore && " More matches exist; refine the search to see other records."}</p><ul>{search.matches.map(hit => <li key={nativeCheckEvidenceKey(hit.reference)}>
