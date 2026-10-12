@@ -1,0 +1,87 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.55s
+Private runner staged: ed5e9b2ca8b979b8ed931bd7829a1dab58bc8f6b46ee32c345590ec60833d63d
+   Compiling syn v2.0.119
+   Compiling synstructure v0.13.2
+   Compiling zerofrom-derive v0.1.7
+   Compiling yoke-derive v0.8.2
+    Checking zerofrom v0.1.8
+    Checking yoke v0.8.3
+    Checking zerovec v0.11.8
+    Checking tinystr v0.8.4
+    Checking icu_locale_core v2.3.0
+    Checking potential_utf v0.1.6
+    Checking zerotrie v0.2.5
+    Checking icu_collections v2.3.0
+    Checking icu_provider v2.3.1
+    Checking icu_normalizer v2.3.0
+    Checking icu_properties v2.3.0
+    Checking idna_adapter v1.2.2
+    Checking idna v1.1.0
+    Checking futures-sink v0.3.34
+    Checking url v2.5.8
+   Compiling tokio-macros v2.7.2
+    Checking indexmap v2.14.2
+    Checking tokio v1.53.1
+    Checking futures-channel v0.3.34
+   Compiling futures-macro v0.3.34
+    Checking futures-io v0.3.34
+    Checking futures-task v0.3.34
+    Checking slab v0.4.12
+    Checking futures-util v0.3.34
+    Checking plist v1.10.1
+   Compiling tracing-attributes v0.1.31
+    Checking tracing v0.1.44
+    Checking hyper v1.11.1
+    Checking tower v0.5.3
+    Checking hyper-util v0.1.20
+    Checking git2 v0.20.4
+    Checking tokio-rustls v0.26.6
+    Checking futures-executor v0.3.34
+   Compiling rmcp v3.5.0
+    Checking futures v0.3.34
+    Checking hyper-rustls v0.27.10
+    Checking tower-http v0.6.11
+    Checking sse-stream v0.2.4
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+error: this `if` statement can be collapsed
+   --> crates/storage/src/ordinary_archive_census_publication.rs:664:9
+    |
+664 | /         if c.query_row(
+665 | |             "SELECT EXISTS(SELECT 1 FROM commands WHERE command_id=?1)",
+666 | |             [&candidate],
+667 | |             |r| r.get::<_, bool>(0),
+...   |
+672 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#collapsible_if
+    = note: `-D clippy::collapsible-if` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::collapsible_if)]`
+help: collapse nested if block
+    |
+668 ~         )?
+669 ~             && name.replace(candidate).is_some() {
+670 |                 return Err(Error::IntegrityFailed);
+671 ~             }
+    |
+
+error: could not compile `codeswitch-storage` (lib) due to 1 previous error

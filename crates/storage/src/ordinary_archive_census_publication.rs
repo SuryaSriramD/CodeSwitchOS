@@ -665,10 +665,9 @@ pub(in crate::ordinary_archive) fn other_child(
             "SELECT EXISTS(SELECT 1 FROM commands WHERE command_id=?1)",
             [&candidate],
             |r| r.get::<_, bool>(0),
-        )? {
-            if name.replace(candidate).is_some() {
-                return Err(Error::IntegrityFailed);
-            }
+        )? && name.replace(candidate).is_some()
+        {
+            return Err(Error::IntegrityFailed);
         }
     }
     let Some(name) = name else {

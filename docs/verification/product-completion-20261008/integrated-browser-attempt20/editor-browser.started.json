@@ -1,0 +1,21 @@
+{
+  "name": "editor-browser",
+  "command": [
+    "pnpm",
+    "test:editor-browser"
+  ],
+  "scope": "Source browser extension fixtures; installed Tauri assets are separate",
+  "startedAt": "2026-10-12T10:29:21.507Z",
+  "host": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "osRelease": "27.0.0",
+    "loadAverage": [
+      2.9345703125,
+      3.40283203125,
+      3.54345703125
+    ],
+    "freeMemoryBytes": 455507968,
+    "totalMemoryBytes": 25769803776
+  }
+}
