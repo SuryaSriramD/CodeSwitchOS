@@ -1,5 +1,5 @@
 import type { GithubIssueTaskApi } from "./github-issue-task";
-export type { GithubIssueTaskApi, GithubIssueTaskSelection, GithubIssueTaskView, GithubIssueTaskResult } from "./github-issue-task";
+export type { GithubIssueTaskApi, GithubIssueTaskSelection, GithubIssueTaskView, GithubIssueTaskResult, GithubIssueTaskPage } from "./github-issue-task";
 import type { GithubPublicationWorkflowApi } from "./github-publication-workflow";
 export * from "./github-publication-workflow";
 import type { GithubPublicationConsentApi } from "./github-publication-consent";

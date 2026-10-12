@@ -604,3 +604,81 @@ impl CoordinatorService {
         Ok(publish(record.view))
     }
 }
+
+/// Bounded historical metadata. A missing catalogue row is an omission, never
+/// proof that a task or physical copy did not exist.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IssueTaskPage {
+    pub tasks: Vec<IssueTaskView>,
+    pub after: Option<String>,
+    pub upper_bound: Option<String>,
+    pub has_more: bool,
+}
+pub(super) fn validate_page(
+    project: Uuid,
+    after: Option<&str>,
+    upper: Option<&str>,
+    limit: usize,
+) -> Result<()> {
+    let prefix = format!("project.github.issue-task.v1.{project}.");
+    if project.is_nil()
+        || !(1..=8).contains(&limit)
+        || after.into_iter().chain(upper).any(|key| {
+            key.len() != prefix.len() + 36
+                || key
+                    .strip_prefix(&prefix)
+                    .and_then(|id| Uuid::parse_str(id).ok())
+                    .is_none_or(|id| id.is_nil())
+        })
+        || after.zip(upper).is_some_and(|(a, b)| a > b)
+    {
+        return Err(unavailable());
+    }
+    Ok(())
+}
+pub(super) fn read_page(
+    service: &CoordinatorService,
+    gate: &DispatchGuard<'_>,
+    project: Uuid,
+    after: Option<&str>,
+    upper: Option<&str>,
+    limit: usize,
+) -> Result<IssueTaskPage> {
+    validate_page(project, after, upper, limit)?;
+    let prefix = format!("project.github.issue-task.v1.{project}.");
+    let selected = service
+        .store
+        .command_projection_keys_page(&prefix, after, upper, limit)
+        .map_err(persistence)?;
+    let lifecycle = active_project_fence(&service.store, project)?;
+    let mut tasks = Vec::with_capacity(selected.keys.len());
+    for key in &selected.keys {
+        let original = key
+            .strip_prefix(&prefix)
+            .and_then(|s| Uuid::parse_str(s).ok())
+            .ok_or_else(unavailable)?;
+        let head = service
+            .store
+            .authenticated_latest_projection(key)
+            .map_err(persistence)?
+            .ok_or_else(unavailable)?;
+        let record: Record =
+            serde_json::from_value(head.projection.clone()).map_err(persistence)?;
+        let exact = read_record(service, gate, project, original, record.view.revision)?;
+        if head.command_id != command(original, exact.view.revision)
+            || head.result.revision != exact.view.revision
+            || head.projection != value(&exact)?
+            || exact.lifecycle_generation != lifecycle.generation
+        {
+            return Err(unavailable());
+        }
+        tasks.push(exact.view);
+    }
+    Ok(IssueTaskPage {
+        tasks,
+        after: selected.keys.last().cloned(),
+        upper_bound: selected.upper_bound,
+        has_more: selected.has_more,
+    })
+}

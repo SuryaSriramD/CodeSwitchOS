@@ -22,6 +22,17 @@ pub enum HistoryRequest {
         upper_bound: Option<String>,
         limit: usize,
     },
+    IssueTasks {
+        project: Uuid,
+        after: Option<String>,
+        upper_bound: Option<String>,
+        limit: usize,
+    },
+    IssueTask {
+        project: Uuid,
+        original: Uuid,
+        revision: u64,
+    },
     Action {
         project: Uuid,
         original: Uuid,
@@ -45,6 +56,8 @@ impl HistoryRequest {
     pub fn project(&self) -> Uuid {
         match self {
             Self::Page { project, .. }
+            | Self::IssueTasks { project, .. }
+            | Self::IssueTask { project, .. }
             | Self::Action { project, .. }
             | Self::Publication { project, .. }
             | Self::PublicationWorkflow { project, .. }
@@ -56,6 +69,22 @@ impl HistoryRequest {
             return Err(unavailable());
         }
         match self {
+            Self::IssueTasks {
+                project,
+                after,
+                upper_bound,
+                limit,
+            } => {
+                super::issue_task::validate_page(
+                    *project,
+                    after.as_deref(),
+                    upper_bound.as_deref(),
+                    *limit,
+                )?;
+            }
+            Self::IssueTask { revision, .. } if !(1..=2).contains(revision) => {
+                return Err(unavailable())
+            }
             Self::Page {
                 project,
                 after,
@@ -75,7 +104,8 @@ impl HistoryRequest {
                     return Err(unavailable());
                 }
             }
-            Self::Action { original, .. }
+            Self::IssueTask { original, .. }
+            | Self::Action { original, .. }
             | Self::Publication { original, .. }
             | Self::PublicationWorkflow { original, .. }
             | Self::PublicationChecks { original, .. }
@@ -115,6 +145,13 @@ pub struct ActionEvidence {
 #[derive(Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum HistoryValue {
+    IssueTask {
+        task: Box<super::issue_task::IssueTaskView>,
+    },
+    IssueTasks {
+        project: Uuid,
+        page: super::issue_task::IssueTaskPage,
+    },
     Page {
         project: Uuid,
         page: HistoryPage,
@@ -178,6 +215,24 @@ impl CoordinatorService {
         publish: impl FnOnce(HistoryValue) -> T,
     ) -> Result<T> {
         request.validate()?;
+        if let HistoryRequest::IssueTask {
+            project,
+            original,
+            revision,
+        } = request
+        {
+            return self.publish_github_issue_task_record(
+                core,
+                *project,
+                *original,
+                *revision,
+                |task| {
+                    publish(HistoryValue::IssueTask {
+                        task: Box::new(task),
+                    })
+                },
+            );
+        }
         if let HistoryRequest::PublicationWorkflow {
             project,
             original,
@@ -211,7 +266,24 @@ impl CoordinatorService {
             failure: record.failure,
         };
         let value = match request {
-            HistoryRequest::PublicationChecks { .. }
+            HistoryRequest::IssueTasks {
+                after,
+                upper_bound,
+                limit,
+                ..
+            } => HistoryValue::IssueTasks {
+                project,
+                page: super::issue_task::read_page(
+                    self,
+                    &gate,
+                    project,
+                    after.as_deref(),
+                    upper_bound.as_deref(),
+                    *limit,
+                )?,
+            },
+            HistoryRequest::IssueTask { .. }
+            | HistoryRequest::PublicationChecks { .. }
             | HistoryRequest::PublicationWorkflow { .. } => return Err(unavailable()),
             HistoryRequest::Page {
                 after,

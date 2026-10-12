@@ -26,6 +26,13 @@ export function ExternalHistory({ api, browser }: { api: CoordinatorApi; browser
       </li>)}</ol>}
       <button className="button secondary" disabled={!available || owner.pending || !page.hasMore} onClick={() => { void owner.select({ kind: "page", project: project.id, after: page.after, upperBound: page.upperBound, limit: 32 }); }}>Next history page</button>
     </>}
+    {project && <section aria-label="Saved local issue tasks"><h4>Local issue task records</h4>
+      <p>Inspect saved task and copy outcomes after restart. These records cannot resume a provider, recreate a copy, or authorize publication. Missing rows do not prove an operation never ran.</p>
+      <button className="button secondary" disabled={!available || owner.pending} onClick={()=>{void owner.select({kind:"issueTasks",project:project.id,after:null,upperBound:null,limit:8});}}>Load saved issue tasks</button>
+      {owner.issueTasks && <><ol>{owner.issueTasks.tasks.map(task=><li key={task.original}><p>{task.title} · {task.phase === "prepared" ? "Copy preparation recorded" : "Copy intent recorded; completion uncertain"}</p><small>Task reference: {task.original}</small><button className="button secondary" disabled={!available || owner.pending} onClick={()=>{void owner.select({kind:"issueTask",project:project.id,original:task.original,revision:task.revision});}}>Inspect task record {task.original}</button></li>)}</ol>
+      <button className="button secondary" disabled={!available || owner.pending || !owner.issueTasks.hasMore} onClick={()=>{void owner.select({kind:"issueTasks",project:project.id,after:owner.issueTasks!.after,upperBound:owner.issueTasks!.upperBound,limit:8});}}>Next issue task page</button></>}
+      {owner.issueTask && <section aria-label="Original issue task record"><p>Issue #{owner.issueTask.issueNumber} · {owner.issueTask.owner}/{owner.issueTask.repository} · {owner.issueTask.provider}</p><p>{owner.issueTask.instructions}</p><dl><dt>Original source commit</dt><dd>{owner.issueTask.sourceCommit}</dd><dt>Recorded copy</dt><dd>{owner.issueTask.copyId}</dd><dt>Recorded revision</dt><dd>{owner.issueTask.revision}</dd></dl></section>}
+    </section>}
     {evidence && <section aria-label="Saved GitHub action evidence">
       <h4>Recorded {evidence.tool} action</h4><p>{labels[evidence.status.phase]}</p>
       <p>These are the original recorded request and response. A remote response is a service claim; it does not independently verify repository state.</p>

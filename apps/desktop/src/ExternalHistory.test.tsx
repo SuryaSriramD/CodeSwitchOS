@@ -61,3 +61,16 @@ describe("local GitHub history", () => {
   });
   it("has no native history behavior in browser mode", () => { const { api, native } = fixture(); render(<ExternalHistory api={api} browser />); expect(screen.getByRole("button", { name: "Load selected project history" })).toBeDisabled(); expect(native.prepare).not.toHaveBeenCalled(); });
 });
+
+it("discovers cold issue tasks and inspects exact records without recreating a copy", async () => {
+  const { api, native, user } = fixture(); render(<ExternalHistory api={api} browser={false} />);
+  await user.click(screen.getByRole("button", {name:"Load selected project history"})); await screen.findByText("Saved project");
+  const task = {original:action,project,revision:2 as const,phase:"prepared" as const,issueAction:original,issueNumber:17,owner:"org",repository:"repo",provider:"codex" as const,title:"Saved local task",instructions:"Retained original instructions",copyId:`agent:${action}`,baseline:"a".repeat(64),sourceCommit:"b".repeat(40),preparedCopy:{projectId:project,workingCopyId:`agent:${action}`,rootGeneration:"original-root"},baselineCommit:"c".repeat(40)};
+  const cursor=`project.github.issue-task.v1.${project}.${action}`;
+  vi.mocked(native.read).mockResolvedValue({kind:"issueTasks",project,page:{tasks:[task],after:cursor,upperBound:cursor,hasMore:false}});
+  await user.click(screen.getByRole("button",{name:"Load saved issue tasks"})); await screen.findByText("Saved local task · Copy preparation recorded");
+  vi.mocked(native.read).mockResolvedValue({kind:"issueTask",task});
+  await user.click(screen.getByRole("button",{name:`Inspect task record ${action}`})); await screen.findByText("Retained original instructions");
+  expect(native.prepare).toHaveBeenLastCalledWith({kind:"issueTask",project,original:action,revision:2});
+  expect(screen.queryByRole("button",{name:"Create isolated copy"})).toBeNull(); expect(api.githubIssueTasks).toBeNull();
+});
