@@ -16,19 +16,21 @@ export function LearningReviewQueue({ api, project }: { api: LearningApiOwner; p
       <button disabled={!project || !owner.canStart} onClick={() => project && owner.history(project)}>Load review queue</button>
       <button disabled={!project || !owner.canStart || !settings} onClick={() => project && settings && owner.toggle(project, settings)}>{settings?.enabled ? "Disable automatic reviews" : "Enable automatic reviews"}</button>
     </div>
-    {task && !task.acknowledged && <div role="status">
-      <p>Original request for {task.project.name}: {task.request.operation.kind === "history" ? "read queue" : task.request.operation.kind === "settings" ? "change review preference" : "cancel queued review"}.</p>
+    {task && (!task.acknowledged || task.error || task.view?.result?.kind !== "history") && <div role="status">
+      <p>Review request for {task.project.name}: {task.request.operation.kind === "history" ? "read queue" : task.request.operation.kind === "settings" ? "change review preference" : "cancel queued review"}.</p>
       {!sameProject(task.project) && <p>This request belongs to the original project. Its result is retained there.</p>}
       {task.error && <p role="alert">{task.error}</p>}
       {task.view?.stopped && <p>Stop was requested. A change that already completed remains recorded.</p>}
       {task.view?.joined && task.view.result && <p>{task.view.result.kind === "settings" ? `Review preference recorded: ${task.view.result.value.enabled ? "enabled" : "disabled"}.` : task.view.result.kind === "cancel" ? "Queued review cancelled." : "Queue snapshot loaded."}</p>}
       {task.view?.recoveryRequired && <p>The native owner remains unresolved. No replacement review is started.</p>}
-      <div className="learning-actions">
-        <button disabled={task.polling} onClick={() => owner.inspect()}>Inspect original request</button>
-        <button disabled={task.stopping || !!task.view?.joined} onClick={() => owner.stop()}>Stop review request</button>
-        <button disabled={task.submitting || task.polling || !!task.view?.joined} onClick={() => owner.recoverOriginal()}>Recover same request</button>
-        <button disabled={!task.view?.joined || task.view.recoveryRequired || task.acknowledging} onClick={() => owner.close()}>Close result</button>
-      </div>
+      {!task.acknowledged && <div className="learning-actions">
+        {!task.view?.joined && <button disabled={task.stopping} onClick={() => owner.stop()}>Stop review request</button>}
+        {task.error && !task.observing && <>
+          <button disabled={task.polling} onClick={() => owner.inspect()}>Inspect original request</button>
+          <button disabled={task.submitting || task.polling || !!task.view?.joined} onClick={() => owner.recoverOriginal()}>Recover same request</button>
+          {task.view?.joined && !task.view.recoveryRequired && <button disabled={task.acknowledging} onClick={() => owner.close()}>Acknowledge retained result</button>}
+        </>}
+      </div>}
     </div>}
     {page && <>
       <p>{settings ? `Automatic reviews are ${settings.enabled ? "enabled for future qualifying evidence" : "disabled"}.` : "Review settings are unavailable; learning remains disabled."} No review inference is active.</p>

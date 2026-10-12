@@ -63,7 +63,10 @@ describe("retained learning review controls", () => {
     expect(owner.page?.value.settings?.enabled).toBe(false);
   });
   it("refuses foreign project, changed publication and premature result replies", async () => {
-    const api = fixture(), owner = new ReviewOwner(api); owner.history(project); await idle(owner);
+    const api = fixture(), owner = new ReviewOwner(api), ack = deferred<void>();
+    vi.mocked(api.acknowledgeLearningReviewMetadata).mockReturnValue(ack.promise);
+    owner.history(project); await idle(owner);
+    await waitFor(() => expect(owner.task?.polling).toBe(false));
     const request = owner.task!.request;
     for (const invalid of [{ ...done(request), project: other.id }, { ...done(request), joined: false }, { ...done(request), requestId: other.id }, { ...done(request), result: { kind: "history", value: { ...page(), executionAvailable: true } } }]) expect(() => validateReviewView(invalid, request, project.id)).toThrow();
     vi.mocked(api.getLearningReviewMetadataStatus).mockResolvedValue(done(request)); owner.inspect();
@@ -80,7 +83,8 @@ describe("retained learning review controls", () => {
     const request = reviewOwner(api).task!.request;
     mounted.rerender(<LearningReviewQueue api={api} project={other}/>);
     await act(async () => wait.resolve(done(request)));
-    expect(screen.getByText(/This request belongs to the original project/)).toBeInTheDocument();
+    expect(reviewOwner(api).task?.project).toEqual(project);
+    await waitFor(() => expect(reviewOwner(api).task?.acknowledged).toBe(true));
     expect(screen.queryByText("Automatic reviews are disabled. No review inference is active.")).not.toBeInTheDocument();
     mounted.unmount(); render(<LearningReviewQueue api={api} project={project}/>);
     expect(screen.getByText("Automatic reviews are disabled. No review inference is active.")).toBeInTheDocument();
@@ -95,7 +99,6 @@ describe("retained learning review controls", () => {
     await screen.findByText("Recorded provider claim; no native verification.");
     expect(screen.getByText("Raw transcript unavailable.")).toBeInTheDocument();
     expect(screen.getByText("Restricted reviewer qualification pending.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Close result" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Next review page" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "Next review page" }));
     expect(vi.mocked(api.submitLearningReviewMetadata).mock.calls[1][0].operation).toEqual({ kind: "history", request: { project: project.id, after: 1, upperBound: 2, limit: 64 } });
@@ -123,6 +126,81 @@ describe("retained learning review controls", () => {
     owner.cancel(project, current); await idle(owner);
     expect(owner.task?.request.operation).toMatchObject({ kind: "cancel", request: { original: current.original, expectedRevision: 1, project: project.id } });
     expect(owner.task?.view?.result?.kind).toBe("cancel");
+  });
+  it("observes a pending original and acknowledges its exact joined result without extra clicks", async () => {
+    const api = fixture(), reply = deferred<ReviewMetadataView>(), ack = deferred<void>(), owner = new ReviewOwner(api);
+    vi.mocked(api.getLearningReviewMetadataStatus).mockReturnValue(reply.promise);
+    vi.mocked(api.acknowledgeLearningReviewMetadata).mockReturnValue(ack.promise);
+    owner.history(project); await idle(owner);
+    const request = owner.task!.request;
+    await waitFor(() => expect(api.getLearningReviewMetadataStatus).toHaveBeenCalledWith(request.requestId));
+    expect(owner.task?.observing).toBe(true); expect(owner.canStart).toBe(false);
+    reply.resolve(done(request));
+    await waitFor(() => expect(api.acknowledgeLearningReviewMetadata).toHaveBeenCalledWith(request.requestId, publication));
+    expect(owner.page?.value).toEqual(page()); expect(owner.canStart).toBe(false);
+    ack.resolve(); await waitFor(() => expect(owner.canStart).toBe(true));
+    expect(owner.page?.value).toEqual(page());
+    expect(api.submitLearningReviewMetadata).toHaveBeenCalledTimes(1);
+  });
+  it("keeps Stop independent while automatic original status observation is waiting", async () => {
+    const api = fixture(), reply = deferred<ReviewMetadataView>(), owner = new ReviewOwner(api);
+    vi.mocked(api.getLearningReviewMetadataStatus).mockReturnValue(reply.promise);
+    owner.history(project); await idle(owner);
+    const request = owner.task!.request;
+    await waitFor(() => expect(owner.task?.polling).toBe(true));
+    owner.stop();
+    expect(api.stopLearningReviewMetadata).toHaveBeenCalledWith(request.requestId);
+    expect(owner.task?.polling).toBe(true); expect(owner.canStart).toBe(false);
+    reply.resolve({ ...done(request), stopped: true });
+    await waitFor(() => expect(owner.canStart).toBe(true));
+    expect(owner.task?.view?.stopped).toBe(true);
+    expect(api.submitLearningReviewMetadata).toHaveBeenCalledTimes(1);
+  });
+  it("recovers a lost submit reply by status without automatically resubmitting a write", async () => {
+    const api = fixture(), owner = new ReviewOwner(api);
+    vi.mocked(api.submitLearningReviewMetadata).mockRejectedValue(new Error("lost reply"));
+    vi.mocked(api.getLearningReviewMetadataStatus).mockImplementation(async () => {
+      const request = owner.task!.request;
+      if (request.operation.kind !== "settings") throw new Error("unexpected read");
+      return done(request, { kind: "settings", value: { format: 1, project: project.id, revision: 2, enabled: true, originalRequest: request.operation.request } });
+    });
+    owner.toggle(project, page().settings!);
+    await waitFor(() => expect(owner.canStart).toBe(true));
+    expect(owner.task?.view?.result?.kind).toBe("settings");
+    expect(api.submitLearningReviewMetadata).toHaveBeenCalledTimes(1);
+    expect(api.getLearningReviewMetadataStatus).toHaveBeenCalledTimes(1);
+    expect(api.acknowledgeLearningReviewMetadata).toHaveBeenCalledWith(owner.task!.request.requestId, publication);
+  });
+  it("bounds automatic observation even when the original status reply is delayed", async () => {
+    vi.useFakeTimers();
+    try {
+      const api = fixture(), reply = deferred<ReviewMetadataView>(), owner = new ReviewOwner(api);
+      vi.mocked(api.getLearningReviewMetadataStatus).mockReturnValue(reply.promise);
+      owner.history(project); await vi.advanceTimersByTimeAsync(0);
+      const request = owner.task!.request;
+      expect(owner.task?.polling).toBe(true);
+      await vi.advanceTimersByTimeAsync(10_001);
+      expect(owner.task?.observing).toBe(false);
+      expect(owner.task?.error).toMatch(/still unresolved/);
+      expect(owner.task?.polling).toBe(true); expect(owner.canStart).toBe(false);
+      owner.stop(); expect(api.stopLearningReviewMetadata).toHaveBeenCalledWith(request.requestId);
+      expect(api.getLearningReviewMetadataStatus).toHaveBeenCalledTimes(1);
+      expect(api.submitLearningReviewMetadata).toHaveBeenCalledTimes(1);
+      reply.resolve(done(request)); await vi.advanceTimersByTimeAsync(0);
+      expect(owner.canStart).toBe(true); expect(owner.page?.value).toEqual(page());
+    } finally { vi.useRealTimers(); }
+  });
+  it("keeps absent original status unresolved without acknowledging or starting new work", async () => {
+    const api = fixture(), owner = new ReviewOwner(api);
+    vi.mocked(api.submitLearningReviewMetadata).mockRejectedValue(new Error("lost reply"));
+    vi.mocked(api.getLearningReviewMetadataStatus).mockRejectedValue(new Error("original unavailable"));
+    owner.history(project);
+    await waitFor(() => expect(owner.task?.observing).toBe(false));
+    await waitFor(() => expect(owner.task?.error).toMatch(/original review-control reply/));
+    expect(owner.canStart).toBe(false); expect(owner.page).toBe(null);
+    expect(api.submitLearningReviewMetadata).toHaveBeenCalledTimes(1);
+    expect(api.getLearningReviewMetadataStatus).toHaveBeenCalledTimes(1);
+    expect(api.acknowledgeLearningReviewMetadata).not.toHaveBeenCalled();
   });
   it("binds each bridge operation to its explicit native metadata command", async () => {
     const invoke = vi.fn(async () => undefined), api = createLearningReviewApi(invoke as never);
