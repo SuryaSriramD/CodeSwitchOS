@@ -106,7 +106,11 @@ fn actual_original_worker_precedes_release_and_stop_is_independent_of_native_wai
     }));
     task.start(Stage::Prepare, None).unwrap();
     waiting.recv_timeout(Duration::from_secs(5)).unwrap();
-    assert!(task.workers.lock().unwrap().prepare.handle.is_some());
+    {
+        let workers = task.workers.lock().unwrap();
+        assert!(workers.prepare.handle.is_some() || workers.prepare.joining);
+        assert!(workers.prepare.observer.is_some());
+    }
     let held_runtime = runtime.lock().unwrap();
     let held_owner = task.owner.lock().unwrap();
     let held_activity = activity.inner.lock().unwrap();
@@ -159,4 +163,57 @@ fn replaced_original_resource_entry_never_publishes_or_retires_another_owner() {
     assert!(task.owner.lock().unwrap().workflow.is_none());
     stop(&activity, task.original).unwrap();
     assert!(task.control.stopped());
+}
+
+struct Teardown(Option<Box<dyn FnOnce()>>);
+impl Drop for Teardown {
+    fn drop(&mut self) {
+        if let Some(run) = self.0.take() {
+            run();
+        }
+    }
+}
+thread_local! { static TEARDOWN: std::cell::RefCell<Option<Teardown>> = const { std::cell::RefCell::new(None) }; }
+#[test]
+fn actual_tls_join_never_blocks_status_stop_or_original_slot() {
+    let f = Fixture::new();
+    let runtime = f.runtime();
+    let activity = NativeActivity::new();
+    let (task, _) = retained(&activity, &runtime);
+    let (teardown, entered) = std::sync::mpsc::sync_channel(1);
+    let (release, wait) = std::sync::mpsc::sync_channel(1);
+    *task.before_work.lock().unwrap() = Some(Box::new(move || {
+        TEARDOWN.with(|slot| {
+            *slot.borrow_mut() = Some(Teardown(Some(Box::new(move || {
+                teardown.send(()).unwrap();
+                wait.recv_timeout(Duration::from_secs(5)).unwrap();
+            }))))
+        });
+    }));
+    task.start(Stage::Prepare, None).unwrap();
+    entered.recv_timeout(Duration::from_secs(5)).unwrap();
+    let controller = Arc::clone(&activity);
+    let original = task.original;
+    let (sent, received) = std::sync::mpsc::sync_channel(1);
+    let observer = std::thread::spawn(move || {
+        let observed = status(&controller, original);
+        let stopped = stop(&controller, original);
+        sent.send((observed, stopped)).unwrap();
+    });
+    let responsive = received.recv_timeout(Duration::from_secs(2));
+    {
+        let workers = task.workers.try_lock().unwrap();
+        assert!(workers.prepare.observer.is_some());
+        assert!(!workers.prepare.joined);
+        assert!(workers.prepare.pending.is_none());
+    }
+    assert!(activity.inner.try_lock().is_ok());
+    release.send(()).unwrap();
+    observer.join().unwrap();
+    let (observed, stopped) = responsive.expect("status or Stop blocked on TLS teardown");
+    observed.unwrap();
+    stopped.unwrap();
+    finish(&task);
+    assert!(task.control.stopped());
+    assert!(task.workers.lock().unwrap().prepare.observer.is_some());
 }

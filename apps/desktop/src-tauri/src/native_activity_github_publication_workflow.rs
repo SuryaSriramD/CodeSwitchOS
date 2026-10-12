@@ -98,6 +98,8 @@ struct Owner {
 struct Slot {
     attempted: bool,
     handle: Option<JoinHandle<Result<Outcome>>>,
+    observer: Option<JoinHandle<()>>,
+    joining: bool,
     joined: bool,
     pending: Option<Result<Outcome>>,
 }
@@ -484,11 +486,50 @@ impl Task {
             })
             .map_err(|_| UNAVAILABLE)?;
         slot.handle = Some(handle);
+        let (observe, observe_wait) = std::sync::mpsc::sync_channel(1);
+        let original = Arc::clone(self);
+        let observer = std::thread::Builder::new()
+            .name(format!("codeswitch-publication-join-{}", self.original))
+            .spawn(move || {
+                if observe_wait.recv().is_err() {
+                    return;
+                }
+                original.join_original(stage);
+            })
+            .map_err(|_| UNAVAILABLE)?;
+        // Both actual handles belong to this original before either thread is
+        // released. Status never joins a thread, including this observer.
+        slot.observer = Some(observer);
+        observe.try_send(()).map_err(|_| UNAVAILABLE)?;
         if stage == Stage::Approve {
             self.view.lock().map_err(|_| UNAVAILABLE)?.phase = Phase::Approving;
         }
         release.try_send(()).map_err(|_| UNAVAILABLE)?;
         Ok(())
+    }
+    fn join_original(&self, stage: Stage) {
+        let handle = {
+            let mut workers = self.workers.lock().unwrap_or_else(|p| p.into_inner());
+            let slot = workers.slot(stage);
+            if slot.joining || slot.joined {
+                return;
+            }
+            let Some(handle) = slot.handle.take() else {
+                return;
+            };
+            slot.joining = true;
+            handle
+        };
+        // TLS destructors can run after is_finished becomes true. Joining is
+        // confined to this retained observer with no task/source/ledger locks.
+        let result = handle.join().unwrap_or_else(|_| Err(UNAVAILABLE.into()));
+        let mut workers = self.workers.lock().unwrap_or_else(|p| p.into_inner());
+        let slot = workers.slot(stage);
+        slot.pending = Some(result);
+        slot.joined = true;
+        slot.joining = false;
+        // The observer handle and resource owner remain retained. This receipt
+        // describes only the original stage join, never observer retirement.
     }
     fn perform(&self, stage: Stage, digest: Option<String>) -> Result<Outcome> {
         #[cfg(test)]
@@ -580,20 +621,6 @@ impl Task {
         let Ok(mut workers) = self.workers.try_lock() else {
             return;
         };
-        for stage in [
-            Stage::Prepare,
-            Stage::Approve,
-            Stage::Activate,
-            Stage::Observe,
-        ] {
-            let slot = workers.slot(stage);
-            if slot.handle.as_ref().is_some_and(JoinHandle::is_finished) {
-                if let Some(handle) = slot.handle.take() {
-                    slot.pending = Some(handle.join().unwrap_or_else(|_| Err(UNAVAILABLE.into())));
-                    slot.joined = true;
-                }
-            }
-        }
         let Some(activity) = self.activity.upgrade() else {
             return;
         };
