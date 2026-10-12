@@ -169,9 +169,12 @@ pub(super) fn install_cleanup(value: TlsCleanup) {
 fn completed(task: &Task) -> View {
     let end = Instant::now() + Duration::from_secs(10);
     loop {
-        let view = task.view().unwrap();
-        if view.joined {
-            return view;
+        // Status is a nonblocking observation. The original worker and join
+        // observer may briefly own its slot; contention never supplies join.
+        if let Ok(view) = task.view() {
+            if view.joined {
+                return view;
+            }
         }
         assert!(
             Instant::now() < end,

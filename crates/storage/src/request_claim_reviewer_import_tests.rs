@@ -279,6 +279,9 @@ fn missing_control_witness_or_header_downgrade_never_opens_activated_store() {
         f.finish(&mut run);
         let c = f.store.lock().unwrap();
         let record = read(&c, &KEY, &mut Budget::new()).unwrap().unwrap();
+        // Each deliberate missing witness must reach the authenticated reader;
+        // SQLite parent constraints are not the corruption oracle under test.
+        c.pragma_update(None, "foreign_keys", "OFF").unwrap();
         match damage {
             0 => {
                 c.execute(
@@ -614,6 +617,8 @@ fn scheduler_genesis_is_exact_cutover_companion_and_does_not_adopt_missing_heads
             .unwrap();
         if missing_head {
             let c = f.store.lock().unwrap();
+            // The protected original survives a deliberately missing head.
+            c.pragma_update(None, "foreign_keys", "OFF").unwrap();
             c.execute(
                 "DELETE FROM projections WHERE projection_key=?1",
                 [SCHEDULER],
