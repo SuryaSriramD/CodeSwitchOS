@@ -18,6 +18,9 @@ fn stable_id(source: &str, purpose: &str) -> Uuid {
     bytes.copy_from_slice(&hash[..16]);
     Uuid::from_bytes(bytes)
 }
+pub(super) fn native_child_event_id(command: Uuid) -> Uuid {
+    stable_id(&command.to_string(), "retained-native-output-child")
+}
 fn input_id(command: &str) -> Uuid {
     stable_id(command, "accepted-input")
 }

@@ -41,6 +41,15 @@ impl JsonLineDecoder {
         Ok(frames)
     }
 
+    /// Read-only custody accounting for a retained native parser. An empty
+    /// buffer does not prove protocol completion or authorize output release.
+    pub fn pending_bytes(&self) -> usize {
+        self.pending.len()
+    }
+    pub fn retained_bytes(&self) -> usize {
+        self.pending.capacity()
+    }
+
     /// EOF halfway through a frame is a transport failure, not a complete event.
     pub fn finish(self) -> Result<(), ProtocolError> {
         if self.failed || !self.pending.is_empty() {

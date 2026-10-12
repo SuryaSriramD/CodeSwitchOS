@@ -23,6 +23,8 @@ use std::{
 };
 use uuid::Uuid;
 
+#[path = "direct_chat_codex_item.rs"]
+pub(super) mod codex_item;
 #[path = "direct_chat_codex_stop.rs"]
 mod codex_stop;
 #[path = "direct_chat_codex_stream.rs"]

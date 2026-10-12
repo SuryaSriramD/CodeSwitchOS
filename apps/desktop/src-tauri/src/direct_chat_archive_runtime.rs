@@ -184,6 +184,51 @@ impl ArchiveRuntime {
         let child = pending.retain_send_effect(key, &baseline, &header, &turn, run, prepared)?;
         self.finish(chat, pending, scope, key, child, &original)
     }
+    /// One bounded parser/child step on an already attached genuine Send. A
+    /// pending child is recovered before parsing another frame or minting IDs.
+    pub(super) fn output(
+        &mut self,
+        chat: &ChatService,
+        pending: &mut pending::PendingPublications,
+        key: pending::PendingKey,
+    ) -> Result<output::Progress> {
+        self.current(&chat.backend, pending)?;
+        let original = pending.send_identity(key)?;
+        let (scope, actual, attached) = self.original(
+            &original.conversation_id.to_string(),
+            &original.turn_id.to_string(),
+        )?;
+        checked(actual == key && attached == original)?;
+        if let Some(child) = pending.send_update_id(key)? {
+            self.finish(chat, pending, scope, key, child, &original)?;
+            return Ok(output::Progress::Inspecting);
+        }
+        pending.prepare_send_output(key)?;
+        let (progress, observed) = pending.next_send_output(key)?;
+        let Some((run, effect)) = observed else {
+            return Ok(progress);
+        };
+        let WorkingLookup::Present(entry) = self.working.get(scope) else {
+            return invalid();
+        };
+        require_original(entry, &original)?;
+        let baseline = update::RecordBinding::from_entry(entry)?;
+        let WorkingLookup::Present(header) = entry.header() else {
+            return invalid();
+        };
+        let mut header = header.conversation_without_turns().clone();
+        let WorkingLookup::Present(turn) = entry.exact(&original) else {
+            return invalid();
+        };
+        let mut turn = turn.clone();
+        let inherited = pending.send_evidence_identity(key)?;
+        let prepared =
+            effects::prepare_output(&mut header, &mut turn, inherited.as_ref(), run, effect)?;
+        header.updated_at = now().max(header.updated_at);
+        let child = pending.retain_send_output_effect(key, &baseline, &header, &turn, prepared)?;
+        self.finish(chat, pending, scope, key, child, &original)?;
+        Ok(output::Progress::Inspecting)
+    }
     /// Explicit recovery never invokes an update closure or prepares new input.
     /// New observations remain refused until this exact child is accounted for.
     pub(in crate::direct_chat) fn recover(

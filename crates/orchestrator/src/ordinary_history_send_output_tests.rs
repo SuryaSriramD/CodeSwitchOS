@@ -295,3 +295,75 @@ fn absent_original_evidence_never_initializes_from_consumed_output() {
     assert!(std::ptr::eq(capture(&mut f).output(), batch.output()));
     f.assert_held();
 }
+
+#[test]
+fn genuine_output_parser_source_binds_original_written_frame_and_exact_working_copy() {
+    let mut f = input_sent();
+    let batch = capture(&mut f);
+    assert!(f
+        .service
+        .ordinary_history_output_source(&f.session, &f.owner, &batch)
+        .is_err());
+    seed_original_evidence(&f);
+    prepare_evidence(&mut f);
+    let blobs = Arc::clone(&f.owner.append.blobs);
+    f.service
+        .publish_ordinary_history_output_evidence(&f.session, &blobs, &mut f.owner)
+        .unwrap();
+    let actual = f
+        .service
+        .ordinary_history_output_source(&f.session, &f.owner, &batch)
+        .unwrap()
+        .unwrap();
+    assert_eq!(actual.0, f.owner.run.as_ref().unwrap().run_id);
+    assert_eq!(
+        actual.1,
+        f.owner
+            .startup
+            .as_ref()
+            .unwrap()
+            .initial_frame
+            .as_ref()
+            .unwrap()
+            .native_session()
+    );
+    assert_eq!(actual.2, f.owner.original.root);
+    let foreign = input_sent();
+    assert!(foreign
+        .service
+        .ordinary_history_output_source(&foreign.session, &foreign.owner, &batch)
+        .is_err());
+    let old_core = f.owner.append.core;
+    f.owner.append.core.1 += 1;
+    assert!(f
+        .service
+        .ordinary_history_output_source(&f.session, &f.owner, &batch)
+        .is_err());
+    f.owner.append.core = old_core;
+    assert_eq!(
+        f.service
+            .ordinary_history_output_source(&f.session, &f.owner, &batch)
+            .unwrap()
+            .unwrap(),
+        actual
+    );
+    f.assert_held();
+}
+
+#[test]
+fn stopped_input_held_output_cannot_create_a_provider_turn_binding() {
+    let mut f = Fixture::new(ChargeExposure::SubscriptionOnly, "none");
+    f.ready();
+    assert_eq!(f.admit().unwrap(), OrdinaryStartupProgress::InputHeld);
+    f.owner.cancellation_control().request_stop();
+    f.service
+        .stop_ordinary_history_startup(&mut f.owner)
+        .unwrap();
+    let batch = capture(&mut f);
+    assert!(f
+        .service
+        .ordinary_history_output_source(&f.session, &f.owner, &batch)
+        .unwrap()
+        .is_none());
+    f.assert_held();
+}

@@ -487,48 +487,19 @@ impl CodexStream {
                 "item/completed" => {
                     self.boundary = true;
                     let item = &p["item"];
-                    match item["type"].as_str() {
-                        Some("agentMessage") => {
-                            if let Some(text) = item["text"].as_str() {
-                                if let Some(id) = item["id"].as_str() {
-                                    self.messages.remove(id);
-                                    effect(Effect::StreamMessage {
-                                        id: id.into(),
-                                        text: text.into(),
-                                        complete: true,
-                                    })?;
-                                } else {
-                                    effect(Effect::Event(DemoEventKind::Message, text.into()))?;
-                                }
-                            }
+                    // Native command tracking remains in the live owner. The
+                    // shared reducer emits provider claims only and cannot
+                    // settle a command, dispatch a tool, or write a reply.
+                    if item["type"] == "commandExecution" {
+                        self.commands.finish(item)?;
+                    }
+                    if item["type"] == "agentMessage" && item["text"].is_string() {
+                        if let Some(id) = item["id"].as_str() {
+                            self.messages.remove(id);
                         }
-                        Some("commandExecution") => {
-                            self.commands.finish(item)?;
-                            effect(Effect::CommandCompleted {
-                                command: item["command"].as_str().unwrap_or("Command").into(),
-                                output: item["aggregatedOutput"].as_str().unwrap_or("").into(),
-                                exit_code: item["exitCode"].as_i64(),
-                            })?;
-                        }
-                        Some("fileChange") => {
-                            let paths = item["changes"]
-                                .as_array()
-                                .map(|a| {
-                                    a.iter()
-                                        .filter_map(|v| v["path"].as_str())
-                                        .filter_map(|p| relative_changed_path(root, p))
-                                        .take(64)
-                                        .collect::<Vec<_>>()
-                                })
-                                .unwrap_or_default();
-                            let text = if paths.is_empty() {
-                                "Provider reported file changes; no in-project paths were available.".into()
-                            } else {
-                                paths.join("\n")
-                            };
-                            effect(Effect::FilesChanged { text, paths })?;
-                        }
-                        _ => {}
+                    }
+                    if let Some(observed) = codex_item::completed(root, item) {
+                        effect(observed)?;
                     }
                 }
                 "item/started" => {

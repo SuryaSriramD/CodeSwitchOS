@@ -26,6 +26,35 @@ pub(super) fn prepare(
     manifest: Uuid,
     effect: Effect,
 ) -> Result<PreparedEffect> {
+    prepare_inner(header, turn, inherited, run, Some(manifest), effect)
+}
+/// Closed observation-only reducer used by the retained batch producer. There
+/// is no context-delivery identity and no request/reply action in this route.
+pub(super) fn prepare_output(
+    header: &mut Conversation,
+    turn: &mut Turn,
+    inherited: Option<&ChatEvidenceIdentity>,
+    run: Uuid,
+    effect: Effect,
+) -> Result<PreparedEffect> {
+    checked(matches!(
+        &effect,
+        Effect::ProtocolObservation { .. }
+            | Effect::StreamMessage { complete: true, .. }
+            | Effect::CommandCompleted { .. }
+            | Effect::FilesChanged { .. }
+            | Effect::Event(DemoEventKind::Message, _)
+    ))?;
+    prepare_inner(header, turn, inherited, run, None, effect)
+}
+fn prepare_inner(
+    header: &mut Conversation,
+    turn: &mut Turn,
+    inherited: Option<&ChatEvidenceIdentity>,
+    run: Uuid,
+    manifest: Option<Uuid>,
+    effect: Effect,
+) -> Result<PreparedEffect> {
     let evidence =
         crate::direct_chat::evidence::effect_request(header, turn, inherited, run, &effect)?;
     let bookkeeping = match effect {
@@ -40,7 +69,7 @@ pub(super) fn prepare(
                 .into();
             }
             OrdinarySendBookkeeping::Delivery {
-                manifest,
+                manifest: manifest.ok_or(INVALID)?,
                 acknowledged,
             }
         }
