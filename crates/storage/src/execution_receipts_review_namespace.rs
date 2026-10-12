@@ -20,6 +20,7 @@ pub(crate) struct Scan {
     after: Option<i64>,
     rows: u64,
     namespace_writes: u64,
+    control_seen: bool,
     chain: String,
 }
 impl Scan {
@@ -53,6 +54,7 @@ impl Scan {
             after: None,
             rows: 0,
             namespace_writes: 0,
+            control_seen: false,
             chain,
         })
     }
@@ -61,6 +63,9 @@ impl Scan {
     }
     pub(crate) fn rows(&self) -> u64 {
         self.rows
+    }
+    pub(crate) fn control_seen(&self) -> bool {
+        self.control_seen
     }
     pub(crate) fn namespace_writes(&self) -> u64 {
         self.namespace_writes
@@ -92,6 +97,7 @@ impl Scan {
             let mut selected = vec![];
             for write in footprint.writes {
                 if write.key.starts_with("learning.review.") {
+                    self.control_seen |= write.key == "learning.review.namespace.v1";
                     if !known_key(&write.key) {
                         return Err(Error::RequestClaimArchiveUnavailable);
                     }
@@ -340,4 +346,100 @@ fn physical(
         }
     }
     Ok(selected)
+}
+
+/// Historical original iteration after completed reverse coverage. It retains
+/// the exact protected cut; current mutable heads are never its source.
+pub(crate) struct Backfill {
+    cut: RangeCut,
+    cursor: RangeCursor,
+}
+pub(crate) struct JobOriginal {
+    pub(crate) command: String,
+    pub(crate) name: String,
+    pub(crate) revision: u64,
+    pub(crate) value: Value,
+}
+impl Scan {
+    pub(crate) fn backfill(&self) -> Result<Backfill> {
+        if !self.complete()? {
+            return Err(Error::InvalidInput);
+        }
+        Ok(Backfill {
+            cut: self.cut.clone(),
+            cursor: self.cut.initial(),
+        })
+    }
+}
+impl Backfill {
+    pub(crate) fn sequence(&self) -> u64 {
+        self.cursor.sequence()
+    }
+    pub(crate) fn complete(&self) -> Result<bool> {
+        self.cut.complete(&self.cursor)
+    }
+    pub(crate) fn next(
+        &mut self,
+        c: &Connection,
+        key: &[u8; 32],
+        charge: &mut impl FnMut(usize) -> Result<()>,
+    ) -> Result<Option<JobOriginal>> {
+        if self.complete()? {
+            return Err(Error::InvalidInput);
+        }
+        let (next, _) = read_page(c, key, &self.cut, &self.cursor, 1, charge)?;
+        let command = command_at(c, next.sequence(), charge)?;
+        let (receipt, _) = receipt_charged(c, key, &command, charge)?;
+        archive_exclusion::charge_private(
+            c,
+            &receipt.footprint.key,
+            &receipt.footprint.command,
+            true,
+            charge,
+        )?;
+        let footprint = footprint::read(c, &receipt)?.ok_or(Error::IntegrityFailed)?;
+        let selected = footprint
+            .writes
+            .iter()
+            .filter(|w| w.key.starts_with("learning.review.job.v1."))
+            .collect::<Vec<_>>();
+        if selected.len() > 1
+            || selected
+                .first()
+                .is_some_and(|w| !w.primary || w.key != receipt.original.primary_key)
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        let result = if let Some(write) = selected.first() {
+            original_companion::charge_original(
+                c,
+                &write.key,
+                &receipt.original.command_id,
+                charge,
+            )?;
+            let source = inventory::authenticated_command_projection_bounded_in(
+                c,
+                &write.key,
+                &receipt.original.command_id,
+                1024 * 1024,
+            )?
+            .ok_or(Error::IntegrityFailed)?;
+            if source.result.revision != write.after_revision
+                || footprint::value_digest(&source.projection)? != write.value_digest
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            Some(JobOriginal {
+                command: receipt.original.command_id,
+                name: write.key.clone(),
+                revision: write.after_revision,
+                value: source.projection,
+            })
+        } else {
+            None
+        };
+        self.cursor = next;
+        charge(0)?;
+        Ok(result)
+    }
 }

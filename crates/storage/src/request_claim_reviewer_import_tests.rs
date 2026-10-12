@@ -1,0 +1,541 @@
+use super::*;
+use serde_json::json;
+const KEY: [u8; 32] = [176; 32];
+struct Fixture {
+    dir: tempfile::TempDir,
+    store: Store,
+    project: Uuid,
+    jobs: Vec<Uuid>,
+}
+fn value(project: Uuid, job: Uuid, digest: &str) -> Value {
+    json!({"format":1,"original":job,"project":project,"revision":1,"sequence":0,
+        "lifecycleGeneration":0,"settingsRevision":1,"queuedAtMs":1,"evidenceDigest":digest,
+        "evidence":{"redactedContext":"bounded native source fixture"},"phase":"queued","attempts":0,
+        "deadlineSeconds":120,"executionAvailable":false})
+}
+fn queue_id(project: Uuid, digest: &str) -> Uuid {
+    let mut h = Sha256::new();
+    h.update(b"CodeSwitchOS/automatic-review/evidence-request/v1\0");
+    h.update(project.as_bytes());
+    h.update(digest.as_bytes());
+    let hash = h.finalize();
+    let mut bytes = [0; 16];
+    bytes.copy_from_slice(&hash[..16]);
+    bytes[6] = (bytes[6] & 15) | 0x80;
+    bytes[8] = (bytes[8] & 63) | 0x80;
+    Uuid::from_bytes(bytes)
+}
+impl Fixture {
+    fn new(count: usize) -> Self {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::open(dir.path().join("import.db"), &KEY).unwrap();
+        // Test-only root seeding is existing storage fixture setup; production
+        // namespace import still requires the actual authenticated root owner.
+        super::super::super::tests::seed_empty_fixture(&store, Uuid::new_v4());
+        let project = Uuid::new_v4();
+        store
+            .commit_with_inventory(
+                &format!("learning.review.settings.v1.{project}"),
+                0,
+                &Uuid::new_v4().to_string(),
+                &json!({"format":1,"project":project,"revision":1,"enabled":true}),
+                &[],
+                &[],
+                &[],
+                &CommitInventory::project(&project.to_string(), 0),
+            )
+            .unwrap();
+        let mut jobs = vec![];
+        for i in 0..count {
+            let digest = format!("{:064x}", i + 1);
+            let job = queue_id(project, &digest);
+            store
+                .commit_with_inventory(
+                    &format!("learning.review.job.v1.{job}"),
+                    0,
+                    &job.to_string(),
+                    &value(project, job, &digest),
+                    &[],
+                    &[],
+                    &[],
+                    &CommitInventory::project(&project.to_string(), 0),
+                )
+                .unwrap();
+            jobs.push(job);
+        }
+        store
+            .commit_with_inventory(
+                "review-import-tail",
+                0,
+                &Uuid::new_v4().to_string(),
+                &json!({"tail":true}),
+                &[],
+                &[],
+                &[],
+                &CommitInventory::project(&project.to_string(), 0),
+            )
+            .unwrap();
+        Self {
+            dir,
+            store,
+            project,
+            jobs,
+        }
+    }
+    fn census(&self) -> ReviewerNamespaceCensus {
+        let gate = self.store.dispatch_guard().unwrap();
+        let mut run = self
+            .store
+            .begin_reviewer_namespace_census_with_dispatch(&gate)
+            .unwrap();
+        for _ in 0..2048 {
+            if run.progress().unwrap().complete {
+                return run;
+            }
+            self.store
+                .advance_reviewer_namespace_census_with_dispatch(&gate, &mut run)
+                .unwrap();
+        }
+        panic!("bounded fixture failed to finish physical namespace census")
+    }
+    fn step(&self, run: &mut ReviewerNamespaceCensus) -> Result<ReviewerBackfillProgress> {
+        let gate = self.store.dispatch_guard()?;
+        self.store
+            .advance_reviewer_namespace_backfill_with_dispatch(&gate, run)
+    }
+    fn first(&self, run: &mut ReviewerNamespaceCensus) -> ReviewerBackfillProgress {
+        for _ in 0..64 {
+            let p = self.step(run).unwrap();
+            if p.format_two_published {
+                return p;
+            }
+        }
+        panic!("bounded fixture never published first typed identity")
+    }
+    fn finish(&self, run: &mut ReviewerNamespaceCensus) -> ReviewerBackfillProgress {
+        for _ in 0..256 {
+            let p = self.step(run).unwrap();
+            if p.historical_iteration_complete {
+                return p;
+            }
+        }
+        panic!("bounded fixture did not finish historical import")
+    }
+    fn counts(&self) -> (u64, u64, u64) {
+        self.store.lock().unwrap().query_row("SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM events),(SELECT count(*) FROM request_claim_roots)", [], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap()
+    }
+}
+#[test]
+fn first_typed_identity_control_root_and_format_are_atomic_and_partial_blocks_fresh() {
+    let f = Fixture::new(2);
+    let mut run = f.census();
+    let first = f.first(&mut run);
+    assert_eq!(first.imported_identities, 1);
+    assert!(!first.namespace_ready && !first.historical_iteration_complete);
+    let before = f.counts();
+    let c = f.store.lock().unwrap();
+    assert_eq!(
+        c.query_row(
+            "SELECT version FROM storage_format_versions WHERE format='request_claim_archive'",
+            [],
+            |r| r.get::<_, u64>(0)
+        )
+        .unwrap(),
+        2
+    );
+    verify_activated(&c, &KEY).unwrap();
+    assert!(require_ready(&c, &KEY).is_err());
+    let root = census_point::authenticated_root(&c, &KEY, &mut |_| Ok(())).unwrap();
+    assert!(census_range::capture(
+        &c,
+        &KEY,
+        census_point::RootBinding {
+            epoch: uuid(&root.commit.body.epoch).unwrap(),
+            revision: root.commit.body.revision,
+            command: &root.commit.body.command_id
+        },
+        &mut |_| Ok(())
+    )
+    .is_err());
+    assert!(domain_census::occupied_domain_identities(&c, &KEY, &mut |_| Ok(())).is_err());
+    drop(c);
+    assert!(f
+        .store
+        .inspect_request_claim(f.project, Uuid::new_v4())
+        .is_err());
+    assert!(matches!(
+        f.store.inspect_request_claim(f.project, f.jobs[0]),
+        Err(Error::IdempotencyConflict)
+    ));
+    let gate = f.store.dispatch_guard().unwrap();
+    assert!(matches!(
+        f.store
+            .inspect_reviewer_request_with_dispatch(&gate, f.project, f.jobs[0])
+            .unwrap(),
+        ReviewerRequestInspection::Occupied {
+            receipt: CommitResult {
+                duplicate: true,
+                ..
+            },
+            ..
+        }
+    ));
+    drop(gate);
+    assert_eq!(f.counts(), before);
+    let complete = f.finish(&mut run);
+    assert!(complete.namespace_ready && complete.historical_iteration_complete);
+    assert_eq!(complete.imported_identities, 2);
+    assert!(matches!(
+        f.store
+            .inspect_request_claim(f.project, Uuid::new_v4())
+            .unwrap(),
+        RequestClaimInspection::UnusedAtRoot { .. }
+    ));
+    let before = f.counts();
+    assert_eq!(f.step(&mut run).unwrap(), complete);
+    assert_eq!(f.counts(), before);
+}
+#[test]
+fn absent_current_job_head_imports_protected_original_without_recreating_content() {
+    let f = Fixture::new(1);
+    let name = format!("learning.review.job.v1.{}", f.jobs[0]);
+    {
+        let c = f.store.lock().unwrap();
+        c.execute("DELETE FROM projections WHERE projection_key=?1", [&name])
+            .unwrap();
+        c.execute(
+            "DELETE FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1",
+            [&name],
+        )
+        .unwrap();
+        c.execute(
+            "DELETE FROM data_inventory_references WHERE record_kind='projection' AND record_id=?1",
+            [&name],
+        )
+        .unwrap();
+    }
+    let mut run = f.census();
+    assert!(f.finish(&mut run).namespace_ready);
+    assert!(f.store.load_projection(&name).unwrap().is_none());
+    let gate = f.store.dispatch_guard().unwrap();
+    assert!(matches!(
+        f.store
+            .inspect_reviewer_request_with_dispatch(&gate, f.project, f.jobs[0])
+            .unwrap(),
+        ReviewerRequestInspection::Occupied { .. }
+    ));
+}
+#[test]
+fn restart_partial_import_requires_new_native_coverage_and_never_replays_a_dispatch() {
+    let f = Fixture::new(2);
+    let mut run = f.census();
+    f.first(&mut run);
+    let path = f.dir.path().join("import.db");
+    drop(run);
+    let reopened = Store::open(&path, &KEY).unwrap();
+    assert!(reopened
+        .inspect_request_claim(f.project, Uuid::new_v4())
+        .is_err());
+    let gate = reopened.dispatch_guard().unwrap();
+    let mut resumed = reopened
+        .begin_reviewer_namespace_census_with_dispatch(&gate)
+        .unwrap();
+    assert!(reopened
+        .advance_reviewer_namespace_backfill_with_dispatch(&gate, &mut resumed)
+        .is_err());
+    for _ in 0..4096 {
+        if resumed.progress().unwrap().complete {
+            break;
+        }
+        reopened
+            .advance_reviewer_namespace_census_with_dispatch(&gate, &mut resumed)
+            .unwrap();
+    }
+    assert!(resumed.progress().unwrap().complete);
+    for _ in 0..256 {
+        let progress = reopened
+            .advance_reviewer_namespace_backfill_with_dispatch(&gate, &mut resumed)
+            .unwrap();
+        if progress.namespace_ready {
+            return;
+        }
+    }
+    panic!("rescan failed to complete retained original import")
+}
+#[test]
+fn missing_control_witness_or_header_downgrade_never_opens_activated_store() {
+    for damage in 0..4 {
+        let f = Fixture::new(1);
+        let mut run = f.census();
+        f.finish(&mut run);
+        let c = f.store.lock().unwrap();
+        let record = read(&c, &KEY, &mut Budget::new()).unwrap().unwrap();
+        match damage {
+            0 => {
+                c.execute(
+                    "DELETE FROM projections WHERE projection_key=?1",
+                    [NAMESPACE],
+                )
+                .unwrap();
+            }
+            1 => {
+                let q = format!(
+                    "execution-continuity:receipt:v1:{}",
+                    hex::encode(Sha256::digest(record.command.to_string().as_bytes()))
+                );
+                c.execute("DELETE FROM commands WHERE command_id=?1", [q])
+                    .unwrap();
+            }
+            2 => {
+                let private = format!(
+                    "execution-continuity:footprint:v1:{}",
+                    hex::encode(Sha256::digest(record.command.to_string().as_bytes()))
+                );
+                c.execute("DELETE FROM commands WHERE command_id=?1", [private])
+                    .unwrap();
+            }
+            _ => {
+                c.execute("UPDATE storage_format_versions SET version=1 WHERE format='request_claim_archive'",[]).unwrap();
+            }
+        }
+        assert!(
+            super::super::super::verify_schema(&c, &KEY).is_err(),
+            "damaged activation {damage} accepted"
+        );
+    }
+}
+#[test]
+fn new_format_two_job_and_global_leaf_commit_together_and_generic_bypass_refuses() {
+    let f = Fixture::new(1);
+    let mut run = f.census();
+    f.finish(&mut run);
+    let digest = "b".repeat(64);
+    let job = queue_id(f.project, &digest);
+    let name = format!("learning.review.job.v1.{job}");
+    let body = value(f.project, job, &digest);
+    let owner = CommitInventory::project(&f.project.to_string(), 0);
+    let guards = [
+        ProjectionGuard {
+            key: format!("project.lifecycle.v1.{}", f.project),
+            expected_revision: 0,
+        },
+        ProjectionGuard {
+            key: format!("learning.review.settings.v1.{}", f.project),
+            expected_revision: 1,
+        },
+    ];
+    let before = f.counts();
+    assert!(f
+        .store
+        .commit_with_inventory(&name, 0, &job.to_string(), &body, &[], &[], &guards, &owner)
+        .is_err());
+    assert_eq!(f.counts(), before);
+    let gate = f.store.dispatch_guard().unwrap();
+    let first = f
+        .store
+        .commit_reviewer_job_with_dispatch(
+            &gate,
+            f.project,
+            &name,
+            0,
+            job,
+            &body,
+            &[],
+            &guards,
+            &owner,
+        )
+        .unwrap();
+    assert!(!first.duplicate);
+    let before = f.counts();
+    let duplicate = f
+        .store
+        .commit_reviewer_job_with_dispatch(
+            &gate,
+            f.project,
+            &name,
+            0,
+            job,
+            &body,
+            &[],
+            &guards,
+            &owner,
+        )
+        .unwrap();
+    assert!(duplicate.duplicate);
+    assert_eq!(first.revision, duplicate.revision);
+    assert_eq!(f.counts(), before);
+    assert!(matches!(
+        f.store
+            .inspect_reviewer_request_with_dispatch(&gate, f.project, job)
+            .unwrap(),
+        ReviewerRequestInspection::Occupied { .. }
+    ));
+    let mut cancelled = body.clone();
+    cancelled["phase"] = json!("cancelled");
+    cancelled["revision"] = json!(2);
+    f.store
+        .commit_reviewer_job_with_dispatch(
+            &gate,
+            f.project,
+            &name,
+            1,
+            Uuid::new_v4(),
+            &cancelled,
+            &[],
+            &guards,
+            &owner,
+        )
+        .unwrap();
+    let before = f.counts();
+    assert!(f
+        .store
+        .commit_reviewer_job_with_dispatch(
+            &gate,
+            f.project,
+            &name,
+            1,
+            Uuid::new_v4(),
+            &cancelled,
+            &[],
+            &guards,
+            &owner
+        )
+        .is_err());
+    assert_eq!(f.counts(), before);
+    drop(gate);
+    assert!(matches!(
+        f.store.inspect_request_claim(f.project, job),
+        Err(Error::IdempotencyConflict)
+    ));
+}
+#[test]
+fn empty_coverage_cannot_activate_by_header_or_counts_alone() {
+    let f = Fixture::new(0);
+    let mut run = f.census();
+    let p = f.finish(&mut run);
+    assert!(p.historical_iteration_complete);
+    assert!(!p.namespace_ready && !p.format_two_published);
+    let c = f.store.lock().unwrap();
+    assert_eq!(
+        c.query_row(
+            "SELECT version FROM storage_format_versions WHERE format='request_claim_archive'",
+            [],
+            |r| r.get::<_, u64>(0)
+        )
+        .unwrap(),
+        1
+    );
+    assert!(read(&c, &KEY, &mut Budget::new()).unwrap().is_none());
+}
+#[test]
+fn failure_after_domain_apply_rolls_back_control_root_nodes_and_format_atomically() {
+    let f = Fixture::new(1);
+    f.store.lock().unwrap().execute_batch("CREATE TRIGGER reviewer_fixture_root_failure BEFORE INSERT ON request_claim_roots WHEN NEW.revision > 1 BEGIN SELECT RAISE(ABORT,'fixture root persistence fault'); END;").unwrap();
+    let mut run = f.census();
+    let before = f.counts();
+    let mut failed = false;
+    for _ in 0..64 {
+        match f.step(&mut run) {
+            Ok(p) => assert!(!p.format_two_published),
+            Err(_) => {
+                failed = true;
+                break;
+            }
+        }
+    }
+    assert!(failed);
+    assert!(run.progress().unwrap().interrupted);
+    assert_eq!(f.counts(), before);
+    let c = f.store.lock().unwrap();
+    assert!(read(&c, &KEY, &mut Budget::new()).unwrap().is_none());
+    assert_eq!(
+        c.query_row(
+            "SELECT version FROM storage_format_versions WHERE format='request_claim_archive'",
+            [],
+            |r| r.get::<_, u64>(0)
+        )
+        .unwrap(),
+        1
+    );
+    assert_eq!(
+        c.query_row("SELECT count(*) FROM request_claim_nodes", [], |r| r
+            .get::<_, u64>(0))
+            .unwrap(),
+        0
+    );
+    drop(c);
+    assert!(f.step(&mut run).is_err());
+}
+#[test]
+fn ordinary_claims_preserve_existing_leaf_bytes_after_typed_cutover() {
+    let f = Fixture::new(1);
+    let mut run = f.census();
+    f.finish(&mut run);
+    let root = {
+        let c = f.store.lock().unwrap();
+        census_point::authenticated_root(&c, &KEY, &mut |_| Ok(())).unwrap()
+    };
+    let digest = "c".repeat(64);
+    let request = queue_id(f.project, &digest);
+    let spec = RequestClaimSpec {
+        epoch: uuid(&root.commit.body.epoch).unwrap(),
+        expected_root_revision: root.commit.body.revision,
+        request_id: request,
+        project_id: f.project,
+        conversation_id: Uuid::new_v4(),
+        turn_id: Uuid::new_v4(),
+        descriptor_digest: "d".repeat(64),
+        lifecycle_guard: ProjectionGuard {
+            key: format!("project.lifecycle.v1.{}", f.project),
+            expected_revision: 0,
+        },
+    };
+    let gate = f.store.dispatch_guard().unwrap();
+    let owner = CommitInventory::project(&f.project.to_string(), 0);
+    let result = f
+        .store
+        .commit_with_request_claim_with_dispatch(
+            &gate,
+            &spec,
+            &format!("turn.{}", spec.turn_id),
+            0,
+            &json!({"ordinary":"preserved"}),
+            &[],
+            &[],
+            &[],
+            &owner,
+        )
+        .unwrap();
+    assert!(matches!(result, RequestClaimCommit::Fresh { .. }));
+    let before = f.counts();
+    let name = format!("learning.review.job.v1.{request}");
+    assert!(f
+        .store
+        .commit_reviewer_job_with_dispatch(
+            &gate,
+            f.project,
+            &name,
+            0,
+            request,
+            &value(f.project, request, &digest),
+            &[],
+            &[],
+            &owner
+        )
+        .is_err());
+    assert_eq!(f.counts(), before);
+    let c = f.store.lock().unwrap();
+    let root = current_root(&c, &KEY).unwrap().unwrap();
+    assert_eq!(root.commit.body.version, 2);
+    let proof = prove(&c, &root.commit.body.root_hash, request).unwrap();
+    let Some(ClaimLeaf::Ordinary(leaf)) = proof.leaf else {
+        panic!("ordinary claim was reinterpreted")
+    };
+    let node = Node::Leaf { value: leaf };
+    let bytes = serde_json::to_value(&node).unwrap();
+    assert!(bytes["value"].get("receiptCommandId").is_none());
+    let mut hash = Sha256::new();
+    hash.update(b"codeswitch.request-claim.node.v1\0");
+    hash.update(serde_json::to_vec(&canonical_value(&bytes)).unwrap());
+    assert_eq!(node_hash(&node).unwrap(), hex::encode(hash.finalize()));
+}

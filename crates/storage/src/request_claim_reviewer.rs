@@ -1,7 +1,7 @@
 //! Positive typed reviewer identities in the global UUID tree. These readers
 //! never report non-use or mint dispatch authority. Format-2 activation is a
-//! separate protected cutover; this increment continues to reject format 2 on
-//! open/restore until its namespace backfill and publisher are implemented.
+//! separate protected cutover; format 2 requires its authenticated original
+//! namespace control and root. Partial import never supplies a negative claim.
 use super::*;
 use crate::commit_engine::execution_receipts::original_companion;
 use std::time::Instant;
@@ -77,6 +77,85 @@ impl ReviewerLeaf {
         }
         Ok(())
     }
+}
+
+/// Reconstruct only typed historical occupancy from an authenticated original.
+/// Later cancellation/status records do not allocate another request identity.
+pub(super) fn from_original(
+    source: &crate::commit_engine::execution_receipts::census_range::review_namespace::JobOriginal,
+) -> Result<Option<ReviewerLeaf>> {
+    let job = source
+        .name
+        .strip_prefix("learning.review.job.v1.")
+        .ok_or(Error::IntegrityFailed)?;
+    let job = uuid(job)?;
+    let value = &source.value;
+    let project = uuid(
+        value
+            .get("project")
+            .and_then(Value::as_str)
+            .ok_or(Error::IntegrityFailed)?,
+    )?;
+    if value.get("original").and_then(Value::as_str) != Some(&job.to_string())
+        || value.get("revision").and_then(Value::as_u64) != Some(source.revision)
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let (domain, selected) = if source.revision == 1 {
+        (ReviewerRequestDomain::ReviewQueue, value)
+    } else if let Some(attempt) = value.get("attempt") {
+        if attempt.get("original").and_then(Value::as_str) != Some(&source.command) {
+            // Subsequent status uses the existing attempt; authenticate its
+            // original during the dense scan instead of allocating its status.
+            return Ok(None);
+        }
+        (ReviewerRequestDomain::ReviewAttempt, attempt)
+    } else {
+        if value.get("phase").and_then(Value::as_str) != Some("cancelled")
+            || value.get("attempts").and_then(Value::as_u64) != Some(0)
+            || value.get("executionAvailable").and_then(Value::as_bool) != Some(false)
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        return Ok(None);
+    };
+    let leaf = ReviewerLeaf {
+        identity: ReviewerRequestIdentity {
+            domain,
+            request_id: uuid(&source.command)?,
+            project_id: project,
+            job_id: job,
+            manifest_digest: value
+                .get("evidenceDigest")
+                .and_then(Value::as_str)
+                .ok_or(Error::IntegrityFailed)?
+                .into(),
+            settings_revision: selected
+                .get("settingsRevision")
+                .and_then(Value::as_u64)
+                .ok_or(Error::IntegrityFailed)?,
+            lifecycle_generation: selected
+                .get("lifecycleGeneration")
+                .and_then(Value::as_u64)
+                .ok_or(Error::IntegrityFailed)?,
+            policy_digest: if domain == ReviewerRequestDomain::ReviewAttempt {
+                Some(
+                    selected
+                        .get("policyDigest")
+                        .and_then(Value::as_str)
+                        .ok_or(Error::IntegrityFailed)?
+                        .into(),
+                )
+            } else {
+                None
+            },
+        },
+        projection_revision: source.revision,
+        projection_digest: projection_digest(&source.name, source.revision, value)?,
+    };
+    leaf.validate()?;
+    validate_original(&leaf, value)?;
+    Ok(Some(leaf))
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

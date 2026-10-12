@@ -19,6 +19,7 @@ pub(super) struct PreparedCommit<'a> {
     continuity: bool,
     continuity_projection_count: usize,
     additional_commit_bytes: usize,
+    reviewer: Option<request_claims::reviewer_queue::WritePermit>,
 }
 impl<'a> PreparedCommit<'a> {
     pub(super) fn dependent_count(&self) -> usize {
@@ -241,7 +242,19 @@ impl<'a> PreparedCommit<'a> {
             continuity,
             continuity_projection_count,
             additional_commit_bytes,
+            reviewer: None,
         })
+    }
+
+    pub(super) fn reviewer_fingerprint(&self) -> &str {
+        &self.fingerprint
+    }
+    pub(super) fn with_reviewer(
+        mut self,
+        permit: request_claims::reviewer_queue::WritePermit,
+    ) -> Self {
+        self.reviewer = Some(permit);
+        self
     }
 
     /// Apply only inside the caller's single transaction. Legacy and bounded
@@ -301,6 +314,16 @@ impl<'a> PreparedCommit<'a> {
             result.duplicate = true;
             return Ok(result);
         }
+        // Receipt recovery above never publishes again. Every new reviewer
+        // job write after format2 must share its fixed typed tree transaction.
+        request_claims::reviewer_queue::guard_write(
+            transaction,
+            key_material,
+            self.key,
+            updates.iter().map(|u| u.key.as_str()),
+            &self.fingerprint,
+            self.reviewer.as_ref(),
+        )?;
         if self.dependent_count() > MAX_DEPENDENT_PROJECTIONS {
             return Err(Error::InvalidInput);
         }

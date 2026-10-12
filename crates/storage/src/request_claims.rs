@@ -10,15 +10,19 @@ pub(crate) mod census_range;
 pub(crate) mod domain_census;
 #[path = "request_claim_reviewer.rs"]
 mod reviewer;
+#[path = "request_claim_reviewer_queue.rs"]
+pub(super) mod reviewer_queue;
 pub use reviewer::{ReviewerRequestDomain, ReviewerRequestIdentity, ReviewerRequestInspection};
 #[path = "request_claim_reviewer_namespace.rs"]
 mod reviewer_namespace;
-pub use reviewer_namespace::{ReviewerNamespaceCensus, ReviewerNamespaceProgress};
+pub use reviewer_namespace::{
+    ReviewerBackfillProgress, ReviewerNamespaceCensus, ReviewerNamespaceProgress,
+};
 
 /// Passive binary compatibility stamp: bit N denotes archive format N, as in
 /// the direct-chat journal compatibility mask. Keep this bound to the versions accepted by `verify_schema`.
-/// Typed decoding alone does not enable format-2 opening or restoration.
-pub const SUPPORTED_REQUEST_CLAIM_ARCHIVE_FORMATS: u64 = 1 << 1;
+/// Format2 opening also authenticates its protected namespace/root cutover.
+pub const SUPPORTED_REQUEST_CLAIM_ARCHIVE_FORMATS: u64 = (1 << 1) | (1 << 2);
 
 const ROOT_EVENT: &str = "native.request_claim.root.v1";
 const ROOT_PROJECT: &str = "codeswitch-request-claims";
@@ -342,6 +346,9 @@ pub(super) fn inspect_request_claim_in(
             receipt,
         }
     } else {
+        if root.commit.body.version == 2 {
+            reviewer_namespace::import::require_ready(c, key_material)?;
+        }
         if c.query_row(
             "SELECT EXISTS(SELECT 1 FROM commands WHERE command_id=?1)",
             [request_id.to_string()],
@@ -408,6 +415,9 @@ pub(super) fn prepare(
             return Err(Error::IdempotencyConflict);
         }
         return Ok(Preparation::Existing(original_receipt(c, leaf)?));
+    }
+    if current.commit.body.version == 2 {
+        reviewer_namespace::import::require_ready(c, key_material)?;
     }
     if current.commit.body.revision != spec.expected_root_revision {
         return Err(Error::RevisionConflict {
@@ -479,7 +489,7 @@ fn prepare_leaf_change(
     let root = seal_root(
         key_material,
         RootBody {
-            version: 1,
+            version: current.commit.body.version,
             epoch: current.commit.body.epoch.clone(),
             revision: current.commit.body.revision + 1,
             root_hash: hash,
@@ -593,7 +603,7 @@ pub(super) fn prepare_historical_checkpoint(
     let root = seal_root(
         key,
         RootBody {
-            version: 1,
+            version: current.commit.body.version,
             epoch: epoch.to_string(),
             revision: current.commit.body.revision + 1,
             root_hash: current.commit.body.root_hash.clone(),
@@ -866,7 +876,13 @@ fn current_root(c: &Connection, key: &[u8; 32]) -> Result<Option<AuthenticatedRo
     let root: RootCommit = serde_json::from_str(&payload)?;
     authenticate_root(key, &root)?;
     let root_digest = digest(&root)?;
-    if project != ROOT_PROJECT
+    let format: u64 = c.query_row(
+        "SELECT version FROM storage_format_versions WHERE format='request_claim_archive'",
+        [],
+        |r| r.get(0),
+    )?;
+    if format != u64::from(root.body.version)
+        || project != ROOT_PROJECT
         || sequence != event_sequence
         || revision != root.body.revision
         || command != root.body.command_id
@@ -904,7 +920,8 @@ fn current_root(c: &Connection, key: &[u8; 32]) -> Result<Option<AuthenticatedRo
             .ok_or(Error::IntegrityFailed)?;
         let previous: RootCommit = serde_json::from_str(&previous)?;
         authenticate_root(key, &previous)?;
-        if previous.body.revision + 1 != revision
+        if previous.body.version > root.body.version
+            || previous.body.revision + 1 != revision
             || previous.body.epoch != root.body.epoch
             || root.body.previous_digest.as_ref() != Some(&digest(&previous)?)
         {
@@ -1184,7 +1201,7 @@ fn seal_root(key: &[u8; 32], body: RootBody) -> Result<RootCommit> {
     Ok(RootCommit { body, mac })
 }
 fn authenticate_root(key: &[u8; 32], root: &RootCommit) -> Result<()> {
-    if root.body.version != 1
+    if !matches!(root.body.version, 1 | 2)
         || root.body.revision == 0
         || root.body.revision > i64::MAX as u64
         || !valid_hash(&root.body.root_hash)
@@ -1214,7 +1231,7 @@ fn bounded_text(row: &rusqlite::Row<'_>, column: usize, limit: usize) -> rusqlit
     crate::evidence_read_budget::charge(text.len())?;
     Ok(text.into())
 }
-pub(super) fn verify_schema(c: &Connection) -> Result<()> {
+pub(super) fn verify_schema(c: &Connection, key: &[u8; 32]) -> Result<()> {
     for sql in [
         "SELECT hash,node_json FROM request_claim_nodes LIMIT 0",
         "SELECT revision,command_id,event_sequence,commit_json FROM request_claim_roots LIMIT 0",
@@ -1238,6 +1255,11 @@ pub(super) fn verify_schema(c: &Connection) -> Result<()> {
         (1..64).contains(&v) && SUPPORTED_REQUEST_CLAIM_ARCHIVE_FORMATS & (1u64 << v) != 0
     });
     if !supported || !head {
+        return Err(Error::IntegrityFailed);
+    }
+    if version == Some(2) {
+        reviewer_namespace::import::verify_activated(c, key)?;
+    } else if current_root(c, key)?.is_some_and(|root| root.commit.body.version != 1) {
         return Err(Error::IntegrityFailed);
     }
     Ok(())
