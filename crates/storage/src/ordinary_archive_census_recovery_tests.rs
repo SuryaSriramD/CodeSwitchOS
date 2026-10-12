@@ -72,6 +72,17 @@ fn cold_original_intent_partial_page_and_complete_source_resume_without_replayin
         ));
     }
 }
+// Startup can now reject damaged continuity before the census reader opens.
+// Retain an independently opened connection from before deliberate corruption
+// as well, so the inner recovery refusal remains exercised, not skipped.
+fn damaged_open_never_publishes(f: &Fixture) {
+    let before = f.counts();
+    match Store::open(f.dir.path().join("state.db"), &KEY) {
+        Ok(_) | Err(Error::IntegrityFailed) => {}
+        Err(error) => panic!("unexpected damaged-store opening error: {error:?}"),
+    }
+    assert_eq!(f.counts(), before);
+}
 #[test]
 fn cold_recovery_rechecks_earlier_original_private_page_and_actual_source_bytes() {
     for damage in 0..4 {
@@ -101,6 +112,7 @@ fn cold_recovery_rechecks_earlier_original_private_page_and_actual_source_bytes(
             2 => page,
             _ => "census-source-original".into(),
         };
+        let reopened = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
         match damage {
             0 | 1 => f.damage("DELETE FROM commands WHERE command_id=?1", &selected),
             2 => f.damage("DELETE FROM projections WHERE projection_key=?1", &selected),
@@ -109,7 +121,7 @@ fn cold_recovery_rechecks_earlier_original_private_page_and_actual_source_bytes(
                 &selected,
             ),
         }
-        let reopened = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+        damaged_open_never_publishes(&f);
         let before = f.counts();
         let mut recovered = reopen(&reopened, &p).unwrap();
         let mut refused = false;
@@ -301,6 +313,7 @@ fn cold_original_range_refuses_a_missing_previously_visited_private_witness() {
         ArchiveSourceCensusPhase::OriginalChainCollected
     );
     let saved = original.progress().clone();
+    let reopened = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
     f.damage(
         "DELETE FROM commands WHERE command_id=?1",
         &format!(
@@ -308,7 +321,7 @@ fn cold_original_range_refuses_a_missing_previously_visited_private_witness() {
             hex::encode(Sha256::digest(b"original-cold-range-subject"))
         ),
     );
-    let reopened = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+    damaged_open_never_publishes(&f);
     let mut recovered = reopen(&reopened, &saved).unwrap();
     let before = f.counts();
     let mut refused = false;
@@ -457,6 +470,8 @@ fn v2_restart_refuses_wrong_core_unrelated_successor_and_missing_private_startup
                 )
                 .unwrap();
         }
+        // Wrong-Core and unrelated-write cases must still open successfully.
+        let store = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
         if damage == 4 {
             f.damage(
                 "DELETE FROM commands WHERE command_id=?1",
@@ -466,7 +481,9 @@ fn v2_restart_refuses_wrong_core_unrelated_successor_and_missing_private_startup
                 ),
             );
         }
-        let store = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+        if damage == 4 {
+            damaged_open_never_publishes(&f);
+        }
         let before = f.counts();
         let selected = if damage == 0 {
             Uuid::new_v4()
@@ -576,12 +593,13 @@ fn v2_mutable_recovery_never_adopts_an_unprotected_post_cut_survivor_or_old_row_
         let f = Fixture::new(1);
         let original = partial_surfaces(&f);
         let saved = original.progress().clone();
+        let store = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
         match damage {
             0=>f.damage("INSERT INTO projections(projection_key,revision,value_json) VALUES(?1,1,'{}')","ordinary.archive.v1.census-page.forged"),
             1=>f.damage("UPDATE data_inventory_records SET rowid=(SELECT MAX(rowid)+1 FROM data_inventory_records) WHERE record_kind='command' AND record_id=?1",&format!("execution-continuity:footprint:v1:{}",hex::encode(Sha256::digest(b"census-source-original")))),
             _=>f.damage("DELETE FROM commands WHERE command_id=?1",&format!("execution-continuity:footprint:v1:{}",hex::encode(Sha256::digest(original.record.as_ref().unwrap().command().as_bytes())))),
         }
-        let store = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+        damaged_open_never_publishes(&f);
         let before = f.counts();
         let opened = reopen(&store, &saved);
         if let Ok(mut recovered) = opened {
