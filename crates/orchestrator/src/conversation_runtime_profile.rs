@@ -25,6 +25,15 @@ pub(crate) struct ConversationStartupBinding {
     pub(crate) expires_at_ms: u64,
 }
 impl RetainedConversationProfile {
+    /// Bounded native custody accounting only; no profile fields or authority
+    /// leave this owner. The same profile is still revalidated at submission.
+    pub fn retained_bytes(&self) -> Result<usize> {
+        serde_json::to_vec(&self.grant.evidence)
+            .map_err(persistence)?
+            .len()
+            .checked_add(std::mem::size_of::<Self>())
+            .ok_or_else(|| denied("Retained profile exceeds its custody budget"))
+    }
     pub(crate) fn profile_id(&self) -> Uuid {
         self.grant.evidence.id
     }

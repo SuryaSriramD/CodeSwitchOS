@@ -235,6 +235,45 @@ pub(in crate::direct_chat) fn annotate_controls(
     }
     Ok(())
 }
+/// A retained live original acknowledgment before its body publication. It
+/// asserts neither persisted content, input delivery nor writer settlement.
+pub(in crate::direct_chat) fn send_retained(
+    identity: &RequestIdentity,
+    provider: ChatProvider,
+    message: &str,
+) -> Result<Status> {
+    identity.validate().map_err(|_| INVALID)?;
+    Ok(Status {
+        provider,
+        error: Some(message.into()),
+        view_state: Some(ConversationViewState::Archived(Box::new(
+            ArchivedOperationView {
+                version: 2,
+                project_id: identity.project_id.to_string(),
+                conversation_id: identity.conversation_id.to_string(),
+                provider: Some(provider),
+                active: ActiveView::Held {
+                    request: ExactView {
+                        command_id: identity.request_id.to_string(),
+                        turn_id: Some(identity.turn_id.to_string()),
+                        content: ExactContent::RecoveryRequired {
+                            reason: Recovery::Unavailable,
+                        },
+                    },
+                },
+                original_control: None,
+                latest: LatestView::RecoveryRequired {
+                    reason: Recovery::Unavailable,
+                },
+                requested: None,
+                history: HistoryView::RecoveryRequired {
+                    reason: Recovery::Unavailable,
+                },
+            },
+        ))),
+        ..Status::default()
+    })
+}
 /// Requested-only ACK built from the retained native negative control. It makes
 /// no Store/body/status call and never reports settlement or a stopped phase.
 pub(in crate::direct_chat) fn stop_requested(

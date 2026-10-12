@@ -51,3 +51,27 @@ retain their prior algorithms and independently generated IDs; only the closed
 fresh path supplies sealed fixed IDs. Peer source review, rustfmt and diff checks
 passed. Native tests remain assigned to the central candidate. There is still no
 activation, changed binary capability stamp, or live execution authority.
+
+### Retained archive startup worker (source checkpoint, not qualification)
+
+The actual archive submit IPC now checks the exact retained original before
+looking for a preparation. Only a preparation holding the genuine non-cloneable
+runtime profile and guarded launch can enter the worker. The original pending
+container owns its one spawn attempt and native join before any native send
+stage proceeds; a retry returns an observation of that owner. Negative Stop
+continues through the independent original control. Startup and first output
+buffers share the bounded pending budget, and consuming output retains the exact
+batch before a future protocol publication can fail.
+
+The worker advances the existing original writer/run/archive/startup/admission
+stages, then holds input. It does not send a user frame until the response
+activation and protocol consumer are joined. There is no genuine positive runtime
+issuer, and ordinary Prepare therefore remains unavailable for archives. The
+120-second held startup path services original Stop and preserves uncertain
+custody; no exit/cleanup observation releases a writer. This checkpoint is not a
+complete active send/reply/helper/evaluation/handoff consumer, and enables no
+startup activation or release stamp. Four new source regressions cover actual
+unqualified Submit refusal, retained-original retry, stopped native worker/join,
+and non-replaceable output custody. Rustfmt/diff checks passed; peer/native review
+and central compilation remain pending. Shared namespace initialization proof is
+the next priority before further worker expansion.

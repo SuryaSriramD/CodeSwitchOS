@@ -65,6 +65,20 @@ enum GuardedNetwork {
     Responses(Box<responses::NativeResponsesGate>),
 }
 impl NativeGuardedLaunch {
+    /// Accounts the retained factory and network buffers without exposing a
+    /// credential or granting activation. Opaque gates reserve their complete
+    /// bounded lifetime allowance, including buffers not allocated until use.
+    pub fn retained_bytes(&self) -> Result<usize> {
+        let network = match &self.network {
+            GuardedNetwork::Responses(gate) => gate.retained_bytes(),
+            GuardedNetwork::Opaque(_) => MAX_TOTAL_BYTES,
+        };
+        self.factory
+            .retained_bytes()
+            .checked_add(network)
+            .and_then(|n| n.checked_add(std::mem::size_of::<Self>()))
+            .ok_or_else(|| denied("Retained guarded launch exceeds its custody budget"))
+    }
     pub(crate) fn factory(
         &self,
     ) -> &codeswitch_providers::ordinary_runtime_owner::GuardedOrdinaryLaunch {
