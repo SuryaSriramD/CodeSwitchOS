@@ -43,6 +43,8 @@ struct Boundary {
 pub(crate) struct Cut {
     chain: RangeCut,
     boundaries: [Option<Boundary>; 3],
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    own: Option<OwnedCut>,
 }
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -154,6 +156,7 @@ impl Cut {
     }
     pub(crate) fn validate_cursor(&self, cursor: &Cursor) -> Result<()> {
         self.chain.validate()?;
+        self.validate_own()?;
         if self
             .boundaries
             .iter()
@@ -179,11 +182,101 @@ impl Cut {
         Ok(())
     }
 }
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Row {
     locator: String,
     kind: Option<String>,
     primary: Option<String>,
     digest: String,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct OwnRow {
+    rowid: i64,
+    row: Row,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct OwnedCut {
+    format: u32,
+    key: String,
+    rows: Vec<OwnRow>,
+    suffix: suffix::Cut,
+}
+impl Cut {
+    pub(crate) fn suffix(&self) -> Option<&suffix::Cut> {
+        self.own.as_ref().map(|v| &v.suffix)
+    }
+    pub(crate) fn follows(&self, command: &str) -> bool {
+        self.chain.terminal.command.as_ref() == Some(&receipt_command(command))
+    }
+    pub(crate) fn owned_by(&self, name: &str) -> bool {
+        self.own
+            .as_ref()
+            .is_some_and(|own| own.format == 2 && own.key == name)
+    }
+    fn shadow(&self, surface: Surface, id: i64) -> Option<&OwnRow> {
+        if surface != Surface::Inventory {
+            return None;
+        }
+        self.own.as_ref()?.rows.iter().find(|r| r.rowid == id)
+    }
+    fn validate_own(&self) -> Result<()> {
+        if let Some(own) = &self.own {
+            validate_id(&own.key)?;
+            own.suffix.validate()?;
+            if own.suffix.sequence() != self.chain.terminal_sequence() {
+                return Err(Error::IntegrityFailed);
+            }
+            let mut seen = std::collections::BTreeSet::new();
+            if own.format != 2 || own.rows.len() > 3 {
+                return Err(Error::IntegrityFailed);
+            }
+            for r in &own.rows {
+                if ![own.key.as_str(), HEAD, EXECUTION].contains(&r.row.locator.as_str())
+                    || r.row.kind.as_deref() != Some("projection")
+                    || r.row.primary.is_some()
+                    || !hash(&r.row.digest)
+                    || !seen.insert(r.row.locator.as_str())
+                    || self.boundaries[Surface::Inventory.index()]
+                        .as_ref()
+                        .is_none_or(|b| r.rowid > b.rowid)
+                {
+                    return Err(Error::IntegrityFailed);
+                }
+            }
+        }
+        Ok(())
+    }
+}
+pub(crate) fn capture_owned(
+    c: &Connection,
+    key: &[u8; 32],
+    name: &str,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<Cut> {
+    validate_id(name)?;
+    let mut cut = capture(c, key, charge)?;
+    let mut rows = vec![];
+    for locator in [name, HEAD, EXECUTION] {
+        charge(512)?;
+        let id:Option<i64>=c.query_row("SELECT rowid FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1",[locator],|r|r.get(0)).optional()?;
+        if let Some(rowid) = id {
+            rows.push(OwnRow {
+                rowid,
+                row: row(c, Surface::Inventory, rowid, charge)?.ok_or(Error::IntegrityFailed)?,
+            });
+        }
+    }
+    cut.own = Some(OwnedCut {
+        format: 2,
+        key: name.into(),
+        rows,
+        suffix: suffix::capture(c, cut.chain.terminal_sequence(), charge)?,
+    });
+    cut.validate_cursor(&cut.initial())?;
+    Ok(cut)
 }
 fn row(
     c: &Connection,
@@ -337,7 +430,11 @@ pub(crate) fn capture(
             });
         }
     }
-    let cut = Cut { chain, boundaries };
+    let cut = Cut {
+        chain,
+        boundaries,
+        own: None,
+    };
     cut.validate_cursor(&cut.initial())?;
     charge(0)?;
     Ok(cut)
@@ -499,9 +596,18 @@ pub(crate) fn read_one(
     verify_chain(c, key, &cut.chain, charge)?;
     for surface in [Surface::Command, Surface::Inventory, Surface::Commit] {
         if let Some(boundary) = &cut.boundaries[surface.index()] {
-            if row(c, surface, boundary.rowid, charge)?.is_none_or(|r| r.digest != boundary.digest)
-            {
-                return Err(Error::IntegrityFailed);
+            let current = row(c, surface, boundary.rowid, charge)?;
+            if current.as_ref().is_none_or(|r| r.digest != boundary.digest) {
+                let saved = cut
+                    .shadow(surface, boundary.rowid)
+                    .ok_or(Error::IntegrityFailed)?;
+                if saved.row.digest != boundary.digest
+                    || current
+                        .as_ref()
+                        .is_some_and(|r| r.locator != saved.row.locator || r.kind != saved.row.kind)
+                {
+                    return Err(Error::IntegrityFailed);
+                }
             }
         }
     }
@@ -527,12 +633,38 @@ pub(crate) fn read_one(
         let id: Option<i64> = c
             .query_row(&sql, params![next.after, boundary.rowid], |r| r.get(0))
             .optional()?;
+        let shadow = if surface == Surface::Inventory {
+            cut.own.as_ref().and_then(|own| {
+                own.rows
+                    .iter()
+                    .filter(|r| next.after.is_none_or(|a| r.rowid > a) && r.rowid <= boundary.rowid)
+                    .min_by_key(|r| r.rowid)
+            })
+        } else {
+            None
+        };
+        let id = match (id, shadow) {
+            (Some(id), Some(r)) => Some(id.min(r.rowid)),
+            (None, Some(r)) => Some(r.rowid),
+            (id, None) => id,
+        };
         let Some(id) = id else {
             next.surface = surface.next();
             next.after = None;
             continue;
         };
-        let selected = row(c, surface, id, charge)?.ok_or(Error::IntegrityFailed)?;
+        let current = row(c, surface, id, charge)?;
+        let selected = if let Some(saved) = cut.shadow(surface, id) {
+            if current
+                .as_ref()
+                .is_some_and(|r| r.locator != saved.row.locator || r.kind != saved.row.kind)
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            saved.row.clone()
+        } else {
+            current.ok_or(Error::IntegrityFailed)?
+        };
         let (relation, original) = relation(c, key, cut, &selected, charge)?;
         let fact = Fact {
             surface,

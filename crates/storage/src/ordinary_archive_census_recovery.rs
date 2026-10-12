@@ -1,19 +1,27 @@
 //! Cold source/original-chain recovery. Every saved page is read again through
 //! its exact original recipe and regenerated from authenticated source bytes.
-//! Mutable global ranges remain unavailable until their own cuts are revalidated.
+//! Versioned command surfaces also revalidate exact cut-owned rows and every
+//! post-cut survivor. Later global ranges remain explicitly unavailable.
 use super::*;
-use commit_engine::execution_receipts::census_range::resume;
+use commit_engine::execution_receipts::census_range::{self, resume, suffix};
 
 pub(super) struct Cold {
     previous: Option<Record>,
     selected: Option<Record>,
     source: Option<source::CachedSource>,
     checkpoint: Option<resume::CoreCheckpoint>,
+    suffix: Option<Suffix>,
+}
+struct Suffix {
+    lower: suffix::Cut,
+    upper: suffix::Cut,
+    chain: census_range::RangeCut,
+    cursor: suffix::Cursor,
 }
 
 fn supported(record: &Record) -> Result<()> {
     record.validate()?;
-    if record.surfaces.is_some()
+    if (record.surfaces.is_some() && !surfaces::cold_supported(record))
         || record.event_relations.is_some()
         || record.projection_resources.is_some()
         || record.search.is_some()
@@ -47,11 +55,11 @@ pub(super) fn at_revision(
 }
 impl Store {
     /// Reopen the exact persisted census run as a read-only recovery owner.
-    /// Source/original-chain runs can continue only after every saved original
-    /// and visited source/Q range has been revalidated on this connection.
-    /// This grants no inference,
-    /// body publication, cleanup or archive activation capability. Mutable stages
-    /// are explicitly unsupported rather than accepting their saved counters.
+    /// Supported source/Q/v2 command-surface runs continue only after every
+    /// saved original and visited range is regenerated on this connection.
+    /// Mutable recovery additionally proves each post-cut physical survivor.
+    /// Later ranges remain unavailable; this grants no inference, body
+    /// publication, cleanup or archive activation capability.
     pub fn reopen_archive_source_census(
         &self,
         dispatch: &DispatchGuard<'_>,
@@ -119,6 +127,17 @@ impl Store {
         } else {
             None
         };
+        let suffix = surfaces::suffix(&latest)
+            .map(|lower| -> Result<Suffix> {
+                let chain = census_range::capture(&tx, &self.key, &mut |n| b.add(n))?;
+                Ok(Suffix {
+                    lower: lower.clone(),
+                    upper: suffix::capture(&tx, chain.terminal_sequence(), &mut |n| b.add(n))?,
+                    chain,
+                    cursor: suffix::Cursor::new(),
+                })
+            })
+            .transpose()?;
         b.add(0)?;
         tx.commit()?;
         if proof::stamp(&c)? != before {
@@ -139,6 +158,7 @@ impl Store {
                 selected: None,
                 source: None,
                 checkpoint,
+                suffix,
             }),
         };
         run.accept(latest);
@@ -170,7 +190,14 @@ pub(super) fn step(
     {
         return Err(Error::IntegrityFailed);
     }
-    let done = advance(&tx, key, &run.manifest, target, &mut cold, b)?;
+    let mut done = if cold.previous.as_ref() == Some(target) {
+        true
+    } else {
+        advance(&tx, key, &run.manifest, target, &mut cold, b)?
+    };
+    if done {
+        done = revalidate_suffix(&tx, key, target, &mut cold, b)?;
+    }
     b.add(0)?;
     tx.commit()?;
     if proof::stamp(c)? != run.stamp {
@@ -181,14 +208,17 @@ pub(super) fn step(
         // step can create a new census publication after its usual current
         // boundary check; it never replays an old page or request submission.
         let record = run.record.clone().ok_or(Error::IntegrityFailed)?;
+        let pending = if let Some(checkpoint) = cold.checkpoint {
+            let mut next = next_record(run, record.cursor.clone(), None)?;
+            next.resume = Some(checkpoint);
+            Some(Recipe::new(next)?)
+        } else {
+            None
+        };
+        // All fallible construction finishes while the owner is Interrupted.
         run.progress.phase = ArchiveSourceCensusPhase::Revalidating;
         run.accept(record);
-        if let Some(checkpoint) = cold.checkpoint {
-            let old = run.record.as_ref().ok_or(Error::IntegrityFailed)?;
-            let mut record = next_record(run, old.cursor.clone(), None)?;
-            record.resume = Some(checkpoint);
-            run.pending = Some(Recipe::new(record)?);
-        }
+        run.pending = pending;
     } else {
         run.cold = Some(cold);
         run.progress.phase = ArchiveSourceCensusPhase::Revalidating;
@@ -269,7 +299,11 @@ fn advance(
     }
     let mut cursor = previous.cursor.clone();
     if cursor.next(manifest).is_none() {
-        originals::revalidate(c, key, previous, selected, b)?;
+        if selected.surfaces.is_some() {
+            surfaces::revalidate(c, key, previous, selected, b)?;
+        } else {
+            originals::revalidate(c, key, previous, selected, b)?;
+        }
         Recipe::new(selected.clone())?.authenticate(c, key, &mut |n| b.add(n))?;
         cold.previous = cold.selected.take();
         return completed(cold, target);
@@ -359,5 +393,69 @@ fn completed(cold: &Cold, target: &Record) -> Result<bool> {
         }
         return Ok(true);
     }
+    Ok(false)
+}
+
+fn revalidate_suffix(
+    c: &Connection,
+    key: &[u8; 32],
+    target: &Record,
+    cold: &mut Cold,
+    b: &mut proof::Budget,
+) -> Result<bool> {
+    let Some(suffix) = cold.suffix.as_mut() else {
+        return Ok(true);
+    };
+    let Some(origin) = suffix::next(
+        c,
+        key,
+        &suffix.lower,
+        &suffix.upper,
+        &suffix.chain,
+        &mut suffix.cursor,
+        &mut |n| b.add(n),
+    )?
+    else {
+        cold.suffix = None;
+        return Ok(true);
+    };
+    let name = target.manifest.key();
+    if origin.primary == name {
+        let selected = proof::record(c, key, &name, &origin.command, b)?.record;
+        if selected.format != 2
+            || selected.manifest != target.manifest
+            || selected.revision > target.revision
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        b.add(0)?;
+        return Ok(false);
+    }
+    if origin.primary != "execution.authority.v1" {
+        return Err(Error::IntegrityFailed);
+    }
+    if !cold
+        .checkpoint
+        .as_ref()
+        .is_some_and(|v| v.covers(&origin.command))
+    {
+        let (primary, command) =
+            resume::checkpoint_after(c, key, &origin.command, &mut |n| b.add(n))?;
+        if primary != name {
+            return Err(Error::IntegrityFailed);
+        }
+        let selected = proof::record(c, key, &name, &command, b)?.record;
+        if selected.format != 2
+            || selected.manifest != target.manifest
+            || selected.revision > target.revision
+            || !selected
+                .resume
+                .as_ref()
+                .is_some_and(|v| v.covers(&origin.command))
+        {
+            return Err(Error::IntegrityFailed);
+        }
+    }
+    b.add(0)?;
     Ok(false)
 }

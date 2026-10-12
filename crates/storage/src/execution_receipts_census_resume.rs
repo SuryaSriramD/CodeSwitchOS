@@ -197,3 +197,35 @@ pub(crate) fn transition(
     }
     charge(0)
 }
+
+impl CoreCheckpoint {
+    pub(crate) fn covers(&self, command: &str) -> bool {
+        self.command == command
+    }
+}
+/// Indexed immediate successor used to locate the one saved census checkpoint
+/// for a historical restart; the caller authenticates its complete run recipe.
+pub(crate) fn checkpoint_after(
+    c: &Connection,
+    key: &[u8; 32],
+    command: &str,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<(String, String)> {
+    let (_, prior) = position(c, key, EXECUTION, command, charge)?;
+    let next = command_at(
+        c,
+        prior.sequence.checked_add(1).ok_or(Error::InvalidInput)?,
+        charge,
+    )?;
+    let (receipt, digest) = receipt_charged(c, key, &next, charge)?;
+    authenticate_original(c, &receipt, digest.clone(), charge)?;
+    let after = RangeCursor {
+        sequence: receipt.sequence,
+        command: Some(next),
+        digest,
+        state: receipt.after.clone(),
+        through: receipt.through_event_sequence,
+    };
+    contiguous(&prior, &receipt, &after)?;
+    Ok((receipt.original.primary_key, receipt.original.command_id))
+}

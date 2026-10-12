@@ -53,3 +53,32 @@ These additions were source-reviewed and formatted; central native execution is
 pending. This checkpoint proves the exact native Q interval, not physical
 post-cut survivor completeness. Mutable ranges, global closure, physical orphan
 inventory and archive activation remain separate unfinished gates.
+
+### V2 command-surface cold continuation
+
+New v2 command-surface cuts seal the exact inventory rows for the current census
+run, continuity head and (when present) execution aggregate. These bounded saved
+rows preserve original page digests when those exact native controls advance.
+Revalidation merges their original coordinates into the physical traversal and
+rejects an unrelated locator occupying a saved coordinate. It regenerates each
+saved page with its original batch size and repeats every typed adapter read.
+Older mutable cuts without this v2 cut data remain explicitly unavailable.
+
+The same cut records a fixed physical lower boundary for commands, inventory
+commits/records/references, projections, events, outbox and logical search. Cold
+recovery captures one upper boundary under its native connection fence and then
+reads one survivor per step. Public inventory and P/Q/private evidence must
+resolve every selected survivor to a strictly post-cut original. The enclosing
+reader accepts only an exact already-revalidated same-run census original or
+its precise checkpointed Core startup. Reserved-looking orphan rows, relocated
+old originals, unrelated publications and newly added resource references
+refuse. Core outbox/search rows must also match their exact native event.
+
+This consumes the existing native coordinator/desktop recovery path. Tests retain
+original stage counters until read-only revalidation and suffix inspection are
+complete, then publish the same run's Core checkpoint before the next page.
+Native custody remains held. No generic callbacks, schema migration or writer
+activation were added. Event/projection/search/request-stage cold revalidation,
+complete global ownership, filesystem orphan inventory and archive activation
+remain unfinished. Formatting and source checks passed; central native tests
+remain pending.
