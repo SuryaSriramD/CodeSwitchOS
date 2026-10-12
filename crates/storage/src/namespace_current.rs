@@ -1,0 +1,383 @@
+//! Completed native latestness, never a persisted freshness flag. A cold proof
+//! closes the dense protected originals and all eight reverse public surfaces.
+//! Only an observed complete native transaction can advance its protected cut.
+pub(crate) use super::stamp;
+use super::*;
+use crate::commit_engine::execution_receipts::census_range::RangeCut;
+use std::collections::BTreeMap;
+const MAX_CACHED: usize = 64;
+#[derive(Default)]
+pub(crate) struct Cache {
+    stamp: Option<(u64, u64)>,
+    cut: Option<RangeCut>,
+    entries: BTreeMap<String, namespace::Binding>,
+}
+impl Cache {
+    fn invalidate(&mut self) {
+        self.stamp = None;
+        self.cut = None;
+        self.entries.clear();
+    }
+}
+pub struct NativeNamespaceCurrent {
+    instance: Uuid,
+    stamp: (u64, u64),
+    selection: NativeNamespaceSelection,
+    candidate: namespace::Binding,
+    scan: Option<namespace::Scan>,
+    complete: bool,
+    interrupted: bool,
+}
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct NativeNamespaceCurrentProgress {
+    pub complete: bool,
+    pub interrupted: bool,
+    pub original_records: u64,
+    pub physical_rows: u64,
+}
+impl NativeNamespaceCurrent {
+    pub fn progress(&self) -> NativeNamespaceCurrentProgress {
+        NativeNamespaceCurrentProgress {
+            complete: self.complete && !self.interrupted,
+            interrupted: self.interrupted,
+            original_records: self.scan.as_ref().map_or(0, |v| v.originals()),
+            physical_rows: self.scan.as_ref().map_or(0, |v| v.rows()),
+        }
+    }
+}
+fn candidate(
+    c: &Connection,
+    key: &[u8; 32],
+    selected: &str,
+    b: &mut Budget,
+) -> Result<Option<(Projection, namespace::Binding)>> {
+    b.charge(512)?;
+    let metadata:Option<(u64,usize)>=c.query_row("SELECT revision,length(CAST(value_json AS BLOB)) FROM projections WHERE projection_key=?1",[selected],|r|Ok((r.get(0)?,r.get(1)?))).optional()?;
+    let Some((revision, length)) = metadata else {
+        return Ok(None);
+    };
+    if length > MAX_COMMIT_BYTES {
+        return Err(Error::InvalidInput);
+    }
+    b.charge(length)?;
+    let bytes: String = c.query_row(
+        "SELECT value_json FROM projections WHERE projection_key=?1",
+        [selected],
+        |r| bounded_text(r, 0, MAX_COMMIT_BYTES),
+    )?;
+    let projection = Projection {
+        revision,
+        value: serde_json::from_str(&bytes)?,
+    };
+    b.charge(512)?;
+    let original:String=c.query_row("SELECT origin_command_id FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1",[selected],|r|bounded_text(r,0,256)).optional()?.ok_or(Error::RequestClaimArchiveUnavailable)?;
+    let binding =
+        namespace::authenticate_selected(c, key, selected, &projection, &original, &mut |n| {
+            b.charge(n)
+        })?;
+    Ok(Some((projection, binding)))
+}
+impl Store {
+    /// A public head can be proposed for bounded native inspection, never used
+    /// as current authority before completion. None is not namespace absence.
+    pub fn prepare_native_namespace_current_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        selection: NativeNamespaceSelection,
+    ) -> Result<Option<NativeNamespaceCurrent>> {
+        self.validate_dispatch_guard(gate)?;
+        let selected = selection.selected()?;
+        let control = selection.bootstrap()?;
+        let mut c = self.lock()?;
+        let before = stamp(&c)?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let mut b = Budget::new();
+        let Some((_, candidate)) = candidate(&tx, &self.key, &selected, &mut b)? else {
+            let mut cache = self
+                .namespace_current
+                .lock()
+                .map_err(|_| Error::LockPoisoned)?;
+            if cache.entries.contains_key(&selected) {
+                cache.invalidate();
+                return Err(Error::IntegrityFailed);
+            }
+            tx.commit()?;
+            if stamp(&c)? != before {
+                return Err(Error::IntegrityFailed);
+            }
+            return Ok(None);
+        };
+        let ready = {
+            let mut cache = self
+                .namespace_current
+                .lock()
+                .map_err(|_| Error::LockPoisoned)?;
+            if cache.stamp.is_some_and(|v| v != before) {
+                cache.invalidate();
+            }
+            match cache.entries.get(&selected) {
+                Some(value) if cache.stamp == Some(before) && value == &candidate => true,
+                Some(_) => {
+                    cache.invalidate();
+                    return Err(Error::IntegrityFailed);
+                }
+                None => false,
+            }
+        };
+        let scan = if ready {
+            None
+        } else {
+            Some(namespace::Scan::capture(
+                &tx,
+                &self.key,
+                &selected,
+                &control,
+                &mut |n| b.charge(n),
+            )?)
+        };
+        b.charge(0)?;
+        tx.commit()?;
+        if stamp(&c)? != before {
+            return Err(Error::IntegrityFailed);
+        }
+        Ok(Some(NativeNamespaceCurrent {
+            instance: self.archive_instance,
+            stamp: before,
+            selection,
+            candidate,
+            scan,
+            complete: ready,
+            interrupted: false,
+        }))
+    }
+    /// One bounded native page; no Store or dispatch lock survives the call.
+    pub fn advance_native_namespace_current_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        owner: &mut NativeNamespaceCurrent,
+    ) -> Result<NativeNamespaceCurrentProgress> {
+        self.validate_dispatch_guard(gate)?;
+        if owner.instance != self.archive_instance || owner.complete || owner.interrupted {
+            return Err(Error::InvalidInput);
+        }
+        owner.interrupted = true;
+        let mut c = self.lock()?;
+        if stamp(&c)? != owner.stamp {
+            return Err(Error::IntegrityFailed);
+        }
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let mut b = Budget::new();
+        let scan = owner.scan.as_mut().ok_or(Error::IntegrityFailed)?;
+        scan.advance(&tx, &self.key, &mut |n| b.charge(n))?;
+        let complete = scan.complete()?;
+        if complete {
+            let selected = owner.selection.selected()?;
+            let (_, actual) =
+                candidate(&tx, &self.key, &selected, &mut b)?.ok_or(Error::IntegrityFailed)?;
+            if scan.latest() != Some(&actual) || actual != owner.candidate {
+                return Err(Error::IntegrityFailed);
+            }
+        }
+        b.charge(0)?;
+        tx.commit()?;
+        if stamp(&c)? != owner.stamp {
+            return Err(Error::IntegrityFailed);
+        }
+        if complete {
+            let mut cache = self
+                .namespace_current
+                .lock()
+                .map_err(|_| Error::LockPoisoned)?;
+            if cache.stamp != Some(owner.stamp) {
+                cache.invalidate();
+            }
+            if cache.entries.len() >= MAX_CACHED
+                && !cache.entries.contains_key(&owner.selection.selected()?)
+            {
+                // Only native read acceleration is evicted. A later use must
+                // recollect the full bounded proof; history/authority persists.
+                let first = cache
+                    .entries
+                    .keys()
+                    .find(|v| v.as_str() != "execution.admission.v1")
+                    .or_else(|| cache.entries.keys().next())
+                    .cloned()
+                    .ok_or(Error::IntegrityFailed)?;
+                cache.entries.remove(&first);
+            }
+            cache.stamp = Some(owner.stamp);
+            cache.cut = Some(scan.cut());
+            cache
+                .entries
+                .insert(owner.selection.selected()?, owner.candidate.clone());
+            owner.complete = true;
+        }
+        owner.interrupted = false;
+        Ok(owner.progress())
+    }
+    pub fn read_native_namespace_current_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        selection: NativeNamespaceSelection,
+    ) -> Result<Option<Projection>> {
+        self.validate_dispatch_guard(gate)?;
+        self.read_native_namespace_current(selection)
+    }
+    /// Read-only native metadata. Admission/grant callers must still hold their
+    /// actual dispatch guard and recheck all policy/source guards before effects.
+    pub fn read_native_namespace_current(
+        &self,
+        selection: NativeNamespaceSelection,
+    ) -> Result<Option<Projection>> {
+        let selected = selection.selected()?;
+        let mut c = self.lock()?;
+        let before = stamp(&c)?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let mut b = Budget::new();
+        let candidate = candidate(&tx, &self.key, &selected, &mut b)?;
+        if candidate.is_none() {
+            let mut cache = self
+                .namespace_current
+                .lock()
+                .map_err(|_| Error::LockPoisoned)?;
+            if cache.entries.contains_key(&selected) {
+                cache.invalidate();
+                return Err(Error::IntegrityFailed);
+            }
+            drop(cache);
+            b.charge(0)?;
+            tx.commit()?;
+            if stamp(&c)? != before {
+                return Err(Error::IntegrityFailed);
+            }
+            // Observation only: callers still require the complete first-write
+            // census. No unused namespace or execution authority is returned.
+            return Ok(None);
+        }
+        {
+            let mut cache = self
+                .namespace_current
+                .lock()
+                .map_err(|_| Error::LockPoisoned)?;
+            if cache.stamp != Some(before) {
+                cache.invalidate();
+                return Err(Error::RequestClaimArchiveUnavailable);
+            }
+            match (&candidate, cache.entries.get(&selected)) {
+                (Some((_, actual)), Some(expected)) if actual == expected => {}
+                (None, None) => return Err(Error::RequestClaimArchiveUnavailable),
+                _ => {
+                    cache.invalidate();
+                    return Err(Error::IntegrityFailed);
+                }
+            }
+        }
+        b.charge(0)?;
+        tx.commit()?;
+        if stamp(&c)? != before {
+            return Err(Error::IntegrityFailed);
+        }
+        Ok(candidate.map(|(projection, _)| projection))
+    }
+    /// Notification belongs only to the complete Store-owned native transaction.
+    /// It cannot seed a proof, interpret a public row as current, or recover an
+    /// interrupted proof. Failure invalidates the cache; the commit stays real.
+    pub(crate) fn advance_namespace_cache_after_native_commit(
+        &self,
+        c: &Connection,
+        before: (u64, u64),
+        command: &str,
+    ) {
+        let Ok(mut cache) = self.namespace_current.lock() else {
+            return;
+        };
+        let result = (|| -> Result<()> {
+            let after = stamp(c)?;
+            if cache.stamp != Some(before) || before.0 != after.0 {
+                return Err(Error::IntegrityFailed);
+            }
+            let mut b = Budget::new();
+            let previous = cache.cut.as_ref().ok_or(Error::IntegrityFailed)?;
+            let appended =
+                namespace::append(c, &self.key, previous, command, &mut |n| b.charge(n))?;
+            for write in appended.writes {
+                if let Some(known) = cache.entries.get_mut(&write.key) {
+                    if known.revision != write.before {
+                        return Err(Error::IntegrityFailed);
+                    }
+                    *known = write.binding;
+                }
+            }
+            b.charge(0)?;
+            if stamp(c)? != after {
+                return Err(Error::IntegrityFailed);
+            }
+            cache.cut = Some(appended.cut);
+            cache.stamp = Some(after);
+            Ok(())
+        })();
+        if result.is_err() {
+            cache.invalidate();
+        }
+    }
+    pub(super) fn seed_namespace_current_after_initialization(
+        &self,
+        c: &Connection,
+        run: &NativeNamespaceCensus,
+        command: &str,
+    ) {
+        let Ok(mut cache) = self.namespace_current.lock() else {
+            return;
+        };
+        let result = (|| -> Result<()> {
+            let after = stamp(c)?;
+            if run.instance != self.archive_instance
+                || !run.consumed
+                || !run.scan.complete()?
+                || run.scan.namespace_writes() != 0
+                || after.0 != run.stamp.0
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            let mut b = Budget::new();
+            let appended =
+                namespace::append(c, &self.key, &run.scan.cut(), command, &mut |n| b.charge(n))?;
+            let selected = run.selection.selected()?;
+            let write = appended
+                .writes
+                .into_iter()
+                .find(|write| write.key == selected)
+                .ok_or(Error::IntegrityFailed)?;
+            if write.before != 0 || write.binding.revision != 1 {
+                return Err(Error::IntegrityFailed);
+            }
+            if stamp(c)? != after {
+                return Err(Error::IntegrityFailed);
+            }
+            // Preserve other completed selections only when their exact native
+            // source cut/stamp is the same full cut consumed by this initializer.
+            // An unrecognized mutation cannot carry an older entry forward.
+            if cache.stamp != Some(run.stamp) || cache.cut.as_ref() != Some(&run.scan.cut()) {
+                cache.invalidate();
+            }
+            if cache.entries.len() >= MAX_CACHED && !cache.entries.contains_key(&selected) {
+                let first = cache
+                    .entries
+                    .keys()
+                    .find(|v| v.as_str() != "execution.admission.v1")
+                    .or_else(|| cache.entries.keys().next())
+                    .cloned()
+                    .ok_or(Error::IntegrityFailed)?;
+                cache.entries.remove(&first);
+            }
+            cache.stamp = Some(after);
+            cache.cut = Some(appended.cut);
+            cache.entries.insert(selected, write.binding);
+            Ok(())
+        })();
+        if result.is_err() {
+            cache.invalidate();
+        }
+    }
+}

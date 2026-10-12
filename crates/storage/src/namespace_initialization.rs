@@ -87,7 +87,7 @@ fn app() -> InventoryAttribution {
         resources: vec![],
     }
 }
-fn stamp(c: &Connection) -> Result<(u64, u64)> {
+pub(crate) fn stamp(c: &Connection) -> Result<(u64, u64)> {
     Ok((
         c.query_row("PRAGMA data_version", [], |r| r.get(0))?,
         c.total_changes(),
@@ -386,6 +386,7 @@ impl Store {
         budget.charge(0)?;
         observer(observation::CommitBoundary::BeforeCommit)?;
         tx.commit()?;
+        self.seed_namespace_current_after_initialization(&c, run, &command);
         observer(observation::CommitBoundary::Committed)?;
         Ok(NativeNamespaceReceipt {
             original: run.original,
@@ -634,3 +635,6 @@ fn bounded_text(
 #[cfg(test)]
 #[path = "namespace_initialization_tests.rs"]
 mod tests;
+
+#[path = "namespace_current.rs"]
+pub(crate) mod current;
