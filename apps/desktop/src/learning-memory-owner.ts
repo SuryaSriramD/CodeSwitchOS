@@ -59,13 +59,16 @@ export function memoryOwner(api: LearningApiOwner) { let owner = owners.get(api)
 export class MemoryOwner {
  private listeners = new Set<() => void>(); private revision = 0;
  task: MemoryTask | null = null;
- inspected: { project: LearningProject; candidate: LearningCandidateRef; value: MemoryView } | null = null;
- history: { project: LearningProject; candidate: LearningCandidateRef; value: MemoryHistory } | null = null;
+ inspected: { source: unknown[]; project: LearningProject; candidate: LearningCandidateRef; value: MemoryView } | null = null;
+ history: { source: unknown[]; project: LearningProject; candidate: LearningCandidateRef; value: MemoryHistory } | null = null;
  lastChange: MemoryControl | null = null;
  constructor(readonly api: LearningApiOwner) {}
  subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
  snapshot = () => this.revision;
  private changed() { this.revision++; this.listeners.forEach(f => f()); }
+ private sameSource(selected: unknown[]) { const current = source(this.api); return current.length === selected.length && current.every((v, i) => v === selected[i]); }
+ currentInspection(project: LearningProject, candidate: LearningCandidateRef) { const value = this.inspected; return value && this.sameSource(value.source) && sameLearning(value.project, project) && sameLearning(value.candidate, candidate) ? value.value : null; }
+ currentHistory(project: LearningProject, candidate: LearningCandidateRef) { const value = this.history; return value && this.sameSource(value.source) && sameLearning(value.project, project) && sameLearning(value.candidate, candidate) ? value.value : null; }
  get available() { return this.api.transport === "native" && [this.api.submitLearningMemoryMetadata, this.api.getLearningMemoryMetadataStatus, this.api.stopLearningMemoryMetadata, this.api.acknowledgeLearningMemoryMetadata].every(f => typeof f === "function"); }
  get canStart() { const t = this.task; return this.available && (!t || (t.acknowledged && !t.submitting && !t.polling && !t.observing && !t.stopping)); }
  start(project: LearningProject, op: MemoryMetadataOperation): MemoryTask {
@@ -83,8 +86,8 @@ export class MemoryOwner {
   if (task.view?.stopped && !next.stopped) return;
   task.view = next; task.error = next.error;
   const op = task.request.operation, c = op.kind === "change" ? op.request.candidate : op.candidate;
-  if (next.result?.kind === "view" && op.kind === "inspect") this.inspected = { project: task.project, candidate: c, value: next.result.value };
-  if (next.result?.kind === "history") this.history = { project: task.project, candidate: c, value: next.result.value };
+  if (next.result?.kind === "view" && op.kind === "inspect") this.inspected = { source: [...task.source], project: task.project, candidate: c, value: next.result.value };
+  if (next.result?.kind === "history") this.history = { source: [...task.source], project: task.project, candidate: c, value: next.result.value };
   if (next.result?.kind === "view" && op.kind === "change") { this.lastChange = next.result.value.record; this.inspected = null; }
   this.changed(); if (next.joined && !next.recoveryRequired) this.ack(task);
  }
@@ -109,7 +112,7 @@ export class MemoryOwner {
   return new Promise((resolve, reject) => {
    let unsubscribe = () => {};
    const timer = setTimeout(() => { unsubscribe(); reject(Error(unavailable)); }, 12_000);
-   const inspect = () => { if (this.task !== task) { clearTimeout(timer); unsubscribe(); reject(Error(unavailable)); } else if (task.acknowledged && !task.submitting && !task.polling && !task.observing) { clearTimeout(timer); unsubscribe(); if (task.error || task.stopRequested || !task.view?.result) reject(Error(task.error ?? "Inspection stopped.")); else resolve(task.view); } };
+   const inspect = () => { if (this.task !== task) { clearTimeout(timer); unsubscribe(); reject(Error(unavailable)); } else if (task.acknowledged && !task.submitting && !task.polling && !task.observing) { clearTimeout(timer); unsubscribe(); if (task.error || task.stopRequested || !task.view?.result || !this.sameSource(task.source)) reject(Error(task.error ?? "Inspection stopped.")); else resolve(task.view); } };
    unsubscribe = this.subscribe(inspect); inspect();
   });
  }
@@ -119,7 +122,7 @@ export class MemoryOwner {
  }
  async change(project: LearningProject, candidate: LearningCandidateRef, operation: MemoryOperation) {
   const read = this.inspected;
-  if (!read || !sameLearning(read.project, project) || !sameLearning(read.candidate, candidate) || read.value.selectionRevision === null) throw Error("Inspect this memory's current version before changing it.");
+  if (!read || !this.sameSource(read.source) || !sameLearning(read.project, project) || !sameLearning(read.candidate, candidate) || read.value.selectionRevision === null) throw Error("Inspect this memory's current version before changing it.");
   const task = this.start(project, { kind: "change", request: { original: crypto.randomUUID(), scope: { expectedProjectId: project.id, expectedProjectRevision: project.revision }, candidate, expectedRevision: read.value.record?.revision ?? 0, expectedSelectionRevision: read.value.selectionRevision, operation } });
   await this.finished(task);
   // An acknowledged change is historical. Refresh through a distinct read-only original.
