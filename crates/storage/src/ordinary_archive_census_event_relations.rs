@@ -31,6 +31,14 @@ pub(super) struct Page {
     before: SurfaceCursor,
     after: SurfaceCursor,
     fact: Fact,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    following: Vec<Following>,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Following {
+    after: SurfaceCursor,
+    fact: Fact,
 }
 impl Stage {
     pub fn validate(&self) -> Result<()> {
@@ -38,7 +46,8 @@ impl Stage {
         self.cut.validate_cursor(&self.cursor)?;
         if !hash(&self.original_digest)
             || self.last_page.as_ref().is_some_and(|v| !hash(v))
-            || self.pages != self.cursor.count()
+            || self.pages > self.cursor.count()
+            || self.cursor.count() > self.pages.checked_mul(8).ok_or(Error::InvalidInput)?
             || (self.pages == 0) != self.last_page.is_none()
         {
             return Err(Error::IntegrityFailed);
@@ -75,6 +84,15 @@ impl Page {
         s.cut.validate_cursor(&self.before)?;
         self.fact
             .validate_transition(&s.cut, &self.before, &self.after)?;
+        let mut final_after = &self.after;
+        if self.following.len() >= 8 {
+            return Err(Error::IntegrityFailed);
+        }
+        for item in &self.following {
+            item.fact
+                .validate_transition(&s.cut, final_after, &item.after)?;
+            final_after = &item.after;
+        }
         if self.epoch != m.epoch
             || self.run != m.run
             || self.original_digest != s.original_digest
@@ -82,7 +100,7 @@ impl Page {
             || self.previous.as_ref().is_some_and(|v| !hash(v))
             || (self.before.count() == 0) != self.previous.is_none()
             || self.before.count().checked_add(1) != Some(self.after.count())
-            || self.after != s.cursor
+            || *final_after != s.cursor
             || s.last_page != Some(self.digest()?)
             || serde_json::to_vec(self)?.len() > 256 * 1024
         {
@@ -133,10 +151,10 @@ pub(super) fn next(
     if stage.complete() {
         return Ok(None);
     }
-    let (after, fact) =
+    let (mut after, fact) =
         event_relations::read_one(c, key, &stage.cut, &stage.cursor, &mut |n| b.add(n))?;
     let cut_digest = pages::digest(&stage.cut)?;
-    let page = fact.map(|fact| Page {
+    let mut page = fact.map(|fact| Page {
         role: Role::EventRelations,
         epoch: run.manifest.epoch,
         run: run.manifest.run,
@@ -146,7 +164,30 @@ pub(super) fn next(
         before: stage.cursor.clone(),
         after: after.clone(),
         fact,
+        following: vec![],
     });
+    if let Some(page) = &mut page {
+        // The retained cut and every original are rechecked for each row.
+        // Coalesce only bounded facts; no exception to byte/time limits or
+        // missing-proof handling is permitted after a partial in-memory batch.
+        while page.following.len() < 7 && b.allow_batch_read() {
+            let (next, fact) =
+                event_relations::read_one(c, key, &stage.cut, &after, &mut |n| b.add(n))?;
+            let Some(fact) = fact else {
+                if !next.complete() {
+                    return Err(Error::IntegrityFailed);
+                }
+                // A separate native terminal observation preserves the exact
+                // final fact transition and original recovery identity.
+                break;
+            };
+            page.following.push(Following {
+                after: next.clone(),
+                fact,
+            });
+            after = next;
+        }
+    }
     if let Some(page) = &page {
         if b.serialized(page)? > 256 * 1024 {
             return Err(Error::InvalidInput);

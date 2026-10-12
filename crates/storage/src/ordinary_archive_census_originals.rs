@@ -141,7 +141,7 @@ pub(super) fn next(
         return Ok(None);
     }
     let (after, facts) =
-        census_range::read_page(c, key, &stage.cut, &stage.cursor, 1, &mut |n| b.add(n))?;
+        census_range::read_page(c, key, &stage.cut, &stage.cursor, 8, &mut |n| b.add(n))?;
     let page = Page {
         role: Role::OriginalChain,
         epoch: run.manifest.epoch,

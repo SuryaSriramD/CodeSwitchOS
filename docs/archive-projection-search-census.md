@@ -96,3 +96,27 @@ activation. No restart/restore/read path obtains a new writer from these facts.
 Update/metadata/historical-copy parent families, reverse child/claim coverage,
 physical ownership, suffix closure and cold write resume remain gates, and
 positive request facts continue to count as blockers.
+
+
+## Native102 census cost repair (source pending qualification)
+
+The actual original-chain, command-surface, event, projection/resource and search
+producers now coalesce at most eight facts into one native page publication.
+Every fact keeps its own authenticated transition and all typed command adapters;
+the original selected ranges are unchanged. Small pages may stop earlier to leave
+room for the next proof and publication under the unchanged 32 MiB/five-second
+budget. Any failed read still fails the step; it never becomes partial successful
+coverage. A separate terminal observation closes the retained range.
+
+Physical relation pages retain their original first-fact fields and append only an
+omitted-when-empty `following` array. Old one-fact bytes and original recovery
+recipes remain exact. Page counters count native publications, while row counters
+continue counting every fact. This directly reduces the prior multiplicative
+control-record growth between stages. It does not close the own-control suffix,
+activate the archive, or establish the 10,000-event setup/write targets.
+
+Native102's corruption fixtures now inject damage after obtaining their original
+cut, and deliberately disable SQLite foreign-key enforcement before removing P
+while retaining Q. Their required native refusals are unchanged. New actual-driver
+assertions require bounded multi-row publications, fewer writes than observed rows,
+and unchanged accumulated coverage. Full native requalification remains pending.

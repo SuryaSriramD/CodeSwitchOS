@@ -692,6 +692,7 @@ fn append_intent_census_reader_authenticates_native_recipe_expected_refs_and_mis
     );
     // The original P/public rows are gone while Q/private evidence survives.
     // Neither this optional reader nor the native retry may infer absence.
+    c.pragma_update(None, "foreign_keys", false).unwrap();
     c.execute("DELETE FROM data_inventory_references WHERE (record_kind='command' AND record_id=?1) OR (record_kind='projection' AND record_id=?2)",params![command,name]).unwrap();
     c.execute("DELETE FROM data_inventory_records WHERE (record_kind='command' AND record_id=?1) OR (record_kind='projection' AND record_id=?2)",params![command,name]).unwrap();
     c.execute(
