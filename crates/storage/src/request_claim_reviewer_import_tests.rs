@@ -144,6 +144,12 @@ fn first_typed_identity_control_root_and_format_are_atomic_and_partial_blocks_fr
         2
     );
     verify_activated(&c, &KEY).unwrap();
+    let saved = read(&c, &KEY, &mut Budget::new()).unwrap().unwrap();
+    assert!(
+        authenticate_root_anchor(&c, &KEY, saved.epoch, saved.root_revision, saved.command)
+            .is_err(),
+        "a reviewer control original is not an ordinary migration original"
+    );
     assert!(require_ready(&c, &KEY).is_err());
     let root = census_point::authenticated_root(&c, &KEY, &mut |_| Ok(())).unwrap();
     assert!(census_range::capture(
@@ -201,6 +207,9 @@ fn absent_current_job_head_imports_protected_original_without_recreating_content
     let name = format!("learning.review.job.v1.{}", f.jobs[0]);
     {
         let c = f.store.lock().unwrap();
+        // Deliberate disk-corruption fixture: retain protected original witnesses
+        // while removing public lookup rows, including their indexed parent.
+        c.pragma_update(None, "foreign_keys", "OFF").unwrap();
         c.execute("DELETE FROM projections WHERE projection_key=?1", [&name])
             .unwrap();
         c.execute(

@@ -967,6 +967,28 @@ pub(super) fn authenticate_root_anchor(
     revision: u64,
     command: Uuid,
 ) -> Result<()> {
+    authenticate_typed_root_anchor(
+        c,
+        key,
+        epoch,
+        revision,
+        command,
+        RootAnchorDomain::OrdinaryMigration,
+    )
+}
+#[derive(Clone, Copy)]
+pub(super) enum RootAnchorDomain {
+    OrdinaryMigration,
+    ReviewerNamespace,
+}
+pub(super) fn authenticate_typed_root_anchor(
+    c: &Connection,
+    key: &[u8; 32],
+    epoch: Uuid,
+    revision: u64,
+    command: Uuid,
+    domain: RootAnchorDomain,
+) -> Result<()> {
     let current = current_root(c, key)?.ok_or(Error::IntegrityFailed)?;
     if current.commit.body.epoch != epoch.to_string() || current.commit.body.revision < revision {
         return Err(Error::IntegrityFailed);
@@ -1003,7 +1025,10 @@ pub(super) fn authenticate_root_anchor(
     }
     let original = inventory::authenticated_command_projection_in(
         c,
-        "ordinary.archive.v1.migration-bodies",
+        match domain {
+            RootAnchorDomain::OrdinaryMigration => "ordinary.archive.v1.migration-bodies",
+            RootAnchorDomain::ReviewerNamespace => "learning.review.namespace.v1",
+        },
         &command.to_string(),
     )?
     .ok_or(Error::IntegrityFailed)?;
