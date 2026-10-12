@@ -189,6 +189,22 @@ fn actual_driver_publishes_search_pages_and_keeps_cold_activation_blocked() {
     );
     assert!(run.progress().search_relation_rows >= 2);
     assert_eq!(run.progress().search_relation_blockers, 0);
+    let search_rows = run.progress().search_relation_rows;
+    // Search completion now leads to the actual reverse-request stage. The
+    // terminal idempotent read must be tested after that bounded lane settles.
+    f.step(&mut run).unwrap();
+    assert_eq!(
+        run.progress().phase,
+        ArchiveSourceCensusPhase::CollectingRequestRelations
+    );
+    f.step(&mut run).unwrap();
+    assert_eq!(
+        run.progress().phase,
+        ArchiveSourceCensusPhase::RequestRelationsCollected
+    );
+    assert_eq!(run.progress().request_relation_nodes, 1);
+    assert_eq!(run.progress().request_relation_leaves, 0);
+    assert_eq!(run.progress().search_relation_rows, search_rows);
     let before = f.counts();
     f.step(&mut run).unwrap();
     assert_eq!(f.counts(), before);

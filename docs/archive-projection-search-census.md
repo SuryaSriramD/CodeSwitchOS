@@ -186,3 +186,18 @@ orphan census. Unreferenced physical blobs, original publication-body references
 other publication families, own-control closure, cold range revalidation and safe
 activation/deletion remain open gates. Native/installed qualification has not yet
 been run on this source increment.
+
+
+## Native103 follow-up
+
+The native102 Rust census summary was 1,732.12 seconds; native103's corresponding
+summary was 167.52 seconds after bounded page coalescing. Harness wall time is a
+separate measurement and is not used as this Rust duration. This does not qualify
+the optimized or installed 10,000-event workload.
+
+Two negative request-tree fixtures now disable SQLite foreign keys specifically
+before their intended private-original deletion, preserving the dependent witness
+for the corruption test. All refusal and no-write assertions remain. The search
+actual-driver fixture advances the added reverse-request lane before applying its
+unchanged terminal no-write equality; it also checks the empty root's exact node
+and leaf counts and retained search coverage.

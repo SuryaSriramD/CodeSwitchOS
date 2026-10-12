@@ -185,6 +185,9 @@ fn missing_tree_nodes_refuse_and_nonroot_missing_original_is_an_occupied_blocker
                     .unwrap();
             }
             _ => {
+                // Keep dependent content evidence while intentionally removing
+                // the private original. This is fixture corruption, not cleanup.
+                c.pragma_update(None, "foreign_keys", false).unwrap();
                 c.execute(
                     "DELETE FROM commands WHERE command_id=?1",
                     [format!(
