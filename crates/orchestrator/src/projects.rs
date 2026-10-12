@@ -431,13 +431,16 @@ impl CoordinatorService {
             expected_revision: active.snapshot.revision,
             value: json(&next)?,
         });
-        let learning_key = if is_new {
-            let learning = crate::learning_evaluation::fresh_project_selection(destination_id);
-            let key = learning.key.clone();
-            updates.push(learning);
-            Some(key)
+        let learning_keys: std::collections::BTreeSet<String> = if is_new {
+            let mut learning = crate::learning_review::fresh_project_state(destination_id);
+            learning.push(crate::learning_evaluation::fresh_project_selection(
+                destination_id,
+            ));
+            let keys = learning.iter().map(|update| update.key.clone()).collect();
+            updates.extend(learning);
+            keys
         } else {
-            None
+            Default::default()
         };
         let event = NewEvent::new(
             "application:projects",
@@ -457,7 +460,7 @@ impl CoordinatorService {
             events: vec![project_inventory(&destination)],
         };
         for update in &updates {
-            if learning_key.as_deref() == Some(update.key.as_str()) {
+            if learning_keys.contains(&update.key) {
                 inventory.companions.insert(
                     update.key.clone(),
                     InventoryAttribution {

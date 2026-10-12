@@ -36,6 +36,7 @@ pub use native_check_runtime::QualifiedCheckRuntime;
 pub mod integration_check_evidence;
 pub mod learning;
 pub mod learning_evaluation;
+pub mod learning_review;
 pub mod managed_runtime_probe;
 pub mod managed_workspace;
 pub mod model;
