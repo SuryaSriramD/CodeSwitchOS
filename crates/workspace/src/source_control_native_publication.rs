@@ -160,7 +160,7 @@ impl NativeGitRead {
             return Err(ScmError::Changed);
         }
         check_deadline(deadline)?;
-        let snapshot = crate::capture(
+        let snapshot = crate::snapshot::capture_at_head(
             repository.root(),
             &[],
             crate::SnapshotLimits {
@@ -168,6 +168,7 @@ impl NativeGitRead {
                 max_total_bytes: MAX_OBJECT_BYTES as u64,
                 max_files: MAX_TREE_ENTRIES,
             },
+            Some(&head.to_string()),
         )
         .map_err(|_| unsupported())?;
         if snapshot.source_head() != Some(head.to_string().as_str())

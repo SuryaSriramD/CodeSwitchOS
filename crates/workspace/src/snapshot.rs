@@ -252,6 +252,17 @@ impl Snapshot {
 /// Selected tracked deletions are represented by absence. No Git executable, checkout, or filter is used.
 /// This foundation rejects symlinks, submodules and special files instead of dereferencing them.
 pub fn capture(source: &Path, selected: &[PathBuf], limits: SnapshotLimits) -> Result<Snapshot> {
+    capture_at_head(source, selected, limits, None)
+}
+/// Fixed native callers preflight this exact immutable commit before entering.
+/// Check the expected head before finding any commit/tree/blob, not after the
+/// snapshot reader has already expanded a concurrently selected replacement.
+pub(crate) fn capture_at_head(
+    source: &Path,
+    selected: &[PathBuf],
+    limits: SnapshotLimits,
+    expected_head: Option<&str>,
+) -> Result<Snapshot> {
     validate_limits(limits)?;
     if selected.len() > limits.max_files {
         return Err(Error::SizeLimit);
@@ -259,6 +270,9 @@ pub fn capture(source: &Path, selected: &[PathBuf], limits: SnapshotLimits) -> R
     let root = Root::open(source)?;
     let repository = open_source(&root.path)?;
     let source_head = head(&repository)?;
+    if expected_head.is_some_and(|expected| source_head.as_deref() != Some(expected)) {
+        return Err(Error::SourceChanged);
+    }
     let mut entries = BTreeMap::new();
     let mut total = 0u64;
     if let Some(oid) = &source_head {
