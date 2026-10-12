@@ -50,3 +50,6 @@ pub mod publication_rest;
 
 #[path = "external_connections_publication_workflow.rs"]
 pub mod publication_workflow;
+
+#[path = "external_connections_issue_task.rs"]
+pub mod issue_task;
