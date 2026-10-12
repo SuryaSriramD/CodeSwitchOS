@@ -113,6 +113,9 @@ fn cold_recovery_rechecks_earlier_original_private_page_and_actual_source_bytes(
             _ => "census-source-original".into(),
         };
         let reopened = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+        // Retain the original recovery owner before deliberately changing its
+        // source. Both the constructor and later steps independently fence it.
+        let mut retained = reopen(&reopened, &p).unwrap();
         match damage {
             0 | 1 => f.damage("DELETE FROM commands WHERE command_id=?1", &selected),
             2 => f.damage("DELETE FROM projections WHERE projection_key=?1", &selected),
@@ -123,24 +126,34 @@ fn cold_recovery_rechecks_earlier_original_private_page_and_actual_source_bytes(
         }
         damaged_open_never_publishes(&f);
         let before = f.counts();
-        let mut recovered = reopen(&reopened, &p).unwrap();
-        let mut refused = false;
-        for _ in 0..100 {
-            if advance(&reopened, &mut recovered).is_err() {
-                refused = true;
-                break;
+        let refuse = |recovered: &mut ArchiveSourceCensusRun| {
+            let mut refused = false;
+            for _ in 0..100 {
+                if advance(&reopened, recovered).is_err() {
+                    refused = true;
+                    break;
+                }
+                assert_eq!(
+                    recovered.progress().phase,
+                    ArchiveSourceCensusPhase::Revalidating
+                );
             }
+            assert!(refused);
             assert_eq!(
                 recovered.progress().phase,
-                ArchiveSourceCensusPhase::Revalidating
+                ArchiveSourceCensusPhase::Interrupted
             );
+            assert!(advance(&reopened, recovered).is_err());
+            assert_eq!(f.counts(), before);
+        };
+        refuse(&mut retained);
+        // Source-boundary damage may be rejected before a new owner exists;
+        // older page damage is still authenticated by the bounded replay.
+        match reopen(&reopened, &p) {
+            Ok(mut recovered) => refuse(&mut recovered),
+            Err(Error::IntegrityFailed) => {}
+            Err(error) => panic!("unexpected damaged census constructor error: {error:?}"),
         }
-        assert!(refused);
-        assert_eq!(
-            recovered.progress().phase,
-            ArchiveSourceCensusPhase::Interrupted
-        );
-        assert!(advance(&reopened, &mut recovered).is_err());
         assert_eq!(f.counts(), before);
     }
 }
