@@ -28,6 +28,10 @@ pub(crate) enum Scope {
         original: Uuid,
         project: Uuid,
     },
+    GithubPublicationCredential {
+        original: Uuid,
+        connection: Uuid,
+    },
     ExternalCredentialSetup {
         original: Uuid,
         connection: Uuid,
@@ -146,6 +150,13 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (
+                Self::GithubPublicationCredential {
+                    original,
+                    connection,
+                },
+                Family::GithubPublicationCredential,
+            ) => !original.is_nil() && !connection.is_nil(),
             (Self::ExternalPublication { original, project }, Family::ExternalPublication) => {
                 !original.is_nil() && !project.is_nil()
             }

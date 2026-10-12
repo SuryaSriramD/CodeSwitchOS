@@ -1,3 +1,5 @@
+import type { GithubPublicationCredentialApi } from "./github-publication-credential";
+export type { GithubPublicationCredentialApi, GithubPublicationCredentialView, GithubPublicationCredentialPhase } from "./github-publication-credential";
 import type { GithubPublicationApi } from "./github-publication";
 export * from "./github-publication";
 import type { ExternalHistoryApi } from "./external-history";
@@ -909,6 +911,7 @@ export interface CoordinatorApi extends Partial<CheckpointSearchApi>, FileEviden
   previewContext(request: ContextPreviewRequest): Promise<ContextPackage>;
   providerReadiness(): Promise<ProviderReadiness[]>;
   externalCredentials: ExternalCredentialSetupApi | null;
+  githubPublicationCredentials: GithubPublicationCredentialApi | null;
   externalConsent: ExternalConsentApi | null;
   externalBroker: ExternalBrokerApi | null;
   externalHistory: ExternalHistoryApi | null;

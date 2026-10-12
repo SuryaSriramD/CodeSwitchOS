@@ -230,6 +230,7 @@ export function createDemoApi(): CoordinatorApi {
       );
     },
     externalCredentials: null,
+    githubPublicationCredentials: null,
     externalConsent: null,
     externalBroker: null,
     externalHistory: null,

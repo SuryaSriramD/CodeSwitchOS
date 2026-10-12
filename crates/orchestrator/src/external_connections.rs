@@ -31,3 +31,10 @@ fn unavailable() -> Error {
 fn persistence(_: impl std::fmt::Display) -> Error {
     Error::Persistence("The original external connection record could not be authenticated.".into())
 }
+
+#[path = "external_connections_publication_account.rs"]
+mod publication_account;
+#[path = "external_connections_publication_profile.rs"]
+pub mod publication_profile;
+#[path = "external_connections_publication_setup.rs"]
+pub mod publication_setup;

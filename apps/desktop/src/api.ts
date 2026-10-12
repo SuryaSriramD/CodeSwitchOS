@@ -1,3 +1,4 @@
+import { createGithubPublicationCredentialApi } from "./github-publication-credential-api";
 import { createGithubPublicationApi } from "./github-publication-api";
 import { createExternalHistoryApi } from "./external-history-api";
 import { createExternalBrokerApi } from "./external-broker-api";
@@ -90,6 +91,7 @@ export function createCoordinatorApi(): CoordinatorApi {
   return {
     transport: "native",
     externalCredentials: createExternalCredentialSetupApi(invoke),
+    githubPublicationCredentials: createGithubPublicationCredentialApi(invoke),
     externalConsent: createExternalConsentApi(invoke),
     externalBroker: createExternalBrokerApi(invoke),
     externalHistory: createExternalHistoryApi(invoke),

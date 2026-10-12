@@ -59,6 +59,8 @@ pub(crate) mod project_capture;
 
 #[path = "native_activity_external_credential.rs"]
 pub(crate) mod external_credential;
+#[path = "native_activity_github_publication_credential.rs"]
+pub(crate) mod github_publication_credential;
 
 #[path = "native_activity_external_broker.rs"]
 pub(crate) mod external_broker;
@@ -67,13 +69,10 @@ pub(crate) mod external_grant;
 #[path = "native_activity_external_history.rs"]
 pub(crate) mod external_history;
 
-<<<<<<< HEAD
 #[path = "native_activity_learning_review.rs"]
 pub(crate) mod learning_review;
-=======
 #[path = "native_activity_external_publication.rs"]
 pub(crate) mod external_publication;
->>>>>>> 61b5c62 (Connect exact local GitHub publication previews to retained original workflows)
 
 const LIMIT: usize = 4096;
 const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
@@ -81,14 +80,12 @@ type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Family {
-<<<<<<< HEAD
     LearningReview,
-=======
     ExternalPublication,
->>>>>>> 61b5c62 (Connect exact local GitHub publication previews to retained original workflows)
     ExternalHistory,
     ExternalBroker,
     ExternalCredentialSetup,
+    GithubPublicationCredential,
     ExternalProjectGrant,
     CandidateRead,
     CandidateCreate,
@@ -141,17 +138,15 @@ pub(crate) struct Entry {
 }
 
 struct Inner {
-<<<<<<< HEAD
     learning_review_tasks: BTreeMap<Uuid, Arc<learning_review::Task>>,
-=======
     external_publication_tasks: BTreeMap<Uuid, Arc<external_publication::Task>>,
     external_publication_retired: std::collections::VecDeque<external_publication::View>,
->>>>>>> 61b5c62 (Connect exact local GitHub publication previews to retained original workflows)
     external_history_tasks: BTreeMap<Uuid, Arc<external_history::Task>>,
     external_history_retired: std::collections::VecDeque<external_history::View>,
     external_broker_tasks: BTreeMap<Uuid, Arc<external_broker::Task>>,
     external_grant_tasks: BTreeMap<Uuid, Arc<external_grant::Task>>,
     external_credential_tasks: BTreeMap<Uuid, Arc<external_credential::Task>>,
+    github_publication_credential_tasks: BTreeMap<Uuid, Arc<github_publication_credential::Task>>,
     scm_reads: BTreeMap<Uuid, Arc<scm_read::Task>>,
     scm_recoveries: BTreeMap<Uuid, Arc<scm_recovery::Task>>,
     scm_reads_retired: u64,
@@ -182,16 +177,19 @@ struct Inner {
 /// Created once by native app setup, before startup and independent auth brokers.
 /// This is not a global path map and has no serialized or restart constructor.
 pub(crate) struct NativeActivity {
-<<<<<<< HEAD
     learning_review_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
-=======
     external_publication_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
->>>>>>> 61b5c62 (Connect exact local GitHub publication previews to retained original workflows)
     external_history_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     external_broker_controls:
         Mutex<BTreeMap<Uuid, codeswitch_orchestrator::external_connections::broker::BrokerStop>>,
     external_grant_controls:
         Mutex<BTreeMap<Uuid, codeswitch_orchestrator::external_connections::grant::GrantStop>>,
+    github_publication_credential_controls: Mutex<
+        BTreeMap<
+            Uuid,
+            codeswitch_orchestrator::external_connections::publication_setup::SetupControl,
+        >,
+    >,
     external_credential_controls:
         Mutex<BTreeMap<Uuid, codeswitch_orchestrator::external_connections::setup::SetupControl>>,
     inner: Mutex<Inner>,
@@ -226,27 +224,23 @@ pub(crate) struct Observation {
 impl NativeActivity {
     pub(crate) fn new() -> Arc<Self> {
         Arc::new(Self {
-<<<<<<< HEAD
             learning_review_controls: Mutex::new(BTreeMap::new()),
-=======
             external_publication_controls: Mutex::new(BTreeMap::new()),
->>>>>>> 61b5c62 (Connect exact local GitHub publication previews to retained original workflows)
             external_history_controls: Mutex::new(BTreeMap::new()),
             external_broker_controls: Mutex::new(BTreeMap::new()),
             external_grant_controls: Mutex::new(BTreeMap::new()),
             external_credential_controls: Mutex::new(BTreeMap::new()),
+            github_publication_credential_controls: Mutex::new(BTreeMap::new()),
             inner: Mutex::new(Inner {
-<<<<<<< HEAD
                 learning_review_tasks: BTreeMap::new(),
-=======
                 external_publication_tasks: BTreeMap::new(),
                 external_publication_retired: std::collections::VecDeque::new(),
->>>>>>> 61b5c62 (Connect exact local GitHub publication previews to retained original workflows)
                 external_history_tasks: BTreeMap::new(),
                 external_history_retired: std::collections::VecDeque::new(),
                 external_broker_tasks: BTreeMap::new(),
                 external_grant_tasks: BTreeMap::new(),
                 external_credential_tasks: BTreeMap::new(),
+                github_publication_credential_tasks: BTreeMap::new(),
                 scm_reads: BTreeMap::new(),
                 scm_recoveries: BTreeMap::new(),
                 scm_reads_retired: 0,
@@ -294,13 +288,10 @@ impl NativeActivity {
                     .filter(|(f, _)| *f == Family::ExternalProjectGrant)
                     .count()
                     >= 32)
-            || (family == Family::ExternalCredentialSetup
-                && inner
-                    .entries
-                    .keys()
-                    .filter(|(f, _)| *f == Family::ExternalCredentialSetup)
-                    .count()
-                    >= 16)
+            || (matches!(
+                family,
+                Family::ExternalCredentialSetup | Family::GithubPublicationCredential
+            ) && inner.entries.keys().filter(|(f, _)| *f == family).count() >= 16)
             || (family == Family::SkillsSave
                 && inner
                     .entries
@@ -373,6 +364,7 @@ impl Ticket {
                 | Family::IdeService
                 | Family::ChatExport
                 | Family::ExternalCredentialSetup
+                | Family::GithubPublicationCredential
                 | Family::ExternalProjectGrant
                 | Family::ProjectCapture
                 | Family::ManagedProbe
@@ -390,6 +382,7 @@ impl Ticket {
                     | Family::IdeService
                     | Family::ChatExport
                     | Family::ExternalCredentialSetup
+                    | Family::GithubPublicationCredential
                     | Family::ExternalProjectGrant
                     | Family::ProjectCapture
                     | Family::ManagedProbe
