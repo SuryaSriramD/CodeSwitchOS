@@ -112,18 +112,32 @@ pub(in crate::ordinary_archive::migration) fn publish_fresh_empty(
     if validation.is_nil() || accounting.is_nil() || validation == accounting {
         return Err(Error::InvalidInput);
     }
-    let (revision, _, identity_revision, _) = current(tx, key, freeze)?;
+    let (revision, _, identity_revision, _) = current(tx, key, freeze).inspect_err(|_error| {
+        #[cfg(test)]
+        eprintln!("fresh metadata initial current: {_error:?}");
+    })?;
     if revision != 0 || identity_revision != 0 {
         return Err(Error::IntegrityFailed);
     }
-    if !validation::publish_validation_in(tx, key, Some(validation), observer)?
+    if !validation::publish_validation_in(tx, key, Some(validation), observer)
+        .inspect_err(|_error| {
+            #[cfg(test)]
+            eprintln!("fresh metadata validation publication: {_error:?}");
+        })?
         .0
         .sources_complete
-        || !blockers::publish_accounting_in(tx, key, Some(accounting), observer)?
+        || !blockers::publish_accounting_in(tx, key, Some(accounting), observer)
+            .inspect_err(|_error| {
+                #[cfg(test)]
+                eprintln!("fresh metadata accounting publication: {_error:?}");
+            })?
             .0
             .complete
     {
         return Err(Error::IntegrityFailed);
     }
-    verify_fresh_empty(tx, key, freeze, validation, accounting)
+    verify_fresh_empty(tx, key, freeze, validation, accounting).inspect_err(|_error| {
+        #[cfg(test)]
+        eprintln!("fresh metadata exact controls: {_error:?}");
+    })
 }
