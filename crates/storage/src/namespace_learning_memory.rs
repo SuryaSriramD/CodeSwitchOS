@@ -470,13 +470,14 @@ impl Store {
             return Ok(Some(record));
         }
         let (update, inventory) = recipe(&record)?;
+        let updates = [update];
         let prepared = PreparedCommit::new(
             &name,
             record.revision - 1,
             &command,
             &proof.projection,
             &[],
-            &[update],
+            &updates,
             &record.guards,
             Some(&inventory),
             0,
