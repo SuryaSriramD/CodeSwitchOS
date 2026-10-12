@@ -742,7 +742,7 @@ impl NativePublicationCustody for Task {
         &self,
         dispatch: &mut NativePublicationDispatch,
     ) -> codeswitch_orchestrator::Result<()> {
-        let native = || -> Result<()> {
+        let mut native = || -> Result<()> {
             let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
             let runtime = runtime.lock().map_err(|_| UNAVAILABLE)?;
             // Bind the dispatch to this exact retained native action and owner,

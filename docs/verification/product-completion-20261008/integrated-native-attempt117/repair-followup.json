@@ -1,0 +1,5 @@
+{
+  "status": "source-repair-native-tests-not-run",
+  "change": "The native publication handoff closure is bound mutably because it consumes a mutable original dispatch preparation. Its body, locks, ownership checks and handoff remain unchanged.",
+  "notRunTestScopes": 33
+}
