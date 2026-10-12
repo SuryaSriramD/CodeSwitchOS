@@ -9,6 +9,15 @@ describe("offline backup validation", () => {
         expect(() => validateOfflineStartup({ ...maintenance(), maintenanceId: null })).toThrow();
         expect(() => validateOfflineStartup({ ...choice(), maintenanceBusy: true })).toThrow();
     });
+    it("keeps native admission initialization separate from workspace readiness", () => {
+        const base = { phase: "ready", attempt: 1, error: null };
+        const unavailable = { phase: "unavailable", original: id(91), error: "Execution admission remains unavailable." };
+        expect(validateOfflineStartup({ ...base, admission: unavailable }).admission).toEqual(unavailable);
+        expect(validateOfflineStartup({ ...base, admission: { phase: "ready", original: null, error: null } }).admission?.phase).toBe("ready");
+        for (const admission of [ { ...unavailable, error: null }, { ...unavailable, original: "missing" }, { ...unavailable, executionAvailable: true }, { ...unavailable, phase: "ready" } ]) {
+            expect(() => validateOfflineStartup({ ...base, admission })).toThrow();
+        }
+    });
     it("accepts pristine, running and typed completed status with exact original request", () => {
         expect(validateOfflineStatus(pristine(), session).revision).toBe(0);
         expect(validateOfflineStatus(running(), session, request()).inFlight).toBe(true);

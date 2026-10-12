@@ -532,6 +532,8 @@ export interface WorkspaceCancelReceipt {
 
 /** Read-only startup state; ready means the encrypted store is open, not execution eligibility. */
 export interface StartupStatus {
+  /** Native initialization state only; ready does not authorize inference. */
+  admission?: { phase: "pending" | "inspecting" | "ready" | "unavailable"; original: string | null; error: string | null };
   phase: "choice" | "maintenance" | "starting" | "ready" | "failed";
   maintenanceId?: string | null;
   maintenanceBusy?: boolean;

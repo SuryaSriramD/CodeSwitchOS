@@ -706,6 +706,10 @@ export function App({ api, initialView = "conversation", startupMode: requestedS
             </div>
           )}
 
+          {api.transport === "native" && startup?.phase === "ready" && startup.admission && startup.admission.phase !== "ready" && (
+            <p role="status">{startup.admission.error ?? "Execution admission initialization is pending. History is available; inference remains blocked."}</p>
+          )}
+
           {api.transport === "native" && !snapshot && startup?.phase !== "choice" && startup?.phase !== "maintenance" && (
             <button className="button" onClick={() => setStartupPoll(previous => previous + 1)}>Refresh startup status</button>
           )}

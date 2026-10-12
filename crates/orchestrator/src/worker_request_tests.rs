@@ -63,6 +63,7 @@ impl Fixture {
         let database = temp.path().join("store.db");
         let service = create_service(Store::open(&database, &KEY).unwrap());
         let session = service.begin_execution_lifecycle().unwrap();
+        crate::admission::initialization::initialize_fixture(&service, &session);
         let blobs = BlobStore::open(temp.path().join("blobs"), &KEY).unwrap();
         let snapshot = service
             .execute(Command {

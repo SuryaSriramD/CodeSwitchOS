@@ -1,0 +1,57 @@
+use super::*;
+use codeswitch_storage::Store;
+fn fixture() -> (tempfile::TempDir, CoordinatorService, CoreSession) {
+    let directory = tempfile::tempdir().unwrap();
+    let service = CoordinatorService::new(
+        Store::open(directory.path().join("admission.db"), &[229; 32]).unwrap(),
+    );
+    let session = service.begin_execution_lifecycle().unwrap();
+    (directory, service, session)
+}
+#[test]
+fn actual_startup_initializes_once_and_lost_reply_reads_only_original() {
+    for lost in [false, true] {
+        let (_directory, service, session) = fixture();
+        let startup = StartupControl::new();
+        LOSE_REPLY.set(lost);
+        startup.initialize_admission(&service, &session);
+        let state = startup.admission.lock().unwrap().clone();
+        assert_eq!(state.phase, Phase::Ready);
+        let original = state.original.unwrap();
+        let empty = service
+            .inspect_admission_initialization(&session)
+            .unwrap()
+            .unwrap();
+        assert_eq!(empty.revision, 1);
+        assert!(
+            empty.policies.is_empty() && empty.profiles.is_empty() && empty.attempts.is_empty()
+        );
+        startup.initialize_admission(&service, &session);
+        assert_eq!(*startup.admission.lock().unwrap(), state);
+        assert_eq!(
+            service
+                .read_original_admission_initialization(&session, original)
+                .unwrap()
+                .unwrap()
+                .revision,
+            1
+        );
+        let next = StartupControl::new();
+        next.initialize_admission(&service, &session);
+        assert_eq!(next.admission.lock().unwrap().phase, Phase::Ready);
+        assert_eq!(next.admission.lock().unwrap().original, None);
+    }
+}
+#[test]
+fn stopped_startup_never_starts_census_or_reconstructs_empty_policy() {
+    let (_directory, service, session) = fixture();
+    let startup = StartupControl::new();
+    startup.stop_token().cancel();
+    startup.initialize_admission(&service, &session);
+    assert_eq!(startup.admission.lock().unwrap().phase, Phase::Unavailable);
+    assert_eq!(startup.admission.lock().unwrap().original, None);
+    assert!(service
+        .inspect_admission_initialization(&session)
+        .unwrap()
+        .is_none());
+}

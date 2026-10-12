@@ -14,6 +14,7 @@ impl Fixture {
         let service =
             CoordinatorService::new(Store::open(dir.path().join("state.db"), &[79; 32]).unwrap());
         let core = service.begin_execution_lifecycle().unwrap();
+        crate::admission::initialization::initialize_fixture(&service, &core);
         let state = service
             .execute(Command {
                 command_id: Uuid::new_v4().to_string(),

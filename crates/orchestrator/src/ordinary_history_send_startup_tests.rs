@@ -247,7 +247,7 @@ impl Fixture {
             .update_setting(
                 &session,
                 &Uuid::new_v4().to_string(),
-                0,
+                admission.snapshot().unwrap().revision,
                 &Actor::User,
                 AdmissionSetting::SetProjectPolicy(ProjectAdmissionPolicy {
                     project_id: source.project,
@@ -263,7 +263,7 @@ impl Fixture {
             .update_setting(
                 &session,
                 &Uuid::new_v4().to_string(),
-                1,
+                admission.snapshot().unwrap().revision,
                 &Actor::User,
                 AdmissionSetting::SetAccountLimit(AccountAttemptLimit {
                     connection_id: saved.id.parse().unwrap(),

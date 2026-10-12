@@ -226,3 +226,31 @@ already-installed packages; no product assertion or deadline changed. The rerun
 includes pending-to-joined acknowledgment, Stop during status observation, lost
 submission reply without resubmission, delayed status beyond the observation
 budget, unavailable original status, project switches and retained pagination.
+
+### Explicit admission initialization
+
+Admission reads no longer synthesize a revision-zero empty policy when the
+current projection is absent. The actual startup worker, after native Core
+startup and before service/resource publication, retains one initialization UUID
+and advances storage's sealed exact-namespace census. Only completed protected
+original and reverse physical coverage can publish the fixed application-owned
+empty revision-one admission record and bootstrap companion. The record contains
+no policy, profile, allowance, acknowledgment or attempt. A failed or lost reply
+can recover only that exact authenticated original plus its matching current
+positive head. Missing or corrupt history cannot trigger a replacement default.
+
+Startup reports unavailable admission separately from readable workspace
+history; renderer state cannot initialize or approve anything. Current startup
+fixtures use the real census/publisher before producing unrelated historical
+records. Native tests were added for incomplete coverage, Core/write drift,
+missing heads, original readback, one-use finish, stopped startup and a lost
+successful reply. They have not run in this checkout; native execution belongs
+to the integration lead. The additive startup-status parser passed its 14-test
+suite and full desktop TypeScript check passed.
+
+This increment depends on the storage specialist's namespace producer. Its
+FreshStore-anchored coverage supports exact previously unused namespaces;
+LegacyUnproven baselines remain unavailable. A separate protected-latest read
+contract is still required to reject an older valid admission head when a newer
+public locator was deleted but its protected original survives. Authentication
+of one original alone does not close that rollback boundary.

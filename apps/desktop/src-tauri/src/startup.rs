@@ -3,6 +3,10 @@ use serde::Serialize;
 use std::sync::{Arc, Mutex};
 use uuid::Uuid;
 
+#[path = "admission_startup.rs"]
+mod admission;
+#[cfg(test)]
+pub(crate) use admission::initialize_fixture as initialize_admission_fixture;
 #[path = "release_cohort_startup.rs"]
 mod release_cohort;
 
@@ -18,6 +22,8 @@ pub(crate) struct StartupStatus {
     pub maintenance_busy: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub progress: Option<StartupProgress>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub admission: Option<admission::Observation>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -49,6 +55,7 @@ pub(crate) struct StartupControl {
     progress: Arc<Mutex<StartupProgress>>,
     stop: codeswitch_storage::BackupStop,
     release_cohort: Arc<Mutex<release_cohort::Observation>>,
+    admission: Arc<Mutex<admission::Observation>>,
     worker: Option<crate::native_activity::startup_worker::Link>,
 }
 
@@ -89,6 +96,7 @@ impl StartupControl {
             })),
             stop: codeswitch_storage::BackupStop::new(),
             release_cohort: Arc::new(Mutex::new(release_cohort::Observation::default())),
+            admission: Arc::new(Mutex::new(admission::Observation::default())),
             worker: None,
         }
     }
@@ -186,6 +194,17 @@ impl<T> Inner<T> {
                     ..
                 }
             ),
+            admission: self.control.as_ref().map(|control| {
+                control
+                    .admission
+                    .lock()
+                    .map(|value| value.clone())
+                    .unwrap_or(admission::Observation {
+                        phase: admission::Phase::Unavailable,
+                        original: None,
+                        error: Some(STATE_UNAVAILABLE.into()),
+                    })
+            }),
             progress: self
                 .control
                 .as_ref()

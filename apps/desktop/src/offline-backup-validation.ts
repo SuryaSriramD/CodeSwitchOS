@@ -39,7 +39,7 @@ function equal(a: unknown, b: unknown): boolean {
 }
 export const sameOfflineValue = equal;
 export function validateOfflineStartup(value: unknown): StartupStatus {
-    const r = object(value, ["phase", "attempt", "error"], ["maintenanceId", "maintenanceBusy", "progress"]);
+    const r = object(value, ["phase", "attempt", "error"], ["maintenanceId", "maintenanceBusy", "progress", "admission"]);
     if (!["choice", "maintenance", "starting", "ready", "failed"].includes(r.phase as string))
         return bad();
     integer(r.attempt);
@@ -57,6 +57,13 @@ export function validateOfflineStartup(value: unknown): StartupStatus {
         bool(r.maintenanceBusy);
     if (r.phase !== "maintenance" && r.maintenanceBusy === true)
         return bad();
+    if (r.admission !== undefined) {
+        const a = object(r.admission, ["phase", "original", "error"]);
+        if (!["pending", "inspecting", "ready", "unavailable"].includes(a.phase as string)) return bad();
+        if (a.original !== null) uuid(a.original);
+        if (a.error !== null) text(a.error, 4096);
+        if ((a.phase === "unavailable") !== (a.error !== null)) return bad();
+    }
     if (r.progress !== undefined && r.progress !== null) {
         if (r.phase === "choice" || r.phase === "maintenance") return bad();
         const p = object(r.progress, ["attemptId", "stage", "canCancel", "cancellationRequested", "recoveryPackage"]);
