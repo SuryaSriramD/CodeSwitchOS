@@ -953,8 +953,13 @@ pub(super) fn publish(
     prepared: &PreparedCommit<'_>,
     result: &CommitResult,
     pending: Pending,
-    observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+    _observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
 ) -> Result<()> {
+    // The public observer describes the caller's original event/projection
+    // recipe. Protected dependent writes remain in that same transaction but
+    // must not add indistinguishable legacy boundary notifications. A separate
+    // private-subwrite fault observer is not part of this public API.
+    let observer = &mut |_| Ok(());
     let row = original(tx, prepared.command_id)?.ok_or(Error::IntegrityFailed)?;
     if row.key != prepared.key
         || row.fingerprint != prepared.fingerprint
