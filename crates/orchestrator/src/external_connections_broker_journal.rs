@@ -212,6 +212,28 @@ impl ActionJournal {
         self.record.wire_digest = Some(wire_digest);
         self.write(&source.service, gate)
     }
+    fn observe_retained(&self, source: &BrokerSource, gate: &DispatchGuard<'_>) -> Result<()> {
+        if !(1..=2).contains(&self.record.stage)
+            || !self.attempted[self.record.stage as usize - 1]
+            || self.record.binding.project != source.project()
+            || self.record.binding.setup != source.setup_original()
+            || self.record.binding.approval != source.approval_original()
+            || &self.record.binding.account != source.account()
+            || self.record.binding.consent_digest != source.consent_digest()?
+        {
+            return Err(unavailable());
+        }
+        if read(
+            &source.service,
+            gate,
+            self.record.binding.project,
+            self.record.original,
+        )? != self.record
+        {
+            return Err(unavailable());
+        }
+        Ok(())
+    }
     pub(super) fn finish(
         &mut self,
         source: &BrokerSource,
@@ -219,37 +241,79 @@ impl ActionJournal {
         phase: ActionPhase,
         result: Option<Value>,
         failure: Option<BrokerFailure>,
-    ) -> Result<()> {
-        // Every retained action has all three immutable stages. A local denial
-        // before dispatch writes an explicit RejectedBeforeDispatch marker first,
-        // keeping the global request occupied without claiming transmission.
+    ) -> Result<ActionPhase> {
+        if phase != ActionPhase::Completed {
+            if result.is_some()
+                || !matches!(
+                    phase,
+                    ActionPhase::StoppedBeforeDispatch
+                        | ActionPhase::FailedBeforeDispatch
+                        | ActionPhase::Uncertain
+                )
+            {
+                return Err(unavailable());
+            }
+            return self.finish_negative(source, gate, failure.ok_or_else(unavailable)?);
+        }
+        self.observe_retained(source, gate)?;
+        if self.record.stage != 2
+            || self.record.phase != ActionPhase::DispatchClaimed
+            || result.is_none()
+            || failure.is_some()
+        {
+            return Err(unavailable());
+        }
+        // Check positive permission before changing the retained stage. A
+        // revocation can then preserve only a separately guarded negative receipt.
+        let guards = source.current(gate)?;
+        self.record.previous_digest = Some(digest(&self.record)?);
+        self.record.stage = 3;
+        self.record.guards = guards;
+        self.record.phase = ActionPhase::Completed;
+        self.record.result = result;
+        self.record.failure = None;
+        self.write(&source.service, gate)?;
+        Ok(ActionPhase::Completed)
+    }
+    /// No result, caller-selected phase, new request or positive capability can
+    /// enter this path. Durable original claim evidence determines uncertainty.
+    pub(super) fn finish_negative(
+        &mut self,
+        source: &BrokerSource,
+        gate: &DispatchGuard<'_>,
+        failure: BrokerFailure,
+    ) -> Result<ActionPhase> {
+        self.observe_retained(source, gate)?;
+        let guards = source.negative_receipt_guards(gate)?;
         if self.record.stage == 1 {
             self.record.previous_digest = Some(digest(&self.record)?);
             self.record.stage = 2;
+            self.record.guards = guards.clone();
             self.record.phase = ActionPhase::RejectedBeforeDispatch;
             self.record.request_id = None;
             self.record.wire_digest = None;
             self.write(&source.service, gate)?;
         }
-        if self.record.stage != 2 || !self.attempted[1] {
+        self.observe_retained(source, gate)?;
+        let phase = if self.record.phase == ActionPhase::DispatchClaimed {
+            ActionPhase::Uncertain
+        } else if self.record.phase == ActionPhase::RejectedBeforeDispatch {
+            if failure == BrokerFailure::Stopped {
+                ActionPhase::StoppedBeforeDispatch
+            } else {
+                ActionPhase::FailedBeforeDispatch
+            }
+        } else {
             return Err(unavailable());
-        }
-        let current = read(
-            &source.service,
-            gate,
-            self.record.binding.project,
-            self.record.original,
-        )?;
-        if current != self.record {
-            return Err(unavailable());
-        }
+        };
         self.record.previous_digest = Some(digest(&self.record)?);
         self.record.stage = 3;
-        self.record.guards = source.current(gate)?;
+        self.record.guards = guards;
         self.record.phase = phase;
-        self.record.result = result;
-        self.record.failure = failure;
-        self.write(&source.service, gate)
+        self.record.result = None;
+        self.record.failure = Some(failure);
+        self.write(&source.service, gate)?;
+        Ok(phase)
     }
 }
 pub(super) fn read(

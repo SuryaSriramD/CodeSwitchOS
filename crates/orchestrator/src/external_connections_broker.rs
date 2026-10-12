@@ -607,7 +607,32 @@ async fn run(
         let _closed = service.cancel().await;
     }
     shared.control.cancel();
-    let _joined = driver.await;
+    let joined = driver.await.is_ok();
+    if joined {
+        let actions: Vec<_> = shared
+            .actions
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .values()
+            .cloned()
+            .collect();
+        for action in actions {
+            if matches!(
+                action.status().phase,
+                ActionPhase::Prepared | ActionPhase::DispatchClaimed | ActionPhase::Uncertain
+            ) {
+                let unfinished = action
+                    .journal
+                    .lock()
+                    .unwrap_or_else(|p| p.into_inner())
+                    .as_ref()
+                    .is_some_and(|journal| journal.record().stage < 3);
+                if unfinished {
+                    super::mcp_http::finish_stopped(&source, &action);
+                }
+            }
+        }
+    }
 }
 fn admit(
     session: Uuid,

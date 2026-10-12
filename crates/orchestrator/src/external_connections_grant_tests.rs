@@ -241,6 +241,12 @@ fn approved_broker_source(f: &Fixture) -> BrokerSource {
     owner.into_broker_source().unwrap()
 }
 fn original_action(source: &BrokerSource) -> super::super::broker_journal::ActionJournal {
+    original_action_for(source, Uuid::new_v4())
+}
+fn original_action_for(
+    source: &BrokerSource,
+    original: Uuid,
+) -> super::super::broker_journal::ActionJournal {
     use super::super::broker_journal::{self as journal, Binding};
     let gate = source.service.store.dispatch_guard().unwrap();
     let catalog=journal::retain_catalog(source,&gate,br#"{"tools":[{"name":"issue_read","inputSchema":{"type":"object"},"annotations":{"readOnlyHint":true},"future":{"keep":1}}]}"#).unwrap();
@@ -262,7 +268,7 @@ fn original_action(source: &BrokerSource) -> super::super::broker_journal::Actio
         arguments,
     };
     let mut original =
-        journal::ActionJournal::new(Uuid::new_v4(), binding, source.current(&gate).unwrap());
+        journal::ActionJournal::new(original, binding, source.current(&gate).unwrap());
     original.write(&source.service, &gate).unwrap();
     original
 }
@@ -630,4 +636,215 @@ fn broker_history_request_cannot_select_other_scope_cursors_or_authority_fields(
     .validate()
     .is_err());
     assert!(serde_json::from_value::<HistoryRequest>(serde_json::json!({"kind":"action","project":project,"original":Uuid::new_v4(),"qualified":true})).is_err());
+}
+
+#[test]
+fn stopped_or_policy_revoked_originals_can_append_only_derived_negative_receipts() {
+    use super::super::{
+        broker::{ActionPhase, BrokerFailure},
+        broker_journal as actions,
+    };
+    for claimed in [false, true] {
+        for stop in [false, true] {
+            let f = Fixture::new();
+            let source = approved_broker_source(&f);
+            let mut original = original_action(&source);
+            let id = original.record().original;
+            if claimed {
+                let gate = source.service.store.dispatch_guard().unwrap();
+                original
+                    .claim(&source, &gate, serde_json::json!(7), "d".repeat(64))
+                    .unwrap();
+            }
+            if stop {
+                source.stop.stop();
+            } else {
+                f.policy(2, false);
+            }
+            let gate = source.service.store.dispatch_guard().unwrap();
+            assert!(source.current(&gate).is_err());
+            // A late positive reply must not retain its content after revocation.
+            assert!(original
+                .finish(
+                    &source,
+                    &gate,
+                    ActionPhase::Completed,
+                    Some(serde_json::json!({"content":[]})),
+                    None
+                )
+                .is_err());
+            let phase = original
+                .finish_negative(&source, &gate, BrokerFailure::Stopped)
+                .unwrap();
+            assert_eq!(
+                phase,
+                if claimed {
+                    ActionPhase::Uncertain
+                } else {
+                    ActionPhase::StoppedBeforeDispatch
+                }
+            );
+            let saved = actions::read(&source.service, &gate, source.project(), id).unwrap();
+            assert_eq!(saved.phase, phase);
+            assert_eq!(saved.stage, 3);
+            assert!(saved.result.is_none());
+            assert_eq!(saved.request_id.is_some(), claimed);
+            assert_eq!(saved.wire_digest.is_some(), claimed);
+            let counts = f.counts();
+            assert!(original
+                .finish_negative(&source, &gate, BrokerFailure::Stopped)
+                .is_err());
+            assert!(original
+                .claim(&source, &gate, serde_json::json!(8), "e".repeat(64))
+                .is_err());
+            assert_eq!(f.counts(), counts);
+            drop(gate);
+            let core = source.service.begin_execution_lifecycle().unwrap();
+            assert_eq!(
+                source
+                    .service
+                    .inspect_external_action(&core, source.project(), id)
+                    .unwrap()
+                    .phase,
+                phase
+            );
+        }
+    }
+}
+#[test]
+fn negative_receipt_requires_exact_retained_source_and_current_core_without_any_write() {
+    use super::super::broker::BrokerFailure;
+    for replacement in [false, true] {
+        let f = Fixture::new();
+        let source = approved_broker_source(&f);
+        let mut original = original_action(&source);
+        if replacement {
+            source.service.begin_execution_lifecycle().unwrap();
+            let counts = f.counts();
+            let gate = source.service.store.dispatch_guard().unwrap();
+            assert!(original
+                .finish_negative(&source, &gate, BrokerFailure::Stopped)
+                .is_err());
+            assert_eq!(f.counts(), counts);
+        } else {
+            let other = approved_broker_source(&f);
+            let counts = f.counts();
+            let gate = source.service.store.dispatch_guard().unwrap();
+            assert!(original
+                .finish_negative(&other, &gate, BrokerFailure::Stopped)
+                .is_err());
+            assert_eq!(f.counts(), counts);
+        }
+        assert_eq!(original.record().stage, 1);
+    }
+}
+#[test]
+fn negative_receipt_honors_deletion_and_reopened_lifecycle_generations() {
+    use super::super::broker::BrokerFailure;
+    use crate::project_lifecycle::{
+        project_lifecycle_key, ProjectLifecycle, ProjectLifecycleState,
+    };
+    for state in [
+        ProjectLifecycleState::Active,
+        ProjectLifecycleState::Deleting,
+        ProjectLifecycleState::Deleted,
+    ] {
+        let f = Fixture::new();
+        let source = approved_broker_source(&f);
+        let mut original = original_action(&source);
+        let gate = source.service.store.dispatch_guard().unwrap();
+        source
+            .service
+            .store
+            .commit_with_inventory_with_dispatch(
+                &gate,
+                &project_lifecycle_key(source.project()),
+                0,
+                &Uuid::new_v4().to_string(),
+                &serde_json::to_value(ProjectLifecycle {
+                    schema_version: 1,
+                    project_id: source.project(),
+                    generation: 1,
+                    state,
+                })
+                .unwrap(),
+                &[],
+                &[],
+                &[],
+                &codeswitch_storage::CommitInventory::project(&source.project().to_string(), 0),
+            )
+            .unwrap();
+        source.stop.stop();
+        let counts = f.counts();
+        assert!(original
+            .finish_negative(&source, &gate, BrokerFailure::Stopped)
+            .is_err());
+        assert_eq!(f.counts(), counts);
+        assert_eq!(original.record().stage, 1);
+    }
+}
+#[test]
+fn negative_receipt_requires_original_registration_consent_and_action_footprints() {
+    use super::super::broker::BrokerFailure;
+    for family in ["registration", "consent", "action"] {
+        let f = Fixture::new();
+        let source = approved_broker_source(&f);
+        let mut original = original_action(&source);
+        let command_id = match family {
+            "registration" => format!(
+                "external-connection:v1:{}:record:2",
+                source.setup_original()
+            ),
+            "consent" => command(&source.record),
+            _ => format!("external-action:v1:{}:stage:1", original.record().original),
+        };
+        let sql = f.sql();
+        sql.pragma_update(None, "foreign_keys", false).unwrap();
+        let value: String = sql.query_row("SELECT projection_json FROM commands WHERE projection_key='execution.continuity.head.v1' AND json_extract(projection_json,'$.original.commandId')=?1", [&command_id], |r| r.get(0)).unwrap();
+        let footprint = serde_json::from_str::<serde_json::Value>(&value).unwrap()["footprint"]
+            ["command"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        assert_eq!(
+            sql.execute("DELETE FROM commands WHERE command_id=?1", [footprint])
+                .unwrap(),
+            1
+        );
+        drop(sql);
+        source.stop.stop();
+        let counts = f.counts();
+        let gate = source.service.store.dispatch_guard().unwrap();
+        assert!(original
+            .finish_negative(&source, &gate, BrokerFailure::Stopped)
+            .is_err());
+        assert_eq!(f.counts(), counts);
+        assert_eq!(original.record().stage, 1);
+    }
+}
+
+#[test]
+fn actual_driver_negative_publication_keeps_the_claimed_original_uncertain() {
+    use super::super::{
+        broker::{Action, ActionPhase},
+        broker_journal as actions, mcp_http,
+    };
+    let f = Fixture::new();
+    let source = approved_broker_source(&f);
+    let action = Action::new();
+    let mut original = original_action_for(&source, action.original);
+    {
+        let gate = source.service.store.dispatch_guard().unwrap();
+        original
+            .claim(&source, &gate, serde_json::json!(81), "d".repeat(64))
+            .unwrap();
+    }
+    *action.journal.lock().unwrap() = Some(original);
+    source.stop.stop();
+    mcp_http::finish_stopped(&source, &action);
+    let gate = source.service.store.dispatch_guard().unwrap();
+    let saved = actions::read(&source.service, &gate, source.project(), action.original).unwrap();
+    assert_eq!(saved.phase, ActionPhase::Uncertain);
+    assert_eq!(saved.request_id, Some(serde_json::json!(81)));
+    assert!(saved.result.is_none());
 }
