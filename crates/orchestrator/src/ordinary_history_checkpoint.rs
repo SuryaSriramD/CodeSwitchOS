@@ -76,6 +76,37 @@ impl CoordinatorService {
         locate: impl FnOnce(&ArchiveConversationView) -> Result<Option<Uuid>>,
         project_evidence: impl FnOnce(&ArchiveConversationView, Option<&ArchiveDomainView>) -> Result<T>,
     ) -> Result<ArchiveRecordRead<T>> {
+        self.ordinary_history_checkpoint_bounded_with_dispatch(
+            gate,
+            session,
+            blobs,
+            project,
+            conversation,
+            (MAX_SOURCE_BYTES as u64, MAX_SOURCE_BYTES as u64),
+            locate,
+            project_evidence,
+        )
+    }
+    /// Caller may lower each authenticated original body limit. The limit is
+    /// enforced before BlobStore reads, including the final source rechecks.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn ordinary_history_checkpoint_bounded_with_dispatch<T>(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+        session: &CoreSession,
+        blobs: &BlobStore,
+        project: Uuid,
+        conversation: Uuid,
+        body_limits: (u64, u64),
+        locate: impl FnOnce(&ArchiveConversationView) -> Result<Option<Uuid>>,
+        project_evidence: impl FnOnce(&ArchiveConversationView, Option<&ArchiveDomainView>) -> Result<T>,
+    ) -> Result<ArchiveRecordRead<T>> {
+        if body_limits.0 == 0
+            || body_limits.0 > MAX_SOURCE_BYTES as u64
+            || body_limits.1 > MAX_SOURCE_BYTES as u64
+        {
+            return Err(invalid("Checkpoint source byte limits are invalid."));
+        }
         if project.is_nil() || conversation.is_nil() {
             return Err(invalid("Choose an exact saved conversation checkpoint."));
         }
@@ -93,7 +124,7 @@ impl CoordinatorService {
         elapsed(start)?;
         let header = match self
             .store
-            .read_archive_conversation(gate, blobs, project, conversation)
+            .read_archive_conversation_bounded(gate, blobs, project, conversation, body_limits.0)
             .map_err(persist)?
         {
             ArchiveRecordRead::Present(value) => value,
@@ -119,7 +150,14 @@ impl CoordinatorService {
             }
             let value = match self
                 .store
-                .read_archive_domain(gate, blobs, ArchiveDomainKind::Handoff, project, id)
+                .read_archive_domain_bounded(
+                    gate,
+                    blobs,
+                    ArchiveDomainKind::Handoff,
+                    project,
+                    id,
+                    body_limits.1,
+                )
                 .map_err(persist)?
             {
                 ArchiveRecordRead::Present(value) => value,
@@ -149,7 +187,7 @@ impl CoordinatorService {
         self.ordinary_history_scope(session, &[project])?;
         match self
             .store
-            .read_archive_conversation(gate, blobs, project, conversation)
+            .read_archive_conversation_bounded(gate, blobs, project, conversation, body_limits.0)
             .map_err(persist)?
         {
             ArchiveRecordRead::Present(value) if same(&header, &value) => {}
@@ -158,12 +196,13 @@ impl CoordinatorService {
         if let Some(prior) = &domain {
             match self
                 .store
-                .read_archive_domain(
+                .read_archive_domain_bounded(
                     gate,
                     blobs,
                     ArchiveDomainKind::Handoff,
                     project,
                     prior.record.id,
+                    body_limits.1,
                 )
                 .map_err(persist)?
             {

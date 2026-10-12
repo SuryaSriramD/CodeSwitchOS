@@ -83,3 +83,32 @@ fn actual_sql_text_and_body_reads_spend_one_shared_budget() {
     assert!(store.load_projection("read-budget.fixture").is_err());
     assert!(budget.check().is_err());
 }
+
+#[test]
+fn exact_lower_body_limit_refuses_before_opening_a_missing_larger_original() {
+    let dir = tempfile::tempdir().unwrap();
+    let key = [193; 32];
+    let blobs = BlobStore::open(dir.path().join("blobs"), &key).unwrap();
+    let original = blobs.put(b"exact bounded source").unwrap();
+    assert_eq!(
+        authenticated_body_bounded(&blobs, &original, original.size).unwrap(),
+        b"exact bounded source"
+    );
+    std::fs::remove_file(
+        dir.path()
+            .join("blobs")
+            .join(format!("{}.blob", original.hash)),
+    )
+    .unwrap();
+    assert!(matches!(
+        authenticated_body_bounded(&blobs, &original, original.size - 1),
+        Err(Error::InvalidInput)
+    ));
+    assert!(
+        matches!(authenticated_body_bounded(&blobs, &original, original.size), Err(Error::Io(e)) if e.kind() == std::io::ErrorKind::NotFound)
+    );
+    assert!(matches!(
+        authenticated_body_bounded(&blobs, &original, MAX_BODY_BYTES + 1),
+        Err(Error::InvalidInput)
+    ));
+}
