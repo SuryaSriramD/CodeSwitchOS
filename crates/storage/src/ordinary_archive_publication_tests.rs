@@ -1846,6 +1846,57 @@ fn census_update_and_metadata_parents_authenticate_original_children_after_head_
             census::other_parent(&c, &KEY, &source, &mut |_| Ok(())).unwrap(),
             joined
         );
+        let child_original = inventory::authenticated_command_projection_bounded_in(
+            &c,
+            &child.key,
+            &child.command_id,
+            1024 * 1024,
+        )
+        .unwrap()
+        .unwrap();
+        let selected = AdapterOriginal {
+            primary: child.key.clone(),
+            command: child.command_id.clone(),
+            projection_json: serde_json::to_string(&child_original.projection).unwrap(),
+            result: child_original.result,
+            concerns_archive: true,
+        };
+        let mut spent = 0usize;
+        let reverse = census::other_child(&c, &KEY, &selected, &mut |n| {
+            spent += n;
+            Ok(())
+        })
+        .unwrap()
+        .unwrap();
+        reverse.validate().unwrap();
+        assert_eq!(
+            serde_json::to_value(&reverse).unwrap()["parent"],
+            serde_json::to_value(&joined).unwrap()
+        );
+        assert_eq!(serde_json::to_value(&reverse).unwrap()["ordinal"], 0);
+        let mut remaining = spent;
+        let mut charge = |n| {
+            remaining = remaining.checked_sub(n).ok_or(Error::InvalidInput)?;
+            Ok(())
+        };
+        assert_eq!(
+            census::other_child(&c, &KEY, &selected, &mut charge)
+                .unwrap()
+                .unwrap(),
+            reverse
+        );
+        assert!(census::other_child(&c, &KEY, &selected, &mut charge).is_err());
+        let mut alias = AdapterOriginal {
+            primary: selected.primary.clone(),
+            command: format!("ordinary-record:{id}:00"),
+            projection_json: selected.projection_json.clone(),
+            result: selected.result.clone(),
+            concerns_archive: true,
+        };
+        assert!(census::other_child(&c, &KEY, &alias, &mut |_| Ok(())).is_err());
+        alias.command = selected.command.clone();
+        alias.projection_json = "{}".into();
+        assert!(census::other_child(&c, &KEY, &alias, &mut |_| Ok(())).is_err());
         let mut changed = AdapterOriginal {
             primary: source.primary.clone(),
             command: source.command.clone(),
@@ -1867,5 +1918,6 @@ fn census_update_and_metadata_parents_authenticate_original_children_after_head_
             1
         );
         assert!(census::other_parent(&c, &KEY, &source, &mut |_| Ok(())).is_err());
+        assert!(census::other_child(&c, &KEY, &selected, &mut |_| Ok(())).is_err());
     }
 }

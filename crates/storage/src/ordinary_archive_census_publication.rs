@@ -375,21 +375,7 @@ pub(in crate::ordinary_archive) fn request_child(
     selected: &commit_engine::execution_receipts::census_range::surfaces::AdapterOriginal,
     charge: &mut impl FnMut(usize) -> Result<()>,
 ) -> Result<Option<RequestChild>> {
-    let (id, ordinal) = selected
-        .command
-        .strip_prefix("ordinary-record:")
-        .and_then(|s| s.split_once(':'))
-        .ok_or(Error::IntegrityFailed)?;
-    let publication = Uuid::parse_str(id).map_err(|_| Error::IntegrityFailed)?;
-    let ordinal = ordinal
-        .parse::<usize>()
-        .map_err(|_| Error::IntegrityFailed)?;
-    if publication.is_nil()
-        || ordinal >= MAX_PUBLICATION_RECORDS
-        || selected.command != format!("ordinary-record:{publication}:{ordinal}")
-    {
-        return Err(Error::IntegrityFailed);
-    }
+    let (publication, ordinal) = child_coordinate(selected)?;
     let name = request_key(publication);
     let parent_command = publication.to_string();
     charge(512)?;
@@ -436,21 +422,7 @@ pub(in crate::ordinary_archive) fn request_child(
     let parent =
         request(c, key, &record, &parent_command, charge)?.ok_or(Error::IntegrityFailed)?;
     let expected = parent.children.get(ordinal).ok_or(Error::IntegrityFailed)?;
-    if selected.projection_json.len() > METADATA_BYTES {
-        return Err(Error::InvalidInput);
-    }
-    charge(selected.projection_json.len())?;
-    let value: Value = serde_json::from_str(&selected.projection_json)?;
-    if expected.command_digest != digest(&selected.command)?
-        || expected.key_digest != digest(&selected.primary)?
-        || expected.projection_digest != digest(&value)?
-        || expected.revision != selected.result.revision
-        || selected.result.duplicate
-        || selected.result.first_sequence.is_some()
-        || selected.result.last_sequence.is_some()
-    {
-        return Err(Error::IntegrityFailed);
-    }
+    selected_child(selected, expected, charge)?;
     let result = RequestChild {
         identity: record.identity,
         root_digest,
@@ -613,4 +585,123 @@ pub(in crate::ordinary_archive) fn other_parent(
     result.validate()?;
     charge(0)?;
     Ok(result)
+}
+
+fn child_coordinate(
+    selected: &commit_engine::execution_receipts::census_range::surfaces::AdapterOriginal,
+) -> Result<(Uuid, usize)> {
+    let (id, ordinal) = selected
+        .command
+        .strip_prefix("ordinary-record:")
+        .and_then(|s| s.split_once(':'))
+        .ok_or(Error::IntegrityFailed)?;
+    let publication = Uuid::parse_str(id).map_err(|_| Error::IntegrityFailed)?;
+    let ordinal = ordinal
+        .parse::<usize>()
+        .map_err(|_| Error::IntegrityFailed)?;
+    if publication.is_nil()
+        || ordinal >= MAX_PUBLICATION_RECORDS
+        || selected.command != format!("ordinary-record:{publication}:{ordinal}")
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    Ok((publication, ordinal))
+}
+fn selected_child(
+    selected: &commit_engine::execution_receipts::census_range::surfaces::AdapterOriginal,
+    expected: &ChildFact,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<()> {
+    if selected.projection_json.len() > METADATA_BYTES {
+        return Err(Error::InvalidInput);
+    }
+    charge(selected.projection_json.len())?;
+    let value: Value = serde_json::from_str(&selected.projection_json)?;
+    if expected.command_digest != digest(&selected.command)?
+        || expected.key_digest != digest(&selected.primary)?
+        || expected.projection_digest != digest(&value)?
+        || expected.revision != selected.result.revision
+        || selected.result.duplicate
+        || selected.result.first_sequence.is_some()
+        || selected.result.last_sequence.is_some()
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    Ok(())
+}
+/// Reverse classification for update/metadata children. Missing or ambiguous
+/// parent originals never become proof of an unused publication identity.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(in crate::ordinary_archive) struct OtherChild {
+    parent: OtherPublication,
+    ordinal: u64,
+}
+impl OtherChild {
+    pub(in crate::ordinary_archive) fn validate(&self) -> Result<()> {
+        self.parent.validate()?;
+        if self.ordinal >= self.parent.graph.children.len() as u64 {
+            return Err(Error::IntegrityFailed);
+        }
+        Ok(())
+    }
+}
+pub(in crate::ordinary_archive) fn other_child(
+    c: &Connection,
+    key: &[u8; 32],
+    selected: &commit_engine::execution_receipts::census_range::surfaces::AdapterOriginal,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<Option<OtherChild>> {
+    let (publication, ordinal) = child_coordinate(selected)?;
+    let mut name = None;
+    // Two exact canonical original identities, never a namespace scan or a
+    // negative occupancy claim. An unknown migration parent remains Pending.
+    for candidate in [
+        publication_key(publication),
+        project_metadata::key(publication),
+    ] {
+        charge(512)?;
+        if c.query_row(
+            "SELECT EXISTS(SELECT 1 FROM commands WHERE command_id=?1)",
+            [&candidate],
+            |r| r.get::<_, bool>(0),
+        )? {
+            if name.replace(candidate).is_some() {
+                return Err(Error::IntegrityFailed);
+            }
+        }
+    }
+    let Some(name) = name else {
+        return Ok(None);
+    };
+    original_companion::charge_original(c, &name, &name, charge)?;
+    let parent =
+        inventory::authenticated_command_projection_bounded_in(c, &name, &name, METADATA_BYTES)?
+            .ok_or(Error::IntegrityFailed)?;
+    charge(METADATA_BYTES)?;
+    let parent = other_parent(
+        c,
+        key,
+        &commit_engine::execution_receipts::census_range::surfaces::AdapterOriginal {
+            primary: name.clone(),
+            command: name,
+            projection_json: serde_json::to_string(&parent.projection)?,
+            result: parent.result,
+            concerns_archive: true,
+        },
+        charge,
+    )?;
+    let expected = parent
+        .graph
+        .children
+        .get(ordinal)
+        .ok_or(Error::IntegrityFailed)?;
+    selected_child(selected, expected, charge)?;
+    let result = OtherChild {
+        parent,
+        ordinal: ordinal as u64,
+    };
+    result.validate()?;
+    charge(0)?;
+    Ok(Some(result))
 }

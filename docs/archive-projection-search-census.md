@@ -241,3 +241,13 @@ content, changed bindings and missing original children. These observations stay
 blocked pending reverse family joins, original update-request and transition
 coverage, physical completeness and the global closure/activation gates. Missing
 parents are not authenticated unused publication identities.
+
+
+Update and metadata child originals now take a reverse adapter path as well.
+After the request-parent path declines classification, two exact canonical parent
+identities are checked; no namespace scan or absence authority is introduced.
+The selected child must match its retained parent's full graph, ordinal, key,
+revision and body metadata. Missing parents remain Pending, ambiguous parents
+refuse, and missing sibling/private proof cannot be bypassed by current heads.
+The existing two-family regression now also exercises these reverse reads,
+alias rejection, changed original bytes and repeated proof-budget charging.

@@ -29,6 +29,7 @@ enum Detail {
     OccupiedRequest(Box<RequestFact>),
     RequestChild(Box<publication::census::RequestChild>),
     OtherPublication(Box<publication::census::OtherPublication>),
+    OtherChild(Box<publication::census::OtherChild>),
     AppendBlobIntent(Box<BodyIntent>),
     MutationBlobIntent {
         publication: Uuid,
@@ -80,6 +81,7 @@ impl Fact {
                 | Detail::OccupiedRequest(_)
                 | Detail::RequestChild(_)
                 | Detail::OtherPublication(_)
+                | Detail::OtherChild(_)
                 | Detail::AppendBlobIntent(_)
                 | Detail::MutationBlobIntent { .. }
         )
@@ -117,6 +119,7 @@ impl Fact {
             }
             Detail::RequestChild(child) => child.validate(),
             Detail::OtherPublication(parent) => parent.validate(),
+            Detail::OtherChild(child) => child.validate(),
             Detail::AppendBlobIntent(intent) => intent.validate(),
             Detail::MutationBlobIntent {
                 publication,
@@ -219,7 +222,7 @@ pub(super) fn observe(
             &mut |n| b.add(n),
         )?))
     } else if original.command.starts_with("ordinary-record:") {
-        publication::census::request_child(
+        if let Some(child) = publication::census::request_child(
             c,
             key,
             request_claims::census_point::RootBinding {
@@ -229,10 +232,15 @@ pub(super) fn observe(
             },
             &original,
             &mut |n| b.add(n),
-        )?
-        .map_or(Detail::Pending, |child| {
+        )? {
             Detail::RequestChild(Box::new(child))
-        })
+        } else if let Some(child) =
+            publication::census::other_child(c, key, &original, &mut |n| b.add(n))?
+        {
+            Detail::OtherChild(Box::new(child))
+        } else {
+            Detail::Pending
+        }
     } else if blob_intent::family(&original.primary) {
         let (record, result) =
             blob_intent::read_in_charged(c, key, &original.primary, &original.command, &mut |n| {
