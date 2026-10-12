@@ -19,8 +19,19 @@ pub(super) struct PreparedCommit<'a> {
     continuity: bool,
     continuity_projection_count: usize,
     additional_commit_bytes: usize,
+    namespace: Option<crate::namespace_initialization::Permit>,
 }
 impl<'a> PreparedCommit<'a> {
+    pub(super) fn namespace_fingerprint(&self) -> &str {
+        &self.fingerprint
+    }
+    pub(super) fn with_namespace(
+        mut self,
+        permit: crate::namespace_initialization::Permit,
+    ) -> Self {
+        self.namespace = Some(permit);
+        self
+    }
     pub(super) fn dependent_count(&self) -> usize {
         self.updates.len() + self.guards.len() + self.continuity_projection_count
     }
@@ -241,6 +252,7 @@ impl<'a> PreparedCommit<'a> {
             continuity,
             continuity_projection_count,
             additional_commit_bytes,
+            namespace: None,
         })
     }
 
@@ -255,6 +267,12 @@ impl<'a> PreparedCommit<'a> {
         if self.continuity {
             execution_receipts::reject_reserved(self)?;
         }
+        crate::namespace_initialization::check_reserved(
+            self.key,
+            &self.updates,
+            &self.fingerprint,
+            self.namespace.as_ref(),
+        )?;
         let key = self.key;
         let expected_revision = self.expected_revision;
         let command_id = self.command_id;

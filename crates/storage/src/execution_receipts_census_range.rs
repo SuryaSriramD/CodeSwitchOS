@@ -459,3 +459,6 @@ pub(crate) mod blob_owners;
 
 #[path = "execution_receipts_fresh_archive.rs"]
 pub(crate) mod fresh_archive;
+
+#[path = "execution_receipts_namespace_census.rs"]
+pub(crate) mod namespace;
