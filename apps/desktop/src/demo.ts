@@ -231,6 +231,7 @@ export function createDemoApi(): CoordinatorApi {
     },
     externalCredentials: null,
     githubPublicationCredentials: null,
+    githubPublicationConsent: null,
     externalConsent: null,
     externalBroker: null,
     externalHistory: null,

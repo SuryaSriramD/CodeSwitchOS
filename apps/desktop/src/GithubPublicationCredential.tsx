@@ -1,3 +1,4 @@
+import { GithubPublicationConsent } from "./GithubPublicationConsent";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { CoordinatorApi, GithubPublicationCredentialApi, GithubPublicationCredentialView } from "@codeswitchos/shared";
 
@@ -66,7 +67,7 @@ export function GithubPublicationCredential({ api, browser }: { api: Coordinator
   };
   return <section className="connection-card" aria-labelledby="github-publication-credential-title">
     <h2 id="github-publication-credential-title">GitHub publication credential</h2>
-    <p>Profile: github.publish.v1. Read credentials do not authorize publication.</p>
+    <p>Use a separate credential for publishing. Read credentials cannot publish changes.</p>
     <p>Save a separate token for publishing a new branch and draft pull request. Project consent, exact publication approval, and release qualification are required before publishing.</p>
     {!available ? <p>Open the native desktop app to set up a publication credential.</p> : <>
       <label>Publication GitHub owner <input value={owner} onChange={e => setOwner(e.target.value)} autoComplete="off" /></label>
@@ -84,6 +85,7 @@ export function GithubPublicationCredential({ api, browser }: { api: Coordinator
         <button className="button secondary" disabled={snapshot.pending.has(`status:${row.original}`)} onClick={() => { void run(`status:${row.original}`, async native => [await native.status(row.original)]); }}>Refresh publication setup status</button>
         <button className="button secondary" onClick={() => stop(row)}>{row.stopped ? "Request Stop again" : "Stop publication setup"}</button>
       </div>}
+      <GithubPublicationConsent api={api} browser={browser} setup={row} />
     </article>)}
   </section>;
 }

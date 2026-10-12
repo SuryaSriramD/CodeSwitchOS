@@ -1,3 +1,5 @@
+import type { GithubPublicationConsentApi } from "./github-publication-consent";
+export type { GithubPublicationConsentApi, GithubPublicationConsentSelection, GithubPublicationConsentView, GithubPublicationConsentPreview, GithubPublicationRight } from "./github-publication-consent";
 import type { GithubPublicationCredentialApi } from "./github-publication-credential";
 export type { GithubPublicationCredentialApi, GithubPublicationCredentialView, GithubPublicationCredentialPhase } from "./github-publication-credential";
 import type { GithubPublicationApi } from "./github-publication";
@@ -911,6 +913,7 @@ export interface CoordinatorApi extends Partial<CheckpointSearchApi>, FileEviden
   providerReadiness(): Promise<ProviderReadiness[]>;
   externalCredentials: ExternalCredentialSetupApi | null;
   githubPublicationCredentials: GithubPublicationCredentialApi | null;
+  githubPublicationConsent: GithubPublicationConsentApi | null;
   externalConsent: ExternalConsentApi | null;
   externalBroker: ExternalBrokerApi | null;
   externalHistory: ExternalHistoryApi | null;

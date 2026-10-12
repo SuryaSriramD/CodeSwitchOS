@@ -275,3 +275,59 @@ pub(crate) fn cancel_github_publication_credential(
 ) -> Result<(), String> {
     crate::native_activity::github_publication_credential::stop(&state.native_activity, original)
 }
+
+#[tauri::command]
+pub(crate) fn preview_github_publication_consent(
+    state: State<'_, DesktopState>,
+    request: codeswitch_orchestrator::external_connections::publication_grant::GrantSelection,
+) -> Result<crate::native_activity::github_publication_grant::View, String> {
+    crate::native_activity::github_publication_grant::prepare(&state.native_activity, request)
+}
+#[tauri::command]
+pub(crate) fn approve_github_publication_consent(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+    digest: String,
+) -> Result<crate::native_activity::github_publication_grant::View, String> {
+    crate::native_activity::github_publication_grant::approve(
+        &state.native_activity,
+        original,
+        &digest,
+    )
+}
+#[tauri::command]
+pub(crate) fn github_publication_consent_status(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<crate::native_activity::github_publication_grant::View, String> {
+    crate::native_activity::github_publication_grant::status(&state.native_activity, original)
+}
+#[tauri::command]
+pub(crate) fn get_github_publication_consents(
+    state: State<'_, DesktopState>,
+) -> Result<Vec<crate::native_activity::github_publication_grant::View>, String> {
+    crate::native_activity::github_publication_grant::list(&state.native_activity)
+}
+#[tauri::command]
+pub(crate) fn cancel_github_publication_consent(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<(), String> {
+    crate::native_activity::github_publication_grant::stop(&state.native_activity, original)
+}
+
+#[tauri::command]
+pub(crate) fn inspect_github_publication_consent(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<crate::native_activity::github_publication_grant::View, String> {
+    crate::native_activity::github_publication_grant::inspect(&state.native_activity, original)
+}
+
+#[tauri::command]
+pub(crate) fn revoke_github_publication_consent(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<crate::native_activity::github_publication_grant::View, String> {
+    crate::native_activity::github_publication_grant::revoke(&state.native_activity, original)
+}

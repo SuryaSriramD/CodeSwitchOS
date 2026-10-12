@@ -5,10 +5,12 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 pub const ADAPTER: &str = "github.publish.v1";
+pub const ENDPOINT: &str = "https://api.github.com";
+pub const GIT_ENDPOINT: &str = "https://github.com";
 const CODEC: &str = "CodeSwitchOS/github-publication-profile/v1/2026-10-12";
 const POLICY: &[&str] = &[
-    "https://api.github.com",
-    "https://github.com",
+    ENDPOINT,
+    GIT_ENDPOINT,
     "new-branch-only",
     "draft-pull-request-only",
     "no-force-push",

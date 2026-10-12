@@ -38,3 +38,6 @@ mod publication_account;
 pub mod publication_profile;
 #[path = "external_connections_publication_setup.rs"]
 pub mod publication_setup;
+
+#[path = "external_connections_publication_grant.rs"]
+pub mod publication_grant;
