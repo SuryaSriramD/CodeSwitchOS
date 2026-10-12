@@ -1,0 +1,23 @@
+import type { ExternalActionStatus } from "./external-broker";
+export type ExternalHistoryRequest =
+  | { kind: "page"; project: string; after: string | null; upperBound: string | null; limit: number }
+  | { kind: "action"; project: string; original: string };
+export interface ExternalHistoryReadView {
+  original: string; project: string; started: boolean; stopped: boolean; returned: boolean; joined: boolean;
+}
+export interface ExternalHistoryPage {
+  actions: ExternalActionStatus[]; after: string | null; upperBound: string | null; hasMore: boolean;
+}
+export interface ExternalActionEvidence {
+  project: string; session: string; setupOriginal: string; approvalOriginal: string; status: ExternalActionStatus;
+  tool: string; arguments: unknown; catalogDigest: string; consentDigest: string;
+  wireDigest: string | null; sdkRequestId: string | number | null; result: unknown;
+}
+export type ExternalHistoryValue = { kind: "page"; project: string; page: ExternalHistoryPage } | { kind: "action"; evidence: ExternalActionEvidence };
+export interface ExternalHistoryApi {
+  prepare(request: ExternalHistoryRequest): Promise<ExternalHistoryReadView>;
+  read(original: string): Promise<ExternalHistoryValue>;
+  status(original: string): Promise<ExternalHistoryReadView>;
+  list(): Promise<ExternalHistoryReadView[]>;
+  stop(original: string): Promise<void>;
+}

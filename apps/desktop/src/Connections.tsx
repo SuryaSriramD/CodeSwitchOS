@@ -1,3 +1,4 @@
+import { ExternalHistory } from "./ExternalHistory";
 import { ExternalCredentialSetup } from "./ExternalCredentialSetup";
 import { NativeExperimentControls } from "./NativeExperimentControls";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -161,6 +162,7 @@ export function Connections({
   return (
     <div className="connections-content">
       <ExternalCredentialSetup api={api} browser={browser} />
+      <ExternalHistory api={api} browser={browser} />
       <header className="workspace-section-heading">
         <div>
           <h2>Provider accounts</h2>

@@ -1233,6 +1233,7 @@ pub fn run() {
             external_connections::prepare_github_history_read,
             external_connections::read_github_history,
             external_connections::github_history_read_status,
+            external_connections::get_github_history_reads,
             external_connections::cancel_github_history_read,
             external_connections::prepare_github_broker,
             external_connections::start_github_broker,

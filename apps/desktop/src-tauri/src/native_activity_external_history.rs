@@ -150,6 +150,20 @@ pub(crate) fn status(activity: &Arc<NativeActivity>, original: Uuid) -> Result<V
     }
     candidate.view()
 }
+pub(crate) fn list(activity: &Arc<NativeActivity>) -> Result<Vec<View>> {
+    let tasks = activity
+        .inner
+        .try_lock()
+        .map_err(|_| UNAVAILABLE)?
+        .external_history_tasks
+        .values()
+        .cloned()
+        .collect::<Vec<_>>();
+    tasks
+        .iter()
+        .map(|task| status(activity, task.original))
+        .collect()
+}
 pub(crate) fn stop(activity: &Arc<NativeActivity>, original: Uuid) -> Result<()> {
     let stopped = activity
         .external_history_controls
@@ -672,6 +686,22 @@ mod tests {
             .unwrap()
             .external_history_tasks
             .is_empty());
+    }
+    #[test]
+    fn lost_prepare_reply_is_discoverable_and_stops_the_same_unstarted_reader() {
+        let (_sources, runtime, activity, project) = fixture();
+        let view = prepare(&activity, &runtime, request(project)).unwrap();
+        let discovered = list(&activity).unwrap();
+        assert_eq!(discovered.len(), 1);
+        assert_eq!(discovered[0].original, view.original);
+        assert!(!discovered[0].started);
+        stop(&activity, discovered[0].original).unwrap();
+        let stopped = list(&activity).unwrap();
+        assert_eq!(stopped.len(), 1);
+        assert!(stopped[0].stopped);
+        assert!(!stopped[0].started);
+        assert!(!stopped[0].joined);
+        assert!(list(&activity).unwrap().is_empty());
     }
     #[test]
     fn closed_capture_rejects_a_new_reader_before_native_thread_creation() {

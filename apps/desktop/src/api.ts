@@ -1,3 +1,4 @@
+import { createExternalHistoryApi } from "./external-history-api";
 import { createExternalBrokerApi } from "./external-broker-api";
 import { createExternalConsentApi } from "./external-consent-api";
 import { createExternalCredentialSetupApi } from "./external-credentials-api";
@@ -90,6 +91,7 @@ export function createCoordinatorApi(): CoordinatorApi {
     externalCredentials: createExternalCredentialSetupApi(invoke),
     externalConsent: createExternalConsentApi(invoke),
     externalBroker: createExternalBrokerApi(invoke),
+    externalHistory: createExternalHistoryApi(invoke),
     ...createSourceControlApi(invoke),
     ...createOfflineBackupApi(invoke),
     ...createNativeExperimentApi(invoke),

@@ -1,0 +1,35 @@
+{
+  "scope": "Frontend local GitHub history and original-read recovery only; native and installed qualification are separate",
+  "sourceBase": "a4146e3fb540dcc58144de33f05885db57e31b7e",
+  "sourceFiles": {
+    "apps/desktop/src/ExternalHistory.tsx": "adc3db227b243cbcd9493ee51663bafc0dad0a218ee0007b5428513d6f0401a4",
+    "apps/desktop/src/ExternalHistory.test.tsx": "a810133471a4fc2feb975e4c6ab325184a0717ad54eb0826993233e5dc6f83f8",
+    "apps/desktop/src/external-history-owner.ts": "4a25969cf6ccea53dfd73615a49fa01cb0d6e3e17c0941a5be8c44c96c2679d4",
+    "apps/desktop/src/external-history-api.ts": "dae2e243be508740aeebeb1a0273e0b9acc6a01ddfbbc48aa8c6382af8d24dd2",
+    "apps/desktop/src/external-history-api.test.ts": "761b49e8af2602f39b07c3ec5c3989f5561cfe741fde6a0ccee2aa31f208a75f",
+    "apps/desktop/src/external-broker-api.ts": "3d3e44b74af2a102da115ef3092123472f22e84f816ab654d5e38f2300c6dd42",
+    "apps/desktop/src/Connections.tsx": "4255d533ccb53495bac55e1e5be5d53e98e8dcd4921a4aeb4d26aeddf7e3554e",
+    "apps/desktop/src/api.ts": "11978cc2e1d901a7597a28dd3ab4d73912cca1655244b1dc54d2e51e5585de23",
+    "apps/desktop/src/demo.ts": "68aa02f45e761fbf0400360eff78018e44ac5498972e36a3b2e3a3f94b7c58e4",
+    "packages/shared/src/index.ts": "23cf7f835cbf30e6fe9807a39778aa309b7c2b5530a8c40a441579cabede6fc8",
+    "packages/shared/src/external-history.ts": "77c0d05b51b5ae26938ec93a1f640cf6769a43d14a98bba1d3a8e2d6a5f2298b"
+  },
+  "typecheck": {
+    "command": "apps/desktop/node_modules/.bin/tsc --noEmit --project apps/desktop/tsconfig.json",
+    "exitCode": 0
+  },
+  "frontend": {
+    "command": "apps/desktop/node_modules/.bin/vitest run --root apps/desktop --maxWorkers=1 --no-file-parallelism src/external-history-api.test.ts src/ExternalHistory.test.tsx src/external-broker-api.test.ts src/ExternalBrokerControls.test.tsx src/Connections.test.tsx",
+    "exitCode": 0,
+    "filesPassed": 5,
+    "testsPassed": 31,
+    "durationSeconds": 55.3
+  },
+  "notRun": [
+    "native retained history readers and lost-prepare listing regression (central lead owns Cargo)",
+    "installed authenticated history/deletion/restoration journey",
+    "positive qualified remote MCP transport",
+    "GitHub publication workflow",
+    "local beta and public distribution acceptance"
+  ]
+}
