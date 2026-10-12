@@ -164,6 +164,37 @@ impl NativeGrantAllocation {
         }
         let gate = source.service.store.dispatch_guard().map_err(persistence)?;
         source.current(&gate)?;
+        let mut current = source
+            .service
+            .store
+            .prepare_native_namespace_current_with_dispatch(
+                &gate,
+                NativeNamespaceSelection::GitHubPublicationGrant {
+                    project: self.selection.project,
+                    connection: source.record.binding.connection,
+                },
+            )
+            .map_err(persistence)?;
+        drop(gate);
+        // Existing positive heads must also match the complete protected history.
+        // A cold refresh belongs to this retained preview worker, never outbound.
+        if let Some(run) = current.as_mut() {
+            while !run.progress().complete {
+                self.stop.available()?;
+                if run.progress().interrupted || created.elapsed() > Duration::from_secs(300) {
+                    return Err(unavailable());
+                }
+                let gate = source.service.store.dispatch_guard().map_err(persistence)?;
+                source.current(&gate)?;
+                source
+                    .service
+                    .store
+                    .advance_native_namespace_current_with_dispatch(&gate, run)
+                    .map_err(persistence)?;
+            }
+        }
+        let gate = source.service.store.dispatch_guard().map_err(persistence)?;
+        source.current(&gate)?;
         let (mut record, prior) = capture(&source, &gate, self.original, &self.selection)?;
         record.revision = prior
             .as_ref()
@@ -356,20 +387,24 @@ fn latest(
 ) -> Result<Option<GrantRecord>> {
     service
         .store
-        .authenticated_latest_projection(&key(project, connection))
+        .read_native_namespace_current_with_dispatch(
+            gate,
+            NativeNamespaceSelection::GitHubPublicationGrant {
+                project,
+                connection,
+            },
+        )
         .map_err(persistence)?
         .map(|proof| {
             let record: GrantRecord =
-                serde_json::from_value(proof.projection.clone()).map_err(persistence)?;
+                serde_json::from_value(proof.value.clone()).map_err(persistence)?;
             if record.project != project
                 || record.connection != connection
-                || record.revision != proof.result.revision
-                || command(&record) != proof.command_id
-                || proof.ownership != InventoryOwnership::project(project.to_string())
+                || record.revision != proof.revision
             {
                 return Err(unavailable());
             }
-            authenticate(service, gate, &record, &proof.projection)?;
+            authenticate(service, gate, &record, &proof.value)?;
             Ok(record)
         })
         .transpose()
