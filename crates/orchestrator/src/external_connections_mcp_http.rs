@@ -480,9 +480,7 @@ async fn exchange(
         })
         .transpose()?;
     if notification {
-        if response.status().as_u16() != 202 || response.content_length().is_some_and(|n| n != 0) {
-            return Err(BrokerFailure::Protocol);
-        }
+        notification_ack(&mut response).await?;
         return Ok(Reply {
             session,
             value: None,
@@ -538,6 +536,24 @@ async fn exchange(
     }
 
     Err(BrokerFailure::Transport)
+}
+// A notification ACK cannot hide a second message in an unknown-length or
+// chunked response. Requiring actual EOF also rejects truncation before success.
+async fn notification_ack(
+    response: &mut reqwest::Response,
+) -> std::result::Result<(), BrokerFailure> {
+    if response.status().as_u16() != 202 || response.content_length().is_some_and(|n| n != 0) {
+        return Err(BrokerFailure::Protocol);
+    }
+    if response
+        .chunk()
+        .await
+        .map_err(|_| BrokerFailure::Transport)?
+        .is_some()
+    {
+        return Err(BrokerFailure::Protocol);
+    }
+    Ok(())
 }
 fn observe_batch(
     values: Vec<Value>,
@@ -623,6 +639,55 @@ mod tests {
                 &mut terminal
             )
             .is_err());
+        }
+    }
+    #[test]
+    fn actual_chunked_notification_ack_requires_empty_complete_body() {
+        use std::io::{Read, Write};
+        for body in [
+            "0\r\n\r\n".to_string(),
+            {
+                let changed = r#"{"jsonrpc":"2.0","method":"notifications/tools/list_changed"}"#;
+                format!("{:x}\r\n{}\r\n0\r\n\r\n", changed.len(), changed)
+            },
+            "".to_string(), // Missing final chunk is an uncertain transport.
+        ] {
+            let expected_empty = body == "0\r\n\r\n";
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let address = listener.local_addr().unwrap();
+            let server = std::thread::spawn(move || {
+                let (mut stream, _) = listener.accept().unwrap();
+                stream
+                    .set_read_timeout(Some(Duration::from_secs(2)))
+                    .unwrap();
+                stream
+                    .set_write_timeout(Some(Duration::from_secs(2)))
+                    .unwrap();
+                let mut request = [0; 4096];
+                assert!(stream.read(&mut request).unwrap() > 0);
+                write!(stream, "HTTP/1.1 202 Accepted\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n{}", body).unwrap();
+            });
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .unwrap();
+            let observed = runtime.block_on(async {
+                // Parser fixture only: no production endpoint, vault, broker,
+                // activation proof or native dispatch capability is constructed.
+                let client = reqwest::Client::builder()
+                    .no_proxy()
+                    .timeout(Duration::from_secs(2))
+                    .build()
+                    .unwrap();
+                let mut response = client
+                    .get(format!("http://{address}/ack"))
+                    .send()
+                    .await
+                    .unwrap();
+                notification_ack(&mut response).await
+            });
+            server.join().unwrap();
+            assert_eq!(observed.is_ok(), expected_empty);
         }
     }
 }
