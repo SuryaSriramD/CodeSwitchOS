@@ -180,13 +180,17 @@ fn stop_of_actual_store_blocked_original_prevents_metadata_write_without_replace
     let gate = store.dispatch_guard().unwrap();
     task.spawn().unwrap();
     let end = Instant::now() + Duration::from_secs(5);
-    while f.runtime.try_lock().is_ok() {
+    // Runtime is acquired before the reply slot. Wait for the slot that the
+    // original retains across its actual Store wait; runtime alone leaves a
+    // scheduling interval where status can still return a pending view.
+    while task.slot.try_lock().is_ok() {
         assert!(
             Instant::now() < end,
             "original never reached its Store wait"
         );
         std::thread::yield_now();
     }
+    assert!(f.runtime.try_lock().is_err());
     stop(&f.activity, request.request_id).unwrap();
     assert!(status(&f.activity, request.request_id).is_err());
     drop(gate);
