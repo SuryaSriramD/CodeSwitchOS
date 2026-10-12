@@ -15,7 +15,7 @@ use std::{
     net::SocketAddr,
     sync::{
         atomic::{AtomicBool, AtomicU8, Ordering},
-        Arc, Mutex, Weak,
+        Arc, Condvar, Mutex, Weak,
     },
     thread::JoinHandle,
     time::Duration,
@@ -106,6 +106,8 @@ pub struct ReadToolRequest {
 struct Control {
     stopped: AtomicBool,
     wake: Notify,
+    released: Mutex<bool>,
+    startup_wake: Condvar,
 }
 #[derive(Clone)]
 pub(super) struct SessionControl(Arc<Control>);
@@ -114,6 +116,8 @@ impl SessionControl {
         Self(Arc::new(Control {
             stopped: AtomicBool::new(false),
             wake: Notify::new(),
+            released: Mutex::new(false),
+            startup_wake: Condvar::new(),
         }))
     }
     pub(super) fn cancelled(&self) -> bool {
@@ -122,6 +126,30 @@ impl SessionControl {
     pub(super) fn cancel(&self) {
         self.0.stopped.store(true, Ordering::Release);
         self.0.wake.notify_waiters();
+        // The same original thread may still be behind its release latch.
+        // Holding this tiny local mutex prevents a check-to-wait lost wakeup.
+        let _latch = self.0.released.lock().unwrap_or_else(|p| p.into_inner());
+        self.0.startup_wake.notify_all();
+    }
+    fn wait_for_release(&self) -> bool {
+        let mut released = self.0.released.lock().unwrap_or_else(|p| p.into_inner());
+        while !*released && !self.cancelled() {
+            released = self
+                .0
+                .startup_wake
+                .wait(released)
+                .unwrap_or_else(|p| p.into_inner());
+        }
+        *released && !self.cancelled()
+    }
+    fn release_original(&self) -> Result<()> {
+        let mut released = self.0.released.lock().map_err(persistence)?;
+        if *released || self.cancelled() {
+            return Err(unavailable());
+        }
+        *released = true;
+        self.0.startup_wake.notify_all();
+        Ok(())
     }
     pub(super) async fn cancelled_future(&self) {
         loop {
@@ -196,8 +224,9 @@ impl ExternalTransportActivation {
     pub(super) fn peer(&self) -> SocketAddr {
         self.peer
     }
-    pub(super) fn matches_source(&self, source: &BrokerSource) -> Result<()> {
+    pub(super) fn matches_source(&self, source: &BrokerSource, session: Uuid) -> Result<()> {
         if self.original.is_nil()
+            || self.original != session
             || self
                 .core
                 .upgrade()
@@ -363,16 +392,11 @@ impl BrokerHandle {
 /// not settlement: the enclosing NativeActivity owner must join this handle.
 pub struct NativeBrokerWorker {
     handle: Option<JoinHandle<()>>,
-    release: Option<std::sync::mpsc::Sender<()>>,
     control: SessionControl,
 }
 impl NativeBrokerWorker {
     pub fn release(&mut self) -> Result<()> {
-        self.release
-            .take()
-            .ok_or_else(unavailable)?
-            .send(())
-            .map_err(|_| unavailable())
+        self.control.release_original()
     }
     pub fn finished(&self) -> bool {
         self.handle.as_ref().is_some_and(JoinHandle::is_finished)
@@ -413,7 +437,7 @@ pub fn retain(
     }
     let source = Arc::new(consent.into_broker_source()?);
     source.link_stop(BrokerStop(control.clone()))?;
-    activation.matches_source(&source)?;
+    activation.matches_source(&source, original)?;
     let gate = source.service.store.dispatch_guard().map_err(persistence)?;
     source.current(&gate)?;
     let credential = setup.take_broker_credential(&source, &gate, BrokerStop(control.clone()))?;
@@ -423,23 +447,54 @@ pub fn retain(
         control: control.clone(),
     });
     let (send, receive) = mpsc::channel(8);
-    let (release, wait) = std::sync::mpsc::channel();
     let actor_shared = Arc::clone(&shared);
     let actor_control = control.clone();
-    let thread=std::thread::Builder::new().name(format!("codeswitch-mcp-{original}")).spawn(move || {
-        let _scope=tracing::subscriber::set_default(tracing::subscriber::NoSubscriber::default());
-        if wait.recv().is_err() || actor_control.cancelled() {return;}
+    let thread = retained_thread(original, control.clone(), move || {
+        let _scope = tracing::subscriber::set_default(tracing::subscriber::NoSubscriber::default());
         // No ambient subscriber is inherited by runtime-created workers.
         thread_local! {static TRACE:std::cell::RefCell<Option<tracing::subscriber::DefaultGuard>>=const {std::cell::RefCell::new(None)};}
-        let runtime=tokio::runtime::Builder::new_current_thread().enable_all().max_blocking_threads(1)
-            .on_thread_start(||TRACE.with(|t|*t.borrow_mut()=Some(tracing::subscriber::set_default(tracing::subscriber::NoSubscriber::default()))))
-            .on_thread_stop(||TRACE.with(|t|{t.borrow_mut().take();})).build();
-        if let Ok(runtime)=runtime { runtime.block_on(run(original,source,credential,activation,custody,receive,Arc::clone(&actor_shared))); }
-        actor_control.cancel();
-        for action in actor_shared.actions.lock().unwrap_or_else(|p|p.into_inner()).values() {
-            if matches!(action.status().phase,ActionPhase::Queued|ActionPhase::Prepared|ActionPhase::DispatchClaimed) { action.publish(ActionPhase::Uncertain,Some(BrokerFailure::Unavailable)); }
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .max_blocking_threads(1)
+            .on_thread_start(|| {
+                TRACE.with(|t| {
+                    *t.borrow_mut() = Some(tracing::subscriber::set_default(
+                        tracing::subscriber::NoSubscriber::default(),
+                    ))
+                })
+            })
+            .on_thread_stop(|| {
+                TRACE.with(|t| {
+                    t.borrow_mut().take();
+                })
+            })
+            .build();
+        if let Ok(runtime) = runtime {
+            runtime.block_on(run(
+                original,
+                source,
+                credential,
+                activation,
+                custody,
+                receive,
+                Arc::clone(&actor_shared),
+            ));
         }
-    }).map_err(persistence)?;
+        actor_control.cancel();
+        for action in actor_shared
+            .actions
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .values()
+        {
+            if matches!(
+                action.status().phase,
+                ActionPhase::Queued | ActionPhase::Prepared | ActionPhase::DispatchClaimed
+            ) {
+                action.publish(ActionPhase::Uncertain, Some(BrokerFailure::Unavailable));
+            }
+        }
+    })?;
     Ok((
         BrokerHandle {
             shared,
@@ -448,10 +503,23 @@ pub fn retain(
         },
         NativeBrokerWorker {
             handle: Some(thread),
-            release: Some(release),
             control,
         },
     ))
+}
+fn retained_thread(
+    original: Uuid,
+    control: SessionControl,
+    run: impl FnOnce() + Send + 'static,
+) -> Result<JoinHandle<()>> {
+    std::thread::Builder::new()
+        .name(format!("codeswitch-mcp-{original}"))
+        .spawn(move || {
+            if control.wait_for_release() {
+                run();
+            }
+        })
+        .map_err(persistence)
 }
 async fn run(
     original: Uuid,
@@ -787,4 +855,54 @@ pub(super) fn test_durable_admission(source: &BrokerSource) {
     assert!(fresh_queue.try_recv().is_err());
     assert!(handle.enqueue_submission(original).unwrap().is_none());
     assert!(receive.try_recv().is_err());
+}
+
+#[cfg(test)]
+pub(super) fn test_activation_identity(source: &BrokerSource) {
+    let original = Uuid::new_v4();
+    let activation = ExternalTransportActivation {
+        core: Arc::downgrade(&source.core),
+        setup: source.setup_original(),
+        approval: source.approval_original(),
+        configuration: source.account().configuration.digest(),
+        peer: "1.1.1.1:443".parse().unwrap(),
+        original,
+    };
+    assert!(activation.matches_source(source, original).is_ok());
+    assert!(activation.matches_source(source, Uuid::new_v4()).is_err());
+    assert!(activation.matches_source(source, Uuid::nil()).is_err());
+}
+#[cfg(test)]
+mod startup_tests {
+    use super::*;
+    #[test]
+    fn stop_wakes_and_joins_the_same_unreleased_worker_without_running_it() {
+        for stop_before_wait in [false, true] {
+            let control = SessionControl::new();
+            let entered = Arc::new(AtomicBool::new(false));
+            if stop_before_wait {
+                control.cancel();
+            }
+            let observed = Arc::clone(&entered);
+            let handle = retained_thread(Uuid::new_v4(), control.clone(), move || {
+                observed.store(true, Ordering::Release);
+            })
+            .unwrap();
+            let mut worker = NativeBrokerWorker {
+                handle: Some(handle),
+                control: control.clone(),
+            };
+            // Represents both negative Stop and failed final source validation;
+            // neither can release a replacement thread or claim it has joined.
+            BrokerStop(control).stop();
+            assert!(worker.release().is_err());
+            let deadline = std::time::Instant::now() + Duration::from_secs(2);
+            while !worker.finished() && std::time::Instant::now() < deadline {
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            assert!(worker.finished());
+            assert!(worker.join_finished().unwrap());
+            assert!(!entered.load(Ordering::Acquire));
+        }
+    }
 }
