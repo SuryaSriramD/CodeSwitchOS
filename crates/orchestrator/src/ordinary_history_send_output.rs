@@ -150,3 +150,177 @@ impl CoordinatorService {
         Ok(())
     }
 }
+
+// This metadata reservation is included in the outer worker's fixed output
+// allowance. The raw batch stays held until every parsed child is separately
+// accounted for; a durable transport observation alone cannot release it.
+const EVIDENCE_RESERVE: usize = 64 * 1024;
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NativeOrdinaryOutputEvidenceProgress {
+    Inspecting,
+    Prepared,
+    Published,
+}
+pub(super) struct OutputEvidence {
+    batch: NativeOrdinaryOutputBatch,
+    current: codeswitch_storage::NativeNamespaceCurrent,
+    pub(super) request: Option<crate::chat_evidence::AppendChatEvidence>,
+    pub(super) receipt: Option<crate::chat_evidence::ChatEvidenceReceipt>,
+}
+impl CoordinatorService {
+    /// One bounded native inspection step. A changed source interrupts this
+    /// retained owner; neither the source proof nor its evidence UUID is reset.
+    pub fn advance_ordinary_history_output_evidence(
+        &self,
+        session: &CoreSession,
+        owner: &mut NativeOrdinarySend,
+    ) -> Result<NativeOrdinaryOutputEvidenceProgress> {
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        self.validate_send_owner(&gate, session, owner)?;
+        self.authenticate_send_journal(&gate, owner)?;
+        let startup = owner
+            .startup
+            .as_ref()
+            .ok_or_else(|| invalid("Original runtime is unavailable."))?;
+        let retained = startup
+            .output_batch
+            .as_ref()
+            .ok_or_else(|| invalid("Original native output is unavailable."))?;
+        if startup.output_evidence.is_none() {
+            ensure(
+                retained
+                    .bytes
+                    .checked_add(EVIDENCE_RESERVE)
+                    .is_some_and(|v| v <= 2 * 1024 * 1024),
+            )?;
+            let identity = owner.identity();
+            let current = self
+                .store
+                .prepare_native_namespace_current_with_dispatch(
+                    &gate,
+                    codeswitch_storage::NativeNamespaceSelection::CanonicalChatEvidence {
+                        project: identity.project_id,
+                        conversation: identity.conversation_id,
+                    },
+                )
+                .map_err(persist)?
+                .ok_or_else(|| invalid("The original evidence head is unavailable."))?;
+            let batch = NativeOrdinaryOutputBatch {
+                retained: Arc::clone(retained),
+            };
+            owner
+                .startup
+                .as_mut()
+                .ok_or_else(|| invalid("Original runtime is unavailable."))?
+                .output_evidence = Some(OutputEvidence {
+                batch,
+                current,
+                request: None,
+                receipt: None,
+            });
+        }
+        let mut evidence = owner
+            .startup
+            .as_mut()
+            .and_then(|v| v.output_evidence.take())
+            .ok_or_else(|| invalid("Original native evidence is unavailable."))?;
+        let result = (|| {
+            self.validate_ordinary_output_batch(owner, &evidence.batch)?;
+            if evidence.receipt.is_some() {
+                return Ok(NativeOrdinaryOutputEvidenceProgress::Published);
+            }
+            if evidence.request.is_some() {
+                return Ok(NativeOrdinaryOutputEvidenceProgress::Prepared);
+            }
+            if !evidence.current.progress().complete {
+                self.store
+                    .advance_native_namespace_current_with_dispatch(&gate, &mut evidence.current)
+                    .map_err(persist)?;
+                if !evidence.current.progress().complete {
+                    return Ok(NativeOrdinaryOutputEvidenceProgress::Inspecting);
+                }
+            }
+            let original = owner.identity();
+            let source = self
+                .store
+                .read_native_namespace_current_with_dispatch(
+                    &gate,
+                    codeswitch_storage::NativeNamespaceSelection::CanonicalChatEvidence {
+                        project: original.project_id,
+                        conversation: original.conversation_id,
+                    },
+                )
+                .map_err(persist)?
+                .ok_or_else(|| invalid("The original evidence head is unavailable."))?;
+            let observation =
+                crate::chat_evidence::NativeTransportObservation::capture(&evidence.batch)?;
+            let request=crate::chat_evidence::AppendChatEvidence {
+                command_id:Uuid::new_v4(),expected_revision:source.revision,
+                identity:crate::chat_evidence::ChatEvidenceIdentity {
+                    project_id:original.project_id,conversation_id:original.conversation_id,turn_id:original.turn_id,originating_request_id:original.request_id,
+                    run_id:owner.run.as_ref().map(|v|v.run_id),provider:match owner.original.provider {ArchiveProvider::Codex=>Provider::Codex,ArchiveProvider::Claude=>Provider::Claude},
+                    native_session_id:None,account_binding:None,runtime_version:None,runtime_fingerprint:None,requested_model:None,effective_model:None,requested_effort:None,effective_effort:None,admission_id:None,
+                },
+                observations:vec![crate::chat_evidence::ChatObservationInput {
+                    event_id:Uuid::new_v4(),source_event_id:Some(format!("native-transport-batch:{}",evidence.batch.sequence())),
+                    data:crate::chat_evidence::ChatEvidenceData::NativeTransportBatch{observation},normalized_pre_redacted:false,
+                    raw:crate::chat_evidence::RawChatEvidenceInput::Omitted{reason:"Raw native transport bytes are omitted; this receipt retains counts, ordered digests and native cleanup observations only. Parsed provider evidence is recorded separately.".into()},
+                }],
+            };
+            ensure(serde_json::to_vec(&request).map_err(persist)?.len() <= 16 * 1024)?;
+            // One original is retained before any blob/database publication.
+            evidence.request = Some(request);
+            Ok(NativeOrdinaryOutputEvidenceProgress::Prepared)
+        })();
+        owner
+            .startup
+            .as_mut()
+            .ok_or_else(|| invalid("Original runtime is unavailable."))?
+            .output_evidence = Some(evidence);
+        result
+    }
+    /// Original-only durable native observation. Losing this reply retains the
+    /// same request and raw batch; no second receipt UUID or input is created.
+    pub fn publish_ordinary_history_output_evidence(
+        &self,
+        session: &CoreSession,
+        blobs: &BlobStore,
+        owner: &mut NativeOrdinarySend,
+    ) -> Result<crate::chat_evidence::ChatEvidenceReceipt> {
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        self.validate_send_owner(&gate, session, owner)?;
+        self.authenticate_send_journal(&gate, owner)?;
+        // Keep the same original Send scope fenced through the actual native
+        // evidence transaction. A newly acquired gate cannot rebind old bytes.
+        let evidence = owner
+            .startup
+            .as_ref()
+            .and_then(|v| v.output_evidence.as_ref())
+            .ok_or_else(|| invalid("Original native evidence is unavailable."))?;
+        self.validate_ordinary_output_batch(owner, &evidence.batch)?;
+        let request = evidence
+            .request
+            .as_ref()
+            .ok_or_else(|| invalid("Original native evidence is not prepared."))?;
+        // The codec revalidates current source on first publication, and checks
+        // the exact protected original before any source read on recovery.
+        let receipt =
+            self.append_native_transport_evidence(&gate, session, blobs, &evidence.batch, request)?;
+        let evidence = owner
+            .startup
+            .as_mut()
+            .and_then(|v| v.output_evidence.as_mut())
+            .ok_or_else(|| invalid("Original native evidence is unavailable."))?;
+        if let Some(old) = &evidence.receipt {
+            ensure(
+                old.command_id == receipt.command_id
+                    && old.request_digest == receipt.request_digest
+                    && old.revision == receipt.revision
+                    && old.first_conversation_sequence == receipt.first_conversation_sequence
+                    && old.last_conversation_sequence == receipt.last_conversation_sequence,
+            )?;
+        }
+        evidence.receipt = Some(receipt.clone());
+        Ok(receipt)
+    }
+}

@@ -12,6 +12,7 @@ use uuid::Uuid;
 #[serde(rename_all = "camelCase")]
 pub enum ChatEvidenceKind {
     UserMessage,
+    NativeTransportBatch,
     AssistantMessage,
     ProviderObservation,
     ProviderCommandResult,
@@ -24,6 +25,7 @@ impl ChatEvidenceKind {
     fn key(self) -> &'static str {
         match self {
             Self::UserMessage => "userMessage",
+            Self::NativeTransportBatch => "nativeTransportBatch",
             Self::AssistantMessage => "assistantMessage",
             Self::ProviderObservation => "providerObservation",
             Self::ProviderCommandResult => "providerCommandResult",
@@ -36,6 +38,7 @@ impl ChatEvidenceKind {
     fn of(data: &ChatEvidenceData) -> Self {
         match data {
             ChatEvidenceData::UserMessage { .. } => Self::UserMessage,
+            ChatEvidenceData::NativeTransportBatch { .. } => Self::NativeTransportBatch,
             ChatEvidenceData::AssistantMessage { .. } => Self::AssistantMessage,
             ChatEvidenceData::ProviderObservation { .. } => Self::ProviderObservation,
             ChatEvidenceData::ProviderCommandResult { .. } => Self::ProviderCommandResult,
@@ -317,6 +320,7 @@ fn hit(event: ChatEvidenceEvent) -> ChatEvidenceSearchHit {
             format!("{phase}: {}", detail.as_deref().unwrap_or(""))
         }
         ChatEvidenceData::CheckpointReference { reference } => reference.clone(),
+        ChatEvidenceData::NativeTransportBatch { observation } => format!("Native transport batch {}: {} stdout bytes and {} stderr bytes; raw bytes omitted; provider result unconfirmed.",observation.batch_sequence,observation.stdout.bytes,observation.stderr.bytes),
     };
     let mut end = text.len().min(2048);
     while !text.is_char_boundary(end) {

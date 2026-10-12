@@ -14,7 +14,17 @@ export interface ChatJournalSource {
   conversationIndex: number; turnIndex: number; entryIndex: number;
   legacyEventSequence: number | null; omissions: string[];
 }
+/** Counts and hashes of native transport bytes; no parsed task or writer outcome. */
+export interface NativeTransportStream { bytes: number; chunks: number; digest: string }
+export type NativeTransportCleanup = { state: "pending" | "failed" } | { state: "drained"; streamComplete: boolean; captureComplete: boolean; cancelled: boolean; timedOut: boolean };
+export interface NativeTransportObservation {
+  format: 1; batchSequence: number; batchDigest: string;
+  stdout: NativeTransportStream; stderr: NativeTransportStream;
+  exitObserved: boolean; exitCode: number | null; exitSignal: number | null;
+  cleanup: NativeTransportCleanup;
+}
 export type ChatEvidenceData =
+  | { kind: "nativeTransportBatch"; observation: NativeTransportObservation }
   | { kind: "userMessage"; text: string }
   | { kind: "assistantMessage"; text: string; complete: boolean }
   | { kind: "providerObservation"; name: string; summary: string }
@@ -27,7 +37,7 @@ export type ChatRawEvidence =
   | { status: "captured"; blob: { hash: string; size: number }; redacted: boolean; redaction_version: number }
   | { status: "omitted" | "unavailable"; reason: string };
 export interface ChatEvidenceEvent {
-  format: 1; commandId: string; eventId: string; conversationSequence: number;
+  format: 1 | 2; commandId: string; eventId: string; conversationSequence: number;
   identity: ChatEvidenceIdentity; sourceEventId: string | null;
   coreInstance: string; coreGeneration: number; recordedAt: string;
   data: ChatEvidenceData; normalizedRedacted: boolean; raw: ChatRawEvidence;

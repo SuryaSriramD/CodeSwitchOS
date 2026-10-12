@@ -43,11 +43,11 @@ pub use domains::{
 #[path = "ordinary_history_append.rs"]
 mod append;
 pub use append::{
-    NativeOrdinaryOutputBatch, NativeOrdinaryRequest, NativeOrdinarySend,
-    NativeOrdinarySendControl, NativeOrdinarySendObservation, NativeOrdinarySendStarts,
-    OrdinarySendBookkeeping, OrdinarySendDisposition, OrdinarySendStartEntry,
-    OrdinarySendStartStage, OrdinaryStartupCleanup, OrdinaryStartupOutput, OrdinaryStartupProgress,
-    PreparedOrdinaryHistoryAppend, PreparedOrdinaryStartup,
+    NativeOrdinaryOutputBatch, NativeOrdinaryOutputEvidenceProgress, NativeOrdinaryRequest,
+    NativeOrdinarySend, NativeOrdinarySendControl, NativeOrdinarySendObservation,
+    NativeOrdinarySendStarts, OrdinarySendBookkeeping, OrdinarySendDisposition,
+    OrdinarySendStartEntry, OrdinarySendStartStage, OrdinaryStartupCleanup, OrdinaryStartupOutput,
+    OrdinaryStartupProgress, PreparedOrdinaryHistoryAppend, PreparedOrdinaryStartup,
 };
 
 #[path = "ordinary_history_reads.rs"]

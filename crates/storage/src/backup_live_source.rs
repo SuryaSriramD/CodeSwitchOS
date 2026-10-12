@@ -164,6 +164,7 @@ struct Compatibility {
     journal: i64,
     indexed: Option<i64>,
     request_claims: Option<i64>,
+    canonical_chat_evidence: Option<i64>,
     activated: bool,
     frozen: bool,
 }
@@ -393,6 +394,7 @@ impl<'owner> UpgradeBackupSource<'owner> {
                 "SELECT version FROM storage_format_versions WHERE format='request_claim_archive'",
                 [], |r| r.get::<_, i64>(0),
             ).optional()?;
+            let canonical_chat_evidence = connection.query_row("SELECT version FROM storage_format_versions WHERE format='canonical_chat_evidence'", [], |r|r.get::<_,i64>(0)).optional()?;
             let frozen = match crate::ordinary_archive::guard_legacy_writes(
                 &connection,
                 &self.store.key,
@@ -406,6 +408,7 @@ impl<'owner> UpgradeBackupSource<'owner> {
                 journal,
                 indexed,
                 request_claims,
+                canonical_chat_evidence,
                 activated: journal == crate::DIRECT_CHAT_JOURNAL_ACTIVATED_FORMAT,
                 frozen,
             });
@@ -516,6 +519,15 @@ impl VerifiedUpgradeBackup<'_, '_> {
             .as_ref()
             .expect("verified compatibility")
             .request_claims
+    }
+    /// Exact authenticated package marker, not this binary's supported default.
+    /// The live source and package pin must still pass normal revalidation.
+    pub fn canonical_chat_evidence_format(&self) -> Option<i64> {
+        self.owner
+            .compatibility
+            .as_ref()
+            .expect("verified compatibility")
+            .canonical_chat_evidence
     }
     pub fn archive_activation_authenticated(&self) -> bool {
         self.owner

@@ -12,7 +12,7 @@ const hash = (value: unknown) => typeof value === "string" && /^[0-9a-f]{64}$/.t
 const text = (value: unknown, bytes = 1048576): value is string => typeof value === "string" && new TextEncoder().encode(value).length <= bytes;
 function object(value: unknown): asserts value is Record<string, unknown> { requireValue(value !== null && typeof value === "object" && !Array.isArray(value)); }
 function texts(value: unknown, limit = 256) { requireValue(Array.isArray(value) && value.length <= limit && value.every(item => text(item))); }
-export const chatEvidenceKinds = ["userMessage", "assistantMessage", "providerObservation", "providerCommandResult", "fileObservation", "turnStatus", "checkpointReference", "historicalSnapshot"] as const;
+export const chatEvidenceKinds = ["userMessage", "assistantMessage", "providerObservation", "providerCommandResult", "fileObservation", "turnStatus", "checkpointReference", "historicalSnapshot", "nativeTransportBatch"] as const;
 function kind(value: unknown) { requireValue(chatEvidenceKinds.includes(value as typeof chatEvidenceKinds[number])); }
 
 function identity(value: ChatEvidenceIdentity, projectId: string, conversationId?: string | null) {
@@ -33,6 +33,20 @@ function raw(value: ChatRawEvidence) {
 function data(value: ChatEvidenceData) {
   object(value); kind(value.kind);
   switch (value.kind) {
+    case "nativeTransportBatch": {
+      const observation = value.observation; object(observation);
+      requireValue(observation.format === 1 && integer(observation.batchSequence) && observation.batchSequence > 0 && hash(observation.batchDigest));
+      for (const stream of [observation.stdout, observation.stderr]) {
+        object(stream); requireValue(integer(stream.bytes) && integer(stream.chunks) && hash(stream.digest) && (stream.bytes === 0 || stream.chunks > 0));
+      }
+      requireValue(observation.stdout.bytes + observation.stderr.bytes <= 2 * 1024 * 1024 && observation.stdout.chunks + observation.stderr.chunks <= 65536);
+      requireValue(typeof observation.exitObserved === "boolean" && (observation.exitCode === null || (integer(observation.exitCode) && observation.exitCode <= 2147483647)) && (observation.exitSignal === null || (integer(observation.exitSignal) && observation.exitSignal > 0 && observation.exitSignal <= 2147483647)));
+      requireValue((observation.exitCode === null || observation.exitSignal === null) && (observation.exitObserved || (observation.exitCode === null && observation.exitSignal === null)));
+      object(observation.cleanup);
+      requireValue(["pending", "failed", "drained"].includes(observation.cleanup.state));
+      if (observation.cleanup.state === "drained") for (const flag of [observation.cleanup.streamComplete, observation.cleanup.captureComplete, observation.cleanup.cancelled, observation.cleanup.timedOut]) requireValue(typeof flag === "boolean");
+      break;
+    }
     case "userMessage": requireValue(text(value.text)); break;
     case "assistantMessage": requireValue(text(value.text) && typeof value.complete === "boolean"); break;
     case "providerObservation": requireValue(text(value.name) && text(value.summary)); break;
@@ -50,9 +64,10 @@ function data(value: ChatEvidenceData) {
 }
 export function validateChatEvidenceEvent(value: ChatEvidenceEvent, request: { projectId: string; conversationId?: string | null }) {
   object(value);
-  requireValue(value.format === 1 && uuid(value.commandId) && uuid(value.eventId) && uuid(value.coreInstance) && integer(value.coreGeneration) && integer(value.conversationSequence) && value.conversationSequence > 0);
+  requireValue((value.format === 1 || value.format === 2) && uuid(value.commandId) && uuid(value.eventId) && uuid(value.coreInstance) && integer(value.coreGeneration) && integer(value.conversationSequence) && value.conversationSequence > 0);
   requireValue(text(value.recordedAt, 128) && Number.isFinite(Date.parse(value.recordedAt)) && (value.sourceEventId === null || text(value.sourceEventId)) && typeof value.normalizedRedacted === "boolean");
   identity(value.identity, request.projectId, request.conversationId); data(value.data); raw(value.raw);
+  requireValue(value.data.kind === "nativeTransportBatch" ? value.format === 2 && value.raw.status === "omitted" : value.format === 1);
   return value;
 }
 export function validateChatEvidenceSearch(value: ChatEvidenceSearchResult, request: ChatEvidenceSearchRequest) {
@@ -110,6 +125,7 @@ export function validateChatBackfill(value: ChatArchiveBackfillProgress | null) 
 
 export function chatEvidenceText(value: ChatEvidenceData): string {
   switch (value.kind) {
+    case "nativeTransportBatch": return `Native output batch ${value.observation.batchSequence}: stdout ${value.observation.stdout.bytes} bytes, stderr ${value.observation.stderr.bytes} bytes. Raw content omitted. Exit code: ${value.observation.exitCode ?? "unavailable"}. Parsed results remain separate.`;
     case "userMessage": case "assistantMessage": case "historicalSnapshot": return value.text;
     case "providerObservation": return `${value.name}\n${value.summary}`;
     case "providerCommandResult": return `${value.command}\nExit code: ${value.exit_code ?? "unavailable"}\n${value.output}`;

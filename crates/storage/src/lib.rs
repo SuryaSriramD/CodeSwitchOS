@@ -3,6 +3,8 @@
 mod backup;
 mod backup_codec;
 mod blobs;
+mod canonical_chat_evidence;
+pub use canonical_chat_evidence::SUPPORTED_CANONICAL_CHAT_EVIDENCE_FORMATS;
 mod command_ids;
 mod commit_engine;
 mod creation;
@@ -1097,7 +1099,6 @@ fn verify_schema(connection: &Connection, key: &[u8; 32]) -> Result<()> {
         for format in [
             "conversation_admission",
             "compact_activity_receipts",
-            "canonical_chat_evidence",
             "project_lifecycle",
         ] {
             let version: Option<i64> = connection
@@ -1112,6 +1113,12 @@ fn verify_schema(connection: &Connection, key: &[u8; 32]) -> Result<()> {
             }
         }
     }
+    if found >= 5 && found < 9 {
+        let format: Option<i64> = connection.query_row("SELECT version FROM storage_format_versions WHERE format='canonical_chat_evidence'", [], |r| r.get(0)).optional()?;
+        if format != Some(1) {
+            return Err(Error::IntegrityFailed);
+        }
+    }
     if found >= 6 {
         request_claims::verify_schema(connection, key)?;
     }
@@ -1123,6 +1130,7 @@ fn verify_schema(connection: &Connection, key: &[u8; 32]) -> Result<()> {
     }
     if found >= 9 {
         commit_engine::execution_receipts::verify_schema(connection, key)?;
+        canonical_chat_evidence::verify(connection, key)?;
     }
     Ok(())
 }
