@@ -1,0 +1,5 @@
+# Exact publication request material
+
+Source-only native regressions cover actual disposable native Git capture through frozen REST bytes and original draft identity, exact author/committer dates, object and branch SHA observations, changed ref/repository/body, duplicate PR results, and missing responses remaining unresolved with no record write. Native tests are not run in this checkout; central integration owns Cargo.
+
+The desktop parser requires exact optional REST fields, original object count/digest and full marked draft body; older missing fields remain omitted. Desktop TypeScript validation passed. The sequential four-file Vitest run passed 23 tests in 31.85 seconds (`github-publication.test.ts`, `GithubPublication.test.tsx`, `external-history-api.test.ts`, `ExternalHistory.test.tsx`). Rustfmt and diff whitespace checks passed; native compilation/execution remains unrun here. No remote request, credential read, provider inference, qualified transport or final publication authority was created.
