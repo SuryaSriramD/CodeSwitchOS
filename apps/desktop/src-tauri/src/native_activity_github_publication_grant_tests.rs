@@ -290,3 +290,6 @@ fn delayed_positive_metadata_cannot_replace_an_independently_observed_revocation
         assert!(task.owner.lock().unwrap().grant.is_none());
     }
 }
+
+#[path = "native_activity_consent_join_tests.rs"]
+mod join_regressions;

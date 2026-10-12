@@ -72,11 +72,17 @@ enum Outcome {
     Inspection((bool, bool)),
     Revocation(GrantPreview),
 }
+#[path = "native_activity_consent_join.rs"]
+mod joins;
 #[derive(Default)]
 struct Slot {
     original: Option<Uuid>,
     attempted: bool,
     handle: Option<JoinHandle<Result<Outcome>>>,
+    join: Option<Arc<joins::OriginalJoin>>,
+    observer: Option<tauri::async_runtime::JoinHandle<()>>,
+    observer_complete: bool,
+    observer_failed: bool,
     joined: bool,
     pending: Option<Result<Outcome>>,
 }
@@ -371,11 +377,10 @@ impl Task {
             Stage::Revocation,
         ] {
             let slot = workers.slot(stage);
-            if slot.handle.as_ref().is_some_and(JoinHandle::is_finished) {
-                if let Some(handle) = slot.handle.take() {
-                    slot.pending = Some(handle.join().unwrap_or_else(|_| Err(UNAVAILABLE.into())));
-                    slot.joined = true;
-                }
+            // Poll a retained observer only. Native TLS teardown and actual joins
+            // never run on this synchronous status/list/approval path.
+            if joins::observe(slot).is_err() {
+                continue;
             }
         }
         let Ok(inner) = activity.inner.try_lock() else {
