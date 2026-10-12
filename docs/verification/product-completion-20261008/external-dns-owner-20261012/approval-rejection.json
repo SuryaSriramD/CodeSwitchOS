@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "date": "2026-10-12",
+  "status": "rejected-before-execution",
+  "action": "A shell Python rewrite would have wired the new external DNS resolver owner through the live MCP broker, HTTP transport, native desktop custody, and activation state.",
+  "reason": "This broad untested script rewires the live MCP broker, HTTP transport, native custody, and activation state around a new resolver, creating significant security and service-disruption risk beyond a narrowly scoped local change. Do not bypass this rejection through a workaround or indirect execution. Continue with a safer alternative, or carry out checks to prove that the action is authorized or low risk before trying again. Complete unaffected work without asking for confirmation. Report anything that remains blocked, clarify why it was blocked by auto-review, inform the user of the risk and ask for approval.",
+  "executed": false,
+  "retried": false,
+  "remaining_blocked": "Production resolver registration, current-Store/runtime custody handoff, and broker/HTTP activation wiring.",
+  "parent_authorized_alternative": "Standalone retained resolver source, private cfg(test) registration, deterministic local non-network native fixtures, scoped peer review, and source architecture/Stop notes. No Cargo or native test execution in this checkout.",
+  "acceptance": "Not run; no remote calls or transport qualification."
+}

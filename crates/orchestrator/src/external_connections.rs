@@ -53,3 +53,9 @@ pub mod publication_workflow;
 
 #[path = "external_connections_issue_task.rs"]
 pub mod issue_task;
+
+// Qualification-only source. Production broker wiring remains paused for the
+// separately reviewed runtime/Store/Stop handoff; these tests make no DNS calls.
+#[cfg(test)]
+#[path = "external_connections_dns.rs"]
+mod dns;

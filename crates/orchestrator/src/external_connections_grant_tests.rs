@@ -1335,3 +1335,10 @@ fn original_issue_task_preallocates_one_copy_and_cold_evidence_cannot_rematerial
         }
     }
 }
+
+#[test]
+fn local_dns_observation_binds_exact_original_source_without_transport_authority() {
+    let fixture = Fixture::new();
+    let source = Arc::new(approved_broker_source(&fixture));
+    super::super::dns::test_bound_owner(source);
+}
