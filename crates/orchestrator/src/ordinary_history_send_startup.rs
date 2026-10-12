@@ -16,6 +16,9 @@ use codeswitch_providers::{
     ProviderKind,
 };
 use std::collections::VecDeque;
+#[path = "ordinary_history_send_output.rs"]
+mod output;
+pub use output::NativeOrdinaryOutputBatch;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OrdinaryStartupProgress {
@@ -112,6 +115,8 @@ pub(super) struct NativeOrdinaryStartup {
     shutdown_chunks: VecDeque<OutputChunk>,
     terminal_status: Option<std::process::ExitStatus>,
     output_uncertain: bool,
+    output_sequence: u64,
+    output_batch: Option<Arc<output::RetainedOutput>>,
 }
 impl CoordinatorService {
     /// Pure preparation from the genuine live qualification. It does not grant
@@ -306,6 +311,8 @@ impl CoordinatorService {
             shutdown_chunks: VecDeque::new(),
             terminal_status: None,
             output_uncertain: false,
+            output_sequence: 0,
+            output_batch: None,
         }));
         Ok(())
     }
@@ -959,6 +966,13 @@ impl CoordinatorService {
         owner: &mut NativeOrdinarySend,
     ) -> Result<OrdinaryStartupOutput> {
         ensure(std::ptr::eq(self, owner.append.service.as_ref()))?;
+        // No raw reader may consume past a batch retained by the native worker.
+        ensure(
+            owner
+                .startup
+                .as_ref()
+                .is_some_and(|v| v.output_batch.is_none()),
+        )?;
         self.pump_original_responses(session, owner)?;
         let gate = self.store.dispatch_guard().map_err(persist)?;
         self.validate_send_owner(&gate, session, owner)?;

@@ -23,10 +23,19 @@ pub struct NativeOrdinarySendObservation {
     action: OrdinarySendBookkeeping,
     attempt: Attempt,
     bytes: usize,
+    pub(super) output_batch: Option<NativeOrdinaryOutputBatch>,
 }
 impl NativeOrdinarySendObservation {
     pub fn retained_bytes(&self) -> usize {
         self.bytes
+    }
+    pub(super) fn retain_output_wrapper_bytes(&mut self, bytes: usize) -> Result<()> {
+        self.bytes = self
+            .bytes
+            .checked_add(bytes)
+            .filter(|n| *n <= 1024 * 1024)
+            .ok_or_else(|| invalid("Original observation exceeds its byte budget."))?;
+        Ok(())
     }
 }
 impl CoordinatorService {
@@ -72,6 +81,7 @@ impl CoordinatorService {
             action,
             attempt: Attempt::Ready,
             bytes,
+            output_batch: None,
         })
     }
     fn validate_observation_owner(
@@ -113,6 +123,9 @@ impl CoordinatorService {
         )?;
         if observation.attempt == Attempt::Complete {
             return Ok(());
+        }
+        if let Some(batch) = &observation.output_batch {
+            self.validate_ordinary_output_batch(owner, batch)?;
         }
         if observation.attempt != Attempt::Ready {
             return Err(invalid(

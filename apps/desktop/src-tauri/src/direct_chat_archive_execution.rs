@@ -112,6 +112,21 @@ impl PendingPublications {
         self.activity.note_negative();
         self.send_owner(key)?.stop_startup()
     }
+    pub(in crate::direct_chat) fn capture_send_startup_output(
+        &mut self,
+        key: PendingKey,
+    ) -> Result<Option<codeswitch_orchestrator::ordinary_history::NativeOrdinaryOutputBatch>> {
+        self.activity.before_existing()?;
+        let Some(Publication::Send(owner)) = self
+            .originals
+            .entries
+            .get_mut(&key.scope())
+            .filter(|v| v.key() == key)
+        else {
+            return Err("Original Send is unavailable.".into());
+        };
+        owner.capture_startup_output(&self.backend)
+    }
     pub(in crate::direct_chat) fn send_startup_output(
         &mut self,
         key: PendingKey,
