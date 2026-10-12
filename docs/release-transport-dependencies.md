@@ -11,8 +11,8 @@ The exact direct versions are `reqwest = 0.13.5`, `rustls = 0.23.45`,
 `webpki-roots = 1.0.9` and already locked `tokio = 1.53.1`. Reqwest defaults are
 disabled; only `rustls-no-provider` is enabled. Rustls uses `ring`, `std` and
 `tls12` with defaults disabled; its provider and compiled Mozilla root store
-are configured on this client's own TLS configuration. Tokio enables only
-`rt`, `net` and `time` directly. The runtime has one native owner/current thread,
+are configured on this client's own TLS configuration. The initial release
+transport enabled Tokio's `rt`, `net` and `time` features directly. The runtime has one native owner/current thread,
 with no default DNS resolver, ambient proxy, cookie store, client certificate
 or TLS key-log callback.
 
@@ -55,8 +55,9 @@ compatible with the repository's former Rust 1.85 declaration**. Metadata is
 evidence of declared requirements, not an executed compiler qualification.
 
 The root integrator selected Rust 1.88 as the truthful workspace minimum,
-consistent with the authoritative `CONNECT-02` tracker decision for future
-`rmcp 3.5.0`. That SDK is not installed or qualified by this transport work.
+consistent with the authoritative `CONNECT-02` tracker decision for
+`rmcp 3.5.0`. The original release transport work did not install that SDK;
+the later MCP integration is recorded below.
 Root owns the shared workspace/toolchain/CI/docs alignment and actual Rust 1.88
 supported-host builds. This dependency checkpoint does not downgrade the shared
 lock or claim those builds passed.
@@ -64,3 +65,21 @@ lock or claim those builds passed.
 Public release publisher keys, actual downloads, install replacement and launch
 health remain separate gates. No release asset was fetched during research or
 dependency preparation.
+
+## MCP source integration, 12 October 2026
+
+The shared lock now includes exactly `rmcp 3.5.0`, with defaults disabled and
+`client` plus `transport-streamable-http-client` selected. The native broker uses
+a closed SDK transport and its own bounded HTTP driver; it does not construct
+the SDK's automatic reconnecting HTTP worker. Tokio retains version `1.53.1`
+and adds `sync` and `macros`. The direct `tracing 0.1.44` dependency disables
+defaults and selects `std`; the SDK's transitive feature union is recorded
+separately. The retained broker suppresses ambient tracing on its worker.
+
+Offline resolution added six packages and changed no previously locked package
+version. The [resolution record](verification/product-completion-20261008/development-integration-20261012/mcp-dependency-resolution.json)
+retains the exact added packages, declared Rust requirements, resolved features
+and lock digest. Workspace compilation, actual Rust 1.88 checking and protocol
+regressions still need to qualify this combined source. This dependency addition
+does not grant a connection, qualify remote transport or enable Connections
+before the local-beta gate.

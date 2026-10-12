@@ -1,0 +1,123 @@
+{
+  "recordedAt": "2026-10-12",
+  "method": "cargo metadata --offline --format-version 1 after adding exact centrally selected SDK dependencies",
+  "newPackages": [
+    [
+      "futures",
+      "0.3.34"
+    ],
+    [
+      "rmcp",
+      "3.5.0"
+    ],
+    [
+      "sse-stream",
+      "0.2.4"
+    ],
+    [
+      "tokio-macros",
+      "2.7.2"
+    ],
+    [
+      "tokio-stream",
+      "0.1.19"
+    ],
+    [
+      "tracing-attributes",
+      "0.1.31"
+    ]
+  ],
+  "removedOrReplacedPackages": [],
+  "selectedResolvedFeatures": [
+    {
+      "name": "futures",
+      "version": "0.3.34",
+      "declaredRust": "1.71",
+      "features": [
+        "alloc",
+        "async-await",
+        "default",
+        "executor",
+        "futures-executor",
+        "std"
+      ]
+    },
+    {
+      "name": "rmcp",
+      "version": "3.5.0",
+      "declaredRust": "1.88",
+      "features": [
+        "base64",
+        "client",
+        "client-side-sse",
+        "transport-streamable-http-client",
+        "transport-worker"
+      ]
+    },
+    {
+      "name": "sse-stream",
+      "version": "0.2.4",
+      "declaredRust": null,
+      "features": [
+        "default"
+      ]
+    },
+    {
+      "name": "tokio",
+      "version": "1.53.1",
+      "declaredRust": "1.71",
+      "features": [
+        "bytes",
+        "default",
+        "fs",
+        "io-util",
+        "libc",
+        "macros",
+        "mio",
+        "net",
+        "rt",
+        "rt-multi-thread",
+        "socket2",
+        "sync",
+        "time",
+        "tokio-macros",
+        "windows-sys"
+      ]
+    },
+    {
+      "name": "tokio-macros",
+      "version": "2.7.2",
+      "declaredRust": "1.71",
+      "features": []
+    },
+    {
+      "name": "tokio-stream",
+      "version": "0.1.19",
+      "declaredRust": "1.71",
+      "features": [
+        "default",
+        "time"
+      ]
+    },
+    {
+      "name": "tracing",
+      "version": "0.1.44",
+      "declaredRust": "1.65.0",
+      "features": [
+        "attributes",
+        "default",
+        "std",
+        "tracing-attributes"
+      ]
+    },
+    {
+      "name": "tracing-attributes",
+      "version": "0.1.31",
+      "declaredRust": "1.65.0",
+      "features": []
+    }
+  ],
+  "lockSha256": "8f4e1e765141d11ba636df4c9fa3ea8f3f721d493ba61e7935df3bf9ea4983da",
+  "compilerQualification": "pending",
+  "runtimeOrTransportQualification": "pending; production activation issuer absent"
+}
