@@ -22,7 +22,7 @@ use sha2::{Digest, Sha256};
 use std::{
     sync::{
         atomic::{AtomicBool, Ordering},
-        Arc,
+        Arc, Mutex,
     },
     time::{Duration, Instant},
 };
@@ -95,13 +95,26 @@ pub enum GrantState {
     RecoveryRequired,
 }
 #[derive(Clone)]
-pub struct GrantStop(Arc<AtomicBool>);
+pub struct GrantStop(Arc<GrantControl>);
+struct GrantControl {
+    stopped: AtomicBool,
+    brokers: Mutex<Vec<super::broker::BrokerStop>>,
+}
 impl GrantStop {
     pub fn stop(&self) {
-        self.0.store(true, Ordering::Release);
+        self.0.stopped.store(true, Ordering::Release);
+        for broker in self
+            .0
+            .brokers
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .iter()
+        {
+            broker.stop();
+        }
     }
     pub fn stopped(&self) -> bool {
-        self.0.load(Ordering::Acquire)
+        self.0.stopped.load(Ordering::Acquire)
     }
     fn available(&self) -> Result<()> {
         if self.stopped() {
@@ -133,7 +146,10 @@ impl NativeGrantAllocation {
         Ok(Self {
             original: Uuid::new_v4(),
             selection,
-            stop: GrantStop(Arc::new(AtomicBool::new(false))),
+            stop: GrantStop(Arc::new(GrantControl {
+                stopped: AtomicBool::new(false),
+                brokers: Mutex::new(Vec::new()),
+            })),
         })
     }
     pub fn original(&self) -> Uuid {
@@ -477,6 +493,18 @@ impl GrantOwner {
     }
 }
 impl BrokerSource {
+    pub(super) fn link_stop(&self, broker: super::broker::BrokerStop) -> Result<()> {
+        let mut brokers = self.stop.0.brokers.lock().map_err(persistence)?;
+        if brokers.len() >= 16 {
+            return Err(unavailable());
+        }
+        brokers.push(broker.clone());
+        if self.stop.stopped() {
+            broker.stop();
+            return Err(unavailable());
+        }
+        Ok(())
+    }
     pub(super) fn current(&self, gate: &DispatchGuard<'_>) -> Result<Vec<ProjectionGuard>> {
         self.stop.available()?;
         let (mut current, prior) =

@@ -418,7 +418,7 @@ impl Task {
             preview: preview.clone(),
         }
     }
-    fn validate(&self, runtime: &DesktopRuntime, inner: &Inner) -> Result<()> {
+    pub(super) fn validate(&self, runtime: &DesktopRuntime, inner: &Inner) -> Result<()> {
         if self.control.stopped()
             || inner.capture.is_some()
             || !Arc::ptr_eq(self.resources.service(), &runtime.service)
@@ -446,6 +446,38 @@ impl Task {
             &runtime._application_lock,
         )?;
         self.setup.validate_consent_sources(runtime, inner)
+    }
+    pub(super) fn broker_resources(
+        &self,
+        original: Uuid,
+    ) -> Result<(Uuid, Weak<Mutex<DesktopRuntime>>, Arc<Resources>)> {
+        if self.control.stopped() || self.phase.load(Ordering::Acquire) != Phase::Approved as u8 {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok((
+            self.project,
+            self.runtime.clone(),
+            self.resources.external_broker(original, self.project)?,
+        ))
+    }
+    pub(super) fn retain_broker(
+        &self,
+        allocation: codeswitch_orchestrator::external_connections::broker::NativeBrokerAllocation,
+        activation:codeswitch_orchestrator::external_connections::broker::ExternalTransportActivation,
+        custody: Arc<
+            dyn codeswitch_orchestrator::external_connections::broker::NativeBrokerCustody,
+        >,
+    ) -> Result<(
+        codeswitch_orchestrator::external_connections::broker::BrokerHandle,
+        codeswitch_orchestrator::external_connections::broker::NativeBrokerWorker,
+    )> {
+        if self.control.stopped() || self.phase.load(Ordering::Acquire) != Phase::Approved as u8 {
+            return Err(UNAVAILABLE.into());
+        }
+        let mut owner = self.owner.lock().map_err(|_| UNAVAILABLE)?;
+        let grant = owner.grant.take().ok_or(UNAVAILABLE)?;
+        self.setup
+            .retain_broker(allocation, grant, activation, custody)
     }
     fn prepare_once(&self, activity: &NativeActivity) -> Result<GrantPreview> {
         let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;

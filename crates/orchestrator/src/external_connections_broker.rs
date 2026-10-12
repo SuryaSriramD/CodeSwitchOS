@@ -23,6 +23,46 @@ use std::{
 use tokio::sync::{mpsc, Notify};
 use uuid::Uuid;
 
+pub use super::mcp_http::{NativeBrokerDispatch, NativeBrokerHttp};
+/// Implemented by the native desktop resource owner. This boundary provides
+/// only the opaque fixed dispatch, never a caller-provided effect closure.
+pub trait NativeBrokerCustody: Send + Sync {
+    fn handoff(&self, request: NativeBrokerDispatch) -> Result<NativeBrokerHttp>;
+}
+#[derive(Clone)]
+pub struct BrokerStop(SessionControl);
+impl BrokerStop {
+    pub fn stop(&self) {
+        self.0.cancel();
+    }
+    pub fn stopped(&self) -> bool {
+        self.0.cancelled()
+    }
+}
+pub struct NativeBrokerAllocation {
+    original: Uuid,
+    control: SessionControl,
+}
+impl Default for NativeBrokerAllocation {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl NativeBrokerAllocation {
+    pub fn new() -> Self {
+        Self {
+            original: Uuid::new_v4(),
+            control: SessionControl::new(),
+        }
+    }
+    pub fn original(&self) -> Uuid {
+        self.original
+    }
+    pub fn stop_handle(&self) -> BrokerStop {
+        BrokerStop(self.control.clone())
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[repr(u8)]
@@ -298,18 +338,24 @@ impl Drop for NativeBrokerWorker {
 /// Allocate only after native activity has retained the original setup/consent
 /// resources. The explicit activation argument cannot be supplied by IPC.
 pub fn retain(
+    allocation: NativeBrokerAllocation,
     setup: &mut CredentialSetup,
     consent: GrantOwner,
     activation: ExternalTransportActivation,
+    custody: Arc<dyn NativeBrokerCustody>,
 ) -> Result<(BrokerHandle, NativeBrokerWorker)> {
+    let original = allocation.original;
+    let control = allocation.control;
+    if control.cancelled() {
+        return Err(unavailable());
+    }
     let source = Arc::new(consent.into_broker_source()?);
+    source.link_stop(BrokerStop(control.clone()))?;
     activation.matches_source(&source)?;
     let gate = source.service.store.dispatch_guard().map_err(persistence)?;
     source.current(&gate)?;
-    let credential = setup.take_broker_credential(&source, &gate)?;
+    let credential = setup.take_broker_credential(&source, &gate, BrokerStop(control.clone()))?;
     drop(gate);
-    let original = Uuid::new_v4();
-    let control = SessionControl::new();
     let shared = Arc::new(Shared {
         actions: Mutex::new(BTreeMap::new()),
         control: control.clone(),
@@ -326,7 +372,7 @@ pub fn retain(
         let runtime=tokio::runtime::Builder::new_current_thread().enable_all().max_blocking_threads(1)
             .on_thread_start(||TRACE.with(|t|*t.borrow_mut()=Some(tracing::subscriber::set_default(tracing::subscriber::NoSubscriber::default()))))
             .on_thread_stop(||TRACE.with(|t|{t.borrow_mut().take();})).build();
-        if let Ok(runtime)=runtime { runtime.block_on(run(original,source,credential,activation,receive,Arc::clone(&actor_shared))); }
+        if let Ok(runtime)=runtime { runtime.block_on(run(original,source,credential,activation,custody,receive,Arc::clone(&actor_shared))); }
         actor_control.cancel();
         for action in actor_shared.actions.lock().unwrap_or_else(|p|p.into_inner()).values() {
             if matches!(action.status().phase,ActionPhase::Queued|ActionPhase::Prepared|ActionPhase::DispatchClaimed) { action.publish(ActionPhase::Uncertain,Some(BrokerFailure::Unavailable)); }
@@ -350,6 +396,7 @@ async fn run(
     source: Arc<BrokerSource>,
     credential: BrokerCredential,
     activation: ExternalTransportActivation,
+    custody: Arc<dyn NativeBrokerCustody>,
     mut jobs: mpsc::Receiver<Submit>,
     shared: Arc<Shared>,
 ) {
@@ -366,6 +413,7 @@ async fn run(
         credential,
         activation,
         shared.control.clone(),
+        custody,
         Arc::clone(&catalog),
         outgoing,
         incoming,

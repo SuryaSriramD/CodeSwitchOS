@@ -50,6 +50,7 @@ struct Control {
     stop: AtomicBool,
     phase: AtomicU8,
     native: Mutex<Option<ExternalCredentialStop>>,
+    brokers: Mutex<Vec<super::broker::BrokerStop>>,
 }
 /// Negative control and metadata only; never waits for a Store/native/task lock.
 #[derive(Clone)]
@@ -59,6 +60,15 @@ impl SetupControl {
         self.0.stop.store(true, Ordering::Release);
         if let Some(native) = &*self.0.native.lock().unwrap_or_else(|p| p.into_inner()) {
             native.stop();
+        }
+        for broker in self
+            .0
+            .brokers
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .iter()
+        {
+            broker.stop();
         }
     }
     pub fn stopped(&self) -> bool {
@@ -102,6 +112,7 @@ impl NativeAllocation {
                 stop: AtomicBool::new(false),
                 phase: AtomicU8::new(0),
                 native: Mutex::new(None),
+                brokers: Mutex::new(Vec::new()),
             })),
         })
     }
@@ -407,6 +418,7 @@ impl CredentialSetup {
         &mut self,
         source: &super::grant::BrokerSource,
         gate: &codeswitch_storage::DispatchGuard<'_>,
+        broker: super::broker::BrokerStop,
     ) -> Result<BrokerCredential> {
         source.current(gate)?;
         if !Arc::ptr_eq(&self.service, &source.service)
@@ -427,6 +439,18 @@ impl CredentialSetup {
             credential_generation: b.credential_generation,
             configuration_digest: b.configuration.digest().into(),
         };
+        {
+            let control = self.control();
+            let mut brokers = control.0.brokers.lock().map_err(persistence)?;
+            if brokers.len() >= 16 {
+                return Err(unavailable());
+            }
+            brokers.push(broker.clone());
+            if control.stopped() {
+                broker.stop();
+                return Err(unavailable());
+            }
+        }
         let credential = self.credential.take().ok_or_else(unavailable)?;
         Ok(BrokerCredential {
             credential,

@@ -261,6 +261,24 @@ impl Task {
             self.resources.external_consent(original, project)?,
         ))
     }
+    pub(super) fn retain_broker(
+        &self,
+        allocation: codeswitch_orchestrator::external_connections::broker::NativeBrokerAllocation,
+        grant: codeswitch_orchestrator::external_connections::grant::GrantOwner,
+        activation:codeswitch_orchestrator::external_connections::broker::ExternalTransportActivation,
+        custody: Arc<
+            dyn codeswitch_orchestrator::external_connections::broker::NativeBrokerCustody,
+        >,
+    ) -> Result<(
+        codeswitch_orchestrator::external_connections::broker::BrokerHandle,
+        codeswitch_orchestrator::external_connections::broker::NativeBrokerWorker,
+    )> {
+        let mut setup = self.setup.lock().map_err(|_| UNAVAILABLE)?;
+        codeswitch_orchestrator::external_connections::broker::retain(
+            allocation, &mut setup, grant, activation, custody,
+        )
+        .map_err(|_| UNAVAILABLE.into())
+    }
     pub(super) fn consent_source(
         &self,
     ) -> Result<codeswitch_orchestrator::external_connections::setup::ConsentSource> {

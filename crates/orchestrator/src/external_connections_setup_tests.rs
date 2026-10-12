@@ -214,3 +214,31 @@ fn native_add_boundary_holds_actual_core_gate_but_stop_stays_independent() {
     worker.join().unwrap();
     assert!(setup.register().is_err());
 }
+
+#[test]
+fn original_setup_stop_cancels_linked_broker_without_store_or_vault_wait() {
+    let f = Fixture::new();
+    let setup = f.setup();
+    let allocation = super::super::broker::NativeBrokerAllocation::new();
+    let broker = allocation.stop_handle();
+    setup
+        .control()
+        .0
+        .brokers
+        .lock()
+        .unwrap()
+        .push(broker.clone());
+    let gate = f.service.store.dispatch_guard().unwrap();
+    let stop = setup.control();
+    let (send, receive) = std::sync::mpsc::channel();
+    let handle = std::thread::spawn(move || {
+        stop.stop();
+        send.send(()).unwrap();
+    });
+    receive
+        .recv_timeout(std::time::Duration::from_secs(2))
+        .unwrap();
+    assert!(broker.stopped());
+    drop(gate);
+    handle.join().unwrap();
+}
