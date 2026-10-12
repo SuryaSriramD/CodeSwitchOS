@@ -33,3 +33,21 @@ change the release capability stamp, remove history limits, or qualify consumers
 The following increment must join the actual startup caller, fixed remaining
 metadata controls and qualified consumer activation before production persistence
 of this freeze: freezing while sends are unqualified would block the legacy path.
+
+### Fixed fresh metadata controls (2026-10-12, source pending native qualification)
+
+A retained cold metadata owner now completes the canonical empty source validation
+and blocker accounting with the two original UUIDs sealed before bootstrap. Both
+publish inside one transaction, taking the request root from revision 1 to 3. The
+closed proof authenticates all six exact primary originals (including the two
+identity companions), canonical validation/accounting records, and eight reverse
+physical surfaces before commit. A standalone partial root 2 cannot be recovered.
+The original fixed controls can resume after a rolled-back transaction; a lost
+commit reply reads back the same controls. Neither case allocates another original.
+
+Two added storage regressions cover exact completion/cold readback and interruption
+between the two controls or after commit. Generic validation/accounting publishers
+retain their prior algorithms and independently generated IDs; only the closed
+fresh path supplies sealed fixed IDs. Peer source review, rustfmt and diff checks
+passed. Native tests remain assigned to the central candidate. There is still no
+activation, changed binary capability stamp, or live execution authority.

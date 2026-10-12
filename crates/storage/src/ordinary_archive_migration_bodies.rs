@@ -14,6 +14,9 @@ mod blockers;
 pub(in crate::ordinary_archive) use blockers::migration_root_state;
 pub(crate) use blockers::verify_activation_format;
 pub use blockers::*;
+#[path = "ordinary_archive_fresh_controls.rs"]
+mod fresh_controls;
+pub(super) use fresh_controls::{publish_fresh_empty, verify_fresh_empty};
 pub(in crate::ordinary_archive) const KEY: &str = "ordinary.archive.v1.migration-bodies";
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]

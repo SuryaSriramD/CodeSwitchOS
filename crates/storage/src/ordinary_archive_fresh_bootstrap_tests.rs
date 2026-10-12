@@ -311,3 +311,144 @@ fn empty_directory_from_another_copy_cannot_hide_real_application_blobs() {
         b"protected orphan"
     );
 }
+
+#[test]
+fn fixed_metadata_controls_complete_atomically_and_cold_readback_does_not_activate() {
+    let f = Fixture::new();
+    let mut pending = f.pending();
+    let validation = pending.descriptor.validation_original;
+    let accounting = pending.descriptor.accounting_original;
+    let gate = f.store.dispatch_guard().unwrap();
+    let base = f.store.release_base_with_dispatch(&gate, &f.lease).unwrap();
+    f.store
+        .persist_fresh_archive_bootstrap(&gate, &base, &mut pending)
+        .unwrap();
+    let mut recovery = f
+        .store
+        .inspect_fresh_archive_bootstrap(&gate, &base, &f.blobs)
+        .unwrap()
+        .unwrap();
+    assert!(!recovery.metadata_complete());
+    f.store
+        .complete_fresh_archive_metadata(&gate, &base, &mut recovery)
+        .unwrap();
+    assert!(recovery.metadata_complete());
+    let c = f.store.lock().unwrap();
+    assert_eq!(
+        request_claims::historical_root_state(&c, &KEY).unwrap(),
+        Some((recovery.epoch(), 3, accounting.to_string()))
+    );
+    let ids: Vec<String> = c.prepare("SELECT command_id FROM commands WHERE projection_key='ordinary.archive.v1.migration-bodies' ORDER BY CAST(json_extract(result_json,'$.revision') AS INTEGER)").unwrap().query_map([], |r| r.get(0)).unwrap().collect::<rusqlite::Result<_>>().unwrap();
+    assert_eq!(ids, vec![validation.to_string(), accounting.to_string()]);
+    drop(c);
+    let before = f.counts();
+    assert!(f
+        .store
+        .complete_fresh_archive_metadata(&gate, &base, &mut recovery)
+        .is_err());
+    assert!(f
+        .store
+        .read_archive_activation_with_dispatch(&gate)
+        .is_err());
+    drop(gate);
+    let reopened = Store::open(f.root.join("projects.db"), &KEY).unwrap();
+    let gate = reopened.dispatch_guard().unwrap();
+    let base = reopened
+        .release_base_with_dispatch(&gate, &f.lease)
+        .unwrap();
+    let mut cold = reopened
+        .inspect_fresh_archive_bootstrap(&gate, &base, &f.blobs)
+        .unwrap()
+        .unwrap();
+    assert!(cold.metadata_complete());
+    reopened
+        .complete_fresh_archive_metadata(&gate, &base, &mut cold)
+        .unwrap();
+    assert_eq!(f.counts(), before);
+    assert!(reopened
+        .read_archive_activation_with_dispatch(&gate)
+        .is_err());
+}
+#[test]
+fn partial_metadata_crash_rolls_back_both_controls_and_same_fixed_originals_resume() {
+    for committed in [false, true] {
+        let f = Fixture::new();
+        let mut pending = f.pending();
+        let validation = pending.descriptor.validation_original;
+        let accounting = pending.descriptor.accounting_original;
+        let gate = f.store.dispatch_guard().unwrap();
+        let base = f.store.release_base_with_dispatch(&gate, &f.lease).unwrap();
+        f.store
+            .persist_fresh_archive_bootstrap(&gate, &base, &mut pending)
+            .unwrap();
+        let mut recovery = f
+            .store
+            .inspect_fresh_archive_bootstrap(&gate, &base, &f.blobs)
+            .unwrap()
+            .unwrap();
+        let before = f.counts();
+        let mut stages = 0;
+        assert!(f
+            .store
+            .complete_fresh_archive_metadata_observed(&gate, &base, &mut recovery, |at| {
+                if at == observation::CommitBoundary::ProjectionStaged {
+                    stages += 1;
+                }
+                if (committed && at == observation::CommitBoundary::Committed)
+                    || (!committed
+                        && at == observation::CommitBoundary::ProjectionStaged
+                        && stages == 2)
+                {
+                    Err(Error::InvalidInput)
+                } else {
+                    Ok(())
+                }
+            })
+            .is_err());
+        let after = f.counts();
+        if !committed {
+            assert_eq!(after, before);
+        } else {
+            assert!(after.0 > before.0);
+        }
+        assert!(f
+            .store
+            .complete_fresh_archive_metadata(&gate, &base, &mut recovery)
+            .is_err());
+        assert!(f
+            .store
+            .read_archive_activation_with_dispatch(&gate)
+            .is_err());
+        drop(gate);
+        let reopened = Store::open(f.root.join("projects.db"), &KEY).unwrap();
+        let gate = reopened.dispatch_guard().unwrap();
+        let base = reopened
+            .release_base_with_dispatch(&gate, &f.lease)
+            .unwrap();
+        let mut cold = reopened
+            .inspect_fresh_archive_bootstrap(&gate, &base, &f.blobs)
+            .unwrap()
+            .unwrap();
+        assert_eq!(cold.metadata_complete(), committed);
+        assert_eq!(cold.descriptor.validation_original, validation);
+        assert_eq!(cold.descriptor.accounting_original, accounting);
+        reopened
+            .complete_fresh_archive_metadata(&gate, &base, &mut cold)
+            .unwrap();
+        let finished = f.counts();
+        assert_eq!(finished.2, 3);
+        if committed {
+            assert_eq!(finished, after);
+        }
+        assert!(reopened
+            .read_archive_activation_with_dispatch(&gate)
+            .is_err());
+        let cold = reopened
+            .inspect_fresh_archive_bootstrap(&gate, &base, &f.blobs)
+            .unwrap()
+            .unwrap();
+        cold.revalidate(&reopened, &gate, &base).unwrap();
+        assert!(cold.metadata_complete());
+        assert_eq!(f.counts(), finished);
+    }
+}
