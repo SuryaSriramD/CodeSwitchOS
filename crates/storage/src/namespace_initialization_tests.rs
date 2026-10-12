@@ -195,7 +195,8 @@ fn incomplete_cross_store_wrong_domain_and_any_intervening_writer_cannot_initial
         }
         if damage == 1 {
             store
-                .commit_with_inventory(
+                .commit_with_inventory_with_dispatch(
+                    &gate,
                     "other.original",
                     0,
                     "after-namespace-cut",
@@ -215,6 +216,7 @@ fn incomplete_cross_store_wrong_domain_and_any_intervening_writer_cannot_initial
         let before = counts(&store);
         match damage {
             2 => {
+                drop(gate);
                 let reopened = Store::open(dir.path().join("state.db"), &KEY).unwrap();
                 let current = reopened.dispatch_guard().unwrap();
                 assert!(reopened
@@ -499,7 +501,8 @@ fn later_primary_revisions_keep_exact_initialization_original_readable() {
     changed["revision"] = json!(2);
     changed["lastCommandDigest"] = json!("b".repeat(64));
     store
-        .commit_with_inventory(
+        .commit_with_inventory_with_dispatch(
+            &gate,
             "execution.admission.v1",
             1,
             "later-admission-original",
@@ -591,6 +594,521 @@ fn grant_first_write_rejects_foreign_unsorted_duplicate_rights_and_changed_origi
                 .load_projection(&selection.selected().unwrap())
                 .unwrap()
                 .is_none());
+        }
+    }
+}
+
+fn initial(store: &Store) -> NativeNamespaceReceipt {
+    let mut run = census(store, NativeNamespaceSelection::Admission, Uuid::new_v4());
+    let gate = store.dispatch_guard().unwrap();
+    store
+        .initialize_empty_admission_with_dispatch(&gate, &mut run, &guards())
+        .unwrap()
+}
+fn current(store: &Store) -> Result<Option<Projection>> {
+    store.read_native_namespace_current(NativeNamespaceSelection::Admission)
+}
+fn warm(store: &Store) {
+    let gate = store.dispatch_guard().unwrap();
+    let mut run = store
+        .prepare_native_namespace_current_with_dispatch(&gate, NativeNamespaceSelection::Admission)
+        .unwrap()
+        .unwrap();
+    for _ in 0..1000 {
+        if run.progress().complete {
+            return;
+        }
+        store
+            .advance_native_namespace_current_with_dispatch(&gate, &mut run)
+            .unwrap();
+    }
+    panic!("bounded fixture did not finish protected current proof")
+}
+fn unrelated(store: &Store, command: &str) {
+    store
+        .commit_with_inventory(
+            &format!("namespace-test.{command}"),
+            0,
+            command,
+            &json!({"v":1}),
+            &[],
+            &[],
+            &[],
+            &CommitInventory {
+                primary: app(),
+                command: app(),
+                events: vec![],
+                companions: Default::default(),
+            },
+        )
+        .unwrap();
+}
+#[test]
+fn current_cache_seeds_and_tracks_only_actual_native_primary_and_companion_successors() {
+    let (_dir, store) = fixture();
+    let first = initial(&store);
+    assert_eq!(current(&store).unwrap().unwrap(), first.projection);
+    unrelated(&store, "native-unrelated");
+    assert_eq!(current(&store).unwrap().unwrap(), first.projection);
+    let gate = store.dispatch_guard().unwrap();
+    assert!(
+        store
+            .prepare_native_namespace_current_with_dispatch(
+                &gate,
+                NativeNamespaceSelection::Admission
+            )
+            .unwrap()
+            .unwrap()
+            .progress()
+            .complete
+    );
+    let mut second = first.projection.value.clone();
+    second["revision"] = json!(2);
+    let inventory = CommitInventory {
+        primary: app(),
+        command: app(),
+        events: vec![],
+        companions: Default::default(),
+    };
+    store
+        .commit_with_inventory_with_dispatch(
+            &gate,
+            "execution.admission.v1",
+            1,
+            "current-primary-two",
+            &second,
+            &[],
+            &[],
+            &guards(),
+            &inventory,
+        )
+        .unwrap();
+    assert_eq!(
+        current(&store).unwrap().unwrap(),
+        Projection {
+            revision: 2,
+            value: second.clone()
+        }
+    );
+    let before = counts(&store);
+    assert!(
+        store
+            .commit_with_inventory_with_dispatch(
+                &gate,
+                "execution.admission.v1",
+                1,
+                "current-primary-two",
+                &second,
+                &[],
+                &[],
+                &guards(),
+                &inventory
+            )
+            .unwrap()
+            .duplicate
+    );
+    assert_eq!(counts(&store), before);
+    assert!(
+        store
+            .prepare_native_namespace_current_with_dispatch(
+                &gate,
+                NativeNamespaceSelection::Admission
+            )
+            .unwrap()
+            .unwrap()
+            .progress()
+            .complete
+    );
+    let mut third = second;
+    third["revision"] = json!(3);
+    store
+        .commit_with_inventory_with_dispatch(
+            &gate,
+            "other-primary",
+            0,
+            "current-companion-three",
+            &json!({"v":1}),
+            &[],
+            &[ProjectionUpdate {
+                key: "execution.admission.v1".into(),
+                expected_revision: 2,
+                value: third.clone(),
+            }],
+            &guards(),
+            &CommitInventory {
+                primary: app(),
+                command: app(),
+                events: vec![],
+                companions: [("execution.admission.v1".into(), app())].into(),
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        current(&store).unwrap().unwrap(),
+        Projection {
+            revision: 3,
+            value: third
+        }
+    );
+}
+#[test]
+fn current_proof_is_not_restored_and_cold_pages_write_nothing() {
+    let (dir, store) = fixture();
+    let first = initial(&store);
+    let reopened = Store::open(dir.path().join("state.db"), &KEY).unwrap();
+    assert!(matches!(
+        current(&reopened),
+        Err(Error::RequestClaimArchiveUnavailable)
+    ));
+    let before = counts(&reopened);
+    warm(&reopened);
+    assert_eq!(current(&reopened).unwrap().unwrap(), first.projection);
+    assert_eq!(counts(&reopened), before);
+    let gate = store.dispatch_guard().unwrap();
+    let original = store
+        .prepare_native_namespace_current_with_dispatch(&gate, NativeNamespaceSelection::Admission)
+        .unwrap()
+        .unwrap();
+    assert!(original.progress().complete);
+    drop(gate);
+    let gate = reopened.dispatch_guard().unwrap();
+    let mut foreign = original;
+    assert!(reopened
+        .advance_native_namespace_current_with_dispatch(&gate, &mut foreign)
+        .is_err());
+}
+#[test]
+fn unknown_same_connection_and_external_changes_require_complete_revalidation() {
+    for outside in [false, true] {
+        let (dir, store) = fixture();
+        let first = initial(&store);
+        if outside {
+            let other = Store::open(dir.path().join("state.db"), &KEY).unwrap();
+            unrelated(&other, "outside-connection-original");
+        } else {
+            store.lock().unwrap().execute("UPDATE projections SET value_json=value_json WHERE projection_key='execution.authority.v1'",[]).unwrap();
+        }
+        assert!(matches!(
+            current(&store),
+            Err(Error::RequestClaimArchiveUnavailable)
+        ));
+        // A later recognized commit cannot heal an unrecognized gap.
+        unrelated(&store, "after-unknown-change");
+        assert!(matches!(
+            current(&store),
+            Err(Error::RequestClaimArchiveUnavailable)
+        ));
+        warm(&store);
+        assert_eq!(current(&store).unwrap().unwrap(), first.projection);
+    }
+}
+#[test]
+fn cold_current_owner_is_interrupted_by_change_and_cannot_be_restarted() {
+    let (dir, store) = fixture();
+    initial(&store);
+    let reopened = Store::open(dir.path().join("state.db"), &KEY).unwrap();
+    let gate = reopened.dispatch_guard().unwrap();
+    let mut run = reopened
+        .prepare_native_namespace_current_with_dispatch(&gate, NativeNamespaceSelection::Admission)
+        .unwrap()
+        .unwrap();
+    reopened
+        .advance_native_namespace_current_with_dispatch(&gate, &mut run)
+        .unwrap();
+    drop(gate);
+    unrelated(&reopened, "interrupt-cold-proof");
+    let gate = reopened.dispatch_guard().unwrap();
+    let before = counts(&reopened);
+    assert!(matches!(
+        reopened.advance_native_namespace_current_with_dispatch(&gate, &mut run),
+        Err(Error::IntegrityFailed)
+    ));
+    assert!(run.progress().interrupted);
+    assert!(reopened
+        .advance_native_namespace_current_with_dispatch(&gate, &mut run)
+        .is_err());
+    assert!(current(&reopened).is_err());
+    assert_eq!(counts(&reopened), before);
+}
+fn saved_head(store: &Store, name: &str) -> (u64, String, String, String, String) {
+    store.lock().unwrap().query_row("SELECT p.revision,p.value_json,i.origin_command_id,i.content_hash,i.ownership_json FROM projections p JOIN data_inventory_records i ON i.record_kind='projection' AND i.record_id=p.projection_key WHERE p.projection_key=?1",[name],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?))).unwrap()
+}
+fn restore_head(store: &Store, name: &str, saved: &(u64, String, String, String, String)) {
+    let c = store.lock().unwrap();
+    c.execute(
+        "UPDATE projections SET revision=?1,value_json=?2 WHERE projection_key=?3",
+        params![saved.0, saved.1, name],
+    )
+    .unwrap();
+    c.execute("UPDATE data_inventory_records SET origin_command_id=?1,content_hash=?2,ownership_json=?3 WHERE record_kind='projection' AND record_id=?4",params![saved.2,saved.3,saved.4,name]).unwrap();
+}
+fn remove_public_original(store: &Store, command: &str) {
+    let c = store.lock().unwrap();
+    c.pragma_update(None, "foreign_keys", "OFF").unwrap();
+    c.execute(
+        "DELETE FROM data_inventory_records WHERE record_kind='command' AND record_id=?1",
+        [command],
+    )
+    .unwrap();
+    c.execute(
+        "DELETE FROM data_inventory_commits WHERE command_id=?1",
+        [command],
+    )
+    .unwrap();
+    c.execute("DELETE FROM commands WHERE command_id=?1", [command])
+        .unwrap();
+}
+fn refuse_current_recollection(store: &Store) {
+    assert!(current(store).is_err());
+    let before = counts(store);
+    let gate = store.dispatch_guard().unwrap();
+    match store
+        .prepare_native_namespace_current_with_dispatch(&gate, NativeNamespaceSelection::Admission)
+    {
+        Err(Error::IntegrityFailed) => {}
+        Err(error) => panic!("unexpected proof refusal: {error:?}"),
+        Ok(None) => panic!("positive original disappeared from fixture"),
+        Ok(Some(mut run)) => {
+            let mut refused = false;
+            for _ in 0..1000 {
+                assert!(!run.progress().complete);
+                match store.advance_native_namespace_current_with_dispatch(&gate, &mut run) {
+                    Err(Error::IntegrityFailed) => {
+                        refused = true;
+                        break;
+                    }
+                    Err(error) => panic!("unexpected proof refusal: {error:?}"),
+                    Ok(_) => {}
+                }
+            }
+            assert!(refused);
+            assert!(run.progress().interrupted);
+            assert!(store
+                .advance_native_namespace_current_with_dispatch(&gate, &mut run)
+                .is_err());
+        }
+    }
+    assert_eq!(counts(store), before);
+}
+#[test]
+fn older_valid_positive_head_cannot_hide_deleted_newer_primary_or_companion_original() {
+    for companion in [false, true] {
+        let (_dir, store) = fixture();
+        let first = initial(&store);
+        let saved = saved_head(&store, "execution.admission.v1");
+        let mut changed = first.projection.value;
+        changed["revision"] = json!(2);
+        if companion {
+            store
+                .commit_with_inventory(
+                    "newer-primary",
+                    0,
+                    "newer-revocation",
+                    &json!({"v":1}),
+                    &[],
+                    &[ProjectionUpdate {
+                        key: "execution.admission.v1".into(),
+                        expected_revision: 1,
+                        value: changed,
+                    }],
+                    &guards(),
+                    &CommitInventory {
+                        primary: app(),
+                        command: app(),
+                        events: vec![],
+                        companions: [("execution.admission.v1".into(), app())].into(),
+                    },
+                )
+                .unwrap();
+        } else {
+            store
+                .commit_with_inventory(
+                    "execution.admission.v1",
+                    1,
+                    "newer-revocation",
+                    &changed,
+                    &[],
+                    &[],
+                    &guards(),
+                    &CommitInventory {
+                        primary: app(),
+                        command: app(),
+                        events: vec![],
+                        companions: Default::default(),
+                    },
+                )
+                .unwrap();
+        }
+        unrelated(&store, "healthy-later-original");
+        remove_public_original(&store, "newer-revocation");
+        restore_head(&store, "execution.admission.v1", &saved);
+        refuse_current_recollection(&store);
+    }
+}
+#[test]
+fn truncated_q_tail_cannot_hide_retained_private_survivor_even_after_row_relocation() {
+    for relocate in [false, true] {
+        let (_dir, store) = fixture();
+        let first = initial(&store);
+        let saved = saved_head(&store, "execution.admission.v1");
+        let old_q = saved_head(&store, "execution.continuity.head.v1");
+        let mut changed = first.projection.value;
+        changed["revision"] = json!(2);
+        let command = "truncated-protected-tail";
+        store
+            .commit_with_inventory(
+                "execution.admission.v1",
+                1,
+                command,
+                &changed,
+                &[],
+                &[],
+                &guards(),
+                &CommitInventory {
+                    primary: app(),
+                    command: app(),
+                    events: vec![],
+                    companions: Default::default(),
+                },
+            )
+            .unwrap();
+        remove_public_original(&store, command);
+        remove_public_original(
+            &store,
+            &format!(
+                "execution-continuity:receipt:v1:{}",
+                hash(command.as_bytes())
+            ),
+        );
+        restore_head(&store, "execution.admission.v1", &saved);
+        restore_head(&store, "execution.continuity.head.v1", &old_q);
+        if relocate {
+            store
+                .lock()
+                .unwrap()
+                .execute(
+                    "UPDATE commands SET rowid=-77 WHERE command_id=?1",
+                    [format!(
+                        "execution-continuity:footprint:v1:{}",
+                        hash(command.as_bytes())
+                    )],
+                )
+                .unwrap();
+        }
+        refuse_current_recollection(&store);
+    }
+}
+
+#[test]
+fn first_grant_seed_preserves_other_proofs_only_on_the_same_complete_source_cut() {
+    let (_dir, store) = fixture();
+    let first = initial(&store);
+    for publication in [false, true] {
+        let selection = if publication {
+            NativeNamespaceSelection::GitHubPublicationGrant {
+                project: Uuid::new_v4(),
+                connection: Uuid::new_v4(),
+            }
+        } else {
+            NativeNamespaceSelection::ExternalReadGrant {
+                project: Uuid::new_v4(),
+                connection: Uuid::new_v4(),
+            }
+        };
+        let original = Uuid::new_v4();
+        let mut run = census(&store, selection.clone(), original);
+        let value = grant(&selection, original);
+        let gate = store.dispatch_guard().unwrap();
+        if publication {
+            store.initialize_github_publication_grant_with_dispatch(
+                &gate,
+                &mut run,
+                &value,
+                &guards(),
+            )
+        } else {
+            store.initialize_external_read_grant_with_dispatch(&gate, &mut run, &value, &guards())
+        }
+        .unwrap();
+        assert_eq!(
+            store
+                .read_native_namespace_current_with_dispatch(&gate, selection)
+                .unwrap()
+                .unwrap()
+                .value,
+            value
+        );
+        assert_eq!(current(&store).unwrap().unwrap(), first.projection);
+    }
+}
+#[test]
+fn current_cache_follows_committed_lost_ack_and_requires_reproof_after_rollback() {
+    for committed in [false, true] {
+        let (_dir, store) = fixture();
+        let first = initial(&store);
+        let mut changed = first.projection.value.clone();
+        changed["revision"] = json!(2);
+        let gate = store.dispatch_guard().unwrap();
+        let before = counts(&store);
+        let result = store.commit_observed_with_inventory(
+            &gate,
+            "execution.admission.v1",
+            1,
+            "observed-admission-two",
+            &changed,
+            &[],
+            &[],
+            &guards(),
+            Some(&CommitInventory {
+                primary: app(),
+                command: app(),
+                events: vec![],
+                companions: Default::default(),
+            }),
+            |boundary| {
+                if boundary
+                    == if committed {
+                        observation::CommitBoundary::Committed
+                    } else {
+                        observation::CommitBoundary::BeforeCommit
+                    }
+                {
+                    Err(Error::InvalidInput)
+                } else {
+                    Ok(())
+                }
+            },
+        );
+        assert!(result.is_err());
+        if committed {
+            assert!(counts(&store).0 > before.0);
+            assert_eq!(
+                current(&store).unwrap().unwrap(),
+                Projection {
+                    revision: 2,
+                    value: changed
+                }
+            );
+            assert!(
+                store
+                    .prepare_native_namespace_current_with_dispatch(
+                        &gate,
+                        NativeNamespaceSelection::Admission
+                    )
+                    .unwrap()
+                    .unwrap()
+                    .progress()
+                    .complete
+            );
+        } else {
+            assert_eq!(counts(&store), before);
+            assert!(matches!(
+                current(&store),
+                Err(Error::RequestClaimArchiveUnavailable)
+            ));
+            drop(gate);
+            warm(&store);
+            assert_eq!(current(&store).unwrap().unwrap(), first.projection);
         }
     }
 }
