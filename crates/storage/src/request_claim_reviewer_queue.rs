@@ -157,6 +157,7 @@ impl Store {
         }
         let command_text = command.to_string();
         let mut c = self.lock()?;
+        let namespace_before = crate::namespace_initialization::current::stamp(&c)?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let version: u64 = tx.query_row(
             "SELECT version FROM storage_format_versions WHERE format='request_claim_archive'",
@@ -177,6 +178,13 @@ impl Store {
             )?;
             let receipt = prepared.apply(&tx, &self.key, &mut |_| Ok(()))?;
             tx.commit()?;
+            if !receipt.duplicate {
+                self.advance_namespace_cache_after_native_commit(
+                    &c,
+                    namespace_before,
+                    &command_text,
+                );
+            }
             return Ok(receipt);
         }
         if version != 2 {
@@ -326,6 +334,7 @@ impl Store {
         }
         budget.charge(0)?;
         tx.commit()?;
+        self.advance_namespace_cache_after_native_commit(&c, namespace_before, &command_text);
         Ok(receipt)
     }
 }

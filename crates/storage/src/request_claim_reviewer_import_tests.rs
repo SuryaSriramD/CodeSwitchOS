@@ -685,10 +685,35 @@ fn reservable() -> (Fixture, ReviewerReservationSpec) {
     };
     (f, spec)
 }
+fn warm_native_current(store: &Store, selection: crate::NativeNamespaceSelection) {
+    let gate = store.dispatch_guard().unwrap();
+    let mut current = store
+        .prepare_native_namespace_current_with_dispatch(&gate, selection)
+        .unwrap()
+        .expect("fixture selected head must exist");
+    for _ in 0..4096 {
+        if current.progress().complete {
+            return;
+        }
+        store
+            .advance_native_namespace_current_with_dispatch(&gate, &mut current)
+            .unwrap();
+    }
+    panic!("bounded fixture did not complete the protected current proof")
+}
+fn current_admission(store: &Store) -> Projection {
+    store
+        .read_native_namespace_current(crate::NativeNamespaceSelection::Admission)
+        .unwrap()
+        .unwrap()
+}
+
 #[test]
 fn reviewer_attempt_reserves_one_uuid_quota_global_slot_and_admission_atomically_and_recovers_only_history(
 ) {
     let (f, spec) = reservable();
+    warm_native_current(&f.store, crate::NativeNamespaceSelection::Admission);
+    assert_eq!(current_admission(&f.store).revision, 1);
     let gate = f.store.dispatch_guard().unwrap();
     let ReviewerAttemptReservation::Fresh {
         claim,
@@ -714,7 +739,20 @@ fn reviewer_attempt_reserves_one_uuid_quota_global_slot_and_admission_atomically
     ] {
         assert_eq!(f.store.load_projection(&name).unwrap().unwrap().revision, 2);
     }
+    assert_eq!(current_admission(&f.store).revision, 2);
+    assert_eq!(
+        current_admission(&f.store).value,
+        spec.admission_update.value
+    );
     let before = f.counts();
+    assert!(matches!(
+        f.store
+            .reserve_reviewer_attempt_with_dispatch(&gate, &spec)
+            .unwrap(),
+        ReviewerAttemptReservation::Existing { .. }
+    ));
+    assert_eq!(current_admission(&f.store).revision, 2);
+    assert_eq!(f.counts(), before);
     drop(gate);
     let reopened = Store::open(f.dir.path().join("import.db"), &KEY).unwrap();
     let gate = reopened.dispatch_guard().unwrap();
@@ -825,5 +863,146 @@ fn reviewer_reservation_root_failure_rolls_back_job_quota_scheduler_and_capacity
             f.store.load_projection(name).unwrap().unwrap().value,
             expected
         );
+    }
+}
+
+#[test]
+fn reviewer_queue_native_commits_and_original_duplicates_preserve_completed_current_proofs() {
+    for typed in [false, true] {
+        let f = Fixture::new(1);
+        if typed {
+            let mut run = f.census();
+            assert!(f.finish(&mut run).namespace_ready);
+        }
+        let connection = Uuid::new_v4();
+        let selection = crate::NativeNamespaceSelection::ExternalReadGrant {
+            project: f.project,
+            connection,
+        };
+        let selected = format!("project.external.grant.v1.{}.{}", f.project, connection);
+        let original = Uuid::new_v4().to_string();
+        let selected_body =
+            json!({"revision":1,"fixture":"historical protected grant metadata only"});
+        let inventory = CommitInventory::project(&f.project.to_string(), 0);
+        f.store
+            .commit_with_inventory(
+                &selected,
+                0,
+                &original,
+                &selected_body,
+                &[],
+                &[],
+                &[],
+                &inventory,
+            )
+            .unwrap();
+        warm_native_current(&f.store, selection.clone());
+        let digest = "d".repeat(64);
+        let job = queue_id(f.project, &digest);
+        let name = format!("learning.review.job.v1.{job}");
+        let body = value(f.project, job, &digest);
+        let guards = [
+            ProjectionGuard {
+                key: format!("project.lifecycle.v1.{}", f.project),
+                expected_revision: 0,
+            },
+            ProjectionGuard {
+                key: format!("learning.review.settings.v1.{}", f.project),
+                expected_revision: 1,
+            },
+        ];
+        let gate = f.store.dispatch_guard().unwrap();
+        for duplicate in [false, true] {
+            let receipt = f
+                .store
+                .commit_reviewer_job_with_dispatch(
+                    &gate,
+                    f.project,
+                    &name,
+                    0,
+                    job,
+                    &body,
+                    &[],
+                    &guards,
+                    &inventory,
+                )
+                .unwrap();
+            assert_eq!(receipt.duplicate, duplicate);
+            let current = f
+                .store
+                .read_native_namespace_current_with_dispatch(&gate, selection.clone())
+                .unwrap()
+                .unwrap();
+            assert_eq!(current.revision, 1);
+            assert_eq!(current.value, selected_body);
+        }
+        let mut cancelled = body;
+        cancelled["revision"] = json!(2);
+        cancelled["phase"] = json!("cancelled");
+        f.store
+            .commit_reviewer_job_with_dispatch(
+                &gate,
+                f.project,
+                &name,
+                1,
+                Uuid::new_v4(),
+                &cancelled,
+                &[],
+                &guards,
+                &inventory,
+            )
+            .unwrap();
+        assert_eq!(
+            f.store
+                .read_native_namespace_current_with_dispatch(&gate, selection)
+                .unwrap()
+                .unwrap()
+                .value,
+            selected_body
+        );
+    }
+}
+
+#[test]
+fn reviewer_commit_cannot_heal_raw_or_outside_source_changes_into_current_admission() {
+    for external in [false, true] {
+        let (f, spec) = reservable();
+        warm_native_current(&f.store, crate::NativeNamespaceSelection::Admission);
+        if external {
+            let outside = Store::open(f.dir.path().join("import.db"), &KEY).unwrap();
+            outside
+                .commit_with_inventory(
+                    "reviewer-outside-tail",
+                    0,
+                    &Uuid::new_v4().to_string(),
+                    &json!({"outside":true}),
+                    &[],
+                    &[],
+                    &[],
+                    &CommitInventory::project(&f.project.to_string(), 0),
+                )
+                .unwrap();
+        } else {
+            f.store.lock().unwrap().execute("UPDATE projections SET value_json=value_json WHERE projection_key='execution.authority.v1'", []).unwrap();
+        }
+        let gate = f.store.dispatch_guard().unwrap();
+        // This lower transaction has no inference authority. Its committed
+        // metadata cannot repair the earlier unobserved source mutation.
+        assert!(matches!(
+            f.store
+                .reserve_reviewer_attempt_with_dispatch(&gate, &spec)
+                .unwrap(),
+            ReviewerAttemptReservation::Fresh { .. }
+        ));
+        assert!(f
+            .store
+            .read_native_namespace_current_with_dispatch(
+                &gate,
+                crate::NativeNamespaceSelection::Admission
+            )
+            .is_err());
+        drop(gate);
+        warm_native_current(&f.store, crate::NativeNamespaceSelection::Admission);
+        assert_eq!(current_admission(&f.store).revision, 2);
     }
 }

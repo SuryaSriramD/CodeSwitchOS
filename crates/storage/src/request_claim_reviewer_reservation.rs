@@ -205,6 +205,7 @@ impl Store {
         let name = format!("learning.review.job.v1.{}", spec.job);
         let project = InventoryAttribution::project(spec.project.to_string());
         let mut c = self.lock()?;
+        let namespace_before = crate::namespace_initialization::current::stamp(&c)?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
         reviewer_namespace::import::require_ready(&tx, &self.key)?;
         let genesis = reviewer_namespace::import::scheduler_origin(&tx, &self.key)?;
@@ -420,6 +421,7 @@ impl Store {
         claim.publish(&tx, &receipt)?;
         b.charge(0)?;
         tx.commit()?;
+        self.advance_namespace_cache_after_native_commit(&c, namespace_before, &command);
         Ok(ReviewerAttemptReservation::Fresh {
             receipt,
             claim: FreshReviewerClaim { identity },
