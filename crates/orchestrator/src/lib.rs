@@ -17,6 +17,7 @@ pub mod codex_qualification_candidate;
 pub mod connections;
 pub mod connector_policy;
 pub mod context;
+pub mod recall;
 pub mod context_delivery;
 pub mod context_preview;
 pub mod coordinator;

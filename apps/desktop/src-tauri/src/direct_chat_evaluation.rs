@@ -45,6 +45,7 @@ fn request(grant: &EvaluationRunGrant) -> SendRequest {
         parallel_enabled: false,
         working_copy_id: Some(grant.working_copy().working_copy_id.clone()),
         selected_skill: None,
+        recall: None,
     }
 }
 
@@ -59,6 +60,7 @@ pub(super) fn validate_request(grant: &EvaluationRunGrant, incoming: &SendReques
         || incoming.conversation_id.is_some()
         || incoming.parallel_enabled
         || incoming.selected_skill.is_some()
+        || incoming.recall.is_some()
     {
         return Err("Evaluation admission does not match its native grant.".into());
     }

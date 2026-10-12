@@ -25,6 +25,7 @@ pub(super) fn input(f: &Fixture) -> PrepareRequest {
         parallel_enabled: false,
         working_copy_id: Some("original".into()),
         selected_skill: None,
+        recall: None,
         settings: None,
     }
 }

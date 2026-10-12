@@ -15,6 +15,7 @@ fn prepare(f: &Fixture, registry: &Mutex<PreparedIntents>) -> PreparedMessage {
                 parallel_enabled: false,
                 working_copy_id: None,
                 selected_skill: None,
+                recall: None,
                 settings: None,
             },
         )

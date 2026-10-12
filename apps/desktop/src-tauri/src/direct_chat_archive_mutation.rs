@@ -36,6 +36,7 @@ pub(crate) struct OriginalRequest<'a> {
     pub working_copy: &'a WorkingCopyBinding,
     pub working_copy_root: &'a Path,
     pub selected_skill: Option<&'a codeswitch_orchestrator::skills::SkillVersionRef>,
+    pub recall: Option<&'a codeswitch_orchestrator::recall::RecallSelection>,
 }
 pub(crate) struct ExistingConversation<'a> {
     pub header: &'a ArchiveConversationView,
@@ -279,7 +280,8 @@ fn original_matches(original: &OriginalRequest<'_>, turn: &Turn) -> Result<()> {
             && &turn.requested_settings == original.requested_settings
             && turn.parallel_enabled == original.parallel_enabled
             && turn.working_copy_id.as_deref() == original.working_copy_id
-            && turn.selected_skill.as_ref() == original.selected_skill,
+            && turn.selected_skill.as_ref() == original.selected_skill
+            && turn.recall.as_ref() == original.recall,
     )
 }
 fn header_matches(header: &Conversation, original: &OriginalRequest<'_>) -> Result<()> {

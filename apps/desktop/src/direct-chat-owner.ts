@@ -1,11 +1,12 @@
+import { sameRecall, type RecallSelection } from "./recall";
 import type { DirectQuestionEvidenceGroup } from "./direct-async-question-api";
 import type { SkillVersionRef } from "@codeswitchos/shared";
 import type { ChatExecutionSettings, ChatProvider, DirectChatApi, DirectChatScope, DirectChatStatus, DirectChatTurn, DirectRequestReply } from "./direct-chat-api";
 import { validateArchivedOperationView } from "./direct-chat-operation-view";
 
-type PendingMessage = { commandId: string; intentId: string; prompt: string; provider: ChatProvider; parallelEnabled: boolean; settings: ChatExecutionSettings; workingCopyId?:string; selectedSkill?:SkillVersionRef };
+type PendingMessage = { commandId: string; intentId: string; prompt: string; provider: ChatProvider; parallelEnabled: boolean; settings: ChatExecutionSettings; workingCopyId?:string; selectedSkill?:SkillVersionRef; recall?: RecallSelection };
 export type DirectHistoryObservation = { valid: boolean; generation: number };
-type State = { historyObservation: DirectHistoryObservation; value: DirectChatStatus | null; draft: string; busy: boolean; stopPending: boolean; error: string | null; uncertain: boolean; pending: PendingMessage | null; provider: ChatProvider; parallelEnabled: boolean; selectedSkill:SkillVersionRef|null; settings: ChatExecutionSettings };
+type State = { historyObservation: DirectHistoryObservation; value: DirectChatStatus | null; draft: string; busy: boolean; stopPending: boolean; error: string | null; uncertain: boolean; pending: PendingMessage | null; provider: ChatProvider; parallelEnabled: boolean; selectedSkill:SkillVersionRef|null; recall: RecallSelection | null; settings: ChatExecutionSettings };
 const owners = new WeakMap<DirectChatApi, Map<string, DirectChatOwner>>();
 const key = (scope: DirectChatScope) => JSON.stringify([scope.projectId, scope.conversationId]);
 const defaultSettings = (): ChatExecutionSettings => ({ model: null, effort: null });
@@ -162,7 +163,7 @@ class DirectChatOwner {
   private questionStage: { group: DirectQuestionEvidenceGroup; context: string; invalidated: boolean } | null = null;
   private replies = new Map<string, { commandId: string; response: DirectRequestReply }>();
   constructor(private readonly api: DirectChatApi, private readonly scope: DirectChatScope, private readonly registry: Map<string, DirectChatOwner>) {
-    this.state = { historyObservation: { valid: false, generation: 0 }, value: null, draft: "", busy: false, stopPending: false, error: null, uncertain: false, pending: null, provider: "codex", parallelEnabled: false, selectedSkill: null,
+    this.state = { historyObservation: { valid: false, generation: 0 }, value: null, draft: "", busy: false, stopPending: false, error: null, uncertain: false, pending: null, provider: "codex", parallelEnabled: false, selectedSkill: null, recall: null,
       settings: loadSettings(scope, "codex") ?? defaultSettings() };
   }
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
@@ -234,7 +235,7 @@ class DirectChatOwner {
   setProvider = (provider: ChatProvider) => {
     if (this.state.busy || this.state.pending || this.state.uncertain || directChatConversationId(this.state.value) || this.state.provider === provider) return;
     ++this.generation;
-    this.update({ historyObservation: this.invalidHistoryObservation(), provider, value: null, error: null, selectedSkill: null, settings: loadSettings(this.scope, provider) ?? defaultSettings() });
+    this.update({ historyObservation: this.invalidHistoryObservation(), provider, value: null, error: null, selectedSkill: null, recall: null, settings: loadSettings(this.scope, provider) ?? defaultSettings() });
     void this.refresh();
   };
   setSettings = (settings: ChatExecutionSettings) => {
@@ -243,6 +244,7 @@ class DirectChatOwner {
     saveSettings({ ...this.scope, conversationId: this.state.value?.conversation?.id ?? this.scope.conversationId }, this.state.provider, frozen);
     this.update({ settings: frozen });
   };
+  setRecall = (recall: RecallSelection | null) => { if (!this.state.busy && !this.state.pending && !this.state.uncertain && !directChatOperationBlocked(this.state.value)) this.update({ recall: recall ? structuredClone(recall) : null }); };
   setSkill = (selectedSkill:SkillVersionRef|null) => {if(!this.state.busy&&!this.state.pending&&!this.state.uncertain&&!directChatOperationBlocked(this.state.value))this.update({selectedSkill});};
   setParallelEnabled = (parallelEnabled: boolean) => {
     if (!this.state.busy && !this.state.pending && !this.state.uncertain && !directChatOperationBlocked(this.state.value)) this.update({ parallelEnabled });
@@ -274,6 +276,7 @@ class DirectChatOwner {
       || (receipt.parallelEnabled ?? false) !== pending!.parallelEnabled
       || (receipt.workingCopyId ?? null) !== (pending!.workingCopyId ?? null)
       || !sameSelectedSkill(receipt.selectedSkill, pending!.selectedSkill)
+      || !sameRecall(receipt.recall, pending!.recall)
       || ((value.viewState?.provider ?? conversation?.provider) && (value.viewState?.provider ?? conversation?.provider) !== pending!.provider))) {
       throw new Error("The message receipt does not match its original execution settings.");
     }
@@ -326,7 +329,7 @@ class DirectChatOwner {
       : { valid: true, generation: currentHistory.generation + 1 };
     this.update({ historyObservation, value: displayed, provider, settings,
       ...(!this.state.value?.conversation && conversation ? { parallelEnabled: directChatLatestTurn(value)?.parallelEnabled ?? this.state.parallelEnabled } : {}), error: unresolvedError, ...(accepted ? { pending: null, uncertain: false,
-      draft: this.state.draft.trim() === pending!.prompt ? "" : this.state.draft,selectedSkill:null } : {}) });
+      draft: this.state.draft.trim() === pending!.prompt ? "" : this.state.draft,selectedSkill:null,recall:null } : {}) });
   }
   adopt = (value:DirectChatStatus) => this.accept(value);
   /** Coalesce connection notifications behind the current read/mutation. This
@@ -390,7 +393,7 @@ class DirectChatOwner {
     // A new explicit peer/worktree choice binds only this first send. Omitting
     // original preserves native automatic peer creation for independent chats.
     const workingCopyId=conversationId?value.conversation?.workingCopy?.workingCopyId:(preferredWorkingCopyId&&preferredWorkingCopyId!=="original"?preferredWorkingCopyId:undefined);
-    const input = { projectId: this.scope.projectId, conversationId, prompt, provider: this.state.provider, parallelEnabled: this.state.parallelEnabled, settings: { ...this.state.settings }, ...(workingCopyId?{workingCopyId}:{}),...(this.state.selectedSkill?{selectedSkill:{...this.state.selectedSkill}}:{}) };
+    const input = { projectId: this.scope.projectId, conversationId, prompt, provider: this.state.provider, parallelEnabled: this.state.parallelEnabled, settings: { ...this.state.settings }, ...(workingCopyId?{workingCopyId}:{}),...(this.state.selectedSkill?{selectedSkill:{...this.state.selectedSkill}}:{}),...(this.state.recall?{recall:structuredClone(this.state.recall)}:{}) };
     ++this.generation;
     this.update({ busy: true, error: null });
     let submitted = false;
@@ -402,9 +405,9 @@ class DirectChatOwner {
         || frozen.provider !== input.provider || frozen.parallelEnabled !== input.parallelEnabled
         || (frozen.workingCopyId ?? null) !== (input.workingCopyId ?? null)
         || !sameChatSettings(frozen.settings, input.settings)
-        || !sameSelectedSkill(frozen.selectedSkill, input.selectedSkill)) throw Error("Native message preparation did not match the requested input.");
+        || !sameSelectedSkill(frozen.selectedSkill, input.selectedSkill) || !sameRecall(frozen.recall, input.recall)) throw Error("Native message preparation did not match the requested input.");
       const pending: PendingMessage = { commandId: frozen.commandId, intentId: prepared.intentId, prompt, provider: input.provider,
-        parallelEnabled: input.parallelEnabled, settings: input.settings, ...(workingCopyId?{workingCopyId}:{}), ...(input.selectedSkill?{selectedSkill:input.selectedSkill}:{}) };
+        parallelEnabled: input.parallelEnabled, settings: input.settings, ...(workingCopyId?{workingCopyId}:{}), ...(input.selectedSkill?{selectedSkill:input.selectedSkill}:{}), ...(input.recall?{recall:input.recall}:{}) };
       this.update({ pending });
       submitted = true;
       const result = await this.api.send({ ...input, commandId: pending.commandId, intentId: pending.intentId });

@@ -103,6 +103,7 @@ impl Fixture {
             parallel_enabled: false,
             working_copy_id: None,
             selected_skill: None,
+            recall: None,
         }
     }
     fn status(&self, id: Option<String>, command: Option<String>) -> Status {

@@ -311,6 +311,9 @@ pub(super) fn exact_turn_body(
     checked(uuid(&turn.id)? == identity.turn_id && uuid(&turn.command_id)? == identity.request_id)?;
     turn.requested_settings.validate_shape()?;
     turn.launch_settings.validate_shape()?;
+    if let Some(selection) = &turn.recall {
+        selection.validate().map_err(|e| e.to_string())?;
+    }
     let mut requests = BTreeSet::new();
     for request in &turn.requests {
         checked(!request.id.is_empty() && requests.insert(&request.id))?;

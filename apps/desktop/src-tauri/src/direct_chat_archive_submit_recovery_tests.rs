@@ -17,6 +17,7 @@ fn submit(f: &Fixture) -> SubmitRequest {
             parallel_enabled: false,
             working_copy_id: Some("original".into()),
             selected_skill: None,
+            recall: None,
             settings: None,
         },
     }
@@ -239,6 +240,7 @@ fn retained_original_stop_precedes_unavailable_startup_after_send_recovery_refus
                 parallel_enabled: false,
                 working_copy_id: Some("original".into()),
                 selected_skill: None,
+                recall: None,
                 settings: None,
             },
         )

@@ -51,6 +51,7 @@ impl Case {
             parallel_enabled: false,
             working_copy_id: Some("original".into()),
             selected_skill: None,
+            recall: None,
             settings: None,
         }
     }
@@ -181,7 +182,7 @@ fn archive_preparation_mints_exact_native_ids_retains_original_owners_and_writes
 fn every_renderer_input_change_refuses_without_consuming_the_exact_original() {
     let c = Case::new();
     let at = Instant::now();
-    for field in 0..9 {
+    for field in 0..10 {
         let mut registry = PreparedIntents::default();
         let prepared = c.prepare(&mut registry, false, at);
         let mut changed = submit(&prepared);
@@ -194,7 +195,8 @@ fn every_renderer_input_change_refuses_without_consuming_the_exact_original() {
             5 => changed.input.parallel_enabled = true,
             6 => changed.input.working_copy_id = None,
             7 => changed.input.settings = Some(ModelSettings::default()),
-            _ => changed.input.selected_skill = Some(serde_json::from_value(serde_json::json!({"namespace":"project","name":"Instructions","version":"1","bundleHash":"a".repeat(64)})).unwrap()),
+            8 => changed.input.selected_skill = Some(serde_json::from_value(serde_json::json!({"namespace":"project","name":"Instructions","version":"1","bundleHash":"a".repeat(64)})).unwrap()),
+            _ => changed.input.recall = Some(codeswitch_orchestrator::recall::RecallSelection { max_bytes:8192, items:vec![] }),
         }
         assert!(archive::consume_at(&mut registry, &c.backend, &changed, at).is_err());
         assert!(

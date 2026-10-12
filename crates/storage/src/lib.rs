@@ -54,7 +54,8 @@ pub use command_ids::{CommandIdEntry, CommandIdPage};
 pub use commit_engine::execution_receipts::{
     ExecutionContinuityAnchorKind, ExecutionContinuityClassification,
     ExecutionContinuityObservation, ExecutionContinuityOriginal,
-    ExecutionContinuityProjectionWrite, ExecutionContinuityTransition, EXECUTION_CONTINUITY_FORMAT,
+    ExecutionContinuityProjectionWrite, ExecutionContinuityTransition, ProviderContextKind,
+    EXECUTION_CONTINUITY_FORMAT,
 };
 pub use creation::FreshStoreCreation;
 pub use dispatch_gate::{DispatchGuard, WorkspaceLifecycleGuard};

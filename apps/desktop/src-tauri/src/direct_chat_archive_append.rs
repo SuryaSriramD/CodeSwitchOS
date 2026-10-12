@@ -88,6 +88,7 @@ pub(super) fn prepare(
                     working_copy: input.working_copy,
                     working_copy_root: input.working_copy_root,
                     selected_skill: input.original.selected_skill.as_ref(),
+                    recall: input.original.recall.as_ref(),
                 },
                 header: input.header,
                 turn: input.turn,

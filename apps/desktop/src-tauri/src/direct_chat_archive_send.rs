@@ -350,7 +350,8 @@ impl Send {
                 && self.original.provider == ChatProvider::Codex
                 && self.prompt.native_session.is_none()
                 && !self.original.parallel_enabled
-                && self.original.selected_skill.is_none(),
+                && self.original.selected_skill.is_none()
+                && self.original.recall.is_none(),
         )?;
         let mut tools = provider::ExecutionProfile::default().dynamic_tools();
         if let Some(tools) = tools.as_array_mut() {
@@ -593,7 +594,9 @@ pub(super) fn prepare(current: &Backend, consumed: ConsumedArchivePreparation) -
         parallel_enabled: original.parallel_enabled,
         working_copy_id: original.working_copy_id.clone(),
         selected_skill: original.selected_skill.clone(),
+        recall: original.recall.clone(),
         skill_delivery: None,
+        recall_manifest: None,
         requested_settings: settings.clone(),
         launch_settings: settings,
         effective_model: None,

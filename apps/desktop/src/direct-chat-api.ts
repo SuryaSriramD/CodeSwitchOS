@@ -1,3 +1,5 @@
+import type { RecallSelection, RecallManifest } from "./recall";
+import type { ChatArchiveApi } from "@codeswitchos/shared";
 import type { CheckpointEvidenceRequest, CheckpointEvidenceObservation } from "./continuation-checkpoint-evidence";
 import type { SkillVersionRef } from "@codeswitchos/shared";
 import { invoke } from "@tauri-apps/api/core";
@@ -58,6 +60,8 @@ export interface DirectChatTurn {
   parallelEnabled?: boolean;
   workingCopyId?: string | null;
   selectedSkill?:SkillVersionRef|null;
+  recall?: RecallSelection | null;
+  recallManifest?: RecallManifest | null;
   skillDelivery?:{reference:SkillVersionRef;instructionSha256:string;state:string}|null;
   requestedSettings?: ChatExecutionSettings;
   effectiveModel?: string | null;
@@ -91,7 +95,7 @@ export interface DirectChatStatus {
   capabilities?: { fileEditing: boolean; commands: boolean; inlineRequests: boolean; nativeResume: boolean; detail: string | null };
 }
 export interface DirectChatScope { projectId: string; conversationId: string | null; }
-export type DirectChatInput = DirectChatScope & { prompt: string; provider?: ChatProvider; parallelEnabled?: boolean; workingCopyId?: string; selectedSkill?: SkillVersionRef; settings?: ChatExecutionSettings };
+export type DirectChatInput = DirectChatScope & { prompt: string; provider?: ChatProvider; parallelEnabled?: boolean; workingCopyId?: string; selectedSkill?: SkillVersionRef; recall?: RecallSelection; settings?: ChatExecutionSettings };
 export interface PreparedDirectMessage { intentId: string; input: DirectChatInput & { commandId: string }; }
 export type DirectChatSubmission = DirectChatInput & { commandId: string; intentId: string };
 export interface FailoverPolicy { enabled: boolean; revision: number; maxAutomaticAttempts: 1; unavailableReason?: string | null; }
@@ -105,6 +109,8 @@ export interface ContinuationPreview {
   activation?: { commandId: string; conversationId: string } | null;
 }
 export interface DirectChatApi {
+  searchRecallEvidence?: ChatArchiveApi["searchChatEvidence"];
+  readRecallEvidence?: ChatArchiveApi["readChatEvidenceEvent"];
   historyPage?(request: DirectHistoryRequest): Promise<DirectHistoryPage>;
   asyncQuestionsPage?(request: DirectQuestionPageRequest): Promise<DirectQuestionPage>;
   readAsyncQuestion?(request: DirectQuestionReadRequest): Promise<DirectQuestionEvidenceGroup>;
@@ -134,6 +140,8 @@ export function createDirectChatApi(native: boolean): DirectChatApi {
     return { status: unavailable, prepare: async () => { throw Error("Open the CodeSwitchOS desktop app to prepare a message."); }, send: unavailable, stop: unavailable, reply: unavailable };
   }
   return {
+    searchRecallEvidence: request => invoke("search_chat_evidence", { request }),
+    readRecallEvidence: request => invoke("read_chat_evidence_event", { request }),
     historyPage: request => invoke<DirectHistoryPage>("read_direct_chat_history_page", { request }),
     asyncQuestionsPage: request => invoke<DirectQuestionPage>("read_direct_chat_async_question_page", { request }),
     readAsyncQuestion: request => invoke<DirectQuestionEvidenceGroup>("read_direct_chat_async_question", { request }),

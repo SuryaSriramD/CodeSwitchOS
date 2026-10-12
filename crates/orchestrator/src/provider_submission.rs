@@ -5,9 +5,41 @@ use crate::execution::{CoreSession, ExecutionAuthority};
 use crate::runtime_policy::{PolicyAuthMode, PolicyBinding};
 use codeswitch_providers::connection::inspection::MeasuredExecutable;
 use codeswitch_storage::{CommitInventory, NewEvent};
+use sha2::{Digest, Sha256};
+use std::sync::{Arc, Mutex};
+
+#[derive(Debug, Default)]
+struct NativeContextPresence {
+    learning: Option<String>,
+    recall: Option<String>,
+}
+fn context_digest(value: &impl Serialize) -> Result<String> {
+    Ok(format!(
+        "{:x}",
+        Sha256::digest(serde_json::to_vec(value).map_err(persistence)?)
+    ))
+}
+fn check_context_presence(
+    expected: Option<&String>,
+    provided: Option<&String>,
+    retain: bool,
+) -> Result<()> {
+    if expected != provided && !(expected.is_none() && provided.is_some() && retain) {
+        return Err(Error::Permission(
+            "The native original's bound context cannot be replaced or omitted.".into(),
+        ));
+    }
+    Ok(())
+}
 
 struct LearningSubmission<'a> {
     prepared: &'a crate::learning_evaluation::PreparedLearningContext,
+    blobs: &'a codeswitch_storage::BlobStore,
+    retain: bool,
+}
+
+struct RecallSubmission<'a> {
+    prepared: &'a crate::recall::PreparedRecallContext,
     blobs: &'a codeswitch_storage::BlobStore,
     retain: bool,
 }
@@ -21,6 +53,7 @@ pub struct ProviderSubmissionBinding {
     core_instance: Uuid,
     core_generation: u64,
     provenance: SubmissionProvenance,
+    contexts: Arc<Mutex<NativeContextPresence>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -167,6 +200,7 @@ impl CoordinatorService {
             core_instance: session.instance(),
             core_generation: session.generation(),
             provenance,
+            contexts: Arc::new(Mutex::new(NativeContextPresence::default())),
         })
     }
 
@@ -179,7 +213,7 @@ impl CoordinatorService {
         binding: &ProviderSubmissionBinding,
         write: impl FnOnce() -> Result<T>,
     ) -> Result<T> {
-        self.with_provider_submission_context(session, binding, None, write)
+        self.with_provider_submission_context(session, binding, None, None, write)
     }
 
     /// Attach the manifest to this original request. A retained manifest never
@@ -199,6 +233,7 @@ impl CoordinatorService {
                 blobs,
                 retain: true,
             }),
+            None,
             || Ok(()),
         )
     }
@@ -221,6 +256,59 @@ impl CoordinatorService {
                 blobs,
                 retain: false,
             }),
+            None,
+            write,
+        )
+    }
+
+    /// Recall is retained for this same original submission only after exact
+    /// native source revalidation. Historical manifests cannot recreate it.
+    pub fn bind_provider_recall_context(
+        &self,
+        session: &CoreSession,
+        binding: &ProviderSubmissionBinding,
+        learning: &crate::learning_evaluation::PreparedLearningContext,
+        recall: &crate::recall::PreparedRecallContext,
+        blobs: &codeswitch_storage::BlobStore,
+    ) -> Result<()> {
+        self.with_provider_submission_context(
+            session,
+            binding,
+            Some(LearningSubmission {
+                prepared: learning,
+                blobs,
+                retain: false,
+            }),
+            Some(RecallSubmission {
+                prepared: recall,
+                blobs,
+                retain: true,
+            }),
+            || Ok(()),
+        )
+    }
+    pub fn with_provider_submission_recall<T>(
+        &self,
+        session: &CoreSession,
+        binding: &ProviderSubmissionBinding,
+        learning: &crate::learning_evaluation::PreparedLearningContext,
+        recall: &crate::recall::PreparedRecallContext,
+        blobs: &codeswitch_storage::BlobStore,
+        write: impl FnOnce() -> Result<T>,
+    ) -> Result<T> {
+        self.with_provider_submission_context(
+            session,
+            binding,
+            Some(LearningSubmission {
+                prepared: learning,
+                blobs,
+                retain: false,
+            }),
+            Some(RecallSubmission {
+                prepared: recall,
+                blobs,
+                retain: false,
+            }),
             write,
         )
     }
@@ -230,10 +318,35 @@ impl CoordinatorService {
         session: &CoreSession,
         binding: &ProviderSubmissionBinding,
         learning: Option<LearningSubmission<'_>>,
+        recall: Option<RecallSubmission<'_>>,
         write: impl FnOnce() -> Result<T>,
     ) -> Result<T> {
         let _gate = self.store.dispatch_guard().map_err(persistence)?;
         current_core(self, session)?;
+        // Shared only by clones of this actual native original. No serialized
+        // receipt, caller flag or reconstructed binding supplies this presence.
+        let mut contexts = binding
+            .contexts
+            .lock()
+            .map_err(|_| Error::Permission("Original context binding is unavailable.".into()))?;
+        let learning_digest = learning
+            .as_ref()
+            .map(|v| context_digest(v.prepared.manifest()))
+            .transpose()?;
+        let recall_digest = recall
+            .as_ref()
+            .map(|v| context_digest(v.prepared.manifest()))
+            .transpose()?;
+        check_context_presence(
+            contexts.learning.as_ref(),
+            learning_digest.as_ref(),
+            learning.as_ref().is_some_and(|v| v.retain),
+        )?;
+        check_context_presence(
+            contexts.recall.as_ref(),
+            recall_digest.as_ref(),
+            recall.as_ref().is_some_and(|v| v.retain),
+        )?;
         if binding.core_instance != session.instance()
             || binding.core_generation != session.generation()
         {
@@ -321,6 +434,40 @@ impl CoordinatorService {
                 &_gate,
             )?;
         }
+        if let Some(RecallSubmission {
+            prepared,
+            blobs,
+            retain,
+        }) = recall
+        {
+            crate::recall::recheck(
+                self,
+                session,
+                binding.provenance.project,
+                prepared,
+                blobs,
+                &_gate,
+            )?;
+            if retain {
+                crate::recall::retain(self, binding.provenance.original_request, prepared, &_gate)?;
+            } else {
+                crate::recall::verify_retained(
+                    self,
+                    binding.provenance.original_request,
+                    Some(prepared),
+                    &_gate,
+                )?;
+            }
+        } else {
+            crate::recall::verify_retained(
+                self,
+                binding.provenance.original_request,
+                None,
+                &_gate,
+            )?;
+        }
+        contexts.learning = learning_digest;
+        contexts.recall = recall_digest;
         write()
     }
 }

@@ -183,6 +183,7 @@ impl ChatService {
                         parallel_enabled: false,
                         working_copy_id: None,
                         selected_skill: None,
+                        recall: None,
                     },
                     &mut accepted,
                     Some(PeerOrigin {

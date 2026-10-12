@@ -13,6 +13,7 @@ fn request() -> PrepareRequest {
         parallel_enabled: false,
         working_copy_id: Some("original".into()),
         selected_skill: None,
+        recall: None,
         settings: None,
     }
 }
@@ -63,7 +64,7 @@ fn full_prompt_limit_survives_json_escaping_while_metadata_is_bounded() {
 
 #[test]
 fn every_frozen_input_change_refuses_before_consuming_original() {
-    for field in 0..9 {
+    for field in 0..10 {
         let mut registry = PreparedIntents::default();
         let prepared = registry
             .prepare(request().freeze().unwrap(), epoch(), Instant::now())
@@ -78,7 +79,8 @@ fn every_frozen_input_change_refuses_before_consuming_original() {
             5 => changed.input.parallel_enabled = true,
             6 => changed.input.working_copy_id = Some("other".into()),
             7 => changed.input.settings = Some(ModelSettings::default()),
-            _ => changed.input.selected_skill = Some(serde_json::from_value(serde_json::json!({"namespace":"project","name":"Instructions","version":"1","bundleHash":"a".repeat(64)})).unwrap()),
+            8 => changed.input.selected_skill = Some(serde_json::from_value(serde_json::json!({"namespace":"project","name":"Instructions","version":"1","bundleHash":"a".repeat(64)})).unwrap()),
+            _ => changed.input.recall = Some(codeswitch_orchestrator::recall::RecallSelection { max_bytes:8192, items:vec![] }),
         }
         assert!(registry.consume(&changed, epoch(), Instant::now()).is_err());
         assert!(registry
