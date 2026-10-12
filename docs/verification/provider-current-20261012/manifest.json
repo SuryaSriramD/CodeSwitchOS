@@ -1,0 +1,33 @@
+{
+  "base": "6c059e1f",
+  "sha256": "cb37159dcd84fc02a64dc73729f08f5bbea7d062decde8602d911e351348eb13",
+  "files": [
+    "crates/storage/src/creation.rs",
+    "crates/storage/src/execution_receipts_census_resume.rs",
+    "crates/storage/src/lib.rs",
+    "crates/storage/src/namespace_current.rs",
+    "crates/storage/src/namespace_initialization.rs",
+    "crates/storage/src/namespace_learning_memory_tests.rs",
+    "crates/storage/src/namespace_memory_activation.rs",
+    "crates/storage/src/namespace_provider_connections.rs",
+    "crates/storage/src/namespace_provider_connections_fresh.rs",
+    "crates/storage/src/namespace_provider_connections_fresh_tests.rs",
+    "crates/storage/src/namespace_provider_connections_tests.rs"
+  ],
+  "review": {
+    "backup_activation": "Connections clear, source only",
+    "fresh_derivative": "Learning clear, source only"
+  },
+  "native_tests": "not run; root owns native cache",
+  "tests": [
+    "namespace_initialization::provider_connections::tests::",
+    "namespace_initialization::provider_connections::fresh::tests::",
+    "namespace_initialization::memory::tests::provider_and_memory_activation_orders_authenticate_both_witnesses_and_format_four",
+    "namespace_initialization::memory::tests::memory_publication_cannot_promote_a_provider_bit_without_its_protected_activation"
+  ],
+  "limitations": [
+    "No positive-only orchestrator consumer or desktop startup activation joined yet",
+    "No runtime qualifier, inference permission or raw output release",
+    "Fresh path refuses all sources except exact current creation, cohort and beginCore"
+  ]
+}
