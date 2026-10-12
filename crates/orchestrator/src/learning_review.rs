@@ -19,6 +19,9 @@ use std::{
 use uuid::Uuid;
 #[path = "learning_review_journal.rs"]
 mod journal;
+#[path = "learning_review_metadata.rs"]
+mod metadata;
+pub use metadata::{ReviewMetadataOperation, ReviewMetadataResult, ReviewMetadataSubmission};
 const FORMAT: u32 = 1;
 const PAGE: u64 = 64;
 const MAX_REV: u64 = 9_007_199_254_740_991;
@@ -191,7 +194,7 @@ pub struct ReviewSettingsRequest {
     pub expected_revision: u64,
     pub enabled: bool,
 }
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ReviewCancelRequest {
     pub project: Uuid,
@@ -199,7 +202,7 @@ pub struct ReviewCancelRequest {
     pub expected_revision: u64,
     pub command_id: Uuid,
 }
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ReviewQueueRequest {
     pub project: Uuid,
@@ -413,18 +416,26 @@ impl CoordinatorService {
         core: &CoreSession,
         request: &ReviewQueueRequest,
     ) -> Result<ReviewQueue> {
+        let gate = self.store.dispatch_guard().map_err(fail)?;
+        self.learning_review_queue_held(&gate, core, request)
+    }
+    fn learning_review_queue_held(
+        &self,
+        gate: &DispatchGuard<'_>,
+        core: &CoreSession,
+        request: &ReviewQueueRequest,
+    ) -> Result<ReviewQueue> {
         if request.limit == 0 || request.limit > 64 {
             return Err(unavailable());
         }
-        let gate = self.store.dispatch_guard().map_err(fail)?;
-        let budget = self.store.evidence_read_budget(&gate).map_err(fail)?;
+        let budget = self.store.evidence_read_budget(gate).map_err(fail)?;
         registered(self, core, request.project)?;
-        let setting = settings(self, &gate, request.project)?;
+        let setting = settings(self, gate, request.project)?;
         let Some(setting) = setting else {
             return Ok(ReviewQueue{project:request.project,settings:None,jobs:vec![],after:request.after,upper_bound:0,has_more:false,quota_remaining:None,execution_available:false,omissions:vec!["Legacy automatic-review state is unavailable; learning remains disabled until authenticated migration.".into()]});
         };
-        let c = catalog(self, &gate, request.project)?;
-        let q = quota(self, &gate, request.project)?;
+        let c = catalog(self, gate, request.project)?;
+        let q = quota(self, gate, request.project)?;
         let upper = request.upper_bound.unwrap_or(c.next);
         if request.after > upper || upper > c.next {
             return Err(unavailable());
@@ -435,7 +446,7 @@ impl CoordinatorService {
         for sequence in request.after..end {
             let number = sequence / PAGE;
             if loaded.as_ref().is_none_or(|(n, _)| *n != number) {
-                loaded = Some((number, page(self, &gate, request.project, number)?.1));
+                loaded = Some((number, page(self, gate, request.project, number)?.1));
             }
             let id = *loaded
                 .as_ref()
@@ -444,7 +455,7 @@ impl CoordinatorService {
                 .originals
                 .get((sequence % PAGE) as usize)
                 .ok_or_else(unavailable)?;
-            let job = read_job(self, &gate, request.project, id)?;
+            let job = read_job(self, gate, request.project, id)?;
             if job.sequence != sequence {
                 return Err(unavailable());
             }
@@ -458,18 +469,26 @@ impl CoordinatorService {
         core: &CoreSession,
         request: &ReviewSettingsRequest,
     ) -> Result<ReviewSettings> {
+        let gate = self.store.dispatch_guard().map_err(fail)?;
+        self.set_learning_review_settings_held(&gate, core, request)
+    }
+    fn set_learning_review_settings_held(
+        &self,
+        gate: &DispatchGuard<'_>,
+        core: &CoreSession,
+        request: &ReviewSettingsRequest,
+    ) -> Result<ReviewSettings> {
         if request.command_id.is_nil()
             || request.expected_revision == 0
             || request.expected_revision >= MAX_REV
         {
             return Err(unavailable());
         }
-        let gate = self.store.dispatch_guard().map_err(fail)?;
         let project = request.scope.expected_project_id;
         registered(self, core, project)?;
         if let Some(prior) = journal::original::<ReviewSettings>(
             self,
-            &gate,
+            gate,
             project,
             &key("settings", project),
             request.command_id,
@@ -484,9 +503,9 @@ impl CoordinatorService {
             return Ok(prior);
         }
         let mut guards = selected(self, core, &request.scope)?;
-        let mut current = settings(self, &gate, project)?.ok_or_else(unavailable)?;
-        let q = quota(self, &gate, project)?;
-        let c = catalog(self, &gate, project)?;
+        let mut current = settings(self, gate, project)?.ok_or_else(unavailable)?;
+        let q = quota(self, gate, project)?;
+        let c = catalog(self, gate, project)?;
         if current.revision != request.expected_revision {
             return Err(unavailable());
         }
@@ -509,7 +528,7 @@ impl CoordinatorService {
         current.original_request = Some(request.clone());
         journal::commit(
             self,
-            &gate,
+            gate,
             project,
             journal::Write {
                 key: &key("settings", project),
@@ -678,6 +697,15 @@ impl CoordinatorService {
         core: &CoreSession,
         request: &ReviewCancelRequest,
     ) -> Result<ReviewJob> {
+        let gate = self.store.dispatch_guard().map_err(fail)?;
+        self.cancel_learning_review_held(&gate, core, request)
+    }
+    fn cancel_learning_review_held(
+        &self,
+        gate: &DispatchGuard<'_>,
+        core: &CoreSession,
+        request: &ReviewCancelRequest,
+    ) -> Result<ReviewJob> {
         if request.original.is_nil()
             || request.command_id.is_nil()
             || request.expected_revision == 0
@@ -685,11 +713,10 @@ impl CoordinatorService {
         {
             return Err(unavailable());
         }
-        let gate = self.store.dispatch_guard().map_err(fail)?;
         let guards = registered(self, core, request.project)?;
         if let Some(prior) = journal::original::<ReviewJob>(
             self,
-            &gate,
+            gate,
             request.project,
             &job_key(request.original),
             request.command_id,
@@ -702,7 +729,7 @@ impl CoordinatorService {
             }
             return Ok(prior);
         }
-        let mut job = read_job(self, &gate, request.project, request.original)?;
+        let mut job = read_job(self, gate, request.project, request.original)?;
         if job.revision != request.expected_revision
             || job.phase != ReviewPhase::Queued
             || job.attempts != 0
@@ -717,7 +744,7 @@ impl CoordinatorService {
         job.phase = ReviewPhase::Cancelled;
         journal::commit(
             self,
-            &gate,
+            gate,
             request.project,
             journal::Write {
                 key: &job_key(request.original),

@@ -21,3 +21,33 @@ The current post-commit producer does not yet close a crash between the original
 Queued work has zero attempts and consumes no inference quota. The persistent quota shape records a clock high-water and at most three reservations; its inspection treats unknown submissions as retained and never uses a rolled-back clock to free them. Positive reservation/dispatch is still unavailable. A genuine restricted reviewer qualification, typed global request-claim domain, shared spending admission, app-wide retained owner, foreground-priority boundary, one-attempt/120-second execution, typed proposal publication and native IPC/UI must be completed before activation. No caller boolean or deserialized historical receipt can supply these missing capabilities. The existing manually authored proposal, explicit evaluation and explicit promotion paths remain the only active learning workflow.
 
 Eight focused regressions cover fresh disabled behavior, actual source dedup and cancellation/restart, 65 jobs spanning pages, source/protected-original damage, ambiguous missing settings, clock rollback/unknown quota inspection, settings reply recovery without changing newer policy, and the actual native process producer under both opt-in states. Source formatted and diff checked; native compilation and test execution are delegated to the integration lead's frozen validation batch. These are source/test additions, not passed installed or provider qualification.
+
+## Retained native metadata controls
+
+The desktop now admits settings, queue history and queued-job cancellation as a
+separate LearningReview native activity family. Admission captures the exact
+runtime, service, Core, blob store and real application lease with a nonblocking
+runtime check. The original thread and one-use release latch are retained before
+work starts. A queued worker cannot adopt replacement sources. Runtime → reply
+slot → Store → nonblocking activity validation precedes the fixed metadata
+operation; the same Store guard remains held through native reply publication.
+No guard crosses an IPC await. Independent Stop does not acquire those locks.
+
+A returned thread is not a settled owner. Status joins only that original
+finished handle. Retirement additionally requires the offered native publication
+UUID and consumed result; poison, partial custody and unknown owners remain
+retained. Repeating an acknowledgment when every live map lacks that original
+is a no-op, not proof of historical completion or unused identity. Settings and
+cancellation still recover their original protected command receipts separately.
+This metadata-only retirement does not prove global application quiescence.
+
+Eight native desktop regressions cover original handle and receipt recovery,
+join/publication consumption, independent Stop under actual locks, a real
+Store-blocked worker, runtime/service/Core/blob/lease replacement, deletion and
+capture fences, altered requests, poisoned publication, observer contention and
+partial missing-owner refusal. One orchestrator regression exercises the fixed
+one-use held-Store metadata submission. Rustfmt and source review were performed;
+these new native tests have not yet been compiled or run centrally. The review
+scheduler, quota reservation at dispatch, typed reviewer request-claim domain,
+qualified restricted execution and proposal publication remain pending. No
+provider invocation or new schema is introduced by these controls.
