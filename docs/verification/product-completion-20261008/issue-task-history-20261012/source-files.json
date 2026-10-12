@@ -1,0 +1,14 @@
+{
+  "crates/orchestrator/src/external_connections_history.rs": "a930939e414ac37a43b222349f63c493e4f901fa3ac8b2ea943b112b4613a0dd",
+  "crates/orchestrator/src/external_connections_issue_task.rs": "a0939366265d3f18083c845e3a6bcd121dd81af83d7e0924718997b5335e1101",
+  "crates/orchestrator/src/external_connections_grant_tests.rs": "6f9764c8cdfec0d9e7141b3e53aeed0e0cd397a5d9af63296ab61c06234fa10d",
+  "apps/desktop/src/ExternalHistory.tsx": "147b30c2c8bed93bbd5cc2c32af5584102512e8d8994f3c9becde0f019026bee",
+  "apps/desktop/src/ExternalHistory.test.tsx": "7c82a999faa7ae2477a099536a30ce9251b0d26024d52717fd61307eba24d901",
+  "apps/desktop/src/external-history-api.ts": "930e90e728ecb6ee5c993f63d252c833425fbffc490381053f42e8a27bdc9e44",
+  "apps/desktop/src/external-history-api.test.ts": "8a3ea8cce1dbacf44541f8f0dc959d153bf37b0c4d0d26165850c4d966830653",
+  "apps/desktop/src/external-history-owner.ts": "a74442fee0691779ffd9c11e074d5865583e1a848e4ca90cf80e76eaf2b7d689",
+  "apps/desktop/src/github-issue-task-api.ts": "865b789a74749f2024db97f32a6299ae552ed9ebb0d70e4b279bac38e59f309c",
+  "packages/shared/src/external-history.ts": "58d6c833a0baf5bedbfbfc24158d9279f4aba1f21a8d6e346b87723640a92ace",
+  "packages/shared/src/github-issue-task.ts": "c04004c24418745168173383b8fa139bbe3f3469479f0d401f7fa3fb5804387d",
+  "packages/shared/src/index.ts": "79127dd8cc3abb278b51eb5ef4409df4e14cc1122d38a3cf886f6446f8fbf3be"
+}

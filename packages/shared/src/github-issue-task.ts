@@ -24,3 +24,5 @@ export interface GithubIssueTaskApi {
   list(): Promise<GithubIssueTaskView[]>;
   stop(original: string): Promise<void>;
 }
+
+export interface GithubIssueTaskPage { tasks: GithubIssueTaskResult[]; after: string | null; upperBound: string | null; hasMore: boolean }

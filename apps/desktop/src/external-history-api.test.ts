@@ -54,3 +54,22 @@ it("publication outcome history binds the exact original revision and cannot rec
     expect(invoke.mock.calls.map(v => v[0])).toEqual(["prepare_github_history_read", "read_github_history"]);
   }
 });
+
+const issueRecord = () => ({original:action,project,revision:2,phase:"prepared",issueAction:original,issueNumber:1,owner:"org",repository:"repo",provider:"claude",title:"Recorded task",instructions:"Recorded implementation request",copyId:`agent:${action}`,baseline:"a".repeat(64),sourceCommit:"b".repeat(40),preparedCopy:{projectId:project,workingCopyId:`agent:${action}`,rootGeneration:"retained-generation"},baselineCommit:"c".repeat(40)});
+it("cold issue task records bind exact revision and never grant submission",async()=>{
+ const selected:ExternalHistoryRequest={kind:"issueTask",project,original:action,revision:2};
+ for(const record of [issueRecord(),{...issueRecord(),original},{...issueRecord(),revision:1},{...issueRecord(),qualified:true}]){
+  const invoke=vi.fn().mockResolvedValue(view()),api=createExternalHistoryApi(invoke);await api.prepare(selected);invoke.mockResolvedValue({kind:"issueTask",task:record});
+  if(record.original===action && record.revision===2 && !Object.hasOwn(record,"qualified"))await expect(api.read(original)).resolves.toEqual({kind:"issueTask",task:record});else await expect(api.read(original)).rejects.toThrow();
+  await expect(api.read(original)).rejects.toThrow();expect(invoke.mock.calls.map(v=>v[0])).toEqual(["prepare_github_history_read","read_github_history"]);
+ }
+});
+it("issue task catalogue freezes the page watermark and refuses duplicates or foreign source keys",async()=>{
+ const key=`project.github.issue-task.v1.${project}.${action}`,selected:ExternalHistoryRequest={kind:"issueTasks",project,after:null,upperBound:key,limit:8};
+ const page={tasks:[issueRecord()],after:key,upperBound:key,hasMore:false};
+ for(const saved of [page,{...page,tasks:[issueRecord(),issueRecord()]},{...page,upperBound:null},{...page,after:`project.external.action.v1.${project}.${action}`}]){
+  const invoke=vi.fn().mockResolvedValue(view()),api=createExternalHistoryApi(invoke);await api.prepare(selected);invoke.mockResolvedValue({kind:"issueTasks",project,page:saved});
+  if(saved===page)await expect(api.read(original)).resolves.toEqual({kind:"issueTasks",project,page});else await expect(api.read(original)).rejects.toThrow();
+ }
+ const invoke=vi.fn(),api=createExternalHistoryApi(invoke);await expect(api.prepare({...selected,limit:9})).rejects.toThrow();expect(invoke).not.toHaveBeenCalled();
+});

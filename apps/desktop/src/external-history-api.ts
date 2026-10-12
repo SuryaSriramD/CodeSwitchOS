@@ -1,3 +1,4 @@
+import { parseIssueTaskResult } from "./github-issue-task-api";
 import { parsePublicationOutcome } from "./github-publication-workflow-api";
 import { parsePublicationChecks, validatePublicationCheckRef } from "./github-publication-checks-api";
 import { parsePublicationPreview } from "./github-publication-api";
@@ -13,18 +14,19 @@ function object(v: unknown, fields: string[]): Record<string, unknown> {
   if (Object.keys(r).length !== fields.length || fields.some(k => !Object.hasOwn(r, k))) throw unavailable();
   return r;
 }
-function cursor(value: unknown, project: string): value is string | null {
-  const prefix = `project.external.action.v1.${project}.`;
+function cursor(value: unknown, project: string, issues = false): value is string | null {
+  const prefix = issues ? `project.github.issue-task.v1.${project}.` : `project.external.action.v1.${project}.`;
   return value === null || (typeof value === "string" && value.startsWith(prefix) && uuid(value.slice(prefix.length)));
 }
 function request(value: ExternalHistoryRequest): ExternalHistoryRequest {
-  const r = object(value, value.kind === "publicationWorkflow" ? ["kind", "project", "original", "revision"] : value.kind === "page" ? ["kind", "project", "after", "upperBound", "limit"] : value.kind === "publicationChecks" ? ["kind", "project", "original", "check"] : ["kind", "project", "original"]);
+  const r = object(value, (value.kind === "publicationWorkflow" || value.kind === "issueTask") ? ["kind", "project", "original", "revision"] : (value.kind === "page" || value.kind === "issueTasks") ? ["kind", "project", "after", "upperBound", "limit"] : value.kind === "publicationChecks" ? ["kind", "project", "original", "check"] : ["kind", "project", "original"]);
   if (!uuid(r.project)) throw unavailable();
-  if (r.kind === "page") {
-    if (!cursor(r.after, r.project) || !cursor(r.upperBound, r.project) || !Number.isSafeInteger(r.limit) || (r.limit as number) < 1 || (r.limit as number) > 128
+  if (r.kind === "page" || r.kind === "issueTasks") {
+    if (!cursor(r.after, r.project, r.kind === "issueTasks") || !cursor(r.upperBound, r.project, r.kind === "issueTasks") || !Number.isSafeInteger(r.limit) || (r.limit as number) < 1 || (r.limit as number) > (r.kind === "issueTasks" ? 8 : 128)
       || (r.after !== null && r.upperBound !== null && r.after > r.upperBound)) throw unavailable();
-  } else if (!["action", "publication", "publicationChecks", "publicationWorkflow"].includes(String(r.kind)) || !uuid(r.original)) throw unavailable();
+  } else if (!["action", "publication", "publicationChecks", "publicationWorkflow", "issueTask"].includes(String(r.kind)) || !uuid(r.original)) throw unavailable();
   if (value.kind === "publicationWorkflow" && (!Number.isSafeInteger(value.revision) || value.revision < 2)) throw unavailable();
+  if (value.kind === "issueTask" && value.revision !== 1 && value.revision !== 2) throw unavailable();
   if (value.kind === "publicationChecks") validatePublicationCheckRef(value.check, value.project);
   return structuredClone(value);
 }
@@ -39,7 +41,19 @@ function result(value: unknown, selected: ExternalHistoryRequest): ExternalHisto
   // the renderable response and never interprets returned JSON as HTML/tools.
   const bytes = JSON.stringify(value);
   if (!bytes || new TextEncoder().encode(bytes).length > (selected.kind === "publicationChecks" ? 1024 : selected.kind === "publication" ? 520 : 300) * 1024) throw unavailable();
-  if (selected.kind === "publicationWorkflow") {
+  if (selected.kind === "issueTask") {
+    const v = object(value, ["kind", "task"]); if (v.kind !== "issueTask") throw unavailable();
+    const task = parseIssueTaskResult(v.task, selected.project, selected.original);
+    if (task.revision !== selected.revision) throw unavailable();
+  } else if (selected.kind === "issueTasks") {
+    const v = object(value, ["kind", "project", "page"]), p = object(v.page, ["tasks", "after", "upperBound", "hasMore"]);
+    if (v.kind !== "issueTasks" || v.project !== selected.project || !cursor(p.after, selected.project, true) || !cursor(p.upperBound, selected.project, true)
+      || typeof p.hasMore !== "boolean" || !Array.isArray(p.tasks) || p.tasks.length > selected.limit || (selected.upperBound !== null && p.upperBound !== selected.upperBound)) throw unavailable();
+    const tasks = p.tasks.map(raw => { if (!raw || typeof raw !== "object" || !uuid(raw.original)) throw unavailable(); return parseIssueTaskResult(raw, selected.project, raw.original); });
+    const keys = tasks.map(t => `project.github.issue-task.v1.${selected.project}.${t.original}`);
+    if (new Set(keys).size !== keys.length || keys.some((key, i) => (i > 0 && key <= keys[i - 1]!) || (selected.after !== null && key <= selected.after) || p.upperBound === null || key > (p.upperBound as string))
+      || p.after !== (keys.at(-1) ?? null) || (p.hasMore && (keys.length === 0 || p.after === p.upperBound))) throw unavailable();
+  } else if (selected.kind === "publicationWorkflow") {
     const v = object(value, ["kind", "outcome"]); if (v.kind !== "publicationWorkflow") throw unavailable();
     const saved = parsePublicationOutcome(v.outcome, selected.project, selected.original);
     if (saved.revision !== selected.revision) throw unavailable();

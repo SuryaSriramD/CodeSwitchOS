@@ -1238,6 +1238,95 @@ fn original_issue_task_preallocates_one_copy_and_cold_evidence_cannot_rematerial
                 serde_json::to_value(prepared).unwrap()
             );
             assert_eq!(f.counts(), after);
+            use super::super::history::{HistoryRequest, HistoryValue};
+            let exact = HistoryRequest::IssueTask {
+                project: source.project(),
+                original,
+                revision: 1,
+            };
+            let page_request = HistoryRequest::IssueTasks {
+                project: source.project(),
+                after: None,
+                upper_bound: None,
+                limit: 8,
+            };
+            let HistoryValue::IssueTask { task: saved } = f
+                .service
+                .publish_external_history(&restarted, &exact, |v| v)
+                .unwrap()
+            else {
+                panic!("exact issue task record")
+            };
+            assert_eq!(saved.phase, IssueTaskPhase::CopyIntent);
+            assert_eq!(saved.copy_id, pending.copy_id);
+            let HistoryValue::IssueTasks { page, .. } = f
+                .service
+                .publish_external_history(&restarted, &page_request, |v| v)
+                .unwrap()
+            else {
+                panic!("issue task catalogue")
+            };
+            assert_eq!(page.tasks.len(), 1);
+            assert_eq!(page.tasks[0].original, original);
+            assert_eq!(page.tasks[0].phase, IssueTaskPhase::Prepared);
+            assert!(!page.has_more);
+            let next = HistoryRequest::IssueTasks {
+                project: source.project(),
+                after: page.after.clone(),
+                upper_bound: page.upper_bound,
+                limit: 8,
+            };
+            let HistoryValue::IssueTasks { page, .. } = f
+                .service
+                .publish_external_history(&restarted, &next, |v| v)
+                .unwrap()
+            else {
+                panic!("next issue page")
+            };
+            assert!(page.tasks.is_empty());
+            for request in [
+                HistoryRequest::IssueTask {
+                    project: source.project(),
+                    original,
+                    revision: 3,
+                },
+                HistoryRequest::IssueTasks {
+                    project: source.project(),
+                    after: Some("foreign-prefix".into()),
+                    upper_bound: None,
+                    limit: 8,
+                },
+            ] {
+                assert!(f
+                    .service
+                    .publish_external_history(&restarted, &request, |v| v)
+                    .is_err());
+            }
+            assert_eq!(f.counts(), after);
+            // Damage only this disposable fixture. An intact public task row
+            // must not hide its missing original private witness.
+            let private = format!(
+                "execution-continuity:footprint:v1:{:x}",
+                Sha256::digest(format!("github-issue-task:v1:{original}:record:1").as_bytes())
+            );
+            let sql = f.sql();
+            sql.pragma_update(None, "foreign_keys", false).unwrap();
+            assert_eq!(
+                sql.execute("DELETE FROM commands WHERE command_id=?1", [private])
+                    .unwrap(),
+                1
+            );
+            drop(sql);
+            let damaged = f.counts();
+            assert!(f
+                .service
+                .publish_external_history(&restarted, &exact, |v| v)
+                .is_err());
+            assert!(f
+                .service
+                .publish_external_history(&restarted, &page_request, |v| v)
+                .is_err());
+            assert_eq!(f.counts(), damaged);
         } else {
             assert!(task.materialize(&parent).is_err());
             assert!(!parent.exists());
