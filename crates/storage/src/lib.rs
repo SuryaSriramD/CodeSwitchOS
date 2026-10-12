@@ -142,6 +142,9 @@ pub const DIRECT_CHAT_JOURNAL_ACTIVATED_FORMAT: i64 = 3;
 /// Bit N means this binary recognizes format N. Recognition alone does not
 /// assert that native ordinary-chat consumers support production activation.
 pub const SUPPORTED_DIRECT_CHAT_JOURNAL_FORMATS: u64 = (1 << 2) | (1 << 3);
+/// Bit N declares the actual native admission format reader. Format 2 requires
+/// its protected first memory-control activation; the bit grants no execution.
+pub const SUPPORTED_CONVERSATION_ADMISSION_FORMATS: u64 = (1 << 1) | (1 << 2);
 const MAX_PAGE_SIZE: usize = 1_000;
 const MAX_COMMIT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_DEPENDENT_PROJECTIONS: usize = 64;
@@ -1107,7 +1110,9 @@ fn verify_schema(connection: &Connection, key: &[u8; 32]) -> Result<()> {
                     |row| row.get(0),
                 )
                 .optional()?;
-            if version != Some(1) {
+            if format == "conversation_admission" && found >= 9 {
+                namespace_initialization::memory_activation::verify(connection, key)?;
+            } else if version != Some(1) {
                 return Err(Error::IntegrityFailed);
             }
         }

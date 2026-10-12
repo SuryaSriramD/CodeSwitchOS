@@ -2,6 +2,7 @@
 //! create an evaluated candidate, promoted context, or provider permission.
 use super::*;
 use serde_json::json;
+const KEY: [u8; 32] = [204; 32];
 struct Fixture {
     _directory: tempfile::TempDir,
     store: Store,
@@ -10,7 +11,7 @@ struct Fixture {
 impl Fixture {
     fn new() -> Self {
         let directory = tempfile::tempdir().unwrap();
-        let store = Store::open(directory.path().join("state.db"), &[204; 32]).unwrap();
+        let store = Store::open(directory.path().join("projects.db"), &KEY).unwrap();
         let project = Uuid::new_v4();
         let proposal = Uuid::new_v4();
         let candidate = NativeMemoryCandidate {
@@ -198,6 +199,15 @@ impl Fixture {
             .store
             .initialize_learning_memory_control_with_dispatch(&gate, &mut owner, &self.record)
             .is_err());
+        drop(gate);
+        self.warm(NativeNamespaceSelection::LearningProposal {
+            project: self.record.project,
+            proposal: self.record.proposal,
+        });
+        self.warm(NativeNamespaceSelection::LearningEvaluation {
+            project: self.record.project,
+        });
+        self.warm(selection(self.record.project, self.record.proposal));
     }
     fn next(
         &self,
@@ -371,4 +381,196 @@ fn immutable_control_version_cannot_be_replaced_or_rolled_back_across_candidate_
             1
         )
         .is_err());
+}
+
+#[test]
+fn first_control_activates_old_reader_refusal_and_missing_original_or_downgrade_is_rejected() {
+    for damage in 0..3 {
+        let f = Fixture::new();
+        let gate = f.store.dispatch_guard().unwrap();
+        assert!(!f
+            .store
+            .learning_memory_controls_activated_with_dispatch(&gate)
+            .unwrap());
+        drop(gate);
+        f.initialize();
+        let gate = f.store.dispatch_guard().unwrap();
+        assert!(f
+            .store
+            .learning_memory_controls_activated_with_dispatch(&gate)
+            .unwrap());
+        let c = f.store.lock().unwrap();
+        assert_eq!(
+            c.query_row(
+                "SELECT version FROM storage_format_versions WHERE format='conversation_admission'",
+                [],
+                |r| r.get::<_, i64>(0)
+            )
+            .unwrap(),
+            2
+        );
+        crate::verify_schema(&c, &KEY).unwrap();
+        match damage {
+            0 => {
+                c.execute("UPDATE storage_format_versions SET version=1 WHERE format='conversation_admission'", []).unwrap();
+            }
+            1 => {
+                c.execute("DELETE FROM projections WHERE projection_key='learning.memory.controls-activation.v1'", []).unwrap();
+            }
+            _ => {
+                c.pragma_update(None, "foreign_keys", "OFF").unwrap();
+                c.execute("DELETE FROM commands WHERE command_id='learning-memory-controls:v1:activation'", []).unwrap();
+            }
+        }
+        assert!(crate::verify_schema(&c, &KEY).is_err());
+    }
+}
+#[test]
+fn unsupported_memory_marker_or_generic_activation_write_cannot_activate() {
+    let f = Fixture::new();
+    assert!(f
+        .store
+        .commit_with_inventory(
+            "learning.memory.controls-activation.v1",
+            0,
+            "learning-memory-controls:v1:activation",
+            &serde_json::json!({"format":1}),
+            &[],
+            &[],
+            &[],
+            &CommitInventory {
+                primary: app(),
+                command: app(),
+                companions: Default::default(),
+                events: vec![]
+            }
+        )
+        .is_err());
+    let c = f.store.lock().unwrap();
+    c.execute(
+        "UPDATE storage_format_versions SET version=2 WHERE format='conversation_admission'",
+        [],
+    )
+    .unwrap();
+    assert!(crate::verify_schema(&c, &KEY).is_err());
+}
+
+#[test]
+fn first_memory_activation_crashes_are_atomic_and_lost_reply_recovers_only_original() {
+    for failure in [
+        "firstProjection",
+        "secondProjection",
+        "beforeCommit",
+        "committed",
+    ] {
+        let f = Fixture::new();
+        let mut run = f.census();
+        let before = f.counts();
+        let gate = f.store.dispatch_guard().unwrap();
+        f.store
+            .validate_learning_memory_sources(&gate, &f.record)
+            .unwrap();
+        let mut projections = 0;
+        let result = f.store.initialize_native_namespace(
+            &gate,
+            &mut run,
+            &serde_json::to_value(&f.record).unwrap(),
+            &f.record.guards,
+            &mut |boundary| {
+                use crate::observation::CommitBoundary;
+                if boundary == CommitBoundary::ProjectionStaged {
+                    projections += 1;
+                }
+                let fail = match failure {
+                    "firstProjection" => projections == 1,
+                    "secondProjection" => projections == 2,
+                    "beforeCommit" => boundary == CommitBoundary::BeforeCommit,
+                    "committed" => boundary == CommitBoundary::Committed,
+                    _ => unreachable!(),
+                };
+                if fail {
+                    Err(Error::InvalidInput)
+                } else {
+                    Ok(())
+                }
+            },
+        );
+        assert!(result.is_err());
+        assert!(f
+            .store
+            .initialize_learning_memory_control_with_dispatch(&gate, &mut run, &f.record)
+            .is_err());
+        let original = f
+            .store
+            .read_learning_memory_control_original_with_dispatch(
+                &gate,
+                f.record.project,
+                f.record.proposal,
+                f.record.original,
+            )
+            .unwrap();
+        if failure == "committed" {
+            assert_eq!(original, Some(f.record.clone()));
+            assert!(f
+                .store
+                .learning_memory_controls_activated_with_dispatch(&gate)
+                .unwrap());
+            assert!(f.counts().0 > before.0);
+        } else {
+            assert!(original.is_none());
+            assert!(!f
+                .store
+                .learning_memory_controls_activated_with_dispatch(&gate)
+                .unwrap());
+            assert_eq!(f.counts(), before);
+        }
+        let counts = f.counts();
+        assert_eq!(
+            f.store
+                .read_learning_memory_control_original_with_dispatch(
+                    &gate,
+                    f.record.project,
+                    f.record.proposal,
+                    f.record.original
+                )
+                .unwrap(),
+            original
+        );
+        assert_eq!(f.counts(), counts);
+    }
+}
+
+#[test]
+fn activated_memory_format_is_verified_in_the_actual_keyed_upgrade_package() {
+    let f = Fixture::new();
+    let blobs = crate::BlobStore::open(f._directory.path().join("blobs"), &KEY).unwrap();
+    assert_eq!(blobs.put(b"metadata fixture").unwrap(), f.record.metadata);
+    f.initialize();
+    let lock = crate::RetainedApplicationLock::acquire(f._directory.path()).unwrap();
+    let output = tempfile::tempdir().unwrap();
+    let destination =
+        crate::BackupDestination::open_existing_parent(output.path().join("package")).unwrap();
+    let gate = f.store.dispatch_guard().unwrap();
+    let mut owner = f
+        .store
+        .prepare_upgrade_backup(
+            &gate,
+            crate::UpgradeBackupLocks {
+                base: &lock,
+                selected: None,
+            },
+            Uuid::new_v4(),
+            &destination,
+            crate::BackupOptions::default(),
+            || Ok(()),
+        )
+        .unwrap();
+    let verified = owner.create_verified().unwrap();
+    assert_eq!(verified.conversation_admission_format(), Some(2));
+    assert!(!verified.summary().execution_available);
+    verified.revalidate_with_dispatch(&f.store, &gate).unwrap();
+    assert_eq!(
+        crate::SUPPORTED_CONVERSATION_ADMISSION_FORMATS,
+        (1 << 1) | (1 << 2)
+    );
 }
