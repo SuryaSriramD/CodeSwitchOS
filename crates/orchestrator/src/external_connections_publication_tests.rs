@@ -171,6 +171,10 @@ fn absent_private_original_issue_or_publication_witness_never_returns_saved_prev
         let sql = rusqlite::Connection::open(f.directory.path().join("state.db")).unwrap();
         sql.pragma_update(None, "key", format!("x'{}'", "5b".repeat(32)))
             .unwrap();
+        // Deliberately damage only this fixture's original private witness.
+        // Normal Store writes keep foreign keys enabled; the expected result
+        // remains refusal with zero replacement commands or redispatch.
+        sql.pragma_update(None, "foreign_keys", false).unwrap();
         assert_eq!(
             sql.execute("DELETE FROM commands WHERE command_id=?1", [private])
                 .unwrap(),
