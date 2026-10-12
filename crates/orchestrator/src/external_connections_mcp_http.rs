@@ -24,20 +24,22 @@ impl reqwest::dns::Resolve for NoDns {
         Box::pin(async { Err(std::io::Error::other("Unqualified MCP route").into()) })
     }
 }
-fn client(peer: SocketAddr) -> std::result::Result<reqwest::Client, BrokerFailure> {
-    if peer.port() != 443 || !codeswitch_runner::release_dns::public_address(peer.ip()) {
-        return Err(BrokerFailure::Qualification);
-    }
+fn tls_configuration() -> std::result::Result<rustls::ClientConfig, BrokerFailure> {
     let roots = rustls::RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-    let tls = rustls::ClientConfig::builder_with_provider(Arc::new(
+    Ok(rustls::ClientConfig::builder_with_provider(Arc::new(
         rustls::crypto::ring::default_provider(),
     ))
     .with_safe_default_protocol_versions()
     .map_err(|_| BrokerFailure::Qualification)?
     .with_root_certificates(roots)
-    .with_no_client_auth();
+    .with_no_client_auth())
+}
+fn client(peer: SocketAddr) -> std::result::Result<reqwest::Client, BrokerFailure> {
+    if peer.port() != 443 || !codeswitch_runner::release_dns::public_address(peer.ip()) {
+        return Err(BrokerFailure::Qualification);
+    }
     reqwest::Client::builder()
-        .tls_backend_preconfigured(tls)
+        .tls_backend_preconfigured(tls_configuration()?)
         .https_only(true)
         .http1_only()
         .no_proxy()
@@ -690,6 +692,7 @@ mod tests {
                 // Parser fixture only: no production endpoint, vault, broker,
                 // activation proof or native dispatch capability is constructed.
                 let client = reqwest::Client::builder()
+                    .tls_backend_preconfigured(tls_configuration().unwrap())
                     .no_proxy()
                     .timeout(Duration::from_secs(2))
                     .build()
