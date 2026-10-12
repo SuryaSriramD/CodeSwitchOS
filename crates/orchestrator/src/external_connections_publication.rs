@@ -11,7 +11,8 @@ use codeswitch_storage::{
     CommitInventory, DispatchGuard, InventoryAttribution, InventoryOwnership, ProjectionGuard,
 };
 use codeswitch_workspace::source_control::{
-    GitLaunchObservation, NativeGitRead, NativePublicationCapture, PublicationSnapshot,
+    GitLaunchObservation, NativeGitRead, NativePublicationCapture, PublicationGitDataManifest,
+    PublicationSnapshot,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -90,6 +91,8 @@ pub struct PublicationPreview {
     pub title: String,
     pub body: String,
     pub content_digest: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub git_data: Option<PublicationGitDataManifest>,
 }
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -192,6 +195,7 @@ impl NativePublicationAllocation {
         let capture = NativeGitRead
             .capture_publication(&repository, &request.base_commit)
             .map_err(persistence)?;
+        let git_data = capture.materialize_git_data().map_err(persistence)?;
         if service.verify_working_copy_process_free(core, &selected.binding)? != selected.root
             || launches.finish().is_none()
         {
@@ -229,6 +233,7 @@ impl NativePublicationAllocation {
             title: request.title.clone(),
             body: request.body.clone(),
             content_digest: String::new(),
+            git_data: Some(git_data.manifest().clone()),
         };
         preview.content_digest = content_digest(&preview)?;
         let record = Record {

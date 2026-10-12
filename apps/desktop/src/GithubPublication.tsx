@@ -4,12 +4,21 @@ import type { CoordinatorApi, GithubPublicationPreview } from "@codeswitchos/sha
 import { publicationOwner } from "./github-publication-owner";
 import { sourceControlOwner } from "./source-control-owner";
 import { historyOwner } from "./external-history-owner";
+function commitTime(timestamp: number, offset: number) {
+  const local = new Date((timestamp + offset * 60) * 1000).toISOString().replace(/\.000Z$/, "");
+  const absolute = Math.abs(offset);
+  return `${local}${offset < 0 ? "-" : "+"}${String(Math.floor(absolute / 60)).padStart(2, "0")}:${String(absolute % 60).padStart(2, "0")}`;
+}
 export function PublicationPreview({ preview }: { preview: GithubPublicationPreview }) {
   const binaries = preview.snapshot.files.filter(file => file.binaryContentOmitted);
   return <section aria-label="Saved local publication preview"><h4>{preview.title}</h4>
     <p>{preview.owner}/{preview.repository} · issue #{preview.issueNumber}</p>
     <p>This is a saved local review. Publishing still requires an isolated implementation, recorded checks and review, exact publication approval, GitHub write consent and a qualified release.</p>
     <dl><dt>Workflow</dt><dd>{preview.original}</dd><dt>Working copy</dt><dd>{preview.workingCopy.workingCopyId}</dd><dt>Commit</dt><dd>{preview.snapshot.commit}</dd><dt>Base commit</dt><dd>{preview.snapshot.baseCommit}</dd><dt>Proposed branches</dt><dd>{preview.headBranch} → {preview.baseBranch}</dd><dt>Preview digest</dt><dd>{preview.contentDigest}</dd></dl>
+    {preview.gitData ? <details><summary>Exact commit metadata ({preview.gitData.commits.length} commits)</summary>
+      <p>{preview.gitData.blobCount} file objects and {preview.gitData.treeCount} directory objects; {preview.gitData.objectBytes} bytes. Object manifest: {preview.gitData.digest}</p>
+      <ol>{preview.gitData.commits.map(commit => <li key={commit.oid}><p>{commit.oid}</p><pre>{commit.message}</pre><p>Author: {commit.author.name} &lt;{commit.author.email}&gt;; {commitTime(commit.author.timestamp, commit.author.offsetMinutes)}.</p><p>Committer: {commit.committer.name} &lt;{commit.committer.email}&gt;; {commitTime(commit.committer.timestamp, commit.committer.offsetMinutes)}.</p><p>Parent: {commit.parents[0]}</p></li>)}</ol>
+    </details> : <p>This older preview has no exact Git object manifest. A new review is required before publication.</p>}
     <pre>{preview.body}</pre><details><summary>Captured patch ({preview.snapshot.files.length} files)</summary><pre>{preview.snapshot.patch}</pre></details>
     {binaries.length > 0 && <p>Binary content is omitted from the text preview: {binaries.map(file => file.path).join(", ")}. Exact old and new blob identities are retained.</p>}
     <details><summary>Captured file identities and issue provenance</summary><p>Recorded issue action: {preview.issueAction}</p><p>Issue evidence digest: {preview.issueEvidenceDigest}</p><pre>{JSON.stringify(preview.snapshot.files, null, 2)}</pre></details>

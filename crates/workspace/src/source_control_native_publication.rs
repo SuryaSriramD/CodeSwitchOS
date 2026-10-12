@@ -2,6 +2,12 @@
 //! credential helper, repository mutation or network is reachable here.
 use super::*;
 use serde::{Deserialize, Serialize};
+#[path = "source_control_native_publication_git_data.rs"]
+mod git_data;
+pub use git_data::{
+    NativePublicationGitData, PublicationGitCommit, PublicationGitDataManifest,
+    PublicationGitIdentity, PublicationGitObject, PublicationGitTreeEntry,
+};
 const MAX_COMMIT_CHANGES: usize = 128;
 const MAX_PATCH_BYTES: usize = 256 * 1024;
 const MAX_BLOB_OBJECT: usize = 1024 * 1024;

@@ -14,7 +14,11 @@ mod metadata;
 mod history;
 #[path = "source_control_native_publication.rs"]
 mod publication;
-pub use publication::{NativePublicationCapture, PublicationFile, PublicationSnapshot};
+pub use publication::{
+    NativePublicationCapture, NativePublicationGitData, PublicationFile, PublicationGitCommit,
+    PublicationGitDataManifest, PublicationGitIdentity, PublicationGitObject,
+    PublicationGitTreeEntry, PublicationSnapshot,
+};
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct NativeGitRead;
