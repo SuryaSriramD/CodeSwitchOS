@@ -1,0 +1,65 @@
+[
+  {
+    "name": "editor-browser",
+    "command": [
+      "pnpm",
+      "test:editor-browser"
+    ],
+    "scope": "Source browser extension fixtures; installed Tauri assets are separate",
+    "status": "passed",
+    "startedAt": "2026-10-12T10:53:47.729Z",
+    "finishedAt": "2026-10-12T10:57:04.544Z",
+    "recordedAt": "2026-10-12T10:57:04.544Z",
+    "durationMs": 196813,
+    "exitCode": 0,
+    "signal": null,
+    "interrupted": false,
+    "hostBefore": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        5.8095703125,
+        4.57421875,
+        4.275390625
+      ],
+      "freeMemoryBytes": 652001280,
+      "totalMemoryBytes": 25769803776
+    },
+    "hostAfter": {
+      "platform": "darwin",
+      "architecture": "arm64",
+      "osRelease": "27.0.0",
+      "loadAverage": [
+        2.9169921875,
+        3.56591796875,
+        3.89013671875
+      ],
+      "freeMemoryBytes": 1734492160,
+      "totalMemoryBytes": 25769803776
+    },
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261008/integrated-browser-attempt23/editor-browser.log",
+        "sha256": "6cc965c63ec10a5bd5d0f6e8870dbc8fc067b0a35bedd283b05a9d734a7189ec"
+      }
+    ]
+  },
+  {
+    "name": "Source identity remained unchanged",
+    "scope": "Source files, Git identity, dependency locks and observed toolchain across this run",
+    "status": "passed",
+    "method": "Compare release-evidence schema-2 snapshots before, after each command and at completion",
+    "recordedAt": "2026-10-12T10:58:23.670Z",
+    "evidence": [
+      {
+        "path": "docs/verification/product-completion-20261008/integrated-browser-attempt23/source-before.json",
+        "sha256": "46d3731343e50961cbfb41eac0e1c2ea2cf6b4ffc8276684b38446a0667555d3"
+      },
+      {
+        "path": "docs/verification/product-completion-20261008/integrated-browser-attempt23/source-after.json",
+        "sha256": "1dc2dc84fac717419293e501e9c18ceaa15ac1d031f4c1ae45c900502b39eb87"
+      }
+    ]
+  }
+]
