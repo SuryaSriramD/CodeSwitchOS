@@ -4,7 +4,9 @@ use crate::{service::CoordinatorService, Actor, Error, Result};
 use codeswitch_providers::{
     AuthenticationState, ConnectionAuthMode, ConnectionObservation, ProviderKind,
 };
-use codeswitch_storage::{redact_text, NewEvent};
+use codeswitch_storage::{
+    redact_text, CommitInventory, InventoryAttribution, InventoryOwnership, NewEvent,
+};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
@@ -247,12 +249,15 @@ impl CoordinatorService {
         })
         .map_err(persistence)?;
         let events = [NewEvent::new(EVENTS_SCOPE, kind, payload)];
-        if let Err(error) = self.store.commit(
+        if let Err(error) = self.store.commit_with_inventory(
             KEY,
             command.expected_revision,
             &command.command_id,
             &receipt,
             &events,
+            &[],
+            &[],
+            &connection_inventory(),
         ) {
             if let Some(previous) = self.connection_receipt(command)? {
                 return Ok(previous);
@@ -266,20 +271,87 @@ impl CoordinatorService {
         &self,
         command: &ConnectionCommand,
     ) -> Result<Option<ConnectionRegistry>> {
-        let Some(value) = self
+        let gate = self.store.dispatch_guard().map_err(persistence)?;
+        let budget = self
             .store
-            .load_command_projection(KEY, &command.command_id)
+            .evidence_read_budget(&gate)
+            .map_err(persistence)?;
+        let Some(original) = self
+            .store
+            .load_command_evidence(KEY, &command.command_id)
             .map_err(persistence)?
         else {
             return Ok(None);
         };
-        let receipt: Receipt = serde_json::from_value(value).map_err(persistence)?;
+        let receipt: Receipt =
+            serde_json::from_value(original.projection.clone()).map_err(persistence)?;
         if receipt.digest != command_digest(command)? {
             return Err(Error::InvalidInput(
                 "Command identity was already used for a different request".into(),
             ));
         }
+        if command.expected_revision.checked_add(1) != Some(original.result.revision)
+            || receipt.registry.revision != original.result.revision
+            || original.events.len() != 1
+            || original.events[0].project_id != EVENTS_SCOPE
+        {
+            return Err(Error::Persistence(
+                "Connection original receipt is inconsistent".into(),
+            ));
+        }
+        let events: Vec<_> = original
+            .events
+            .into_iter()
+            .map(|event| NewEvent {
+                project_id: event.project_id,
+                kind: event.kind,
+                payload: event.payload,
+            })
+            .collect();
+        // Exact historical recipes only. A later public head does not change
+        // the original ownership recipe, and neither path can publish a write.
+        if let Err(error) = self.store.observe_inventoried_commit_with_dispatch(
+            &gate,
+            KEY,
+            command.expected_revision,
+            &command.command_id,
+            &original.projection,
+            &events,
+            &[],
+            &connection_inventory(),
+        ) {
+            self.store
+                .observe_guarded_commit_with_dispatch(
+                    &gate,
+                    KEY,
+                    command.expected_revision,
+                    &command.command_id,
+                    &original.projection,
+                    &events,
+                    &[],
+                )
+                .map_err(|_| persistence(error))?;
+        }
+        budget.check().map_err(persistence)?;
         Ok(Some(receipt.registry))
+    }
+}
+
+// Provider bindings and their redacted account events are application data.
+// This attribution neither enrolls a project nor authorizes deletion or input.
+fn connection_inventory() -> CommitInventory {
+    let application = InventoryAttribution {
+        ownership: InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        resources: vec![],
+    };
+    CommitInventory {
+        primary: application.clone(),
+        command: application.clone(),
+        events: vec![application],
+        companions: Default::default(),
     }
 }
 
@@ -321,3 +393,7 @@ fn validate_request(command: &ConnectionCommand) -> Result<()> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "connections_ownership_tests.rs"]
+mod ownership_tests;
