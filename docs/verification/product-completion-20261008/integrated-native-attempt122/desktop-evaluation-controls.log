@@ -1,0 +1,672 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::store_fixture::evaluation_controls_joined_tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+Private runner staged: f00f4aa2e713c172a485f615a76ef2a71d5c55df6bdae2d6222693950bb5f5be
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-16726752692062336255.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-4370845639325440763.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-10994097861325113331.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-15624163971599446606.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-16024446591741559404.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-10599136453968471734.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-17178802404236219292.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-15425591805428462882.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-7799786509758612771.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-10766611965030263110.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-3183063326960658287.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-16469055492970295621.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-12477363564340105072.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-13917154519172929893.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-16032528643589095469.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-7213413914456490384.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-5267409616917405635.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-9399740818728573019.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-16992808454851971368.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-2063668020579764915.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-7405586965703979006.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-9440611486718268865.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-11138325351797096604.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-16303660457215189321.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-2488075458202101594.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-2824536979942352339.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-5329674906672860671.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-13376328837515804123.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-12336371851512795314.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-15248578931986809778.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-15928115792591942922.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-5301165160151753750.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-13327785239175336946.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: reached the recursion limit while instantiating `PreparedCommit::<'_>::apply::<{closure@execution_receipts.rs:962:25}>`
+    --> crates/storage/src/execution_receipts.rs:1020:12
+     |
+1020 |         if write.apply(tx, key, observer)?.duplicate {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+note: `commit_engine::PreparedCommit::<'a>::apply` defined here
+    --> crates/storage/src/commit_engine.rs:280:5
+     |
+ 280 | /     pub(super) fn apply(
+ 281 | |         &self,
+ 282 | |         transaction: &rusqlite::Transaction<'_>,
+ 283 | |         key_material: &[u8; 32],
+ 284 | |         observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+ 285 | |     ) -> Result<CommitResult> {
+     | |_____________________________^
+     = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d05a9fc3b5b5e213.long-type-7949138047986508808.txt'
+     = note: consider using `--verbose` to print the full type name to the console
+
+error: could not compile `codeswitch-storage` (lib) due to 34 previous errors

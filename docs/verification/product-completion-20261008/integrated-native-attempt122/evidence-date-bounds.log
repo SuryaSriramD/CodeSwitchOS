@@ -1,0 +1,169 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "evidence_search_dates::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+error[E0425]: cannot find type `CommitBoundary` in this scope
+   --> crates/storage/src/canonical_chat_evidence_tests.rs:80:35
+    |
+ 80 |         observer: &mut impl FnMut(CommitBoundary) -> Result<()>,
+    |                                   ^^^^^^^^^^^^^^ not found in this scope
+    |
+note: found an item that was configured out
+   --> crates/storage/src/lib.rs:106:22
+    |
+105 | #[cfg(feature = "fault-injection")]
+    |       --------------------------- the item is gated behind the `fault-injection` feature
+106 | pub use observation::CommitBoundary;
+    |                      ^^^^^^^^^^^^^^
+help: consider importing this enum
+    |
+  4 + use crate::observation::CommitBoundary;
+    |
+
+error[E0433]: cannot find type `CommitBoundary` in this scope
+   --> crates/storage/src/canonical_chat_evidence_tests.rs:141:10
+    |
+141 |         (CommitBoundary::EventStaged, 1),
+    |          ^^^^^^^^^^^^^^ use of undeclared type `CommitBoundary`
+    |
+note: found an item that was configured out
+   --> crates/storage/src/lib.rs:106:22
+    |
+105 | #[cfg(feature = "fault-injection")]
+    |       --------------------------- the item is gated behind the `fault-injection` feature
+106 | pub use observation::CommitBoundary;
+    |                      ^^^^^^^^^^^^^^
+help: consider importing this enum
+    |
+  4 + use crate::observation::CommitBoundary;
+    |
+
+error[E0433]: cannot find type `CommitBoundary` in this scope
+   --> crates/storage/src/canonical_chat_evidence_tests.rs:142:10
+    |
+142 |         (CommitBoundary::ProjectionStaged, 1),
+    |          ^^^^^^^^^^^^^^ use of undeclared type `CommitBoundary`
+    |
+note: found an item that was configured out
+   --> crates/storage/src/lib.rs:106:22
+    |
+105 | #[cfg(feature = "fault-injection")]
+    |       --------------------------- the item is gated behind the `fault-injection` feature
+106 | pub use observation::CommitBoundary;
+    |                      ^^^^^^^^^^^^^^
+help: consider importing this enum
+    |
+  4 + use crate::observation::CommitBoundary;
+    |
+
+error[E0433]: cannot find type `CommitBoundary` in this scope
+   --> crates/storage/src/canonical_chat_evidence_tests.rs:143:10
+    |
+143 |         (CommitBoundary::ProjectionStaged, 2),
+    |          ^^^^^^^^^^^^^^ use of undeclared type `CommitBoundary`
+    |
+note: found an item that was configured out
+   --> crates/storage/src/lib.rs:106:22
+    |
+105 | #[cfg(feature = "fault-injection")]
+    |       --------------------------- the item is gated behind the `fault-injection` feature
+106 | pub use observation::CommitBoundary;
+    |                      ^^^^^^^^^^^^^^
+help: consider importing this enum
+    |
+  4 + use crate::observation::CommitBoundary;
+    |
+
+error[E0433]: cannot find type `CommitBoundary` in this scope
+   --> crates/storage/src/canonical_chat_evidence_tests.rs:144:10
+    |
+144 |         (CommitBoundary::BeforeCommit, 1),
+    |          ^^^^^^^^^^^^^^ use of undeclared type `CommitBoundary`
+    |
+note: found an item that was configured out
+   --> crates/storage/src/lib.rs:106:22
+    |
+105 | #[cfg(feature = "fault-injection")]
+    |       --------------------------- the item is gated behind the `fault-injection` feature
+106 | pub use observation::CommitBoundary;
+    |                      ^^^^^^^^^^^^^^
+help: consider importing this enum
+    |
+  4 + use crate::observation::CommitBoundary;
+    |
+
+error[E0433]: cannot find type `CommitBoundary` in this scope
+   --> crates/storage/src/canonical_chat_evidence_tests.rs:145:10
+    |
+145 |         (CommitBoundary::Committed, 1),
+    |          ^^^^^^^^^^^^^^ use of undeclared type `CommitBoundary`
+    |
+note: found an item that was configured out
+   --> crates/storage/src/lib.rs:106:22
+    |
+105 | #[cfg(feature = "fault-injection")]
+    |       --------------------------- the item is gated behind the `fault-injection` feature
+106 | pub use observation::CommitBoundary;
+    |                      ^^^^^^^^^^^^^^
+help: consider importing this enum
+    |
+  4 + use crate::observation::CommitBoundary;
+    |
+
+error[E0433]: cannot find type `CommitBoundary` in this scope
+   --> crates/storage/src/canonical_chat_evidence_tests.rs:162:22
+    |
+162 |         if target == CommitBoundary::Committed {
+    |                      ^^^^^^^^^^^^^^ use of undeclared type `CommitBoundary`
+    |
+note: found an item that was configured out
+   --> crates/storage/src/lib.rs:106:22
+    |
+105 | #[cfg(feature = "fault-injection")]
+    |       --------------------------- the item is gated behind the `fault-injection` feature
+106 | pub use observation::CommitBoundary;
+    |                      ^^^^^^^^^^^^^^
+help: consider importing this enum
+    |
+  4 + use crate::observation::CommitBoundary;
+    |
+
+error[E0433]: cannot find type `CommitBoundary` in this scope
+   --> crates/storage/src/canonical_chat_evidence_tests.rs:170:49
+    |
+170 |         assert_eq!(receipt.duplicate, target == CommitBoundary::Committed);
+    |                                                 ^^^^^^^^^^^^^^ use of undeclared type `CommitBoundary`
+    |
+note: found an item that was configured out
+   --> crates/storage/src/lib.rs:106:22
+    |
+105 | #[cfg(feature = "fault-injection")]
+    |       --------------------------- the item is gated behind the `fault-injection` feature
+106 | pub use observation::CommitBoundary;
+    |                      ^^^^^^^^^^^^^^
+help: consider importing this enum
+    |
+  4 + use crate::observation::CommitBoundary;
+    |
+
+Some errors have detailed explanations: E0425, E0433.
+For more information about an error, try `rustc --explain E0425`.
+error: could not compile `codeswitch-storage` (lib test) due to 8 previous errors

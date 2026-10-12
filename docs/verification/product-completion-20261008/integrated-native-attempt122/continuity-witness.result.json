@@ -1,0 +1,29 @@
+{
+  "name": "continuity-witness",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "exact_command_witness_lookup_does_not_confuse_an_older_mutable_head_with_new_original",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:16:59.771Z",
+  "finishedAt": "2026-10-12T16:17:10.268Z",
+  "durationMs": 10496,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "733606da9dfbc8f96836f3307e78ce45de1148f4b8d5dd0fefa0a70eef9f19f6",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

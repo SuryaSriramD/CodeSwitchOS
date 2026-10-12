@@ -1,0 +1,29 @@
+{
+  "name": "desktop-output-parser",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::output::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:18:20.853Z",
+  "finishedAt": "2026-10-12T16:18:35.316Z",
+  "durationMs": 14462,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "3012ddb3d30119b144fd58ab528f4394bff70783f4579060a4893c9c13680961",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

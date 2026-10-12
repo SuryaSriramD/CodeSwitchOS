@@ -1,0 +1,30 @@
+{
+  "name": "plan-inventory",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "plans",
+    "inventory::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:23:24.590Z",
+  "finishedAt": "2026-10-12T16:23:40.620Z",
+  "durationMs": 16029,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "9502d9c8d9c9ff1c6fd5cbf3e3e492cc493b0ca765368d55a3773246fafcdda4",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

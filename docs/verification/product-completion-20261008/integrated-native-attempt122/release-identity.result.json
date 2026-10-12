@@ -1,0 +1,29 @@
+{
+  "name": "release-identity",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "release_update::installed_identity_resource::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:23:08.495Z",
+  "finishedAt": "2026-10-12T16:23:24.586Z",
+  "durationMs": 16091,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "92dd9e0a905a5e26cc29bc67c4978b9ff54a0d0c1090814a43f9dd38c8e588f1",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

@@ -1,0 +1,29 @@
+{
+  "name": "codex-stop",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::tests::codex_stop_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:21:05.102Z",
+  "finishedAt": "2026-10-12T16:21:19.901Z",
+  "durationMs": 14798,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "2d356deec327d1a1c13b0bf8c931812a0de279ec850e6db5ddb6e1441732232a",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

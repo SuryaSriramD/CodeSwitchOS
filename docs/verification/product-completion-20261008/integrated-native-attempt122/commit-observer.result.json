@@ -1,0 +1,29 @@
+{
+  "name": "commit-observer",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "observer_compatibility_and_post_commit_errors_preserve_durable_receipts",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:17:10.274Z",
+  "finishedAt": "2026-10-12T16:17:19.618Z",
+  "durationMs": 9344,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "7d39a108afe876e522615a045d91e90d41dc6003442ec3580dd40f3f8253c234",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

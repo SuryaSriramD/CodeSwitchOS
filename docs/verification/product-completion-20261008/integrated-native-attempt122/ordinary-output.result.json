@@ -1,0 +1,29 @@
+{
+  "name": "ordinary-output",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::append::send_origin::startup::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:21:19.905Z",
+  "finishedAt": "2026-10-12T16:21:35.765Z",
+  "durationMs": 15860,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "2a4dc5a0c5db3a88be80077b2224e9d4b006b02699059ce2dee33e8c19f07acc",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

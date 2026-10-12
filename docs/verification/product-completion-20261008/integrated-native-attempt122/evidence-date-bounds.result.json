@@ -1,0 +1,29 @@
+{
+  "name": "evidence-date-bounds",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "evidence_search_dates::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:17:28.129Z",
+  "finishedAt": "2026-10-12T16:17:36.900Z",
+  "durationMs": 8771,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "1a566957cf085ba67db37957c51d9594a1a1df3ff03920babffa50d15b576f4c",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

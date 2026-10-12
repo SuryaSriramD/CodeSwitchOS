@@ -1,0 +1,29 @@
+{
+  "name": "release-backup-inputs",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "release_update::install_inputs::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:22:51.157Z",
+  "finishedAt": "2026-10-12T16:23:08.489Z",
+  "durationMs": 17331,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "9ffd3a098ff71a661bbe9e60a3321562aa5bc53d50560eb229f466c80dc2bda5",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

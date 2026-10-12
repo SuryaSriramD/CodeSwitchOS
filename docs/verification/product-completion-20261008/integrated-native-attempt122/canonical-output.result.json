@@ -1,0 +1,29 @@
+{
+  "name": "canonical-output",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "canonical_chat_evidence::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:16:25.113Z",
+  "finishedAt": "2026-10-12T16:16:35.098Z",
+  "durationMs": 9984,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "d94490beed09de909dcb80dcfb6a6af678e58043ade66bb3d1d35ec8ce3e5f98",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

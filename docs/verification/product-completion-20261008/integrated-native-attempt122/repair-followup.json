@@ -1,0 +1,8 @@
+{
+  "status": "source-corrections-native-tests-not-run",
+  "standaloneStorage": "Tests explicitly import the existing private observation::CommitBoundary. The feature-gated public API remains unchanged; no extra feature is enabled to mask this error.",
+  "codeGeneration": "PreparedCommit::apply<F> called publish<F>, whose nested closure introduced a new callback type for each recursive monomorphization. A fixed fn(CommitBoundary)->Result<()> pointer keeps the same no-op dependent-write observer with a stable type.",
+  "review": "Storage specialist and integration lead reviewed the narrow correction. No compiler recursion limit, receipt recipe, public callback boundary, assertion or deadline changed.",
+  "nextHarness": "Stop after a compiler failure with no native test results; retain later scopes as not-run rather than repeatedly attempting the same failed dependency build. Runtime assertion failures still allow independent scopes to continue.",
+  "validation": "Fresh native qualification required."
+}

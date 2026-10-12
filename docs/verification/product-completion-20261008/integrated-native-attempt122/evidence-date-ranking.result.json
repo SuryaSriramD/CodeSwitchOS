@@ -1,0 +1,29 @@
+{
+  "name": "evidence-date-ranking",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "recording_dates_precede",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:17:36.904Z",
+  "finishedAt": "2026-10-12T16:17:46.323Z",
+  "durationMs": 9419,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "db5011729305764ebeb4f8af3a1c29bc16bd7dee182f18a138c85725a7a7c2d2",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

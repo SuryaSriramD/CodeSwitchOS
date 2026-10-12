@@ -1,0 +1,29 @@
+{
+  "name": "memory-context-delivery",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "learning_evaluation::tests::context_delivery",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:20:49.637Z",
+  "finishedAt": "2026-10-12T16:21:05.097Z",
+  "durationMs": 15460,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "47922bdfacfb9f0f2e75decf12a1a9abc9fdd07ba76bc1e7b4a4d8b8490c8f3b",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

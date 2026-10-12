@@ -959,7 +959,10 @@ pub(super) fn publish(
     // recipe. Protected dependent writes remain in that same transaction but
     // must not add indistinguishable legacy boundary notifications. A separate
     // private-subwrite fault observer is not part of this public API.
-    let observer = &mut |_| Ok(());
+    // A fixed function pointer prevents apply -> publish -> apply from growing
+    // a new callback type for every nested protected receipt instantiation.
+    let mut ignore: fn(observation::CommitBoundary) -> Result<()> = |_| Ok(());
+    let observer = &mut ignore;
     let row = original(tx, prepared.command_id)?.ok_or(Error::IntegrityFailed)?;
     if row.key != prepared.key
         || row.fingerprint != prepared.fingerprint

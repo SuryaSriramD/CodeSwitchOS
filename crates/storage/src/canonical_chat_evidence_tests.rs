@@ -2,6 +2,7 @@
 //! below tests the lower metadata recipe; genuine byte custody is qualified by
 //! the orchestrator's local-process tests, not by this synthetic payload.
 use super::*;
+use crate::observation::CommitBoundary;
 use serde_json::json;
 const TEST_KEY: [u8; 32] = [203; 32];
 struct Native {

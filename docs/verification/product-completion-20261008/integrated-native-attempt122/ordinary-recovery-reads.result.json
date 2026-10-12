@@ -1,0 +1,29 @@
+{
+  "name": "ordinary-recovery-reads",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::reads::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:21:35.772Z",
+  "finishedAt": "2026-10-12T16:21:50.107Z",
+  "durationMs": 14335,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "290184a478ce3d9d564a1bd449c0ca586d6fbcb519e6061ac6b66431a54e72c7",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}
