@@ -102,7 +102,8 @@ fn actual_creation_derivative_and_closed_recipe_recover_only_original_metadata()
     assert!(f
         .store
         .read_archive_activation_with_dispatch(&gate)
-        .is_err());
+        .unwrap()
+        .is_none());
     assert_eq!(
         f.store
             .lock()
@@ -178,7 +179,8 @@ fn intent_crash_and_lost_ack_never_allocate_a_second_original() {
         assert!(f
             .store
             .read_archive_activation_with_dispatch(&gate)
-            .is_err());
+            .unwrap()
+            .is_none());
     }
 }
 #[test]
@@ -349,7 +351,8 @@ fn fixed_metadata_controls_complete_atomically_and_cold_readback_does_not_activa
     assert!(f
         .store
         .read_archive_activation_with_dispatch(&gate)
-        .is_err());
+        .unwrap()
+        .is_none());
     drop(gate);
     let reopened = Store::open(f.root.join("projects.db"), &KEY).unwrap();
     let gate = reopened.dispatch_guard().unwrap();
@@ -367,7 +370,8 @@ fn fixed_metadata_controls_complete_atomically_and_cold_readback_does_not_activa
     assert_eq!(f.counts(), before);
     assert!(reopened
         .read_archive_activation_with_dispatch(&gate)
-        .is_err());
+        .unwrap()
+        .is_none());
 }
 #[test]
 fn partial_metadata_crash_rolls_back_both_controls_and_same_fixed_originals_resume() {
@@ -418,7 +422,8 @@ fn partial_metadata_crash_rolls_back_both_controls_and_same_fixed_originals_resu
         assert!(f
             .store
             .read_archive_activation_with_dispatch(&gate)
-            .is_err());
+            .unwrap()
+            .is_none());
         drop(gate);
         let reopened = Store::open(f.root.join("projects.db"), &KEY).unwrap();
         let gate = reopened.dispatch_guard().unwrap();
@@ -442,7 +447,8 @@ fn partial_metadata_crash_rolls_back_both_controls_and_same_fixed_originals_resu
         }
         assert!(reopened
             .read_archive_activation_with_dispatch(&gate)
-            .is_err());
+            .unwrap()
+            .is_none());
         let cold = reopened
             .inspect_fresh_archive_bootstrap(&gate, &base, &f.blobs)
             .unwrap()

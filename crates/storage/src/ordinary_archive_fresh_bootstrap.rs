@@ -619,7 +619,14 @@ fn verify_original(
             descriptor.accounting_original,
         )?;
     }
-    fresh_archive::authenticate(c, key, &expected, &mut |n| budget.add(n))?;
+    fresh_archive::authenticate(c, key, &expected, &mut |n| budget.add(n)).inspect_err(
+        |_error| {
+            #[cfg(test)]
+            eprintln!(
+                "fresh metadata closed originals and survivors (complete={complete}): {_error:?}"
+            );
+        },
+    )?;
     budget.add(0)?;
     Ok(complete)
 }
