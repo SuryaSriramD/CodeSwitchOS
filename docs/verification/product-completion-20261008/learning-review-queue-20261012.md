@@ -51,3 +51,28 @@ these new native tests have not yet been compiled or run centrally. The review
 scheduler, quota reservation at dispatch, typed reviewer request-claim domain,
 qualified restricted execution and proposal publication remain pending. No
 provider invocation or new schema is introduced by these controls.
+
+## Queue UI and frontend verification
+
+The Learning proposals panel includes opt-in settings, a bounded 64-job queue
+page with a frozen upper watermark, exact redacted evidence and omission
+previews, cancellation of unattempted queued jobs, and original metadata request
+inspection/Stop/recovery. A component remount or project switch retains the
+original request and its project; a foreign or premature response is rejected.
+Writes are not automatically retried. Explicit recovery resubmits the same
+metadata identity and same durable command, never an inference attempt. The UI
+requires exact joined publication acknowledgment before starting another
+metadata request and reports that review inference is unavailable. No API for
+positive reviewer dispatch is exposed.
+
+On the isolated learning checkout, the following focused validation passed on
+2026-10-12:
+
+- `vitest run src/learning-review.test.tsx --maxWorkers=1`: 9/9 passed, 34.20 s.
+- Desktop `tsc --noEmit -p apps/desktop/tsconfig.json`: passed after adding the
+  typed omission-array guard.
+- `git diff --check`: passed.
+
+These results qualify the source-level UI increment only. They do not close
+native compilation, installed journeys, automatic reviewer qualification,
+shared spending admission or the global reviewer request-domain activation gate.

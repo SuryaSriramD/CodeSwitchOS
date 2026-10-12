@@ -8,6 +8,7 @@ import { FileEvidence } from "./FileEvidence";
 import { NativeCheckEvidence } from "./NativeCheckEvidence";
 import { NativeProcessEvidence } from "./NativeProcessEvidence";
 import "./LearningProposals.css";
+import { LearningReviewQueue } from "./LearningReviewQueue";
 import {LearningEvaluation} from "./features/learning/LearningEvaluation";
 type Kind = "memoryAdd" | "skillCreate" | "skillPatch";
 const procedureKeys = ["preconditions", "inputs", "outputs", "steps", "verification", "failureHandling", "rollback"] as const;
@@ -211,6 +212,7 @@ export function LearningProposals({ api, projectId, projectRevision, projectName
     return <section className="learning-proposals" aria-label="Learning proposals">
     <h2 ref={heading} tabIndex={-1}>Learning proposals</h2>
     <p>Save proposed memory and skills for later evaluation. Staging does not approve or activate them.</p>
+    <LearningReviewQueue api={api} project={project}/>
     {api.transport !== "native" && <p>Authoring and saved proposals are available in the native desktop app.</p>}
     <div className="learning-actions">
     <button disabled={!project || !canRead} onClick={() => start()}>New learning proposal</button>

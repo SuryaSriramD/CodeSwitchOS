@@ -2,6 +2,7 @@ import type { ExternalBrokerApi } from "./external-broker";
 export * from "./external-broker";
 import type { ExternalConsentApi } from "./external-consent";
 export * from "./external-consent";
+export * from "./learning-review";
 import type { ExternalCredentialSetupApi } from "./external-credentials";
 export type { ExternalCredentialSetupApi, ExternalCredentialSetupView, ExternalCredentialSetupPhase } from "./external-credentials";
 export * from "./checkpoint-search";
