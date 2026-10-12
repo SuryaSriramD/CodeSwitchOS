@@ -510,3 +510,128 @@ fn fixed_initializer_faults_never_split_registry_activation_and_marker_and_lost_
         }
     }
 }
+
+fn activate_empty(f: &Fixture) {
+    let gate = f.store.dispatch_guard().unwrap();
+    let mut run = f.census(&gate);
+    let mut source = f.backup(&gate).unwrap();
+    let verified = source.create_verified().unwrap();
+    f.store
+        .initialize_empty_provider_connections_with_backup_with_dispatch(
+            &gate,
+            &mut run,
+            &verified,
+            &guards(),
+        )
+        .unwrap();
+    drop(source);
+    warm(&f.store, &gate);
+}
+#[test]
+fn current_provider_read_refuses_outside_write_after_its_snapshot() {
+    let f = Fixture::new();
+    activate_empty(&f);
+    let other = Connection::open(f.root.path().join("projects.db")).unwrap();
+    other
+        .pragma_update(None, "key", format!("x'{}'", "d4".repeat(32)))
+        .unwrap();
+    let before = counts(&f.store);
+    let read = f.store.read_provider_connections_current_observed(|| {
+        assert_eq!(
+            other.execute(
+                "UPDATE projections SET value_json=value_json || ' ' WHERE projection_key=?1",
+                [SELECTED]
+            )?,
+            1
+        );
+        Ok(())
+    });
+    assert!(matches!(read, Err(Error::IntegrityFailed)));
+    assert!(f.store.read_provider_connections_current().is_err());
+    assert_eq!(counts(&f.store), before);
+}
+#[test]
+fn activated_provider_writes_require_fixed_current_transaction_and_keep_original_retry() {
+    let f = Fixture::new();
+    activate_empty(&f);
+    let event = NewEvent::new(
+        "application:connections",
+        "providerConnectionBound",
+        json!({"fixture":"metadata"}),
+    );
+    let next = value(2);
+    let before = counts(&f.store);
+    assert!(f
+        .store
+        .commit_with_inventory(
+            SELECTED,
+            1,
+            "generic-provider-write",
+            &next,
+            std::slice::from_ref(&event),
+            &[],
+            &[],
+            &CommitInventory {
+                events: vec![inventory().primary.clone()],
+                ..inventory()
+            }
+        )
+        .is_err());
+    assert_eq!(counts(&f.store), before);
+    let gate = f.store.dispatch_guard().unwrap();
+    let result = f
+        .store
+        .commit_provider_connections_with_dispatch(&gate, 1, "fixed-provider-write", &next, &event)
+        .unwrap();
+    assert!(!result.duplicate);
+    assert_eq!(
+        f.store
+            .read_provider_connections_current_with_dispatch(&gate)
+            .unwrap()
+            .value,
+        next
+    );
+    let after = counts(&f.store);
+    // Genuine unrelated native metadata still advances the same complete proof.
+    f.store
+        .commit_with_inventory_with_dispatch(
+            &gate,
+            "provider-test-other",
+            0,
+            "provider-test-other",
+            &json!({"revision":1}),
+            &[],
+            &[],
+            &[],
+            &inventory(),
+        )
+        .unwrap();
+    assert_eq!(
+        f.store
+            .read_provider_connections_current_with_dispatch(&gate)
+            .unwrap()
+            .revision,
+        2
+    );
+    // Raw drift invalidates current admission. It cannot erase the exact old
+    // completed operation or authorize another fresh provider mutation.
+    f.store.lock().unwrap().execute("UPDATE projections SET value_json=value_json || ' ' WHERE projection_key='provider-test-other'",[]).unwrap();
+    assert!(f
+        .store
+        .read_provider_connections_current_with_dispatch(&gate)
+        .is_err());
+    let before_retry = counts(&f.store);
+    let duplicate = f
+        .store
+        .commit_provider_connections_with_dispatch(&gate, 1, "fixed-provider-write", &next, &event)
+        .unwrap();
+    assert!(duplicate.duplicate);
+    assert_eq!(duplicate.revision, result.revision);
+    assert_eq!(counts(&f.store), before_retry);
+    assert!(f
+        .store
+        .commit_provider_connections_with_dispatch(&gate, 2, "new-after-drift", &value(3), &event)
+        .is_err());
+    assert_eq!(counts(&f.store), before_retry);
+    assert!(before_retry.0 > after.0);
+}

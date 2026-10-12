@@ -27,6 +27,7 @@ use std::{
 
 struct Fixture {
     _dir: tempfile::TempDir,
+    _provider_lock: Option<codeswitch_storage::RetainedApplicationLock>,
     service: Arc<CoordinatorService>,
     session: CoreSession,
     owner: NativeOrdinarySend,
@@ -57,7 +58,7 @@ impl Fixture {
             ProviderKind::Codex => (ArchiveProvider::Codex, "0.153.4"),
             ProviderKind::Claude => (ArchiveProvider::Claude, "2.1.283"),
         };
-        let mut source = crate::ordinary_history::reads::tests::Fixture::new();
+        let mut source = crate::ordinary_history::reads::tests::Fixture::provider_ready();
         source.service.runtime_policy_trust = crate::runtime_policy::tests::TRUST;
         source
             .service
@@ -67,6 +68,7 @@ impl Fixture {
             )
             .unwrap();
         source.activate_empty(); // Explicit test-only quiescence callback, no provider evidence.
+        crate::connections::current::tests::warm(&source.service, &source.session);
         if let Some(codec) = codec {
             source.service = source.service.with_ordinary_output_codec(codec).unwrap();
         }
@@ -176,7 +178,7 @@ impl Fixture {
             .update_connection(
                 &ConnectionCommand {
                     command_id: Uuid::new_v4().to_string(),
-                    expected_revision: 0,
+                    expected_revision: service.connections().unwrap().revision,
                     actor: Actor::User,
                     operation: ConnectionOperation::Connect {
                         provider,
@@ -298,6 +300,7 @@ impl Fixture {
             .unwrap();
         Self {
             _dir: source.dir,
+            _provider_lock: source.provider_lock,
             service,
             session,
             owner,

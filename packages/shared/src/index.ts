@@ -314,6 +314,14 @@ export interface ConnectionRegistry {
   connections: ProviderConnection[];
 }
 
+export interface ConnectionHistoryPage {
+  historical: true;
+  entries: { original: string; registry: ConnectionRegistry }[];
+  throughRevision: number | null;
+  nextRevision: number | null;
+  omissions: string[];
+}
+
 export interface ConnectProviderInput {
   provider: Provider;
   expectedFingerprint: string;
@@ -546,6 +554,7 @@ export interface WorkspaceCancelReceipt {
 
 /** Read-only startup state; ready means the encrypted store is open, not execution eligibility. */
 export interface StartupStatus {
+  providerConnections?: { phase: "pending" | "inspecting" | "ready" | "unavailable"; original: string | null; detail: string | null };
   /** Native initialization state only; ready does not authorize inference. */
   admission?: { phase: "pending" | "inspecting" | "ready" | "unavailable"; original: string | null; error: string | null };
   phase: "choice" | "maintenance" | "starting" | "ready" | "failed";
@@ -930,6 +939,7 @@ export interface CoordinatorApi extends Partial<CheckpointSearchApi>, FileEviden
   githubIssueTasks: GithubIssueTaskApi | null;
   githubPublicationWorkflow: GithubPublicationWorkflowApi | null;
   getConnections(): Promise<ConnectionRegistry>;
+  getConnectionHistory?(request: { afterRevision?: number; throughRevision?: number }): Promise<ConnectionHistoryPage>;
   inspectCodexRuntime(request: InspectCodexRuntimeRequest): Promise<RuntimeInspectionRecord>;
   getRuntimeInspection(request: InspectCodexRuntimeRequest): Promise<RuntimeInspectionRecord | null>;
   getRuntimeInspectionHistory(request: RuntimeInspectionHistoryRequest): Promise<RuntimeInspectionHistoryPage>;

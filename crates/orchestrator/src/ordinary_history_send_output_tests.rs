@@ -437,7 +437,7 @@ fn read_only_receipt_observations_require_original_archive_delivery_and_native_c
         .flush_chat_evidence(&f.session, &f.owner.append.blobs, evidence.command_id)
         .unwrap();
     let commands = || {
-        let c = rusqlite::Connection::open(f._dir.path().join("store.db")).unwrap();
+        let c = rusqlite::Connection::open(f._dir.path().join("projects.db")).unwrap();
         c.pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
             .unwrap();
         c.query_row("SELECT count(*) FROM commands", [], |row| {
@@ -680,7 +680,7 @@ fn native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts
         .publish_ordinary_history_send_observation(&f.session, &f.owner, &mut observation_b)
         .unwrap();
     let count = || {
-        let c = rusqlite::Connection::open(f._dir.path().join("store.db")).unwrap();
+        let c = rusqlite::Connection::open(f._dir.path().join("projects.db")).unwrap();
         c.pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
             .unwrap();
         c.query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
@@ -892,7 +892,7 @@ fn installed_codec_prepares_indivisible_original_child_and_crossed_frame_is_refu
 }
 
 fn codec_fixture_database(f: &Fixture) -> rusqlite::Connection {
-    let c = rusqlite::Connection::open(f._dir.path().join("store.db")).unwrap();
+    let c = rusqlite::Connection::open(f._dir.path().join("projects.db")).unwrap();
     c.pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
         .unwrap();
     c
@@ -1005,7 +1005,7 @@ fn sealed_child_publication_refuses_foreign_owner_and_cold_service_without_write
         )
         .is_err());
     let cold = CoordinatorService::new(
-        codeswitch_storage::Store::open(f._dir.path().join("store.db"), &[0x8b; 32]).unwrap(),
+        codeswitch_storage::Store::open(f._dir.path().join("projects.db"), &[0x8b; 32]).unwrap(),
     )
     .with_ordinary_output_codec(NativeOrdinaryOutputCodec::new(fixed_fixture_codec))
     .unwrap();

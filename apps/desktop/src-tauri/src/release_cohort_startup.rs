@@ -5,7 +5,7 @@ use super::StartupControl;
 use crate::application_lock::ApplicationLockLease;
 use codeswitch_storage::{
     ordinary_archive::PendingFreshArchiveBootstrap, BlobStore, DispatchGuard,
-    ReleaseCohortEnrollment, ReleaseCohortObservation, Store,
+    FreshProviderConnectionsBootstrap, ReleaseCohortEnrollment, ReleaseCohortObservation, Store,
 };
 use uuid::Uuid;
 
@@ -42,6 +42,7 @@ impl StartupControl {
     /// Actual pre-publication caller. Preparation performs no archive write or
     /// cutover. The returned owner must not be persisted by an unqualified
     /// consumer binary: its freeze would block the legacy writer.
+    #[cfg(test)]
     pub(crate) fn retain_release_cohort_and_prepare_archive(
         &self,
         store: &Store,
@@ -49,13 +50,28 @@ impl StartupControl {
         blobs: &BlobStore,
     ) -> Option<PendingFreshArchiveBootstrap> {
         self.retain_release_cohort_original(store, locks, Some(blobs))
+            .and_then(|value| value.0)
+    }
+    /// Preserve the archive preparation order while returning only the separate
+    /// one-use provider metadata derivative to this same unpublished worker.
+    pub(crate) fn retain_release_cohort_and_prepare_provider(
+        &self,
+        store: &Store,
+        locks: &ApplicationLockLease,
+        blobs: &BlobStore,
+    ) -> Option<FreshProviderConnectionsBootstrap> {
+        self.retain_release_cohort_original(store, locks, Some(blobs))
+            .and_then(|value| value.1)
     }
     fn retain_release_cohort_original(
         &self,
         store: &Store,
         locks: &ApplicationLockLease,
         blobs: Option<&BlobStore>,
-    ) -> Option<PendingFreshArchiveBootstrap> {
+    ) -> Option<(
+        Option<PendingFreshArchiveBootstrap>,
+        Option<FreshProviderConnectionsBootstrap>,
+    )> {
         let Ok(mut state) = self.release_cohort.lock() else {
             // A panic/lost outcome cannot reopen this original attempt.
             return None;
@@ -108,6 +124,11 @@ impl StartupControl {
         // enrollment consumes it. Its refusal does not block cohort enrollment.
         let archive =
             blobs.and_then(|blobs| creation.take_archive_bootstrap(&dispatch, blobs).ok());
+        let provider = blobs.and_then(|blobs| {
+            creation
+                .take_provider_connections_bootstrap(&dispatch, blobs)
+                .ok()
+        });
         let Ok(mut original) = store.prepare_release_cohort_enrollment(&dispatch, base, creation)
         else {
             state.stage = Stage::RecoveryRequired;
@@ -139,14 +160,16 @@ impl StartupControl {
         {
             return None;
         }
-        let base = store
-            .release_base_with_dispatch(&dispatch, base_lease)
-            .ok()?;
-        let prepared = store
-            .prepare_fresh_archive_bootstrap(&dispatch, &base, archive?)
-            .ok()?;
-        state.archive_original = Some(prepared.original_request_id());
-        Some(prepared)
+        let prepared = archive.and_then(|archive| {
+            let base = store
+                .release_base_with_dispatch(&dispatch, base_lease)
+                .ok()?;
+            store
+                .prepare_fresh_archive_bootstrap(&dispatch, &base, archive)
+                .ok()
+        });
+        state.archive_original = prepared.as_ref().map(|value| value.original_request_id());
+        Some((prepared, provider))
     }
 }
 

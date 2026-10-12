@@ -17,6 +17,12 @@ const EVENTS_SCOPE: &str = "application:connections";
 #[path = "provider_submission.rs"]
 mod submission;
 pub use submission::ProviderSubmissionBinding;
+#[path = "connections_history.rs"]
+mod history;
+pub use history::{ConnectionHistoryPage, ConnectionHistoryRequest};
+#[path = "connections_current.rs"]
+pub(crate) mod current;
+pub use current::{ProviderConnectionInitialization, ProviderConnectionInspection};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -113,18 +119,19 @@ impl CoordinatorService {
 }
 
 pub(crate) fn load_registry(store: &codeswitch_storage::Store) -> Result<ConnectionRegistry> {
-    match store.load_projection(KEY).map_err(persistence)? {
-        None => Ok(ConnectionRegistry::default()),
-        Some(projection) => {
-            let receipt: Receipt = serde_json::from_value(projection.value).map_err(persistence)?;
-            if receipt.registry.revision != projection.revision {
-                return Err(Error::Persistence(
-                    "Connection registry revision is inconsistent".into(),
-                ));
-            }
-            Ok(receipt.registry)
-        }
+    let projection = store.read_provider_connections_current().map_err(|error| {
+        Error::Persistence(format!("Current provider connections are unavailable; preserved history requires native recovery: {error}"))
+    })?;
+    decode_registry(projection)
+}
+fn decode_registry(projection: codeswitch_storage::Projection) -> Result<ConnectionRegistry> {
+    let receipt: Receipt = serde_json::from_value(projection.value).map_err(persistence)?;
+    if receipt.registry.revision != projection.revision || projection.revision == 0 {
+        return Err(Error::Persistence(
+            "Connection registry revision is inconsistent".into(),
+        ));
     }
+    Ok(receipt.registry)
 }
 
 impl CoordinatorService {
@@ -249,16 +256,17 @@ impl CoordinatorService {
         })
         .map_err(persistence)?;
         let events = [NewEvent::new(EVENTS_SCOPE, kind, payload)];
-        if let Err(error) = self.store.commit_with_inventory(
-            KEY,
-            command.expected_revision,
-            &command.command_id,
-            &receipt,
-            &events,
-            &[],
-            &[],
-            &connection_inventory(),
-        ) {
+        let committed = {
+            let gate = self.store.dispatch_guard().map_err(persistence)?;
+            self.store.commit_provider_connections_with_dispatch(
+                &gate,
+                command.expected_revision,
+                &command.command_id,
+                &receipt,
+                &events[0],
+            )
+        };
+        if let Err(error) = committed {
             if let Some(previous) = self.connection_receipt(command)? {
                 return Ok(previous);
             }

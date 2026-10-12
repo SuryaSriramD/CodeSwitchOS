@@ -706,6 +706,10 @@ export function App({ api, initialView = "conversation", startupMode: requestedS
             </div>
           )}
 
+          {api.transport === "native" && startup?.phase === "ready" && startup.providerConnections && startup.providerConnections.phase !== "ready" && (
+            <p role="status">{startup.providerConnections.detail ?? "Current provider bindings are unavailable. Preserved history and exports remain accessible; new provider input is blocked."}</p>
+          )}
+
           {api.transport === "native" && startup?.phase === "ready" && startup.admission && startup.admission.phase !== "ready" && (
             <p role="status">{startup.admission.error ?? "Execution admission initialization is pending. History is available; inference remains blocked."}</p>
           )}

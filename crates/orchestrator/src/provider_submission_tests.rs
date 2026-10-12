@@ -1,10 +1,10 @@
 use super::*;
 use codeswitch_providers::{BillingSource, ConnectionObservation};
-use codeswitch_storage::Store;
 use std::cell::Cell;
 
 struct Fixture {
     _directory: tempfile::TempDir,
+    _provider_lock: codeswitch_storage::RetainedApplicationLock,
     service: CoordinatorService,
     session: CoreSession,
     project: Uuid,
@@ -12,11 +12,18 @@ struct Fixture {
 }
 impl Fixture {
     fn new() -> Self {
-        let directory = tempfile::tempdir().unwrap();
-        let service = crate::runtime_policy::tests::fixture_service(
-            Store::open(directory.path().join("binding.db"), &[41; 32]).unwrap(),
-        );
-        let session = service.begin_execution_lifecycle().unwrap();
+        let directory = tempfile::Builder::new()
+            .permissions(std::fs::Permissions::from_mode(0o700))
+            .tempdir()
+            .unwrap();
+        let (service, session, provider_lock) =
+            crate::connections::current::tests::fixture_service(directory.path(), &[41; 32]);
+        service
+            .install_runtime_policy(
+                Uuid::new_v4(),
+                &crate::runtime_policy::tests::sign(crate::runtime_policy::tests::payload(1, true)),
+            )
+            .unwrap();
         use std::os::unix::fs::PermissionsExt;
         let runtime_path = directory
             .path()
@@ -45,6 +52,7 @@ impl Fixture {
             project,
             runtime,
             _directory: directory,
+            _provider_lock: provider_lock,
             service,
             session,
         }
@@ -326,4 +334,73 @@ fn measured_runtime_replacement_and_original_request_rebinding_are_refused() {
         .with_provider_submission::<()>(&f.session, &binding, || panic!("changed runtime"))
         .is_err());
     assert!(f.prepare(ProviderKind::Codex).is_err());
+}
+
+#[test]
+fn missing_or_reverted_registry_never_submits_signed_in_original_and_keeps_history() {
+    for missing in [false, true] {
+        let f = Fixture::new();
+        f.connect(ProviderKind::Codex, 'a');
+        let binding = f.prepare(ProviderKind::Codex).unwrap();
+        let c = rusqlite::Connection::open(f._directory.path().join("projects.db")).unwrap();
+        c.pragma_update(None, "key", format!("x'{}'", "29".repeat(32)))
+            .unwrap();
+        let saved: (u64, String) = c
+            .query_row(
+                "SELECT revision,value_json FROM projections WHERE projection_key=?1",
+                [KEY],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        let index:(String,String,String)=c.query_row("SELECT content_hash,ownership_json,origin_command_id FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1",[KEY],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap();
+        f.disconnect(ProviderKind::Codex);
+        c.pragma_update(None, "foreign_keys", "OFF").unwrap();
+        if missing {
+            assert_eq!(
+                c.execute("DELETE FROM projections WHERE projection_key=?1", [KEY])
+                    .unwrap(),
+                1
+            );
+            assert_eq!(c.execute("DELETE FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1",[KEY]).unwrap(),1);
+        } else {
+            assert_eq!(
+                c.execute(
+                    "UPDATE projections SET revision=?1,value_json=?2 WHERE projection_key=?3",
+                    rusqlite::params![saved.0, saved.1, KEY]
+                )
+                .unwrap(),
+                1
+            );
+            assert_eq!(c.execute("UPDATE data_inventory_records SET content_hash=?1,ownership_json=?2,origin_command_id=?3 WHERE record_kind='projection' AND record_id=?4",rusqlite::params![index.0,index.1,index.2,KEY]).unwrap(),1);
+        }
+        let count: usize = c
+            .query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
+            .unwrap();
+        let writes = Cell::new(0);
+        assert!(f
+            .service
+            .with_provider_submission(&f.session, &binding, || {
+                writes.set(writes.get() + 1);
+                Ok(())
+            })
+            .is_err());
+        assert!(f.prepare(ProviderKind::Codex).is_err());
+        assert_eq!(writes.get(), 0);
+        let history = f
+            .service
+            .connection_history(ConnectionHistoryRequest::default())
+            .unwrap();
+        assert!(history.historical);
+        assert_eq!(history.entries.len(), 3);
+        assert_eq!(
+            history.entries.last().unwrap().registry.connections[0].status,
+            ConnectionStatus::Disconnected
+        );
+        assert_eq!(
+            c.query_row("SELECT count(*) FROM commands", [], |r| r
+                .get::<_, usize>(0))
+                .unwrap(),
+            count
+        );
+    }
 }

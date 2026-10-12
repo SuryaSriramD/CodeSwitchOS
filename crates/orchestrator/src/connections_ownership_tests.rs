@@ -7,14 +7,32 @@ const DATABASE_KEY: [u8; 32] = [177; 32];
 struct Fixture {
     dir: tempfile::TempDir,
     service: CoordinatorService,
+    _lock: Option<codeswitch_storage::RetainedApplicationLock>,
 }
 impl Fixture {
     fn new() -> Self {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::Builder::new()
+            .permissions(std::fs::Permissions::from_mode(0o700))
+            .tempdir()
+            .unwrap();
+        let (service, _, lock) = super::current::tests::fixture_service(dir.path(), &DATABASE_KEY);
+        Self {
+            dir,
+            service,
+            _lock: Some(lock),
+        }
+    }
+    fn legacy() -> Self {
         let dir = tempfile::tempdir().unwrap();
         let service = CoordinatorService::new(
-            Store::open(dir.path().join("connections.db"), &DATABASE_KEY).unwrap(),
+            Store::open(dir.path().join("projects.db"), &DATABASE_KEY).unwrap(),
         );
-        Self { dir, service }
+        Self {
+            dir,
+            service,
+            _lock: None,
+        }
     }
     fn connect(&self) -> (ConnectionCommand, ConnectionRegistry) {
         let observation = ConnectionObservation {
@@ -33,7 +51,7 @@ impl Fixture {
         };
         let command = ConnectionCommand {
             command_id: Uuid::new_v4().to_string(),
-            expected_revision: 0,
+            expected_revision: self.service.connections().unwrap().revision,
             actor: Actor::User,
             operation: ConnectionOperation::Connect {
                 provider: observation.provider,
@@ -48,7 +66,7 @@ impl Fixture {
         (command, registry)
     }
     fn database(&self) -> rusqlite::Connection {
-        let db = rusqlite::Connection::open(self.dir.path().join("connections.db")).unwrap();
+        let db = rusqlite::Connection::open(self.dir.path().join("projects.db")).unwrap();
         db.pragma_update(None, "key", format!("x'{}'", "b1".repeat(32)))
             .unwrap();
         db
@@ -83,7 +101,7 @@ fn actual_provider_connection_write_has_owned_original_and_closes_cold_source_cu
     );
     let before = f.counts();
     let reopened = CoordinatorService::new(
-        Store::open(f.dir.path().join("connections.db"), &DATABASE_KEY).unwrap(),
+        Store::open(f.dir.path().join("projects.db"), &DATABASE_KEY).unwrap(),
     );
     assert_eq!(
         reopened.update_connection(&command, None).unwrap(),
@@ -117,9 +135,9 @@ fn actual_provider_connection_write_has_owned_original_and_closes_cold_source_cu
     assert_eq!(f.counts(), before);
 }
 #[test]
-fn original_unowned_connection_retry_keeps_exact_recipe_after_new_owned_disconnect() {
+fn historical_unowned_connection_retry_keeps_exact_recipe_after_owned_disconnect_original() {
     let template = Fixture::new();
-    let (command, registry) = template.connect();
+    let (mut command, mut registry) = template.connect();
     let original = template
         .service
         .store
@@ -131,10 +149,19 @@ fn original_unowned_connection_retry_keeps_exact_recipe_after_new_owned_disconne
         .iter()
         .map(|event| NewEvent::new(&event.project_id, &event.kind, event.payload.clone()))
         .collect();
-    let f = Fixture::new();
+    // Reproduce the actual old revision-zero/no-inventory recipe in a separate
+    // unactivated legacy store. No current proof or mutation authority is made.
+    command.expected_revision = 0;
+    registry.revision = 1;
+    let legacy = serde_json::to_value(Receipt {
+        registry: registry.clone(),
+        digest: command_digest(&command).unwrap(),
+    })
+    .unwrap();
+    let f = Fixture::legacy();
     f.service
         .store
-        .commit(KEY, 0, &command.command_id, &original.projection, &events)
+        .commit(KEY, 0, &command.command_id, &legacy, &events)
         .unwrap();
     let old = f
         .service
@@ -154,7 +181,41 @@ fn original_unowned_connection_retry_keeps_exact_recipe_after_new_owned_disconne
             provider: ProviderKind::Codex,
         },
     };
-    let disconnected = f.service.update_connection(&next, None).unwrap();
+    assert!(
+        f.service.update_connection(&next, None).is_err(),
+        "legacy history cannot authorize a fresh connection operation"
+    );
+    let mut disconnected = registry.clone();
+    disconnected.revision = 2;
+    let previous = disconnected.connections[0].clone();
+    disconnected.connections[0].generation += 1;
+    disconnected.connections[0].status = ConnectionStatus::Disconnected;
+    disconnected.connections[0].detail =
+        "Disconnected from CodeSwitchOS. Official runtime login and history were not changed."
+            .into();
+    let historical = serde_json::to_value(Receipt {
+        registry: disconnected.clone(),
+        digest: command_digest(&next).unwrap(),
+    })
+    .unwrap();
+    let event = NewEvent::new(
+        EVENTS_SCOPE,
+        "providerConnectionDisconnected",
+        serde_json::json!({"previous":previous,"connection":disconnected.connections[0],"providerLogout":false,"inferenceCalls":0}),
+    );
+    f.service
+        .store
+        .commit_with_inventory(
+            KEY,
+            1,
+            &next.command_id,
+            &historical,
+            &[event],
+            &[],
+            &[],
+            &connection_inventory(),
+        )
+        .unwrap();
     assert_eq!(
         disconnected.connections[0].status,
         ConnectionStatus::Disconnected

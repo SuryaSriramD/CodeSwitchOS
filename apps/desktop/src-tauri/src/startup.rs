@@ -5,6 +5,8 @@ use uuid::Uuid;
 
 #[path = "admission_startup.rs"]
 mod admission;
+#[path = "provider_connections_startup.rs"]
+mod provider_connections;
 #[cfg(test)]
 pub(crate) use admission::initialize_fixture as initialize_admission_fixture;
 #[path = "release_cohort_startup.rs"]
@@ -24,6 +26,8 @@ pub(crate) struct StartupStatus {
     pub progress: Option<StartupProgress>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub admission: Option<admission::Observation>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub provider_connections: Option<provider_connections::Observation>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -56,6 +60,7 @@ pub(crate) struct StartupControl {
     stop: codeswitch_storage::BackupStop,
     release_cohort: Arc<Mutex<release_cohort::Observation>>,
     admission: Arc<Mutex<admission::Observation>>,
+    provider_connections: Arc<Mutex<provider_connections::Observation>>,
     worker: Option<crate::native_activity::startup_worker::Link>,
 }
 
@@ -97,6 +102,9 @@ impl StartupControl {
             stop: codeswitch_storage::BackupStop::new(),
             release_cohort: Arc::new(Mutex::new(release_cohort::Observation::default())),
             admission: Arc::new(Mutex::new(admission::Observation::default())),
+            provider_connections: Arc::new(
+                Mutex::new(provider_connections::Observation::default()),
+            ),
             worker: None,
         }
     }
@@ -194,6 +202,17 @@ impl<T> Inner<T> {
                     ..
                 }
             ),
+            provider_connections: self.control.as_ref().map(|control| {
+                control
+                    .provider_connections
+                    .lock()
+                    .map(|value| value.clone())
+                    .unwrap_or(provider_connections::Observation {
+                        phase: provider_connections::Phase::Unavailable,
+                        original: None,
+                        detail: Some(STATE_UNAVAILABLE.into()),
+                    })
+            }),
             admission: self.control.as_ref().map(|control| {
                 control
                     .admission

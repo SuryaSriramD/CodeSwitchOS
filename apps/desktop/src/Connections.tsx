@@ -18,6 +18,7 @@ import {
 import type {
   ConnectionObservation,
   ConnectionRegistry,
+  ConnectionHistoryPage,
   CoordinatorApi,
   Provider,
   ProviderConnection,
@@ -58,6 +59,22 @@ export function Connections({
   browser: boolean;
 }) {
   const [registry, setRegistry] = useState<ConnectionRegistry | null>(null);
+  const [history, setHistory] = useState<ConnectionHistoryPage | null>(null);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const historyRead = api.getConnectionHistory;
+  const historySource = useRef({ api, read: historyRead, transport: api.transport });
+  const historyRequest = useRef<object | null>(null);
+  if (historySource.current.api !== api || historySource.current.read !== historyRead || historySource.current.transport !== api.transport) {
+    historySource.current = { api, read: historyRead, transport: api.transport };
+    historyRequest.current = null;
+  }
+  useEffect(() => {
+    setHistory(null);
+    setHistoryError(null);
+    setHistoryLoading(false);
+    return () => { historyRequest.current = null; };
+  }, [api, historyRead, api.transport]);
   const [registryLoading, setRegistryLoading] = useState(true);
   const [observations, setObservations] = useState<
     Partial<Record<Provider, ConnectionObservation>>
@@ -79,6 +96,7 @@ export function Connections({
     try {
       acceptRegistry(await api.getConnections());
     } catch (cause) {
+      setRegistry(null);
       setFailure(errorMessage(cause));
     } finally {
       setRegistryLoading(false);
@@ -88,6 +106,33 @@ export function Connections({
   useEffect(() => {
     void refreshRegistry();
   }, [refreshRegistry]);
+
+  const inspectHistory = async (more = false) => {
+    if (!historyRead || historyRequest.current) return;
+    const request = more && history?.nextRevision != null && history.throughRevision != null
+      ? { afterRevision: history.nextRevision, throughRevision: history.throughRevision } : {};
+    const retained = { api, read: historyRead, request, transport: api.transport };
+    historyRequest.current = retained;
+    const current = () => historyRequest.current === retained
+      && historySource.current.api === api && historySource.current.read === historyRead
+      && api.getConnectionHistory === retained.read && api.transport === retained.transport;
+    setHistoryLoading(true);
+    setHistoryError(null);
+    try {
+      const page = await historyRead.call(api, request);
+      if (!current()) return;
+      if (page.historical !== true || page.entries.length > 8
+        || (request.throughRevision != null && page.throughRevision !== request.throughRevision)
+        || (request.afterRevision != null && page.entries.some(entry => entry.registry.revision <= request.afterRevision!))) {
+        throw new Error("Historical provider records do not match the requested page.");
+      }
+      // Keep one bounded page; next-page reads never rebuild lifetime history.
+      setHistory(page);
+    } catch (cause) { if (current()) setHistoryError(errorMessage(cause)); }
+    finally {
+      if (current()) { historyRequest.current = null; setHistoryLoading(false); }
+    }
+  };
 
   const inspect = async (provider: Provider) => {
     if (pendingRef.current) return;
@@ -207,6 +252,25 @@ export function Connections({
           <ShieldCheck size={16} />
           {notice}
         </p>
+      )}
+      {api.getConnectionHistory && !browser && (
+        <section className="card" aria-label="Historical provider bindings">
+          <h2>Historical provider bindings</h2>
+          <p>Read-only original records remain available during recovery. They do not establish the current account, connection status or permission to run.</p>
+          <button className="button secondary" disabled={historyLoading} onClick={() => void inspectHistory()}>Read preserved binding history</button>
+          {historyError && <p role="alert">{historyError}</p>}
+          {history && <>
+            <ul>{history.entries.map(entry => <li key={entry.original}>
+              <strong>Historical revision {entry.registry.revision}</strong> · Original {entry.original}
+              <ul>{entry.registry.connections.map(connection => <li key={connection.id}>
+                {providerName(connection.provider)} · Recorded {connection.status} · Account {connection.accountLabel ?? connection.accountFingerprint}
+              </li>)}</ul>
+              {entry.registry.connections.length === 0 && <p>No bindings in this original record.</p>}
+            </li>)}</ul>
+            {history.omissions.map((omission, i) => <p className="fine-print" key={i}>{omission}</p>)}
+            {history.nextRevision != null && <button className="button secondary" disabled={historyLoading} onClick={() => void inspectHistory(true)}>Read next history page</button>}
+          </>}
+        </section>
       )}
       <div className="connection-grid">
         {(["claude", "codex"] as const).map((provider) => {

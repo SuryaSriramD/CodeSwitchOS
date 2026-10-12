@@ -485,3 +485,165 @@ mod tests;
 #[cfg(unix)]
 #[path = "namespace_provider_connections_fresh.rs"]
 pub(crate) mod fresh;
+
+/// Only the fixed transaction below can mint a provider write permit. A public
+/// JSON receipt or generic caller cannot bypass the completed current source.
+pub(crate) struct WritePermit {
+    fingerprint: String,
+}
+pub(crate) fn guard_write(
+    c: &Connection,
+    key: &[u8; 32],
+    primary: &str,
+    updates: &[&ProjectionUpdate],
+    fingerprint: &str,
+    permit: Option<&WritePermit>,
+) -> Result<()> {
+    let selected = primary == SELECTED || updates.iter().any(|u| u.key == SELECTED);
+    if !selected {
+        return if permit.is_none() {
+            Ok(())
+        } else {
+            Err(Error::InvalidInput)
+        };
+    }
+    if !verify(c, key)? {
+        // Historical format1/2 writers remain readable, but positive consumers
+        // are unavailable until activation. A closed permit always needs3/4.
+        return if permit.is_none() {
+            Ok(())
+        } else {
+            Err(Error::InvalidInput)
+        };
+    }
+    if primary != SELECTED
+        || !updates.is_empty()
+        || !permit.is_some_and(|p| p.fingerprint == fingerprint)
+    {
+        return Err(Error::InvalidInput);
+    }
+    Ok(())
+}
+impl Store {
+    /// One Store transaction authenticates both compatibility and latestness.
+    /// This metadata read performs no scan; cold/unproven state is unavailable.
+    pub fn read_provider_connections_current(&self) -> Result<Projection> {
+        self.read_provider_connections_current_observed(|| Ok(()))
+    }
+    fn read_provider_connections_current_observed(
+        &self,
+        observed: impl FnOnce() -> Result<()>,
+    ) -> Result<Projection> {
+        let mut c = self.lock()?;
+        let before = stamp(&c)?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        if !verify(&tx, &self.key)? {
+            return Err(Error::RequestClaimArchiveUnavailable);
+        }
+        let mut b = Budget::new();
+        let result = self.require_native_namespace_current_in(
+            &tx,
+            NativeNamespaceSelection::ProviderConnections,
+            &mut |n| b.charge(n),
+        )?;
+        validate_registry(result.revision, &result.value)?;
+        observed()?;
+        tx.commit()?;
+        if stamp(&c)? != before {
+            return Err(Error::IntegrityFailed);
+        }
+        Ok(result)
+    }
+    pub fn read_provider_connections_current_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+    ) -> Result<Projection> {
+        self.validate_dispatch_guard(gate)?;
+        let projection = self.read_provider_connections_current()?;
+        self.validate_dispatch_guard(gate)?;
+        Ok(projection)
+    }
+    /// Fixed application registry writer. Exact historical duplicate recovery
+    /// precedes current-source requirements; every fresh write checks the actual
+    /// protected namespace inside the same Immediate transaction as publication.
+    pub fn commit_provider_connections_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        expected_revision: u64,
+        command: &str,
+        value: &Value,
+        event: &NewEvent,
+    ) -> Result<CommitResult> {
+        self.validate_dispatch_guard(gate)?;
+        validate_registry(
+            expected_revision
+                .checked_add(1)
+                .ok_or(Error::InvalidInput)?,
+            value,
+        )?;
+        if expected_revision == 0
+            || event.project_id != "application:connections"
+            || !matches!(
+                event.kind.as_str(),
+                "providerConnectionBound" | "providerConnectionDisconnected"
+            )
+        {
+            return Err(Error::InvalidInput);
+        }
+        let events = std::slice::from_ref(event);
+        let mut inventory = inventory();
+        inventory.events.push(app());
+        let prepared = PreparedCommit::new(
+            SELECTED,
+            expected_revision,
+            command,
+            value,
+            events,
+            &[],
+            &[],
+            Some(&inventory),
+            0,
+        )?;
+        let permit = WritePermit {
+            fingerprint: prepared.namespace_fingerprint().into(),
+        };
+        let prepared = prepared.with_provider_connections(permit);
+        let mut c = self.lock()?;
+        let before = stamp(&c)?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let exists = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM commands WHERE command_id=?1)",
+            [command],
+            |r| r.get::<_, bool>(0),
+        )?;
+        if exists {
+            let result = prepared.apply(&tx, &self.key, &mut |_| Ok(()))?;
+            if !result.duplicate {
+                return Err(Error::IntegrityFailed);
+            }
+            return Ok(result);
+        }
+        if !verify(&tx, &self.key)? {
+            return Err(Error::RequestClaimArchiveUnavailable);
+        }
+        let mut b = Budget::new();
+        let current = self.require_native_namespace_current_in(
+            &tx,
+            NativeNamespaceSelection::ProviderConnections,
+            &mut |n| b.charge(n),
+        )?;
+        if current.revision != expected_revision {
+            return Err(Error::RevisionConflict {
+                expected: expected_revision,
+                actual: current.revision,
+            });
+        }
+        let result = prepared.apply(&tx, &self.key, &mut |_| Ok(()))?;
+        if result.duplicate {
+            return Err(Error::IntegrityFailed);
+        }
+        tx.commit()?;
+        self.advance_namespace_cache_after_native_commit(&c, before, command);
+        Ok(result)
+    }
+}

@@ -281,3 +281,50 @@ describe("native account binding workflow", () => {
     expect((await createDemoApi().getConnections()).connections).toEqual([]);
   });
 });
+
+it("keeps preserved history explicitly historical when current provider bindings are unavailable", async () => {
+  const api = createDemoApi();
+  api.getConnections = vi.fn().mockRejectedValue(new Error("Current provider activation requires recovery"));
+  api.getConnectionHistory = vi.fn().mockResolvedValue({
+    historical: true,
+    entries: [{ original: "original-record", registry: { revision: 9, connections: [connection] } }],
+    throughRevision: 9, nextRevision: null,
+    omissions: ["Historical records do not establish current status."],
+  });
+  api.inspectConnection = vi.fn();
+  api.connectProvider = vi.fn();
+  render(<Connections api={api} readiness={[]} error={null} onRefresh={vi.fn()} browser={false} />);
+  await screen.findByText("Current provider activation requires recovery");
+  const card = screen.getByRole("article", { name: "Claude Code connection" });
+  expect(within(card).getByText("Unavailable")).toBeInTheDocument();
+  expect(within(card).getByRole("button", {name:"Check native account"})).toBeDisabled();
+  await userEvent.click(screen.getByRole("button", {name:"Read preserved binding history"}));
+  const history = screen.getByRole("region", {name:"Historical provider bindings"});
+  expect(await within(history).findByText("Historical revision 9")).toBeInTheDocument();
+  expect(within(history).getByText(/Recorded connected/)).toBeInTheDocument();
+  expect(within(card).queryByText("connected")).not.toBeInTheDocument();
+  expect(api.inspectConnection).not.toHaveBeenCalled();
+  expect(api.connectProvider).not.toHaveBeenCalled();
+});
+
+it("retains one history page and ignores a reply from a replaced native source", async () => {
+  const first = createDemoApi();
+  const second = createDemoApi();
+  first.getConnections = second.getConnections = vi.fn().mockRejectedValue(new Error("Current unavailable"));
+  let finish!: (page: import("@codeswitchos/shared").ConnectionHistoryPage) => void;
+  first.getConnectionHistory = vi.fn().mockReturnValue(new Promise(resolve => { finish = resolve; }));
+  second.getConnectionHistory = vi.fn()
+    .mockResolvedValueOnce({historical:true, entries:[{original:"new-one",registry:{revision:1,connections:[]}}],throughRevision:9,nextRevision:1,omissions:[]})
+    .mockResolvedValueOnce({historical:true, entries:[{original:"new-nine",registry:{revision:9,connections:[]}}],throughRevision:9,nextRevision:null,omissions:[]});
+  const view = render(<Connections api={first} readiness={[]} error={null} onRefresh={vi.fn()} browser={false} />);
+  await userEvent.click(screen.getByRole("button", {name:"Read preserved binding history"}));
+  view.rerender(<Connections api={second} readiness={[]} error={null} onRefresh={vi.fn()} browser={false} />);
+  await userEvent.click(screen.getByRole("button", {name:"Read preserved binding history"}));
+  expect(await screen.findByText("Historical revision 1")).toBeInTheDocument();
+  finish({historical:true,entries:[{original:"old-source",registry:{revision:77,connections:[connection]}}],throughRevision:77,nextRevision:null,omissions:[]});
+  await userEvent.click(screen.getByRole("button", {name:"Read next history page"}));
+  expect(await screen.findByText("Historical revision 9")).toBeInTheDocument();
+  expect(screen.queryByText("Historical revision 1")).not.toBeInTheDocument();
+  expect(screen.queryByText("Historical revision 77")).not.toBeInTheDocument();
+  expect(second.getConnectionHistory).toHaveBeenNthCalledWith(2,{afterRevision:1,throughRevision:9});
+});

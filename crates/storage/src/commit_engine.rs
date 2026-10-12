@@ -22,6 +22,8 @@ pub(super) struct PreparedCommit<'a> {
     reviewer: Option<request_claims::reviewer_queue::WritePermit>,
     namespace: Option<crate::namespace_initialization::Permit>,
     canonical: Option<crate::canonical_chat_evidence::Permit>,
+    provider_connections:
+        Option<crate::namespace_initialization::provider_connections::WritePermit>,
 }
 impl<'a> PreparedCommit<'a> {
     pub(super) fn namespace_fingerprint(&self) -> &str {
@@ -36,6 +38,13 @@ impl<'a> PreparedCommit<'a> {
     }
     pub(super) fn with_canonical(mut self, permit: crate::canonical_chat_evidence::Permit) -> Self {
         self.canonical = Some(permit);
+        self
+    }
+    pub(super) fn with_provider_connections(
+        mut self,
+        permit: crate::namespace_initialization::provider_connections::WritePermit,
+    ) -> Self {
+        self.provider_connections = Some(permit);
         self
     }
     pub(super) fn dependent_count(&self) -> usize {
@@ -261,6 +270,7 @@ impl<'a> PreparedCommit<'a> {
             reviewer: None,
             namespace: None,
             canonical: None,
+            provider_connections: None,
         })
     }
 
@@ -346,6 +356,14 @@ impl<'a> PreparedCommit<'a> {
             result.duplicate = true;
             return Ok(result);
         }
+        crate::namespace_initialization::provider_connections::guard_write(
+            transaction,
+            key_material,
+            self.key,
+            &self.updates,
+            fingerprint,
+            self.provider_connections.as_ref(),
+        )?;
         // Receipt recovery above never publishes again. Every new reviewer
         // job write after format2 must share its fixed typed tree transaction.
         request_claims::reviewer_queue::guard_write(

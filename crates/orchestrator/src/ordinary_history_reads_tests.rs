@@ -16,15 +16,37 @@ pub(in crate::ordinary_history) struct Fixture {
     pub(in crate::ordinary_history) session: CoreSession,
     pub(in crate::ordinary_history) project: Uuid,
     pub(in crate::ordinary_history) blobs: BlobStore,
+    pub(in crate::ordinary_history) provider_lock:
+        Option<codeswitch_storage::RetainedApplicationLock>,
+    database: std::path::PathBuf,
 }
 impl Fixture {
     pub(in crate::ordinary_history) fn new() -> Self {
-        let dir = tempfile::tempdir().unwrap();
+        Self::build(false)
+    }
+    pub(in crate::ordinary_history) fn provider_ready() -> Self {
+        Self::build(true)
+    }
+    fn build(provider: bool) -> Self {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::Builder::new()
+            .permissions(std::fs::Permissions::from_mode(0o700))
+            .tempdir()
+            .unwrap();
+        let database = dir
+            .path()
+            .join(if provider { "projects.db" } else { "store.db" });
+        let (service, session, provider_lock) = if provider {
+            let (service, session, lock) =
+                crate::connections::current::tests::fixture_service(dir.path(), &KEY);
+            (service, session, Some(lock))
+        } else {
+            let service = CoordinatorService::new(Store::open(&database, &KEY).unwrap());
+            let session = service.begin_execution_lifecycle().unwrap();
+            (service, session, None)
+        };
         let root = dir.path().join("project");
         std::fs::create_dir(&root).unwrap();
-        let service =
-            CoordinatorService::new(Store::open(dir.path().join("store.db"), &KEY).unwrap());
-        let session = service.begin_execution_lifecycle().unwrap();
         crate::admission::initialization::initialize_fixture(&service, &session);
         let state = service
             .execute(Command {
@@ -45,6 +67,8 @@ impl Fixture {
             session,
             project,
             blobs,
+            provider_lock,
+            database,
         }
     }
     fn freeze(&self) -> ArchiveMigrationFreeze {
@@ -55,7 +79,7 @@ impl Fixture {
             .unwrap()
     }
     pub(in crate::ordinary_history) fn corrupt(&self, sql: &str) {
-        let c = rusqlite::Connection::open(self.dir.path().join("store.db")).unwrap();
+        let c = rusqlite::Connection::open(&self.database).unwrap();
         c.pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
             .unwrap();
         c.pragma_update(None, "foreign_keys", "OFF").unwrap();

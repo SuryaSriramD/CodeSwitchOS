@@ -1,0 +1,5 @@
+{
+  "sourcePatchSha256": "de72020c3f3c41e4d937baf1bf1f8995dd18f5824074e41d620d0f8618545345",
+  "status": "source-integrated-native-not-run",
+  "resolution": "Four exact startup output test database paths changed store.db to actual projects.db; one context line rebased around new read-only codec_fixture_database helper. Assertions, keys, deadlines and production output cursor/release unchanged."
+}

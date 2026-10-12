@@ -1,0 +1,141 @@
+{
+  "base": "c276f8be plus provider-current patch cb37159dcd84fc02a64dc73729f08f5bbea7d062decde8602d911e351348eb13",
+  "patchSha256": "de72020c3f3c41e4d937baf1bf1f8995dd18f5824074e41d620d0f8618545345",
+  "files": [
+    {
+      "path": "apps/desktop/src/App.tsx",
+      "baseSha256": "08b3d6469fc8eb8d36ba27c95e01788204059e6e5b377622f6584f287c630ff6",
+      "editedSha256": "df6d6da01e3aa3ca4c3c27ec6a256d8b2dc61c6bc0a7aa1ed37d3d85421b6eb5"
+    },
+    {
+      "path": "apps/desktop/src/Connections.test.tsx",
+      "baseSha256": "8471b78d73ec7c2d99dc6dca51b6eab0e7c55b939574c7b811d16d1304976d37",
+      "editedSha256": "36faa6e266caf923fb590c756d102887920e2b66136d3fdd0197e19cf7431de8"
+    },
+    {
+      "path": "apps/desktop/src/Connections.tsx",
+      "baseSha256": "8189b0fdb93e46701f26d0a2c6ba3545e5a0367610df992f6ec8ac0256c57650",
+      "editedSha256": "123fad4fa2a8904905b78df344fb82448d5e2c2f7a1289e66f4716565fd02000"
+    },
+    {
+      "path": "apps/desktop/src/api.ts",
+      "baseSha256": "a25f4f469efd559d1a559d9a18211af8917215f32cf8c760c5fc2863dc21ddc6",
+      "editedSha256": "a22f0c2ec106e3f352889a1291f94130e2e67d4562c529e158c855feae5c9d93"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "baseSha256": "ed3229a0cba5e7a468e31300064e91efe8addad3c3a86ff56038fb0443331100",
+      "editedSha256": "caa742d84be1f556ebccbf5720b2c5e3cd3d9330e7387fdb5801259bf0e1b90a"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/provider_connections_startup.rs",
+      "baseSha256": null,
+      "editedSha256": "950440fde38f56019bfb30895d103f85a396b6a644acd32d6c31bff231404870"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/provider_connections_startup_tests.rs",
+      "baseSha256": null,
+      "editedSha256": "1556ba622293172f9b4580ff62ed7f4b845efd2e847ddaef5b47104016022370"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_cohort_startup.rs",
+      "baseSha256": "9d03c5aa40a024b9a83396b16d32efd184974b70c38a003d33c71ff5ba325bd9",
+      "editedSha256": "597fb9072730da5632159eb9838f0c3e6f1f8a17d18442eacf92bc96a8178016"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/startup.rs",
+      "baseSha256": "d27bf9b0781c8109c3f9bb2ea19f95146d178862301061ba2daa6c915be351e8",
+      "editedSha256": "6ca40fa8ee31df590a3e2e5c2b747adf728420e634c8cfdba6bd14f2ea2b7aa4"
+    },
+    {
+      "path": "crates/orchestrator/src/connections.rs",
+      "baseSha256": "880071032f37855a281203b7d521636267c45c600b61b5810ca32ab595168d4b",
+      "editedSha256": "25795f14db4953109f3a1d4e21c4db1ed8857ff24ed0bd85b960417532fe2eab"
+    },
+    {
+      "path": "crates/orchestrator/src/connections_current.rs",
+      "baseSha256": null,
+      "editedSha256": "a370b745459eb5d6067b32619f90bd59b19ac765550609cd10f3b274392761f6"
+    },
+    {
+      "path": "crates/orchestrator/src/connections_current_tests.rs",
+      "baseSha256": null,
+      "editedSha256": "c62f63ea31478ba0241bd3df69382f32f7a325f845118547e6a88588a8bb25d6"
+    },
+    {
+      "path": "crates/orchestrator/src/connections_history.rs",
+      "baseSha256": null,
+      "editedSha256": "8e5f0185416bf4657dc22fe4184bbe72994471ab43fcbcb9f4279403e6d031a5"
+    },
+    {
+      "path": "crates/orchestrator/src/connections_ownership_tests.rs",
+      "baseSha256": "cf1f62e0f3d8477afb69a5727a391403ad9e7e09728d5eb2037bd6c81300da6e",
+      "editedSha256": "431034dbeb8181e0c0ae785e9a9b6fbdeb1c9a2f916b3253e3095f0a7182ebd9"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_reads_tests.rs",
+      "baseSha256": "7de0f784842a7562f8ce9d9bfd7a5700c38b23f2a85f0eccbc21905cdc481f92",
+      "editedSha256": "aec928f47ddfa334cfd14ae56c6ed256e0fa0af3269313904da0fe247010ec2a"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_output_tests.rs",
+      "baseSha256": "ab5f8c88245bb707c8ad5e47595fc848e5eb30cd4ec7db36821861b2061d6306",
+      "editedSha256": "cf419cb167705ce320a97b655eb3106c309a6fd68a231e54e5bfdd02eb36538d"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+      "baseSha256": "cf61568024a3b013d9b58d5d2f33c69079871effa1e52130182ede626a12456c",
+      "editedSha256": "0e2c810f8f455b04dd01178aab5467c106ed45cdbda51df9fa50e4412a10a83d"
+    },
+    {
+      "path": "crates/orchestrator/src/provider_submission_tests.rs",
+      "baseSha256": "622b74755b77da748e44743d4ff5085f9ec7c34884549c638a879cbaae11114e",
+      "editedSha256": "546334f3def38dc3951c01605d0e67667c7a6e21f74803c04cbf1b1acb67d26a"
+    },
+    {
+      "path": "crates/storage/src/commit_engine.rs",
+      "baseSha256": "a7c92edf1927988772ca9d483c1f753b417632876b378e4603c169ccff4ab20c",
+      "editedSha256": "e4a133d6bed2b4f9ef839f1526971172a5bede6df69525f6384934fed8cf316d"
+    },
+    {
+      "path": "crates/storage/src/namespace_provider_connections.rs",
+      "baseSha256": "fc766b52f31630aa276d66f1fdf84a98e754aa13c4a9becba334f0f1484594de",
+      "editedSha256": "6e2e43f1630ad127ee481b7e26769b81f80a92d8ffd1d1200c46486759b38b5d"
+    },
+    {
+      "path": "crates/storage/src/namespace_provider_connections_tests.rs",
+      "baseSha256": "fbcec3bdc894a1157264acac09c34dd1184d9578e88a28296346b9f1cfa346f0",
+      "editedSha256": "db373b98643590198b66b94e669b17ccaf4f0744489d87e90aff37d0451ebda5"
+    },
+    {
+      "path": "packages/shared/src/index.ts",
+      "baseSha256": "8b20e649373b5f88b9df9209a3d5502d9ccbd4bc6891f894ab3268c33b3533f3",
+      "editedSha256": "fe07c9d3a317583d206d9e93292710d233c58992828861f7320e8409b4c4fd9f"
+    }
+  ],
+  "nativeValidation": "not run: parent sole Cargo cache",
+  "reviews": [
+    "Connections current commit/history/startup source clear after corrections",
+    "Learning startup creation/Core/original recovery source clear"
+  ],
+  "scopes": [
+    "namespace_initialization::provider_connections::tests::",
+    "startup::provider_connections::tests::",
+    "connections::current::tests::",
+    "connections::ownership_tests::",
+    "connections::submission::tests::",
+    "ordinary_history::append::send_origin::startup::tests::"
+  ],
+  "limitations": [
+    "Existing unactivated stores require live verified recovery backup; startup does not auto-upgrade them.",
+    "Read-only current-unavailable startup and separately authenticated historical pages do not issue provider/runtime qualification.",
+    "New unit helper uses actual private native projects.db and fresh cohort/Core/bootstrap; remaining old revision-zero fixtures need explicit conversion.",
+    "No output cursor, raw ACK/release, archive activation or provider qualification changes."
+  ],
+  "frontendValidation": {
+    "root": "/private/tmp/codeswitch-provider-ui-20261012",
+    "typecheck": "passed",
+    "vitest": "32 passed, 2 files",
+    "scaffoldFailure": "Missing copied docs/fixtures on first typecheck; retained separately and fixed isolated scaffolding."
+  }
+}

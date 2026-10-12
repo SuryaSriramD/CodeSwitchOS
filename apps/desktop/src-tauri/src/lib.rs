@@ -14,7 +14,10 @@ use codeswitch_orchestrator::{
         ToolDecisionInput, ToolDecisionReceipt,
     },
     capture_desktop::{CaptureProjectBaselineRequest, ProjectBaselineView},
-    connections::{ConnectionCommand, ConnectionOperation, ConnectionRegistry},
+    connections::{
+        ConnectionCommand, ConnectionHistoryPage, ConnectionHistoryRequest, ConnectionOperation,
+        ConnectionRegistry,
+    },
     context::ContextPackage,
     context_preview::ContextPreviewRequest,
     execution::CoreSession,
@@ -693,6 +696,14 @@ fn get_connections(state: State<'_, DesktopState>) -> Result<ConnectionRegistry,
     with_service(&state, CoordinatorService::connections)
 }
 
+#[tauri::command]
+fn get_connection_history(
+    state: State<'_, DesktopState>,
+    request: ConnectionHistoryRequest,
+) -> Result<ConnectionHistoryPage, String> {
+    with_service(&state, |service| service.connection_history(request))
+}
+
 async fn observe_account(provider: ProviderKind) -> Result<ConnectionObservation, String> {
     tauri::async_runtime::spawn_blocking(move || codeswitch_providers::observe_connection(provider))
         .await
@@ -1058,10 +1069,11 @@ fn open_service(
     // actual application directory before consuming current creation custody.
     let blobs = BlobStore::open(directory.join("blobs"), &key)
         .map_err(|error| format!("Encrypted snapshots could not open: {error}"))?;
-    // This binary has not qualified the archive provider consumer yet. Capture
-    // the actual closed creation/cohort seam, then discard its unpersisted
-    // capability before publishing Core. No freeze blocks the legacy writer.
-    drop(startup.retain_release_cohort_and_prepare_archive(&store, &application_lock, &blobs));
+    // Preserve closed archive preparation without persisting its unqualified
+    // consumer freeze. Retain the separate actual-creation provider metadata
+    // derivative through this same unpublished startup and exact first Core.
+    let provider_creation =
+        startup.retain_release_cohort_and_prepare_provider(&store, &application_lock, &blobs);
     let service = CoordinatorService::new_for_application(store, directory.join("workspaces"))
         .map_err(|error| format!("Application working-copy binding could not open: {error}"))?
         .with_checkpoint_evidence_codec(direct_chat::checkpoint_evidence::export::learning_codec());
@@ -1082,6 +1094,12 @@ fn open_service(
         application_ownership,
     );
     unpublished.with_unpublished(|resources| {
+        startup.initialize_provider_connections(
+            resources.service(),
+            resources.session(),
+            &application_lock,
+            provider_creation,
+        );
         startup.initialize_admission(resources.service(), resources.session());
     });
     let capture_state = unpublished.with_unpublished(|resources| {
@@ -1550,6 +1568,7 @@ pub fn run() {
             preview_context,
             provider_readiness,
             get_connections,
+            get_connection_history,
             inspect_connection,
             inspect_codex_runtime,
             get_runtime_inspection,
