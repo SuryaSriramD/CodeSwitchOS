@@ -156,6 +156,8 @@ pub struct ReviewAttempt {
     pub lifecycle_generation: u64,
     pub policy_digest: String,
     pub reserved_at_ms: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub admission: Option<serde_json::Value>,
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -270,7 +272,7 @@ pub(crate) fn fresh_project_state(project: Uuid) -> Vec<ProjectionUpdate> {
         })
         .collect()
 }
-fn registered(
+pub(crate) fn registered(
     service: &CoordinatorService,
     core: &CoreSession,
     project: Uuid,
@@ -313,7 +315,7 @@ fn selected(
     });
     Ok(guards)
 }
-fn settings(
+pub(crate) fn settings(
     service: &CoordinatorService,
     gate: &DispatchGuard<'_>,
     project: Uuid,
@@ -394,7 +396,7 @@ fn page(
     }
     Ok((revision, value))
 }
-fn read_job(
+pub(crate) fn read_job(
     service: &CoordinatorService,
     gate: &DispatchGuard<'_>,
     project: Uuid,

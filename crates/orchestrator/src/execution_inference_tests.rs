@@ -630,3 +630,41 @@ fn native_admission_claim_remains_a_blocker_after_recorded_runner_close_until_re
         InferenceReservationState::Released
     );
 }
+
+#[test]
+fn reviewer_active_capacity_never_becomes_global_inference_idle() {
+    use codeswitch_providers::ProviderKind;
+    let f = Fixture::new();
+    let project = Uuid::new_v4();
+    let value = serde_json::json!([
+        "CodeSwitchOS/reviewer-capacity/v1",
+        project,
+        ProviderKind::Codex,
+        "retained-account"
+    ]);
+    let key = format!("{:x}", Sha256::digest(serde_json::to_vec(&value).unwrap()));
+    let mut admission = AdmissionSnapshot {
+        revision: 1,
+        ..Default::default()
+    };
+    admission.reviewer_capacity.insert(
+        key,
+        crate::admission::reviewer::ReviewerCapacity {
+            project_id: project,
+            provider: ProviderKind::Codex,
+            account_fingerprint: "retained-account".into(),
+            active: 1,
+            total: 1,
+        },
+    );
+    f.store
+        .commit(
+            crate::admission::KEY,
+            0,
+            "retained-reviewer-capacity",
+            &serde_json::to_value(admission).unwrap(),
+            &[],
+        )
+        .unwrap();
+    assert!(f.observe().is_err());
+}

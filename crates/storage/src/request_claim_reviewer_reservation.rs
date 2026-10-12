@@ -14,6 +14,7 @@ pub struct ReviewerReservationSpec {
     pub expected_job_revision: u64,
     pub expected_settings_revision: u64,
     pub policy_digest: String,
+    pub admission_binding: Value,
     pub core_guard: ProjectionGuard,
     pub lifecycle_guard: ProjectionGuard,
     pub guards: Vec<ProjectionGuard>,
@@ -176,6 +177,12 @@ impl Store {
         if spec.project.is_nil()
             || spec.job.is_nil()
             || !valid_hash(&spec.policy_digest)
+            || !spec.admission_binding.is_object()
+            || serde_json::to_vec(&spec.admission_binding)?.len() > 64 * 1024
+            || format!(
+                "{:x}",
+                Sha256::digest(serde_json::to_vec(&spec.admission_binding)?)
+            ) != spec.policy_digest
             || spec.expected_job_revision == 0
             || spec.expected_job_revision >= MAX_REV - 1
             || spec.expected_settings_revision == 0
@@ -340,7 +347,7 @@ impl Store {
         value["revision"] = Value::from(job.revision + 1);
         value["phase"] = Value::from("attemptReserved");
         value["attempts"] = Value::from(1);
-        value["attempt"] = serde_json::json!({"original":request,"manifestDigest":identity.manifest_digest,"settingsRevision":identity.settings_revision,"lifecycleGeneration":generation,"policyDigest":spec.policy_digest,"reservedAtMs":now});
+        value["attempt"] = serde_json::json!({"original":request,"manifestDigest":identity.manifest_digest,"settingsRevision":identity.settings_revision,"lifecycleGeneration":generation,"policyDigest":spec.policy_digest,"reservedAtMs":now,"admission":spec.admission_binding});
         let leaf = reviewer::from_original(
             &execution_receipts::census_range::review_namespace::JobOriginal {
                 command: request.to_string(),

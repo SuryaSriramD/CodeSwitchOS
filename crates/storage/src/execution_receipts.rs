@@ -1147,3 +1147,6 @@ pub(crate) mod census_range;
 mod learning_projection;
 #[path = "execution_receipts_learning_review.rs"]
 mod learning_review;
+
+#[path = "execution_receipts_admission.rs"]
+mod admission;

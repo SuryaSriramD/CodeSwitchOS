@@ -214,13 +214,28 @@ impl CoordinatorService {
             .load_projection(&index_key)
             .map_err(persistence)?
             .map_or(0, |p| p.revision);
+        let projection = serde_json::to_value(&record).map_err(persistence)?;
+        if let Some(original) = self
+            .store
+            .read_admission_original(&profile_key(id), &format!("conversation-profile:{id}"))
+            .map_err(persistence)?
+        {
+            if original.revision != 1 || original.value != projection {
+                return Err(denied("Original profile registration changed"));
+            }
+            return Ok(id);
+        }
+        let mut inventory = admission_inventory(vec![]);
+        inventory
+            .companions
+            .insert(index_key.clone(), application_attribution());
         self.store
-            .commit_with_updates_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 &gate,
                 &profile_key(id),
                 0,
                 &format!("conversation-profile:{id}"),
-                &serde_json::to_value(record).map_err(persistence)?,
+                &projection,
                 &[],
                 &[codeswitch_storage::ProjectionUpdate {
                     key: index_key,
@@ -228,6 +243,7 @@ impl CoordinatorService {
                     value: serde_json::to_value(id).map_err(persistence)?,
                 }],
                 &[],
+                &inventory,
             )
             .map_err(persistence)?;
         Ok(id)
@@ -557,7 +573,7 @@ impl CoordinatorService {
         snapshot.revision += 1;
         snapshot.last_command_digest = digest.clone();
         snapshot.attempts.insert(record.dispatch_id, record.clone());
-        self.store.commit_guarded_with_dispatch(&gate, KEY, revision, &request.command_id, &serde_json::to_value(snapshot).map_err(persistence)?, &[NewEvent::new(project.to_string(),"conversationInferenceAdmitted",serde_json::json!({"dispatchId":record.dispatch_id,"runId":owners.run.run_id,"purpose":request.purpose,"profileId":profile.id}))], &[lifecycle.projection_guard]).map_err(persistence)?;
+        self.store.commit_with_inventory_with_dispatch(&gate, KEY, revision, &request.command_id, &serde_json::to_value(snapshot).map_err(persistence)?, &[NewEvent::new(project.to_string(),"conversationInferenceAdmitted",serde_json::json!({"dispatchId":record.dispatch_id,"runId":owners.run.run_id,"purpose":request.purpose,"profileId":profile.id}))], &[], &[lifecycle.projection_guard], &admission_inventory(vec![InventoryAttribution::project(project.to_string())])).map_err(persistence)?;
         Ok(AdmissionReceipt {
             record,
             duplicate: false,
@@ -748,7 +764,7 @@ impl CoordinatorService {
                 .ok_or_else(|| invalid("Admission disappeared"))?
                 .state = AdmissionState::Claimed;
             self.store
-                .commit_guarded_with_dispatch(
+                .commit_with_inventory_with_dispatch(
                     &gate,
                     KEY,
                     revision,
@@ -759,7 +775,9 @@ impl CoordinatorService {
                         "conversationSubmissionClaimed",
                         serde_json::json!({"dispatchId":record.dispatch_id}),
                     )],
+                    &[],
                     &[lifecycle.projection_guard],
+                    &admission_inventory(vec![InventoryAttribution::project(project.to_string())]),
                 )
                 .map_err(persistence)?;
         } else if record.state != AdmissionState::Claimed {
@@ -839,12 +857,16 @@ impl CoordinatorService {
         let key = profile_key(profile_id);
         let gate = self.store.dispatch_guard().map_err(persistence)?;
         AdmissionService::new(&self.store).current_core(session)?;
-        if self
+        if let Some(original) = self
             .store
-            .load_command_projection(&key, command_id)
+            .read_admission_original(&key, command_id)
             .map_err(persistence)?
-            .is_some()
         {
+            let record: ProfileRecord =
+                serde_json::from_value(original.value).map_err(persistence)?;
+            if record.evidence.id != profile_id || !record.revoked {
+                return Err(denied("Original profile revocation changed"));
+            }
             return Ok(());
         }
         let row = self
@@ -858,7 +880,7 @@ impl CoordinatorService {
         }
         record.revoked = true;
         self.store
-            .commit_guarded_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 &gate,
                 &key,
                 row.revision,
@@ -866,6 +888,8 @@ impl CoordinatorService {
                 &serde_json::to_value(record).map_err(persistence)?,
                 &[],
                 &[],
+                &[],
+                &admission_inventory(vec![]),
             )
             .map_err(persistence)?;
         Ok(())

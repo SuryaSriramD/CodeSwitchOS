@@ -878,7 +878,7 @@ fn independently_closed_writer_frees_active_capacity_but_never_reissues_permit()
         snapshot.attempts[&f.request.dispatch_id].state,
         AdmissionState::Reconciled
     );
-    assert_eq!(usage(&snapshot, None, Some(&f.connection)), (0, 1));
+    assert_eq!(usage(&snapshot, None, Some(&f.connection)).unwrap(), (0, 1));
 }
 
 fn profile_authorization(f: &Fixture) -> ConversationProfileAuthorization {
@@ -1824,4 +1824,54 @@ fn prepared_admission_can_stage_durable_evidence_before_single_permit_claim() {
             .len(),
         1
     );
+}
+
+#[test]
+fn actual_conversation_admission_and_claim_own_shared_counters_and_project_events() {
+    let f = Fixture::new(
+        ChargeExposure::SubscriptionOnly,
+        ConversationPurpose::DirectedTurn,
+    );
+    let receipt = f.admit().unwrap();
+    let app = InventoryOwnership {
+        application: true,
+        projects: vec![],
+    };
+    assert_eq!(
+        f.service
+            .store
+            .projection_revision_with_ownership(KEY)
+            .unwrap()
+            .unwrap()
+            .1,
+        app
+    );
+    let proof = f
+        .service
+        .store
+        .authenticated_command_projection(KEY, &f.request.command_id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(proof.ownership, app);
+    assert_eq!(
+        f.service
+            .store
+            .read_admission_original(KEY, &f.request.command_id)
+            .unwrap()
+            .unwrap()
+            .revision,
+        proof.result.revision
+    );
+    f.write(receipt.permit, || Ok(())).unwrap();
+    let claim = f
+        .service
+        .store
+        .authenticated_command_projection(
+            KEY,
+            &format!("conversation-claim:{}", f.request.dispatch_id),
+        )
+        .unwrap()
+        .unwrap();
+    assert_eq!(claim.ownership, app);
+    assert!(f.admit().unwrap().permit.is_none());
 }
