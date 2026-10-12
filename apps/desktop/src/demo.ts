@@ -231,6 +231,7 @@ export function createDemoApi(): CoordinatorApi {
     },
     externalCredentials: null,
     externalConsent: null,
+    externalBroker: null,
     async getConnections() {
       return structuredClone(connections);
     },
