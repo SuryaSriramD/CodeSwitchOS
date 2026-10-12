@@ -24,9 +24,10 @@ pub use observation::{NativeOrdinarySendObservation, OrdinarySendBookkeeping};
 #[path = "ordinary_history_send_startup.rs"]
 mod startup;
 pub use startup::{
-    NativeOrdinaryOutputBatch, NativeOrdinaryOutputChildSource,
-    NativeOrdinaryOutputEvidenceProgress, OrdinaryStartupCleanup, OrdinaryStartupOutput,
-    OrdinaryStartupProgress, PreparedOrdinaryStartup,
+    NativeOrdinaryOutputBatch, NativeOrdinaryOutputChildSource, NativeOrdinaryOutputCodec,
+    NativeOrdinaryOutputEvidenceProgress, OrdinaryOutputCodecBody, OrdinaryOutputCodecInput,
+    OrdinaryStartupCleanup, OrdinaryStartupOutput, OrdinaryStartupProgress,
+    PreparedNativeOrdinaryOutputChild, PreparedOrdinaryStartup,
 };
 
 const PREFIX: &str = "ordinary.chat.send-start.v1.";

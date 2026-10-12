@@ -31,6 +31,12 @@ const MAX_EVENT_TEXT: usize = 8192;
 
 #[path = "direct_chat_archive_codec.rs"]
 mod archive_codec;
+/// Native setup only; no renderer-selected codec or late runtime replacement.
+pub(crate) fn native_ordinary_output_codec(
+) -> codeswitch_orchestrator::ordinary_history::NativeOrdinaryOutputCodec {
+    archive_codec::output_codec::installed()
+}
+
 pub(crate) use archive_codec::pending::{
     PendingPublications as ArchivePendingPublications, PendingSnapshot as ArchivePendingSnapshot,
 };

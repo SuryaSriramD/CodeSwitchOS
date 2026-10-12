@@ -46,6 +46,8 @@ pub(super) mod evaluation;
 pub(super) mod mutation;
 #[path = "direct_chat_archive_output.rs"]
 pub(super) mod output;
+#[path = "direct_chat_archive_output_codec.rs"]
+pub(super) mod output_codec;
 #[path = "direct_chat_archive_pending.rs"]
 pub(super) mod pending;
 #[path = "direct_chat_archive_projection.rs"]

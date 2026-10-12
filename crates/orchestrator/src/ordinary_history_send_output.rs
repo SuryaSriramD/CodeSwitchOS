@@ -6,6 +6,12 @@ use super::*;
 #[path = "ordinary_history_output_child_source.rs"]
 mod child_source;
 pub use child_source::NativeOrdinaryOutputChildSource;
+#[path = "ordinary_history_output_codec.rs"]
+mod codec;
+pub use codec::{
+    NativeOrdinaryOutputCodec, OrdinaryOutputCodecBody, OrdinaryOutputCodecInput,
+    PreparedNativeOrdinaryOutputChild,
+};
 
 pub struct NativeOrdinaryOutputBatch {
     retained: Arc<RetainedOutput>,

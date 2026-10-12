@@ -31,10 +31,27 @@ impl NativeOrdinaryOutputChildSource {
         self.correlation
     }
 }
-fn digest(request: &AppendChatEvidence) -> Result<[u8; 32]> {
+pub(super) fn digest(request: &AppendChatEvidence) -> Result<[u8; 32]> {
     let bytes = serde_json::to_vec(request).map_err(persist)?;
     ensure(bytes.len() <= RESERVE)?;
     Ok(Sha256::digest(bytes).into())
+}
+pub(super) fn from_native_codec(
+    batch: &NativeOrdinaryOutputBatch,
+    correlation: (u64, u64, Uuid),
+    prepared: &crate::ordinary_history::PreparedOrdinaryHistoryUpdate,
+    evidence: &AppendChatEvidence,
+    observation: Uuid,
+) -> Result<NativeOrdinaryOutputChildSource> {
+    Ok(NativeOrdinaryOutputChildSource {
+        batch: NativeOrdinaryOutputBatch {
+            retained: Arc::clone(&batch.retained),
+        },
+        correlation,
+        publication: prepared.publication_id(),
+        input_digest: digest(evidence)?,
+        observation,
+    })
 }
 fn source_uuid(
     batch: &NativeOrdinaryOutputBatch,
@@ -56,12 +73,12 @@ fn source_uuid(
     bytes[8] = (bytes[8] & 63) | 0x80;
     Ok(Uuid::from_bytes(bytes))
 }
-fn frame(
+pub(super) fn frame(
     batch: &NativeOrdinaryOutputBatch,
     session: &str,
     selected: u64,
     effect: u64,
-) -> Result<(Uuid, Value)> {
+) -> Result<(Uuid, Value, Vec<u8>)> {
     ensure(
         (1..=65536).contains(&selected) && effect <= 1 && batch.retained_bytes() <= 2 * RESERVE,
     )?;
@@ -92,13 +109,22 @@ fn frame(
             for bytes in &frames {
                 ensure(bytes.len() <= 256 * 1024)?;
                 ordinal = ordinal.checked_add(1).ok_or_else(|| invalid(INVALID))?;
-                let value = budget::parse(bytes, held).map_err(|e| invalid(&e))?;
+                let value = budget::parse(
+                    bytes,
+                    held.checked_add(bytes.len())
+                        .ok_or_else(|| invalid(INVALID))?,
+                )
+                .map_err(|e| invalid(&e))?;
                 ensure(value.is_object())?;
                 let (count, unresolved) =
                     inspect_frame(&value, session, &mut turn).map_err(|e| invalid(&e))?;
                 if ordinal == selected {
                     ensure(effect < count)?;
-                    return Ok((source_uuid(batch, ordinal, effect, bytes)?, value));
+                    return Ok((
+                        source_uuid(batch, ordinal, effect, bytes)?,
+                        value,
+                        bytes.clone(),
+                    ));
                 }
                 ensure(!unresolved)?;
             }
@@ -108,7 +134,7 @@ fn frame(
         "The selected complete native frame is unavailable.",
     ))
 }
-fn matching_input(
+pub(super) fn matching_input(
     request: &AppendChatEvidence,
     value: &Value,
     correlation: (u64, u64, Uuid),
@@ -186,7 +212,7 @@ impl CoordinatorService {
         )?;
         crate::chat_evidence::validate_request(request)?;
         let input_digest = digest(request)?;
-        let (source, value) = frame(batch, &native_session, frame_ordinal, effect_ordinal)?;
+        let (source, value, _bytes) = frame(batch, &native_session, frame_ordinal, effect_ordinal)?;
         let correlation = (frame_ordinal, effect_ordinal, source);
         matching_input(request, &value, correlation)?;
         Ok(NativeOrdinaryOutputChildSource {

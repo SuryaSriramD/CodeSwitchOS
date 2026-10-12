@@ -747,3 +747,165 @@ fn native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts
     assert!(std::ptr::eq(retained.output(), batch.output()));
     f.assert_held();
 }
+
+fn fixed_fixture_codec(input: &OrdinaryOutputCodecInput<'_>) -> Result<OrdinaryOutputCodecBody> {
+    use crate::chat_evidence::*;
+    assert_eq!(input.effect_ordinal, 0);
+    let id = &input.source.original.identity;
+    let mut value: serde_json::Value =
+        serde_json::from_slice(&input.source.conversation.body).unwrap();
+    value["parsedOriginalFrame"] = input.frame.clone();
+    let bytes = serde_json::to_vec(&value).unwrap();
+    let mut record = input.source.conversation.record.clone();
+    record.body = body_ref(&bytes);
+    record.catalog.updated_at = input.observed_at;
+    Ok(OrdinaryOutputCodecBody {
+        content: OrdinaryHistoryUpdateContent {
+            conversation_body: bytes,
+            turn_body: None,
+            changes: vec![ArchiveRecordChange::Conversation {
+                expected_revision: input.source.conversation.revision,
+                record,
+            }],
+        },
+        evidence: AppendChatEvidence {
+            command_id: input.source_id,
+            expected_revision: 0,
+            identity: ChatEvidenceIdentity {
+                project_id: id.project_id,
+                conversation_id: id.conversation_id,
+                turn_id: id.turn_id,
+                originating_request_id: id.request_id,
+                run_id: Some(input.run),
+                provider: Provider::Codex,
+                native_session_id: Some(input.native_session.into()),
+                account_binding: None,
+                runtime_version: None,
+                runtime_fingerprint: None,
+                requested_model: None,
+                effective_model: None,
+                requested_effort: None,
+                effective_effort: None,
+                admission_id: None,
+            },
+            observations: vec![ChatObservationInput {
+                event_id: input.event_id,
+                source_event_id: Some(input.source_id.to_string()),
+                normalized_pre_redacted: false,
+                data: ChatEvidenceData::ProviderObservation {
+                    name: "providerProtocol".into(),
+                    summary: input
+                        .frame
+                        .get("method")
+                        .and_then(serde_json::Value::as_str)
+                        .unwrap_or("response")
+                        .into(),
+                },
+                raw: RawChatEvidenceInput::Captured {
+                    value: input.frame.clone(),
+                    pre_redacted: false,
+                },
+            }],
+        },
+        bookkeeping: OrdinarySendBookkeeping::None,
+    })
+}
+fn crossed_fixture_codec(input: &OrdinaryOutputCodecInput<'_>) -> Result<OrdinaryOutputCodecBody> {
+    let mut body = fixed_fixture_codec(input)?;
+    body.evidence.observations[0].raw = crate::chat_evidence::RawChatEvidenceInput::Captured {
+        value: json!({"method":"unrelated"}),
+        pre_redacted: false,
+    };
+    Ok(body)
+}
+fn input_with_codec(codec: NativeOrdinaryOutputCodec) -> Fixture {
+    let mut f = Fixture::with_provider_codec(
+        ChargeExposure::SubscriptionOnly,
+        "output-children",
+        "Exact immutable fixture prompt",
+        ProviderKind::Codex,
+        Some(codec),
+    );
+    f.ready();
+    assert_eq!(f.admit().unwrap(), OrdinaryStartupProgress::InputHeld);
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while f.write().unwrap() != OrdinaryStartupProgress::InputSent {
+        assert!(Instant::now() < deadline);
+        thread::yield_now();
+    }
+    f
+}
+#[test]
+fn installed_codec_prepares_indivisible_original_child_and_crossed_frame_is_refused_without_writes()
+{
+    let mut f = input_with_codec(NativeOrdinaryOutputCodec::new(fixed_fixture_codec));
+    let batch = capture_with_transport_receipt(&mut f);
+    let before = codec_fixture_command_count(&f);
+    let a = f
+        .service
+        .prepare_native_ordinary_output_child(&f.session, &f.owner, &batch, 1, 0)
+        .unwrap();
+    let b = f
+        .service
+        .prepare_native_ordinary_output_child(&f.session, &f.owner, &batch, 2, 0)
+        .unwrap();
+    assert_ne!(a.correlation(), b.correlation());
+    assert_ne!(a.update().publication_id(), b.update().publication_id());
+    assert_eq!(a.correlation().2, a.evidence().command_id);
+    assert_eq!(b.correlation().2, b.evidence().command_id);
+    assert!(a.retained_bytes() > a.update().retained_body_bytes());
+    // Pending receipts cannot become completion merely by inspecting the tuple.
+    assert!(f
+        .service
+        .observe_native_ordinary_output_child(&f.session, &f.owner, &a)
+        .is_err());
+    assert!(f
+        .service
+        .observe_native_ordinary_output_child(&f.session, &f.owner, &b)
+        .is_err());
+    assert_eq!(codec_fixture_command_count(&f), before);
+    let retained = capture(&mut f);
+    assert!(std::ptr::eq(retained.output(), batch.output()));
+    f.assert_held();
+    let mut absent = input_sent_with_fault("output-children");
+    let absent_batch = capture_with_transport_receipt(&mut absent);
+    assert!(absent
+        .service
+        .prepare_native_ordinary_output_child(&absent.session, &absent.owner, &absent_batch, 1, 0)
+        .is_err());
+    absent.assert_held();
+    let mut crossed = input_with_codec(NativeOrdinaryOutputCodec::new(crossed_fixture_codec));
+    let crossed_batch = capture_with_transport_receipt(&mut crossed);
+    let before = codec_fixture_command_count(&crossed);
+    assert!(crossed
+        .service
+        .prepare_native_ordinary_output_child(
+            &crossed.session,
+            &crossed.owner,
+            &crossed_batch,
+            1,
+            0
+        )
+        .is_err());
+    assert_eq!(codec_fixture_command_count(&crossed), before);
+    crossed.assert_held();
+}
+
+fn codec_fixture_command_count(f: &Fixture) -> u64 {
+    let c = rusqlite::Connection::open(f._dir.path().join("store.db")).unwrap();
+    c.pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
+        .unwrap();
+    c.query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
+        .unwrap()
+}
+
+fn capture_with_transport_receipt(f: &mut Fixture) -> NativeOrdinaryOutputBatch {
+    seed_original_evidence(f);
+    let batch = capture(f);
+    prepare_evidence(f);
+    let blobs = Arc::clone(&f.owner.append.blobs);
+    f.service
+        .publish_ordinary_history_output_evidence(&f.session, &blobs, &mut f.owner)
+        .unwrap();
+    batch
+}

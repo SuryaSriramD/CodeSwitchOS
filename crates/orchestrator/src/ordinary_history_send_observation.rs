@@ -128,7 +128,17 @@ impl CoordinatorService {
                 .as_ref()
                 .is_some_and(|original| std::ptr::eq(original, run)),
         )?;
-        self.validate_observation_owner(session, owner)?;
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        self.prepare_send_observation_with_dispatch(&gate, session, owner, action)
+    }
+    pub(super) fn prepare_send_observation_with_dispatch(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+        session: &CoreSession,
+        owner: &NativeOrdinarySend,
+        action: OrdinarySendBookkeeping,
+    ) -> Result<NativeOrdinarySendObservation> {
+        self.validate_observation_owner(gate, session, owner)?;
         let value = match &action {
             OrdinarySendBookkeeping::None => serde_json::Value::Null,
             OrdinarySendBookkeeping::Delivery {
@@ -162,6 +172,7 @@ impl CoordinatorService {
     }
     fn validate_observation_owner(
         &self,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
         session: &CoreSession,
         owner: &NativeOrdinarySend,
     ) -> Result<()> {
@@ -172,9 +183,8 @@ impl CoordinatorService {
                 | OrdinarySendDisposition::HistoricalOnly
         ))?;
         ensure(owner.writer.is_some() && owner.run.is_some())?;
-        let gate = self.store.dispatch_guard().map_err(persist)?;
-        self.validate_send_owner(&gate, session, owner)?;
-        self.authenticate_send_journal(&gate, owner)
+        self.validate_send_owner(gate, session, owner)?;
+        self.authenticate_send_journal(gate, owner)
     }
     pub fn publish_ordinary_history_send_observation(
         &self,

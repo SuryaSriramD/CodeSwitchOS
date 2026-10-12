@@ -19,8 +19,9 @@ use std::collections::VecDeque;
 #[path = "ordinary_history_send_output.rs"]
 mod output;
 pub use output::{
-    NativeOrdinaryOutputBatch, NativeOrdinaryOutputChildSource,
-    NativeOrdinaryOutputEvidenceProgress,
+    NativeOrdinaryOutputBatch, NativeOrdinaryOutputChildSource, NativeOrdinaryOutputCodec,
+    NativeOrdinaryOutputEvidenceProgress, OrdinaryOutputCodecBody, OrdinaryOutputCodecInput,
+    PreparedNativeOrdinaryOutputChild,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

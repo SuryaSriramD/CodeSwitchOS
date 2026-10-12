@@ -1059,6 +1059,11 @@ fn open_service(
     drop(startup.retain_release_cohort_and_prepare_archive(&store, &application_lock, &blobs));
     let service = CoordinatorService::new_for_application(store, directory.join("workspaces"))
         .map_err(|error| format!("Application working-copy binding could not open: {error}"))?;
+    let service = service
+        .with_ordinary_output_codec(direct_chat::native_ordinary_output_codec())
+        .map_err(|error| {
+            format!("Native conversation output codec could not initialize: {error}")
+        })?;
     let execution_session = service
         .begin_execution_lifecycle()
         .map_err(|error| format!("Execution recovery could not initialize: {error}"))?;

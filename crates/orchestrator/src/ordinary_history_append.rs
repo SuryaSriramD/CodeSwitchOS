@@ -15,12 +15,12 @@ use codeswitch_storage::{
     BlobRef, ProjectionGuard, RequestClaimCommit, RequestClaimSpec,
 };
 pub use send_origin::{
-    NativeOrdinaryOutputBatch, NativeOrdinaryOutputChildSource,
+    NativeOrdinaryOutputBatch, NativeOrdinaryOutputChildSource, NativeOrdinaryOutputCodec,
     NativeOrdinaryOutputEvidenceProgress, NativeOrdinarySend, NativeOrdinarySendControl,
-    NativeOrdinarySendObservation, NativeOrdinarySendStarts, OrdinarySendBookkeeping,
-    OrdinarySendDisposition, OrdinarySendStartEntry, OrdinarySendStartStage,
-    OrdinaryStartupCleanup, OrdinaryStartupOutput, OrdinaryStartupProgress,
-    PreparedOrdinaryStartup,
+    NativeOrdinarySendObservation, NativeOrdinarySendStarts, OrdinaryOutputCodecBody,
+    OrdinaryOutputCodecInput, OrdinarySendBookkeeping, OrdinarySendDisposition,
+    OrdinarySendStartEntry, OrdinarySendStartStage, OrdinaryStartupCleanup, OrdinaryStartupOutput,
+    OrdinaryStartupProgress, PreparedNativeOrdinaryOutputChild, PreparedOrdinaryStartup,
 };
 use sha2::{Digest, Sha256};
 use std::sync::Arc;
