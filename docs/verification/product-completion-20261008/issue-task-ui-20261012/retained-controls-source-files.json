@@ -1,0 +1,5 @@
+{
+  "apps/desktop/src/ExternalBrokerControls.tsx": "fa23055b90fd80bd77e45d7d2f1ba6ca4e53bfb934dac4fdf7add547399240fa",
+  "apps/desktop/src/GithubIssueTask.tsx": "e6d6e4c82f902c993c53582369de97ba4fc63c4a0b11ed0a4ea8d4bf19f98187",
+  "apps/desktop/src/github-issue-task.test.tsx": "678e2bd427a279d66eba72669cab92eb03a02ead82f538ac121ab8c68ec709b6"
+}

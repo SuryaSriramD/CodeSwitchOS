@@ -5,7 +5,7 @@ export function GithubIssueTask({api, project, session, issue, issueNumber, enab
   const owner = issueTaskOwner(api, project, session, issue), state = useSyncExternalStore(owner.subscribe, owner.getSnapshot);
   const [provider,setProvider] = useState<Provider>("codex"), [title,setTitle] = useState(`Implement issue #${issueNumber}`), [instructions,setInstructions] = useState("");
   useEffect(() => { void owner.refresh(); }, [owner]);
-  if (api.transport !== "native" || !api.githubIssueTasks) return null;
+  if ((api.transport !== "native" || !api.githubIssueTasks) && !state.attempted && !state.pending && state.rows.length === 0) return null;
   const current = owner.current();
   return <section aria-label={`Local task for issue ${issueNumber}`}><h6>Prepare this issue locally</h6>
     <p>Create an isolated copy of the clean committed source for the selected provider. Running the provider and publishing changes require their own approvals and qualification.</p>

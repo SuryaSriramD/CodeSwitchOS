@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CoordinatorApi, GithubIssueTaskSelection, GithubIssueTaskView } from "@codeswitchos/shared";
 import { createGithubIssueTaskApi, parseIssueTaskView } from "./github-issue-task-api";
@@ -39,4 +39,13 @@ it("retains a slow original status read without scheduling more reads after the 
  const same=owner.status(original);expect(invoke.mock.calls.filter(([name])=>name==="github_issue_task_status")).toHaveLength(1);
  await vi.advanceTimersByTimeAsync(11000);waiting.resolve(completed());await same;await vi.advanceTimersByTimeAsync(1000);
  expect(invoke.mock.calls.filter(([name])=>name==="github_issue_task_status")).toHaveLength(1);
+});
+
+it("keeps retained old-source status and Stop visible after native capability removal",async()=>{
+ const invoke=vi.fn().mockImplementation((name:string)=>Promise.resolve(name==="get_github_issue_tasks"?[row()]:name==="cancel_github_issue_task"?undefined:row())),api=coordinator(invoke),owner=issueTaskOwner(api,project,session,issue);
+ await owner.prepare("codex","Implement issue","Fix the recorded issue");api.githubIssueTasks=null;Object.defineProperty(api,"transport",{value:"browser-preview",writable:true});
+ const mounted=render(<GithubIssueTask api={api} project={project} session={session} issue={issue} issueNumber={17} enabled/>);
+ expect(screen.getByRole("button",{name:"Create isolated copy"})).toBeDisabled();
+ fireEvent.click(screen.getByRole("button",{name:"Stop task"}));await waitFor(()=>expect(invoke.mock.calls).toContainEqual(["cancel_github_issue_task",{original}]));
+ expect(screen.getByRole("button",{name:"Refresh task status"})).toBeEnabled();mounted.unmount();
 });
