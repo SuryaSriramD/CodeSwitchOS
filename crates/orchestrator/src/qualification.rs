@@ -158,6 +158,8 @@ pub enum QualificationIssue {
     MissingNativeEvidence,
     UnprovenLegacyOwnership,
     CurrentInspectionUnavailable,
+    ProviderInspectionUnavailable,
+    AdmissionInspectionUnavailable,
 }
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -334,28 +336,43 @@ impl<'a> QualificationService<'a> {
         if record.expires_at_ms <= now() {
             return Err(denied("Native measurement expired before persistence"));
         }
-        let mut guards = self.current_binding(
-            &record.binding.connection,
-            record.binding.project_id,
-            record.binding.policy_revision,
-            record.binding.profile_id,
-        )?;
-        verify_files(&record.binding)?;
-        record.binding.working_directory.verify()?;
-        guards.push(execution);
-        self.store
-            .commit_with_inventory_with_dispatch(
-                &gate,
-                &key(record.id),
-                0,
-                &record.command_id,
-                &value(record)?,
-                &[event(record)?],
-                &[],
-                &guards,
-                &qualification_inventory(record.binding.project_id),
-            )
-            .map_err(persist)?;
+        let published = (|| {
+            let mut guards = self.current_binding(
+                &record.binding.connection,
+                record.binding.project_id,
+                record.binding.policy_revision,
+                record.binding.profile_id,
+            )?;
+            verify_files(&record.binding)?;
+            record.binding.working_directory.verify()?;
+            guards.push(execution);
+            self.store
+                .commit_with_inventory_with_dispatch(
+                    &gate,
+                    &key(record.id),
+                    0,
+                    &record.command_id,
+                    &value(record)?,
+                    &[event(record)?],
+                    &[],
+                    &guards,
+                    &qualification_inventory(record.binding.project_id),
+                )
+                .map_err(persist)
+        })();
+        if let Err(error) = published {
+            // Another actual Store may have published this same original after
+            // our first read, invalidating current sources. Authenticate only
+            // its original result; never repeat the write or rebuild authority.
+            let Some((stored, _)) = self.read_record(record.id)? else {
+                return Err(error);
+            };
+            if stored.measurement_digest != record.measurement_digest
+                || stored.command_id != record.command_id
+            {
+                return Err(invalid());
+            }
+        }
         drop(gate);
         self.inspect(session, record.id)
     }
@@ -658,13 +675,22 @@ impl<'a> QualificationService<'a> {
         if !self.current_record_matches(&record).unwrap_or(false) {
             issues.push(QualificationIssue::CurrentInspectionUnavailable);
         }
-        let registry = connections::load_registry(self.store)?;
-        if !connection_matches(&registry, &record.binding.connection) {
-            issues.push(QualificationIssue::AccountChanged);
+        // The original record and event recipes were authenticated before
+        // reaching this view. Unavailable current sources restrict readiness;
+        // they cannot erase historical evidence or synthesize default policy.
+        match connections::load_registry(self.store) {
+            Ok(registry) if !connection_matches(&registry, &record.binding.connection) => {
+                issues.push(QualificationIssue::AccountChanged);
+            }
+            Err(_) => issues.push(QualificationIssue::ProviderInspectionUnavailable),
+            Ok(_) => {}
         }
-        let admission = AdmissionService::new(self.store).snapshot()?;
-        if !policy_matches(&admission, &record.binding) {
-            issues.push(QualificationIssue::PolicyChanged);
+        match AdmissionService::new(self.store).snapshot() {
+            Ok(admission) if !policy_matches(&admission, &record.binding) => {
+                issues.push(QualificationIssue::PolicyChanged);
+            }
+            Err(_) => issues.push(QualificationIssue::AdmissionInspectionUnavailable),
+            Ok(_) => {}
         }
         if verify_files(&record.binding).is_err() {
             issues.push(QualificationIssue::FilesChanged);

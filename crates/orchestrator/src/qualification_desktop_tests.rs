@@ -19,7 +19,7 @@ use codeswitch_providers::{
     AuthenticationState, BillingSource, ConnectionAuthMode, ConnectionObservation, ProviderKind,
 };
 use codeswitch_runner::{RunnerCommand, RunnerIoMode, RunnerPolicy};
-use codeswitch_storage::{BlobStore, Store};
+use codeswitch_storage::BlobStore;
 use std::{
     collections::BTreeMap, fs, os::unix::fs::PermissionsExt, path::PathBuf,
     process::Command as Process, time::Duration,
@@ -27,6 +27,7 @@ use std::{
 const KEY: [u8; 32] = [149; 32];
 struct Fixture {
     _temp: tempfile::TempDir,
+    _application_lock: codeswitch_storage::RetainedApplicationLock,
     service: CoordinatorService,
     session: CoreSession,
     _blobs: BlobStore,
@@ -48,9 +49,10 @@ impl Fixture {
             .unwrap()
             .success());
         fs::write(source.join("app.txt"), "original captured bytes\n").unwrap();
-        let database = temp.path().join("store.db");
-        let service = CoordinatorService::new(Store::open(&database, &KEY).unwrap());
-        let session = service.begin_execution_lifecycle().unwrap();
+        let database = temp.path().join("projects.db");
+        let (mut service, session, application_lock) =
+            crate::connections::current::tests::fixture_service(temp.path(), &KEY);
+        service.runtime_policy_trust = crate::runtime_policy::PRODUCTION_TRUST;
         crate::admission::initialization::initialize_fixture(&service, &session);
         let blobs = BlobStore::open(temp.path().join("blobs"), &KEY).unwrap();
         let snapshot = service
@@ -160,6 +162,7 @@ impl Fixture {
         Self {
             root: temp.path().join("volumes"),
             _temp: temp,
+            _application_lock: application_lock,
             service,
             session,
             _blobs: blobs,
