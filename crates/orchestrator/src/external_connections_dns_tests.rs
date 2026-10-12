@@ -132,9 +132,23 @@ fn valid_bytes_with_failed_exit_mismatched_challenge_or_truncated_body_never_pin
 #[test]
 fn cancelled_original_never_pins_early_bytes_and_retains_actual_cleanup() {
     let challenge = Uuid::new_v4();
-    let (_directory, mut owner) =
-        fixture(&script(&payload(challenge), "time.sleep(30)"), challenge);
+    let marker_directory = tempfile::tempdir().unwrap();
+    let marker = marker_directory.path().join("reply-flushed");
+    let tail = format!(
+        "open({}, 'wb').close()\ntime.sleep(30)",
+        serde_json::to_string(marker.to_str().unwrap()).unwrap()
+    );
+    let (_directory, mut owner) = fixture(&script(&payload(challenge), &tail), challenge);
     owner.start().unwrap();
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while !marker.exists() {
+        // Keep pumping the actual watchdog while the fixed local child emits
+        // its valid reply. Bytes alone must never become a positive endpoint.
+        assert!(owner.advance().unwrap().is_none());
+        assert!(Instant::now() < deadline, "fixed reply did not flush");
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    assert!(!owner.terminal);
     owner.cancel();
     assert!(owner.advance().is_err());
     assert!(owner.start().is_err());
@@ -171,11 +185,15 @@ fn invalid_reply_shape_private_addresses_and_unbounded_reply_refuse() {
         match mode {
             0 => value["version"] = 2.into(),
             1 => value["challenge"] = Uuid::new_v4().to_string().into(),
-            2 => value["endpoint"] = "githubApi".into(),
+            2 => value["endpoint"] = serde_json::to_value(ExternalDnsEndpoint::GitHubApi).unwrap(),
             3 => value["addresses"] = serde_json::json!([]),
             4 => value["addresses"] = serde_json::json!(["1.1.1.1", "1.1.1.1"]),
             5 => value["extra"] = true.into(),
-            _ => value["addresses"] = serde_json::json!(vec!["1.1.1.1"; 17]),
+            _ => {
+                value["addresses"] = serde_json::json!((1..=17)
+                    .map(|last| format!("1.1.1.{last}"))
+                    .collect::<Vec<_>>())
+            }
         }
         let mut bytes = serde_json::to_vec(&value).unwrap();
         bytes.push(b'\n');
