@@ -182,6 +182,8 @@ struct CheckPin {
 struct EvaluationRecord {
     view: LearningEvaluationView,
     active_before: Option<ActiveLearningSelection>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    memory_selection: Option<Vec<crate::learning::memory::LearningMemoryContextControl>>,
     checks: Vec<CheckPin>,
     claimed: [bool; 2],
     core_instance: Uuid,
@@ -195,6 +197,9 @@ struct Ledger {
     records: Vec<EvaluationRecord>,
     active: Option<ActiveLearningSelection>,
     previous: Vec<Option<ActiveLearningSelection>>,
+    /// Process-local read binding only; immutable legacy JSON remains unchanged.
+    #[serde(skip)]
+    loaded_digest: Option<String>,
 }
 #[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -220,16 +225,26 @@ pub struct PreparedLearningChecks {
     baseline_commit: String,
     review_digest: String,
 }
+fn review_digest(r: &EvaluationRecord) -> Result<String> {
+    let mut value = serde_json::json!({"candidate":r.view.candidate,"objective":r.view.objective,"provider":r.view.provider,"baseline":r.view.baseline_digest,"context":r.view.frozen_context_digest,"candidateContext":hash(r.view.candidate_context.as_bytes()),"checks":r.checks});
+    if let Some(memory) = &r.memory_selection {
+        value["memorySelection"] = serde_json::to_value(memory).map_err(fail)?;
+    }
+    Ok(hash(&serde_json::to_vec(&value).map_err(fail)?))
+}
 fn load(service: &CoordinatorService, session: &CoreSession, project: Uuid) -> Result<Ledger> {
     service.resolve_working_copy(session, project, "original")?;
-    service
-        .store
-        .load_projection(&key(project))
-        .map_err(fail)?
-        .map(|p| serde_json::from_value(p.value).map_err(fail))
-        .transpose()
-        .map(|v| v.unwrap_or_default())
+    let Some(projection) = service.store.load_projection(&key(project)).map_err(fail)? else {
+        return Ok(Ledger::default()); // Historical absence is never writable authority.
+    };
+    let mut ledger: Ledger = serde_json::from_value(projection.value.clone()).map_err(fail)?;
+    if ledger.revision != projection.revision {
+        return Err(invalid("Learning ledger revision changed."));
+    }
+    ledger.loaded_digest = Some(hash(&serde_json::to_vec(&projection.value).map_err(fail)?));
+    Ok(ledger)
 }
+
 fn save(
     service: &CoordinatorService,
     session: &CoreSession,
@@ -238,8 +253,8 @@ fn save(
 ) -> Result<()> {
     save_with_output_fence(service, session, project, ledger, None)
 }
-// Fresh output links share the legacy ledger format and generic receipt
-// semantics, but must not cross a project deletion/generation fence.
+// Fresh writes retain the existing ledger format and original history while
+// attributing exact candidate/output resources behind the deletion fence.
 fn save_with_output_fence(
     service: &CoordinatorService,
     session: &CoreSession,
@@ -247,7 +262,20 @@ fn save_with_output_fence(
     ledger: &mut Ledger,
     output_generation: Option<u64>,
 ) -> Result<()> {
+    save_with_prepared_context(service, session, project, ledger, output_generation, None)
+}
+fn save_with_prepared_context(
+    service: &CoordinatorService,
+    session: &CoreSession,
+    project: Uuid,
+    ledger: &mut Ledger,
+    output_generation: Option<u64>,
+    prepared: Option<(&PreparedLearningContext, &BlobStore)>,
+) -> Result<()> {
     let gate = service.store.dispatch_guard().map_err(fail)?;
+    if let Some((context, blobs)) = prepared {
+        context::recheck(service, session, project, context, blobs, &gate)?;
+    }
     let core = working_copy::check_session(service, session)?;
     let mut guards = vec![ProjectionGuard {
         key: crate::execution::KEY.into(),
@@ -261,21 +289,82 @@ fn save_with_output_fence(
     // claims, promotion and rollback; output publication also freezes generation.
     guards.push(lifecycle.projection_guard);
     let expected = ledger.revision;
-    ledger.revision += 1;
+    let current = service
+        .store
+        .read_native_namespace_current_with_dispatch(
+            &gate,
+            codeswitch_storage::NativeNamespaceSelection::LearningEvaluation { project },
+        )
+        .map_err(fail)?
+        .ok_or_else(|| {
+            invalid("Inspect the authenticated current learning selection before changing it.")
+        })?;
+    if current.revision != expected
+        || ledger.loaded_digest.as_deref()
+            != Some(hash(&serde_json::to_vec(&current.value).map_err(fail)?).as_str())
+    {
+        return Err(invalid("Learning selection changed or its original is unavailable. No prior selection was adopted."));
+    }
+    let budget = service.store.evidence_read_budget(&gate).map_err(fail)?;
+    let mut resources = std::collections::BTreeMap::new();
+    let mut candidates = BTreeSet::new();
+    for record in &ledger.records {
+        if record.view.project_id != project || record.view.candidate.project_id != project {
+            return Err(invalid("Evaluation belongs to another project."));
+        }
+        if candidates.insert(serde_json::to_string(&record.view.candidate).map_err(fail)?) {
+            for resource in crate::learning::context_source::retained_resources(
+                service,
+                &gate,
+                &record.view.candidate,
+            )? {
+                if resources
+                    .insert(resource.hash.clone(), resource.clone())
+                    .is_some_and(|before| before != resource)
+                {
+                    return Err(invalid("Evaluation source resources disagree."));
+                }
+            }
+        }
+        for resource in record.outputs.iter().flatten() {
+            if resources
+                .insert(resource.hash.clone(), resource.clone())
+                .is_some_and(|before| before != *resource)
+            {
+                return Err(invalid("Evaluation output resources disagree."));
+            }
+        }
+    }
+    budget.check().map_err(fail)?;
+    let mut inventory = codeswitch_storage::CommitInventory::project(&project.to_string(), 0);
+    inventory.primary.resources = resources
+        .values()
+        .map(codeswitch_storage::InventoryResource::blob)
+        .collect();
+    inventory.command.resources = inventory.primary.resources.clone();
+    ledger.revision = ledger
+        .revision
+        .checked_add(1)
+        .ok_or_else(|| invalid("Learning revision overflow."))?;
+    let value = serde_json::to_value(&ledger).map_err(fail)?;
     let result = service
         .store
-        .commit_guarded_with_dispatch(
+        .commit_with_inventory_with_dispatch(
             &gate,
             &key(project),
             expected,
             &Uuid::new_v4().to_string(),
-            &serde_json::to_value(&ledger).map_err(fail)?,
+            &value,
+            &[],
             &[],
             &guards,
+            &inventory,
         )
         .map_err(fail);
     if result.is_err() {
         ledger.revision = expected;
+    } else {
+        ledger.loaded_digest = Some(hash(&serde_json::to_vec(&value).map_err(fail)?));
     }
     result.map(|_| ())
 }
@@ -512,6 +601,14 @@ impl CoordinatorService {
         ledger.records.push(EvaluationRecord {
             view,
             active_before: ledger.active.clone(),
+            memory_selection: active_context.manifest().memory_controls_format.map(|_| {
+                active_context
+                    .manifest()
+                    .sources
+                    .iter()
+                    .filter_map(|s| s.memory_control.clone())
+                    .collect()
+            }),
             checks,
             claimed: [false; 2],
             core_instance: session.instance(),
@@ -519,7 +616,14 @@ impl CoordinatorService {
             original: original.binding.clone(),
             outputs: [None, None],
         });
-        save(self, session, project, &mut ledger)?;
+        save_with_prepared_context(
+            self,
+            session,
+            project,
+            &mut ledger,
+            None,
+            Some((&active_context, blobs)),
+        )?;
         let result = (|| {
             let writer =
                 self.reserve_working_copy_writer(session, &original.binding, Uuid::new_v4())?;
@@ -539,7 +643,7 @@ impl CoordinatorService {
             for (arm, copy) in r.view.arms.iter_mut().zip(copies) {
                 arm.working_copy = Some(copy.binding);
             }
-            r.view.review_digest=hash(&serde_json::to_vec(&serde_json::json!({"candidate":r.view.candidate,"objective":r.view.objective,"provider":r.view.provider,"baseline":r.view.baseline_digest,"context":r.view.frozen_context_digest,"candidateContext":hash(r.view.candidate_context.as_bytes()),"checks":r.checks})).map_err(fail)?);
+            r.view.review_digest = review_digest(r)?;
             r.view.phase = "prepared".into();
             r.view.message="Review the exact task and checks. Running this comparison uses two provider turns; account cost and quota are set by the provider. No improvement or promotion is implied.".into();
             Ok::<_, Error>(())

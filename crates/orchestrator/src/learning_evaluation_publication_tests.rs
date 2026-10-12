@@ -132,7 +132,7 @@ fn publication_crash_boundaries_retain_truthful_bytes_and_never_recapture_pendin
     }
 }
 #[test]
-fn fresh_output_records_are_attributed_but_legacy_ledger_and_shared_resources_stay_conservative() {
+fn fresh_output_and_ledger_records_are_attributed_and_shared_resources_stay_conservative() {
     let f = Fixture::new();
     let view = f.prepare();
     let metadata = f
@@ -166,7 +166,7 @@ fn fresh_output_records_are_attributed_but_legacy_ledger_and_shared_resources_st
         .iter()
         .find(|r| r.resource.identity == observed.expected.output.hash)
         .unwrap();
-    assert_eq!(resource.reference_count, 6);
+    assert_eq!(resource.reference_count, 8);
     let metadata_pins = inventory
         .resources
         .iter()
@@ -174,8 +174,8 @@ fn fresh_output_records_are_attributed_but_legacy_ledger_and_shared_resources_st
         .unwrap();
     assert_eq!(
         metadata_pins.reference_count,
-        previous_metadata_refs + 3,
-        "expected projection, original command and event retain candidate metadata"
+        previous_metadata_refs + 5,
+        "expected projection/command/event and two fresh ledger originals retain candidate metadata"
     );
     assert_eq!(resource.referenced_by_projects, vec![f.project.to_string()]);
     assert!(!resource.physical_state_verified);
@@ -200,7 +200,7 @@ fn fresh_output_records_are_attributed_but_legacy_ledger_and_shared_resources_st
         .iter()
         .any(|r| r.kind == InventoryRecordKind::Projection
             && r.id == key(f.project)
-            && r.disposition == InventoryDisposition::Unmapped));
+            && r.disposition == InventoryDisposition::ProjectExclusive));
     // A distinct native domain's existing resource reference must keep this blob
     // shared. This is an inventory-consumer fixture, not a second evaluation.
     let other = Uuid::new_v4();
@@ -237,7 +237,7 @@ fn fresh_output_records_are_attributed_but_legacy_ledger_and_shared_resources_st
         .find(|r| r.resource.identity == observed.expected.output.hash)
         .unwrap();
     assert!(shared.shared);
-    assert_eq!(shared.reference_count, 8);
+    assert_eq!(shared.reference_count, 10);
     assert!(shared.referenced_by_projects.contains(&other.to_string()));
     assert!(shared.ownership_coverage_complete && !shared.physical_state_verified);
     assert!(!inventory.sql_mapping_complete && !inventory.confirmation_available);
@@ -403,8 +403,43 @@ fn legacy_outputs_remain_unmapped_and_existing_ack_does_not_invent_publication_r
     r.outputs[0] = Some(f.blobs.put(b"legacy fixture output").unwrap());
     r.view.arms[0].output_digest = Some(hash(b"legacy capture fixture"));
     r.view.arms[0].phase = "completed".into();
-    save(&f.service, &f.session, f.project, &mut ledger).unwrap();
+    // Preserve the actual old unowned write recipe. Calling the current save
+    // path here would create a newly inventoried record, not legacy evidence.
+    let expected = ledger.revision;
+    ledger.revision += 1;
+    let core = crate::working_copy::check_session(&f.service, &f.session).unwrap();
+    let lifecycle =
+        crate::project_lifecycle::active_project_fence(&f.service.store, f.project).unwrap();
+    f.service
+        .store
+        .commit_guarded(
+            &key(f.project),
+            expected,
+            &Uuid::new_v4().to_string(),
+            &serde_json::to_value(&ledger).unwrap(),
+            &[],
+            &[],
+            &[
+                ProjectionGuard {
+                    key: crate::execution::KEY.into(),
+                    expected_revision: core,
+                },
+                lifecycle.projection_guard,
+            ],
+        )
+        .unwrap();
     let before = f.service.store.load_projection(&key(f.project)).unwrap();
+    let inventory = f
+        .service
+        .store
+        .project_deletion_inventory(&f.project.to_string())
+        .unwrap();
+    assert!(inventory
+        .records
+        .iter()
+        .any(|r| r.kind == InventoryRecordKind::Projection
+            && r.id == key(f.project)
+            && r.disposition == InventoryDisposition::Unmapped));
     assert!(inspect(&f, view.id).is_none());
     receipt(&f, &grant).unwrap();
     assert!(inspect(&f, view.id).is_none());

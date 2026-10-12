@@ -75,6 +75,8 @@ pub(crate) mod external_history;
 pub(crate) mod external_publication;
 #[path = "native_activity_github_publication_workflow.rs"]
 pub(crate) mod github_publication_workflow;
+#[path = "native_activity_learning_memory.rs"]
+pub(crate) mod learning_memory;
 #[path = "native_activity_learning_review.rs"]
 pub(crate) mod learning_review;
 
@@ -87,6 +89,7 @@ pub(crate) enum Family {
     LearningReview,
     ExternalPublication,
     ExternalHistory,
+    LearningMemory,
     ExternalBroker,
     ExternalCredentialSetup,
     GithubPublicationCredential,
@@ -149,6 +152,7 @@ struct Inner {
     external_publication_retired: std::collections::VecDeque<external_publication::View>,
     external_history_tasks: BTreeMap<Uuid, Arc<external_history::Task>>,
     external_history_retired: std::collections::VecDeque<external_history::View>,
+    learning_memory_tasks: BTreeMap<Uuid, Arc<learning_memory::Task>>,
     external_broker_tasks: BTreeMap<Uuid, Arc<external_broker::Task>>,
     external_grant_tasks: BTreeMap<Uuid, Arc<external_grant::Task>>,
     github_publication_workflow_tasks: BTreeMap<Uuid, Arc<github_publication_workflow::Task>>,
@@ -188,6 +192,7 @@ pub(crate) struct NativeActivity {
     learning_review_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     external_publication_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     external_history_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+    learning_memory_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     external_broker_controls:
         Mutex<BTreeMap<Uuid, codeswitch_orchestrator::external_connections::broker::BrokerStop>>,
     github_publication_workflow_controls:
@@ -240,6 +245,7 @@ impl NativeActivity {
             learning_review_controls: Mutex::new(BTreeMap::new()),
             external_publication_controls: Mutex::new(BTreeMap::new()),
             external_history_controls: Mutex::new(BTreeMap::new()),
+            learning_memory_controls: Mutex::new(BTreeMap::new()),
             external_broker_controls: Mutex::new(BTreeMap::new()),
             external_grant_controls: Mutex::new(BTreeMap::new()),
             github_publication_workflow_controls: Mutex::new(BTreeMap::new()),
@@ -252,6 +258,7 @@ impl NativeActivity {
                 external_publication_retired: std::collections::VecDeque::new(),
                 external_history_tasks: BTreeMap::new(),
                 external_history_retired: std::collections::VecDeque::new(),
+                learning_memory_tasks: BTreeMap::new(),
                 external_broker_tasks: BTreeMap::new(),
                 external_grant_tasks: BTreeMap::new(),
                 github_publication_workflow_tasks: BTreeMap::new(),

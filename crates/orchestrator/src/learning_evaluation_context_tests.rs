@@ -10,7 +10,7 @@ fn fixture() -> Fixture {
     );
     f
 }
-fn promote(f: &Fixture) -> LearningEvaluationView {
+pub(super) fn promote(f: &Fixture) -> LearningEvaluationView {
     let view = f.prepare();
     f.complete(&view, EvaluationArm::Baseline, Some("fixture"));
     f.complete(&view, EvaluationArm::Candidate, Some("fixture"));
@@ -73,7 +73,7 @@ fn refused(f: &Fixture, binding: &ProviderSubmissionBinding, context: &PreparedL
         "invalidated sources must not reach the actual outbound closure"
     );
 }
-fn db(f: &Fixture) -> rusqlite::Connection {
+pub(super) fn db(f: &Fixture) -> rusqlite::Connection {
     let db = rusqlite::Connection::open(f.dir.path().join("state.db")).unwrap();
     db.pragma_update(None, "key", format!("x'{}'", "51".repeat(32)))
         .unwrap();
@@ -748,4 +748,61 @@ fn missing_all_public_learning_manifest_keeps_protected_omission_fence() {
         0,
         "neither live clones nor public absence permit context downgrade"
     );
+}
+
+#[test]
+fn versioned_memory_restrictions_change_actual_context_and_stop_prepared_outbound() {
+    use crate::learning::memory::LearningMemoryOperation;
+    let f = fixture();
+    promote(&f);
+    let before = prepare(&f);
+    assert!(!before.text().is_empty());
+    let original = binding(&f, Uuid::new_v4());
+    bind(&f, &original, &before);
+    super::memory_controls::apply(&f, LearningMemoryOperation::Disable);
+    // The first compatibility transaction invalidates prior current caches;
+    // the same real inspection used by the desktop warms each selected source.
+    super::memory_controls::inspect(&f);
+    let disabled = prepare(&f);
+    assert!(disabled.text().is_empty());
+    assert!(!disabled.manifest().sources[0].included);
+    assert!(!disabled.manifest().omissions.is_empty());
+    refused(&f, &original, &before);
+    super::memory_controls::apply(&f, LearningMemoryOperation::Enable);
+    let enabled = prepare(&f);
+    assert_eq!(enabled.text(), before.text());
+    assert!(enabled.manifest().sources[0].included);
+    let selected = binding(&f, Uuid::new_v4());
+    bind(&f, &selected, &enabled);
+    super::memory_controls::apply(&f, LearningMemoryOperation::Delete);
+    assert!(prepare(&f).text().is_empty());
+    refused(&f, &selected, &enabled);
+    // Delete is a restriction tombstone, not fabricated physical erasure.
+    assert!(f
+        .service
+        .learning()
+        .inspect(&f.session, &f.candidate, &f.blobs)
+        .unwrap()
+        .candidate
+        .is_some());
+}
+#[test]
+fn memory_control_drift_invalidates_an_already_frozen_evaluation_baseline() {
+    use crate::learning::memory::LearningMemoryOperation;
+    let f = fixture();
+    promote(&f);
+    super::memory_controls::apply(&f, LearningMemoryOperation::Enable);
+    let compared = f.prepare();
+    let (grant, _) = f.complete_without_publication(&compared, EvaluationArm::Baseline);
+    let frozen = f
+        .service
+        .prepare_evaluation_run_context(&f.session, grant.run_id(), &f.blobs)
+        .unwrap()
+        .unwrap();
+    assert_eq!(frozen.manifest().memory_controls_format, Some(2));
+    super::memory_controls::apply(&f, LearningMemoryOperation::Expire);
+    assert!(f
+        .service
+        .prepare_evaluation_run_context(&f.session, grant.run_id(), &f.blobs)
+        .is_err());
 }

@@ -1,5 +1,6 @@
-//! Fresh output-byte attribution only. The legacy evaluation ledger remains
-//! separately committed and unmapped; none of these records grants execution.
+//! Fresh output-byte attribution. The evaluation ledger is separately committed;
+//! its fresh writes are inventoried, while legacy originals remain unchanged.
+//! None of these records grants execution.
 use super::*;
 use crate::{learning::LearningSource, project_lifecycle::active_project_fence};
 use codeswitch_storage::{
@@ -107,7 +108,7 @@ fn unique_record(ledger: &Ledger, evaluation: Uuid) -> Result<&EvaluationRecord>
 // Mutable receipts, check results and comparison/promotion status are excluded.
 // Frozen task/check/candidate/copy identities remain bound across later saves.
 fn identity(r: &EvaluationRecord) -> Result<String> {
-    digest(&serde_json::json!({
+    let mut value = serde_json::json!({
         "id":r.view.id,"project":r.view.project_id,"candidate":r.view.candidate,
         "title":r.view.title,"objective":r.view.objective,"provider":r.view.provider,
         "review":r.view.review_digest,"baseline":r.view.baseline_digest,
@@ -116,7 +117,11 @@ fn identity(r: &EvaluationRecord) -> Result<String> {
         "core":r.core_instance,"generation":r.core_generation,"original":r.original,
         "activeBefore":r.active_before,
         "arms":r.view.arms.iter().map(|a| (&a.arm,&a.run_id,&a.command_id,&a.working_copy,&a.conversation_id)).collect::<Vec<_>>()
-    }))
+    });
+    if let Some(memory) = &r.memory_selection {
+        value["memorySelection"] = serde_json::to_value(memory).map_err(fail)?;
+    }
+    digest(&value)
 }
 fn grant_matches(r: &EvaluationRecord, grant: &EvaluationRunGrant) -> Result<()> {
     let a = r.view.arms.get(grant.arm.index()).ok_or_else(bad)?;
@@ -164,8 +169,8 @@ fn registered(
         lifecycle.projection_guard,
     ])
 }
-// The legacy ledger has no ownership proof. Check its exact retained original
-// command rather than upgrading that unknown ownership to a project mapping.
+// Historical ledger recipes may predate ownership attribution. Observing an
+// exact retained original never upgrades that original to a project mapping.
 fn current_ledger(
     service: &CoordinatorService,
     project: Uuid,
@@ -431,8 +436,7 @@ pub(super) struct PublishedOutput {
     pub lifecycle_generation: u64,
 }
 
-/// This function publishes bytes only. Its caller still saves the legacy ledger
-/// separately. An interrupted record cannot reconstruct a native capture owner.
+/// This function publishes bytes only. Its caller separately saves the ledger. An interrupted record cannot reconstruct a native capture owner.
 pub(super) fn publish(
     service: &CoordinatorService,
     session: &CoreSession,

@@ -154,3 +154,43 @@ pub(crate) fn candidate(
     };
     Ok((candidate.title, context, source))
 }
+
+/// Immutable evaluated-candidate resources, authenticated through the original
+/// staged-version companion. This is retention attribution, not current use.
+pub(crate) fn retained_resources(
+    service: &CoordinatorService,
+    gate: &codeswitch_storage::DispatchGuard<'_>,
+    reference: &LearningCandidateRef,
+) -> Result<Vec<BlobRef>> {
+    validate_reference(reference)?;
+    let saved = ledger::read_version(
+        &service.store,
+        reference.project_id,
+        reference.proposal_id,
+        reference.version,
+    )?;
+    if saved.head.request.reference != *reference {
+        return Err(invalid());
+    }
+    let proof = service
+        .store
+        .authenticated_projection_from_original_primary(
+            gate,
+            &ledger::key(reference.project_id, reference.proposal_id),
+            &saved.source.command_id,
+            &format!(
+                "learning-version:{}:{}:{}",
+                reference.project_id, reference.proposal_id, reference.version
+            ),
+        )
+        .map_err(persist)?;
+    if proof.projection().revision != 1
+        || proof.projection().value != serde_json::to_value(&saved.head).map_err(persist)?
+        || proof.original().projection != proof.projection().value
+        || proof.ownership()
+            != &codeswitch_storage::InventoryOwnership::project(reference.project_id.to_string())
+    {
+        return Err(invalid());
+    }
+    Ok(saved.head.resources)
+}

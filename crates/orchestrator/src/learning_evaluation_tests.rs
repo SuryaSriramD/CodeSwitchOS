@@ -219,6 +219,25 @@ impl Fixture {
             .unwrap();
     }
     fn prepare(&self) -> LearningEvaluationView {
+        // The real native metadata inspection proves currentness before a
+        // fresh inventoried evaluation write; no fixture-only permission.
+        let scope = LearningScope {
+            expected_project_id: self.project,
+            expected_project_revision: self.service.snapshot().unwrap().revision,
+        };
+        let mut inspection = self
+            .service
+            .prepare_learning_memory_inspection(&self.session, &scope, &self.candidate)
+            .unwrap();
+        for _ in 0..5000 {
+            if inspection.progress().complete {
+                break;
+            }
+            self.service
+                .advance_learning_memory_inspection(&self.session, &mut inspection)
+                .unwrap();
+        }
+        assert!(inspection.progress().complete);
         self.service
             .prepare_learning_evaluation(
                 &self.session,
@@ -495,3 +514,6 @@ pub(super) mod check_materialization;
 
 #[path = "learning_evaluation_context_tests.rs"]
 mod context_delivery;
+
+#[path = "learning_memory_tests.rs"]
+mod memory_controls;

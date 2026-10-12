@@ -40,6 +40,10 @@ pub(crate) enum Scope {
         original: Uuid,
         connection: Uuid,
     },
+    LearningMemory {
+        original: Uuid,
+        project: Uuid,
+    },
     ExternalCredentialSetup {
         original: Uuid,
         connection: Uuid,
@@ -183,6 +187,9 @@ impl Scope {
                 !original.is_nil() && !project.is_nil()
             }
             (Self::ExternalProjectGrant { original, project }, Family::ExternalProjectGrant) => {
+                !original.is_nil() && !project.is_nil()
+            }
+            (Self::LearningMemory { original, project }, Family::LearningMemory) => {
                 !original.is_nil() && !project.is_nil()
             }
             (Self::LearningReview { original, project }, Family::LearningReview) => {
@@ -339,6 +346,32 @@ pub(crate) struct Resources {
         std::sync::OnceLock<Arc<Mutex<crate::direct_chat::ArchivePendingPublications>>>,
 }
 impl Resources {
+    pub(super) fn learning_memory(
+        runtime: &crate::DesktopRuntime,
+        original: Uuid,
+        project: Uuid,
+    ) -> Result<Arc<Self>> {
+        let scope = Scope::LearningMemory { original, project };
+        if !scope.matches(Family::LearningMemory) {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(Arc::new(Self {
+            release_identity: std::sync::OnceLock::new(),
+            release_download: std::sync::OnceLock::new(),
+            service: Arc::clone(&runtime.service),
+            session: Arc::clone(&runtime.execution_session),
+            _blobs: Arc::clone(&runtime.blobs),
+            _application_lock: runtime
+                ._application_lock
+                .try_clone()
+                .map_err(|_| UNAVAILABLE)?,
+            _scope: scope,
+            archive_publications: std::sync::OnceLock::new(),
+            archive_source_census: std::sync::OnceLock::new(),
+            archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
+        }))
+    }
+
     pub(super) fn learning_review(
         runtime: &crate::DesktopRuntime,
         original: Uuid,
