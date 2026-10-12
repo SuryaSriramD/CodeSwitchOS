@@ -842,8 +842,11 @@ pub(crate) fn validate_target(
         || target.connection.runtime_version != launch.profile.runtime_version()
         || target.connection.configuration_digest != launch.profile.configuration_digest()
         || launch.command.working_directory != launch.profile.cwd()
-        || (target.role == AdmissionRole::Supervisor
-            && launch.profile.access() != codeswitch_providers::session::SessionAccess::ReadOnly)
+        || (matches!(
+            target.role,
+            AdmissionRole::Supervisor | AdmissionRole::LearningReview
+        ) && launch.profile.access() != codeswitch_providers::session::SessionAccess::ReadOnly)
+        || (target.role == AdmissionRole::LearningReview && !target.enabled_surfaces.is_empty())
         || launch.app_version.is_empty()
         || launch.app_version.len() > 128
         || launch.handshake_timeout.is_zero()

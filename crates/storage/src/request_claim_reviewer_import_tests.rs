@@ -663,7 +663,11 @@ fn reservable() -> (Fixture, ReviewerReservationSpec) {
         job: f.jobs[0],
         expected_job_revision: 1,
         expected_settings_revision: 1,
-        policy_digest: "a".repeat(64),
+        policy_digest: format!(
+            "{:x}",
+            Sha256::digest(serde_json::to_vec(&json!({"fixture":"no runtime authority"})).unwrap())
+        ),
+        admission_binding: json!({"fixture":"no runtime authority"}),
         core_guard: ProjectionGuard {
             key: "execution.authority.v1".into(),
             expected_revision: 1,

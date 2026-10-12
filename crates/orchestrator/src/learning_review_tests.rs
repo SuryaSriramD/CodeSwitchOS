@@ -443,3 +443,110 @@ fn fixed_metadata_submission_retains_store_and_can_execute_only_once() {
     drop(submission);
     assert_eq!(f.page(0, None, 1).settings.unwrap().revision, 2);
 }
+
+#[test]
+fn actual_reviewer_reservation_disabled_or_unqualified_does_not_spend_quota_or_create_attempt() {
+    use crate::admission::{
+        reviewer::LearningReview, AdmissionRole, AdmissionSnapshot, NativeExecutionProfile,
+        RegisteredExecutionProfile,
+    };
+    use crate::execution::{ConnectionBinding, PhysicalScope};
+    use codeswitch_providers::{ChargeExposure, ProviderKind};
+    let f = Fixture::new();
+    let connection = ConnectionBinding {
+        id: Uuid::new_v4(),
+        generation: 1,
+        provider: ProviderKind::Codex,
+        account_fingerprint: "a".repeat(64),
+        runtime_version: "fixture".into(),
+        configuration_digest: "b".repeat(64),
+    };
+    let mut selection = LearningReview {
+        project_id: f.project,
+        job_id: Uuid::nil(),
+        expected_job_revision: 1,
+        settings_revision: 1,
+        lifecycle_generation: 0,
+        manifest_digest: "c".repeat(64),
+        profile_id: Uuid::new_v4(),
+        policy_revision: 1,
+        connection: connection.clone(),
+    };
+    let before = f.commands();
+    assert!(f
+        .service
+        .reserve_learning_review_attempt(&f.core, &selection)
+        .is_err());
+    assert_eq!(f.commands(), before);
+    let settings = f.enable();
+    let pin = f.chat("Retained native evidence, no provider in fixture");
+    let enqueued = f
+        .service
+        .enqueue_learning_review(&f.core, f.project, &pin)
+        .unwrap();
+    let job = f.page(0, None, 5).jobs.remove(0);
+    selection.job_id = enqueued.original.unwrap();
+    selection.settings_revision = settings.revision;
+    selection.lifecycle_generation = job.lifecycle_generation;
+    selection.manifest_digest = job.evidence_digest;
+    let mut snapshot = AdmissionSnapshot {
+        revision: 1,
+        ..Default::default()
+    };
+    snapshot.profiles.insert(
+        selection.profile_id,
+        RegisteredExecutionProfile {
+            profile: NativeExecutionProfile {
+                id: selection.profile_id,
+                connection,
+                role: AdmissionRole::LearningReview,
+                profile_hash: "d".repeat(64),
+                charge_exposure: ChargeExposure::SubscriptionOnly,
+                expires_at_ms: u64::MAX,
+                credential_precedence_evidence: Uuid::new_v4(),
+                containment_evidence: Uuid::new_v4(),
+                runtime_profile_evidence: Uuid::new_v4(),
+                revoked: false,
+            },
+            working_directory: PhysicalScope::observe(f.dir.path()).unwrap(),
+            workspace_write: false,
+            launch_command_digest: Some("e".repeat(64)),
+            qualification: None,
+        },
+    );
+    // Synthetic metadata is deliberately not genuine restricted qualification.
+    let owner = InventoryAttribution {
+        ownership: InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        resources: vec![],
+    };
+    f.service
+        .store
+        .commit_with_inventory(
+            crate::admission::KEY,
+            0,
+            "reviewer-unqualified-fixture",
+            &serde_json::to_value(snapshot).unwrap(),
+            &[],
+            &[],
+            &[],
+            &CommitInventory {
+                primary: owner.clone(),
+                command: owner,
+                events: vec![],
+                companions: Default::default(),
+            },
+        )
+        .unwrap();
+    let before = f.commands();
+    assert!(f
+        .service
+        .reserve_learning_review_attempt(&f.core, &selection)
+        .is_err());
+    assert_eq!(f.commands(), before);
+    let queue = f.page(0, None, 5);
+    assert_eq!(queue.jobs[0].attempt, None);
+    assert_eq!(queue.quota_remaining, Some(3));
+}

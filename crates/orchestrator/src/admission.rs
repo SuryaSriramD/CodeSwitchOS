@@ -22,7 +22,10 @@ use codeswitch_providers::{
 use codeswitch_runner::{
     RunnerCommand, RunnerLaunch, RunnerPolicy, RunnerScope, MAX_CONTROL_FRAME_BYTES,
 };
-use codeswitch_storage::{DispatchGuard, NewEvent, ProjectionGuard, Store};
+use codeswitch_storage::{
+    CommitInventory, DispatchGuard, InventoryAttribution, InventoryOwnership, NewEvent,
+    ProjectionGuard, Store,
+};
 use codeswitch_workspace::VolumeOperationOptions;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -32,6 +35,8 @@ use uuid::Uuid;
 pub(crate) const KEY: &str = "execution.admission.v1";
 #[path = "conversation_admission.rs"]
 pub mod conversation;
+#[path = "reviewer_admission.rs"]
+pub mod reviewer;
 #[path = "supervisor_read_tools.rs"]
 pub mod supervisor_read_tools;
 #[path = "worker_context_reads.rs"]
@@ -43,6 +48,7 @@ const MAX_INPUT_BYTES: usize = 1024 * 1024;
 pub enum AdmissionRole {
     Worker,
     Supervisor,
+    LearningReview,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -163,8 +169,10 @@ impl NativeProfileObservation {
             || profile.connection.provider != protocol.provider()
             || profile.connection.runtime_version != protocol.runtime_version()
             || profile.connection.configuration_digest != protocol.configuration_digest()
-            || (profile.role == AdmissionRole::Supervisor
-                && protocol.access() != SessionAccess::ReadOnly)
+            || (matches!(
+                profile.role,
+                AdmissionRole::Supervisor | AdmissionRole::LearningReview
+            ) && protocol.access() != SessionAccess::ReadOnly)
         {
             return Err(denied(
                 "Qualified observation does not match the exact native protocol configuration",
@@ -302,6 +310,10 @@ pub struct AdmissionSnapshot {
     pub profiles: BTreeMap<Uuid, RegisteredExecutionProfile>,
     pub acknowledgments: BTreeMap<Uuid, DirectedTurnAcknowledgment>,
     pub attempts: BTreeMap<Uuid, AdmittedAttempt>,
+    /// Account/project totals only. Exact reviewer originals live in bounded
+    /// job records; reconnect cannot move their historical account attribution.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub reviewer_capacity: BTreeMap<String, reviewer::ReviewerCapacity>,
 }
 
 /// User-only settings/acknowledgments. The broker supplies the actor; supervisor
@@ -735,7 +747,11 @@ impl<'a> AdmissionService<'a> {
         })
     }
     pub fn snapshot(&self) -> Result<AdmissionSnapshot> {
-        let Some(projection) = self.store.load_projection(KEY).map_err(persistence)? else {
+        let Some(projection) = self
+            .store
+            .read_admission_projection()
+            .map_err(persistence)?
+        else {
             return Ok(AdmissionSnapshot::default());
         };
         let snapshot: AdmissionSnapshot =
@@ -1295,7 +1311,20 @@ impl<'a> AdmissionService<'a> {
         if trigger.is_some() {
             crate::supervisor_triggers::before_admission_commit(self.store);
         }
-        let result = self.store.commit_with_updates(KEY, request.expected_revision, &request.command_id, &value, &[event, NewEvent::new(record.project_id.to_string(), "inferenceAdmitted", serde_json::json!({"dispatchId":record.dispatch_id,"subject":record.subject,"contextHash":record.context_hash}))], &updates, &guards);
+        let project_inventory = InventoryAttribution::project(record.project_id.to_string());
+        let mut inventory =
+            admission_inventory(vec![application_attribution(), project_inventory.clone()]);
+        for update in &updates {
+            inventory.companions.insert(
+                update.key.clone(),
+                if update.key == crate::execution::KEY {
+                    application_attribution()
+                } else {
+                    project_inventory.clone()
+                },
+            );
+        }
+        let result = self.store.commit_with_inventory(KEY, request.expected_revision, &request.command_id, &value, &[event, NewEvent::new(record.project_id.to_string(), "inferenceAdmitted", serde_json::json!({"dispatchId":record.dispatch_id,"subject":record.subject,"contextHash":record.context_hash}))], &updates, &guards, &inventory);
         #[cfg(test)]
         if trigger.is_some() && result.is_ok() && crate::supervisor_triggers::lose_admission_reply()
         {
@@ -1444,7 +1473,7 @@ impl<'a> AdmissionService<'a> {
         next.revision = expected
             .checked_add(1)
             .ok_or_else(|| invalid("Admission revision exhausted"))?;
-        let committed = self.store.commit_guarded_with_dispatch(&dispatch_guard, KEY, expected, &format!("admission-claim-{}", record.dispatch_id), &serde_json::to_value(&next).map_err(persistence)?, &[NewEvent::new(record.project_id.to_string(), "transportSubmissionClaimed", serde_json::json!({"dispatchId":record.dispatch_id,"coreGeneration":session.generation()}))], &guards).map_err(persistence)?;
+        let committed = self.store.commit_with_inventory_with_dispatch(&dispatch_guard, KEY, expected, &format!("admission-claim-{}", record.dispatch_id), &serde_json::to_value(&next).map_err(persistence)?, &[NewEvent::new(record.project_id.to_string(), "transportSubmissionClaimed", serde_json::json!({"dispatchId":record.dispatch_id,"coreGeneration":session.generation()}))], &[], &guards, &admission_inventory(vec![InventoryAttribution::project(record.project_id.to_string())])).map_err(persistence)?;
         if committed.duplicate {
             return Err(denied("A transport claim cannot be replayed"));
         }
@@ -1856,12 +1885,13 @@ impl<'a> AdmissionService<'a> {
         validate_command(command_id)?;
         let Some(value) = self
             .store
-            .load_command_projection(KEY, command_id)
+            .read_admission_original(KEY, command_id)
             .map_err(persistence)?
         else {
             return Ok(None);
         };
-        let previous: AdmissionSnapshot = serde_json::from_value(value).map_err(persistence)?;
+        let previous: AdmissionSnapshot =
+            serde_json::from_value(value.value).map_err(persistence)?;
         if previous.last_command_digest != digest {
             return Err(invalid(
                 "Admission command identity was reused with different input",
@@ -1896,7 +1926,7 @@ impl<'a> AdmissionService<'a> {
         next.revision = expected_revision
             .checked_add(1)
             .ok_or_else(|| invalid("Admission revision exhausted"))?;
-        let result = self.store.commit_guarded(
+        let result = self.store.commit_with_inventory(
             KEY,
             expected_revision,
             command_id,
@@ -1906,7 +1936,9 @@ impl<'a> AdmissionService<'a> {
                 kind,
                 serde_json::json!({"coreGeneration":session.generation(),"revision":next.revision}),
             )],
+            &[],
             &guards,
+            &admission_inventory(vec![application_attribution()]),
         );
         self.current_core(session)?;
         match result {
@@ -2216,27 +2248,43 @@ fn usage(
     snapshot: &AdmissionSnapshot,
     project: Option<Uuid>,
     connection: Option<&ConnectionBinding>,
-) -> (usize, usize) {
+) -> Result<(u64, u64)> {
     // Connection IDs may change on reconnect. Old unresolved attempts still
     // consume the same provider account's shared capacity.
-    let attempts: Vec<_> = snapshot
-        .attempts
-        .values()
-        .filter(|a| {
-            project.is_none_or(|p| a.project_id == p)
-                && connection.is_none_or(|c| {
-                    a.connection.provider == c.provider
-                        && a.connection.account_fingerprint == c.account_fingerprint
-                })
-        })
-        .collect();
-    (
-        attempts
-            .iter()
-            .filter(|a| a.state != AdmissionState::Reconciled)
-            .count(),
-        attempts.len(),
-    )
+    let mut active = 0u64;
+    let mut total = 0u64;
+    for attempt in snapshot.attempts.values().filter(|a| {
+        project.is_none_or(|p| a.project_id == p)
+            && connection.is_none_or(|c| {
+                a.connection.provider == c.provider
+                    && a.connection.account_fingerprint == c.account_fingerprint
+            })
+    }) {
+        total = total
+            .checked_add(1)
+            .ok_or_else(|| denied("Attempt counters overflowed"))?;
+        if attempt.state != AdmissionState::Reconciled {
+            active = active
+                .checked_add(1)
+                .ok_or_else(|| denied("Attempt counters overflowed"))?;
+        }
+    }
+    for (key, count) in &snapshot.reviewer_capacity {
+        count.validate(key)?;
+        if project.is_none_or(|p| count.project_id == p)
+            && connection.is_none_or(|c| {
+                count.provider == c.provider && count.account_fingerprint == c.account_fingerprint
+            })
+        {
+            active = active
+                .checked_add(count.active)
+                .ok_or_else(|| denied("Reviewer counters overflowed"))?;
+            total = total
+                .checked_add(count.total)
+                .ok_or_else(|| denied("Reviewer counters overflowed"))?;
+        }
+    }
+    Ok((active, total))
 }
 pub(crate) fn check_capacity(
     snapshot: &AdmissionSnapshot,
@@ -2247,12 +2295,12 @@ pub(crate) fn check_capacity(
         .account_limits
         .get(&connection.id)
         .ok_or_else(|| denied("Account has no shared attempt budget"))?;
-    let (pa, pt) = usage(snapshot, Some(policy.project_id), None);
-    let (aa, at) = usage(snapshot, None, Some(connection));
-    if pa >= policy.max_active_attempts as usize
-        || pt >= policy.max_total_attempts as usize
-        || aa >= limits.max_active_attempts as usize
-        || at >= limits.max_total_attempts as usize
+    let (pa, pt) = usage(snapshot, Some(policy.project_id), None)?;
+    let (aa, at) = usage(snapshot, None, Some(connection))?;
+    if pa >= policy.max_active_attempts as u64
+        || pt >= policy.max_total_attempts as u64
+        || aa >= limits.max_active_attempts as u64
+        || at >= limits.max_total_attempts as u64
     {
         return Err(denied(
             "Shared project/account attempt capacity is exhausted",
@@ -2269,12 +2317,12 @@ fn check_reserved_capacity(snapshot: &AdmissionSnapshot, record: &AdmittedAttemp
         .account_limits
         .get(&record.connection.id)
         .ok_or_else(|| denied("Account budget missing"))?;
-    let (pa, pt) = usage(snapshot, Some(record.project_id), None);
-    let (aa, at) = usage(snapshot, None, Some(&record.connection));
-    if pa > policy.max_active_attempts as usize
-        || pt > policy.max_total_attempts as usize
-        || aa > limits.max_active_attempts as usize
-        || at > limits.max_total_attempts as usize
+    let (pa, pt) = usage(snapshot, Some(record.project_id), None)?;
+    let (aa, at) = usage(snapshot, None, Some(&record.connection))?;
+    if pa > policy.max_active_attempts as u64
+        || pt > policy.max_total_attempts as u64
+        || aa > limits.max_active_attempts as u64
+        || at > limits.max_total_attempts as u64
     {
         return Err(denied("Reserved capacity exceeds the current limits"));
     }
@@ -2346,3 +2394,21 @@ fn validate_limits(active: u32, total: u32) -> Result<()> {
 
 #[path = "supervisor_admission.rs"]
 pub(crate) mod supervisor_admission;
+
+fn application_attribution() -> InventoryAttribution {
+    InventoryAttribution {
+        ownership: InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        resources: vec![],
+    }
+}
+fn admission_inventory(events: Vec<InventoryAttribution>) -> CommitInventory {
+    CommitInventory {
+        primary: application_attribution(),
+        command: application_attribution(),
+        events,
+        companions: BTreeMap::new(),
+    }
+}

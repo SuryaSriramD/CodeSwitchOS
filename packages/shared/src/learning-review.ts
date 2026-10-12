@@ -6,6 +6,7 @@ export interface ReviewJob {
   format: 1; original: string; project: string; revision: number; sequence: number;
   lifecycleGeneration: number; settingsRevision: number; queuedAtMs: number; evidenceDigest: string;
   evidence: { pin: LearningNativePin; sourceDigest: string; redactedDigest: string; redactedContext: string; omissions: string[] };
+  attempt?: { original: string; manifestDigest: string; settingsRevision: number; lifecycleGeneration: number; policyDigest: string; reservedAtMs: number; admission?: Record<string, unknown> };
   phase: ReviewPhase; attempts: number; deadlineSeconds: 120; executionAvailable: false;
 }
 export interface ReviewQueue {

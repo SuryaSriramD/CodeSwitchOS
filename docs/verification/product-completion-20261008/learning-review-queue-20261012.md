@@ -169,3 +169,40 @@ Focused source regressions cover atomic success/original replay after reopen,
 competing jobs, stale or disabled settings/Core, missing scheduler, altered
 admission bytes, transactional root-write failure, and rollback/unknown quota.
 They are not reported as passed until the integration lead runs native tests.
+
+### Shared admission producer and capacity
+
+A distinct native LearningReview selection/role now reaches the atomic storage
+reservation through current opt-in, project/Core/lifecycle, exact retained source,
+account/runtime generation, subscription billing, finite shared budgets and signed
+runtime policy checks. It requires a nonmissing genuine qualification reference,
+full readiness and no enabled execution surfaces. This binary still lacks the
+restricted runtime producer/transport qualification; the method refuses absent or
+synthetic qualification and creates no inference endpoint. Its job history freezes
+the actual admission selection/profile/policy/source binding. The 120-second
+limit is retained in that binding; process deadline enforcement belongs to the
+still-unqualified runtime execution increment.
+
+The admission snapshot carries an optional aggregate by project/provider/original
+account fingerprint. Empty aggregates preserve old serialized bytes. All existing
+ordinary/helper/evaluation/worker capacity checks include these active and lifetime
+counts. Account replacement cannot reattribute old charges, arithmetic overflow
+refuses, and no automatic decrement/recycling method is provided. The original
+attempt and quota remain in their separately authenticated records. Shared
+inference census refuses active reviewer ownership instead of reporting idle.
+
+All seven existing admission/profile publication paths now write explicit
+inventory: shared primary/command/profile-index/Core companions are application
+owned; inference events and supervisor-trigger companions carry their actual
+project. Exact original legacy reads authenticate retained P/Q/private footprints
+before returning history; retries do not retrofit inventory or issue permits.
+Positive current admission reads authenticate both primary and reviewer-companion
+origins. The pre-existing first-admission empty default is not a proof of legacy
+namespace absence; reviewer reservation requires a positive current original.
+
+Native regression additions cover actual disabled/unqualified producer refusal
+with zero attempt/quota writes, ordinary admission/claim ownership, legacy original
+readback after a new inventoried head, current/original corruption and lost public
+locators, shared-account reconnect/replacement counting, overflow, omitted empty
+serialization, and explicit census refusal. Native execution remains assigned to
+the integration lead; this source increment does not claim those tests passed.

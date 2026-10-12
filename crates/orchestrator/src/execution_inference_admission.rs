@@ -97,6 +97,12 @@ pub(super) fn step(
                 .keys()
                 .all(|id| after.attempts.contains_key(id)),
     )?;
+    // This census cannot settle the distinct reviewer owner. A retained active
+    // count (or malformed aggregate) must never become global inference idle.
+    for (key, count) in &after.reviewer_capacity {
+        count.validate(key)?;
+        require(count.active == 0)?;
+    }
     let changed = after
         .attempts
         .iter()
