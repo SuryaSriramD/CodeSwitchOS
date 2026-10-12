@@ -1056,7 +1056,8 @@ fn open_service(
     // historical observation and cannot prevent ordinary app startup.
     startup.retain_release_cohort(&store, &application_lock);
     let service = CoordinatorService::new_for_application(store, directory.join("workspaces"))
-        .map_err(|error| format!("Application working-copy binding could not open: {error}"))?;
+        .map_err(|error| format!("Application working-copy binding could not open: {error}"))?
+        .with_checkpoint_evidence_codec(direct_chat::checkpoint_evidence::export::learning_codec());
     // BlobStore derives a distinct key; neither key leaves the core. Open it
     // while the same application lock and database key are still held.
     let blobs = BlobStore::open(directory.join("blobs"), &key)

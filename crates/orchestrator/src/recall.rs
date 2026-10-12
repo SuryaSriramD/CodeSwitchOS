@@ -117,8 +117,8 @@ struct Resolved {
 }
 fn resolve(
     service: &CoordinatorService,
-    _session: &CoreSession,
-    _gate: &DispatchGuard<'_>,
+    session: &CoreSession,
+    gate: &DispatchGuard<'_>,
     project: Uuid,
     source: &RecallSource,
     blobs: &BlobStore,
@@ -126,7 +126,19 @@ fn resolve(
 ) -> Result<Resolved> {
     match source {
         RecallSource::NativeObservation { pin } => {
-            let observation = crate::learning::native::resolve(service, project, pin)?;
+            if let LearningNativePin::Checkpoint { reference } = pin {
+                *read_bytes = read_bytes
+                    .checked_add(reference.source_bytes()?)
+                    .ok_or_else(|| bad("Recall authentication size overflow."))?;
+                if *read_bytes > 16 * 1024 * 1024 {
+                    return Err(bad(
+                        "Selected recall exceeds the 16 MiB authentication budget.",
+                    ));
+                }
+            }
+            let observation = crate::learning::native::resolve_scoped(
+                service, gate, session, blobs, project, pin,
+            )?;
             *read_bytes = read_bytes
                 .checked_add(observation.context.len() as u64)
                 .ok_or_else(|| bad("Recall authentication size overflow."))?;
@@ -406,22 +418,29 @@ fn key(request: Uuid) -> String {
 fn command(request: Uuid) -> String {
     format!("provider-recall-context:{request}")
 }
-fn inventory(manifest: &RecallManifest) -> CommitInventory {
-    let resources: BTreeMap<_, _> = manifest
-        .items
-        .iter()
-        .filter_map(|i| i.blob.as_ref())
-        .map(|b| {
-            (
-                b.hash.clone(),
-                codeswitch_storage::InventoryResource::blob(b),
-            )
-        })
-        .collect();
+fn inventory(manifest: &RecallManifest) -> Result<CommitInventory> {
+    // This follows exact native preparation/revalidation. A deserialized source
+    // reference alone cannot publish a resource claim or create dispatch power.
+    let mut resources = BTreeMap::new();
+    for item in &manifest.items {
+        let mut sources: Vec<_> = item.blob.iter().cloned().collect();
+        if let RecallSource::NativeObservation { pin } = &item.source {
+            sources.extend(crate::learning::native::source_resources(pin)?);
+        }
+        for blob in sources {
+            let resource = codeswitch_storage::InventoryResource::blob(&blob);
+            if resources
+                .insert(blob.hash.clone(), resource.clone())
+                .is_some_and(|prior| prior != resource)
+            {
+                return Err(bad("Recall source resource sizes disagree."));
+            }
+        }
+    }
     let mut result = CommitInventory::project(&manifest.project_id.to_string(), 0);
     result.primary.resources = resources.into_values().collect();
     result.command.resources = result.primary.resources.clone();
-    result
+    Ok(result)
 }
 pub(crate) fn retain(
     service: &CoordinatorService,
@@ -450,7 +469,7 @@ pub(crate) fn retain(
                 &[],
                 &[],
                 &[],
-                &inventory(&prepared.manifest),
+                &inventory(&prepared.manifest)?,
             )
             .map_err(fail)?;
     }
@@ -494,7 +513,7 @@ pub(crate) fn verify_retained(
                     &saved.projection,
                     &[],
                     &[],
-                    &inventory(&prepared.manifest),
+                    &inventory(&prepared.manifest)?,
                 )
                 .map_err(fail)?;
             Ok(())

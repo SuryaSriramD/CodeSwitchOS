@@ -396,6 +396,8 @@ fn candidate_context(
     let budget = service.store.evidence_read_budget(&gate).map_err(fail)?;
     let (title, context, _) = crate::learning::context_source::candidate(
         service,
+        &gate,
+        session,
         reference,
         blobs,
         &mut Default::default(),

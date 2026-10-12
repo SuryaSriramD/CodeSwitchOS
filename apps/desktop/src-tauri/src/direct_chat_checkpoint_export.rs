@@ -32,3 +32,16 @@ fn export_request(
         expected_digest: selected.expected_digest.clone(),
     }
 }
+
+/// The same actual native DTO projection serves learning and future context.
+pub(crate) fn learning_codec() -> codeswitch_orchestrator::learning::NativeCheckpointEvidenceCodec {
+    codeswitch_orchestrator::learning::NativeCheckpointEvidenceCodec::new(
+        |project, selected, header| {
+            locator(project, selected, header).map_err(codeswitch_orchestrator::Error::InvalidState)
+        },
+        |project, selected, header, handoff| {
+            projection(project, selected, header, handoff)
+                .map_err(codeswitch_orchestrator::Error::InvalidState)
+        },
+    )
+}

@@ -1156,7 +1156,15 @@ fn learning_missing_original_evidence_prevents_preparation() {
     let d = f.draft();
     let source = {
         let _g = f.service.store.dispatch_guard().unwrap();
-        evidence::resolve(&f.service, f.project, &d.evidence[0]).unwrap()
+        evidence::resolve(
+            &f.service,
+            &_g,
+            &f.session,
+            &f.blobs,
+            f.project,
+            &d.evidence[0],
+        )
+        .unwrap()
     };
     f.remove_blob(evidence::blob(&source.view()).unwrap());
     assert!(f

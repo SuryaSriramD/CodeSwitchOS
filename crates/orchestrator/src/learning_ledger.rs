@@ -38,7 +38,7 @@ pub(super) fn valid(h: &Head) -> Result<()> {
         valid_blob(b, crate::skills::learning::MAX_BYTES)?;
     }
     validate_previous(&h.request.reference, h.previous.as_ref())?;
-    if h.resources.len() > 19 || h.resources.is_empty() {
+    if h.resources.len() > 35 || h.resources.is_empty() {
         return Err(invalid());
     }
     let mut previous = None;
@@ -214,10 +214,15 @@ pub(super) fn receipt(s: &Saved, duplicate: bool) -> LearningReceipt {
 }
 pub(super) fn resources(candidate: &LearningCandidate, metadata: &BlobRef) -> Result<Vec<BlobRef>> {
     let mut all = BTreeMap::new();
+    // Metadata + proposed bundle + one baseline + two bodies per 16 evidence
+    // entries. The fixed bound is 35; duplicate hashes retain one exact size.
+    let mut sources = Vec::new();
+    for e in candidate.evidence.iter().chain(candidate.baseline.iter()) {
+        sources.extend(evidence::source_resources(e)?);
+    }
     for b in std::iter::once(metadata)
         .chain(candidate.proposed_bundle.iter())
-        .chain(candidate.evidence.iter().filter_map(evidence::blob))
-        .chain(candidate.baseline.iter().filter_map(evidence::blob))
+        .chain(sources.iter())
     {
         if all
             .insert(b.hash.clone(), b.clone())

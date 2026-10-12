@@ -29,6 +29,9 @@ pub enum LearningNativePin {
     Process {
         reference: NativeProcessEvidenceRef,
     },
+    Checkpoint {
+        reference: Box<super::LearningCheckpointReference>,
+    },
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -53,6 +56,9 @@ fn checked(value: bool) -> Result<()> {
 }
 pub(super) fn validate_pin(pin: &LearningNativePin) -> Result<()> {
     match pin {
+        LearningNativePin::Checkpoint { reference } => {
+            super::checkpoint::validate_reference(reference)
+        }
         LearningNativePin::OrdinaryChat {
             conversation_id,
             command_id,
@@ -118,13 +124,42 @@ pub(super) fn validate(value: &LearningNativeObservation) -> Result<()> {
             && decoded.get("executionAvailable") == Some(&serde_json::Value::Bool(false)),
     )?;
     codeswitch_storage::screen_bytes(value.context.as_bytes()).map_err(persist)?;
+    if let LearningNativePin::Checkpoint { reference } = &value.pin {
+        super::checkpoint::validate_projection(reference, &decoded)?;
+    }
     checked(match &value.pin {
         LearningNativePin::OrdinaryChat { .. } => true,
         LearningNativePin::File { reference } => reference.project_id == value.project_id,
         LearningNativePin::Check { reference } => reference.project_id == value.project_id,
         LearningNativePin::Process { reference } => reference.project_id == value.project_id,
+        LearningNativePin::Checkpoint { reference } => reference.project_id == value.project_id,
     })
 }
+/// Resource references are derived only for an already authenticated observation
+/// or manifest. This structural helper alone establishes no source ownership;
+/// all fresh publishers re-resolve the exact source under their Store gate.
+pub(crate) fn source_resources(pin: &LearningNativePin) -> Result<Vec<BlobRef>> {
+    validate_pin(pin)?;
+    let LearningNativePin::Checkpoint { reference } = pin else {
+        return Ok(Vec::new());
+    };
+    let mut resources = BTreeMap::new();
+    for source in std::iter::once(&reference.header_source).chain(reference.handoff_source.iter()) {
+        let blob = BlobRef {
+            hash: source.canonical_body_sha256.clone(),
+            size: source.canonical_body_bytes.parse().map_err(|_| invalid())?,
+        };
+        valid_blob(&blob, 128 * 1024)?;
+        if resources
+            .insert(blob.hash.clone(), blob.clone())
+            .is_some_and(|prior| prior != blob)
+        {
+            return Err(invalid());
+        }
+    }
+    Ok(resources.into_values().collect())
+}
+
 /// Caller holds its native project/Core/lifecycle dispatch gate. Exact domain
 /// readers authenticate original commands and inventory before exposing bytes.
 pub(crate) fn resolve(
@@ -135,6 +170,7 @@ pub(crate) fn resolve(
     validate_pin(pin)?;
     let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;
     let (value, omissions) = match pin {
+        LearningNativePin::Checkpoint { .. } => return Err(invalid()),
         LearningNativePin::OrdinaryChat {
             conversation_id,
             command_id,
@@ -189,4 +225,21 @@ pub(crate) fn resolve(
     };
     validate(&result)?;
     Ok(result)
+}
+
+/// Uses the caller's existing native scope and read budget, including the final
+/// outbound revalidation. No nested dispatch guard is acquired.
+pub(crate) fn resolve_scoped(
+    service: &CoordinatorService,
+    gate: &codeswitch_storage::DispatchGuard<'_>,
+    session: &CoreSession,
+    blobs: &BlobStore,
+    project: Uuid,
+    pin: &LearningNativePin,
+) -> Result<LearningNativeObservation> {
+    if let LearningNativePin::Checkpoint { reference } = pin {
+        super::checkpoint::resolve(service, gate, session, blobs, project, reference)
+    } else {
+        resolve(service, project, pin)
+    }
 }

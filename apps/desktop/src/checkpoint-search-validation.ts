@@ -1,4 +1,4 @@
-import type { CheckpointSearchHit, CheckpointSearchObservation, CheckpointSearchRequest, CheckpointSearchSource } from "@codeswitchos/shared";
+import type { CheckpointSearchReference, CheckpointSearchHit, CheckpointSearchObservation, CheckpointSearchRequest, CheckpointSearchSource } from "@codeswitchos/shared";
 import { validateCheckpointEvidence, type CheckpointEvidenceObservation } from "./continuation-checkpoint-evidence";
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const uuid = (v: unknown) => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v) && v !== "00000000-0000-0000-0000-000000000000";
@@ -42,4 +42,14 @@ export function validateSearchedCheckpoint(value: unknown, hit: CheckpointSearch
     || !sameCheckpointSource(observation.evidence.headerSource, hit.reference.headerSource)
     || !sameCheckpointSource(observation.evidence.handoffSource, hit.reference.handoffSource))) return fail();
   return observation;
+}
+
+/** Exact typed selection shared by checkpoint search and learning. */
+export function validateCheckpointReference(value: unknown): CheckpointSearchReference {
+  if (!record(value) || Object.keys(value).length !== 6 || !uuid(value.projectId) || !uuid(value.conversationId)
+    || !uuid(value.checkpointCommandId) || !hash(value.expectedDigest) || !source(value.headerSource)
+    || Object.keys(value.headerSource).length !== 5 || !(value.handoffSource === null || source(value.handoffSource))) return fail();
+  if (value.handoffSource !== null && (Object.keys(value.handoffSource).length !== 5
+    || value.handoffSource.epoch !== value.headerSource.epoch || value.handoffSource.lifecycleRevision !== value.headerSource.lifecycleRevision)) return fail();
+  return structuredClone(value) as unknown as CheckpointSearchReference;
 }

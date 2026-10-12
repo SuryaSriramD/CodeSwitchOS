@@ -198,3 +198,7 @@ mod export_tests;
 #[path = "ordinary_history_checkpoint_search.rs"]
 mod search;
 pub use search::{OrdinaryCheckpointSearch, OrdinaryCheckpointSelection};
+
+#[cfg(test)]
+#[path = "ordinary_history_checkpoint_learning_tests.rs"]
+mod learning_tests;

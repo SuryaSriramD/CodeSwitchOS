@@ -1,3 +1,4 @@
+import { validateCheckpointReference } from "./checkpoint-search-validation";
 import { validateFileEvidenceReference } from "./file-evidence-validation";
 import { validateNativeCheckEvidenceReference } from "./native-check-evidence-validation";
 import { validateNativeProcessEvidenceReference } from "./native-process-evidence-validation";
@@ -128,6 +129,12 @@ export function learningNativePin(v: unknown): LearningNativePin {
         return { kind, conversationId: uuid(o.conversationId), commandId: uuid(o.commandId), eventId: uuid(o.eventId) };
     }
     const o = obj(v, "kind reference");
+    if (kind === "checkpoint") {
+        const reference = validateCheckpointReference(o.reference);
+        const count = BigInt(reference.headerSource.canonicalBodyBytes) + BigInt(reference.handoffSource?.canonicalBodyBytes ?? "0");
+        requireValue(count > 0n && count <= 131072n);
+        return { kind, reference };
+    }
     if (kind === "file") return { kind, reference: validateFileEvidenceReference(o.reference) };
     if (kind === "check") return { kind, reference: validateNativeCheckEvidenceReference(o.reference) };
     if (kind === "process") return { kind, reference: validateNativeProcessEvidenceReference(o.reference) };
