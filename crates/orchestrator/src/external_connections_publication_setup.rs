@@ -51,6 +51,7 @@ struct Control {
     stop: AtomicBool,
     phase: AtomicU8,
     native: Mutex<Option<ExternalCredentialStop>>,
+    publications: Mutex<Vec<super::publication_workflow::PublicationStop>>,
 }
 /// Negative control and metadata only; never waits for a Store/native/task lock.
 #[derive(Clone)]
@@ -58,6 +59,15 @@ pub struct SetupControl(Arc<Control>);
 impl SetupControl {
     pub fn stop(&self) {
         self.0.stop.store(true, Ordering::Release);
+        for publication in self
+            .0
+            .publications
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .iter()
+        {
+            publication.stop();
+        }
         if let Some(native) = &*self.0.native.lock().unwrap_or_else(|p| p.into_inner()) {
             native.stop();
         }
@@ -103,6 +113,7 @@ impl NativeAllocation {
                 stop: AtomicBool::new(false),
                 phase: AtomicU8::new(0),
                 native: Mutex::new(None),
+                publications: Mutex::new(Vec::new()),
             })),
         })
     }
@@ -442,3 +453,81 @@ impl ConsentSource {
 #[cfg(test)]
 #[path = "external_connections_publication_setup_tests.rs"]
 mod tests;
+
+pub(super) struct PublicationCredential {
+    credential: NativeExternalCredential,
+    binding: ExternalCredentialBinding,
+    control: SetupControl,
+}
+impl CredentialSetup {
+    pub(super) fn take_publication_credential(
+        &mut self,
+        source: &super::publication_grant::PublicationSource,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+        stop: super::publication_workflow::PublicationStop,
+    ) -> Result<PublicationCredential> {
+        source.current(gate)?;
+        let selected = source.binding()?;
+        if !Arc::ptr_eq(&self.service, &source.service)
+            || !Arc::ptr_eq(&self.core, &source.core)
+            || self.allocation.original != selected.setup
+            || self.control().phase() != SetupPhase::Registered
+            || &self.allocation.binding != source.account()
+        {
+            return Err(unavailable());
+        }
+        self.control().available()?;
+        let b = &self.allocation.binding;
+        let binding = ExternalCredentialBinding {
+            connection_id: b.connection,
+            account_id: b.account,
+            reference_id: b.reference,
+            authorization_generation: b.authorization_generation,
+            credential_generation: b.credential_generation,
+            configuration_digest: b.configuration.digest().into(),
+        };
+        {
+            let control = self.control();
+            let mut publications = control.0.publications.lock().map_err(persistence)?;
+            if publications.len() >= 16 {
+                return Err(unavailable());
+            }
+            publications.push(stop.clone());
+            if control.stopped() {
+                stop.stop();
+                return Err(unavailable());
+            }
+        }
+        let credential = self.credential.take().ok_or_else(unavailable)?;
+        Ok(PublicationCredential {
+            credential,
+            binding,
+            control: self.control(),
+        })
+    }
+}
+impl PublicationCredential {
+    pub(super) fn construct(
+        &mut self,
+        client: &reqwest::Client,
+        request: super::publication_workflow::http::FixedRequest,
+    ) -> Result<reqwest::Request> {
+        self.control.available()?;
+        if request.configuration_digest() != self.binding.configuration_digest {
+            return Err(unavailable());
+        }
+        let request = self
+            .credential
+            .with_native_secret(&self.binding, |secret| {
+                let mut authorization = Zeroizing::new(b"Bearer ".to_vec());
+                authorization.extend_from_slice(secret);
+                let mut header = reqwest::header::HeaderValue::from_bytes(&authorization)
+                    .map_err(|_| unavailable())?;
+                header.set_sensitive(true);
+                request.build(client, header)
+            })
+            .map_err(persistence)??;
+        self.control.available()?;
+        Ok(request)
+    }
+}

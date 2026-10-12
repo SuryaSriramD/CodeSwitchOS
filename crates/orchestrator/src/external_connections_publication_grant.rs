@@ -101,10 +101,20 @@ pub enum GrantState {
 pub struct GrantStop(Arc<GrantControl>);
 struct GrantControl {
     stopped: AtomicBool,
+    publications: std::sync::Mutex<Vec<super::publication_workflow::PublicationStop>>,
 }
 impl GrantStop {
     pub fn stop(&self) {
         self.0.stopped.store(true, Ordering::Release);
+        for publication in self
+            .0
+            .publications
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .iter()
+        {
+            publication.stop();
+        }
     }
     pub fn stopped(&self) -> bool {
         self.0.stopped.load(Ordering::Acquire)
@@ -141,6 +151,7 @@ impl NativeGrantAllocation {
             selection,
             stop: GrantStop(Arc::new(GrantControl {
                 stopped: AtomicBool::new(false),
+                publications: std::sync::Mutex::new(Vec::new()),
             })),
         })
     }
@@ -857,6 +868,24 @@ impl GrantOwner {
     }
 }
 impl PublicationSource {
+    pub(super) fn account(&self) -> &journal::AccountBinding {
+        &self.source.record.binding
+    }
+    pub(super) fn link_stop(
+        &self,
+        stop: super::publication_workflow::PublicationStop,
+    ) -> Result<()> {
+        let mut publications = self.stop.0.publications.lock().map_err(persistence)?;
+        if publications.len() >= 16 {
+            return Err(unavailable());
+        }
+        publications.push(stop.clone());
+        if self.stop.stopped() {
+            stop.stop();
+            return Err(unavailable());
+        }
+        Ok(())
+    }
     pub(super) fn binding(&self) -> Result<PublicationSourceBinding> {
         Ok(PublicationSourceBinding {
             setup: self.record.setup_original,

@@ -149,13 +149,14 @@ impl QualifiedPublicationRuntime {
         Ok(())
     }
 }
+#[derive(Clone, Copy)]
 pub enum PublicationResponseRoute {
     Submission,
     Reconciliation,
 }
 /// Response custody will belong to the exact retained native HTTP exchange.
 /// Arbitrary renderer bytes and a historical observation cannot construct it.
-/// There is no producer until the genuine publication transport is qualified.
+/// The fixed HTTP driver alone produces it after joining the original exchange.
 pub struct NativePublicationResponse {
     original: Uuid,
     approval: Uuid,
@@ -183,7 +184,7 @@ impl NativePublicationIntent {
 /// uncertain original request. A native driver must retain it before releasing
 /// any worker; this module creates no threads and performs no network requests.
 pub struct NativePublicationWorkflow {
-    source: PublicationSource,
+    source: Arc<PublicationSource>,
     preview: PublicationPreview,
     capture: NativePublicationCapture,
     bundle: NativePublicationGitData,
@@ -203,7 +204,7 @@ impl NativePublicationWorkflow {
         blobs: &BlobStore,
         stop: VolumeCancellation,
     ) -> Result<Self> {
-        let source = grant.publication_source()?;
+        let source = Arc::new(grant.publication_source()?);
         let binding_source = source.binding()?;
         let project = binding_source.working_copy.project_id;
         if original.is_nil()
@@ -445,6 +446,14 @@ impl NativePublicationWorkflow {
     /// Reserve exactly the next request before an effect. An uncertain or
     /// conflicting original cannot reach this transition, even after restart.
     pub fn claim_next(&mut self) -> Result<NativePublicationIntent> {
+        let source = Arc::clone(&self.source);
+        let gate = source.service.store.dispatch_guard().map_err(persistence)?;
+        self.claim_next_under_dispatch(&gate)
+    }
+    fn claim_next_under_dispatch(
+        &mut self,
+        gate: &DispatchGuard<'_>,
+    ) -> Result<NativePublicationIntent> {
         let runtime = self.runtime.as_ref().ok_or_else(unavailable)?;
         runtime.matches(&self.source, &self.binding)?;
         let index = self.journal.next_index()?;
@@ -452,14 +461,8 @@ impl NativePublicationWorkflow {
             return Err(unavailable());
         }
         let request = publication_rest::frozen_request(&self.bundle, &self.preview, index)?;
-        let gate = self
-            .source
-            .service
-            .store
-            .dispatch_guard()
-            .map_err(persistence)?;
-        let guards = self.current(&gate)?;
-        self.journal.observe_last(&self.source.service, &gate)?;
+        let guards = self.current(gate)?;
+        self.journal.observe_last(&self.source.service, gate)?;
         runtime.matches(&self.source, &self.binding)?;
         let last = self.journal.last.as_ref().ok_or_else(unavailable)?;
         let record = Record {
@@ -478,14 +481,14 @@ impl NativePublicationWorkflow {
             observation: None,
             stopped: false,
         };
-        let view = self.journal.write(&self.source.service, &gate, record)?;
+        let view = self.journal.write(&self.source.service, gate, record)?;
         Ok(NativePublicationIntent { view, request })
     }
     /// Exact retained transport response only. Observing an empty lookup is not
     /// permission to recreate or retry the prior request.
     pub fn observe_response(
         &mut self,
-        response: NativePublicationResponse,
+        response: &NativePublicationResponse,
     ) -> Result<PublicationWorkflowView> {
         self.runtime
             .as_ref()
@@ -954,3 +957,10 @@ impl CoordinatorService {
 #[cfg(test)]
 #[path = "external_connections_publication_workflow_tests.rs"]
 mod tests;
+
+#[path = "external_connections_publication_http.rs"]
+pub(super) mod http;
+pub use http::{
+    NativePublicationCustody, NativePublicationDispatch, NativePublicationWorker,
+    PublicationHttpOwner, PublicationHttpRoute, PublicationStop,
+};
