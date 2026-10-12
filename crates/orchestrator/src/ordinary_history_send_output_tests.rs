@@ -2,7 +2,10 @@
 //! qualification is synthetic. These tests create no provider or network call.
 use super::*;
 fn input_sent() -> Fixture {
-    let mut f = Fixture::new(ChargeExposure::SubscriptionOnly, "none");
+    input_sent_with_fault("none")
+}
+fn input_sent_with_fault(fault: &str) -> Fixture {
+    let mut f = Fixture::new(ChargeExposure::SubscriptionOnly, fault);
     f.ready();
     assert_eq!(f.admit().unwrap(), OrdinaryStartupProgress::InputHeld);
     let deadline = Instant::now() + Duration::from_secs(3);
@@ -466,6 +469,280 @@ fn read_only_receipt_observations_require_original_archive_delivery_and_native_c
         .service
         .ordinary_history_startup_output(&f.session, &mut f.owner)
         .is_err());
+    let retained = capture(&mut f);
+    assert!(std::ptr::eq(retained.output(), batch.output()));
+    f.assert_held();
+}
+
+fn protocol_source_child(
+    f: &Fixture,
+    batch: &NativeOrdinaryOutputBatch,
+    ordinal: usize,
+) -> (
+    PreparedOrdinaryHistoryUpdate,
+    crate::chat_evidence::AppendChatEvidence,
+    NativeOrdinarySendObservation,
+    NativeOrdinaryOutputChildSource,
+) {
+    use crate::chat_evidence::*;
+    use codeswitch_providers::{runner::ProcessStream, JsonLineDecoder};
+    let mut decoder = JsonLineDecoder::default();
+    let mut frames = vec![];
+    for chunk in &batch.output().chunks {
+        if chunk.stream == ProcessStream::Stdout {
+            frames.extend(decoder.push(&chunk.bytes).unwrap());
+        }
+    }
+    let bytes = &frames[ordinal - 1];
+    let value: serde_json::Value = serde_json::from_slice(bytes).unwrap();
+    let mut hash = Sha256::new();
+    hash.update(b"CodeSwitchOS/original-output-child/v1\0");
+    hash.update(serde_json::to_vec(batch.original()).unwrap());
+    hash.update(batch.sequence().to_be_bytes());
+    hash.update((ordinal as u64).to_be_bytes());
+    hash.update(0u64.to_be_bytes());
+    hash.update(bytes);
+    let hash = hash.finalize();
+    let mut id = [0; 16];
+    id.copy_from_slice(&hash[..16]);
+    id[6] = (id[6] & 15) | 0x80;
+    id[8] = (id[8] & 63) | 0x80;
+    let command = Uuid::from_bytes(id);
+    let hash = Sha256::digest(
+        format!("codeswitch-chat-evidence-v1:retained-native-output-child:{command}").as_bytes(),
+    );
+    let mut id = [0; 16];
+    id.copy_from_slice(&hash[..16]);
+    let original = f.owner.identity();
+    let request = AppendChatEvidence {
+        command_id: command,
+        expected_revision: 0,
+        identity: ChatEvidenceIdentity {
+            project_id: original.project_id,
+            conversation_id: original.conversation_id,
+            turn_id: original.turn_id,
+            originating_request_id: original.request_id,
+            run_id: f.owner.run.as_ref().map(|run| run.run_id),
+            provider: Provider::Codex,
+            native_session_id: Some("native-fixture-thread".into()),
+            account_binding: None,
+            runtime_version: None,
+            runtime_fingerprint: None,
+            requested_model: None,
+            effective_model: None,
+            requested_effort: None,
+            effective_effort: None,
+            admission_id: None,
+        },
+        observations: vec![ChatObservationInput {
+            event_id: Uuid::from_bytes(id),
+            source_event_id: Some(command.to_string()),
+            normalized_pre_redacted: false,
+            data: ChatEvidenceData::ProviderObservation {
+                name: "providerProtocol".into(),
+                summary: value
+                    .get("method")
+                    .and_then(serde_json::Value::as_str)
+                    .unwrap_or("response")
+                    .into(),
+            },
+            raw: RawChatEvidenceInput::Captured {
+                value,
+                pre_redacted: false,
+            },
+        }],
+    };
+    let update = f
+        .service
+        .prepare_ordinary_history_update(
+            &f.session,
+            &f.owner.append.blobs,
+            original.project_id,
+            original.request_id,
+            |source| {
+                let mut record = source.conversation.record.clone();
+                record.catalog.updated_at += 1;
+                Ok(OrdinaryHistoryUpdateContent {
+                    conversation_body: source.conversation.body.clone(),
+                    turn_body: None,
+                    changes: vec![ArchiveRecordChange::Conversation {
+                        expected_revision: source.conversation.revision,
+                        record,
+                    }],
+                })
+            },
+        )
+        .unwrap();
+    let observation = f
+        .service
+        .prepare_ordinary_history_output_observation(
+            &f.session,
+            &f.owner,
+            batch,
+            OrdinarySendBookkeeping::None,
+        )
+        .unwrap();
+    let source = f
+        .service
+        .prepare_ordinary_history_output_child_source(
+            &f.session,
+            &f.owner,
+            batch,
+            &update,
+            &request,
+            &observation,
+            ordinal as u64,
+            0,
+        )
+        .unwrap();
+    (update, request, observation, source)
+}
+
+#[test]
+fn native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release() {
+    let mut f = input_sent_with_fault("output-children");
+    seed_original_evidence(&f);
+    let batch = capture(&mut f);
+    prepare_evidence(&mut f);
+    f.service
+        .publish_ordinary_history_output_evidence(
+            &f.session,
+            &f.owner.append.blobs.clone(),
+            &mut f.owner,
+        )
+        .unwrap();
+    let (a, request_a, mut observation_a, source_a) = protocol_source_child(&f, &batch, 1);
+    assert!(f
+        .service
+        .observe_ordinary_history_output_child_source(
+            &f.session,
+            &f.owner,
+            &source_a,
+            &a,
+            &request_a,
+            &observation_a
+        )
+        .is_err());
+    f.service
+        .stage_chat_evidence(&f.session, &request_a)
+        .unwrap();
+    f.service
+        .flush_chat_evidence(&f.session, &f.owner.append.blobs, request_a.command_id)
+        .unwrap();
+    f.service
+        .publish_ordinary_history_update(&f.session, &f.owner.append.blobs, &a)
+        .unwrap();
+    f.service
+        .publish_ordinary_history_send_observation(&f.session, &f.owner, &mut observation_a)
+        .unwrap();
+    let (b, request_b, mut observation_b, source_b) = protocol_source_child(&f, &batch, 2);
+    let mut changed = request_b.clone();
+    changed.observations[0].raw = crate::chat_evidence::RawChatEvidenceInput::Captured {
+        value: json!({"different":"frame"}),
+        pre_redacted: false,
+    };
+    assert!(f
+        .service
+        .prepare_ordinary_history_output_child_source(
+            &f.session,
+            &f.owner,
+            &batch,
+            &b,
+            &changed,
+            &observation_b,
+            2,
+            0
+        )
+        .is_err());
+    assert!(f
+        .service
+        .prepare_ordinary_history_output_child_source(
+            &f.session,
+            &f.owner,
+            &batch,
+            &b,
+            &request_b,
+            &observation_b,
+            1,
+            0
+        )
+        .is_err());
+    f.service
+        .stage_chat_evidence(&f.session, &request_b)
+        .unwrap();
+    f.service
+        .flush_chat_evidence(&f.session, &f.owner.append.blobs, request_b.command_id)
+        .unwrap();
+    f.service
+        .publish_ordinary_history_update(&f.session, &f.owner.append.blobs, &b)
+        .unwrap();
+    f.service
+        .publish_ordinary_history_send_observation(&f.session, &f.owner, &mut observation_b)
+        .unwrap();
+    let count = || {
+        let c = rusqlite::Connection::open(f._dir.path().join("store.db")).unwrap();
+        c.pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
+            .unwrap();
+        c.query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
+            .unwrap()
+    };
+    let before = count();
+    for _ in 0..2 {
+        f.service
+            .observe_ordinary_history_output_child_source(
+                &f.session,
+                &f.owner,
+                &source_a,
+                &a,
+                &request_a,
+                &observation_a,
+            )
+            .unwrap();
+        f.service
+            .observe_ordinary_history_output_child_source(
+                &f.session,
+                &f.owner,
+                &source_b,
+                &b,
+                &request_b,
+                &observation_b,
+            )
+            .unwrap();
+    }
+    assert!(f
+        .service
+        .observe_ordinary_history_output_child_source(
+            &f.session,
+            &f.owner,
+            &source_a,
+            &b,
+            &request_a,
+            &observation_a
+        )
+        .is_err());
+    assert!(f
+        .service
+        .observe_ordinary_history_output_child_source(
+            &f.session,
+            &f.owner,
+            &source_a,
+            &a,
+            &request_b,
+            &observation_a
+        )
+        .is_err());
+    assert!(f
+        .service
+        .observe_ordinary_history_output_child_source(
+            &f.session,
+            &f.owner,
+            &source_a,
+            &a,
+            &request_a,
+            &observation_b
+        )
+        .is_err());
+    assert_eq!(count(), before);
     let retained = capture(&mut f);
     assert!(std::ptr::eq(retained.output(), batch.output()));
     f.assert_held();

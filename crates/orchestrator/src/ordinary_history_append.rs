@@ -15,10 +15,11 @@ use codeswitch_storage::{
     BlobRef, ProjectionGuard, RequestClaimCommit, RequestClaimSpec,
 };
 pub use send_origin::{
-    NativeOrdinaryOutputBatch, NativeOrdinaryOutputEvidenceProgress, NativeOrdinarySend,
-    NativeOrdinarySendControl, NativeOrdinarySendObservation, NativeOrdinarySendStarts,
-    OrdinarySendBookkeeping, OrdinarySendDisposition, OrdinarySendStartEntry,
-    OrdinarySendStartStage, OrdinaryStartupCleanup, OrdinaryStartupOutput, OrdinaryStartupProgress,
+    NativeOrdinaryOutputBatch, NativeOrdinaryOutputChildSource,
+    NativeOrdinaryOutputEvidenceProgress, NativeOrdinarySend, NativeOrdinarySendControl,
+    NativeOrdinarySendObservation, NativeOrdinarySendStarts, OrdinarySendBookkeeping,
+    OrdinarySendDisposition, OrdinarySendStartEntry, OrdinarySendStartStage,
+    OrdinaryStartupCleanup, OrdinaryStartupOutput, OrdinaryStartupProgress,
     PreparedOrdinaryStartup,
 };
 use sha2::{Digest, Sha256};

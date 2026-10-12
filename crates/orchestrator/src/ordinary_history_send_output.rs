@@ -3,6 +3,9 @@
 //! There is deliberately no batch-release API until authenticated child receipt
 //! publication is joined; this value cannot acknowledge itself or settle a run.
 use super::*;
+#[path = "ordinary_history_output_child_source.rs"]
+mod child_source;
+pub use child_source::NativeOrdinaryOutputChildSource;
 
 pub struct NativeOrdinaryOutputBatch {
     retained: Arc<RetainedOutput>,
@@ -48,8 +51,29 @@ impl CoordinatorService {
         observation: &NativeOrdinarySendObservation,
     ) -> Result<()> {
         let gate = self.store.dispatch_guard().map_err(persist)?;
-        self.validate_send_owner(&gate, session, owner)?;
-        self.authenticate_send_journal(&gate, owner)?;
+        self.observe_output_receipts_with_dispatch(
+            &gate,
+            session,
+            owner,
+            batch,
+            prepared,
+            evidence,
+            observation,
+        )
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn observe_output_receipts_with_dispatch(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+        session: &CoreSession,
+        owner: &NativeOrdinarySend,
+        batch: &NativeOrdinaryOutputBatch,
+        prepared: &crate::ordinary_history::PreparedOrdinaryHistoryUpdate,
+        evidence: &crate::chat_evidence::AppendChatEvidence,
+        observation: &NativeOrdinarySendObservation,
+    ) -> Result<()> {
+        self.validate_send_owner(gate, session, owner)?;
+        self.authenticate_send_journal(gate, owner)?;
         self.validate_ordinary_output_batch(owner, batch)?;
         let original = owner.identity();
         ensure(
@@ -59,11 +83,9 @@ impl CoordinatorService {
                 && evidence.identity.originating_request_id == original.request_id
                 && evidence.identity.run_id == owner.run.as_ref().map(|run| run.run_id),
         )?;
-        self.authenticate_ordinary_history_update_with_dispatch(
-            &gate, session, original, prepared,
-        )?;
+        self.authenticate_ordinary_history_update_with_dispatch(gate, session, original, prepared)?;
         observation.authenticate_output_completion(owner, batch)?;
-        self.authenticate_chat_evidence_delivery_with_dispatch(&gate, session, evidence)
+        self.authenticate_chat_evidence_delivery_with_dispatch(gate, session, evidence)
     }
 
     /// First capture consumes only the existing original runtime's output.
@@ -154,8 +176,17 @@ impl CoordinatorService {
         batch: &NativeOrdinaryOutputBatch,
     ) -> Result<Option<(Uuid, String, PathBuf)>> {
         let gate = self.store.dispatch_guard().map_err(persist)?;
-        self.validate_send_owner(&gate, session, owner)?;
-        self.authenticate_send_journal(&gate, owner)?;
+        self.ordinary_output_source_with_dispatch(&gate, session, owner, batch)
+    }
+    fn ordinary_output_source_with_dispatch(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+        session: &CoreSession,
+        owner: &NativeOrdinarySend,
+        batch: &NativeOrdinaryOutputBatch,
+    ) -> Result<Option<(Uuid, String, PathBuf)>> {
+        self.validate_send_owner(gate, session, owner)?;
+        self.authenticate_send_journal(gate, owner)?;
         self.validate_ordinary_output_batch(owner, batch)?;
         let startup = owner
             .startup

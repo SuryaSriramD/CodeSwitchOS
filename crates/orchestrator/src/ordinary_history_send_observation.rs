@@ -17,6 +17,7 @@ enum Attempt {
 /// A single original callback observation, retained by the existing Send child.
 /// Unknown activity/delivery ACKs cannot mint another native mutation command.
 pub struct NativeOrdinarySendObservation {
+    allocation: Uuid,
     original: RequestIdentity,
     control: NativeOrdinarySendControl,
     core: (Uuid, u64),
@@ -26,6 +27,58 @@ pub struct NativeOrdinarySendObservation {
     pub(super) output_batch: Option<NativeOrdinaryOutputBatch>,
 }
 impl NativeOrdinarySendObservation {
+    pub(crate) fn prepared_output_allocation(
+        &self,
+        owner: &NativeOrdinarySend,
+        batch: &NativeOrdinaryOutputBatch,
+        assistant_text: Option<&str>,
+    ) -> Result<Uuid> {
+        ensure(
+            self.attempt == Attempt::Ready
+                && self.original == *owner.identity()
+                && self.core == owner.append.core
+                && self.control.is_same_original(&owner.control)
+                && self
+                    .output_batch
+                    .as_ref()
+                    .is_some_and(|b| b.is_same_batch(batch))
+                && !matches!(self.action, OrdinarySendBookkeeping::Delivery { .. }),
+        )?;
+        match (assistant_text, &self.action) {
+            (None, OrdinarySendBookkeeping::None) => {}
+            (Some(text), OrdinarySendBookkeeping::Activity(actual)) => {
+                let bytes = text.as_bytes();
+                let prefix = String::from_utf8_lossy(&bytes[..bytes.len().min(3500)]);
+                let expected: String = codeswitch_storage::redact_text(&prefix)
+                    .chars()
+                    .filter(|c| !c.is_control() || matches!(c, '\n' | '\t'))
+                    .take(3500)
+                    .collect();
+                ensure(
+                    actual.kind == crate::project_activity::ActivityKind::Intention
+                        && actual.text == expected
+                        && actual.affected_paths.is_empty()
+                        && actual.evidence_refs.is_empty(),
+                )?;
+            }
+            _ => {
+                return Err(invalid(
+                    "Original bookkeeping differs from its parsed effect.",
+                ))
+            }
+        }
+        Ok(self.allocation)
+    }
+    pub(crate) fn completed_output_allocation(
+        &self,
+        owner: &NativeOrdinarySend,
+        batch: &NativeOrdinaryOutputBatch,
+        expected: Uuid,
+    ) -> Result<()> {
+        ensure(self.allocation == expected)?;
+        self.authenticate_output_completion(owner, batch)
+    }
+
     pub(crate) fn authenticate_output_completion(
         &self,
         owner: &NativeOrdinarySend,
@@ -93,9 +146,11 @@ impl CoordinatorService {
             .map_err(persist)?
             .len()
             .checked_add(serde_json::to_vec(owner.identity()).map_err(persist)?.len())
+            .and_then(|n| n.checked_add(std::mem::size_of::<Uuid>()))
             .ok_or_else(|| invalid("Original observation exceeds its byte budget."))?;
         ensure(bytes <= 1024 * 1024)?;
         Ok(NativeOrdinarySendObservation {
+            allocation: Uuid::new_v4(),
             original: owner.identity().clone(),
             control: owner.control.clone(),
             core: (session.instance(), session.generation()),
