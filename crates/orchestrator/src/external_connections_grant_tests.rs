@@ -536,3 +536,98 @@ fn broker_activation_is_bound_to_the_exact_native_session_allocation() {
     let source = approved_broker_source(&f);
     super::super::broker::test_activation_identity(&source);
 }
+
+#[test]
+fn broker_history_publication_is_exact_current_and_contains_no_vault_identity() {
+    use super::super::{
+        broker::ActionPhase,
+        history::{HistoryRequest, HistoryValue},
+    };
+    let f = Fixture::new();
+    let source = approved_broker_source(&f);
+    let mut original = original_action(&source);
+    let id = original.record().original;
+    {
+        let gate = source.service.store.dispatch_guard().unwrap();
+        original
+            .claim(&source, &gate, serde_json::json!(17), "e".repeat(64))
+            .unwrap();
+        original.finish(&source,&gate,ActionPhase::Completed,Some(serde_json::json!({"content":[{"type":"text","text":"retained original result"}]})),None).unwrap();
+    }
+    let core = source.service.begin_execution_lifecycle().unwrap();
+    let request = HistoryRequest::Action {
+        project: source.project(),
+        original: id,
+    };
+    let before = f.counts();
+    let value = source
+        .service
+        .publish_external_history(&core, &request, |value| value)
+        .unwrap();
+    let HistoryValue::Action { evidence } = value else {
+        panic!("exact action expected")
+    };
+    assert_eq!(evidence.status.original, id);
+    assert_eq!(evidence.status.phase, ActionPhase::Completed);
+    assert_eq!(
+        evidence.result.unwrap()["content"][0]["text"],
+        "retained original result"
+    );
+    let safe = serde_json::to_value(
+        source
+            .service
+            .publish_external_history(&core, &request, |value| value)
+            .unwrap(),
+    )
+    .unwrap();
+    assert!(safe["evidence"].get("account").is_none());
+    assert!(safe["evidence"].get("credential").is_none());
+    assert_eq!(f.counts(), before);
+    let called = std::cell::Cell::new(false);
+    assert!(source
+        .service
+        .publish_external_history(&source.core, &request, |_| called.set(true))
+        .is_err());
+    assert!(!called.get());
+    let sql = f.sql();
+    sql.pragma_update(None, "foreign_keys", false).unwrap();
+    sql.execute(
+        "DELETE FROM commands WHERE command_id=?1",
+        [format!("external-action:v1:{id}:stage:1")],
+    )
+    .unwrap();
+    drop(sql);
+    assert!(source
+        .service
+        .publish_external_history(&core, &request, |_| called.set(true))
+        .is_err());
+    assert!(!called.get());
+}
+
+#[test]
+fn broker_history_request_cannot_select_other_scope_cursors_or_authority_fields() {
+    use super::super::history::HistoryRequest;
+    let project = Uuid::new_v4();
+    let wrong = format!(
+        "project.external.action.v1.{}.{}",
+        Uuid::new_v4(),
+        Uuid::new_v4()
+    );
+    assert!(HistoryRequest::Page {
+        project,
+        after: Some(wrong),
+        upper_bound: None,
+        limit: 8
+    }
+    .validate()
+    .is_err());
+    assert!(HistoryRequest::Page {
+        project,
+        after: None,
+        upper_bound: None,
+        limit: 129
+    }
+    .validate()
+    .is_err());
+    assert!(serde_json::from_value::<HistoryRequest>(serde_json::json!({"kind":"action","project":project,"original":Uuid::new_v4(),"qualified":true})).is_err());
+}

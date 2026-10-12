@@ -64,6 +64,8 @@ pub(crate) mod external_credential;
 pub(crate) mod external_broker;
 #[path = "native_activity_external_grant.rs"]
 pub(crate) mod external_grant;
+#[path = "native_activity_external_history.rs"]
+pub(crate) mod external_history;
 
 #[path = "native_activity_learning_review.rs"]
 pub(crate) mod learning_review;
@@ -75,6 +77,7 @@ type Result<T> = std::result::Result<T, String>;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Family {
     LearningReview,
+    ExternalHistory,
     ExternalBroker,
     ExternalCredentialSetup,
     ExternalProjectGrant,
@@ -130,6 +133,8 @@ pub(crate) struct Entry {
 
 struct Inner {
     learning_review_tasks: BTreeMap<Uuid, Arc<learning_review::Task>>,
+    external_history_tasks: BTreeMap<Uuid, Arc<external_history::Task>>,
+    external_history_retired: std::collections::VecDeque<external_history::View>,
     external_broker_tasks: BTreeMap<Uuid, Arc<external_broker::Task>>,
     external_grant_tasks: BTreeMap<Uuid, Arc<external_grant::Task>>,
     external_credential_tasks: BTreeMap<Uuid, Arc<external_credential::Task>>,
@@ -164,6 +169,7 @@ struct Inner {
 /// This is not a global path map and has no serialized or restart constructor.
 pub(crate) struct NativeActivity {
     learning_review_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+    external_history_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     external_broker_controls:
         Mutex<BTreeMap<Uuid, codeswitch_orchestrator::external_connections::broker::BrokerStop>>,
     external_grant_controls:
@@ -203,11 +209,14 @@ impl NativeActivity {
     pub(crate) fn new() -> Arc<Self> {
         Arc::new(Self {
             learning_review_controls: Mutex::new(BTreeMap::new()),
+            external_history_controls: Mutex::new(BTreeMap::new()),
             external_broker_controls: Mutex::new(BTreeMap::new()),
             external_grant_controls: Mutex::new(BTreeMap::new()),
             external_credential_controls: Mutex::new(BTreeMap::new()),
             inner: Mutex::new(Inner {
                 learning_review_tasks: BTreeMap::new(),
+                external_history_tasks: BTreeMap::new(),
+                external_history_retired: std::collections::VecDeque::new(),
                 external_broker_tasks: BTreeMap::new(),
                 external_grant_tasks: BTreeMap::new(),
                 external_credential_tasks: BTreeMap::new(),
