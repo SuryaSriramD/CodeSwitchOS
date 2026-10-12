@@ -21,6 +21,8 @@ mod mcp_http;
 mod mcp_wire;
 #[path = "external_connections_protocol.rs"]
 mod protocol;
+#[path = "external_connections_publication.rs"]
+pub mod publication;
 
 use crate::{Error, Result};
 fn unavailable() -> Error {

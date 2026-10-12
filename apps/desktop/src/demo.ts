@@ -233,6 +233,7 @@ export function createDemoApi(): CoordinatorApi {
     externalConsent: null,
     externalBroker: null,
     externalHistory: null,
+    githubPublication: null,
     async getConnections() {
       return structuredClone(connections);
     },

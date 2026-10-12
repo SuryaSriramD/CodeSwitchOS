@@ -25,7 +25,9 @@ mod native_read;
 #[path = "source_control_parse.rs"]
 mod parse;
 pub use launch_observation::{GitLaunchObservation, NoGitLaunches};
-pub use native_read::NativeGitRead;
+pub use native_read::{
+    NativeGitRead, NativePublicationCapture, PublicationFile, PublicationSnapshot,
+};
 #[path = "source_control_process.rs"]
 mod process;
 #[path = "source_control_reconciliation.rs"]

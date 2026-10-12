@@ -65,12 +65,16 @@ pub(crate) mod external_grant;
 #[path = "native_activity_external_history.rs"]
 pub(crate) mod external_history;
 
+#[path = "native_activity_external_publication.rs"]
+pub(crate) mod external_publication;
+
 const LIMIT: usize = 4096;
 const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
 type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Family {
+    ExternalPublication,
     ExternalHistory,
     ExternalBroker,
     ExternalCredentialSetup,
@@ -126,6 +130,8 @@ pub(crate) struct Entry {
 }
 
 struct Inner {
+    external_publication_tasks: BTreeMap<Uuid, Arc<external_publication::Task>>,
+    external_publication_retired: std::collections::VecDeque<external_publication::View>,
     external_history_tasks: BTreeMap<Uuid, Arc<external_history::Task>>,
     external_history_retired: std::collections::VecDeque<external_history::View>,
     external_broker_tasks: BTreeMap<Uuid, Arc<external_broker::Task>>,
@@ -160,6 +166,7 @@ struct Inner {
 /// Created once by native app setup, before startup and independent auth brokers.
 /// This is not a global path map and has no serialized or restart constructor.
 pub(crate) struct NativeActivity {
+    external_publication_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     external_history_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     external_broker_controls:
         Mutex<BTreeMap<Uuid, codeswitch_orchestrator::external_connections::broker::BrokerStop>>,
@@ -199,11 +206,14 @@ pub(crate) struct Observation {
 impl NativeActivity {
     pub(crate) fn new() -> Arc<Self> {
         Arc::new(Self {
+            external_publication_controls: Mutex::new(BTreeMap::new()),
             external_history_controls: Mutex::new(BTreeMap::new()),
             external_broker_controls: Mutex::new(BTreeMap::new()),
             external_grant_controls: Mutex::new(BTreeMap::new()),
             external_credential_controls: Mutex::new(BTreeMap::new()),
             inner: Mutex::new(Inner {
+                external_publication_tasks: BTreeMap::new(),
+                external_publication_retired: std::collections::VecDeque::new(),
                 external_history_tasks: BTreeMap::new(),
                 external_history_retired: std::collections::VecDeque::new(),
                 external_broker_tasks: BTreeMap::new(),

@@ -191,3 +191,40 @@ pub(crate) fn get_github_history_reads(
 ) -> Result<Vec<crate::native_activity::external_history::View>, String> {
     crate::native_activity::external_history::list(&state.native_activity)
 }
+
+#[tauri::command]
+pub(crate) fn prepare_github_publication_preview(
+    state: State<'_, DesktopState>,
+    request: codeswitch_orchestrator::external_connections::publication::PublicationSelection,
+) -> Result<crate::native_activity::external_publication::View, String> {
+    let runtime = state.startup.runtime()?;
+    crate::native_activity::external_publication::prepare(&state.native_activity, &runtime, request)
+}
+#[tauri::command]
+pub(crate) async fn capture_github_publication_preview(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<codeswitch_orchestrator::external_connections::publication::PublicationPreview, String>
+{
+    crate::native_activity::external_publication::capture(&state.native_activity, original).await
+}
+#[tauri::command]
+pub(crate) fn github_publication_preview_status(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<crate::native_activity::external_publication::View, String> {
+    crate::native_activity::external_publication::status(&state.native_activity, original)
+}
+#[tauri::command]
+pub(crate) fn get_github_publication_previews(
+    state: State<'_, DesktopState>,
+) -> Result<Vec<crate::native_activity::external_publication::View>, String> {
+    crate::native_activity::external_publication::list(&state.native_activity)
+}
+#[tauri::command]
+pub(crate) fn cancel_github_publication_preview(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<(), String> {
+    crate::native_activity::external_publication::stop(&state.native_activity, original)
+}

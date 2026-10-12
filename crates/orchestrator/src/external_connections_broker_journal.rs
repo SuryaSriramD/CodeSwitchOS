@@ -496,3 +496,53 @@ pub(super) fn verify_catalog(
     }
     Ok(())
 }
+
+#[cfg(test)]
+pub(super) fn test_completed_issue(
+    service: &std::sync::Arc<CoordinatorService>,
+    core: &std::sync::Arc<crate::execution::CoreSession>,
+    project: Uuid,
+    failed: bool,
+) -> Uuid {
+    // Authenticated historical fixture only: no vault, broker, runtime
+    // activation or executable action is constructed by these stored bytes.
+    let source = super::setup::ConsentSource::test_registered(service, core);
+    let original = Uuid::new_v4();
+    let gate = service.store.dispatch_guard().unwrap();
+    let guards = vec![super::journal::current_core(service, &gate, core).unwrap()];
+    let binding = Binding {
+        project,
+        session: Uuid::new_v4(),
+        setup: source.record.request,
+        approval: Uuid::new_v4(),
+        account: source.record.binding.clone(),
+        consent_digest: "a".repeat(64),
+        catalog_digest: "b".repeat(64),
+        tool: "issue_read".into(),
+        arguments: source
+            .record
+            .binding
+            .configuration
+            .read_arguments(
+                "issue_read",
+                &serde_json::json!({"method":"get","issue_number":42}),
+            )
+            .unwrap(),
+    };
+    let mut journal = ActionJournal::new(original, binding, guards);
+    journal.write(service, &gate).unwrap();
+    journal.record.previous_digest = Some(digest(&journal.record).unwrap());
+    journal.record.stage = 2;
+    journal.record.phase = ActionPhase::DispatchClaimed;
+    journal.record.request_id = Some(serde_json::json!(4));
+    journal.record.wire_digest = Some("c".repeat(64));
+    journal.write(service, &gate).unwrap();
+    journal.record.previous_digest = Some(digest(&journal.record).unwrap());
+    journal.record.stage = 3;
+    journal.record.phase = ActionPhase::Completed;
+    journal.record.result = Some(
+        serde_json::json!({"isError":failed,"content":[{"type":"text","text":"Synthetic issue evidence; not independently verified"}]}),
+    );
+    journal.write(service, &gate).unwrap();
+    original
+}

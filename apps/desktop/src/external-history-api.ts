@@ -1,3 +1,4 @@
+import { parsePublicationPreview } from "./github-publication-api";
 import type { ExternalHistoryApi, ExternalHistoryReadView, ExternalHistoryRequest, ExternalHistoryValue } from "@codeswitchos/shared";
 import { parseExternalActionStatus } from "./external-broker-api";
 type Invoke = <T>(command: string, args?: Record<string, unknown>) => Promise<T>;
@@ -20,7 +21,7 @@ function request(value: ExternalHistoryRequest): ExternalHistoryRequest {
   if (r.kind === "page") {
     if (!cursor(r.after, r.project) || !cursor(r.upperBound, r.project) || !Number.isSafeInteger(r.limit) || (r.limit as number) < 1 || (r.limit as number) > 128
       || (r.after !== null && r.upperBound !== null && r.after > r.upperBound)) throw unavailable();
-  } else if (r.kind !== "action" || !uuid(r.original)) throw unavailable();
+  } else if (!["action", "publication"].includes(String(r.kind)) || !uuid(r.original)) throw unavailable();
   return structuredClone(value);
 }
 function view(value: unknown, original?: string): ExternalHistoryReadView {
@@ -33,8 +34,11 @@ function result(value: unknown, selected: ExternalHistoryRequest): ExternalHisto
   // The native parser already bounds wire evidence; this independently bounds
   // the renderable response and never interprets returned JSON as HTML/tools.
   const bytes = JSON.stringify(value);
-  if (!bytes || new TextEncoder().encode(bytes).length > 300 * 1024) throw unavailable();
-  if (selected.kind === "page") {
+  if (!bytes || new TextEncoder().encode(bytes).length > (selected.kind === "publication" ? 520 : 300) * 1024) throw unavailable();
+  if (selected.kind === "publication") {
+    const v = object(value, ["kind", "preview"]); if (v.kind !== "publication") throw unavailable();
+    parsePublicationPreview(v.preview, selected.project, selected.original);
+  } else if (selected.kind === "page") {
     const v = object(value, ["kind", "project", "page"]), p = object(v.page, ["actions", "after", "upperBound", "hasMore"]);
     if (v.kind !== "page" || v.project !== selected.project || !cursor(p.after, selected.project) || !cursor(p.upperBound, selected.project)
       || typeof p.hasMore !== "boolean" || !Array.isArray(p.actions) || p.actions.length > selected.limit
