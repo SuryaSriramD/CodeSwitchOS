@@ -1,0 +1,66 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.39s
+Private runner staged: ed5e9b2ca8b979b8ed931bd7829a1dab58bc8f6b46ee32c345590ec60833d63d
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking tokio-stream v0.1.19
+    Checking tokio-util v0.7.19
+    Checking rmcp v3.5.0
+    Checking reqwest v0.13.5
+    Checking codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.3
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error[E0603]: function `resolve` is private
+   --> crates/orchestrator/src/learning_review.rs:554:47
+    |
+554 |         let source = crate::learning::native::resolve(self, project, pin)?;
+    |                                               ^^^^^^^ private function
+    |
+note: the function `resolve` is defined here
+   --> crates/orchestrator/src/learning_native_evidence.rs:130:1
+    |
+130 | / pub(super) fn resolve(
+131 | |     service: &CoordinatorService,
+132 | |     project: Uuid,
+133 | |     pin: &LearningNativePin,
+...   |
+191 | |     Ok(result)
+192 | | }
+    | |_^
+
+error[E0599]: no method named `extensions` found for reference `&RequestOptionalParam<ListToolsRequestMethod, PaginatedRequestParams>` in the current scope
+   --> crates/orchestrator/src/external_connections_mcp_wire.rs:142:30
+    |
+141 |                           || request
+    |  ____________________________-
+142 | |                             .extensions()
+    | |                             -^^^^^^^^^^-- help: remove the arguments
+    | |                             ||
+    | |_____________________________|field, not a method
+    |
+    |
+    = note: the full name for the type has been written to '/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-893c2c1e6d639b44.long-type-5595623927498683940.txt'
+    = note: consider using `--verbose` to print the full type name to the console
+
+Some errors have detailed explanations: E0599, E0603.
+For more information about an error, try `rustc --explain E0599`.
+error: could not compile `codeswitch-orchestrator` (lib) due to 2 previous errors

@@ -103,6 +103,16 @@ for name,profile,expected in [('prettier-vscode-12.4.0.vsix','prettier-web-12.4.
  const api=source.match(/from "([^\"]*\/\@codingame_monaco-vscode-api\.js[^\"]*)"/)[1];
  const monaco=editor.match(/import \* as monaco from "([^\"]*)"/)[1];
  const models=editor.match(/createModelReference[^\n]*from "([^\"]*)"/)[1];
+ // The pinned Vite optimizer may still be writing its first cold bundle after
+ // transforms return import URLs. That preparation is part of the existing
+ // overall 180-second deadline, not browser navigation. Await the actual
+ // optimizer promises; never substitute a warm cache or extend any deadline.
+ bootstrap('dependency_optimization_started');
+ const optimizer=server.environments.client.depsOptimizer;
+ await optimizer?.scanProcessing;
+ await Promise.all(Object.values(optimizer?.metadata.discovered??{}).map(dependency=>dependency.processing));
+ if(report.deadlineExceeded)throw Error('Editor fixture deadline exceeded during dependency optimization');
+ bootstrap('dependency_optimization_completed');
  bootstrap('module_preparation_completed');
  const conf=JSON.parse(await fs.readFile(path.join(desktop,'src-tauri/tauri.conf.json'),'utf8'));
  report.csp=conf.app.security.csp;

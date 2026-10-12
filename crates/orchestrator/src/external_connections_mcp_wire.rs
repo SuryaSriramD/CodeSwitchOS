@@ -139,7 +139,7 @@ impl ClosedTransport {
                     if self.lifecycle.load(Ordering::Acquire) != 2
                         || request.params.as_ref().is_some_and(|p| p.cursor.is_some())
                         || request
-                            .extensions()
+                            .extensions
                             .get::<CatalogExtension>()
                             .is_none_or(|v| v.0 != self.session)
                     {

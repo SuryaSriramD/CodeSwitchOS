@@ -1,0 +1,30 @@
+{
+  "command": [
+    "pnpm",
+    "test:editor-browser"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ node scripts/editor-browser-smoke.cjs
+Evidence: /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN
+BOOTSTRAP {"stage":"source_capture_started","elapsedMs":67}
+BOOTSTRAP {"stage":"source_capture_completed","elapsedMs":53180}
+BOOTSTRAP {"stage":"fixture_extraction_started","elapsedMs":53764}
+BOOTSTRAP {"stage":"fixture_extraction_completed","elapsedMs":54090}
+BOOTSTRAP {"stage":"vite_listening","elapsedMs":57837}
+4:09:42 PM [vite] (client) [optimizer] scanning dependencies...
+4:09:52 PM [vite] (client) [optimizer] bundling dependencies...
+BOOTSTRAP {"stage":"browser_launched","elapsedMs":69277}
+BOOTSTRAP {"stage":"module_preparation_started","elapsedMs":69885}
+BOOTSTRAP {"stage":"module_preparation_completed","elapsedMs":70200}
+BOOTSTRAP {"stage":"navigation_started","elapsedMs":70269}
+HARNESSERROR page.goto: Timeout 60000ms exceeded.
+Call log:
+[2m  - navigating to "http://127.0.0.1:55466/__smoke", waiting until "domcontentloaded"[22m
+
+    at /Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-smoke.cjs:113:14
+FAIL webkit: /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-webkit-ObPjTN/report.json
+[ELIFECYCLE] Command failed with exit code 1.
