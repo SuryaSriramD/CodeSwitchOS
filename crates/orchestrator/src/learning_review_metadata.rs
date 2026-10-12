@@ -27,7 +27,7 @@ impl ReviewMetadataOperation {
 pub enum ReviewMetadataResult {
     History(ReviewQueue),
     Settings(ReviewSettings),
-    Cancel(ReviewJob),
+    Cancel(Box<ReviewJob>),
 }
 pub struct ReviewMetadataSubmission<'a> {
     service: &'a CoordinatorService,
@@ -71,6 +71,7 @@ impl ReviewMetadataSubmission<'_> {
             ReviewMetadataOperation::Cancel(r) => self
                 .service
                 .cancel_learning_review_held(&self.gate, self.core, r)
+                .map(Box::new)
                 .map(ReviewMetadataResult::Cancel),
         }
     }

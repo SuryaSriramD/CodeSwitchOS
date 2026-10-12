@@ -6,6 +6,8 @@ Updated: 12 October 2026
 
 ## Current completion baseline
 
+Native attempt **109** passed formatting on unchanged exact `e532c33`, then strict Clippy rejected the enlarged learning cancellation result enum. The correction boxes that variant without changing serialized results or cancellation behavior. Full workspace tests and Rust 1.88 checks remain **not run** for this attempt. [Exact failure](docs/verification/product-completion-20261008/integrated-native-attempt109/result.json).
+
 Native attempt **108** passed formatting on unchanged exact `5e8aa98`, then stopped at a publication-history storage API mismatch during strict Clippy compilation. Full workspace tests and Rust 1.88 checks were **not run**. The correction keeps exact-command lookup and private original-recipe validation and adds wrong-original/no-write coverage. [Exact failure](docs/verification/product-completion-20261008/integrated-native-attempt108/result.json).
 
 Reviewed source through `3925d39` integrates typed reviewer UUID import and atomic attempt/quota/global-slot/shared-admission reservation, closed fresh-store archive metadata and actual startup preparation, bounded local Git publication capture, separate native publication-token setup and project consent/revocation. Fresh bootstrap performs no production activation; reviewer bookkeeping grants no dispatch, and publication consent grants no remote write. These increments await assembled qualification. Peer review identified remaining initialization gaps: missing public admission or read/publication grant locators must not reset defaults/generations while protected original evidence survives. A shared authenticated namespace-absence/initialization proof is in progress; no affected positive gate is declared ready.
