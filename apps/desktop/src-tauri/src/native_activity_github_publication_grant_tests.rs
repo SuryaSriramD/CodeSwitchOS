@@ -233,3 +233,60 @@ fn delayed_original_inspection_failure_keeps_observed_revocation_visible() {
     assert!(view.original_commit_observed && view.original_revocation_observed);
     assert!(task.owner.lock().unwrap().grant.is_none());
 }
+
+#[test]
+fn delayed_positive_metadata_cannot_replace_an_independently_observed_revocation() {
+    use codeswitch_orchestrator::working_copy::WorkingCopyBinding;
+    for approval in [false, true] {
+        let f = Fixture::new();
+        let activity = NativeActivity::new();
+        let runtime = f.runtime();
+        let original = setup(&activity, &runtime);
+        let task = retain(&activity, selection(original)).unwrap();
+        task.original_revocation_observed
+            .store(true, Ordering::Release);
+        task.phase.store(Phase::Revoked as u8, Ordering::Release);
+        // Metadata scheduling only; no consent owner or native credential exists.
+        let preview = GrantPreview {
+            original: task.original,
+            setup_original: original,
+            connection: Uuid::new_v4(),
+            project: task.project,
+            project_name: "Fixture".into(),
+            local_path: "/fixture".into(),
+            working_copy: WorkingCopyBinding {
+                project_id: task.project,
+                working_copy_id: "original".into(),
+                root_generation: "fixture".into(),
+            },
+            owner: "org".into(),
+            repository: "repo".into(),
+            rights: vec![PublicationRight::DraftPullRequest],
+            digest: "a".repeat(64),
+            state: if approval {
+                GrantState::Approved
+            } else {
+                GrantState::Preview
+            },
+        };
+        {
+            let mut workers = task.workers.lock().unwrap();
+            let slot = workers.slot(if approval {
+                Stage::Approval
+            } else {
+                Stage::Preview
+            });
+            slot.original = Some(Uuid::new_v4());
+            slot.joined = true;
+            slot.pending = Some(Ok(if approval {
+                Outcome::Approval(preview)
+            } else {
+                Outcome::Preview(preview)
+            }));
+        }
+        task.advance(&activity);
+        assert_eq!(task.view().phase, Phase::Revoked);
+        assert!(task.view().preview.is_none());
+        assert!(task.owner.lock().unwrap().grant.is_none());
+    }
+}

@@ -403,7 +403,9 @@ impl Task {
                         if !self.original_revocation_observed.load(Ordering::Acquire) {
                             *saved = Some(preview);
                         }
-                        if !self.control.stopped() {
+                        if !self.control.stopped()
+                            && !self.original_revocation_observed.load(Ordering::Acquire)
+                        {
                             self.phase.store(Phase::Preview as u8, Ordering::Release);
                         }
                     }
@@ -412,7 +414,9 @@ impl Task {
                         if !self.original_revocation_observed.load(Ordering::Acquire) {
                             *saved = Some(preview);
                         }
-                        if !self.control.stopped() {
+                        if !self.control.stopped()
+                            && !self.original_revocation_observed.load(Ordering::Acquire)
+                        {
                             self.phase.store(Phase::Approved as u8, Ordering::Release);
                         }
                     }
