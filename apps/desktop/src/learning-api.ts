@@ -1,10 +1,12 @@
-import type { LearningApi } from "@codeswitchos/shared";
+import { createLearningReviewApi } from "./learning-review-api";
+import type { LearningApi, LearningReviewApi } from "@codeswitchos/shared";
 type Invoke = <T>(command: string, args?: Record<string, unknown>) => Promise<T>;
-export function createLearningApi(invoke: Invoke | null): LearningApi {
+export function createLearningApi(invoke: Invoke | null): LearningApi & LearningReviewApi {
     const call = <T>(command: string, request: unknown): Promise<T> => invoke
         ? invoke<T>(command, { request })
         : Promise.reject(new Error("Staged learning proposals require the native desktop app."));
     return {
+        ...createLearningReviewApi(invoke),
         reserveLearningRead: r => call("reserve_learning_read", r),
         getLearningReadReservation: r => call("get_learning_read_reservation", r),
         previewLearningBundle: r => call("preview_learning_bundle", r),

@@ -1,3 +1,4 @@
+export * from "./learning-review";
 import type { ExternalCredentialSetupApi } from "./external-credentials";
 export type { ExternalCredentialSetupApi, ExternalCredentialSetupView, ExternalCredentialSetupPhase } from "./external-credentials";
 export * from "./checkpoint-search";
