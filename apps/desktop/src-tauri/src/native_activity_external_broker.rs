@@ -173,19 +173,21 @@ pub(crate) fn stop(activity: &Arc<NativeActivity>, original: Uuid) -> Result<()>
     control.stop();
     Ok(())
 }
-pub(crate) fn submit(
+pub(crate) async fn submit(
     activity: &Arc<NativeActivity>,
     original: Uuid,
     request: ReadToolRequest,
 ) -> Result<ActionStatus> {
-    task(activity, original)?
+    let handle = task(activity, original)?
         .handle
         .try_lock()
         .map_err(|_| UNAVAILABLE)?
         .as_ref()
-        .ok_or(UNAVAILABLE)?
-        .submit(request)
-        .map_err(|_| UNAVAILABLE.into())
+        .cloned()
+        .ok_or(UNAVAILABLE)?;
+    // Await only the original native owner's durable admission reply. No guard
+    // spans await, and Stop can still reach its independent control registry.
+    handle.submit(request).await.map_err(|_| UNAVAILABLE.into())
 }
 pub(crate) fn cancel_action(
     activity: &Arc<NativeActivity>,
