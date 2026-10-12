@@ -450,3 +450,6 @@ pub(crate) mod controls;
 
 #[path = "execution_receipts_review_namespace.rs"]
 pub(crate) mod review_namespace;
+
+#[path = "execution_receipts_namespace_census.rs"]
+pub(crate) mod namespace;
