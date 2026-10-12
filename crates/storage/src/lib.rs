@@ -18,7 +18,12 @@ mod guarded_commit_witness;
 mod inventory;
 mod keychain;
 mod latest_command;
+mod namespace_initialization;
 mod native_check_search;
+pub use namespace_initialization::{
+    NativeNamespaceCensus, NativeNamespaceProgress, NativeNamespaceReceipt,
+    NativeNamespaceSelection,
+};
 mod native_file_search;
 mod native_process_search;
 pub mod ordinary_archive;

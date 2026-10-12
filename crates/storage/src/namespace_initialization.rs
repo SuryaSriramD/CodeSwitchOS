@@ -1,0 +1,636 @@
+//! Native-only exact namespace initialization. The complete source cut is held
+//! in memory, consumed once, and never reconstructed from a saved progress flag.
+use super::*;
+use crate::commit_engine::{
+    execution_receipts::{self, census_range::namespace, original_companion},
+    PreparedCommit,
+};
+use std::time::Instant;
+const PREFIX: &str = "native.namespace.bootstrap.v1.";
+const CORE: &str = "execution.authority.v1";
+const MAX_VALUE: usize = 64 * 1024;
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+#[serde(tag = "domain", rename_all = "kebab-case")]
+pub enum NativeNamespaceSelection {
+    Admission,
+    ExternalReadGrant { project: Uuid, connection: Uuid },
+    GitHubPublicationGrant { project: Uuid, connection: Uuid },
+}
+impl NativeNamespaceSelection {
+    fn domain(&self) -> &'static str {
+        match self {
+            Self::Admission => "admission",
+            Self::ExternalReadGrant { .. } => "external-read-grant",
+            Self::GitHubPublicationGrant { .. } => "github-publication-grant",
+        }
+    }
+    fn selected(&self) -> Result<String> {
+        match self {
+            Self::Admission => Ok("execution.admission.v1".into()),
+            Self::ExternalReadGrant {
+                project,
+                connection,
+            }
+            | Self::GitHubPublicationGrant {
+                project,
+                connection,
+            } => {
+                if project.is_nil() || connection.is_nil() {
+                    return Err(Error::InvalidInput);
+                }
+                Ok(format!(
+                    "{}.{project}.{connection}",
+                    if matches!(self, Self::ExternalReadGrant { .. }) {
+                        "project.external.grant.v1"
+                    } else {
+                        "project.github.publish.grant.v1"
+                    }
+                ))
+            }
+        }
+    }
+    fn bootstrap(&self) -> Result<String> {
+        Ok(format!(
+            "{PREFIX}{}.{}",
+            self.domain(),
+            hash(self.selected()?.as_bytes())
+        ))
+    }
+    fn command(&self, original: Uuid) -> String {
+        match self {
+            Self::Admission => format!("native-admission-bootstrap:v1:{original}"),
+            Self::ExternalReadGrant { .. } => format!("external-grant:v1:{original}:record:1"),
+            Self::GitHubPublicationGrant { .. } => {
+                format!("github-publication-grant:v1:{original}:record:1")
+            }
+        }
+    }
+    fn attribution(&self) -> InventoryAttribution {
+        match self {
+            Self::Admission => app(),
+            Self::ExternalReadGrant { project, .. }
+            | Self::GitHubPublicationGrant { project, .. } => {
+                InventoryAttribution::project(project.to_string())
+            }
+        }
+    }
+}
+fn hash(bytes: &[u8]) -> String {
+    hex::encode(Sha256::digest(bytes))
+}
+fn app() -> InventoryAttribution {
+    InventoryAttribution {
+        ownership: InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        resources: vec![],
+    }
+}
+fn stamp(c: &Connection) -> Result<(u64, u64)> {
+    Ok((
+        c.query_row("PRAGMA data_version", [], |r| r.get(0))?,
+        c.total_changes(),
+    ))
+}
+struct Budget {
+    at: Instant,
+    bytes: usize,
+}
+impl Budget {
+    fn new() -> Self {
+        Self {
+            at: Instant::now(),
+            bytes: 0,
+        }
+    }
+    fn charge(&mut self, n: usize) -> Result<()> {
+        self.bytes = self.bytes.checked_add(n).ok_or(Error::InvalidInput)?;
+        if self.bytes > 32 * 1024 * 1024 || self.at.elapsed() > Duration::from_secs(5) {
+            return Err(Error::InvalidInput);
+        }
+        evidence_read_budget::charge(n).map_err(Into::into)
+    }
+}
+pub struct NativeNamespaceCensus {
+    instance: Uuid,
+    stamp: (u64, u64),
+    selection: NativeNamespaceSelection,
+    original: Uuid,
+    scan: namespace::Scan,
+    interrupted: bool,
+    consumed: bool,
+}
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct NativeNamespaceProgress {
+    pub complete: bool,
+    pub interrupted: bool,
+    pub original_records: u64,
+    pub physical_rows: u64,
+    pub namespace_writes: u64,
+    pub coverage_digest: String,
+}
+impl NativeNamespaceCensus {
+    pub fn progress(&self) -> Result<NativeNamespaceProgress> {
+        Ok(NativeNamespaceProgress {
+            complete: !self.interrupted && !self.consumed && self.scan.complete()?,
+            interrupted: self.interrupted || self.consumed,
+            original_records: self.scan.originals(),
+            physical_rows: self.scan.rows(),
+            namespace_writes: self.scan.namespace_writes(),
+            coverage_digest: self.scan.digest().into(),
+        })
+    }
+}
+/// Original committed metadata only. Loading this never reconstructs a census,
+/// unused identity, live creation witness, dispatch permit or grant owner.
+pub struct NativeNamespaceReceipt {
+    pub original: Uuid,
+    pub projection: Projection,
+    pub result: CommitResult,
+}
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Bootstrap {
+    format: u32,
+    domain: String,
+    selected_key_digest: String,
+    store_instance: Uuid,
+    original: Uuid,
+    source_digest: String,
+    original_records: u64,
+    physical_rows: u64,
+    recipe_digest: String,
+    guards: Vec<ProjectionGuard>,
+}
+/// Only this module can construct the exact reserved companion permit.
+pub(crate) struct Permit {
+    fingerprint: String,
+}
+pub(crate) fn check_reserved(
+    key: &str,
+    updates: &[&ProjectionUpdate],
+    fingerprint: &str,
+    permit: Option<&Permit>,
+) -> Result<()> {
+    let selected = key.starts_with(PREFIX) || updates.iter().any(|u| u.key.starts_with(PREFIX));
+    if selected != permit.is_some() || permit.is_some_and(|p| p.fingerprint != fingerprint) {
+        return Err(Error::InvalidInput);
+    }
+    Ok(())
+}
+impl Store {
+    pub fn begin_native_namespace_census_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        selection: NativeNamespaceSelection,
+        original: Uuid,
+    ) -> Result<NativeNamespaceCensus> {
+        self.validate_dispatch_guard(gate)?;
+        if original.is_nil() || original.get_version_num() != 4 {
+            return Err(Error::InvalidInput);
+        }
+        let selected = selection.selected()?;
+        let bootstrap = selection.bootstrap()?;
+        let mut c = self.lock()?;
+        let before = stamp(&c)?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let mut budget = Budget::new();
+        let scan = namespace::Scan::capture(&tx, &self.key, &selected, &bootstrap, &mut |n| {
+            budget.charge(n)
+        })?;
+        budget.charge(0)?;
+        tx.commit()?;
+        if stamp(&c)? != before {
+            return Err(Error::IntegrityFailed);
+        }
+        Ok(NativeNamespaceCensus {
+            instance: self.archive_instance,
+            stamp: before,
+            selection,
+            original,
+            scan,
+            interrupted: false,
+            consumed: false,
+        })
+    }
+    pub fn advance_native_namespace_census_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        run: &mut NativeNamespaceCensus,
+    ) -> Result<NativeNamespaceProgress> {
+        self.validate_dispatch_guard(gate)?;
+        if run.interrupted
+            || run.consumed
+            || run.instance != self.archive_instance
+            || run.scan.complete()?
+        {
+            return Err(Error::InvalidInput);
+        }
+        run.interrupted = true;
+        let mut c = self.lock()?;
+        if stamp(&c)? != run.stamp {
+            return Err(Error::IntegrityFailed);
+        }
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let mut budget = Budget::new();
+        run.scan
+            .advance(&tx, &self.key, &mut |n| budget.charge(n))?;
+        budget.charge(0)?;
+        tx.commit()?;
+        if stamp(&c)? != run.stamp {
+            return Err(Error::IntegrityFailed);
+        }
+        run.interrupted = false;
+        run.progress()
+    }
+    pub fn initialize_empty_admission_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        run: &mut NativeNamespaceCensus,
+        guards: &[ProjectionGuard],
+    ) -> Result<NativeNamespaceReceipt> {
+        if run.selection != NativeNamespaceSelection::Admission {
+            return Err(Error::InvalidInput);
+        }
+        let value = serde_json::json!({"revision":1,"lastCommandDigest":hash(serde_json::to_vec(&("CodeSwitchOS/native-admission-bootstrap/v1",run.original,run.scan.digest()))?.as_slice()),"policies":{},"accountLimits":{},"profiles":{},"acknowledgments":{},"attempts":{}});
+        self.initialize_native_namespace(gate, run, &value, guards, &mut |_| Ok(()))
+    }
+    pub fn initialize_external_read_grant_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        run: &mut NativeNamespaceCensus,
+        value: &Value,
+        guards: &[ProjectionGuard],
+    ) -> Result<NativeNamespaceReceipt> {
+        if !matches!(
+            run.selection,
+            NativeNamespaceSelection::ExternalReadGrant { .. }
+        ) {
+            return Err(Error::InvalidInput);
+        }
+        validate_grant(run, value, guards)?;
+        self.initialize_native_namespace(gate, run, value, guards, &mut |_| Ok(()))
+    }
+    pub fn initialize_github_publication_grant_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        run: &mut NativeNamespaceCensus,
+        value: &Value,
+        guards: &[ProjectionGuard],
+    ) -> Result<NativeNamespaceReceipt> {
+        if !matches!(
+            run.selection,
+            NativeNamespaceSelection::GitHubPublicationGrant { .. }
+        ) {
+            return Err(Error::InvalidInput);
+        }
+        validate_grant(run, value, guards)?;
+        self.initialize_native_namespace(gate, run, value, guards, &mut |_| Ok(()))
+    }
+    fn initialize_native_namespace(
+        &self,
+        gate: &DispatchGuard<'_>,
+        run: &mut NativeNamespaceCensus,
+        value: &Value,
+        guards: &[ProjectionGuard],
+        observer: &mut impl FnMut(observation::CommitBoundary) -> Result<()>,
+    ) -> Result<NativeNamespaceReceipt> {
+        self.validate_dispatch_guard(gate)?;
+        if run.interrupted || run.consumed || run.instance != self.archive_instance {
+            return Err(Error::InvalidInput);
+        }
+        // No error, panic or lost commit acknowledgment can reuse this owner.
+        run.consumed = true;
+        if !run.scan.complete()?
+            || run.scan.namespace_writes() != 0
+            || serde_json::to_vec(value)?.len() > MAX_VALUE
+            || guards.is_empty()
+            || guards.len() > 16
+            || !guards
+                .iter()
+                .any(|g| g.key == CORE && g.expected_revision > 0)
+            || guards.windows(2).any(|w| w[0].key >= w[1].key)
+        {
+            return Err(Error::InvalidInput);
+        }
+        let mut c = self.lock()?;
+        if stamp(&c)? != run.stamp {
+            return Err(Error::IntegrityFailed);
+        }
+        let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        if stamp(&tx)? != run.stamp {
+            return Err(Error::IntegrityFailed);
+        }
+        let selected = run.selection.selected()?;
+        let control = run.selection.bootstrap()?;
+        let command = run.selection.command(run.original);
+        let mut budget = Budget::new();
+        budget.charge(MAX_VALUE)?;
+        if occupied_original(&tx, &selected, &command, &mut budget)? {
+            return Err(Error::IdempotencyConflict);
+        }
+        let recipe_digest = hash(&serde_json::to_vec(&(
+            "CodeSwitchOS/native-namespace-recipe/v1",
+            &selected,
+            &command,
+            value,
+            guards,
+        ))?);
+        let record = Bootstrap {
+            format: 1,
+            domain: run.selection.domain().into(),
+            selected_key_digest: hash(selected.as_bytes()),
+            store_instance: run.instance,
+            original: run.original,
+            source_digest: run.scan.digest().into(),
+            original_records: run.scan.originals(),
+            physical_rows: run.scan.rows(),
+            recipe_digest,
+            guards: guards.to_vec(),
+        };
+        let updates = [ProjectionUpdate {
+            key: control.clone(),
+            expected_revision: 0,
+            value: serde_json::to_value(record)?,
+        }];
+        let attribution = run.selection.attribution();
+        let inventory = CommitInventory {
+            primary: attribution.clone(),
+            command: attribution,
+            events: vec![],
+            companions: [(control, app())].into(),
+        };
+        let prepared = PreparedCommit::new(
+            &selected,
+            0,
+            &command,
+            value,
+            &[],
+            &updates,
+            guards,
+            Some(&inventory),
+            0,
+        )?;
+        let permit = Permit {
+            fingerprint: prepared.namespace_fingerprint().into(),
+        };
+        budget.charge(prepared.commit_bytes)?;
+        let result = prepared
+            .with_namespace(permit)
+            .apply(&tx, &self.key, observer)?;
+        if result.duplicate {
+            return Err(Error::IntegrityFailed);
+        }
+        budget.charge(0)?;
+        observer(observation::CommitBoundary::BeforeCommit)?;
+        tx.commit()?;
+        observer(observation::CommitBoundary::Committed)?;
+        Ok(NativeNamespaceReceipt {
+            original: run.original,
+            projection: Projection {
+                revision: 1,
+                value: value.clone(),
+            },
+            result,
+        })
+    }
+}
+fn validate_grant(
+    run: &NativeNamespaceCensus,
+    value: &Value,
+    guards: &[ProjectionGuard],
+) -> Result<()> {
+    let (project, connection) = match run.selection {
+        NativeNamespaceSelection::ExternalReadGrant {
+            project,
+            connection,
+        }
+        | NativeNamespaceSelection::GitHubPublicationGrant {
+            project,
+            connection,
+        } => (project, connection),
+        _ => return Err(Error::InvalidInput),
+    };
+    if value.get("format") != Some(&Value::from(1))
+        || value.get("revision") != Some(&Value::from(1))
+        || value.get("generation") != Some(&Value::from(1))
+        || value.get("original") != Some(&Value::from(run.original.to_string()))
+        || value.get("project") != Some(&Value::from(project.to_string()))
+        || value.get("connection") != Some(&Value::from(connection.to_string()))
+        || value.get("previousDigest") != Some(&Value::Null)
+        || value.get("guards") != Some(&serde_json::to_value(guards)?)
+        || !valid_rights(&run.selection, value.get("rights"))
+        || (matches!(
+            run.selection,
+            NativeNamespaceSelection::GitHubPublicationGrant { .. }
+        ) && value.get("revoked") != Some(&Value::Bool(false)))
+    {
+        return Err(Error::InvalidInput);
+    }
+    Ok(())
+}
+fn valid_rights(selection: &NativeNamespaceSelection, value: Option<&Value>) -> bool {
+    let allowed: &[&str] = match selection {
+        NativeNamespaceSelection::ExternalReadGrant { .. } => &["files", "issues", "pullRequests"],
+        NativeNamespaceSelection::GitHubPublicationGrant { .. } => {
+            &["draftPullRequest", "newBranch"]
+        }
+        NativeNamespaceSelection::Admission => return false,
+    };
+    let Some(rights) = value.and_then(Value::as_array) else {
+        return false;
+    };
+    !rights.is_empty()
+        && rights.len() <= allowed.len()
+        && rights
+            .iter()
+            .all(|v| v.as_str().is_some_and(|s| allowed.contains(&s)))
+        && rights.windows(2).all(|w| w[0].as_str() < w[1].as_str())
+}
+fn occupied_original(
+    c: &Connection,
+    selected: &str,
+    command: &str,
+    b: &mut Budget,
+) -> Result<bool> {
+    // The completed full source proof establishes target namespace absence.
+    // Exact existing original/private witnesses additionally prevent collision.
+    b.charge(512)?;
+    if c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM commands WHERE command_id=?1)",
+        [command],
+        |r| r.get::<_, bool>(0),
+    )? {
+        return Ok(true);
+    }
+    execution_receipts::fixed_original_evidence_present(c, selected, command, &mut |n| b.charge(n))
+}
+
+impl Store {
+    /// Exact protected original metadata. A missing descriptor never reconstructs
+    /// a completed scan, and an occupied damaged command never becomes unused.
+    pub fn read_native_namespace_initialization_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        selection: NativeNamespaceSelection,
+        original: Uuid,
+    ) -> Result<Option<NativeNamespaceReceipt>> {
+        self.validate_dispatch_guard(gate)?;
+        if original.is_nil() || original.get_version_num() != 4 {
+            return Err(Error::InvalidInput);
+        }
+        let selected = selection.selected()?;
+        let control = selection.bootstrap()?;
+        let command = selection.command(original);
+        let mut c = self.lock()?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let mut b = Budget::new();
+        b.charge(1024)?;
+        if !tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM commands WHERE command_id=?1)",
+            [&command],
+            |r| r.get::<_, bool>(0),
+        )? {
+            if occupied_original(&tx, &selected, &command, &mut b)? {
+                return Err(Error::IntegrityFailed);
+            }
+            tx.commit()?;
+            return Ok(None);
+        }
+        execution_receipts::charge_inventoried_fixed(&tx, &selected, &command, &mut |n| {
+            b.charge(n)
+        })?;
+        let proof = inventory::authenticated_command_projection_in(&tx, &selected, &command)?
+            .ok_or(Error::IntegrityFailed)?;
+        if proof.result.revision != 1 || proof.ownership != selection.attribution().ownership {
+            return Err(Error::IntegrityFailed);
+        }
+        b.charge(512)?;
+        let length: usize = tx
+            .query_row(
+                "SELECT length(CAST(value_json AS BLOB)) FROM projections WHERE projection_key=?1",
+                [&control],
+                |r| r.get(0),
+            )
+            .optional()?
+            .ok_or(Error::IntegrityFailed)?;
+        if length > MAX_VALUE {
+            return Err(Error::InvalidInput);
+        }
+        b.charge(length)?;
+        let (revision, bytes): (u64, String) = tx.query_row(
+            "SELECT revision,value_json FROM projections WHERE projection_key=?1",
+            [&control],
+            |r| Ok((r.get(0)?, bounded_text(r, 1, MAX_VALUE)?)),
+        )?;
+        let record: Bootstrap = serde_json::from_str(&bytes)?;
+        if revision != 1
+            || record.format != 1
+            || record.domain != selection.domain()
+            || record.selected_key_digest != hash(selected.as_bytes())
+            || record.original != original
+            || record.store_instance.is_nil()
+            || record.source_digest.len() != 64
+            || !record
+                .source_digest
+                .bytes()
+                .all(|v| v.is_ascii_hexdigit() && !v.is_ascii_uppercase())
+            || record.guards.is_empty()
+            || record.guards.len() > 16
+            || !record
+                .guards
+                .iter()
+                .any(|g| g.key == CORE && g.expected_revision > 0)
+            || record.guards.windows(2).any(|w| w[0].key >= w[1].key)
+            || record.recipe_digest
+                != hash(&serde_json::to_vec(&(
+                    "CodeSwitchOS/native-namespace-recipe/v1",
+                    &selected,
+                    &command,
+                    &proof.projection,
+                    &record.guards,
+                ))?)
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        let bootstrap_value = serde_json::to_value(&record)?;
+        let companion = Projection {
+            revision,
+            value: bootstrap_value.clone(),
+        };
+        original_companion::authenticate(
+            &tx,
+            &self.key,
+            &selected,
+            &command,
+            &control,
+            &companion,
+            &mut |n| b.charge(n),
+        )?;
+        let projection = Projection {
+            revision: 1,
+            value: proof.projection,
+        };
+        original_companion::authenticate_primary(
+            &tx,
+            &self.key,
+            &selected,
+            &command,
+            &projection,
+            &mut |n| b.charge(n),
+        )?;
+        let updates = [ProjectionUpdate {
+            key: control.clone(),
+            expected_revision: 0,
+            value: bootstrap_value,
+        }];
+        let attribution = selection.attribution();
+        let inventory = CommitInventory {
+            primary: attribution.clone(),
+            command: attribution,
+            events: vec![],
+            companions: [(control, app())].into(),
+        };
+        let prepared = PreparedCommit::new(
+            &selected,
+            0,
+            &command,
+            &projection.value,
+            &[],
+            &updates,
+            &record.guards,
+            Some(&inventory),
+            0,
+        )?;
+        execution_receipts::authenticate_guarded_witness_charged(
+            &tx,
+            &self.key,
+            &prepared,
+            &mut |n| b.charge(n),
+        )?;
+        b.charge(0)?;
+        tx.commit()?;
+        Ok(Some(NativeNamespaceReceipt {
+            original,
+            projection,
+            result: proof.result,
+        }))
+    }
+}
+
+fn bounded_text(
+    row: &rusqlite::Row<'_>,
+    column: usize,
+    maximum: usize,
+) -> rusqlite::Result<String> {
+    let value = row.get_ref(column)?.as_str()?;
+    if value.len() > maximum {
+        return Err(rusqlite::Error::InvalidQuery);
+    }
+    Ok(value.to_owned())
+}
+#[cfg(test)]
+#[path = "namespace_initialization_tests.rs"]
+mod tests;
