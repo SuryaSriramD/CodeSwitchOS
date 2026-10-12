@@ -154,3 +154,33 @@ pub(crate) fn cancel_github_read(
 ) -> Result<(), String> {
     crate::native_activity::external_broker::cancel_action(&state.native_activity, original, action)
 }
+
+#[tauri::command]
+pub(crate) fn prepare_github_history_read(
+    state: State<'_, DesktopState>,
+    request: codeswitch_orchestrator::external_connections::history::HistoryRequest,
+) -> Result<crate::native_activity::external_history::View, String> {
+    let runtime = state.startup.runtime()?;
+    crate::native_activity::external_history::prepare(&state.native_activity, &runtime, request)
+}
+#[tauri::command]
+pub(crate) async fn read_github_history(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<codeswitch_orchestrator::external_connections::history::HistoryValue, String> {
+    crate::native_activity::external_history::read(&state.native_activity, original).await
+}
+#[tauri::command]
+pub(crate) fn github_history_read_status(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<crate::native_activity::external_history::View, String> {
+    crate::native_activity::external_history::status(&state.native_activity, original)
+}
+#[tauri::command]
+pub(crate) fn cancel_github_history_read(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<(), String> {
+    crate::native_activity::external_history::stop(&state.native_activity, original)
+}

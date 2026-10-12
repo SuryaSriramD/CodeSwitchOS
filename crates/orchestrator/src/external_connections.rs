@@ -13,6 +13,8 @@ pub mod setup;
 pub mod broker;
 #[path = "external_connections_broker_journal.rs"]
 mod broker_journal;
+#[path = "external_connections_history.rs"]
+pub mod history;
 #[path = "external_connections_mcp_http.rs"]
 mod mcp_http;
 #[path = "external_connections_mcp_wire.rs"]

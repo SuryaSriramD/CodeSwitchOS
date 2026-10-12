@@ -8,6 +8,10 @@ use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scope {
+    ExternalHistory {
+        original: Uuid,
+        project: Uuid,
+    },
     ExternalBroker {
         original: Uuid,
         project: Uuid,
@@ -134,6 +138,9 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (Self::ExternalHistory { original, project }, Family::ExternalHistory) => {
+                !original.is_nil() && !project.is_nil()
+            }
             (Self::ExternalBroker { original, project }, Family::ExternalBroker) => {
                 !original.is_nil() && !project.is_nil()
             }
