@@ -109,6 +109,7 @@ struct Workers {
     approve: Slot,
     activate: Slot,
     observe: Slot,
+    retained_observers: Vec<JoinHandle<()>>,
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Stage {
@@ -368,7 +369,12 @@ pub(crate) fn prepare_action(
         started: false,
         outcome: None,
     });
-    task.workers.try_lock().map_err(|_| UNAVAILABLE)?.observe = Slot::default();
+    let mut workers = task.workers.try_lock().map_err(|_| UNAVAILABLE)?;
+    if let Some(observer) = workers.observe.observer.take() {
+        workers.retained_observers.push(observer);
+    }
+    workers.observe = Slot::default();
+    drop(workers);
     drop(inner);
     drop(action);
     drop(owner);
