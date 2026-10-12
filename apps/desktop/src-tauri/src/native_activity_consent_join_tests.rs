@@ -1,4 +1,7 @@
-//! Run through each real consent Task/status/Stop family with no saved grant.
+//! Shared regressions instantiated against each real consent family's private
+//! Task and Outcome. Loaded once; no duplicate source-module registration.
+macro_rules! consent_join_regressions {
+    () => {
 use super::*;
 struct Cleanup(mpsc::SyncSender<()>, mpsc::Receiver<()>);
 impl Drop for Cleanup {
@@ -120,3 +123,7 @@ fn original_consent_result_survives_ledger_contention_without_another_observer()
     assert_eq!(task.view().phase, Phase::RecoveryRequired);
     assert!(task.owner.lock().unwrap().grant.is_none());
 }
+
+    };
+}
+pub(crate) use consent_join_regressions;

@@ -5,12 +5,9 @@ use codeswitch_orchestrator::external_connections::grant::{
     GrantOwner, GrantPreview, GrantSelection, GrantState, GrantStop, NativeGrantAllocation,
 };
 use serde::Serialize;
-use std::{
-    sync::{
-        atomic::{AtomicBool, AtomicU8, Ordering},
-        mpsc, Weak,
-    },
-    thread::JoinHandle,
+use std::sync::{
+    atomic::{AtomicBool, AtomicU8, Ordering},
+    mpsc, Weak,
 };
 #[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -65,20 +62,8 @@ enum Outcome {
     Approval(GrantPreview),
     Inspection(bool),
 }
-#[path = "native_activity_consent_join.rs"]
-mod joins;
-#[derive(Default)]
-struct Slot {
-    original: Option<Uuid>,
-    attempted: bool,
-    handle: Option<JoinHandle<Result<Outcome>>>,
-    join: Option<Arc<joins::OriginalJoin>>,
-    observer: Option<tauri::async_runtime::JoinHandle<()>>,
-    observer_complete: bool,
-    observer_failed: bool,
-    joined: bool,
-    pending: Option<Result<Outcome>>,
-}
+use super::consent_join as joins;
+type Slot = joins::Slot<Outcome>;
 #[derive(Default)]
 struct Workers {
     preview: Slot,
