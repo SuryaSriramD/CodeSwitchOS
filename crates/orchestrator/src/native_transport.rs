@@ -413,12 +413,28 @@ impl NativeTransport {
         }
         // Only these model-action purposes may attach. New non-model purposes
         // remain excluded even if they later acquire different identity fields.
-        if !matches!(
-            runner.binding().scope,
-            RunnerScope::ProjectWriter { .. } | RunnerScope::Supervisor { .. }
-        ) || runner.binding().run_id.is_nil()
-            || runner.binding().action_id.is_nil()
-            || runner.binding().dispatch_id.is_nil()
+        let identity_valid = match runner.binding().scope {
+            RunnerScope::ProjectWriter { .. } | RunnerScope::Supervisor { .. } => {
+                !runner.binding().run_id.is_nil()
+                    && !runner.binding().action_id.is_nil()
+                    && !runner.binding().dispatch_id.is_nil()
+            }
+            RunnerScope::LearningReview {
+                project_id,
+                job_id,
+                attempt_id,
+            } => {
+                !project_id.is_nil()
+                    && !job_id.is_nil()
+                    && !attempt_id.is_nil()
+                    && job_id != attempt_id
+                    && runner.binding().run_id.is_nil()
+                    && runner.binding().action_id.is_nil()
+                    && runner.binding().dispatch_id.is_nil()
+            }
+            _ => false,
+        };
+        if !identity_valid
             || runner.launch_spec().policy.io_mode != RunnerIoMode::Duplex
             || !runner.launch_spec().command.working_directory.is_absolute()
         {
@@ -487,7 +503,12 @@ impl NativeTransport {
             Err(_) => return self.reject(TransportError::ProviderProtocol),
         };
         let profile = frame.profile().ok_or(TransportError::BindingMismatch)?;
-        if profile.cwd() != self.runner.launch_spec().command.working_directory
+        if profile.has_learning_review_v1()
+            != matches!(
+                self.runner.binding().scope,
+                RunnerScope::LearningReview { .. }
+            )
+            || profile.cwd() != self.runner.launch_spec().command.working_directory
             || (profile.has_supervisor_reads_v1()
                 && !matches!(self.runner.binding().scope, RunnerScope::Supervisor { .. }))
             || (profile.has_worker_context_reads_v1()
@@ -709,6 +730,27 @@ impl NativeTransport {
             last_control_sequence: None,
         });
         Ok(())
+    }
+
+    /// Negative stop after one restricted reviewer response. Unlike ordinary
+    /// cancellation, keep parsing every already buffered and subsequent frame
+    /// until the original child closes. A late tool request, malformed tail or
+    /// incomplete frame remains visible to the reviewer reducer as uncertainty.
+    /// This neither admits input nor settles the original process resources.
+    pub fn finish_reviewer_output(&mut self) -> Result<(), TransportError> {
+        self.healthy()?;
+        if !matches!(
+            self.runner.binding().scope,
+            RunnerScope::LearningReview { .. }
+        ) || self.pending.is_some()
+            || !self.turn_queued
+        {
+            return self.reject(TransportError::BindingMismatch);
+        }
+        match self.runner.cancel().map_err(TransportError::Runner) {
+            Ok(()) => Ok(()),
+            Err(error) => self.reject(error),
+        }
     }
 
     /// Stop only. It neither completes the action nor releases its writer.
@@ -1075,10 +1117,17 @@ impl NativeTransport {
 }
 
 fn matches_runner(binding: &TurnBinding, runner: &RunnerBinding) -> bool {
+    let (run, action, dispatch) = match runner.scope {
+        // Session correlation slots only: there is no execution run or writer.
+        RunnerScope::LearningReview {
+            job_id, attempt_id, ..
+        } => (Uuid::nil(), job_id, attempt_id),
+        _ => (runner.run_id, runner.action_id, runner.dispatch_id),
+    };
     binding.core_instance == runner.core_instance.to_string()
         && binding.core_generation == runner.core_generation
-        && binding.run_id == runner.run_id.to_string()
-        && binding.action_id == runner.action_id.to_string()
-        && binding.dispatch_id == runner.dispatch_id.to_string()
+        && binding.run_id == run.to_string()
+        && binding.action_id == action.to_string()
+        && binding.dispatch_id == dispatch.to_string()
         && binding.authority_digest == runner.authority_digest
 }

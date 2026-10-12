@@ -82,6 +82,8 @@ fn runner_fixture_with_scope(
         let anchor = "            if scenario == \"accepted_hang\":";
         assert_eq!(helper_source.matches(anchor).count(), 1);
         helper_source.replacen(anchor, &format!("{DYNAMIC_READ_PROVIDER}\n{anchor}"), 1)
+    } else if scenario.starts_with("learning_reviewer") {
+        reviewer::helper_source(helper_source)
     } else if scenario.starts_with("worker_input_transport") {
         input_answers::helper_source(helper_source)
     } else {
@@ -98,7 +100,9 @@ fn runner_fixture_with_scope(
         SessionAccess::ReadOnly,
     )
     .unwrap();
-    let profile = if scenario.starts_with("supervisor_reads") {
+    let profile = if scenario.starts_with("learning_reviewer") {
+        profile.with_codex_learning_review_v1().unwrap()
+    } else if scenario.starts_with("supervisor_reads") {
         profile.with_codex_supervisor_reads_v1().unwrap()
     } else if scenario.starts_with("worker_input_transport") {
         profile.with_codex_worker_input_answers_v1().unwrap()
@@ -1193,3 +1197,6 @@ fn retained_attach_rejection_preserves_excluded_scope_without_protocol_input() {
 
 #[path = "native_transport/input_answers.rs"]
 mod input_answers;
+
+#[path = "native_transport/reviewer.rs"]
+mod reviewer;
