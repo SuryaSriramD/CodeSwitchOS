@@ -498,6 +498,29 @@ mod tests {
     }
 
     #[test]
+    fn replacement_head_is_refused_before_snapshot_object_expansion() {
+        let directory = tempfile::tempdir().unwrap();
+        let repo = git2::Repository::init(directory.path()).unwrap();
+        let expected = commit(&repo, directory.path(), "preflighted\n");
+        commit(&repo, directory.path(), vec![b'x'; MAX_BLOB_OBJECT + 1]);
+        // This is the exact entry used after native header/tree preflight. A
+        // replacement must be rejected before any snapshot object is loaded.
+        assert!(matches!(
+            crate::snapshot::capture_at_head(
+                directory.path(),
+                &[],
+                crate::SnapshotLimits {
+                    max_file_bytes: MAX_BLOB_OBJECT as u64,
+                    max_total_bytes: MAX_OBJECT_BYTES as u64,
+                    max_files: MAX_TREE_ENTRIES
+                },
+                Some(&expected)
+            ),
+            Err(crate::Error::SourceChanged)
+        ));
+    }
+
+    #[test]
     fn exact_commit_tree_diff_and_original_repository_are_revalidated_without_git_processes() {
         let directory = tempfile::tempdir().unwrap();
         let repo = git2::Repository::init(directory.path()).unwrap();
