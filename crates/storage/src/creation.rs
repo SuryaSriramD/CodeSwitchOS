@@ -23,6 +23,7 @@ impl CreationBinding {
 pub struct FreshStoreCreation<'a> {
     store: &'a Store,
     binding: CreationBinding,
+    archive_taken: bool,
 }
 impl Store {
     /// Takes the only creation witness from this actual successful open. An
@@ -42,6 +43,7 @@ impl Store {
         let original = FreshStoreCreation {
             store: self,
             binding,
+            archive_taken: false,
         };
         original.validate_for_store_with_dispatch(self, dispatch)?;
         Ok(original)
@@ -66,6 +68,26 @@ impl FreshStoreCreation<'_> {
             return Err(Error::IntegrityFailed);
         }
         store.validate_dispatch_guard(dispatch)
+    }
+    /// Derive the single archive-bootstrap owner before consuming this same
+    /// creation witness for enrollment. Failure spends this opportunity too.
+    #[cfg(unix)]
+    pub fn take_archive_bootstrap(
+        &mut self,
+        dispatch: &DispatchGuard<'_>,
+        blobs: &crate::BlobStore,
+    ) -> Result<crate::ordinary_archive::FreshArchiveBootstrap> {
+        if self.archive_taken {
+            return Err(Error::InvalidInput);
+        }
+        self.archive_taken = true;
+        self.validate_for_store_with_dispatch(self.store, dispatch)?;
+        crate::ordinary_archive::fresh_bootstrap_from_creation(
+            self.store,
+            dispatch,
+            blobs,
+            &self.binding.anchor_digest,
+        )
     }
     /// Historical binding metadata only; these bytes cannot recreate this owner.
     pub fn original_anchor_digest(&self) -> &str {

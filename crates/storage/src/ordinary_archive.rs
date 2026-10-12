@@ -23,6 +23,8 @@ mod sources;
 pub use sources::*;
 #[path = "ordinary_archive_migration.rs"]
 mod migration;
+#[cfg(unix)]
+pub(crate) use migration::fresh_bootstrap_from_creation;
 pub(crate) use migration::guard_legacy_writes;
 pub use migration::*;
 

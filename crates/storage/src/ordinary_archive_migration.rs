@@ -20,6 +20,12 @@ pub use source_owner::*;
 #[path = "ordinary_archive_domain_accounting_sources.rs"]
 pub(in crate::ordinary_archive) mod domain_accounting_sources;
 
+#[path = "ordinary_archive_fresh_bootstrap.rs"]
+mod fresh_bootstrap;
+#[cfg(unix)]
+pub(crate) use fresh_bootstrap::from_creation as fresh_bootstrap_from_creation;
+pub use fresh_bootstrap::*;
+
 const STATE_KEY: &str = "ordinary.archive.v1.migration-current";
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -34,6 +40,8 @@ struct FrozenRecord {
     format: u32,
     freeze: ArchiveMigrationFreeze,
     mac: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    fresh_bootstrap: Option<fresh_bootstrap::Descriptor>,
 }
 fn application() -> InventoryAttribution {
     InventoryAttribution {
@@ -76,6 +84,9 @@ fn read(c: &Connection, key: &[u8; 32]) -> Result<Option<ArchiveMigrationFreeze>
     mac(key, &value.freeze)?
         .verify_slice(&hex::decode(value.mac).map_err(|_| Error::IntegrityFailed)?)
         .map_err(|_| Error::IntegrityFailed)?;
+    if let Some(descriptor) = &value.fresh_bootstrap {
+        descriptor.authenticate(key, &value.freeze)?;
+    }
     if request_claims::historical_root_epoch(c, key)? != Some(value.freeze.manifest.epoch) {
         return Err(Error::IntegrityFailed);
     }
@@ -285,6 +296,7 @@ impl Store {
             format: INDEXED_RECORD_FORMAT,
             mac: hex::encode(mac(&self.key, &freeze)?.finalize().into_bytes()),
             freeze: freeze.clone(),
+            fresh_bootstrap: None,
         };
         verify_head(
             &tx,
