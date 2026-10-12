@@ -50,6 +50,31 @@ impl CoordinatorService {
             run,
         })
     }
+    /// Revalidate one exact cold source-stage run under a new native owner.
+    /// Saved progress is not continuation authority and later census stages
+    /// remain unavailable until their complete range revalidation is wired.
+    pub fn reopen_ordinary_history_source_census(
+        self: &Arc<Self>,
+        session: &Arc<CoreSession>,
+        blobs: &Arc<BlobStore>,
+        project: Uuid,
+        epoch: Uuid,
+        original_run: Uuid,
+    ) -> Result<OrdinaryHistorySourceCensus> {
+        let dispatch = self.store.dispatch_guard().map_err(persist)?;
+        self.ordinary_history_scope(session, &[project])?;
+        let run = self
+            .store
+            .reopen_archive_source_census(&dispatch, project, epoch, original_run)
+            .map_err(persist)?;
+        self.ordinary_history_scope(session, &[project])?;
+        Ok(OrdinaryHistorySourceCensus {
+            service: Arc::clone(self),
+            core: Arc::clone(session),
+            blobs: Arc::clone(blobs),
+            run,
+        })
+    }
     pub fn inspect_ordinary_history_source_census(
         &self,
         session: &CoreSession,

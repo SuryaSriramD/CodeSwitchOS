@@ -15,6 +15,8 @@ mod physical;
 mod projection_resources;
 #[path = "ordinary_archive_census_proof.rs"]
 mod proof;
+#[path = "ordinary_archive_census_recovery.rs"]
+mod recovery;
 #[path = "ordinary_archive_census_requests.rs"]
 mod requests;
 #[path = "ordinary_archive_census_search.rs"]
@@ -92,6 +94,7 @@ pub struct ArchiveSourceCensusRun {
     pending: Option<Recipe>,
     attempted: bool,
     source: Option<source::CachedSource>,
+    cold: Option<recovery::Cold>,
     progress: ArchiveSourceCensusProgress,
 }
 impl ArchiveSourceCensusRun {
@@ -354,11 +357,12 @@ impl Store {
             pending: Some(pending),
             attempted: false,
             source: None,
+            cold: None,
         })
     }
-    /// Exact persisted originals are historical observations. This first lane
-    /// deliberately has no cold write-resume API: the complete visited ranges
-    /// and surviving global/Q/private controls must be revalidated first.
+    /// Exact persisted originals are historical observations. Inspection alone
+    /// never resumes work; the separate retained recovery owner revalidates all
+    /// supported visited source pages before census-only continuation.
     pub fn inspect_archive_source_census(
         &self,
         dispatch: &DispatchGuard<'_>,
@@ -550,6 +554,9 @@ impl Store {
             }
             run.accept(record);
             return Ok(run.view(true));
+        }
+        if run.cold.is_some() && run.progress.phase == ArchiveSourceCensusPhase::Revalidating {
+            return recovery::step(&mut c, &self.key, run, &mut b);
         }
         if matches!(
             run.progress.phase,

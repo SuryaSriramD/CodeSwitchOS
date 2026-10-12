@@ -1,0 +1,234 @@
+use super::*;
+
+fn reopen(store: &Store, p: &ArchiveSourceCensusProgress) -> Result<ArchiveSourceCensusRun> {
+    let gate = store.dispatch_guard()?;
+    store.reopen_archive_source_census(&gate, p.project_id, p.epoch, p.run_id)
+}
+fn advance(store: &Store, run: &mut ArchiveSourceCensusRun) -> Result<ArchiveSourceCensusStep> {
+    let gate = store.dispatch_guard()?;
+    store.step_archive_source_census(&gate, run)
+}
+fn verify_without_writes(f: &Fixture, store: &Store, run: &mut ArchiveSourceCensusRun) {
+    let before = f.counts();
+    for _ in 0..100 {
+        if run.progress().phase != ArchiveSourceCensusPhase::Revalidating {
+            assert_eq!(f.counts(), before);
+            return;
+        }
+        let step = advance(store, run).unwrap();
+        assert!(step.recovered);
+        assert_eq!(f.counts(), before);
+    }
+    panic!("bounded cold source fixture did not finish");
+}
+#[test]
+fn cold_original_intent_partial_page_and_complete_source_resume_without_replaying_saved_pages() {
+    for saved_pages in [0, 1, 3] {
+        let f = Fixture::new(70);
+        let mut original = f.open();
+        f.step(&mut original).unwrap();
+        if saved_pages == 3 {
+            f.finish(&mut original);
+        } else {
+            while original.progress().pages < saved_pages {
+                f.step(&mut original).unwrap();
+            }
+        }
+        let retained = original.progress().clone();
+        let latest = original.record.clone().unwrap();
+        let reopened = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+        assert!(advance(&reopened, &mut original).is_err());
+        let before = f.counts();
+        let mut recovered = reopen(&reopened, &retained).unwrap();
+        assert_eq!(
+            recovered.progress().phase,
+            ArchiveSourceCensusPhase::Revalidating
+        );
+        assert_eq!(recovered.progress().run_id, retained.run_id);
+        assert_eq!(f.counts(), before);
+        verify_without_writes(&f, &reopened, &mut recovered);
+        assert_eq!(recovered.record.as_ref(), Some(&latest));
+        assert!(recovered.pending.is_none());
+        assert!(!recovered.attempted);
+        assert_eq!(recovered.progress().revision, retained.revision);
+        for _ in 0..40 {
+            if recovered.progress().revision > retained.revision {
+                break;
+            }
+            advance(&reopened, &mut recovered).unwrap();
+        }
+        assert_eq!(recovered.progress().revision, retained.revision + 1);
+        assert_eq!(
+            recovered.record.as_ref().unwrap().previous_command,
+            Some(latest.command())
+        );
+        assert_ne!(
+            recovered.record.as_ref().unwrap().command(),
+            latest.command()
+        );
+        assert!(matches!(
+            publication::activation(&reopened.lock().unwrap()),
+            Err(Error::RequestClaimArchiveUnavailable)
+        ));
+    }
+}
+#[test]
+fn cold_recovery_rechecks_earlier_original_private_page_and_actual_source_bytes() {
+    for damage in 0..4 {
+        let f = Fixture::new(70);
+        let mut original = f.open();
+        f.finish(&mut original);
+        let p = original.progress().clone();
+        let first = {
+            let c = f.store.lock().unwrap();
+            recovery::at_revision(
+                &c,
+                &KEY,
+                &original.manifest.key(),
+                2,
+                &mut proof::Budget::new(),
+            )
+            .unwrap()
+        };
+        let command = first.command();
+        let page = first.page.unwrap().key().unwrap();
+        let selected = match damage {
+            0 => command.clone(),
+            1 => format!(
+                "execution-continuity:footprint:v1:{}",
+                hex::encode(Sha256::digest(command.as_bytes()))
+            ),
+            2 => page,
+            _ => "census-source-original".into(),
+        };
+        match damage {
+            0 | 1 => f.damage("DELETE FROM commands WHERE command_id=?1", &selected),
+            2 => f.damage("DELETE FROM projections WHERE projection_key=?1", &selected),
+            _ => f.damage(
+                "UPDATE commands SET projection_json='{}' WHERE command_id=?1",
+                &selected,
+            ),
+        }
+        let reopened = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+        let before = f.counts();
+        let mut recovered = reopen(&reopened, &p).unwrap();
+        let mut refused = false;
+        for _ in 0..100 {
+            if advance(&reopened, &mut recovered).is_err() {
+                refused = true;
+                break;
+            }
+            assert_eq!(
+                recovered.progress().phase,
+                ArchiveSourceCensusPhase::Revalidating
+            );
+        }
+        assert!(refused);
+        assert_eq!(
+            recovered.progress().phase,
+            ArchiveSourceCensusPhase::Interrupted
+        );
+        assert!(advance(&reopened, &mut recovered).is_err());
+        assert_eq!(f.counts(), before);
+    }
+}
+#[test]
+fn cold_recovery_rejects_new_connection_and_intervening_writes_without_new_publication() {
+    for external in [false, true] {
+        let f = Fixture::new(70);
+        let mut original = f.open();
+        f.finish(&mut original);
+        let p = original.progress().clone();
+        let reopened = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+        let mut recovered = reopen(&reopened, &p).unwrap();
+        advance(&reopened, &mut recovered).unwrap();
+        if external {
+            f.store
+                .commit(
+                    "other.cold.writer",
+                    0,
+                    "other-cold-writer",
+                    &json!({"v":1}),
+                    &[],
+                )
+                .unwrap();
+        } else {
+            reopened
+                .commit(
+                    "other.cold.writer",
+                    0,
+                    "other-cold-writer",
+                    &json!({"v":1}),
+                    &[],
+                )
+                .unwrap();
+        }
+        let before = f.counts();
+        assert!(advance(&reopened, &mut recovered).is_err());
+        assert_eq!(
+            recovered.progress().phase,
+            ArchiveSourceCensusPhase::Interrupted
+        );
+        assert_eq!(f.counts(), before);
+    }
+}
+#[test]
+fn cold_scope_and_later_unrevalidated_ranges_never_restore_continuation() {
+    let f = Fixture::new(1);
+    let mut original = f.open();
+    f.finish(&mut original);
+    let p = original.progress().clone();
+    let before = f.counts();
+    for wrong in [0, 1, 2] {
+        let mut selected = p.clone();
+        match wrong {
+            0 => selected.project_id = Uuid::new_v4(),
+            1 => selected.epoch = Uuid::new_v4(),
+            _ => selected.run_id = Uuid::new_v4(),
+        }
+        assert!(reopen(&f.store, &selected).is_err());
+    }
+    assert_eq!(f.counts(), before);
+    f.step(&mut original).unwrap();
+    assert!(original.record.as_ref().unwrap().originals.is_some());
+    let before = f.counts();
+    assert!(matches!(
+        reopen(&f.store, original.progress()),
+        Err(Error::RequestClaimArchiveUnavailable)
+    ));
+    assert_eq!(f.counts(), before);
+}
+
+#[test]
+fn cold_lost_page_ack_selects_the_exact_committed_original_and_never_reapplies_it() {
+    let f = Fixture::new(70);
+    let mut original = f.open();
+    f.step(&mut original).unwrap();
+    while !original
+        .source
+        .as_ref()
+        .is_some_and(source::CachedSource::ready)
+    {
+        f.step(&mut original).unwrap();
+    }
+    let gate = f.store.dispatch_guard().unwrap();
+    assert!(f
+        .store
+        .step_source_census_observed(&gate, &mut original, |boundary| {
+            if boundary == observation::CommitBoundary::Committed {
+                Err(Error::InvalidInput)
+            } else {
+                Ok(())
+            }
+        })
+        .is_err());
+    drop(gate);
+    let pending = original.pending.as_ref().unwrap().record.clone();
+    let p = original.progress().clone();
+    let reopened = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+    let mut recovered = reopen(&reopened, &p).unwrap();
+    verify_without_writes(&f, &reopened, &mut recovered);
+    assert_eq!(recovered.record.as_ref(), Some(&pending));
+    assert_eq!(recovered.progress().pages, 1);
+    assert_eq!(recovered.progress().revision, 2);
+}

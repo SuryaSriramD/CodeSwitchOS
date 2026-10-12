@@ -100,6 +100,25 @@ impl OriginBackfillDriver {
         owner: &Arc<NativeActivity>,
         project: Uuid,
     ) -> Result<OriginBackfillDriver<SourceSlot>> {
+        Self::source_pages(backend, owner, project, None)
+    }
+    /// Cold recovery joins the same native family/resource slot as a fresh
+    /// census. A saved run ID selects history; it grants no restored lease.
+    pub(in crate::direct_chat::archive_codec) fn reopen_source_pages(
+        backend: &Backend,
+        owner: &Arc<NativeActivity>,
+        project: Uuid,
+        epoch: Uuid,
+        original_run: Uuid,
+    ) -> Result<OriginBackfillDriver<SourceSlot>> {
+        Self::source_pages(backend, owner, project, Some((epoch, original_run)))
+    }
+    fn source_pages(
+        backend: &Backend,
+        owner: &Arc<NativeActivity>,
+        project: Uuid,
+        original: Option<(Uuid, Uuid)>,
+    ) -> Result<OriginBackfillDriver<SourceSlot>> {
         let OrdinaryHistoryMode::Frozen {
             epoch,
             manifest_digest,
@@ -110,6 +129,9 @@ impl OriginBackfillDriver {
         else {
             return Err("Original frozen archive migration is unavailable".into());
         };
+        if original.is_some_and(|(selected_epoch, run)| selected_epoch != epoch || run.is_nil()) {
+            return Err("Original frozen archive census is unavailable".into());
+        }
         let mut activity = archive_backfill::Original::retain(
             owner,
             Scope::ArchiveBackfill {
@@ -137,25 +159,42 @@ impl OriginBackfillDriver {
         };
         #[cfg(test)]
         source_tests::before_slot_lock(&slot);
-        let mut original = slot
+        let mut retained_original = slot
             .lock()
             .map_err(|_| "Original source census is unavailable")?;
-        if original.is_some() {
+        if retained_original.is_some() {
             return Err("Original source census is already occupied".into());
         }
         #[cfg(test)]
         source_tests::before_native_open();
-        let native = retained
-            .service
-            .open_ordinary_history_source_census(&retained.session, &retained.blobs, project)
-            .map_err(|e| e.to_string())?;
+        let native = if let Some((epoch, original_run)) = original {
+            retained.service.reopen_ordinary_history_source_census(
+                &retained.session,
+                &retained.blobs,
+                project,
+                epoch,
+                original_run,
+            )
+        } else {
+            retained.service.open_ordinary_history_source_census(
+                &retained.session,
+                &retained.blobs,
+                project,
+            )
+        }
+        .map_err(|e| e.to_string())?;
         // Store the actual run before the fallible ledger/scope postcheck.
         // Error/poison retains its fixed original recipe in Resources.
-        *original = Some(native);
+        *retained_original = Some(native);
         #[cfg(test)]
         source_tests::after_native_install(&activity);
-        activity.verify_source(original.as_ref().expect("installed original").progress())?;
-        drop(original);
+        activity.verify_source(
+            retained_original
+                .as_ref()
+                .expect("installed original")
+                .progress(),
+        )?;
+        drop(retained_original);
         Ok(OriginBackfillDriver {
             _backend: retained,
             native: slot,
