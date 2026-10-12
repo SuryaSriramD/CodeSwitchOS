@@ -40,6 +40,7 @@ pub(super) struct ArchiveIntent {
     mode: OrdinaryHistoryMode,
     connection: ConnectionObservation,
     header: Option<HeaderObservation>,
+    launch: Option<crate::direct_chat::archive_codec::pending::worker::PreparedLaunch>,
 }
 impl ArchiveIntent {
     pub(super) fn input(&self) -> &SendRequest {
@@ -97,6 +98,14 @@ pub(in crate::direct_chat) struct ConsumedArchivePreparation {
     original: ArchiveIntent,
 }
 impl ConsumedArchivePreparation {
+    pub(in crate::direct_chat) fn take_launch(
+        &mut self,
+    ) -> Result<crate::direct_chat::archive_codec::pending::worker::PreparedLaunch> {
+        self.original
+            .launch
+            .take()
+            .ok_or_else(|| "The original qualified runtime preparation is unavailable.".into())
+    }
     pub(in crate::direct_chat) fn input(&self) -> &SendRequest {
         &self.original.input
     }
@@ -371,12 +380,48 @@ impl PreparedIntents {
             mode,
             connection,
             header,
+            launch: None,
         };
         entry.current(&entry.backend, at)?;
         let intent_id = Uuid::new_v4().to_string();
         self.entries
             .insert(intent_id.clone(), PreparedEntry::Archive(Box::new(entry)));
         Ok(PreparedMessage { intent_id, input })
+    }
+    /// Called by a genuine native qualification owner, never by an IPC profile
+    /// decoder. Both sealed values become part of this exact prepared input.
+    pub(in crate::direct_chat) fn prepare_archive_qualified(
+        &mut self,
+        backend: Backend,
+        lifecycle: Arc<Lifecycle>,
+        request: PrepareRequest,
+        launch: crate::direct_chat::archive_codec::pending::worker::PreparedLaunch,
+    ) -> Result<PreparedMessage> {
+        let at = Instant::now();
+        self.entries
+            .retain(|_, entry| at.saturating_duration_since(entry.created()) < PREPARED_TTL);
+        let retained = self
+            .entries
+            .values()
+            .try_fold(launch.retained_bytes(), |n, entry| {
+                let bytes = match entry {
+                    PreparedEntry::Archive(entry) => {
+                        entry.launch.as_ref().map_or(0, |v| v.retained_bytes())
+                    }
+                    PreparedEntry::Legacy(_) => 0,
+                };
+                n.checked_add(bytes).ok_or(STALE)
+            })?;
+        require(retained <= 64 * 1024 * 1024)?;
+        let prepared = self.prepare_archive_at(backend, lifecycle, request, at)?;
+        let Some(PreparedEntry::Archive(entry)) = self.entries.get_mut(&prepared.intent_id) else {
+            return Err(STALE.into());
+        };
+        entry.launch = Some(launch);
+        Ok(prepared)
+    }
+    pub(in crate::direct_chat) fn has_archive_launch(&self, intent: &str) -> bool {
+        matches!(self.entries.get(intent), Some(PreparedEntry::Archive(entry)) if entry.launch.is_some())
     }
     /// None means exact historical lookup only. It never means unused/Fresh.
     pub(in crate::direct_chat) fn consume_archive(

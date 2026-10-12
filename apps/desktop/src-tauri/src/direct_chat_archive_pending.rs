@@ -15,6 +15,8 @@ use codeswitch_storage::{
 mod activity;
 #[path = "direct_chat_archive_execution.rs"]
 mod execution;
+#[path = "direct_chat_archive_worker.rs"]
+pub(in crate::direct_chat) mod worker;
 pub(crate) use activity::PendingSnapshot;
 
 const MAX_PENDING: usize = 16;
@@ -131,6 +133,7 @@ impl<T: Recipe> Ledger<T> {
 pub(crate) struct PendingPublications {
     activity: activity::Binding,
     originals: Ledger<Publication>,
+    workers: BTreeMap<PendingKey, worker::Worker>,
     // Recipes retain native service/run owners; the registry also retains both
     // original application locks. It cannot be rebound to a reopened Backend.
     backend: Backend,
@@ -144,6 +147,7 @@ impl PendingPublications {
         Ok(Self {
             activity,
             originals: Ledger::default(),
+            workers: BTreeMap::new(),
             backend: Backend {
                 service: Arc::clone(&backend.service),
                 session: Arc::clone(&backend.session),

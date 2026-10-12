@@ -2516,18 +2516,26 @@ pub async fn send_direct_chat_message(
     let broker = Arc::clone(broker.inner());
     tauri::async_runtime::spawn_blocking(move || {
         let backend = Backend::from_runtime(&runtime)?;
-        let mut status = archive_codec::submit_recovery::send(&backend, &request, || {
-            let service = broker.open(&runtime)?;
-            // Keep the original request at this boundary; an archive receipt
-            // cannot consume or reconstruct a legacy preparation.
-            service.submit_prepared_message(
-                &broker.prepared,
-                preparation::SubmitRequest {
-                    intent_id: request.intent_id.clone(),
-                    input: request.input.clone(),
-                },
-            )
-        })?;
+        let mut status = archive_codec::submit_recovery::send_with_archive(
+            &backend,
+            || {
+                let service = broker.open(&runtime)?;
+                // Keep the original request at this boundary; an archive receipt
+                // cannot consume or reconstruct a legacy preparation.
+                service.submit_prepared_message(
+                    &broker.prepared,
+                    preparation::SubmitRequest {
+                        intent_id: request.intent_id.clone(),
+                        input: request.input.clone(),
+                    },
+                )
+            },
+            || {
+                broker
+                    .open_archive_backend(Backend::from_runtime(&runtime)?, Tools::discover)?
+                    .submit_archive_message(&broker.prepared, &request)
+            },
+        )?;
         archive_codec::wire::annotate_controls(&mut status, &broker.lifecycle.archive_controls)?;
         Ok(status)
     })

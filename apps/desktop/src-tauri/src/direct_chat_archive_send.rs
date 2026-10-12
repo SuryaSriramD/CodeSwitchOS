@@ -45,6 +45,16 @@ pub(super) struct Send {
     evidence_identity_bytes: usize,
 }
 impl Send {
+    pub(super) fn matches_input(&self, request: &SendRequest) -> Result<bool> {
+        if self.original.command_id != request.command_id {
+            return Ok(false);
+        }
+        checked(
+            serde_json::to_value(&self.original).map_err(|e| e.to_string())?
+                == serde_json::to_value(request).map_err(|e| e.to_string())?,
+        )?;
+        Ok(true)
+    }
     pub(super) fn identity(&self) -> &RequestIdentity {
         self.native.identity()
     }

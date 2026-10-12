@@ -30,12 +30,23 @@ pub(in crate::direct_chat) fn send(
     request: &preparation::SubmitRequest,
     legacy: impl FnOnce() -> Result<Status>,
 ) -> Result<Status> {
+    send_with_archive(backend, legacy, || {
+        preparation::archive::recover_original(backend, request)
+    })
+}
+/// Actual IPC supplies the retained native preparation/worker consumer. Mode is
+/// observed before either closure and revalidated after the archive observation.
+pub(in crate::direct_chat) fn send_with_archive(
+    backend: &Backend,
+    legacy: impl FnOnce() -> Result<Status>,
+    archived: impl FnOnce() -> Result<Status>,
+) -> Result<Status> {
     let mode = current(backend)?;
     match mode {
         OrdinaryHistoryMode::Legacy => legacy(),
         OrdinaryHistoryMode::Frozen { .. } => Err(FROZEN.into()),
         OrdinaryHistoryMode::Activated { .. } => {
-            let status = preparation::archive::recover_original(backend, request)?;
+            let status = archived()?;
             unchanged(backend, mode)?;
             Ok(status)
         }
