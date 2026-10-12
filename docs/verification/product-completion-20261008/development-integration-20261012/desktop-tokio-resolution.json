@@ -1,0 +1,18 @@
+{
+  "recordedAt": "2026-10-12",
+  "method": "cargo metadata --offline --format-version 1; compare complete locked package identities with HEAD",
+  "newPackages": [],
+  "removedOrReplacedPackages": [],
+  "directDependency": {
+    "name": "tokio",
+    "req": "=1.53.1",
+    "uses_default_features": false,
+    "features": [
+      "rt",
+      "sync"
+    ]
+  },
+  "lockSha256": "bf9a2492b6240b0401dc6ff6d5af2ff3114e4635b2dbbd781113c5c6badc0fd3",
+  "compilerQualification": "pending next frozen native attempt",
+  "reason": "Desktop asynchronous Connections history and async regression executor require a direct dependency on the already locked Tokio runtime."
+}

@@ -1,0 +1,78 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-12T11:10:56.769Z",
+      "finishedAt": "2026-10-12T11:11:04.082Z",
+      "durationMs": 7312,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-12T11:11:04.086Z",
+      "finishedAt": "2026-10-12T11:11:37.390Z",
+      "durationMs": 33304,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "7158a9708ae132a6be10d98e5e2d1becce9f8cc4bbf1a23c4a35ab63e1fa09bb",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": [
+    "external-connections",
+    "native-external-broker",
+    "native-external-history",
+    "native-external-grant",
+    "execution-inventory",
+    "execution-application",
+    "project-checks",
+    "learning-review",
+    "native-learning-review",
+    "native-process-evidence",
+    "learning-context",
+    "provider-submission",
+    "conversation-admission",
+    "provider-failure",
+    "claude-protocol",
+    "scm-recovery",
+    "request-census-point",
+    "request-census-range",
+    "request-publication",
+    "storage-append-intent",
+    "storage-source-census",
+    "storage-physical-census",
+    "desktop-source-census"
+  ]
+}

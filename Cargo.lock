@@ -454,6 +454,7 @@ dependencies = [
  "tauri",
  "tauri-build",
  "tempfile",
+ "tokio",
  "uuid",
  "zeroize",
  "zip",
