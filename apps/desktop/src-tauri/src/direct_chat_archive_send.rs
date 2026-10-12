@@ -17,6 +17,7 @@ pub(super) struct UpdateChild {
     bytes: usize,
     observation: Option<NativeOrdinarySendObservation>,
     bookkeeping_complete: bool,
+    output: Option<(u64, u64, Uuid)>,
 }
 impl UpdateChild {
     pub(super) fn id(&self) -> Uuid {
@@ -43,6 +44,7 @@ pub(super) struct Send {
     update: Option<Box<UpdateChild>>,
     evidence_identity: Option<ChatEvidenceIdentity>,
     evidence_identity_bytes: usize,
+    output_parser: Option<output::Parser>,
 }
 impl Send {
     pub(super) fn matches_input(&self, request: &SendRequest) -> Result<bool> {
@@ -135,6 +137,99 @@ impl Send {
         child.bookkeeping_complete = false;
         Ok(child)
     }
+    pub(super) fn has_output_parser(&self) -> bool {
+        self.output_parser.is_some()
+    }
+    pub(super) fn retain_output_parser(&mut self, current: &Backend) -> Result<bool> {
+        self.check_bookkeeping(current)?;
+        if self.output_parser.is_some() {
+            return Ok(false);
+        }
+        let batch = self
+            .backend
+            .service
+            .capture_ordinary_history_startup_output(&self.backend.session, &mut self.native)
+            .map_err(|e| e.to_string())?
+            .ok_or(INVALID)?;
+        let Some((run, session, root)) = self
+            .backend
+            .service
+            .ordinary_history_output_source(&self.backend.session, &self.native, &batch)
+            .map_err(|e| e.to_string())?
+        else {
+            return Ok(false);
+        };
+        let next = self
+            .retained_bytes
+            .checked_add(output::RESERVE)
+            .ok_or(INVALID)?;
+        let parser = output::Parser::new(batch, run, session, root)?;
+        self.output_parser = Some(parser);
+        self.retained_bytes = next;
+        Ok(true)
+    }
+    pub(super) fn next_output_effect(
+        &mut self,
+        current: &Backend,
+    ) -> Result<(output::Progress, Option<(Uuid, Effect)>)> {
+        self.check_bookkeeping(current)?;
+        let Some(parser) = self.output_parser.as_mut() else {
+            return Ok((output::Progress::Held, None));
+        };
+        self.backend
+            .service
+            .ordinary_history_output_source(&self.backend.session, &self.native, &parser.batch)
+            .map_err(|e| e.to_string())?
+            .ok_or(INVALID)?;
+        let (progress, effect) = parser.next()?;
+        Ok((progress, effect.map(|effect| (parser.run, effect))))
+    }
+    pub(super) fn prepare_output_update(
+        &mut self,
+        current: &Backend,
+        baseline: &update::RecordBinding,
+        header: &Conversation,
+        turn: &Turn,
+        mut effect: effects::PreparedEffect,
+    ) -> Result<UpdateChild> {
+        self.check_bookkeeping(current)?;
+        let parser = self.output_parser.as_ref().ok_or(INVALID)?;
+        let correlation = parser.correlation()?;
+        self.backend
+            .service
+            .ordinary_history_output_source(&self.backend.session, &self.native, &parser.batch)
+            .map_err(|e| e.to_string())?
+            .ok_or(INVALID)?;
+        if let Some(evidence) = &mut effect.evidence {
+            checked(
+                evidence.observations.len() == 1 && evidence.identity.run_id == Some(parser.run),
+            )?;
+            evidence.command_id = correlation.2;
+            evidence.observations[0].event_id =
+                crate::direct_chat::evidence::native_child_event_id(correlation.2);
+            evidence.observations[0].source_event_id = Some(correlation.2.to_string());
+            evidence.identity.native_session_id = Some(parser.session.clone());
+        }
+        let observation = self
+            .backend
+            .service
+            .prepare_ordinary_history_output_observation(
+                &self.backend.session,
+                &self.native,
+                &parser.batch,
+                effect.bookkeeping,
+            )
+            .map_err(|e| e.to_string())?;
+        let mut child = self.prepare_update(current, baseline, header, turn, effect.evidence)?;
+        child.bytes = child
+            .bytes
+            .checked_add(observation.retained_bytes())
+            .ok_or(INVALID)?;
+        child.observation = Some(observation);
+        child.bookkeeping_complete = false;
+        child.output = Some(correlation);
+        Ok(child)
+    }
     pub(super) fn update_id(&self) -> Option<Uuid> {
         self.update.as_ref().map(|child| child.id())
     }
@@ -193,6 +288,7 @@ impl Send {
             bytes,
             observation: None,
             bookkeeping_complete: true,
+            output: None,
         })
     }
     pub(super) fn retain_update(&mut self, child: UpdateChild) -> Result<Uuid> {
@@ -271,6 +367,9 @@ impl Send {
                 child.id() == child_id && child.receipt.is_some() && child.bookkeeping_complete
             })
             .ok_or("The original child save has no authenticated committed receipt.")?;
+        if let Some(expected) = child.output {
+            checked(self.output_parser.as_ref().ok_or(INVALID)?.correlation()? == expected)?;
+        }
         child.bound.expected.matches(entry)
     }
     pub(super) fn complete_update(
@@ -294,6 +393,12 @@ impl Send {
             .ok_or(INVALID)?;
         // All fallible accounting precedes removal. Only the child is removed;
         // native Fresh/run/writer and the original Send survive terminal phases.
+        if let Some((frame, effect, source)) = child.output {
+            self.output_parser
+                .as_mut()
+                .ok_or(INVALID)?
+                .complete_child(frame, effect, source)?;
+        }
         let child = self.update.take().ok_or(INVALID)?;
         if let Some(evidence) = child.evidence {
             self.evidence_identity = Some(evidence.identity);
@@ -675,5 +780,6 @@ pub(super) fn prepare(current: &Backend, consumed: ConsumedArchivePreparation) -
         update: None,
         evidence_identity: None,
         evidence_identity_bytes: 0,
+        output_parser: None,
     })
 }

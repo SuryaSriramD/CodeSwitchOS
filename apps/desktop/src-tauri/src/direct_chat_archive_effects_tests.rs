@@ -346,3 +346,36 @@ fn actual_activated_callback_refuses_uncaptured_run_without_rebuilding_matching_
         codeswitch_orchestrator::project_activity::RunPhase::Queued
     );
 }
+
+#[test]
+fn retained_output_reducer_cannot_mint_delivery_or_request_actions() {
+    let (mut header, mut turn, run) = source();
+    for effect in [
+        Effect::Delivered(true),
+        Effect::ContextDelivery {
+            manifest_id: Uuid::new_v4(),
+            acknowledged: true,
+        },
+        Effect::Resolved("request".into()),
+        Effect::RequestWritten("request".into()),
+    ] {
+        assert!(prepare_output(&mut header, &mut turn, None, run, effect).is_err());
+    }
+    assert!(turn.events.is_empty());
+    let effect = prepare_output(
+        &mut header,
+        &mut turn,
+        None,
+        run,
+        Effect::StreamMessage {
+            id: "item".into(),
+            text: "provider text".into(),
+            complete: true,
+        },
+    )
+    .unwrap();
+    assert!(matches!(
+        effect.evidence.unwrap().observations[0].data,
+        ChatEvidenceData::AssistantMessage { complete: true, .. }
+    ));
+}

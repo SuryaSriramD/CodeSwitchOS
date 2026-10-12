@@ -108,6 +108,70 @@ impl CoordinatorService {
         startup.output_batch = Some(Arc::clone(&retained));
         Ok(Some(NativeOrdinaryOutputBatch { retained }))
     }
+    /// Original process-reported session and native run, for a retained parser.
+    /// This read-only binding requires the first exact frame to have actually
+    /// been fully written by the same process. It grants no further input.
+    pub fn ordinary_history_output_source(
+        &self,
+        session: &CoreSession,
+        owner: &NativeOrdinarySend,
+        batch: &NativeOrdinaryOutputBatch,
+    ) -> Result<Option<(Uuid, String, PathBuf)>> {
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        self.validate_send_owner(&gate, session, owner)?;
+        self.authenticate_send_journal(&gate, owner)?;
+        self.validate_ordinary_output_batch(owner, batch)?;
+        let startup = owner
+            .startup
+            .as_ref()
+            .ok_or_else(|| invalid("Original startup is unavailable."))?;
+        ensure(owner.original.provider == ArchiveProvider::Codex)?;
+        let process = startup
+            .process
+            .as_ref()
+            .ok_or_else(|| invalid("Original process is unavailable."))?;
+        let process_identity = startup
+            .process_identity
+            .as_ref()
+            .ok_or_else(|| invalid("Original process identity is unavailable."))?;
+        process.verify_original(process_identity).map_err(persist)?;
+        if !process.first_input_complete() {
+            return Ok(None);
+        }
+        let evidence = startup
+            .output_evidence
+            .as_ref()
+            .ok_or_else(|| invalid("Original native output receipt is unavailable."))?;
+        ensure(Arc::ptr_eq(&evidence.batch.retained, &batch.retained))?;
+        let request = evidence
+            .request
+            .as_ref()
+            .ok_or_else(|| invalid("Original native output receipt request is unavailable."))?;
+        let receipt = evidence
+            .receipt
+            .as_ref()
+            .ok_or_else(|| invalid("Original native output is not durably observed."))?;
+        ensure(
+            receipt.command_id == request.command_id
+                && receipt.project_id == owner.identity().project_id
+                && receipt.conversation_id == owner.identity().conversation_id,
+        )?;
+        let native = startup
+            .initial_frame
+            .as_ref()
+            .ok_or_else(|| invalid("Original input frame is unavailable."))?
+            .native_session();
+        ensure(!native.is_empty() && native.len() <= 1024)?;
+        let run = owner
+            .run
+            .as_ref()
+            .ok_or_else(|| invalid("Original run is unavailable."))?;
+        Ok(Some((
+            run.run_id,
+            native.into(),
+            owner.original.root.clone(),
+        )))
+    }
     /// Fixed output consumers can derive bookkeeping only from this very batch
     /// held by the same Send. No run handle or generic callback is exposed.
     pub fn prepare_ordinary_history_output_observation(

@@ -418,11 +418,32 @@ impl ChatService {
                 Evidence::Inspecting => {}
                 Evidence::Prepared => {
                     pending.publish_send_output_evidence(key)?;
-                    return Ok(());
+                    break;
                 }
-                Evidence::Published => return Ok(()),
+                Evidence::Published => break,
             }
             drop(pending);
+            std::thread::yield_now();
+        }
+        loop {
+            if self.lifecycle.closing.load(Ordering::Acquire)
+                || evidence_started.elapsed() >= EVIDENCE_LIMIT
+            {
+                return Err("Original parsed output remains retained for recovery".into());
+            }
+            // Same lock order as existing callback publication: runtime then
+            // pending. Each bounded source/child step releases both locks.
+            let progress = {
+                let mut runtime = self.archive_runtime.lock().map_err(|_| INVALID)?;
+                let mut pending = self.pending_publications.lock().map_err(|_| INVALID)?;
+                runtime
+                    .as_mut()
+                    .ok_or(INVALID)?
+                    .output(self, &mut pending, key)?
+            };
+            if progress == output::Progress::Held {
+                return Ok(());
+            }
             std::thread::yield_now();
         }
     }

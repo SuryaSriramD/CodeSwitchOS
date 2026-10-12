@@ -298,6 +298,65 @@ impl PendingPublications {
             owner.prepare_effect_update(&self.backend, baseline, header, turn, run, effect)?;
         self.install_send_child(key, child)
     }
+    pub(super) fn prepare_send_output(&mut self, key: PendingKey) -> Result<()> {
+        self.activity.before_existing()?;
+        if self.send_owner(key)?.has_output_parser() {
+            return Ok(());
+        }
+        let next = self
+            .originals
+            .retained_bytes
+            .checked_add(output::RESERVE)
+            .filter(|n| *n <= MAX_BODY_BYTES)
+            .ok_or(INVALID)?;
+        let Some(Publication::Send(owner)) = self
+            .originals
+            .entries
+            .get_mut(&key.scope())
+            .filter(|owner| owner.key() == key)
+        else {
+            return Err(INVALID.into());
+        };
+        if owner.retain_output_parser(&self.backend)? {
+            self.originals.retained_bytes = next;
+        }
+        Ok(())
+    }
+    pub(super) fn next_send_output(
+        &mut self,
+        key: PendingKey,
+    ) -> Result<(output::Progress, Option<(Uuid, Effect)>)> {
+        self.activity.before_existing()?;
+        let Some(Publication::Send(owner)) = self
+            .originals
+            .entries
+            .get_mut(&key.scope())
+            .filter(|owner| owner.key() == key)
+        else {
+            return Err(INVALID.into());
+        };
+        owner.next_output_effect(&self.backend)
+    }
+    pub(super) fn retain_send_output_effect(
+        &mut self,
+        key: PendingKey,
+        baseline: &update::RecordBinding,
+        header: &Conversation,
+        turn: &Turn,
+        effect: effects::PreparedEffect,
+    ) -> Result<Uuid> {
+        self.activity.before_existing()?;
+        let Some(Publication::Send(owner)) = self
+            .originals
+            .entries
+            .get_mut(&key.scope())
+            .filter(|owner| owner.key() == key)
+        else {
+            return Err(INVALID.into());
+        };
+        let child = owner.prepare_output_update(&self.backend, baseline, header, turn, effect)?;
+        self.install_send_child(key, child)
+    }
     fn install_send_child(&mut self, key: PendingKey, child: send::UpdateChild) -> Result<Uuid> {
         self.activity.before_existing()?;
         let next = self
