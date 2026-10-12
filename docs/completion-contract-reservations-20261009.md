@@ -21,3 +21,16 @@ The 12 October LEARN-05 increment reserves `project.learning.memory-control.v1.<
 Current-only `LearningEvaluation { project }` and `LearningProposal { project, proposal }` selectors are reserved for the existing exact evaluation and proposal keys. Proposal inspection also authenticates the value-equal immutable `learning-version:<project>:<proposal>:<version>` companion from the same protected original. Neither selector can initialize an absent namespace or create an empty/default ledger. The actual retained native metadata worker warms bounded full-cut current proof; unowned legacy sources remain unavailable. Enabling, pinning or rolling back to enabled memory still requires the exact already-evaluated, explicitly promoted candidate and current source access. Editing remains a new proposal/version with separate evaluation and explicit promotion.
 
 Memory-aware future-turn admission reserves `conversation_admission` format 2 at schema 9, guarded by application-owned `learning.memory.controls-activation.v1` / fixed command `learning-memory-controls:v1:activation`. The first real per-item control, protected activation original, and marker update share one transaction. Format 1 with retained fixed activation witnesses refuses downgrade; format 2 authenticates the exact original first control. `SUPPORTED_CONVERSATION_ADMISSION_FORMATS` uses bit N for format N; keyed upgrade backup exposes the actual optional format for centrally implemented rollback compatibility. Marker and restored records issue no live context or inference ownership. The first two-original transaction invalidates current caches until a retained native source inspection completes.
+
+
+### Memory evidence export format 5 (2026-10-12)
+
+Reserved by the integration lead: `codeswitchos.project-evidence.v5`,
+`codeswitchos.project-evidence.tar.v5`, and project-owned immutable preview
+companions `ordinary-chat.export-memory-selection.v1:<previewUUID>:<index>`.
+Schema remains 9. At most one exact active-selection revision and sixteen exact
+historical control versions, with a combined 1 MiB normalized bound. Missing
+optional memory fields preserve formats 1–4 byte-for-byte. The original preview
+transaction owns all pages. Save authenticates the original pages and rechecks
+selected active/source/control/access/lifecycle bindings. Historical controls
+are observations, not active context, promotion, or execution authority.

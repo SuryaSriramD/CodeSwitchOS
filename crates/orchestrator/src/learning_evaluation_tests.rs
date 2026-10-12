@@ -517,3 +517,6 @@ mod context_delivery;
 
 #[path = "learning_memory_tests.rs"]
 mod memory_controls;
+
+#[path = "learning_memory_export_tests.rs"]
+mod memory_export;

@@ -10,6 +10,7 @@ use std::sync::Weak;
 pub(crate) enum Request {
     Preview(ArchiveExportPreviewRequest),
     Checkpoints(ArchiveExportCheckpointRequest),
+    Memory(ArchiveExportMemoryRequest),
     Save(ArchiveExportSaveRequest),
 }
 impl Request {
@@ -17,6 +18,7 @@ impl Request {
         match self {
             Self::Preview(r) => r.request_id,
             Self::Checkpoints(r) => r.request_id,
+            Self::Memory(r) => r.request_id,
             Self::Save(r) => r.request_id,
         }
     }
@@ -24,6 +26,7 @@ impl Request {
         match self {
             Self::Preview(r) => r.project_id,
             Self::Checkpoints(r) => r.project_id,
+            Self::Memory(r) => r.project_id,
             Self::Save(r) => r.project_id,
         }
     }
@@ -37,9 +40,13 @@ impl Request {
                 .prepare_chat_export_preview(&c.session, r)
                 .map_err(failure),
             Self::Checkpoints(r) => checkpoints::prepare(c, r),
+            Self::Memory(r) => c
+                .service
+                .prepare_memory_export_preview(&c.session, &c.blobs, r)
+                .map_err(failure),
             Self::Save(r) => c
                 .service
-                .prepare_chat_export_save(&c.session, r)
+                .prepare_chat_export_save_with_blobs(&c.session, &c.blobs, r)
                 .map_err(failure),
         }
     }
@@ -187,6 +194,33 @@ impl Original {
         Ok((state, operation))
     }
     pub(crate) fn execute(&self, task: &Weak<Task>, app: Option<tauri::AppHandle>) -> Result<()> {
+        before(task)?;
+        // Cold metadata proof runs in this retained original before taking the
+        // output slot or registry. Stop can interrupt between bounded pages.
+        let mut inspection = match &self.request {
+            Request::Memory(r) => self
+                .c
+                .service
+                .prepare_memory_export_preview_inspection(&self.c.session, r)
+                .map_err(failure)?,
+            Request::Save(r) => self
+                .c
+                .service
+                .prepare_memory_export_save_inspection(&self.c.session, r)
+                .map_err(failure)?,
+            _ => None,
+        };
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
+        while let Some(owner) = inspection.as_mut().filter(|v| !v.complete()) {
+            before(task)?;
+            if std::time::Instant::now() >= deadline {
+                return Err("Memory export source inspection exceeded its deadline.".into());
+            }
+            self.c
+                .service
+                .advance_memory_export_inspection(&self.c.session, owner)
+                .map_err(failure)?;
+        }
         before(task)?;
         let (mut state, operation) = self.prepare_original()?;
         // Native work and its original active reservation are retained before

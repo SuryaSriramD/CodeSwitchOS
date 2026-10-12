@@ -1,0 +1,4 @@
+apps/desktop/src/chat-export-validation.ts(135,76): error TS6133: 'ChatExportMemoryInput' is declared but its value is never read.
+apps/desktop/src/chat-export-validation.ts(135,76): error TS7006: Parameter 'ChatExportMemoryInput' implicitly has an 'any' type.
+apps/desktop/src/ChatArchiveExport.tsx(61,11): error TS2554: Expected 3 arguments, but got 2.
+apps/desktop/src/ChatArchiveExport.tsx(104,58): error TS2554: Expected 3 arguments, but got 2.

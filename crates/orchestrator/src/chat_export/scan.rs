@@ -27,6 +27,7 @@ pub struct ArchiveExportRow {
 pub struct ArchiveExportChunk {
     pub rows: Vec<ArchiveExportRow>,
     pub checkpoints: Vec<super::checkpoints::ArchiveExportCheckpointRow>,
+    pub memory: Vec<super::memory::ArchiveExportMemoryRow>,
     pub final_chunk: bool,
     operation_id: Uuid,
     owner_id: Uuid,
@@ -59,6 +60,12 @@ impl CoordinatorService {
         ) || progress.complete
         {
             return Err(invalid("The export scan is not active."));
+        }
+        if record.format == 5 && progress.view.after_sequence == record.through_sequence {
+            super::memory::recheck(self, &gate, session, blobs, &record, &budget)?;
+            let chunk = memory_chunk(self, &gate, record, progress)?;
+            budget.check().map_err(persist)?;
+            return Ok(chunk);
         }
         if record.format == 4 && progress.view.after_sequence == record.through_sequence {
             let chunk = selected_chunk(self, &gate, record, progress)?;
@@ -159,7 +166,7 @@ impl CoordinatorService {
             rows.push(exported);
         }
         next.view.after_sequence = page.next_sequence;
-        next.complete = !page.has_more && record.checkpoints.is_none();
+        next.complete = !page.has_more && record.checkpoints.is_none() && record.memory.is_none();
         if !page.has_more {
             next.view.after_sequence = record.through_sequence;
         }
@@ -167,6 +174,7 @@ impl CoordinatorService {
         Ok(ArchiveExportChunk {
             rows,
             checkpoints: vec![],
+            memory: vec![],
             final_chunk: next.complete,
             operation_id: record.operation_id,
             owner_id: record.owner.id,
@@ -195,6 +203,12 @@ impl CoordinatorService {
             ));
         }
         super::checkpoints::validate_progress(&record, &chunk.next.view)?;
+        super::memory::validate_progress(&record, &chunk.next.view)?;
+        if chunk.next.complete
+            && !super::memory::complete(record.memory.as_ref(), chunk.next.view.memory.as_ref())
+        {
+            return Err(invalid("Memory selection scan is incomplete."));
+        }
         if chunk.next.complete
             && record.checkpoints.as_ref().is_some_and(|s| {
                 chunk
@@ -237,6 +251,7 @@ impl CoordinatorService {
                 evidence_digest: chunk.next.view.evidence_digest.clone(),
                 preview_digest: String::new(),
                 checkpoints: record.checkpoints.clone(),
+                memory: record.memory.clone(),
                 domain_coverage: record.coverage.clone(),
                 omissions: record.omissions.clone(),
             };
@@ -324,6 +339,57 @@ fn selected_chunk(
     Ok(ArchiveExportChunk {
         rows: vec![],
         checkpoints: selected,
+        memory: vec![],
+        final_chunk: next.complete,
+        operation_id: record.operation_id,
+        owner_id: record.owner.id,
+        control_revision: record.revision,
+        previous_progress: previous.view.revision,
+        next,
+    })
+}
+
+fn memory_chunk(
+    service: &CoordinatorService,
+    gate: &codeswitch_storage::DispatchGuard<'_>,
+    record: Record,
+    previous: Progress,
+) -> Result<ArchiveExportChunk> {
+    let selection = record
+        .memory
+        .as_ref()
+        .ok_or_else(|| invalid("Selected sources are missing."))?;
+    let mut next = previous.clone();
+    next.view.revision = next
+        .view
+        .revision
+        .checked_add(1)
+        .ok_or_else(|| invalid("Export progress exhausted."))?;
+    let progress = next
+        .view
+        .memory
+        .as_mut()
+        .ok_or_else(|| invalid("Selected source progress is missing."))?;
+    let rows = super::memory::rows(service, gate, &record)?;
+    let selected = rows
+        .into_iter()
+        .skip(progress.after_index as usize)
+        .take(ROW_LIMIT)
+        .collect::<Vec<_>>();
+    if selected.is_empty() {
+        return Err(invalid(
+            "The original selected checkpoint scan is already complete.",
+        ));
+    }
+    for row in &selected {
+        super::memory::advance_row(progress, row)?;
+    }
+    next.complete = progress.after_index == selection.count;
+    super::memory::validate_progress(&record, &next.view)?;
+    Ok(ArchiveExportChunk {
+        rows: vec![],
+        checkpoints: vec![],
+        memory: selected,
         final_chunk: next.complete,
         operation_id: record.operation_id,
         owner_id: record.owner.id,

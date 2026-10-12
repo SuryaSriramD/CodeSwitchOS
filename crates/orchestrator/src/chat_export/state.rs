@@ -21,6 +21,7 @@ pub(super) fn portable_format(version: u32) -> Result<&'static str> {
         2 => Ok(PROJECT_FORMAT_V2),
         3 => Ok(PROJECT_FORMAT),
         4 => Ok(super::checkpoints::SELECTED_FORMAT),
+        5 => Ok(super::memory::SELECTED_FORMAT),
         _ => Err(invalid("Unsupported export version.")),
     }
 }
@@ -46,6 +47,8 @@ pub(super) struct Record {
     pub through_sequence: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub checkpoints: Option<super::checkpoints::ArchiveExportCheckpointSelection>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory: Option<super::memory::ArchiveExportMemorySelection>,
     pub coverage: Vec<ArchiveExportCoverage>,
     pub omissions: Vec<String>,
     pub selection: Option<ArchiveExportPreviewSeal>,
@@ -252,6 +255,7 @@ impl CoordinatorService {
             state: ArchiveExportPhase::Preparing,
             through_sequence: through,
             checkpoints: None,
+            memory: None,
             coverage,
             omissions,
             selection: None,
@@ -263,9 +267,25 @@ impl CoordinatorService {
         create(self, &gate, core, lifecycle.projection_guard, record)
     }
 
+    pub fn prepare_chat_export_save_with_blobs(
+        &self,
+        session: &CoreSession,
+        blobs: &codeswitch_storage::BlobStore,
+        request: &ArchiveExportSaveRequest,
+    ) -> Result<ArchiveExportPrepared> {
+        self.prepare_chat_export_save_inner(session, Some(blobs), request)
+    }
     pub fn prepare_chat_export_save(
         &self,
         session: &CoreSession,
+        request: &ArchiveExportSaveRequest,
+    ) -> Result<ArchiveExportPrepared> {
+        self.prepare_chat_export_save_inner(session, None, request)
+    }
+    fn prepare_chat_export_save_inner(
+        &self,
+        session: &CoreSession,
+        blobs: Option<&codeswitch_storage::BlobStore>,
         request: &ArchiveExportSaveRequest,
     ) -> Result<ArchiveExportPrepared> {
         validate_create(
@@ -315,6 +335,17 @@ impl CoordinatorService {
             super::checkpoints::rows(self, &gate, &preview)?;
             budget.check().map_err(persist)?;
         }
+        if preview.format == 5 {
+            let budget = self.store.evidence_read_budget(&gate).map_err(persist)?;
+            super::memory::recheck(
+                self,
+                &gate,
+                session,
+                blobs.ok_or_else(|| invalid("Memory export requires its actual source reader."))?,
+                &preview,
+                &budget,
+            )?;
+        }
         let record = Record {
             format: preview.format,
             operation_id: request.request_id,
@@ -331,6 +362,7 @@ impl CoordinatorService {
             state: ArchiveExportPhase::ChoosingDestination,
             through_sequence: seal.through_sequence,
             checkpoints: seal.checkpoints.clone(),
+            memory: seal.memory.clone(),
             coverage: seal.domain_coverage.clone(),
             omissions: seal.omissions.clone(),
             selection: Some(seal.as_ref().clone()),
@@ -555,7 +587,7 @@ pub(super) fn load(service: &CoordinatorService, id: Uuid) -> Result<Option<Reco
         revision: latest.result.revision,
     };
     let record: Record = serde_json::from_value(head.value).map_err(persist)?;
-    if ![1, 2, 3, 4].contains(&record.format)
+    if ![1, 2, 3, 4, 5].contains(&record.format)
         || record.operation_id != id
         || record.revision != head.revision
         || record.project_id.is_nil()
@@ -583,6 +615,7 @@ pub(super) fn load(service: &CoordinatorService, id: Uuid) -> Result<Option<Reco
         || digest(&first.owner)? != digest(&record.owner)?
         || first.kind != record.kind
         || first.checkpoints != record.checkpoints
+        || first.memory != record.memory
         || first.through_sequence != record.through_sequence
         || first.coverage != record.coverage
         || first.omissions != record.omissions
@@ -592,16 +625,20 @@ pub(super) fn load(service: &CoordinatorService, id: Uuid) -> Result<Option<Reco
     }
     match (&record.checkpoints, record.format) {
         (Some(selection), 4) => super::checkpoints::validate_selection(selection)?,
-        (None, 1..=3) => {}
+        (None, 1..=3 | 5) => {}
         _ => return Err(invalid("The original selected checkpoint format changed.")),
     }
+    super::memory::validate_record(&record)?;
     let expected_format = portable_format(record.format)?;
     for seal in record.selection.iter().chain(match &record.state {
         ArchiveExportPhase::Ready { seal } => Some(seal.as_ref()),
         _ => None,
     }) {
         validate_seal(seal)?;
-        if seal.format != expected_format || seal.checkpoints != record.checkpoints {
+        if seal.format != expected_format
+            || seal.checkpoints != record.checkpoints
+            || seal.memory != record.memory
+        {
             return Err(invalid("The original export format changed."));
         }
     }
@@ -636,6 +673,12 @@ pub(super) fn load_progress(service: &CoordinatorService, record: &Record) -> Re
         return Err(invalid("Export progress is inconsistent."));
     }
     super::checkpoints::validate_progress(record, &progress.view)?;
+    super::memory::validate_progress(record, &progress.view)?;
+    if progress.complete
+        && !super::memory::complete(record.memory.as_ref(), progress.view.memory.as_ref())
+    {
+        return Err(invalid("Original memory completion changed."));
+    }
     if progress.complete
         && record.checkpoints.as_ref().is_some_and(|s| {
             progress
@@ -687,6 +730,11 @@ pub(super) fn load_progress(service: &CoordinatorService, record: &Record) -> Re
                     || progress.view.written_bytes != 0
                     || progress.view.part_count != 0
                     || progress.view.retained_blob_files != 0
+                    || progress.view.memory
+                        != record
+                            .memory
+                            .as_ref()
+                            .map(|_| super::memory::initial_progress())
                     || progress.view.checkpoints
                         != record
                             .checkpoints
@@ -735,6 +783,10 @@ pub(super) fn create_with_pages(
         view: ArchiveExportProgress {
             revision: 1,
             after_sequence: 0,
+            memory: record
+                .memory
+                .as_ref()
+                .map(|_| super::memory::initial_progress()),
             checkpoints: record
                 .checkpoints
                 .as_ref()
@@ -830,6 +882,7 @@ pub(super) fn view(record: &Record, progress: ArchiveExportProgress) -> ArchiveE
         lifecycle_generation: record.lifecycle_generation,
         operation_kind: record.kind,
         checkpoints: record.checkpoints.clone(),
+        memory: record.memory.clone(),
         state: record.state.clone(),
         watermark: record.through_sequence,
         progress,
@@ -869,6 +922,11 @@ pub(super) fn update_control(
     Ok(())
 }
 pub(super) fn initial_digest(record: &Record) -> Result<String> {
+    if record.format == 5 {
+        return digest(
+            &json!({"format":portable_format(5)?,"projectId":record.project_id,"lifecycleGeneration":record.lifecycle_generation,"throughSequence":record.through_sequence,"domainCoverage":record.coverage,"omissions":record.omissions,"memory":record.memory}),
+        );
+    }
     if record.format == 4 {
         return digest(
             &json!({"format":portable_format(record.format)?,"projectId":record.project_id,"lifecycleGeneration":record.lifecycle_generation,"throughSequence":record.through_sequence,"domainCoverage":record.coverage,"omissions":record.omissions,"checkpoints":record.checkpoints}),
@@ -884,6 +942,7 @@ pub(super) fn validate_seal(seal: &ArchiveExportPreviewSeal) -> Result<()> {
         PROJECT_FORMAT_V2,
         PROJECT_FORMAT,
         super::checkpoints::SELECTED_FORMAT,
+        super::memory::SELECTED_FORMAT,
     ]
     .contains(&seal.format.as_str())
         || seal.project_id.is_nil()
@@ -896,8 +955,16 @@ pub(super) fn validate_seal(seal: &ArchiveExportPreviewSeal) -> Result<()> {
         (Some(selection), super::checkpoints::SELECTED_FORMAT) => {
             super::checkpoints::validate_selection(selection)?
         }
-        (None, FORMAT | PROJECT_FORMAT_V2 | PROJECT_FORMAT) => {}
+        (None, FORMAT | PROJECT_FORMAT_V2 | PROJECT_FORMAT | super::memory::SELECTED_FORMAT) => {}
         _ => return Err(invalid("The selected checkpoint seal changed format.")),
+    }
+    match (&seal.memory, seal.format.as_str()) {
+        (Some(s), super::memory::SELECTED_FORMAT) => super::memory::validate_selection(s)?,
+        (
+            None,
+            FORMAT | PROJECT_FORMAT_V2 | PROJECT_FORMAT | super::checkpoints::SELECTED_FORMAT,
+        ) => {}
+        _ => return Err(invalid("Memory selection format changed.")),
     }
     let mut unsigned = seal.clone();
     unsigned.preview_digest.clear();

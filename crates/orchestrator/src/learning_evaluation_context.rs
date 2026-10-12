@@ -190,6 +190,20 @@ fn snapshot(
     blobs: &BlobStore,
     gate: &DispatchGuard<'_>,
 ) -> Result<PreparedLearningContext> {
+    let budget = service.store.evidence_read_budget(gate).map_err(fail)?;
+    snapshot_in_budget(service, session, project, mode, blobs, gate, &budget)
+}
+// The export caller already owns the shared aggregate evidence budget. Reuse
+// that exact scope rather than nesting a second SQL progress handler.
+fn snapshot_in_budget(
+    service: &CoordinatorService,
+    session: &CoreSession,
+    project: Uuid,
+    mode: LearningContextMode,
+    blobs: &BlobStore,
+    gate: &DispatchGuard<'_>,
+    budget: &codeswitch_storage::EvidenceReadBudget<'_, '_>,
+) -> Result<PreparedLearningContext> {
     working_copy::check_session(service, session)?;
     if !service
         .project_catalog(session)?
@@ -200,7 +214,7 @@ fn snapshot(
         return Err(bad());
     }
     let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;
-    let budget = service.store.evidence_read_budget(gate).map_err(fail)?;
+    budget.check().map_err(fail)?;
     let observed = ledger(service, project, gate)?;
     let unavailable = observed.is_none();
     let empty = Ledger::default(); // Only a traversal placeholder; never an empty-selection proof.
@@ -665,4 +679,103 @@ pub(super) fn current_ledger_for_inspection(
     project: Uuid,
 ) -> Result<Option<Ledger>> {
     ledger(service, project, gate)
+}
+
+// Export calls the same source reconstruction, with an additional protected
+// current-ledger proof even before memory-control activation. Historical export
+// cannot label an older valid retained head as the current active selection.
+pub(crate) fn export_active_snapshot(
+    service: &CoordinatorService,
+    gate: &DispatchGuard<'_>,
+    session: &CoreSession,
+    project: Uuid,
+    blobs: &BlobStore,
+    budget: &codeswitch_storage::EvidenceReadBudget<'_, '_>,
+) -> Result<PreparedLearningContext> {
+    let current = service
+        .store
+        .read_native_namespace_current_with_dispatch(
+            gate,
+            codeswitch_storage::NativeNamespaceSelection::LearningEvaluation { project },
+        )
+        .map_err(fail)?
+        .ok_or_else(bad)?;
+    let observed = ledger(service, project, gate)?.ok_or_else(bad)?;
+    if current.revision != observed.revision
+        || current.value != serde_json::to_value(&observed).map_err(fail)?
+    {
+        return Err(bad());
+    }
+    let prepared = snapshot_in_budget(
+        service,
+        session,
+        project,
+        LearningContextMode::Active,
+        blobs,
+        gate,
+        budget,
+    )?;
+    for item in &prepared.manifest.sources {
+        let r = &item.source.candidate;
+        let current = service
+            .store
+            .read_native_namespace_current_with_dispatch(
+                gate,
+                codeswitch_storage::NativeNamespaceSelection::LearningProposal {
+                    project,
+                    proposal: r.proposal_id,
+                },
+            )
+            .map_err(fail)?
+            .ok_or_else(bad)?;
+        if current.revision != r.version
+            || current.value.pointer("/request/reference")
+                != Some(&serde_json::to_value(r).map_err(fail)?)
+            || current.value.get("metadata")
+                != Some(&serde_json::to_value(&item.source.metadata).map_err(fail)?)
+        {
+            return Err(bad());
+        }
+        context_source::retained_resources(service, gate, r)?;
+    }
+    budget.check().map_err(fail)?;
+    Ok(prepared)
+}
+// Collect only identities from an authenticated current selection, for bounded
+// source preparation. The subsequent export still reconstructs every source.
+pub(crate) fn export_active_proposals(
+    service: &CoordinatorService,
+    gate: &DispatchGuard<'_>,
+    project: Uuid,
+) -> Result<Vec<Uuid>> {
+    let current = service
+        .store
+        .read_native_namespace_current_with_dispatch(
+            gate,
+            codeswitch_storage::NativeNamespaceSelection::LearningEvaluation { project },
+        )
+        .map_err(fail)?
+        .ok_or_else(bad)?;
+    let observed = ledger(service, project, gate)?.ok_or_else(bad)?;
+    if current.value != serde_json::to_value(&observed).map_err(fail)?
+        || current.revision != observed.revision
+    {
+        return Err(bad());
+    }
+    let mut selected = observed.active.as_ref();
+    let mut seen = BTreeSet::new();
+    let mut proposals = BTreeSet::new();
+    while let Some(active) = selected {
+        if seen.len() >= 32 || !seen.insert(active.evaluation_id) {
+            return Err(bad());
+        }
+        let r = record(&observed, active.evaluation_id)?;
+        if r.view.phase != "evaluated" || r.view.candidate != active.candidate {
+            return Err(bad());
+        }
+        reviewed(r)?;
+        proposals.insert(active.candidate.proposal_id);
+        selected = r.active_before.as_ref();
+    }
+    Ok(proposals.into_iter().collect())
 }

@@ -12,6 +12,11 @@ pub use checkpoints::{
     ArchiveExportCheckpointProgress, ArchiveExportCheckpointRequest, ArchiveExportCheckpointRow,
     ArchiveExportCheckpointSelection, ArchiveExportCheckpointSelector,
 };
+mod memory;
+pub use memory::{
+    ArchiveExportMemoryProgress, ArchiveExportMemoryRequest, ArchiveExportMemoryRow,
+    ArchiveExportMemorySelection, ArchiveExportMemorySelector, ArchiveMemoryExportInspection,
+};
 mod domains;
 pub use domains::ArchiveExportSource;
 mod scan;

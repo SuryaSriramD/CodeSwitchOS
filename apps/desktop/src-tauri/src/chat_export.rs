@@ -5,6 +5,8 @@ use crate::DesktopState;
 pub(crate) mod activity;
 #[path = "chat_export_checkpoints.rs"]
 pub(crate) mod checkpoints;
+#[path = "chat_export_memory.rs"]
+pub(crate) mod memory;
 use codeswitch_orchestrator::{
     chat_export::*, execution::CoreSession, service::CoordinatorService,
 };
