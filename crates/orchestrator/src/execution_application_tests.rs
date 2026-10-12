@@ -1133,7 +1133,7 @@ fn inventoried_journal_rows_are_project_owned_and_shared_writer_rows_are_applica
     );
     assert_inventory_commit_partition(
         &inventory,
-        &[&j.source.command_id, &j2.source.command_id],
+        &["original-core", &j.source.command_id, &j2.source.command_id],
         10,
     );
     assert!(inventory.resources.is_empty());
@@ -1322,7 +1322,7 @@ fn legacy_companion_seal_and_ack_keep_original_tuple_bytes_without_inventory_bac
         .unwrap()
         .unwrap();
     let before_inventory = application_inventory(&f.store, project);
-    assert_inventory_commit_partition(&before_inventory, &[], 7);
+    assert_inventory_commit_partition(&before_inventory, &["original-core"], 7);
     let mut expected = original;
     expected.duplicate = true;
     assert_eq!(commit(&f.store, &c, &j).unwrap(), expected);
@@ -1340,7 +1340,16 @@ fn legacy_companion_seal_and_ack_keep_original_tuple_bytes_without_inventory_bac
             .iter()
             .find(|r| r.kind == kind && r.id == id)
             .unwrap();
-        assert_eq!(row.disposition, InventoryDisposition::Unmapped);
+        assert_eq!(
+            row.disposition,
+            if kind == Projection && id == KEY {
+                // The fresh startup was application-owned; this intentionally
+                // un-inventoried legacy overwrite cannot adopt that attribution.
+                InventoryDisposition::Stale
+            } else {
+                InventoryDisposition::Unmapped
+            }
+        );
         assert!(row.ownership.is_none());
     }
     // Upgrading the request's inventory does not retrofit or acknowledge the
@@ -1446,7 +1455,11 @@ fn inventoried_fence_one_preserves_other_run_and_fence_all_keeps_first_fence_pro
     }
     assert_inventory_commit_partition(
         &inventory,
-        &[&stop.source.command_id, &stop_all.source.command_id],
+        &[
+            "original-core",
+            &stop.source.command_id,
+            &stop_all.source.command_id,
+        ],
         16,
     );
     assert!(inventory.resources.is_empty());
