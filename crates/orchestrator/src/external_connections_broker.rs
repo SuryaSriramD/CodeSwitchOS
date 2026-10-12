@@ -864,7 +864,7 @@ pub(super) fn test_activation_identity(source: &BrokerSource) {
         core: Arc::downgrade(&source.core),
         setup: source.setup_original(),
         approval: source.approval_original(),
-        configuration: source.account().configuration.digest(),
+        configuration: source.account().configuration.digest().to_owned(),
         peer: "1.1.1.1:443".parse().unwrap(),
         original,
     };
