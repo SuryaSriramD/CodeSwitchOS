@@ -411,6 +411,13 @@ impl Task {
             let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
             let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
             self.exact(&inner)?;
+            if !inner
+                .resources
+                .get(&(Family::ExternalPublication, self.original))
+                .is_some_and(|r| Arc::ptr_eq(r, &self.resources))
+            {
+                return Err(UNAVAILABLE.into());
+            }
             next(&mut inner)?;
             inner
                 .entries
@@ -525,5 +532,49 @@ mod tests {
             .unwrap()
             .external_publication_tasks
             .is_empty());
+    }
+    #[test]
+    fn joined_original_never_retires_replaced_resource_custody() {
+        let sources = Sources::new();
+        let runtime = sources.runtime();
+        let activity = NativeActivity::new();
+        let view = prepare(&activity, &runtime, request(Uuid::new_v4())).unwrap();
+        let original = task(&activity, view.original).unwrap();
+        let done = original.start().unwrap();
+        executor().block_on(done).unwrap();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(3);
+        while !original
+            .slot
+            .lock()
+            .unwrap()
+            .handle
+            .as_ref()
+            .unwrap()
+            .is_finished()
+        {
+            assert!(std::time::Instant::now() < deadline);
+            std::thread::yield_now();
+        }
+        let replacement = Sources::new();
+        let other = replacement.runtime();
+        let retained =
+            Resources::external_publication(&other.lock().unwrap(), view.original, view.project)
+                .unwrap();
+        activity.inner.lock().unwrap().resources.insert(
+            (Family::ExternalPublication, view.original),
+            Arc::clone(&retained),
+        );
+        assert!(original.finish().is_err());
+        let inner = activity.inner.lock().unwrap();
+        assert!(inner
+            .resources
+            .get(&(Family::ExternalPublication, view.original))
+            .is_some_and(|r| Arc::ptr_eq(r, &retained)));
+        assert!(inner
+            .external_publication_tasks
+            .contains_key(&view.original));
+        assert!(inner
+            .entries
+            .contains_key(&(Family::ExternalPublication, view.original)));
     }
 }

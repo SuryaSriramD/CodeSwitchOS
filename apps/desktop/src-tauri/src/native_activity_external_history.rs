@@ -406,6 +406,13 @@ impl Task {
             let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
             let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
             self.exact(&inner)?;
+            if !inner
+                .resources
+                .get(&(Family::ExternalHistory, self.original))
+                .is_some_and(|r| Arc::ptr_eq(r, &self.resources))
+            {
+                return Err(UNAVAILABLE.into());
+            }
             next(&mut inner)?;
             inner
                 .entries
