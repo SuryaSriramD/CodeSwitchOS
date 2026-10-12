@@ -62,6 +62,8 @@ pub(crate) mod github_publication_credential;
 #[path = "native_activity_github_publication_grant.rs"]
 pub(crate) mod github_publication_grant;
 
+#[path = "native_activity_consent_join.rs"]
+mod consent_join;
 #[path = "native_activity_external_broker.rs"]
 pub(crate) mod external_broker;
 #[path = "native_activity_external_grant.rs"]

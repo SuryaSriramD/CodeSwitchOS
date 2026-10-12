@@ -1,18 +1,50 @@
-//! Shared original-join mechanics compiled privately for each consent family.
+//! One shared typed original-join implementation for both consent families.
 //! This owner carries one actual local thread and its result, no grant or effect.
-use super::*;
+use super::{Result, UNAVAILABLE};
 use std::{
     future::Future,
     pin::Pin,
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc, Mutex,
+    },
     task::{Context, Poll, Waker},
+    thread::JoinHandle,
 };
-pub(super) struct OriginalJoin {
-    original: Uuid,
-    handle: Mutex<Option<JoinHandle<Result<Outcome>>>>,
-    native_joined: AtomicBool,
-    result: Mutex<Option<Result<Outcome>>>,
+use uuid::Uuid;
+pub(super) struct Slot<T> {
+    pub(super) original: Option<Uuid>,
+    pub(super) attempted: bool,
+    pub(super) handle: Option<JoinHandle<Result<T>>>,
+    pub(super) join: Option<Arc<OriginalJoin<T>>>,
+    pub(super) observer: Option<tauri::async_runtime::JoinHandle<()>>,
+    pub(super) observer_complete: bool,
+    pub(super) observer_failed: bool,
+    pub(super) joined: bool,
+    pub(super) pending: Option<Result<T>>,
 }
-impl OriginalJoin {
+impl<T> Default for Slot<T> {
+    fn default() -> Self {
+        Self {
+            original: None,
+            attempted: false,
+            handle: None,
+            join: None,
+            observer: None,
+            observer_complete: false,
+            observer_failed: false,
+            joined: false,
+            pending: None,
+        }
+    }
+}
+pub(super) struct OriginalJoin<T> {
+    original: Uuid,
+    handle: Mutex<Option<JoinHandle<Result<T>>>>,
+    native_joined: AtomicBool,
+    result: Mutex<Option<Result<T>>>,
+}
+impl<T> OriginalJoin<T> {
     fn join(&self) {
         let original = match self.handle.lock() {
             Ok(mut held) => held.take(),
@@ -35,7 +67,7 @@ impl OriginalJoin {
         drop(panic);
     }
 }
-pub(super) fn observe(slot: &mut Slot) -> Result<()> {
+pub(super) fn observe<T: Send + 'static>(slot: &mut Slot<T>) -> Result<()> {
     if slot.join.is_none() && slot.handle.as_ref().is_some_and(JoinHandle::is_finished) {
         let original = slot.original.filter(|id| !id.is_nil()).ok_or(UNAVAILABLE)?;
         if !slot.attempted || slot.joined || slot.observer.is_some() || slot.observer_complete {
@@ -77,3 +109,9 @@ pub(super) fn observe(slot: &mut Slot) -> Result<()> {
     slot.joined = true;
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "native_activity_consent_join_tests.rs"]
+mod tests;
+#[cfg(test)]
+pub(super) use tests::consent_join_regressions;
