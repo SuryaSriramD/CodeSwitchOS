@@ -1,3 +1,5 @@
+import { RecallManifestView } from "./RecallManifestView";
+import { ConversationRecall } from "./ConversationRecall";
 import type { ChatExportApi } from "@codeswitchos/shared";
 import { CheckpointArchiveExport } from "./ChatArchiveExport";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, useState, type FormEvent } from "react";
@@ -99,6 +101,7 @@ function Turn({ turn, provider, busy, repliesDisabled, onReply, onChanges, onOpe
         </article>)}</div>
       </details>}
       {turn.requests?.map(request => <RequestCard key={request.id} request={request} busy={busy || repliesDisabled} onReply={reply => onReply(turn.id, request.id, reply)} />)}
+      {turn.recallManifest && <RecallManifestView manifest={turn.recallManifest} />}
       {turn.error && <p className="dc-error" role="alert">{turn.error}</p>}
       <div className="dc-turn-footer">{turn.skillDelivery&&<span title={`Instruction receipt: ${turn.skillDelivery.instructionSha256}`}>Skill: {turn.skillDelivery.reference.name} · {turn.skillDelivery.state}</span>}{!running && ["stopped", "interrupted"].includes(turn.phase) && <span>{phaseLabel[turn.phase]}</span>}
         {turn.effectiveModel && <span title="Provider-reported model">{turn.effectiveModel}{turn.effectiveEffort ? ` · ${turn.effectiveEffort}` : ""}</span>}
@@ -117,7 +120,7 @@ export function DirectConversation({ api, exportApi, snapshotRevision = 0, proje
   const currentOwner = useRef({ owner, active, preferredWorkingCopyId });
   currentOwner.current = { owner, active, preferredWorkingCopyId };
   const [checkingFiles, setCheckingFiles] = useState(false);
-  const { historyObservation, value, draft, busy, stopPending, error, uncertain, pending, provider, parallelEnabled, selectedSkill, settings } = useSyncExternalStore(owner.subscribe, owner.snapshot, owner.snapshot);
+  const { historyObservation, value, draft, busy, stopPending, error, uncertain, pending, provider, parallelEnabled, selectedSkill, recall, settings } = useSyncExternalStore(owner.subscribe, owner.snapshot, owner.snapshot);
   const providerLabel = provider === "claude" ? "Claude Code" : "Codex";
   const authBlocked = useClaudeAuthenticationBlocked(provider === "claude" && value?.runtimeAvailable ? api.claudeLogin : undefined);
   const conversation = value?.conversation;
@@ -272,7 +275,7 @@ export function DirectConversation({ api, exportApi, snapshotRevision = 0, proje
       try { if (!await beforeSend()) return; }
       catch { return; }
       finally { setCheckingFiles(false); }
-      if (currentOwner.current.owner !== owner || !currentOwner.current.active || owner.snapshot().draft !== draft || owner.snapshot().provider !== provider || owner.snapshot().selectedSkill !== selectedSkill || owner.snapshot().parallelEnabled !== parallelEnabled || !sameChatSettings(owner.snapshot().settings, settings) || (!conversation&&currentOwner.current.preferredWorkingCopyId!==preferredWorkingCopyId)) return;
+      if (currentOwner.current.owner !== owner || !currentOwner.current.active || owner.snapshot().draft !== draft || owner.snapshot().provider !== provider || owner.snapshot().selectedSkill !== selectedSkill || owner.snapshot().recall !== recall || owner.snapshot().parallelEnabled !== parallelEnabled || !sameChatSettings(owner.snapshot().settings, settings) || (!conversation&&currentOwner.current.preferredWorkingCopyId!==preferredWorkingCopyId)) return;
     }
     if (provider === "claude" && (isClaudeAuthenticationBlocked(api.claudeLogin)
       || getClaudeAuthenticationGeneration(api.claudeLogin) !== authenticationGeneration)) return;
@@ -339,6 +342,7 @@ export function DirectConversation({ api, exportApi, snapshotRevision = 0, proje
         : (error || value?.error) && <div className="dc-connection-error" role="alert"><p>{error || value?.error}</p>{!hasLoginControls && <button type="button" className="dc-reconnect" disabled={busy} onClick={() => void owner.refresh()}>Refresh</button>}</div>}
       {settingsUnavailable && value?.signedIn && <p className="dc-model-warning" role="status">{modelState.loading ? "Checking the selected model…" : "The saved model or effort is unavailable. Open the model picker to choose Provider default or refresh models."}</p>}
       <div className="dc-composer-shell">
+      {project && <ConversationRecall key={`${project.id}:${provider}`} api={api} projectId={project.id} value={recall} disabled={executionControlsDisabled} onChange={owner.setRecall} />}
       <form className="dc-composer" onSubmit={send}>
         <textarea ref={input} aria-label={`Message ${providerLabel}`} placeholder={conversation ? "Ask a follow-up…" : `Ask ${providerLabel} to do anything…`} value={draft}
           disabled={!project} maxLength={32_000} rows={2} onChange={event => owner.setDraft(event.target.value)}

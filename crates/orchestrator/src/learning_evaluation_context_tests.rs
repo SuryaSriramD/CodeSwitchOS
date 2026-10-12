@@ -696,3 +696,56 @@ fn missing_protected_learning_receipt_or_private_source_blocks_existing_selectio
         refused(&f, &original, &context);
     }
 }
+
+#[test]
+fn missing_all_public_learning_manifest_keeps_protected_omission_fence() {
+    let f = fixture();
+    let request = Uuid::new_v4();
+    let original = binding(&f, request);
+    let context = prepare(&f);
+    bind(&f, &original, &context);
+    let name = format!("provider-learning-context.v1.{request}");
+    let command = format!("provider-learning-context:{request}");
+    let db = db(&f);
+    db.execute(
+        "DELETE FROM data_inventory_references WHERE record_id IN (?1,?2)",
+        rusqlite::params![name, command],
+    )
+    .unwrap();
+    db.execute(
+        "DELETE FROM data_inventory_records WHERE record_id IN (?1,?2)",
+        rusqlite::params![name, command],
+    )
+    .unwrap();
+    db.execute(
+        "DELETE FROM data_inventory_commits WHERE command_id=?1",
+        [&command],
+    )
+    .unwrap();
+    db.execute("DELETE FROM projections WHERE projection_key=?1", [&name])
+        .unwrap();
+    db.execute("DELETE FROM commands WHERE command_id=?1", [&command])
+        .unwrap();
+    drop(db);
+    let writes = Cell::new(0);
+    assert!(f
+        .service
+        .with_provider_submission(&f.session, &original.clone(), || {
+            writes.set(writes.get() + 1);
+            Ok(())
+        })
+        .is_err());
+    let reconstructed = binding(&f, request);
+    assert!(f
+        .service
+        .with_provider_submission(&f.session, &reconstructed, || {
+            writes.set(writes.get() + 1);
+            Ok(())
+        })
+        .is_err());
+    assert_eq!(
+        writes.get(),
+        0,
+        "neither live clones nor public absence permit context downgrade"
+    );
+}

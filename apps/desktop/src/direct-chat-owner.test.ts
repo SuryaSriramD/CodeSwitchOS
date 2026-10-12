@@ -573,3 +573,26 @@ describe("operation observations independent of visible history", () => {
     expect(owner.snapshot().value).toBe(value);
   });
 });
+
+describe("original recall selection", () => {
+  const recall = { maxBytes: 8192, items: [{ source: { kind: "nativeObservation" as const, pin: { kind: "ordinaryChat" as const, conversationId: "evidence-conversation", commandId: "evidence-command", eventId: "evidence-event" } }, pinned: true, excluded: false }] };
+  it("freezes selection and retains it after a lost reply without redispatch", async () => {
+    const api = makeApi(), owner = directChatOwner(api, scope); await owner.refresh(); owner.setDraft("Use selected evidence"); owner.setRecall(recall);
+    api.send.mockRejectedValueOnce(new Error("lost reply")); await owner.send();
+    expect(api.send).toHaveBeenCalledTimes(1); expect(api.send.mock.calls[0][0]).toMatchObject({ recall });
+    expect(owner.snapshot()).toMatchObject({ uncertain: true, pending: { recall } });
+    owner.setRecall(null); expect(owner.snapshot().recall).toEqual(recall);
+    await owner.refresh(); expect(api.send).toHaveBeenCalledTimes(1); expect(owner.snapshot().pending?.recall).toEqual(recall);
+  });
+  it("rejects a preparation that changes a pin or exclusion before any submit", async () => {
+    const api = makeApi(), owner = directChatOwner(api, scope); await owner.refresh(); owner.setDraft("Use selected evidence"); owner.setRecall(recall);
+    api.prepare.mockImplementationOnce(async input => { const prepared = preparedMessageFixture(input); prepared.input.recall = structuredClone(recall); prepared.input.recall.items[0].excluded = true; return prepared; });
+    await owner.send(); expect(api.send).not.toHaveBeenCalled(); expect(owner.snapshot().recall).toEqual(recall); expect(owner.snapshot().draft).toBe("Use selected evidence");
+  });
+  it("clears only after an exact accepted receipt and rejects a mismatched recall receipt", async () => {
+    const api = makeApi(), owner = directChatOwner(api, scope); await owner.refresh(); owner.setDraft("Use selected evidence"); owner.setRecall(recall);
+    await owner.send(); expect(owner.snapshot().uncertain).toBe(true); expect(owner.snapshot().pending?.recall).toEqual(recall);
+    const input = api.send.mock.calls[0][0]; api.status.mockResolvedValueOnce(ready({ conversation: { id: "accepted", projectId: scope.projectId, title: "Task", updatedAt: 1, provider: input.provider, turns: [{ id: "turn", commandId: input.commandId, prompt: input.prompt, phase: "completed", events: [], usage: null, error: null, requestedSettings: input.settings, parallelEnabled: input.parallelEnabled, recall: structuredClone(recall) }] } }));
+    await owner.refresh(); expect(owner.snapshot()).toMatchObject({ pending: null, uncertain: false, recall: null, draft: "" }); expect(api.send).toHaveBeenCalledTimes(1);
+  });
+});

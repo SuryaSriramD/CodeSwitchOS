@@ -81,7 +81,8 @@ fn exact_original(
                 == Some(grant.working_copy().working_copy_id.as_str())
             && turn.requested_settings == ModelSettings::default()
             && !turn.parallel_enabled
-            && turn.selected_skill.is_none(),
+            && turn.selected_skill.is_none()
+            && turn.recall.is_none(),
     )
 }
 

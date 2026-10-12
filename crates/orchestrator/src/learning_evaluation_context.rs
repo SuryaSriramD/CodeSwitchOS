@@ -413,7 +413,14 @@ pub(crate) fn verify_retained(
         .authenticated_latest_projection(&manifest_key(request))
         .map_err(fail)?;
     match (saved, prepared) {
-        (None, None) => Ok(()),
+        (None, None) => service
+            .store
+            .require_no_retained_provider_context_with_dispatch(
+                gate,
+                request,
+                codeswitch_storage::ProviderContextKind::Learning,
+            )
+            .map_err(fail),
         (Some(saved), Some(prepared))
             if saved.command_id == manifest_command(request)
                 && saved.result.revision == 1

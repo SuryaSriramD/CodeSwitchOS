@@ -108,7 +108,9 @@ impl Fixture {
             parallel_enabled: false,
             working_copy_id: Some("original".into()),
             selected_skill: None,
+            recall: None,
             skill_delivery: None,
+            recall_manifest: None,
             requested_settings: ModelSettings::default(),
             launch_settings: ModelSettings::default(),
             effective_model: None,
@@ -356,6 +358,7 @@ impl Fixture {
             parallel_enabled: false,
             working_copy_id: Some("original".into()),
             selected_skill: None,
+            recall: None,
         };
         let mut prepared = append::prepare(
             &backend.service,

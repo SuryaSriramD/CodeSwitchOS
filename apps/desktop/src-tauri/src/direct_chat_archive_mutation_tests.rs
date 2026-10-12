@@ -45,6 +45,7 @@ impl Case {
             working_copy: &self.copy,
             working_copy_root: &self.root,
             selected_skill: self.turn.selected_skill.as_ref(),
+            recall: self.turn.recall.as_ref(),
         }
     }
     fn append(&self) -> LiveArchiveMutation {
@@ -279,7 +280,7 @@ fn terminal_phase_closes_content_but_preserves_the_exact_original_active_pointer
 fn updates_refuse_changes_to_original_request_fields_even_with_same_turn_identity() {
     let case = Case::new();
     let baseline = Baseline::from_append(&case.append());
-    for field in 0..7 {
+    for field in 0..8 {
         let mut turn = case.turn.clone();
         match field {
             0 => turn.prompt.push_str(" changed"),
@@ -295,7 +296,13 @@ fn updates_refuse_changes_to_original_request_fields_even_with_same_turn_identit
                 })
             }
             5 => turn.command_id = Uuid::new_v4().to_string(),
-            _ => turn.id = Uuid::new_v4().to_string(),
+            6 => turn.id = Uuid::new_v4().to_string(),
+            _ => {
+                turn.recall = Some(codeswitch_orchestrator::recall::RecallSelection {
+                    max_bytes: 8192,
+                    items: vec![],
+                })
+            }
         }
         assert!(
             update(UpdateInput {

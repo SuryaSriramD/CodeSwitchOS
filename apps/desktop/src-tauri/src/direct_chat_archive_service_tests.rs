@@ -26,6 +26,7 @@ fn input(f: &Fixture) -> PrepareRequest {
         parallel_enabled: false,
         working_copy_id: Some("original".into()),
         selected_skill: None,
+        recall: None,
         settings: None,
     }
 }
@@ -213,6 +214,7 @@ fn source_bound_archive_service_refuses_legacy_save_recovery_and_dispatch() {
             parallel_enabled: false,
             working_copy_id: Some("original".into()),
             selected_skill: None,
+            recall: None,
             settings: None,
         },
     };

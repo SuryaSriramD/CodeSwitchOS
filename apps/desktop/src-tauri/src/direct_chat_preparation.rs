@@ -22,6 +22,8 @@ pub struct PrepareRequest {
     pub working_copy_id: Option<String>,
     #[serde(default)]
     pub selected_skill: Option<codeswitch_orchestrator::skills::SkillVersionRef>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recall: Option<codeswitch_orchestrator::recall::RecallSelection>,
     #[serde(default)]
     pub settings: Option<ModelSettings>,
 }
@@ -35,6 +37,9 @@ impl PrepareRequest {
             return Err("Write a message of up to 32 KB.".into());
         }
         self.settings.clone().unwrap_or_default().validate_shape()?;
+        if let Some(selection) = &self.recall {
+            selection.validate().map_err(|e| e.to_string())?;
+        }
         let input = SendRequest {
             command_id: Uuid::new_v4().to_string(),
             project_id: self.project_id,
@@ -44,6 +49,7 @@ impl PrepareRequest {
             parallel_enabled: self.parallel_enabled,
             working_copy_id: self.working_copy_id,
             selected_skill: self.selected_skill,
+            recall: self.recall,
             settings: self.settings,
         };
         // Bound settings independently: JSON escaping may expand an otherwise

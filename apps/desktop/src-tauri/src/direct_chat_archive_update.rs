@@ -231,6 +231,7 @@ fn prepare_internal(
                     working_copy: copy,
                     working_copy_root: root,
                     selected_skill: original_turn.selected_skill.as_ref(),
+                    recall: original_turn.recall.as_ref(),
                 },
                 header,
                 turn,

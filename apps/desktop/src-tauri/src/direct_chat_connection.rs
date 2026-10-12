@@ -11,6 +11,7 @@ pub(crate) struct ConnectionFence {
     binding: ProviderSubmissionBinding,
     learning: Option<Arc<codeswitch_orchestrator::learning_evaluation::PreparedLearningContext>>,
     blobs: Option<Arc<codeswitch_storage::BlobStore>>,
+    recall: Option<Arc<codeswitch_orchestrator::recall::PreparedRecallContext>>,
     #[cfg(test)]
     _fixture: Option<Arc<tempfile::TempDir>>,
 }
@@ -62,6 +63,7 @@ impl ConnectionFence {
             session: Arc::clone(&backend.session),
             binding,
             learning: None,
+            recall: None,
             blobs: Some(Arc::clone(&backend.blobs)),
             #[cfg(test)]
             _fixture: None,
@@ -81,10 +83,47 @@ impl ConnectionFence {
         self.learning = Some(Arc::new(prepared));
         Ok(self)
     }
+    pub fn bind_recall(
+        mut self,
+        prepared: codeswitch_orchestrator::recall::PreparedRecallContext,
+    ) -> Result<Self> {
+        self.service
+            .bind_provider_recall_context(
+                &self.session,
+                &self.binding,
+                self.learning
+                    .as_ref()
+                    .ok_or("Original learning preparation is unavailable")?,
+                &prepared,
+                self.blobs
+                    .as_ref()
+                    .ok_or("Original recall blob owner is unavailable")?,
+            )
+            .map_err(|e| e.to_string())?;
+        self.recall = Some(Arc::new(prepared));
+        Ok(self)
+    }
     fn with_checked<T>(
         &self,
         write: impl FnOnce() -> codeswitch_orchestrator::Result<T>,
     ) -> Result<T> {
+        if let Some(recall) = &self.recall {
+            return self
+                .service
+                .with_provider_submission_recall(
+                    &self.session,
+                    &self.binding,
+                    self.learning
+                        .as_ref()
+                        .ok_or("Original learning preparation is unavailable")?,
+                    recall,
+                    self.blobs
+                        .as_ref()
+                        .ok_or("Original recall blob owner is unavailable")?,
+                    write,
+                )
+                .map_err(|e| e.to_string());
+        }
         match &self.learning {
             Some(prepared) => self.service.with_provider_submission_learning(
                 &self.session,
@@ -173,6 +212,7 @@ impl ConnectionFence {
             session,
             binding,
             learning: None,
+            recall: None,
             blobs: None,
             _fixture: Some(directory),
         })

@@ -1150,3 +1150,7 @@ mod learning_review;
 
 #[path = "execution_receipts_admission.rs"]
 mod admission;
+
+#[path = "execution_receipts_provider_context.rs"]
+mod provider_context;
+pub use provider_context::ProviderContextKind;
