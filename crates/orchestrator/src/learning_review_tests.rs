@@ -1,0 +1,421 @@
+use super::*;
+use crate::{chat_evidence::*, learning::LearningScope, Actor, Command, Operation};
+use codeswitch_storage::{BlobStore, Store};
+struct Fixture {
+    dir: tempfile::TempDir,
+    service: CoordinatorService,
+    core: CoreSession,
+    project: Uuid,
+    blobs: BlobStore,
+}
+impl Fixture {
+    fn new() -> Self {
+        let dir = tempfile::tempdir().unwrap();
+        let service =
+            CoordinatorService::new(Store::open(dir.path().join("state.db"), &[79; 32]).unwrap());
+        let core = service.begin_execution_lifecycle().unwrap();
+        let state = service
+            .execute(Command {
+                command_id: Uuid::new_v4().to_string(),
+                expected_revision: 0,
+                actor: Actor::User,
+                operation: Operation::CreateProject {
+                    name: "Review source fixture".into(),
+                    root_path: dir.path().to_string_lossy().into(),
+                },
+            })
+            .unwrap();
+        let project = state.project.unwrap().id.parse().unwrap();
+        let blobs = BlobStore::open(dir.path().join("blobs"), &[79; 32]).unwrap();
+        Self {
+            dir,
+            service,
+            core,
+            project,
+            blobs,
+        }
+    }
+    fn scope(&self) -> LearningScope {
+        LearningScope {
+            expected_project_id: self.project,
+            expected_project_revision: self.service.snapshot().unwrap().revision,
+        }
+    }
+    fn enable(&self) -> ReviewSettings {
+        self.service
+            .set_learning_review_settings(
+                &self.core,
+                &ReviewSettingsRequest {
+                    scope: self.scope(),
+                    command_id: Uuid::new_v4(),
+                    expected_revision: 1,
+                    enabled: true,
+                },
+            )
+            .unwrap()
+    }
+    fn page(&self, after: u64, upper_bound: Option<u64>, limit: usize) -> ReviewQueue {
+        self.service
+            .learning_review_queue(
+                &self.core,
+                &ReviewQueueRequest {
+                    project: self.project,
+                    after,
+                    upper_bound,
+                    limit,
+                },
+            )
+            .unwrap()
+    }
+    fn chat(&self, text: &str) -> LearningNativePin {
+        let request = AppendChatEvidence {
+            command_id: Uuid::new_v4(),
+            expected_revision: 0,
+            identity: ChatEvidenceIdentity {
+                project_id: self.project,
+                conversation_id: Uuid::new_v4(),
+                turn_id: Uuid::new_v4(),
+                originating_request_id: Uuid::new_v4(),
+                run_id: None,
+                provider: crate::Provider::Codex,
+                native_session_id: None,
+                account_binding: None,
+                runtime_version: None,
+                runtime_fingerprint: None,
+                requested_model: None,
+                effective_model: None,
+                requested_effort: None,
+                effective_effort: None,
+                admission_id: None,
+            },
+            observations: vec![ChatObservationInput {
+                event_id: Uuid::new_v4(),
+                source_event_id: None,
+                data: ChatEvidenceData::AssistantMessage {
+                    text: text.into(),
+                    complete: true,
+                },
+                normalized_pre_redacted: false,
+                raw: RawChatEvidenceInput::Unavailable {
+                    reason: "No provider execution in fixture".into(),
+                },
+            }],
+        };
+        self.service
+            .append_chat_evidence(&self.core, &self.blobs, &request)
+            .unwrap();
+        LearningNativePin::OrdinaryChat {
+            conversation_id: request.identity.conversation_id,
+            command_id: request.command_id,
+            event_id: request.observations[0].event_id,
+        }
+    }
+    fn sql(&self) -> rusqlite::Connection {
+        let sql = rusqlite::Connection::open(self.dir.path().join("state.db")).unwrap();
+        sql.pragma_update(None, "key", format!("x'{}'", "4f".repeat(32)))
+            .unwrap();
+        sql.pragma_update(None, "foreign_keys", false).unwrap();
+        sql
+    }
+    fn commands(&self) -> u64 {
+        self.sql()
+            .query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
+            .unwrap()
+    }
+}
+#[test]
+fn fresh_disabled_producer_never_reads_invalid_evidence_or_creates_a_job() {
+    let f = Fixture::new();
+    let before = f.commands();
+    let pin = LearningNativePin::OrdinaryChat {
+        conversation_id: Uuid::nil(),
+        command_id: Uuid::nil(),
+        event_id: Uuid::nil(),
+    };
+    let omitted = f
+        .service
+        .enqueue_learning_review(&f.core, f.project, &pin)
+        .unwrap();
+    assert!(omitted.original.is_none());
+    assert!(omitted.omitted.unwrap().contains("disabled"));
+    assert_eq!(f.commands(), before);
+    let page = f.page(0, None, 16);
+    assert!(!page.settings.unwrap().enabled);
+    assert!(page.jobs.is_empty());
+    assert_eq!(page.quota_remaining, Some(3));
+    assert!(!page.execution_available);
+}
+#[test]
+fn authenticated_sources_deduplicate_and_cancellation_recovers_original_after_restart() {
+    let mut f = Fixture::new();
+    let setting = f.enable();
+    assert_eq!(setting.revision, 2);
+    let pin = f.chat("Original provider claim, never a native success observation.");
+    let receipt = f
+        .service
+        .enqueue_learning_review(&f.core, f.project, &pin)
+        .unwrap();
+    let original = receipt.original.unwrap();
+    assert_eq!(original.get_version_num(), 8);
+    assert_eq!(original.get_variant(), uuid::Variant::RFC4122);
+    let count = f.commands();
+    let duplicate = f
+        .service
+        .enqueue_learning_review(&f.core, f.project, &pin)
+        .unwrap();
+    assert!(duplicate.duplicate);
+    assert_eq!(duplicate.original, Some(original));
+    assert_eq!(f.commands(), count);
+    let job = f.page(0, None, 1).jobs.remove(0);
+    assert_eq!(job.attempts, 0);
+    assert_eq!(job.deadline_seconds, 120);
+    assert!(!job.execution_available);
+    assert!(job.evidence.omissions.iter().any(|v| v.contains("claims")));
+    let cancel = ReviewCancelRequest {
+        project: f.project,
+        original,
+        expected_revision: 1,
+        command_id: Uuid::new_v4(),
+    };
+    assert_eq!(
+        f.service
+            .cancel_learning_review(&f.core, &cancel)
+            .unwrap()
+            .phase,
+        ReviewPhase::Cancelled
+    );
+    f.core = f.service.begin_execution_lifecycle().unwrap();
+    let count = f.commands();
+    assert_eq!(
+        f.service
+            .cancel_learning_review(&f.core, &cancel)
+            .unwrap()
+            .phase,
+        ReviewPhase::Cancelled
+    );
+    assert_eq!(f.commands(), count);
+    let again = f
+        .service
+        .enqueue_learning_review(&f.core, f.project, &pin)
+        .unwrap();
+    assert!(again.duplicate);
+    assert_eq!(again.phase, Some(ReviewPhase::Cancelled));
+    assert_eq!(f.commands(), count);
+}
+#[test]
+fn paged_queue_exceeds_one_catalog_page_without_rehydrating_all_jobs() {
+    let f = Fixture::new();
+    f.enable();
+    for n in 0..65 {
+        let pin = f.chat(&format!("Retained claim {n}"));
+        f.service
+            .enqueue_learning_review(&f.core, f.project, &pin)
+            .unwrap();
+    }
+    let first = f.page(0, None, 64);
+    assert_eq!(first.jobs.len(), 64);
+    assert_eq!(first.after, 64);
+    assert!(first.has_more);
+    let last = f.page(first.after, Some(first.upper_bound), 64);
+    assert_eq!(last.jobs.len(), 1);
+    assert!(!last.has_more);
+    assert_eq!(last.jobs[0].sequence, 64);
+    assert!(first
+        .jobs
+        .iter()
+        .chain(&last.jobs)
+        .all(|j| j.attempts == 0 && j.phase == ReviewPhase::Queued));
+    assert_eq!(
+        last.quota_remaining,
+        Some(3),
+        "queued, unqualified reviews spend no inference quota"
+    );
+}
+#[test]
+fn deleted_source_or_protected_original_never_creates_a_replacement_job() {
+    for protected in [false, true] {
+        let f = Fixture::new();
+        f.enable();
+        let pin = f.chat("Exact retained evidence.");
+        let receipt = f
+            .service
+            .enqueue_learning_review(&f.core, f.project, &pin)
+            .unwrap();
+        let original = receipt.original.unwrap();
+        if protected {
+            let sql = f.sql();
+            let command:String=sql.query_row("SELECT command_id FROM commands WHERE projection_key='execution.continuity.head.v1' AND json_extract(projection_json,'$.original.commandId')=?1",[original.to_string()],|r|r.get(0)).unwrap();
+            assert_eq!(
+                sql.execute("DELETE FROM commands WHERE command_id=?1", [command])
+                    .unwrap(),
+                1
+            );
+        } else if let LearningNativePin::OrdinaryChat { command_id, .. } = pin.clone() {
+            assert_eq!(
+                f.sql()
+                    .execute(
+                        "DELETE FROM commands WHERE command_id=?1",
+                        [crate::chat_evidence::command_key(command_id)]
+                    )
+                    .unwrap(),
+                1
+            );
+        }
+        let before = f.commands();
+        assert!(f
+            .service
+            .enqueue_learning_review(&f.core, f.project, &pin)
+            .is_err());
+        assert_eq!(f.commands(), before);
+    }
+}
+#[test]
+fn missing_public_settings_is_unavailable_and_cannot_reset_an_enabled_project() {
+    let f = Fixture::new();
+    f.enable();
+    let sql = f.sql();
+    let name = key("settings", f.project);
+    assert_eq!(
+        sql.execute("DELETE FROM projections WHERE projection_key=?1", [&name])
+            .unwrap(),
+        1
+    );
+    sql.execute("DELETE FROM commands WHERE projection_key=?1", [&name])
+        .unwrap();
+    drop(sql);
+    let before = f.commands();
+    let page = f.page(0, None, 16);
+    assert!(page.settings.is_none());
+    assert!(page.quota_remaining.is_none());
+    assert!(f
+        .service
+        .set_learning_review_settings(
+            &f.core,
+            &ReviewSettingsRequest {
+                scope: f.scope(),
+                command_id: Uuid::new_v4(),
+                expected_revision: 1,
+                enabled: true
+            }
+        )
+        .is_err());
+    assert_eq!(f.commands(), before);
+}
+#[test]
+fn quota_clock_rollback_and_unknown_submissions_never_recycle_a_reservation() {
+    let project = Uuid::new_v4();
+    let mut q = Quota {
+        format: 1,
+        project,
+        revision: 1,
+        clock_high_water_ms: 2 * WINDOW_MS,
+        reservations: (0..3)
+            .map(|_| Reservation {
+                original: Uuid::new_v4(),
+                reserved_at_ms: 2 * WINDOW_MS,
+                unknown: false,
+            })
+            .collect(),
+    };
+    q.validate(project, 1).unwrap();
+    assert_eq!(q.available(1), 0);
+    assert_eq!(q.available(2 * WINDOW_MS + WINDOW_MS - 1), 0);
+    assert_eq!(q.available(3 * WINDOW_MS), 3);
+    q.reservations[0].unknown = true;
+    assert_eq!(q.available(10 * WINDOW_MS), 2);
+}
+#[test]
+fn duplicate_settings_original_does_not_change_newer_policy() {
+    let f = Fixture::new();
+    let enable = ReviewSettingsRequest {
+        scope: f.scope(),
+        command_id: Uuid::new_v4(),
+        expected_revision: 1,
+        enabled: true,
+    };
+    f.service
+        .set_learning_review_settings(&f.core, &enable)
+        .unwrap();
+    f.service
+        .set_learning_review_settings(
+            &f.core,
+            &ReviewSettingsRequest {
+                scope: f.scope(),
+                command_id: Uuid::new_v4(),
+                expected_revision: 2,
+                enabled: false,
+            },
+        )
+        .unwrap();
+    let before = f.commands();
+    let observed = f
+        .service
+        .set_learning_review_settings(&f.core, &enable)
+        .unwrap();
+    assert!(observed.enabled);
+    assert_eq!(observed.revision, 2);
+    assert_eq!(f.commands(), before);
+    assert!(!f.page(0, None, 1).settings.unwrap().enabled);
+}
+
+#[test]
+fn original_native_terminal_observation_produces_only_an_opted_in_queue_job() {
+    use crate::native_process_evidence::*;
+    for enabled in [false, true] {
+        let f = Fixture::new();
+        if enabled {
+            f.enable();
+        }
+        let copy = f
+            .service
+            .resolve_working_copy(&f.core, f.project, "original")
+            .unwrap();
+        let original = f
+            .service
+            .prepare_native_process(
+                &f.core,
+                &PrepareNativeProcess {
+                    request_id: Uuid::new_v4(),
+                    project_id: f.project,
+                    original_project_revision: f.scope().expected_project_revision,
+                    binding: copy.binding,
+                    kind: NativeProcessKind::PtyShell,
+                    canonical_cwd: copy.root.to_string_lossy().into(),
+                    program: "/bin/sh".into(),
+                    args: vec![],
+                    definition: None,
+                    native_service_session_id: None,
+                },
+            )
+            .unwrap();
+        let terminal = AppendNativeProcessObservation {
+            event_id: Uuid::new_v4(),
+            project_id: f.project,
+            process_run_id: original.receipt.process_run_id,
+            expected_revision: 1,
+            observed_at_ms: now_ms().unwrap(),
+            data: NativeProcessData::LaunchNotStarted {
+                detail: "Disposable bookkeeping fixture; no process was launched".into(),
+            },
+        };
+        let receipt = f
+            .service
+            .append_native_launcher_observation(&f.core, &terminal)
+            .unwrap();
+        assert_eq!(receipt.revision, 2);
+        let page = f.page(0, None, 16);
+        assert_eq!(page.jobs.len(), usize::from(enabled));
+        if enabled {
+            let job = &page.jobs[0];
+            assert_eq!(job.phase, ReviewPhase::Queued);
+            assert_eq!(job.attempts, 0);
+            let LearningNativePin::Process { reference } = &job.evidence.pin else {
+                panic!("actual process evidence required")
+            };
+            assert_eq!(reference.command_id, terminal.event_id);
+            assert_eq!(reference.process_run_id, original.receipt.process_run_id);
+        }
+        assert!(!page.execution_available);
+        assert_eq!(page.quota_remaining, Some(3));
+    }
+}

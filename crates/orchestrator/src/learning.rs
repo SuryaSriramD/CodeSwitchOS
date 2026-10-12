@@ -20,7 +20,7 @@ pub use types::*;
 #[path = "learning_evidence.rs"]
 mod evidence;
 #[path = "learning_native_evidence.rs"]
-mod native;
+pub(crate) mod native;
 pub use native::{LearningNativeObservation, LearningNativePin};
 #[path = "learning_context_source.rs"]
 pub(crate) mod context_source;

@@ -183,18 +183,26 @@ impl CoordinatorService {
                 .as_ref()
                 .ok_or_else(|| Error::InvalidState("Fresh project is unavailable".into()))?;
             let id = uuid::Uuid::parse_str(&project.id).map_err(persistence)?;
-            let learning = crate::learning_evaluation::fresh_project_selection(id);
+            let mut learning = crate::learning_review::fresh_project_state(id);
+            learning.push(crate::learning_evaluation::fresh_project_selection(id));
             let attribution = projects::project_inventory(project);
             let inventory = codeswitch_storage::CommitInventory {
                 primary: attribution.clone(),
                 command: attribution.clone(),
-                companions: std::collections::BTreeMap::from([(
-                    learning.key.clone(),
-                    codeswitch_storage::InventoryAttribution {
-                        ownership: codeswitch_storage::InventoryOwnership::project(id.to_string()),
-                        resources: vec![],
-                    },
-                )]),
+                companions: learning
+                    .iter()
+                    .map(|update| {
+                        (
+                            update.key.clone(),
+                            codeswitch_storage::InventoryAttribution {
+                                ownership: codeswitch_storage::InventoryOwnership::project(
+                                    id.to_string(),
+                                ),
+                                resources: vec![],
+                            },
+                        )
+                    })
+                    .collect(),
                 events: vec![attribution; events.len()],
             };
             self.store.commit_with_inventory(
@@ -203,7 +211,7 @@ impl CoordinatorService {
                 &command.command_id,
                 &projection,
                 &events,
-                &[learning],
+                &learning,
                 &[],
                 &inventory,
             )
