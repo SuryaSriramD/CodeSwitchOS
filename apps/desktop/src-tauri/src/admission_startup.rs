@@ -60,6 +60,24 @@ impl StartupControl {
         if self.stop_token().is_cancelled() {
             return Err(());
         }
+        // An authenticated old positive head is not proof that it is the newest
+        // protected write. Cold startup closes the original namespace first.
+        if let Some(mut inspection) = service
+            .prepare_admission_current_inspection(session)
+            .map_err(|_| ())?
+        {
+            while !inspection.progress().complete {
+                if self.stop_token().is_cancelled() {
+                    return Err(());
+                }
+                service
+                    .advance_admission_current_inspection(session, &mut inspection)
+                    .map_err(|_| ())?;
+            }
+        }
+        if self.stop_token().is_cancelled() {
+            return Err(());
+        }
         if service
             .inspect_admission_initialization(session)
             .map_err(|_| ())?

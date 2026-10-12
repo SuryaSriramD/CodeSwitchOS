@@ -113,3 +113,124 @@ fn missing_current_head_does_not_reconstruct_defaults_or_clobber_original() {
         .is_err());
     assert_eq!(before.revision, 1);
 }
+
+fn prove_current(service: &CoordinatorService, session: &CoreSession) {
+    let mut original = service
+        .prepare_admission_current_inspection(session)
+        .unwrap()
+        .unwrap();
+    for _ in 0..4096 {
+        if original.progress().complete {
+            return;
+        }
+        service
+            .advance_admission_current_inspection(session, &mut original)
+            .unwrap();
+    }
+    panic!("small fixture failed bounded current admission inspection");
+}
+#[test]
+fn cold_policy_read_requires_completed_native_proof_and_actual_updates_keep_it_current() {
+    let (directory, service, session) = fixture();
+    initialize_fixture(&service, &session);
+    let connection = Uuid::new_v4();
+    let command = Uuid::new_v4().to_string();
+    let expected = AdmissionService::new(&service.store)
+        .update_setting(
+            &session,
+            &command,
+            1,
+            &crate::Actor::User,
+            AdmissionSetting::SetAccountLimit(AccountAttemptLimit {
+                connection_id: connection,
+                max_active_attempts: 1,
+                max_total_attempts: 3,
+            }),
+        )
+        .unwrap();
+    assert_eq!(
+        AdmissionService::new(&service.store)
+            .snapshot()
+            .unwrap()
+            .revision,
+        2
+    );
+    drop(service);
+    let reopened = CoordinatorService::new(
+        Store::open(directory.path().join("admission.db"), &[227; 32]).unwrap(),
+    );
+    let session = reopened.begin_execution_lifecycle().unwrap();
+    // Historical positive authentication is not a substitute for newest state.
+    assert_eq!(
+        reopened
+            .store
+            .read_admission_projection()
+            .unwrap()
+            .unwrap()
+            .revision,
+        2
+    );
+    assert!(AdmissionService::new(&reopened.store).snapshot().is_err());
+    assert!(reopened
+        .prepare_admission_initialization(&session, Uuid::new_v4())
+        .is_err());
+    prove_current(&reopened, &session);
+    let actual = AdmissionService::new(&reopened.store).snapshot().unwrap();
+    assert_eq!(
+        serde_json::to_value(actual).unwrap(),
+        serde_json::to_value(expected).unwrap()
+    );
+    let next = AdmissionService::new(&reopened.store)
+        .update_setting(
+            &session,
+            &Uuid::new_v4().to_string(),
+            2,
+            &crate::Actor::User,
+            AdmissionSetting::SetAccountLimit(AccountAttemptLimit {
+                connection_id: connection,
+                max_active_attempts: 1,
+                max_total_attempts: 2,
+            }),
+        )
+        .unwrap();
+    let current = AdmissionService::new(&reopened.store).snapshot().unwrap();
+    assert_eq!(current.revision, next.revision);
+    assert_eq!(current.account_limits[&connection].max_total_attempts, 2);
+    assert!(current.profiles.is_empty() && current.attempts.is_empty());
+}
+#[test]
+fn current_inspection_cannot_survive_core_or_external_source_drift() {
+    for core_drift in [false, true] {
+        let (directory, service, session) = fixture();
+        initialize_fixture(&service, &session);
+        drop(service);
+        let reopened = CoordinatorService::new(
+            Store::open(directory.path().join("admission.db"), &[227; 32]).unwrap(),
+        );
+        let session = reopened.begin_execution_lifecycle().unwrap();
+        let mut original = reopened
+            .prepare_admission_current_inspection(&session)
+            .unwrap()
+            .unwrap();
+        assert!(!original.progress().complete);
+        if core_drift {
+            reopened.begin_execution_lifecycle().unwrap();
+        } else {
+            let external = Store::open(directory.path().join("admission.db"), &[227; 32]).unwrap();
+            external
+                .commit(
+                    "unrelated.current.fixture",
+                    0,
+                    "outside-writer",
+                    &serde_json::json!({"v":1}),
+                    &[],
+                )
+                .unwrap();
+        }
+        assert!(reopened
+            .advance_admission_current_inspection(&session, &mut original)
+            .is_err());
+        assert!(!original.progress().complete);
+        assert!(AdmissionService::new(&reopened.store).snapshot().is_err());
+    }
+}

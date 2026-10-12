@@ -3,9 +3,10 @@
 //! permit; absent damaged witnesses cannot become a new original command.
 use super::*;
 impl Store {
-    /// Positive current authentication, including a reviewer reservation that
-    /// wrote admission as a companion. None remains unavailable, not evidence
-    /// that no historical admission ever existed.
+    /// Authenticate the observed public admission head's original recipe,
+    /// including a companion. This does not prove protected latestness and is
+    /// historical metadata only; current policy/counter consumers must use
+    /// read_native_namespace_current after native inspection. None is not absence.
     pub fn read_admission_projection(&self) -> Result<Option<Projection>> {
         let at = std::time::Instant::now();
         let mut spent = 0usize;
