@@ -5,6 +5,8 @@ use super::*;
 mod adapters;
 #[path = "ordinary_archive_census_event_relations.rs"]
 mod event_relations;
+#[path = "ordinary_archive_census_files.rs"]
+mod files;
 #[path = "ordinary_archive_census_originals.rs"]
 mod originals;
 #[path = "ordinary_archive_census_pages.rs"]
@@ -44,6 +46,8 @@ pub enum ArchiveSourceCensusPhase {
     SearchRelationsCollected,
     CollectingRequestRelations,
     RequestRelationsCollected,
+    CollectingPhysicalEntries,
+    PhysicalEntriesCollected,
     Revalidating,
     Interrupted,
 }
@@ -77,6 +81,10 @@ pub struct ArchiveSourceCensusProgress {
     pub physical_references: u64,
     pub physical_authenticated_blobs: u64,
     pub physical_reference_blockers: u64,
+    pub physical_entries: u64,
+    pub authenticated_physical_entries: u64,
+    pub unattributed_physical_entries: u64,
+    pub physical_owner_facts: u64,
     pub phase: ArchiveSourceCensusPhase,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -95,6 +103,7 @@ pub struct ArchiveSourceCensusRun {
     attempted: bool,
     source: Option<source::CachedSource>,
     cold: Option<recovery::Cold>,
+    files: Option<crate::blobs::inventory::Inventory>,
     progress: ArchiveSourceCensusProgress,
 }
 impl ArchiveSourceCensusRun {
@@ -178,8 +187,21 @@ impl ArchiveSourceCensusRun {
             .requests
             .as_ref()
             .map_or(0, requests::Stage::blockers);
+        self.progress.physical_entries = record.files.as_ref().map_or(0, files::Stage::entries);
+        self.progress.authenticated_physical_entries =
+            record.files.as_ref().map_or(0, files::Stage::authenticated);
+        self.progress.unattributed_physical_entries =
+            record.files.as_ref().map_or(0, files::Stage::unattributed);
+        self.progress.physical_owner_facts =
+            record.files.as_ref().map_or(0, files::Stage::owner_facts);
         if self.progress.phase != ArchiveSourceCensusPhase::Interrupted {
-            self.progress.phase = if let Some(stage) = &record.requests {
+            self.progress.phase = if let Some(stage) = &record.files {
+                if stage.complete() {
+                    ArchiveSourceCensusPhase::PhysicalEntriesCollected
+                } else {
+                    ArchiveSourceCensusPhase::CollectingPhysicalEntries
+                }
+            } else if let Some(stage) = &record.requests {
                 if stage.complete() {
                     ArchiveSourceCensusPhase::RequestRelationsCollected
                 } else {
@@ -254,6 +276,10 @@ fn progress(m: &Manifest, phase: ArchiveSourceCensusPhase) -> Result<ArchiveSour
         physical_references: 0,
         physical_authenticated_blobs: 0,
         physical_reference_blockers: 0,
+        physical_entries: 0,
+        authenticated_physical_entries: 0,
+        unattributed_physical_entries: 0,
+        physical_owner_facts: 0,
         search_relation_rows: 0,
         search_relation_blockers: 0,
         request_relation_nodes: 0,
@@ -292,6 +318,8 @@ fn next_record(
         requests: run.record.as_ref().and_then(|v| v.requests.clone()),
         request_page: None,
         resume: None,
+        files: old.files.clone(),
+        file_page: None,
     })
 }
 fn first_command(c: &Connection, name: &str, b: &mut proof::Budget) -> Result<String> {
@@ -343,6 +371,8 @@ impl Store {
             requests: None,
             request_page: None,
             resume: None,
+            files: None,
+            file_page: None,
         };
         let pending = Recipe::new(record)?;
         b.add(0)?;
@@ -360,6 +390,7 @@ impl Store {
             attempted: false,
             source: None,
             cold: None,
+            files: None,
         })
     }
     /// Exact persisted originals are historical observations. Inspection alone
@@ -479,6 +510,26 @@ impl Store {
             .projection_resources
             .as_ref()
             .map_or(0, projection_resources::Stage::physical_blockers);
+        result.physical_entries = current
+            .record
+            .files
+            .as_ref()
+            .map_or(0, files::Stage::entries);
+        result.authenticated_physical_entries = current
+            .record
+            .files
+            .as_ref()
+            .map_or(0, files::Stage::authenticated);
+        result.unattributed_physical_entries = current
+            .record
+            .files
+            .as_ref()
+            .map_or(0, files::Stage::unattributed);
+        result.physical_owner_facts = current
+            .record
+            .files
+            .as_ref()
+            .map_or(0, files::Stage::owner_facts);
         result.request_relation_nodes = current
             .record
             .requests
@@ -506,8 +557,8 @@ impl Store {
         self.step_source_census_with_blobs_observed(dispatch, run, None, |_| Ok(()))
     }
     /// Continue the original census with the coordinator's retained blob store.
-    /// Physical observations stay bound to authenticated resource references;
-    /// this does not enumerate filesystem orphans or authorize cleanup.
+    /// Includes bounded referenced reads and retained physical-directory
+    /// observations. Unattributed entries stay protected; no cleanup authority.
     pub fn step_archive_source_census_with_blobs(
         &self,
         dispatch: &DispatchGuard<'_>,
@@ -698,6 +749,12 @@ impl Store {
                 run.pending = Some(Recipe::new(requests::begin(&tx, &self.key, run, &mut b)?)?);
             } else if let Some(record) = requests::next(&tx, &self.key, run, &mut b)? {
                 run.pending = Some(Recipe::new(record)?);
+            } else if run.record.as_ref().is_some_and(|r| r.files.is_some()) {
+                if let Some(record) = files::next(&tx, &self.key, run, &mut b)? {
+                    run.pending = Some(Recipe::new(record)?);
+                }
+            } else if let Some(blobs) = blobs {
+                run.pending = Some(Recipe::new(files::begin(blobs, &self.key, run, &mut b)?)?);
             }
         }
         if run.pending.is_none() {

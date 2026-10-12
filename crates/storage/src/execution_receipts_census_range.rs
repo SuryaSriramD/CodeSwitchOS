@@ -456,3 +456,6 @@ pub(crate) mod suffix;
 
 #[path = "execution_receipts_review_namespace.rs"]
 pub(crate) mod review_namespace;
+
+#[path = "execution_receipts_census_blob_owners.rs"]
+pub(crate) mod blob_owners;

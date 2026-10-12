@@ -235,6 +235,10 @@ pub(super) struct Record {
     pub request_page: Option<requests::Page>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resume: Option<commit_engine::execution_receipts::census_range::resume::CoreCheckpoint>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub files: Option<files::Stage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file_page: Option<files::Page>,
 }
 impl Record {
     pub fn command(&self) -> String {
@@ -261,6 +265,7 @@ impl Record {
                 || self.projection_page.is_some()
                 || self.search_page.is_some()
                 || self.request_page.is_some()
+                || self.file_page.is_some()
             {
                 return Err(Error::IntegrityFailed);
             }
@@ -400,6 +405,30 @@ impl Record {
         } else if self.request_page.is_some() {
             return Err(Error::IntegrityFailed);
         }
+        if let Some(stage) = &self.files {
+            stage.validate()?;
+            if self.format != 2
+                || !self
+                    .requests
+                    .as_ref()
+                    .ok_or(Error::IntegrityFailed)?
+                    .complete()
+                || self.page.is_some()
+                || self.original_page.is_some()
+                || self.surface_page.is_some()
+                || self.event_page.is_some()
+                || self.projection_page.is_some()
+                || self.search_page.is_some()
+                || self.request_page.is_some()
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            if let Some(page) = &self.file_page {
+                page.validate(&self.manifest, stage)?;
+            }
+        } else if self.file_page.is_some() {
+            return Err(Error::IntegrityFailed);
+        }
         if let Some(page) = &self.page {
             page.validate(&self.manifest)?;
             if self.revision == 1
@@ -491,6 +520,13 @@ impl Recipe {
             });
         }
         if let Some(page) = &record.request_page {
+            updates.push(ProjectionUpdate {
+                key: page.key()?,
+                expected_revision: 0,
+                value: serde_json::to_value(page)?,
+            });
+        }
+        if let Some(page) = &record.file_page {
             updates.push(ProjectionUpdate {
                 key: page.key()?,
                 expected_revision: 0,
