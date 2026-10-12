@@ -1,0 +1,275 @@
+//! Cold source-stage recovery. Every saved source page is read again through
+//! its exact original recipe and regenerated from authenticated source bytes.
+//! Later global ranges remain unavailable until their own cuts are revalidated.
+use super::*;
+
+pub(super) struct Cold {
+    previous: Option<Record>,
+    selected: Option<Record>,
+    source: Option<source::CachedSource>,
+}
+
+fn source_only(record: &Record) -> Result<()> {
+    record.validate()?;
+    if record.originals.is_some()
+        || record.surfaces.is_some()
+        || record.event_relations.is_some()
+        || record.projection_resources.is_some()
+        || record.search.is_some()
+        || record.requests.is_some()
+    {
+        return Err(Error::RequestClaimArchiveUnavailable);
+    }
+    Ok(())
+}
+pub(super) fn at_revision(
+    c: &Connection,
+    key: &[u8; 32],
+    name: &str,
+    revision: u64,
+    b: &mut proof::Budget,
+) -> Result<Record> {
+    b.add(512)?;
+    let mut q = c.prepare("SELECT command_id FROM commands INDEXED BY commands_projection_revision WHERE projection_key=?1 AND CAST(json_extract(result_json,'$.revision') AS INTEGER)=?2 ORDER BY command_id LIMIT 2")?;
+    let originals = q
+        .query_map(params![name, revision], |r| text(r, 0, 256))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    if originals.len() != 1 {
+        return Err(Error::IntegrityFailed);
+    }
+    let record = proof::record(c, key, name, &originals[0], b)?.record;
+    if record.revision != revision {
+        return Err(Error::IntegrityFailed);
+    }
+    source_only(&record)?;
+    Ok(record)
+}
+impl Store {
+    /// Reopen the exact persisted census run as a read-only recovery owner.
+    /// Source-stage runs can continue only after every saved original and source
+    /// page has been revalidated on this connection. This grants no inference,
+    /// body publication, cleanup or archive activation capability. Later stages
+    /// are explicitly unsupported rather than accepting their saved counters.
+    pub fn reopen_archive_source_census(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        project: Uuid,
+        epoch: Uuid,
+        original_run: Uuid,
+    ) -> Result<ArchiveSourceCensusRun> {
+        self.dispatch_gate.validate(dispatch)?;
+        if project.is_nil() || epoch.is_nil() || original_run.is_nil() {
+            return Err(Error::InvalidInput);
+        }
+        let mut b = proof::Budget::new();
+        let mut c = self.lock()?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let before = proof::stamp(&tx)?;
+        let name = format!("ordinary.archive.v1.census-run.{epoch}.{original_run}");
+        let head = proof::head(&tx, &self.key, &name, &mut b)?.ok_or(Error::IntegrityFailed)?;
+        let latest = proof::record(&tx, &self.key, &name, &head.command_id, &mut b)?.record;
+        source_only(&latest)?;
+        if latest.manifest.project != project
+            || latest.manifest.epoch != epoch
+            || latest.manifest.run != original_run
+            || head.projection != serde_json::to_value(&latest)?
+            || proof::boundary(&tx, &self.key, project, original_run, &mut b)? != latest.manifest
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        b.add(0)?;
+        tx.commit()?;
+        if proof::stamp(&c)? != before {
+            return Err(Error::IntegrityFailed);
+        }
+        let manifest = latest.manifest.clone();
+        let mut run = ArchiveSourceCensusRun {
+            instance: self.archive_instance,
+            stamp: before,
+            progress: progress(&manifest, ArchiveSourceCensusPhase::Revalidating)?,
+            manifest,
+            record: None,
+            pending: None,
+            attempted: false,
+            source: None,
+            cold: Some(Cold {
+                previous: None,
+                selected: None,
+                source: None,
+            }),
+        };
+        run.accept(latest);
+        run.progress.phase = ArchiveSourceCensusPhase::Revalidating;
+        Ok(run)
+    }
+}
+
+/// Each invocation authenticates one original, loads/verifies one bounded source
+/// slice, or regenerates one source page. No recovery step creates a SQL record.
+/// The connection stamp fences even same-connection writes between invocations.
+pub(super) fn step(
+    c: &mut Connection,
+    key: &[u8; 32],
+    run: &mut ArchiveSourceCensusRun,
+    b: &mut proof::Budget,
+) -> Result<ArchiveSourceCensusStep> {
+    run.progress.phase = ArchiveSourceCensusPhase::Interrupted;
+    let mut cold = run.cold.take().ok_or(Error::IntegrityFailed)?;
+    let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+    if proof::stamp(&tx)? != run.stamp {
+        return Err(Error::IntegrityFailed);
+    }
+    let target = run.record.as_ref().ok_or(Error::IntegrityFailed)?;
+    let head = proof::head(&tx, key, &run.manifest.key(), b)?.ok_or(Error::IntegrityFailed)?;
+    if head.command_id != target.command()
+        || head.projection != serde_json::to_value(target)?
+        || proof::boundary(&tx, key, run.manifest.project, run.manifest.run, b)? != run.manifest
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let done = advance(&tx, key, &run.manifest, target, &mut cold, b)?;
+    b.add(0)?;
+    tx.commit()?;
+    if proof::stamp(c)? != run.stamp {
+        return Err(Error::IntegrityFailed);
+    }
+    if done {
+        // Read-only recovery reached the exact retained head. The next normal
+        // step can create a new census publication after its usual current
+        // boundary check; it never replays an old page or request submission.
+        let record = run.record.clone().ok_or(Error::IntegrityFailed)?;
+        run.progress.phase = ArchiveSourceCensusPhase::Revalidating;
+        run.accept(record);
+    } else {
+        run.cold = Some(cold);
+        run.progress.phase = ArchiveSourceCensusPhase::Revalidating;
+    }
+    Ok(run.view(true))
+}
+fn advance(
+    c: &Connection,
+    key: &[u8; 32],
+    manifest: &Manifest,
+    target: &Record,
+    cold: &mut Cold,
+    b: &mut proof::Budget,
+) -> Result<bool> {
+    if cold.previous.is_none() {
+        let first = at_revision(c, key, &manifest.key(), 1, b)?;
+        if first.manifest != *manifest {
+            return Err(Error::IntegrityFailed);
+        }
+        cold.previous = Some(first);
+        return completed(cold, target);
+    }
+    let previous = cold.previous.as_ref().ok_or(Error::IntegrityFailed)?;
+    if previous.revision >= target.revision {
+        return Err(Error::IntegrityFailed);
+    }
+    if cold.selected.is_none() {
+        let selected = at_revision(
+            c,
+            key,
+            &manifest.key(),
+            previous
+                .revision
+                .checked_add(1)
+                .ok_or(Error::InvalidInput)?,
+            b,
+        )?;
+        if selected.manifest != *manifest
+            || selected.previous_command.as_ref() != Some(&previous.command())
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        cold.selected = Some(selected);
+        return Ok(false);
+    }
+    let selected = cold.selected.as_ref().ok_or(Error::IntegrityFailed)?;
+    let mut cursor = previous.cursor.clone();
+    let (namespace, revision) = cursor.next(manifest).ok_or(Error::IntegrityFailed)?;
+    let receipt = proof::source(c, key, manifest, namespace, revision, b)?;
+    if let Some(source) = &cold.source {
+        if source.receipt != receipt {
+            return Err(Error::IntegrityFailed);
+        }
+    } else {
+        cold.source = Some(source::CachedSource::new(receipt));
+    }
+    let source = cold.source.as_mut().ok_or(Error::IntegrityFailed)?;
+    if !source.ready() {
+        source.load(c, b)?;
+        return Ok(false);
+    }
+    let page = if cursor.verifying_source {
+        if !source.verify_slice(c, b)? {
+            return Ok(false);
+        }
+        cursor.observed_sources = cursor
+            .observed_sources
+            .checked_add(1)
+            .ok_or(Error::InvalidInput)?;
+        cursor.source_chain = pages::digest(&(
+            "ordinary-archive-source-observation-v1",
+            &cursor.source_chain,
+            &source.receipt,
+        ))?;
+        match namespace {
+            SourceNamespace::Journal => cursor.journal_after = revision,
+            SourceNamespace::OutboxStages => cursor.outbox_after = revision,
+        }
+        cursor.ordinal = 0;
+        cursor.verifying_source = false;
+        if cursor.next(manifest).is_none()
+            && (cursor.observed_sources != manifest.source_count
+                || cursor.source_chain != manifest.source_chain)
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        None
+    } else {
+        let page = source.page(manifest, &cursor, b)?;
+        cursor.ordinal = page.first + page.facts.len() as u64;
+        cursor.verifying_source = cursor.ordinal == page.total_items;
+        cursor.page_count = cursor
+            .page_count
+            .checked_add(1)
+            .ok_or(Error::InvalidInput)?;
+        cursor.item_count = cursor
+            .item_count
+            .checked_add(page.facts.len() as u64)
+            .ok_or(Error::InvalidInput)?;
+        cursor.last_page = Some(page.digest()?);
+        Some(page)
+    };
+    let mut expected = previous.clone();
+    expected.revision = previous
+        .revision
+        .checked_add(1)
+        .ok_or(Error::InvalidInput)?;
+    expected.publication = selected.publication;
+    expected.previous_command = Some(previous.command());
+    expected.cursor = cursor;
+    expected.page = page;
+    if expected != *selected {
+        return Err(Error::IntegrityFailed);
+    }
+    // Recheck the retained page recipe after all source slices, before it may
+    // count toward recovery. Earlier cached source bytes never become a grant.
+    Recipe::new(selected.clone())?.authenticate(c, key, &mut |n| b.add(n))?;
+    if selected.cursor.ordinal == 0 {
+        cold.source = None;
+    }
+    cold.previous = cold.selected.take();
+    completed(cold, target)
+}
+fn completed(cold: &Cold, target: &Record) -> Result<bool> {
+    let previous = cold.previous.as_ref().ok_or(Error::IntegrityFailed)?;
+    if previous.revision == target.revision {
+        if previous != target {
+            return Err(Error::IntegrityFailed);
+        }
+        return Ok(true);
+    }
+    Ok(false)
+}

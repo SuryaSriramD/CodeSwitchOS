@@ -507,3 +507,76 @@ fn same_original_driver_collects_projection_resources_and_search_without_releasi
     assert_eq!(cold.request_relation_nodes, 1);
     assert_eq!(cold.request_relation_leaves, 0);
 }
+
+#[test]
+fn actual_cold_driver_revalidates_original_pages_before_continuing_and_retains_its_native_fence() {
+    let s = Setup::new();
+    let old_ledger = NativeActivity::new();
+    let mut original =
+        OriginBackfillDriver::open_source_pages(&s.backend, &old_ledger, s.project).unwrap();
+    for _ in 0..12 {
+        if original.source_progress().unwrap().phase
+            == ArchiveSourceCensusPhase::SourceFactsCollected
+        {
+            break;
+        }
+        original.step_source_pages().unwrap();
+    }
+    let saved = original.source_progress().unwrap();
+    assert_eq!(saved.phase, ArchiveSourceCensusPhase::SourceFactsCollected);
+    drop(original);
+    assert!(OriginBackfillDriver::reopen_source_pages(
+        &s.backend,
+        &old_ledger,
+        s.project,
+        saved.epoch,
+        saved.run_id
+    )
+    .is_err());
+    // A replacement application ledger supplies new native custody. The saved
+    // census run selects history only and must revalidate before continuation.
+    let ledger = NativeActivity::new();
+    let mut recovered = OriginBackfillDriver::reopen_source_pages(
+        &s.backend,
+        &ledger,
+        s.project,
+        saved.epoch,
+        saved.run_id,
+    )
+    .unwrap();
+    let weak = Arc::downgrade(&recovered.native);
+    assert_eq!(
+        recovered.source_progress().unwrap().phase,
+        ArchiveSourceCensusPhase::Revalidating
+    );
+    let key = format!(
+        "ordinary.archive.v1.census-run.{}.{}",
+        saved.epoch, saved.run_id
+    );
+    let before = s.store.load_projection(&key).unwrap();
+    for _ in 0..24 {
+        if recovered.source_progress().unwrap().phase != ArchiveSourceCensusPhase::Revalidating {
+            break;
+        }
+        assert!(recovered.step_source_pages().unwrap().recovered);
+        assert_eq!(s.store.load_projection(&key).unwrap(), before);
+    }
+    let validated = recovered.source_progress().unwrap();
+    assert_eq!(validated, saved);
+    recovered.step_source_pages().unwrap();
+    let next = recovered.source_progress().unwrap();
+    assert_eq!(next.run_id, saved.run_id);
+    assert_eq!(next.revision, saved.revision + 1);
+    assert_eq!(next.phase, ArchiveSourceCensusPhase::CollectingOriginals);
+    drop(recovered);
+    assert!(weak.upgrade().unwrap().lock().unwrap().is_some());
+    let collection = ledger.collect().unwrap();
+    assert!(collection
+        .observe()
+        .unwrap()
+        .entries()
+        .iter()
+        .any(|entry| entry.family == Family::ArchiveBackfill
+            && entry.state == State::LostRecoveryRequired));
+    assert!(!collection.observe().unwrap().missing_coverage().is_empty());
+}
