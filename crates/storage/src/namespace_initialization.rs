@@ -588,9 +588,10 @@ impl Store {
             tx.commit()?;
             return Ok(None);
         }
-        execution_receipts::charge_inventoried_fixed(&tx, &selected, &command, &mut |n| {
-            b.charge(n)
-        })?;
+        // This is original-only recovery, including after a later primary.
+        // The exact primary/companion/private recipe is authenticated below;
+        // byte accounting must not require revision one to remain current.
+        original_companion::charge_original(&tx, &selected, &command, &mut |n| b.charge(n))?;
         let proof = inventory::authenticated_command_projection_in(&tx, &selected, &command)?
             .ok_or(Error::IntegrityFailed)?;
         if proof.result.revision != 1 || proof.ownership != selection.attribution().ownership {
