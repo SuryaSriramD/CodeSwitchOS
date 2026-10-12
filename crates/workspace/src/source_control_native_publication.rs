@@ -135,6 +135,59 @@ impl NativePublicationCapture {
     }
 }
 impl NativeGitRead {
+    /// Bounded immutable baseline for a new local issue task. Only a clean,
+    /// committed source is supported; no executable, hook, filter or credential
+    /// helper is reached. The returned bytes confer no copy/writer authority.
+    pub fn capture_clean_agent_baseline(
+        &self,
+        repository: &GitRepository,
+    ) -> ScmResult<crate::agent_copy::AgentBaseline> {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        let repo = metadata::repository(repository)?;
+        metadata::preflight(&repo, repository, deadline)?;
+        let head = repo.head().map_err(git)?.target().ok_or_else(unsupported)?;
+        let mut budget = ObjectBudget {
+            deadline,
+            bytes: 0,
+            entries: 0,
+            trees: 0,
+        };
+        budget.header(&repo, head, git2::ObjectType::Commit, MAX_TREE_OBJECT)?;
+        let commit = repo.find_commit(head).map_err(git)?;
+        preflight_tree(&repo, commit.tree_id(), &mut budget)?;
+        let before = self.status(repository)?;
+        if before.head.as_deref() != Some(head.to_string().as_str()) || !before.entries.is_empty() {
+            return Err(ScmError::Changed);
+        }
+        check_deadline(deadline)?;
+        let snapshot = crate::capture(
+            repository.root(),
+            &[],
+            crate::SnapshotLimits {
+                max_file_bytes: MAX_BLOB_OBJECT as u64,
+                max_total_bytes: MAX_OBJECT_BYTES as u64,
+                max_files: MAX_TREE_ENTRIES,
+            },
+        )
+        .map_err(|_| unsupported())?;
+        if snapshot.source_head() != Some(head.to_string().as_str())
+            || self.status(repository)? != before
+            || metadata::open(repository.root())?.id != repository.id
+            || !snapshot
+                .verify_source()
+                .map_err(|_| unsupported())?
+                .is_clean()
+        {
+            return Err(ScmError::Changed);
+        }
+        check_deadline(deadline)?;
+        Ok(crate::agent_copy::AgentBaseline::native_clean(
+            snapshot,
+            before.state_token,
+            repository.id().into(),
+        ))
+    }
+
     pub fn capture_publication(
         &self,
         repository: &GitRepository,
@@ -408,6 +461,41 @@ mod tests {
             .unwrap()
             .to_string()
     }
+    #[test]
+    fn clean_issue_baseline_is_process_free_and_refuses_dirty_or_oversized_sources() {
+        let directory = tempfile::tempdir().unwrap();
+        let repo = git2::Repository::init(directory.path()).unwrap();
+        commit(&repo, directory.path(), "original\n");
+        let repository = NativeGitRead.open(directory.path()).unwrap();
+        let index = std::fs::read(repo.path().join("index")).unwrap();
+        let head = std::fs::read(repo.path().join("HEAD")).unwrap();
+        let launches = GitLaunchObservation::begin();
+        let baseline = NativeGitRead
+            .capture_clean_agent_baseline(&repository)
+            .unwrap();
+        assert_eq!(
+            baseline.snapshot().read_captured_file("file.txt"),
+            Some(b"original\n".as_slice())
+        );
+        baseline.verify_source().unwrap();
+        let restored: crate::agent_copy::AgentBaseline =
+            serde_json::from_slice(&serde_json::to_vec(&baseline).unwrap()).unwrap();
+        restored.verify_source().unwrap();
+        assert_eq!(std::fs::read(repo.path().join("index")).unwrap(), index);
+        assert_eq!(std::fs::read(repo.path().join("HEAD")).unwrap(), head);
+        std::fs::write(directory.path().join("file.txt"), "dirty").unwrap();
+        assert!(baseline.verify_source().is_err());
+        assert!(NativeGitRead
+            .capture_clean_agent_baseline(&repository)
+            .is_err());
+        commit(&repo, directory.path(), vec![b'x'; MAX_BLOB_OBJECT + 1]);
+        assert!(matches!(
+            NativeGitRead.capture_clean_agent_baseline(&repository),
+            Err(ScmError::OutputLimit)
+        ));
+        assert!(launches.finish().is_some());
+    }
+
     #[test]
     fn exact_commit_tree_diff_and_original_repository_are_revalidated_without_git_processes() {
         let directory = tempfile::tempdir().unwrap();
