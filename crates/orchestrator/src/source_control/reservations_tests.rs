@@ -119,7 +119,9 @@ impl Fixture {
         let update = ProjectionUpdate {
             key: execution::KEY.into(),
             expected_revision: revision,
-            value: serde_json::json!({"snapshot": snapshot, "digest": "fixture-native-metadata"}),
+            // Preserve the real stored field shape; this digest labels the
+            // disposable metadata recipe and never proves a process outcome.
+            value: serde_json::json!({"snapshot": snapshot, "digest": request_digest(&record.request).unwrap()}),
         };
         let gate = self.store.dispatch_guard().unwrap();
         if record.owner.is_some() {
@@ -395,4 +397,20 @@ fn changed_event_schema_is_not_reinterpreted_as_the_original_native_format() {
     f.corrupt("PRAGMA ignore_check_constraints=ON; UPDATE events SET schema_version=2 WHERE kind='sourceControlOperation'; PRAGMA ignore_check_constraints=OFF;");
     assert!(f.states().is_err());
     assert!(f.reopen().states().is_err());
+}
+
+#[test]
+fn malformed_retained_execution_digest_is_not_a_valid_scm_observation() {
+    let f = Fixture::new();
+    f.original();
+    assert_eq!(f.states().unwrap()[0].state, ScmReservationState::Held);
+    let mut projection = f.store.load_projection(execution::KEY).unwrap().unwrap();
+    projection.value["digest"] = serde_json::json!("fixture-native-metadata");
+    f.db()
+        .execute(
+            "UPDATE projections SET value_json=?1 WHERE projection_key=?2",
+            rusqlite::params![projection.value.to_string(), execution::KEY],
+        )
+        .unwrap();
+    assert!(f.states().is_err());
 }
