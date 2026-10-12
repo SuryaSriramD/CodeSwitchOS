@@ -4,6 +4,12 @@ export interface GithubPublicationSelection {
   project: string; projectRevision: number; issueAction: string; workingCopyId: string;
   baseCommit: string; baseBranch: string; title: string; body: string;
 }
+export interface PublicationGitIdentity { name: string; email: string; timestamp: number; offsetMinutes: number; }
+export interface PublicationGitDataManifest {
+  format: 1; digest: string; baseCommit: string;
+  commits: { oid: string; tree: string; parents: string[]; author: PublicationGitIdentity; committer: PublicationGitIdentity; message: string }[];
+  blobCount: number; treeCount: number; objectBytes: number;
+}
 export interface GithubPublicationPreview {
   original: string; project: string; issueAction: string; issueNumber: number; issueEvidenceDigest: string;
   owner: string; repository: string; workingCopy: WorkingCopyBinding;
@@ -13,6 +19,7 @@ export interface GithubPublicationPreview {
     patch: string; patchDigest: string;
   };
   baseBranch: string; headBranch: string; title: string; body: string; contentDigest: string;
+  gitData?: PublicationGitDataManifest;
 }
 export interface GithubPublicationApi {
   prepare(selection: GithubPublicationSelection): Promise<ExternalHistoryReadView>;

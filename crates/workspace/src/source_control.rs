@@ -26,7 +26,9 @@ mod native_read;
 mod parse;
 pub use launch_observation::{GitLaunchObservation, NoGitLaunches};
 pub use native_read::{
-    NativeGitRead, NativePublicationCapture, PublicationFile, PublicationSnapshot,
+    NativeGitRead, NativePublicationCapture, NativePublicationGitData, PublicationFile,
+    PublicationGitCommit, PublicationGitDataManifest, PublicationGitIdentity, PublicationGitObject,
+    PublicationGitTreeEntry, PublicationSnapshot,
 };
 #[path = "source_control_process.rs"]
 mod process;

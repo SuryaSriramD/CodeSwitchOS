@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import type { GithubPublicationPreview, GithubPublicationSelection, ExternalHistoryReadView } from "@codeswitchos/shared";
-import { createGithubPublicationApi } from "./github-publication-api";
+import { createGithubPublicationApi, parsePublicationPreview } from "./github-publication-api";
 import { createExternalHistoryApi } from "./external-history-api";
 import { publicationOwner } from "./github-publication-owner";
 import { createDemoApi } from "./demo";
@@ -54,5 +54,26 @@ describe("original local publication workflow", () => {
     const api = native(); vi.mocked(api.githubPublication!.prepare).mockRejectedValue(new Error("lost")); vi.mocked(api.githubPublication!.list).mockResolvedValue([view()]);
     const owner = publicationOwner(api, project); await owner.capture(selected()); await owner.refresh(); await owner.stop(original);
     expect(owner.rows.get(original)?.stopped).toBe(true); expect(api.githubPublication!.capture).not.toHaveBeenCalled(); expect(api.githubPublication!.prepare).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("exact Git object manifest", () => {
+  function withManifest() {
+    const value = preview(); const who = { name: "Actual author", email: "author@example.invalid", timestamp: 1700000000, offsetMinutes: 330 };
+    value.gitData = { format: 1, digest: "a".repeat(64), baseCommit: value.snapshot.baseCommit, commits: [{ oid: value.snapshot.commit, tree: value.snapshot.tree, parents: [value.snapshot.baseCommit], author: who, committer: { ...who, offsetMinutes: -420 }, message: "Exact commit message\n" }], blobCount: 1, treeCount: 1, objectBytes: 512 }; return value;
+  }
+  it("accepts exact captured commit metadata and preserves an omitted legacy manifest", () => {
+    const value = withManifest(); expect(parsePublicationPreview(value, project, original)).toEqual(value);
+    expect(parsePublicationPreview(preview(), project, original)).not.toHaveProperty("gitData");
+  });
+  it("rejects another parent, terminal tree, unknown headers and oversized closure", () => {
+    for (const change of [
+      (v: GithubPublicationPreview) => { v.gitData!.commits[0]!.parents[0] = "e".repeat(40); },
+      (v: GithubPublicationPreview) => { v.gitData!.commits[0]!.tree = "e".repeat(40); },
+      (v: GithubPublicationPreview) => { v.gitData!.commits[0]!.author.offsetMinutes = 1440; },
+      (v: GithubPublicationPreview) => { v.gitData!.objectBytes = 64 * 1024 * 1024 + 1; },
+      (v: GithubPublicationPreview) => { Object.assign(v.gitData!.commits[0]!, { gpgsig: "ignored" }); },
+      (v: GithubPublicationPreview) => { Object.assign(v, { gitData: null }); },
+    ]) { const value = withManifest(); change(value); expect(() => parsePublicationPreview(value, project, original)).toThrow(); }
   });
 });

@@ -91,6 +91,14 @@ fn durable_local_preview_has_exact_issue_and_native_commit_and_cold_read_never_r
     let after = f.count();
     assert!(after > before);
     assert_eq!(preview.issue_number, 42);
+    let manifest = preview.git_data.as_ref().unwrap();
+    assert_eq!(
+        manifest.commits.last().unwrap().oid,
+        preview.snapshot.commit
+    );
+    assert_eq!(manifest.commits.last().unwrap().tree, preview.snapshot.tree);
+    assert_eq!(manifest.base_commit, preview.snapshot.base_commit);
+    assert_eq!(manifest.commits[0].author.email, "fixture@example.invalid");
     assert!(preview.snapshot.patch.contains("+after"));
     assert_eq!(preview.head_branch, format!("codeswitch/{original}"));
     assert!(submission.commit().is_err());
@@ -173,4 +181,28 @@ fn absent_private_original_issue_or_publication_witness_never_returns_saved_prev
         assert!(read(&f.service, &gate, f.selection.project, preview.original).is_err());
         assert_eq!(f.count(), before);
     }
+}
+
+#[test]
+fn legacy_preview_omits_new_manifest_and_retains_original_digest_bytes() {
+    let f = Fixture::new(false);
+    let mut allocation = NativePublicationAllocation::new(f.selection.clone()).unwrap();
+    let original = allocation.original();
+    let mut submission = allocation.prepare(&f.service, &f.core).unwrap();
+    // Reconstruct the pre-manifest fixed record fixture only; no authority.
+    submission.record.preview.git_data = None;
+    submission.record.preview.content_digest = content_digest(&submission.record.preview).unwrap();
+    assert!(serde_json::to_value(&submission.record.preview)
+        .unwrap()
+        .get("gitData")
+        .is_none());
+    let preview = submission.commit().unwrap();
+    drop(submission);
+    let gate = f.service.store.dispatch_guard().unwrap();
+    let exact = read(&f.service, &gate, f.selection.project, original).unwrap();
+    assert_eq!(exact, preview);
+    assert!(serde_json::to_value(exact)
+        .unwrap()
+        .get("gitData")
+        .is_none());
 }

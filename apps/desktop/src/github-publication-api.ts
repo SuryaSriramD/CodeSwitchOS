@@ -18,7 +18,7 @@ function selection(input: GithubPublicationSelection) {
 }
 export function parsePublicationPreview(input: unknown, project: string, original: string): GithubPublicationPreview {
   if (new TextEncoder().encode(JSON.stringify(input)).length > 512 * 1024) throw unavailable();
-  const v = object(input, ["original", "project", "issueAction", "issueNumber", "issueEvidenceDigest", "owner", "repository", "workingCopy", "snapshot", "baseBranch", "headBranch", "title", "body", "contentDigest"]);
+  const v = object(input, ["original", "project", "issueAction", "issueNumber", "issueEvidenceDigest", "owner", "repository", "workingCopy", "snapshot", "baseBranch", "headBranch", "title", "body", "contentDigest", ...(input && typeof input === "object" && Object.hasOwn(input, "gitData") ? ["gitData"] : [])]);
   const w = object(v.workingCopy, ["projectId", "workingCopyId", "rootGeneration"]), s = object(v.snapshot, ["repositoryId", "stateToken", "commit", "tree", "baseCommit", "baseTree", "files", "patch", "patchDigest"]);
   if (v.original !== original || v.project !== project || !uuid(v.original) || !uuid(v.project) || !uuid(v.issueAction) || !Number.isSafeInteger(v.issueNumber) || (v.issueNumber as number) < 1 || (v.issueNumber as number) > 2147483647
     || !hash(v.issueEvidenceDigest) || !text(v.owner, 39) || !text(v.repository, 100) || !hash(v.contentDigest)
@@ -33,8 +33,29 @@ export function parsePublicationPreview(input: unknown, project: string, origina
     return f.path;
   });
   if (new Set(paths).size !== paths.length || paths.some((p, i) => i > 0 && p <= paths[i - 1]!)) throw unavailable();
+  if (Object.hasOwn(v, "gitData")) gitData(v.gitData, s);
   return structuredClone(input) as GithubPublicationPreview;
 }
+function gitData(input: unknown, snapshot: Record<string, unknown>) {
+  const v = object(input, ["format", "digest", "baseCommit", "commits", "blobCount", "treeCount", "objectBytes"]);
+  if (v.format !== 1 || !hash(v.digest) || v.baseCommit !== snapshot.baseCommit || !Array.isArray(v.commits) || v.commits.length < 1 || v.commits.length > 64
+    || !Number.isSafeInteger(v.blobCount) || (v.blobCount as number) < 1 || (v.blobCount as number) > 20000 || !Number.isSafeInteger(v.treeCount) || (v.treeCount as number) < 1 || (v.treeCount as number) > 2048
+    || !Number.isSafeInteger(v.objectBytes) || (v.objectBytes as number) < 1 || (v.objectBytes as number) > 64 * 1024 * 1024) throw unavailable();
+  let parent = snapshot.baseCommit; const seen = new Set<unknown>([parent]);
+  for (const value of v.commits) {
+    const c = object(value, ["oid", "tree", "parents", "author", "committer", "message"]);
+    if (!hash(c.oid, 40) || !hash(c.tree, 40) || seen.has(c.oid) || !Array.isArray(c.parents) || c.parents.length !== 1 || c.parents[0] !== parent || typeof c.message !== "string" || new TextEncoder().encode(c.message).length > 16384 || /[\x00-\x08\x0b-\x1f\x7f]/.test(c.message)) throw unavailable();
+    for (const identity of [c.author, c.committer]) {
+      const who = object(identity, ["name", "email", "timestamp", "offsetMinutes"]);
+      if (!text(who.name, 256) || who.name.trim() !== who.name || /[<>\x00-\x1f\x7f]/.test(who.name) || !text(who.email, 256) || !who.email.includes("@") || /[\s<>\x00-\x1f\x7f]/.test(who.email)
+        || !Number.isSafeInteger(who.timestamp) || (who.timestamp as number) < 0 || (who.timestamp as number) > 253402300799 || !Number.isSafeInteger(who.offsetMinutes) || Math.abs(who.offsetMinutes as number) > 1439) throw unavailable();
+    }
+    parent = c.oid; seen.add(c.oid);
+  }
+  const last = v.commits.at(-1) as Record<string, unknown>;
+  if (last.oid !== snapshot.commit || last.tree !== snapshot.tree) throw unavailable();
+}
+
 function view(input: unknown, original?: string): ExternalHistoryReadView {
   const v = object(input, ["original", "project", "started", "stopped", "returned", "joined"]);
   if (!uuid(v.original) || !uuid(v.project) || (original !== undefined && v.original !== original) || [v.started, v.stopped, v.returned, v.joined].some(v => typeof v !== "boolean") || (v.joined && (!v.started || !v.returned))) throw unavailable();
