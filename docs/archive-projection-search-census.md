@@ -222,3 +222,22 @@ protected inventoried recipes through duplicate reads, reopen and a later core,
 refuse damaged private witness evidence, and verify old un-inventoried recipe
 bytes still recover without becoming inventoried. Application-inventory fixtures
 retain exact partitions while accounting for the newly owned startup original.
+
+
+## Original update and project-metadata graphs (source pending qualification)
+
+The command-surface adapter now consumes closed update and project-metadata
+parents. It authenticates the exact original primary through P/Q/private proof,
+requires canonical publication identity and project attribution, then joins the
+single native binding event to every immutable child recipe and expected body
+reference. Native settlement metadata is shape-checked as historical content; it
+does not become live settlement evidence. The same bounded graph reader serves
+fresh request parents, retaining their additional global-root event and original
+fresh-change validation.
+
+The new real-publication regression covers both families, exact children and
+repeated read budgets, wrong keys, later child-head replacement, removed physical
+content, changed bindings and missing original children. These observations stay
+blocked pending reverse family joins, original update-request and transition
+coverage, physical completeness and the global closure/activation gates. Missing
+parents are not authenticated unused publication identities.

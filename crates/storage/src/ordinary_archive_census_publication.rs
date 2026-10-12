@@ -32,6 +32,14 @@ impl RequestPublication {
         if self.publication != request.identity.request_id
             || self.project != request.identity.project_id
             || request.publication_digest.as_ref() != Some(&self.binding_digest)
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        self.validate_graph()
+    }
+    fn validate_graph(&self) -> Result<()> {
+        if self.publication.is_nil()
+            || self.project.is_nil()
             || !hash(&self.binding_digest)
             || self.event_sequence == 0
             || self.children.is_empty()
@@ -172,8 +180,44 @@ pub(in crate::ordinary_archive) fn request(
         },
         charge,
     )?;
-    let sequence = parent.result.first_sequence.ok_or(Error::IntegrityFailed)?;
-    if sequence == 0 || sequence.checked_add(1) != parent.result.last_sequence {
+    let (joined, changes) = graph(
+        c,
+        key,
+        &GraphSource {
+            name: &name,
+            command,
+            result: &parent.result,
+            publication: request.identity.request_id,
+            project: request.identity.project_id,
+            originating_request: Some(request.identity.request_id),
+            binding_digest: expected_digest,
+            additional_events: 1,
+        },
+        charge,
+    )?;
+    validate_fresh_changes(request, &changes)?;
+    Ok(Some(joined))
+}
+struct GraphSource<'a> {
+    name: &'a str,
+    command: &'a str,
+    result: &'a CommitResult,
+    publication: Uuid,
+    project: Uuid,
+    originating_request: Option<Uuid>,
+    binding_digest: &'a str,
+    additional_events: u64,
+}
+fn graph(
+    c: &Connection,
+    key: &[u8; 32],
+    source: &GraphSource<'_>,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<(RequestPublication, Vec<ArchiveRecordChange>)> {
+    let sequence = source.result.first_sequence.ok_or(Error::IntegrityFailed)?;
+    if sequence == 0
+        || sequence.checked_add(source.additional_events) != source.result.last_sequence
+    {
         return Err(Error::IntegrityFailed);
     }
     charge(512)?;
@@ -210,15 +254,15 @@ pub(in crate::ordinary_archive) fn request(
     )?;
     let binding: PublicationBinding = serde_json::from_str(&payload)?;
     if schema != 1
-        || project != request.identity.project_id.to_string()
+        || project != source.project.to_string()
         || kind != BINDING_EVENT
         || binding.format != INDEXED_RECORD_FORMAT
-        || binding.publication_id != request.identity.request_id
-        || binding.project_id != request.identity.project_id
-        || binding.originating_request_id != Some(request.identity.request_id)
+        || binding.publication_id != source.publication
+        || binding.project_id != source.project
+        || binding.originating_request_id != source.originating_request
         || binding.records.is_empty()
         || binding.records.len() > MAX_PUBLICATION_RECORDS
-        || binding_digest(&binding)? != *expected_digest
+        || binding_digest(&binding)?.as_str() != source.binding_digest
     {
         return Err(Error::IntegrityFailed);
     }
@@ -276,9 +320,8 @@ pub(in crate::ordinary_archive) fn request(
             changes.push(typed);
         }
     }
-    validate_fresh_changes(request, &changes)?;
     validate_live_domain_sources(&changes)?;
-    original_companion::charge_original(c, &name, command, charge)?;
+    original_companion::charge_original(c, source.name, source.command, charge)?;
     let event_attribution =
         inventory::retained_attribution_in(c, InventoryRecordKind::Event, &sequence.to_string())?;
     if event_attribution
@@ -292,13 +335,13 @@ pub(in crate::ordinary_archive) fn request(
     let joined = RequestPublication {
         publication: binding.publication_id,
         project: binding.project_id,
-        binding_digest: expected_digest.clone(),
+        binding_digest: source.binding_digest.to_owned(),
         event_sequence: sequence,
         children,
     };
-    joined.validate(request)?;
+    joined.validate_graph()?;
     charge(0)?;
-    Ok(Some(joined))
+    Ok((joined, changes))
 }
 
 /// One selected native child joined back to its request parent and authenticated
@@ -417,4 +460,157 @@ pub(in crate::ordinary_archive) fn request_child(
     result.validate()?;
     charge(0)?;
     Ok(Some(result))
+}
+
+/// Original update/metadata parent and child graph only. Update-origin global
+/// request joins, historical transition rules and physical bodies remain gates.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(in crate::ordinary_archive) struct OtherPublication {
+    kind: OtherKind,
+    inputs_digest: String,
+    graph: RequestPublication,
+}
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+enum OtherKind {
+    Update {
+        originating_request: Uuid,
+        native_settlement: bool,
+    },
+    ProjectMetadata,
+}
+impl OtherPublication {
+    pub(in crate::ordinary_archive) fn validate(&self) -> Result<()> {
+        self.graph.validate_graph()?;
+        if !hash(&self.inputs_digest)
+            || matches!(self.kind, OtherKind::Update { originating_request, .. } if originating_request.is_nil())
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        Ok(())
+    }
+}
+pub(in crate::ordinary_archive) fn other_parent(
+    c: &Connection,
+    key: &[u8; 32],
+    selected: &commit_engine::execution_receipts::census_range::surfaces::AdapterOriginal,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<OtherPublication> {
+    if selected.projection_json.len() > METADATA_BYTES {
+        return Err(Error::InvalidInput);
+    }
+    charge(
+        selected
+            .projection_json
+            .len()
+            .checked_mul(3)
+            .ok_or(Error::InvalidInput)?,
+    )?;
+    let value: Value = serde_json::from_str(&selected.projection_json)?;
+    let (kind, publication, project, expected, inputs, origin) = if selected
+        .primary
+        .starts_with(&format!("{NAMESPACE}publication."))
+    {
+        let update: UpdateRecord = serde_json::from_value(value.clone())?;
+        if update.format != INDEXED_RECORD_FORMAT
+            || selected.primary != publication_key(update.publication_id)
+            || update.originating_request_id.is_nil()
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        if let Some(native) = &update.native_settlement {
+            native.validate(&update)?;
+        }
+        (
+            OtherKind::Update {
+                originating_request: update.originating_request_id,
+                native_settlement: update.native_settlement.is_some(),
+            },
+            update.publication_id,
+            update.project_id,
+            update.binding_digest,
+            update.inputs_digest,
+            Some(update.originating_request_id),
+        )
+    } else if selected
+        .primary
+        .starts_with(&format!("{NAMESPACE}metadata."))
+    {
+        let metadata: project_metadata::ProjectMetadataRecord =
+            serde_json::from_value(value.clone())?;
+        if metadata.format != INDEXED_RECORD_FORMAT
+            || selected.primary != project_metadata::key(metadata.publication_id)
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        (
+            OtherKind::ProjectMetadata,
+            metadata.publication_id,
+            metadata.project_id,
+            metadata.binding_digest,
+            metadata.inputs_digest,
+            None,
+        )
+    } else {
+        return Err(Error::InvalidInput);
+    };
+    if publication.is_nil()
+        || project.is_nil()
+        || !hash(&expected)
+        || !hash(&inputs)
+        || selected.command != selected.primary
+        || selected.result.revision != 1
+        || selected.result.duplicate
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    original_companion::charge_original(c, &selected.primary, &selected.command, charge)?;
+    let parent = inventory::authenticated_command_projection_bounded_in(
+        c,
+        &selected.primary,
+        &selected.command,
+        METADATA_BYTES,
+    )?
+    .ok_or(Error::IntegrityFailed)?;
+    if parent.projection != value
+        || parent.result != selected.result
+        || parent.ownership != protected(project).ownership
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    original_companion::authenticate_primary(
+        c,
+        key,
+        &selected.primary,
+        &selected.command,
+        &Projection {
+            revision: 1,
+            value: parent.projection,
+        },
+        charge,
+    )?;
+    let (graph, _) = graph(
+        c,
+        key,
+        &GraphSource {
+            name: &selected.primary,
+            command: &selected.command,
+            result: &parent.result,
+            publication,
+            project,
+            originating_request: origin,
+            binding_digest: &expected,
+            additional_events: 0,
+        },
+        charge,
+    )?;
+    let result = OtherPublication {
+        kind,
+        inputs_digest: inputs,
+        graph,
+    };
+    result.validate()?;
+    charge(0)?;
+    Ok(result)
 }

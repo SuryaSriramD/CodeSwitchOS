@@ -1720,3 +1720,152 @@ fn archive_batch_budget_counts_every_child_footprint_at_dependency_boundary() {
         Err(Error::InvalidInput)
     ));
 }
+
+#[test]
+fn census_update_and_metadata_parents_authenticate_original_children_after_head_and_body_loss() {
+    use crate::commit_engine::execution_receipts::census_range::surfaces::AdapterOriginal;
+    for metadata in [false, true] {
+        let f = Fixture::new(true);
+        let id = Uuid::new_v4();
+        let name = if metadata {
+            let mut changes = f.changes.clone();
+            changes.retain(|v| !matches!(v, ArchiveRecordChange::Turn { .. }));
+            for change in &mut changes {
+                match change {
+                    ArchiveRecordChange::Conversation { record, .. } => {
+                        record.last_turn_ordinal = 0;
+                        record.first_turn = None;
+                    }
+                    ArchiveRecordChange::ActiveTurn { record, .. } => record.identity = None,
+                    _ => unreachable!(),
+                }
+            }
+            let gate = f.store.dispatch_guard().unwrap();
+            f.store
+                .publish_archive_project_metadata(
+                    &gate,
+                    &f.blobs,
+                    id,
+                    f.spec.project_id,
+                    &changes,
+                    &[],
+                )
+                .unwrap();
+            project_metadata::key(id)
+        } else {
+            f.publish().unwrap();
+            f.update(id, &[f.update_turn()]).unwrap();
+            publication_key(id)
+        };
+        let parent = f
+            .store
+            .authenticated_command_projection(&name, &name)
+            .unwrap()
+            .unwrap();
+        let source = AdapterOriginal {
+            primary: name.clone(),
+            command: name.clone(),
+            projection_json: serde_json::to_string(&parent.projection).unwrap(),
+            result: parent.result,
+            concerns_archive: true,
+        };
+        let original = f
+            .store
+            .load_command_evidence(&name, &name)
+            .unwrap()
+            .unwrap();
+        let binding: PublicationBinding =
+            serde_json::from_value(original.events[0].payload.clone()).unwrap();
+        let mut bytes = 0usize;
+        let joined = {
+            let c = f.store.lock().unwrap();
+            let before = c.total_changes();
+            let joined = census::other_parent(&c, &KEY, &source, &mut |n| {
+                bytes += n;
+                Ok(())
+            })
+            .unwrap();
+            joined.validate().unwrap();
+            let value = serde_json::to_value(&joined).unwrap();
+            assert_eq!(value["graph"]["publication"], id.to_string());
+            assert_eq!(
+                value["graph"]["children"].as_array().unwrap().len(),
+                binding.records.len()
+            );
+            let mut remaining = bytes;
+            let mut charge = |n| {
+                remaining = remaining.checked_sub(n).ok_or(Error::InvalidInput)?;
+                Ok(())
+            };
+            assert_eq!(
+                census::other_parent(&c, &KEY, &source, &mut charge).unwrap(),
+                joined
+            );
+            assert!(census::other_parent(&c, &KEY, &source, &mut charge).is_err());
+            assert!(census::other_parent(&c, &[117; 32], &source, &mut |_| Ok(())).is_err());
+            assert_eq!(before, c.total_changes());
+            joined
+        };
+        // Updating the current head cannot replace or erase this exact history.
+        let child = &binding.records[0];
+        f.store
+            .commit_with_inventory(
+                &child.key,
+                child.expected_revision + 1,
+                "later-publication-child-head",
+                &json!({"later":true}),
+                &[],
+                &[],
+                &[],
+                &CommitInventory {
+                    primary: child.attribution.clone(),
+                    command: child.attribution.clone(),
+                    companions: Default::default(),
+                    events: vec![],
+                },
+            )
+            .unwrap();
+        for bound in &binding.records {
+            if let Some(value) = bound.projection.get("body") {
+                if !value.is_null() {
+                    let body: BlobRef = serde_json::from_value(value.clone()).unwrap();
+                    let path = f
+                        .dir
+                        .path()
+                        .join("blobs")
+                        .join(format!("{}.blob", body.hash));
+                    if path.exists() {
+                        std::fs::remove_file(path).unwrap();
+                    }
+                    assert!(f.blobs.get(&body).is_err());
+                }
+            }
+        }
+        let c = f.store.lock().unwrap();
+        assert_eq!(
+            census::other_parent(&c, &KEY, &source, &mut |_| Ok(())).unwrap(),
+            joined
+        );
+        let mut changed = AdapterOriginal {
+            primary: source.primary.clone(),
+            command: source.command.clone(),
+            projection_json: source.projection_json.clone(),
+            result: source.result.clone(),
+            concerns_archive: true,
+        };
+        let mut value: Value = serde_json::from_str(&changed.projection_json).unwrap();
+        value["bindingDigest"] = json!("f".repeat(64));
+        changed.projection_json = serde_json::to_string(&value).unwrap();
+        assert!(census::other_parent(&c, &KEY, &changed, &mut |_| Ok(())).is_err());
+        c.pragma_update(None, "foreign_keys", false).unwrap();
+        assert_eq!(
+            c.execute(
+                "DELETE FROM commands WHERE command_id=?1",
+                [&child.command_id]
+            )
+            .unwrap(),
+            1
+        );
+        assert!(census::other_parent(&c, &KEY, &source, &mut |_| Ok(())).is_err());
+    }
+}
