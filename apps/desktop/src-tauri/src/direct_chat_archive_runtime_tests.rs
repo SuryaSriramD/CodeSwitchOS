@@ -70,7 +70,7 @@ fn count(f: &Fixture) -> (u64, u64) {
             .workspace_root
             .parent()
             .unwrap()
-            .join("state.db"),
+            .join("projects.db"),
     )
     .unwrap();
     c.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
@@ -116,7 +116,7 @@ fn prepare_child(
 }
 #[test]
 fn terminal_original_update_commits_exact_records_without_releasing_send_or_active() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let mut pending = f.chat.pending_publications.lock().unwrap();
     let (mut runtime, key, id) = begin(&f, &mut pending);
     runtime
@@ -157,7 +157,7 @@ fn terminal_original_update_commits_exact_records_without_releasing_send_or_acti
 }
 #[test]
 fn committed_child_lost_reply_recovers_receipt_without_repeating_evidence_or_new_change() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let mut pending = f.chat.pending_publications.lock().unwrap();
     let (mut runtime, key, id) = begin(&f, &mut pending);
     let child = prepare_child(&runtime, &mut pending, key, &id);
@@ -187,7 +187,7 @@ fn committed_child_lost_reply_recovers_receipt_without_repeating_evidence_or_new
 }
 #[test]
 fn failed_evidence_keeps_exact_child_and_recovers_before_new_update() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let mut pending = f.chat.pending_publications.lock().unwrap();
     let (mut runtime, key, id) = begin(&f, &mut pending);
     let before = count(&f);
@@ -223,7 +223,7 @@ fn failed_evidence_keeps_exact_child_and_recovers_before_new_update() {
 }
 #[test]
 fn disconnect_and_closing_allow_original_bookkeeping_but_never_reenable_send() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     // Enroll through the actual saved-connection command before preparation;
     // disconnect must revoke the same retained observation, not an absent row.
     let observation = codeswitch_providers::ConnectionObservation {
@@ -295,7 +295,7 @@ fn disconnect_and_closing_allow_original_bookkeeping_but_never_reenable_send() {
 #[test]
 fn revoked_core_or_lifecycle_refuses_original_update_before_closure_or_effect() {
     for lifecycle in [false, true] {
-        let f = Fixture::new();
+        let f = Fixture::with_provider_current();
         let mut pending = f.chat.pending_publications.lock().unwrap();
         let (mut runtime, key, id) = begin(&f, &mut pending);
         if lifecycle {
@@ -320,7 +320,7 @@ fn revoked_core_or_lifecycle_refuses_original_update_before_closure_or_effect() 
 }
 #[test]
 fn missing_committed_body_retains_child_and_never_replaces_original_cache_or_owner() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let mut pending = f.chat.pending_publications.lock().unwrap();
     let (mut runtime, key, id) = begin(&f, &mut pending);
     let child = prepare_child(&runtime, &mut pending, key, &id);
@@ -368,7 +368,7 @@ fn missing_committed_body_retains_child_and_never_replaces_original_cache_or_own
 }
 #[test]
 fn changed_authenticated_baseline_rejects_stale_cache_without_preparing_a_child() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let mut pending = f.chat.pending_publications.lock().unwrap();
     let (mut runtime, key, id) = begin(&f, &mut pending);
     let current = entry(&runtime, &id);
@@ -407,7 +407,7 @@ fn changed_authenticated_baseline_rejects_stale_cache_without_preparing_a_child(
 }
 #[test]
 fn restarted_pending_ledger_cannot_adopt_attached_original_or_its_child() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let mut pending = f.chat.pending_publications.lock().unwrap();
     let (mut runtime, key, id) = begin(&f, &mut pending);
     prepare_child(&runtime, &mut pending, key, &id);
@@ -427,7 +427,7 @@ fn restarted_pending_ledger_cannot_adopt_attached_original_or_its_child() {
 }
 #[test]
 fn actual_chat_update_route_requires_live_attachment_and_leaves_legacy_journal_untouched() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let (runtime, key, id) = {
         let mut pending = f.chat.pending_publications.lock().unwrap();
         begin(&f, &mut pending)
@@ -463,7 +463,7 @@ fn actual_chat_update_route_requires_live_attachment_and_leaves_legacy_journal_u
 
 #[test]
 fn oversized_child_refuses_before_evidence_or_publication_and_keeps_original_slot() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let mut pending = f.chat.pending_publications.lock().unwrap();
     let (mut runtime, key, id) = begin(&f, &mut pending);
     let before = count(&f);
@@ -487,7 +487,7 @@ fn oversized_child_refuses_before_evidence_or_publication_and_keeps_original_slo
 
 #[test]
 fn atomic_cache_capacity_failure_retains_committed_child_and_prior_pinned_entry() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let mut pending = f.chat.pending_publications.lock().unwrap();
     let (mut runtime, key, id) = begin(&f, &mut pending);
     let scope = WorkingScope {
@@ -541,7 +541,7 @@ fn atomic_cache_capacity_failure_retains_committed_child_and_prior_pinned_entry(
 
 #[test]
 fn retained_send_provenance_precedes_inner_metadata_without_legacy_reconstruction() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let mut pending = f.chat.pending_publications.lock().unwrap();
     let (mut runtime, key, id) = begin(&f, &mut pending);
     runtime

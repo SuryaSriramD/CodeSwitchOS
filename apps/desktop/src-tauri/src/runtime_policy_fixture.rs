@@ -64,3 +64,83 @@ pub(crate) fn coordinator(store: Store) -> CoordinatorService {
     install(&service, 1, true);
     service
 }
+
+pub(crate) struct ProviderCurrentFixture {
+    pub(crate) service: std::sync::Arc<CoordinatorService>,
+    pub(crate) session: std::sync::Arc<codeswitch_orchestrator::execution::CoreSession>,
+    pub(crate) blobs: std::sync::Arc<codeswitch_storage::BlobStore>,
+    pub(crate) workspace_root: std::path::PathBuf,
+    pub(crate) _application_lock: crate::application_lock::ApplicationLockLease,
+}
+
+/// Real provider metadata initialization on a fresh private application base.
+/// Only policy signing is synthetic; no provider/runtime qualification is made.
+pub(crate) fn provider_current_backend(
+    root: &std::path::Path,
+    key: &[u8; 32],
+) -> ProviderCurrentFixture {
+    use crate::application_lock::ApplicationLockLease;
+    use codeswitch_storage::{BlobStore, RetainedApplicationLock};
+    use std::{os::unix::fs::PermissionsExt, sync::Arc};
+    let root = root.canonicalize().unwrap();
+    assert_eq!(
+        std::fs::metadata(&root).unwrap().permissions().mode() & 0o777,
+        0o700
+    );
+    let owner = RetainedApplicationLock::acquire(&root).unwrap();
+    let locks = ApplicationLockLease::Retained {
+        selected: None,
+        base: owner.lease().unwrap(),
+    };
+    let store = Store::open(root.join("projects.db"), key).unwrap();
+    let blobs = Arc::new(BlobStore::open(root.join("blobs"), key).unwrap());
+    let startup = crate::startup::provider_fixture_control();
+    let creation = startup
+        .retain_release_cohort_and_prepare_provider(&store, &locks, &blobs)
+        .unwrap();
+    let original = creation.original_request_id();
+    // Keep creation/cohort/Core/provider ordering identical to actual startup.
+    // Installing the signed fixture policy before this point would consume the
+    // fresh creation cut rather than exercise the genuine fixed initializer.
+    let service = Arc::new(CoordinatorService::with_runtime_policy_trust(
+        store,
+        NativePolicyTrust::pinned(KEYS),
+    ));
+    let session = Arc::new(service.begin_execution_lifecycle().unwrap());
+    startup.initialize_provider_connections(&service, &session, &locks, Some(creation));
+    let current = service
+        .inspect_current_provider_connections(&session)
+        .unwrap();
+    assert_eq!(current.revision, 1);
+    assert!(current.connections.is_empty());
+    assert_eq!(
+        service
+            .read_original_provider_connection_initialization(&session, original)
+            .unwrap(),
+        Some(current)
+    );
+    install(&service, 1, true);
+    crate::startup::initialize_admission_fixture(&service, &session);
+    ProviderCurrentFixture {
+        service,
+        session,
+        blobs,
+        workspace_root: root.join("workspaces"),
+        _application_lock: locks,
+    }
+}
+
+/// Setup-only recollection after a second actual Store writes archive fixtures.
+/// This performs the real bounded native namespace scans; it creates no grants.
+pub(crate) fn warm_provider_current(
+    service: &CoordinatorService,
+    session: &codeswitch_orchestrator::execution::CoreSession,
+    locks: &crate::application_lock::ApplicationLockLease,
+) {
+    let startup = crate::startup::provider_fixture_control();
+    startup.initialize_provider_connections(service, session, locks, None);
+    service
+        .inspect_current_provider_connections(session)
+        .unwrap();
+    crate::startup::initialize_admission_fixture(service, session);
+}
