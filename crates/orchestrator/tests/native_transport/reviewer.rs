@@ -114,8 +114,10 @@ fn restricted_completion_stop_does_not_discard_partial_or_tool_tail() {
         let mut f = fixture(scenario);
         ready(&mut f);
         turn(&mut f);
+        let original = f.transport.binding().clone();
         let mut complete = false;
         let mut bad_tail = false;
+        let mut terminal = false;
         let deadline = Instant::now() + Duration::from_secs(5);
         while !complete {
             for event in tick(&mut f.transport) {
@@ -127,11 +129,21 @@ fn restricted_completion_stop_does_not_discard_partial_or_tool_tail() {
                         ..
                     } | TransportEvent::Fault(_)
                 );
+                if let TransportEvent::Terminal(observed) = event {
+                    assert_eq!(observed.binding.as_ref(), Some(&original));
+                    terminal = true;
+                }
             }
             assert!(Instant::now() < deadline);
         }
-        f.transport.finish_reviewer_output().unwrap();
-        while !bad_tail {
+        if bad_tail {
+            // A co-batched late tool may already have fenced the live protocol.
+            // Do not demand another positive transition from that known failure.
+            let _ = f.transport.cancel();
+        } else {
+            f.transport.finish_reviewer_output().unwrap();
+        }
+        while !bad_tail || !terminal {
             for event in f.transport.poll() {
                 bad_tail |= matches!(
                     &event,
@@ -140,11 +152,16 @@ fn restricted_completion_stop_does_not_discard_partial_or_tool_tail() {
                         ..
                     } | TransportEvent::Fault(_)
                 );
+                if let TransportEvent::Terminal(observed) = event {
+                    assert_eq!(observed.binding.as_ref(), Some(&original));
+                    terminal = true;
+                }
             }
             assert!(
                 Instant::now() < deadline,
-                "completion stop discarded original output tail"
+                "original tail or native terminal was not observed"
             );
         }
+        assert_eq!(f.transport.binding(), &original);
     }
 }
