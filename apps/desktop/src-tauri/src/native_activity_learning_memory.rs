@@ -397,6 +397,15 @@ impl Task {
                 end,
             );
         }
+        let mut context = service
+            .prepare_learning_context_inspection(session, operation.project())
+            .map_err(|e| e.to_string())?;
+        while !context.complete() {
+            self.live(end)?;
+            service
+                .advance_learning_context_inspection(session, &mut context)
+                .map_err(|e| e.to_string())?;
+        }
         let mut inspection = service
             .prepare_learning_memory_inspection(session, operation.scope(), operation.candidate())
             .map_err(|e| e.to_string())?;

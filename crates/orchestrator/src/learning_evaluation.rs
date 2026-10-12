@@ -23,9 +23,12 @@ use std::{
 use uuid::Uuid;
 #[path = "learning_evaluation_context.rs"]
 pub(crate) mod context;
+#[path = "learning_context_current.rs"]
+mod current;
 pub use context::{
     LearningContextItem, LearningContextManifest, LearningContextMode, PreparedLearningContext,
 };
+pub use current::LearningContextInspection;
 
 fn fail(e: impl std::fmt::Display) -> Error {
     Error::Persistence(e.to_string())
