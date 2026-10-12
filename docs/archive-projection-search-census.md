@@ -154,3 +154,35 @@ whose original cannot be proved as a request remain explicit pending relations;
 missing P is never a negative-occupancy or fresh-authority result. Even successful
 reverse request joins stay blocked until other publication families, physical
 reachability and global closure are proved.
+
+
+## Physical observations on authenticated references (source pending qualification)
+
+The real coordinator owner now passes its retained BlobStore into the existing
+projection/resource census stage. Each selected reference is reauthenticated
+against its exact bounded row, protected original P/Q/private footprint and full
+inventory attribution before any blob locator is used. Blob references up to the
+ordinary archive body bound (8 MiB) receive an AES-GCM, length and plaintext-digest
+check with allocation charged before reading. Plaintext is zeroized after the
+check and is never included in a page. Every repeat pays the full read budget.
+
+A page contains at most one resource observation. Missing files, absent BlobStore,
+unsupported larger blobs, non-blob external resources and unproven source relations
+remain separate retained blockers. Corruption, symlinks, wrong encryption domain
+and malformed attribution fail the step. Shared references are inspected without
+claiming exclusive ownership or changing either their resources or owners.
+
+Physical format and counters are additive and omitted from legacy recipes. Exact
+old bytes remain readable, but missing physical format prevents continuing an old
+projection/resource stage as though it had acquired the new coverage. Every new
+page binds its before/after physical counters and observations. Cold inspection
+reports retained observations only and remains Revalidating; historical success
+is not a promise the physical object still exists. The source change adds focused
+wrong-key, corruption, missing-file, symlink, maximum-body/repeated-budget tests,
+an exact selected-resource proof test and assertions in the actual driver test.
+
+This is authenticated reference-to-object observation, not a complete filesystem
+orphan census. Unreferenced physical blobs, original publication-body references,
+other publication families, own-control closure, cold range revalidation and safe
+activation/deletion remain open gates. Native/installed qualification has not yet
+been run on this source increment.

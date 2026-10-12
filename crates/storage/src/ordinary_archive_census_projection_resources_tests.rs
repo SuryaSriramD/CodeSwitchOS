@@ -1,6 +1,17 @@
 use super::*;
 use commit_engine::execution_receipts::census_range::projection_resources as reads;
 fn publish(f: &Fixture, name: &str, resource: &str) -> u64 {
+    publish_resources(
+        f,
+        name,
+        vec![InventoryResource {
+            kind: InventoryResourceKind::ManagedResource,
+            identity: resource.into(),
+            bytes: Some(17),
+        }],
+    )
+}
+fn publish_resources(f: &Fixture, name: &str, resources: Vec<InventoryResource>) -> u64 {
     let owner = InventoryAttribution {
         ownership: InventoryOwnership {
             application: false,
@@ -10,11 +21,7 @@ fn publish(f: &Fixture, name: &str, resource: &str) -> u64 {
                 ids
             },
         },
-        resources: vec![InventoryResource {
-            kind: InventoryResourceKind::ManagedResource,
-            identity: resource.into(),
-            bytes: Some(17),
-        }],
+        resources,
     };
     f.store
         .commit_with_inventory(
@@ -222,7 +229,19 @@ fn event_inventory_aliases_are_refused_before_sqlite_integer_coercion() {
 #[test]
 fn actual_driver_accounts_for_moving_own_heads_without_adopting_them_as_coverage() {
     let f = Fixture::new(0);
-    publish(&f, "resource-positive", "object");
+    let body = f.blobs.put(b"shared retained census body").unwrap();
+    publish_resources(
+        &f,
+        "resource-positive",
+        vec![
+            InventoryResource::blob(&body),
+            InventoryResource {
+                kind: InventoryResourceKind::ManagedResource,
+                identity: "object".into(),
+                bytes: Some(17),
+            },
+        ],
+    );
     let mut run = f.open();
     finish_events(&f, &mut run);
     let old = serde_json::to_vec(run.record.as_ref().unwrap()).unwrap();
@@ -239,11 +258,46 @@ fn actual_driver_accounts_for_moving_own_heads_without_adopting_them_as_coverage
         run.progress().phase,
         ArchiveSourceCensusPhase::CollectingProjectionResources
     );
+    // Missing additive physical fields preserve the old native recipe bytes,
+    // but a legacy stage cannot silently gain physical completeness.
+    let mut legacy_value = serde_json::to_value(run.record.as_ref().unwrap()).unwrap();
+    legacy_value["projectionResources"]
+        .as_object_mut()
+        .unwrap()
+        .remove("physical");
+    let legacy_bytes = serde_json::to_vec(&legacy_value).unwrap();
+    let legacy: Record = serde_json::from_value(legacy_value).unwrap();
+    legacy.validate().unwrap();
+    assert_eq!(
+        serde_json::to_value(&legacy).unwrap(),
+        serde_json::from_slice::<Value>(&legacy_bytes).unwrap()
+    );
+    let current = run.record.replace(legacy).unwrap();
+    assert!(projection_resources::next(
+        Some(&f.blobs),
+        &f.store.lock().unwrap(),
+        &KEY,
+        &run,
+        &mut proof::Budget::new()
+    )
+    .is_err());
+    run.record = Some(current);
+    let mut physical_pages = 0;
     for _ in 0..20000 {
         if run.progress().phase == ArchiveSourceCensusPhase::ProjectionResourcesCollected {
             break;
         }
-        f.step(&mut run).unwrap();
+        let gate = f.store.dispatch_guard().unwrap();
+        f.store
+            .step_archive_source_census_with_blobs(&gate, &mut run, &f.blobs)
+            .unwrap();
+        if let Some(page) = &run.record.as_ref().unwrap().projection_page {
+            let value = serde_json::to_value(page).unwrap();
+            physical_pages += u64::from(value.get("physical").is_some());
+            physical_pages += value["following"].as_array().map_or(0, |items| {
+                items.iter().filter(|v| v.get("physical").is_some()).count() as u64
+            });
+        }
     }
     assert_eq!(
         run.progress().phase,
@@ -251,6 +305,12 @@ fn actual_driver_accounts_for_moving_own_heads_without_adopting_them_as_coverage
     );
     assert!(run.progress().projection_resource_rows > 0);
     assert!(run.progress().deferred_projection_rows > 0);
+    assert_eq!(run.progress().physical_reference_format, Some(1));
+    assert_eq!(run.progress().physical_references, 6);
+    assert_eq!(run.progress().physical_authenticated_blobs, 3);
+    assert_eq!(run.progress().physical_reference_blockers, 3);
+    assert_eq!(physical_pages, 6);
+    assert_eq!(f.blobs.get(&body).unwrap(), b"shared retained census body");
     let before = f.counts();
     let gate = f.store.dispatch_guard().unwrap();
     let cold = f
@@ -267,6 +327,8 @@ fn actual_driver_accounts_for_moving_own_heads_without_adopting_them_as_coverage
         cold.projection_resource_rows,
         run.progress().projection_resource_rows
     );
+    assert_eq!(cold.physical_references, 6);
+    assert_eq!(cold.physical_authenticated_blobs, 3);
     assert!(publication::activation(&f.store.lock().unwrap()).is_err());
     assert_eq!(f.counts(), before);
 }
@@ -339,4 +401,74 @@ fn own_locator_scope_and_repeated_proof_budget_are_checked_on_every_read() {
     )
     .is_err());
     assert!(reads::capture(&c, &KEY, "resource-positive", &command, &mut |_| Ok(())).is_err());
+}
+
+#[test]
+fn selected_reference_resource_requires_the_original_full_private_attribution() {
+    let f = Fixture::new(0);
+    let body = f.blobs.put(b"retained reference").unwrap();
+    publish_resources(
+        &f,
+        "physical-original",
+        vec![InventoryResource::blob(&body)],
+    );
+    let run = begin(&f);
+    let cut = cut(&f, &run);
+    let command = run.record.as_ref().unwrap().command();
+    let (_, facts) = collect(&f, &run, &cut).unwrap();
+    let fact: reads::Fact = serde_json::from_value(
+        facts
+            .into_iter()
+            .find(|v| v["surface"] == "reference" && v["relation"] == "protected")
+            .unwrap(),
+    )
+    .unwrap();
+    let before = f.counts();
+    let mut spent = 0usize;
+    {
+        let c = f.store.lock().unwrap();
+        let resource = reads::authenticated_resource(&c, &KEY, &cut, &command, &fact, &mut |n| {
+            spent += n;
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(resource, Some(InventoryResource::blob(&body)));
+        let mut left = spent;
+        let mut charge = |n| {
+            left = left.checked_sub(n).ok_or(Error::InvalidInput)?;
+            Ok(())
+        };
+        reads::authenticated_resource(&c, &KEY, &cut, &command, &fact, &mut charge).unwrap();
+        assert!(
+            reads::authenticated_resource(&c, &KEY, &cut, &command, &fact, &mut charge).is_err()
+        );
+        let mut changed = serde_json::to_value(&fact).unwrap();
+        changed["rowDigest"] = json!("f".repeat(64));
+        assert!(reads::authenticated_resource(
+            &c,
+            &KEY,
+            &cut,
+            &command,
+            &serde_json::from_value(changed).unwrap(),
+            &mut |_| Ok(())
+        )
+        .is_err());
+    }
+    assert_eq!(f.counts(), before);
+    f.damage(
+        "DELETE FROM commands WHERE command_id=?1",
+        &format!(
+            "execution-continuity:footprint:v1:{}",
+            hex::encode(Sha256::digest(b"physical-original"))
+        ),
+    );
+    assert!(reads::authenticated_resource(
+        &f.store.lock().unwrap(),
+        &KEY,
+        &cut,
+        &command,
+        &fact,
+        &mut |_| Ok(())
+    )
+    .is_err());
 }
