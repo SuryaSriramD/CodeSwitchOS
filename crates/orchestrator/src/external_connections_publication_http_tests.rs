@@ -262,3 +262,47 @@ fn production_client_rejects_unqualified_endpoint_before_any_request() {
         assert!(client(peer.parse().unwrap()).is_err());
     }
 }
+
+#[test]
+fn original_startup_check_does_not_hold_negative_stop_behind_actual_store() {
+    let directory = tempfile::tempdir().unwrap();
+    let store = Arc::new(
+        codeswitch_storage::Store::open(directory.path().join("publication-stop.db"), &[81; 32])
+            .unwrap(),
+    );
+    let held = store.dispatch_guard().unwrap();
+    let original = Uuid::new_v4();
+    let latch = SessionControl::new();
+    let stop = PublicationStop {
+        control: SessionControl::new(),
+        workflow: VolumeCancellation::default(),
+        startup: Arc::new(Mutex::new(Some((original, latch.clone())))),
+    };
+    let worker_stop = stop.clone();
+    let worker_store = Arc::clone(&store);
+    let (ready, waiting) = std::sync::mpsc::channel();
+    let worker = std::thread::spawn(move || {
+        require_startup(&worker_stop, original).unwrap();
+        ready.send(()).unwrap();
+        let gate = worker_store.dispatch_guard().unwrap();
+        // Same production startup/source ordering before the original journal.
+        assert!(worker_stop.stopped());
+        drop(gate);
+        require_startup(&worker_stop, original).unwrap();
+    });
+    waiting.recv_timeout(Duration::from_secs(1)).unwrap();
+    let (sent, received) = std::sync::mpsc::channel();
+    let stopping = stop.clone();
+    let negative = std::thread::spawn(move || {
+        stopping.stop();
+        sent.send(()).unwrap();
+    });
+    let responsive = received.recv_timeout(Duration::from_secs(1));
+    // Release even on assertion failure, preserving owned fixture thread cleanup.
+    drop(held);
+    negative.join().unwrap();
+    worker.join().unwrap();
+    responsive.expect("independent Stop must return while the real Store is held");
+    assert!(stop.stopped());
+    assert!(latch.release_original().is_err());
+}

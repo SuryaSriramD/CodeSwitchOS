@@ -34,6 +34,17 @@ impl PublicationStop {
         self.control.cancelled() || self.workflow.is_cancelled()
     }
 }
+fn require_startup(stop: &PublicationStop, original: Uuid) -> Result<()> {
+    let startup = stop.startup.lock().map_err(persistence)?;
+    if startup
+        .as_ref()
+        .is_none_or(|(selected, _)| *selected != original)
+    {
+        return Err(unavailable());
+    }
+    Ok(())
+}
+
 #[derive(Clone, Copy)]
 pub enum PublicationHttpRoute {
     SubmitNext,
@@ -403,13 +414,7 @@ impl NativePublicationWorker {
         if active.as_ref().is_none_or(|s| !Arc::ptr_eq(s, &self.slot)) {
             return Err(unavailable());
         }
-        let mut startup = self.owner.stop.startup.lock().map_err(persistence)?;
-        if startup
-            .as_ref()
-            .is_none_or(|(original, _)| *original != self.slot.original)
-        {
-            return Err(unavailable());
-        }
+        require_startup(&self.owner.stop, self.slot.original)?;
         let response = match &*state {
             ExchangeState::Joined(value) => value.as_ref(),
             ExchangeState::Prepared => None,
@@ -438,6 +443,16 @@ impl NativePublicationWorker {
         let view = result?;
         // Retirement is exact and after actual thread+child join and original
         // journal publication. Failure retains this slot and forbids another.
+        // Only this tiny mutex is shared with independent Stop. Never retain
+        // it across Store/source/journal work; the active slot prevents another
+        // native action from replacing the original while it is unlocked.
+        let mut startup = self.owner.stop.startup.lock().map_err(persistence)?;
+        if startup
+            .as_ref()
+            .is_none_or(|(original, _)| *original != self.slot.original)
+        {
+            return Err(unavailable());
+        }
         *startup = None;
         *active = None;
         self.published = Some(view.clone());
