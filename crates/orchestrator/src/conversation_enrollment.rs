@@ -240,9 +240,10 @@ impl CoordinatorService {
         snapshot.revision += 1;
         snapshot.last_command_digest = digest;
         let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;
-        self.store.commit_guarded_with_dispatch(&gate, KEY, revision, &command, &serde_json::to_value(snapshot).map_err(persistence)?,
+        self.store.commit_with_inventory_with_dispatch(&gate, KEY, revision, &command, &serde_json::to_value(snapshot).map_err(persistence)?,
             &[NewEvent::new(project.to_string(), "conversationPolicyEnrolled", serde_json::json!({"enrollmentId":enrollment.view.id,"policyProfileId":profile.policy_profile_id,"limits":selection}))],
-            &[lifecycle.projection_guard, codeswitch_storage::ProjectionGuard { key: crate::project_activity::KEY.into(), expected_revision: scheduler.revision }]).map_err(persistence)?;
+            &[], &[lifecycle.projection_guard, codeswitch_storage::ProjectionGuard { key: crate::project_activity::KEY.into(), expected_revision: scheduler.revision }],
+            &admission_inventory(vec![InventoryAttribution::project(project.to_string())])).map_err(persistence)?;
         Ok(())
     }
 }

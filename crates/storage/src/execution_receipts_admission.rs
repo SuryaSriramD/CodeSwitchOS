@@ -106,7 +106,23 @@ impl Store {
             tx.commit()?;
             return Ok(None);
         }
-        original_companion::charge_original(&tx, name, command, &mut charge)?;
+        // Public legacy originals may legitimately predate inventory. Budget
+        // their bounded bytes without requiring (or inventing) attribution; the
+        // protected Q/private original authentication below remains mandatory.
+        charge(512)?;
+        let lengths: (usize, usize, usize, usize, usize) = tx.query_row(
+            "SELECT length(CAST(projection_key AS BLOB)),length(CAST(request_hash AS BLOB)),length(CAST(result_json AS BLOB)),length(CAST(projection_json AS BLOB)),length(CAST(recorded_at AS BLOB)) FROM commands WHERE command_id=?1",
+            [command], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+        )?;
+        if lengths.0 > 256
+            || lengths.1 > 64
+            || lengths.2 > 1024
+            || lengths.3 > MAX_COMMIT_BYTES
+            || lengths.4 > 128
+        {
+            return Err(Error::InvalidInput);
+        }
+        charge(lengths.0 + lengths.1 + lengths.2 + lengths.3 + lengths.4 + command.len())?;
         let row = original_charged(&tx, command, &mut charge)?.ok_or(Error::IntegrityFailed)?;
         if row.key != name {
             return Err(Error::IdempotencyConflict);
@@ -248,5 +264,79 @@ mod tests {
             }
             assert!(store.read_admission_projection().is_err());
         }
+    }
+    #[test]
+    fn legacy_guarded_approval_original_authenticates_events_and_companions_without_inventory() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::open(dir.path().join("admission.db"), &[183; 32]).unwrap();
+        let name = "execution.admission.v1";
+        let command = "legacy-guarded-profile-approval";
+        store
+            .commit(
+                "fixture.lifecycle",
+                0,
+                "lifecycle",
+                &json!({"active":true}),
+                &[],
+            )
+            .unwrap();
+        let value = json!({"revision":1,"lastCommandDigest":"a".repeat(64)});
+        store
+            .commit_with_updates(
+                name,
+                0,
+                command,
+                &value,
+                &[crate::NewEvent::new(
+                    Uuid::new_v4().to_string(),
+                    "legacyApproval",
+                    json!({"approved":true}),
+                )],
+                &[crate::ProjectionUpdate {
+                    key: "fixture.profile".into(),
+                    expected_revision: 0,
+                    value: json!({"version":1}),
+                }],
+                &[crate::ProjectionGuard {
+                    key: "fixture.lifecycle".into(),
+                    expected_revision: 1,
+                }],
+            )
+            .unwrap();
+        let before = store.lock().unwrap().total_changes();
+        assert_eq!(
+            store
+                .read_admission_original(name, command)
+                .unwrap()
+                .unwrap()
+                .value,
+            value
+        );
+        assert_eq!(store.lock().unwrap().total_changes(), before);
+        assert_eq!(
+            store
+                .lock()
+                .unwrap()
+                .query_row(
+                    "SELECT COUNT(*) FROM data_inventory_records WHERE origin_command_id=?1",
+                    [command],
+                    |r| r.get::<_, u64>(0)
+                )
+                .unwrap(),
+            0
+        );
+        let receipt = store.load_command_evidence(name, command).unwrap().unwrap();
+        store
+            .lock()
+            .unwrap()
+            .execute(
+                "UPDATE events SET payload_json='{}' WHERE event_id=?1",
+                [&receipt.events[0].id],
+            )
+            .unwrap();
+        assert!(
+            store.read_admission_original(name, command).is_err(),
+            "legacy public bytes still require exact protected original authentication"
+        );
     }
 }
