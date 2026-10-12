@@ -57,6 +57,8 @@ pub(crate) mod project_capture;
 
 #[path = "native_activity_external_credential.rs"]
 pub(crate) mod external_credential;
+#[path = "native_activity_github_publication_credential.rs"]
+pub(crate) mod github_publication_credential;
 
 #[path = "native_activity_external_broker.rs"]
 pub(crate) mod external_broker;
@@ -78,6 +80,7 @@ pub(crate) enum Family {
     ExternalHistory,
     ExternalBroker,
     ExternalCredentialSetup,
+    GithubPublicationCredential,
     ExternalProjectGrant,
     CandidateRead,
     CandidateCreate,
@@ -137,6 +140,7 @@ struct Inner {
     external_broker_tasks: BTreeMap<Uuid, Arc<external_broker::Task>>,
     external_grant_tasks: BTreeMap<Uuid, Arc<external_grant::Task>>,
     external_credential_tasks: BTreeMap<Uuid, Arc<external_credential::Task>>,
+    github_publication_credential_tasks: BTreeMap<Uuid, Arc<github_publication_credential::Task>>,
     scm_reads: BTreeMap<Uuid, Arc<scm_read::Task>>,
     scm_reads_retired: u64,
     scm_reads_latest_retired_generation: u64,
@@ -172,6 +176,12 @@ pub(crate) struct NativeActivity {
         Mutex<BTreeMap<Uuid, codeswitch_orchestrator::external_connections::broker::BrokerStop>>,
     external_grant_controls:
         Mutex<BTreeMap<Uuid, codeswitch_orchestrator::external_connections::grant::GrantStop>>,
+    github_publication_credential_controls: Mutex<
+        BTreeMap<
+            Uuid,
+            codeswitch_orchestrator::external_connections::publication_setup::SetupControl,
+        >,
+    >,
     external_credential_controls:
         Mutex<BTreeMap<Uuid, codeswitch_orchestrator::external_connections::setup::SetupControl>>,
     inner: Mutex<Inner>,
@@ -211,6 +221,7 @@ impl NativeActivity {
             external_broker_controls: Mutex::new(BTreeMap::new()),
             external_grant_controls: Mutex::new(BTreeMap::new()),
             external_credential_controls: Mutex::new(BTreeMap::new()),
+            github_publication_credential_controls: Mutex::new(BTreeMap::new()),
             inner: Mutex::new(Inner {
                 external_publication_tasks: BTreeMap::new(),
                 external_publication_retired: std::collections::VecDeque::new(),
@@ -219,6 +230,7 @@ impl NativeActivity {
                 external_broker_tasks: BTreeMap::new(),
                 external_grant_tasks: BTreeMap::new(),
                 external_credential_tasks: BTreeMap::new(),
+                github_publication_credential_tasks: BTreeMap::new(),
                 scm_reads: BTreeMap::new(),
                 scm_reads_retired: 0,
                 scm_reads_latest_retired_generation: 0,
@@ -265,13 +277,10 @@ impl NativeActivity {
                     .filter(|(f, _)| *f == Family::ExternalProjectGrant)
                     .count()
                     >= 32)
-            || (family == Family::ExternalCredentialSetup
-                && inner
-                    .entries
-                    .keys()
-                    .filter(|(f, _)| *f == Family::ExternalCredentialSetup)
-                    .count()
-                    >= 16)
+            || (matches!(
+                family,
+                Family::ExternalCredentialSetup | Family::GithubPublicationCredential
+            ) && inner.entries.keys().filter(|(f, _)| *f == family).count() >= 16)
             || (family == Family::SkillsSave
                 && inner
                     .entries
@@ -344,6 +353,7 @@ impl Ticket {
                 | Family::IdeService
                 | Family::ChatExport
                 | Family::ExternalCredentialSetup
+                | Family::GithubPublicationCredential
                 | Family::ExternalProjectGrant
                 | Family::ProjectCapture
                 | Family::ManagedProbe
@@ -361,6 +371,7 @@ impl Ticket {
                     | Family::IdeService
                     | Family::ChatExport
                     | Family::ExternalCredentialSetup
+                    | Family::GithubPublicationCredential
                     | Family::ExternalProjectGrant
                     | Family::ProjectCapture
                     | Family::ManagedProbe

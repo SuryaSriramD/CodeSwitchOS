@@ -59,6 +59,7 @@ mod external_connections;
 mod external_credential_entry;
 mod file_evidence_query;
 mod git_workspaces;
+mod github_publication_credential_entry;
 mod ide_workspace;
 mod integration_candidates;
 mod learning_evaluation;
@@ -1218,6 +1219,11 @@ pub fn run() {
             ide_workspace::ide_watch_stop,
             editor_recovery::editor_recovery_open,
             editor_recovery::editor_recovery_checkpoint,
+            external_connections::prepare_github_publication_credential,
+            external_connections::submit_github_publication_credential,
+            external_connections::github_publication_credential_status,
+            external_connections::get_github_publication_credentials,
+            external_connections::cancel_github_publication_credential,
             external_connections::prepare_github_connection,
             external_connections::submit_github_connection_setup,
             external_connections::github_connection_setup_status,

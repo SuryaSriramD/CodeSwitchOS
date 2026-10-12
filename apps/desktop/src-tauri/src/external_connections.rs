@@ -228,3 +228,50 @@ pub(crate) fn cancel_github_publication_preview(
 ) -> Result<(), String> {
     crate::native_activity::external_publication::stop(&state.native_activity, original)
 }
+
+#[tauri::command]
+pub(crate) fn prepare_github_publication_credential(
+    state: State<'_, DesktopState>,
+    request: RepositoryInput,
+) -> Result<crate::native_activity::github_publication_credential::View, String> {
+    let configuration =
+        codeswitch_orchestrator::external_connections::publication_profile::GithubPublicationConfiguration::for_repository(&request.owner, &request.repository)
+            .map_err(|_| "Choose a valid GitHub owner and repository.".to_string())?;
+    crate::native_activity::github_publication_credential::prepare(
+        &state.native_activity,
+        configuration,
+        || state.startup.runtime(),
+    )
+}
+#[tauri::command]
+pub(crate) fn submit_github_publication_credential(
+    state: State<'_, DesktopState>,
+    app: tauri::AppHandle,
+    original: Uuid,
+) -> Result<crate::native_activity::github_publication_credential::View, String> {
+    crate::native_activity::github_publication_credential::submit(
+        &state.native_activity,
+        original,
+        app,
+    )
+}
+#[tauri::command]
+pub(crate) fn github_publication_credential_status(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<crate::native_activity::github_publication_credential::View, String> {
+    crate::native_activity::github_publication_credential::status(&state.native_activity, original)
+}
+#[tauri::command]
+pub(crate) fn get_github_publication_credentials(
+    state: State<'_, DesktopState>,
+) -> Result<Vec<crate::native_activity::github_publication_credential::View>, String> {
+    crate::native_activity::github_publication_credential::list(&state.native_activity)
+}
+#[tauri::command]
+pub(crate) fn cancel_github_publication_credential(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<(), String> {
+    crate::native_activity::github_publication_credential::stop(&state.native_activity, original)
+}
