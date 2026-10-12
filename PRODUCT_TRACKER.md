@@ -6,6 +6,8 @@ Updated: 12 October 2026
 
 ## Current completion baseline
 
+Native attempt **116** on unchanged exact `4f54796` passed formatting and storage/workspace compilation, then strict Clippy found two equivalent-pattern lints in publication validation and release compatibility. The source correction preserves both predicates. All **33** test scopes were **not run**. [Exact result](docs/verification/product-completion-20261008/integrated-native-attempt116/result.json), [repair](docs/verification/product-completion-20261008/integrated-native-attempt116/repair-followup.json).
+
 Native attempt **115** on unchanged exact `9450749` passed formatting; strict Clippy stopped on an equivalent-range lint in storage schema validation. The correction retains the exact versions and integrity checks. Its **33** test scopes were **not run**. [Exact result](docs/verification/product-completion-20261008/integrated-native-attempt115/result.json), [repair](docs/verification/product-completion-20261008/integrated-native-attempt115/repair-followup.json).
 
 Native attempt **114** on unchanged exact `b51b3b6` passed formatting, then failed strict Clippy compilation at missing canonical-evidence helper/current-stamp bindings and one memory-record borrow lifetime. All **30** later scopes were **not run**. The original diagnostics are retained; these are source integration corrections, not passing regressions. [Exact result](docs/verification/product-completion-20261008/integrated-native-attempt114/result.json).

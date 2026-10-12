@@ -1,0 +1,64 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.16s
+Private runner staged: f00f4aa2e713c172a485f615a76ef2a71d5c55df6bdae2d6222693950bb5f5be
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error: this `if` can be collapsed into the outer `match`
+   --> crates/orchestrator/src/external_connections_publication_workflow.rs:839:21
+    |
+839 | /                     if *number == 0
+840 | |                         || *number > i32::MAX as u64
+841 | |                         || record
+842 | |                             .request
+...   |
+846 | |                         return Err(unavailable());
+847 | |                     }
+    | |_____________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#collapsible_match
+    = note: `-D clippy::collapsible-match` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::collapsible_match)]`
+help: collapse nested if block
+    |
+838 ~                 PublicationRemoteObservation::PullRequest { number, .. }
+839 ~                     if (*number == 0
+840 |                         || *number > i32::MAX as u64
+...
+843 |                             .as_ref()
+844 ~                             .is_none_or(|r| r.kind != PublicationRestKind::DraftPullRequest))
+845 ~                     => {
+846 |                         return Err(unavailable());
+847 ~                     }
+    |
+
+error: this OR pattern can be rewritten using a range
+  --> crates/orchestrator/src/release_update/installed_identity_resource.rs:44:41
+   |
+44 |             || !matches!(actual.format, 1 | 2 | 3 | 4)
+   |                                         ^^^^^^^^^^^^^ help: try: `1..=4`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#manual_range_patterns
+   = note: `-D clippy::manual-range-patterns` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::manual_range_patterns)]`
+
+error: could not compile `codeswitch-orchestrator` (lib) due to 2 previous errors

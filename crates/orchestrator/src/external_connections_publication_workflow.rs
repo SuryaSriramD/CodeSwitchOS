@@ -835,16 +835,15 @@ fn valid(record: &Record) -> Result<()> {
                         return Err(unavailable());
                     }
                 }
-                PublicationRemoteObservation::PullRequest { number, .. } => {
+                PublicationRemoteObservation::PullRequest { number, .. }
                     if *number == 0
                         || *number > i32::MAX as u64
                         || record
                             .request
                             .as_ref()
-                            .is_none_or(|r| r.kind != PublicationRestKind::DraftPullRequest)
-                    {
-                        return Err(unavailable());
-                    }
+                            .is_none_or(|r| r.kind != PublicationRestKind::DraftPullRequest) =>
+                {
+                    return Err(unavailable());
                 }
                 _ => {}
             }

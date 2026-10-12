@@ -1,0 +1,8 @@
+{
+  "status": "equivalent-source-repairs-native-tests-not-run",
+  "changes": [
+    "Pull-request observation rejection condition moved unchanged to the match guard.",
+    "Compatibility resource versions 1|2|3|4 use equivalent 1..=4 pattern."
+  ],
+  "notRunTestScopes": 33
+}

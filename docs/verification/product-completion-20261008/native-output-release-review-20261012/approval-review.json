@@ -1,0 +1,7 @@
+{
+  "status": "rejected-not-executed",
+  "action": "Broad scripted runtime cursor completion and raw-batch release rewrite across native/storage paths",
+  "reason": "The broad scripted rewrite adds runtime cursor completion and raw-batch release across multiple native/storage paths; despite authorization, it is untested and could irreversibly discard evidence or weaken recovery fences, so it is not a narrowly scoped high-risk change.",
+  "outcome": "No command from the rejected call ran. Own earlier partial relocation preserved in scratch and checkout restored.",
+  "next": "Read-only original receipt authentication, isolated coverage fixtures and peer review before any release-enabling change."
+}
