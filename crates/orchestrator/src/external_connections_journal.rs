@@ -164,6 +164,29 @@ pub(super) fn latest(
         })
         .transpose()
 }
+/// Authenticate the retained original registration independently of current
+/// positive dispatch permission. This returns no credential or execution owner.
+pub(super) fn observe_original(
+    service: &CoordinatorService,
+    gate: &DispatchGuard<'_>,
+    record: &Record,
+) -> Result<()> {
+    valid(record)?;
+    service
+        .store
+        .observe_inventoried_commit_with_dispatch(
+            gate,
+            &key(record.binding.connection),
+            record.revision - 1,
+            &command(record.request, record.revision),
+            &value(record)?,
+            &[],
+            &record.guards,
+            &inventory(),
+        )
+        .map_err(persistence)?;
+    Ok(())
+}
 /// Exact retained write owner. Spent before the Store call; lost acknowledgments
 /// can inspect only this immutable recipe and cannot issue another commit.
 pub(super) struct OriginalWrite {

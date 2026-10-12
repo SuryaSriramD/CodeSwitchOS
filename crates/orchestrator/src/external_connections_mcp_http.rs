@@ -412,17 +412,32 @@ fn finish(
     let saved = (|| {
         let gate = source.service.store.dispatch_guard().map_err(|_| ())?;
         let mut journal = action.journal.lock().map_err(|_| ())?;
-        journal
-            .as_mut()
-            .ok_or(())?
-            .finish(source, &gate, phase, result, failure)
-            .map_err(|_| ())
+        let journal = journal.as_mut().ok_or(())?;
+        match journal.finish(source, &gate, phase, result, failure) {
+            Ok(phase) => Ok((phase, failure)),
+            Err(_) if phase == ActionPhase::Completed => journal
+                .finish_negative(source, &gate, BrokerFailure::Unavailable)
+                .map(|phase| (phase, Some(BrokerFailure::Unavailable)))
+                .map_err(|_| ()),
+            Err(_) => Err(()),
+        }
     })();
-    if saved.is_ok() {
+    if let Ok((phase, failure)) = saved {
         action.publish(phase, failure);
     } else {
         action.publish(ActionPhase::Uncertain, Some(BrokerFailure::Journal));
     }
+}
+/// Called only after the actual SDK/HTTP driver join. It appends negative
+/// original evidence and never settles the enclosing native resource owner.
+pub(super) fn finish_stopped(source: &BrokerSource, action: &super::broker::Action) {
+    finish(
+        source,
+        action,
+        ActionPhase::Uncertain,
+        None,
+        Some(BrokerFailure::Stopped),
+    );
 }
 struct Reply {
     session: Option<String>,

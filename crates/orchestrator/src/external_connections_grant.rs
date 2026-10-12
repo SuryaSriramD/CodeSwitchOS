@@ -527,6 +527,24 @@ impl BrokerSource {
         self.stop.available()?;
         Ok(guards)
     }
+    /// Only a retained original's no-result receipt may use these guards. This
+    /// authenticates historical provenance and current write fences, not live
+    /// connection permission; it never returns a submission capability.
+    pub(super) fn negative_receipt_guards(
+        &self,
+        gate: &DispatchGuard<'_>,
+    ) -> Result<Vec<ProjectionGuard>> {
+        let core = journal::current_core(&self.service, gate, &self.core)?;
+        let lifecycle = active_project_fence(&self.service.store, self.record.project)?;
+        if lifecycle.generation != self.record.lifecycle_generation {
+            return Err(unavailable());
+        }
+        journal::observe_original(&self.service, gate, &self.source.record)?;
+        authenticate(&self.service, gate, &self.record, &value(&self.record)?)?;
+        let mut guards = vec![core, lifecycle.projection_guard];
+        guards.sort_by(|a, b| a.key.cmp(&b.key));
+        Ok(guards)
+    }
     pub(super) fn account(&self) -> &journal::AccountBinding {
         &self.source.record.binding
     }
