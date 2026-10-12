@@ -66,7 +66,10 @@ impl CoordinatorService {
                 .read_archive_activation_with_dispatch(&gate)
                 .map_err(persist)?
             else {
-                return Ok(unavailable());
+                return Ok(ArchiveRecordRead::RecoveryRequired {
+                    reason:
+                        codeswitch_storage::ordinary_archive::RecoveryReason::ArchiveUnavailable,
+                });
             };
             let read = || {
                 self.store
