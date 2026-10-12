@@ -560,6 +560,8 @@ pub(crate) fn run_claude_profile(
     let mut stopped = false;
     let mut protocol_ok = true;
     let mut error = None;
+    let mut failure_signals = failure::ClaudeSignals::default();
+    let mut terminal_failure = None;
     let mut stderr = Vec::new();
     let mut interrupt_at = None;
     let deadline = Instant::now() + tools.timeout;
@@ -683,7 +685,7 @@ pub(crate) fn run_claude_profile(
 
                     if matches!(
                         value.get("type").and_then(Value::as_str),
-                        Some("assistant" | "user" | "result" | "stream_event")
+                        Some("assistant" | "user" | "result" | "stream_event" | "rate_limit_event")
                     ) {
                         let source = value
                             .get("uuid")
@@ -856,6 +858,9 @@ pub(crate) fn run_claude_profile(
                             }
                         }
                         Some("assistant") => {
+                            if input_fully_written {
+                                failure_signals.assistant(&value, &id);
+                            }
                             if let Some(blocks) = value["message"]["content"].as_array() {
                                 let text = blocks
                                     .iter()
@@ -1048,13 +1053,25 @@ pub(crate) fn run_claude_profile(
                                 effect(Effect::Resolved(app_id))?;
                             }
                         }
+                        Some("rate_limit_event") => {
+                            if input_fully_written {
+                                failure_signals.rate_limit(&value, &id);
+                            }
+                        }
                         Some("result") => {
+                            if !input_fully_written || !failure::claude_terminal_scope(&value, &id)
+                            {
+                                return Err(
+                                    "Claude returned a premature or out-of-scope result".into()
+                                );
+                            }
                             if completed || failed {
                                 return Err("Claude repeated its result".into());
                             }
                             failed = value["is_error"] == true || value["subtype"] != "success";
                             completed = !failed;
                             if failed {
+                                terminal_failure = Some(failure_signals.result(&value, &id));
                                 error = Some(
                                     value["result"]
                                         .as_str()
@@ -1085,10 +1102,7 @@ pub(crate) fn run_claude_profile(
                                 }))?;
                             }
                         }
-                        Some(
-                            "system" | "rate_limit_event" | "tool_progress" | "tool_use_summary"
-                            | "auth_status",
-                        ) => {}
+                        Some("system" | "tool_progress" | "tool_use_summary" | "auth_status") => {}
                         _ => return Err(unsupported_progress(&value)),
                     }
                 }
@@ -1141,17 +1155,13 @@ pub(crate) fn run_claude_profile(
         settled,
         submitted,
         launched: true,
-        failure_class: if completed {
-            None
-        } else if stopped {
-            Some(FailureClass::Cancelled)
-        } else {
-            Some(if protocol_ok {
-                FailureClass::Unknown
-            } else {
-                FailureClass::Protocol
-            })
-        },
+        failure_class: failure::outcome(
+            completed && observed_session && acknowledged,
+            stopped || stop.load(Ordering::Acquire),
+            protocol_ok,
+            settled,
+            terminal_failure,
+        ),
         error,
     })
 }
@@ -1706,6 +1716,161 @@ mod tests {
             );
         }
     }
+    #[test]
+    fn structured_failure_streams_keep_quota_distinct_from_other_causes() {
+        for (mode, expected) in [
+            ("failure-credits", FailureClass::UsageLimit),
+            ("failure-throttle", FailureClass::RateLimit),
+            ("failure-limit-alone", FailureClass::RateLimit),
+            ("failure-auth", FailureClass::Authentication),
+            ("failure-billing", FailureClass::Billing),
+            ("failure-budget", FailureClass::BudgetLimit),
+            ("failure-text", FailureClass::Unknown),
+            ("failure-latest-auth", FailureClass::Authentication),
+            ("failure-latest-unknown", FailureClass::Unknown),
+            ("failure-auth-then-rate", FailureClass::RateLimit),
+            ("failure-nil-uuid", FailureClass::RateLimit),
+            ("failure-subagent", FailureClass::Unknown),
+            ("failure-premature", FailureClass::Unknown),
+            ("failure-api-retry", FailureClass::UsageLimit),
+        ] {
+            let fixture = Fixture::new(mode);
+            let mut delivered = vec![];
+            let mut rate_events = 0;
+            let outcome = run_claude(
+                &fixture.tools,
+                &fixture.root,
+                "Exact failure fixture",
+                None,
+                &AtomicBool::new(false),
+                |effect| {
+                    match effect {
+                        Effect::Delivered(value) => delivered.push(value),
+                        Effect::ProtocolObservation {
+                            value,
+                            source_event_id,
+                        } if value["type"] == "rate_limit_event" => {
+                            assert_eq!(source_event_id.as_deref(), value["uuid"].as_str());
+                            rate_events += 1;
+                        }
+                        _ => {}
+                    }
+                    Ok(())
+                },
+                || Ok(vec![]),
+                |_, _| Err("No tools in failure fixtures".into()),
+            )
+            .unwrap();
+            assert!(
+                outcome.submitted && outcome.settled && !outcome.completed,
+                "{mode}: {:?}",
+                outcome.error
+            );
+            assert_eq!(outcome.failure_class, Some(expected), "{mode}");
+            assert_eq!(
+                delivered,
+                vec![false, true],
+                "{mode}: exact delivery remains separate"
+            );
+            if ![
+                "failure-auth",
+                "failure-billing",
+                "failure-budget",
+                "failure-text",
+            ]
+            .contains(&mode)
+            {
+                assert_eq!(rate_events, 1, "{mode}: original typed frame retained");
+            }
+        }
+    }
+    #[test]
+    fn quota_frames_cannot_override_missing_terminal_acknowledgment_or_protocol_failure() {
+        for mode in [
+            "failure-no-terminal",
+            "failure-missing-echo",
+            "failure-wrong-session",
+            "failure-protocol",
+        ] {
+            let fixture = Fixture::new(mode);
+            let mut rate_events = 0;
+            let outcome = run_claude(
+                &fixture.tools,
+                &fixture.root,
+                "Exact uncertain fixture",
+                None,
+                &AtomicBool::new(false),
+                |effect| {
+                    if let Effect::ProtocolObservation { value, .. } = effect {
+                        if value["type"] == "rate_limit_event" {
+                            rate_events += 1;
+                        }
+                    }
+                    Ok(())
+                },
+                || Ok(vec![]),
+                |_, _| Err("No tools in failure fixtures".into()),
+            )
+            .unwrap();
+            assert!(
+                outcome.submitted && !outcome.settled && !outcome.completed,
+                "{mode}: {:?}",
+                outcome.error
+            );
+            assert_eq!(
+                outcome.failure_class,
+                Some(FailureClass::Protocol),
+                "{mode}"
+            );
+            assert_eq!(rate_events, 1, "{mode}: source cause still retained");
+        }
+    }
+    #[test]
+    fn successful_terminal_and_independent_stop_override_earlier_quota_signals() {
+        for mode in [
+            "failure-success-warning",
+            "failure-stop",
+            "failure-terminal-stop",
+        ] {
+            let fixture = Fixture::new(mode);
+            let stop = AtomicBool::new(false);
+            let outcome = run_claude(
+                &fixture.tools,
+                &fixture.root,
+                "Exact stop fixture",
+                None,
+                &stop,
+                |effect| {
+                    if let Effect::ProtocolObservation { value, .. } = effect {
+                        if (mode == "failure-stop" && value["type"] == "rate_limit_event")
+                            || (mode == "failure-terminal-stop" && value["type"] == "result")
+                        {
+                            stop.store(true, Ordering::Release);
+                        }
+                    }
+                    Ok(())
+                },
+                || Ok(vec![]),
+                |_, _| Err("No tools in failure fixtures".into()),
+            )
+            .unwrap();
+            assert!(
+                outcome.submitted && outcome.settled,
+                "{mode}: {:?}",
+                outcome.error
+            );
+            if mode == "failure-success-warning" {
+                assert!(outcome.completed);
+                assert_eq!(outcome.failure_class, None);
+            } else {
+                assert!(!outcome.completed);
+                assert_eq!(outcome.failure_class, Some(FailureClass::Cancelled));
+                if mode == "failure-stop" {
+                    assert!(outcome.stopped);
+                }
+            }
+        }
+    }
     const CLI: &str = r#"
 import sys,json,pathlib,subprocess,select,uuid
 if '--version' in sys.argv: print('2.1.283 (Claude Code)');sys.exit(0)
@@ -1723,7 +1888,12 @@ def mcp(rpc_id,method,params):
 if MODE=='mcp':
  assert mcp(1,'initialize',{'protocolVersion':'2025-06-18'})['result']['serverInfo']['name']=='codeswitchos'
  assert len(mcp(2,'tools/list',{})['result']['tools'])==3
-send({'type':'control_response','response':{'subtype':'success','request_id':init['request_id'],'response':{}}})
+initial={'type':'control_response','response':{'subtype':'success','request_id':init['request_id'],'response':{}}}
+if MODE=='failure-premature':
+ early_sid=sys.argv[sys.argv.index('--session-id')+1]
+ early=[{'type':'assistant','session_id':early_sid,'error':'rate_limit','message':{'id':'early','content':[]}}, {'type':'rate_limit_event','session_id':early_sid,'uuid':str(uuid.uuid4()),'rate_limit_info':{'status':'rejected','errorCode':'credits_required'}},initial]
+ sys.stdout.write(''.join(json.dumps(event)+'\n' for event in early));sys.stdout.flush()
+else:send(initial)
 user=json.loads(sys.stdin.readline());sid=user['session_id'];pathlib.Path('session-id').write_text(sid)
 assert user['type']=='user'
 if MODE.startswith('lifecycle-'):
@@ -1745,11 +1915,45 @@ if MODE=='extra-array':replay['message']['content'].append({'type':'text','text'
 if MODE in ['protocol-before-echo','protocol-before-partial']:
  tail='{"type":' if MODE=='protocol-before-partial' else ''
  sys.stdout.write(json.dumps({'type':'unsupported-fixture-progress'})+'\n'+tail);sys.stdout.flush();sys.exit(0)
-if MODE not in ['missing-echo','lifecycle-no-echo']:send(replay)
+if MODE not in ['missing-echo','lifecycle-no-echo','failure-missing-echo']:send(replay)
 if MODE=='lifecycle-no-result':sys.exit(0)
 if MODE=='duplicate-echo':send(replay)
 if MODE=='conflicting-echo':
  replay['message']['content'][0]['text']+=' changed';send(replay)
+if MODE.startswith('failure-'):
+ def assistant_failure(code):
+  value={'type':'assistant','session_id':sid,'parent_tool_use_id':None,'message':{'id':'failure-'+str(uuid.uuid4()),'content':[]}}
+  if code is not None:value['error']=code
+  return value
+ def limit_failure():
+  return {'type':'rate_limit_event','session_id':sid,'uuid':str(uuid.uuid4()),'rate_limit_info':{'status':'rejected','errorCode':'credits_required'}}
+ terminal={'type':'result','session_id':sid,'is_error':True,'subtype':'error_during_execution','errors':['Fixture failure']}
+ if MODE=='failure-premature':pass
+ elif MODE=='failure-text':
+  value=assistant_failure(None);value['message']['content']=[{'type':'text','text':'usageLimitExceeded credits_required: your quota is exhausted'}];send(value)
+ elif MODE in ['failure-auth','failure-billing']:
+  send(assistant_failure('authentication_failed' if MODE=='failure-auth' else 'billing_error'))
+ elif MODE=='failure-budget':terminal['subtype']='error_max_budget_usd'
+ else:
+  assistant=assistant_failure('rate_limit');limit=limit_failure()
+  if MODE=='failure-subagent':
+   assistant['parent_tool_use_id']='foreign-tool';limit['parent_tool_use_id']='foreign-tool'
+  if MODE=='failure-throttle':del limit['rate_limit_info']['errorCode']
+  if MODE=='failure-nil-uuid':limit['uuid']='00000000-0000-0000-0000-000000000000'
+  if MODE=='failure-wrong-session':limit['session_id']=str(uuid.uuid4())
+  if MODE!='failure-limit-alone':send(assistant)
+  send(limit)
+  if MODE in ['failure-latest-auth','failure-auth-then-rate']:send(assistant_failure('authentication_failed'))
+  if MODE=='failure-latest-unknown':send(assistant_failure('unknown'))
+  if MODE=='failure-auth-then-rate':send(assistant_failure('rate_limit'))
+  if MODE=='failure-api-retry':send({'type':'system','subtype':'api_retry','session_id':sid,'error':'rate_limit','errorCode':'credits_required'})
+  if MODE=='failure-no-terminal':sys.exit(0)
+  if MODE=='failure-protocol':send({'type':'unsupported-fixture-progress'});sys.exit(0)
+  if MODE=='failure-stop':
+   request=json.loads(sys.stdin.readline());assert request['request']['subtype']=='interrupt'
+   send({'type':'control_response','response':{'subtype':'success','request_id':request['request_id'],'response':{}}});sys.exit(0)
+ if MODE=='failure-success-warning':terminal.update({'is_error':False,'subtype':'success'})
+ send(terminal);sys.exit(0)
 if MODE=='mcp':
  assert not mcp(3,'tools/call',{'name':'read_project_activity','arguments':{}})['result']['isError']
  proposal={'name':'propose_parallel_tasks','arguments':{'tasks':[{'id':'worker','objective':'Fixture only','dependsOn':[]}]}}

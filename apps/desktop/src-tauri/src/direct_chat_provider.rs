@@ -27,6 +27,8 @@ use uuid::Uuid;
 mod codex_stop;
 #[path = "direct_chat_codex_stream.rs"]
 mod codex_stream;
+#[path = "direct_chat_failure.rs"]
+mod failure;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -281,18 +283,23 @@ pub enum FailureClass {
     RateLimit,
     Overloaded,
     Authentication,
+    Billing,
+    BudgetLimit,
+    ContextLimit,
+    OutputLimit,
+    ExecutionLimit,
+    Denied,
+    Sandbox,
+    InvalidRequest,
+    ModelUnavailable,
+    Server,
+    Transport,
     Cancelled,
     Protocol,
     Unknown,
 }
 fn classify_codex_failure(value: &Value) -> FailureClass {
-    match value.get("codexErrorInfo").and_then(Value::as_str) {
-        Some("usageLimitExceeded") => FailureClass::UsageLimit,
-        Some("rateLimitExceeded") => FailureClass::RateLimit,
-        Some("serverOverloaded") => FailureClass::Overloaded,
-        Some("unauthorized") => FailureClass::Authentication,
-        _ => FailureClass::Unknown,
-    }
+    failure::codex(value)
 }
 pub struct Outcome {
     pub completed: bool,
@@ -726,17 +733,13 @@ pub(super) fn run_codex_profile(
         settled,
         submitted,
         launched: true,
-        failure_class: if stream.completed {
-            None
-        } else if stream.stopped {
-            Some(FailureClass::Cancelled)
-        } else {
-            stream.failure_class.or(Some(if protocol_ok {
-                FailureClass::Unknown
-            } else {
-                FailureClass::Protocol
-            }))
-        },
+        failure_class: failure::outcome(
+            stream.completed,
+            stream.stopped || stop.load(Ordering::Acquire),
+            protocol_ok,
+            settled,
+            stream.failure_class,
+        ),
         error: stream.error,
     })
 }

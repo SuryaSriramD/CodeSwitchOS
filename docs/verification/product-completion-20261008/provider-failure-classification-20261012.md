@@ -1,0 +1,13 @@
+# Structured provider failure causes
+
+The ordinary native adapters now classify retained typed protocol observations. Failure classes are observations only: they do not grant retries, failover, provider submission, or writer release. Existing native submission, acknowledgment and cleanup gates remain independent.
+
+Codex is pinned to app-server 0.153.4. The generated `ServerNotification.json` `CodexErrorInfo` schema distinguishes `usageLimitExceeded`, `rateLimitExceeded`, context and session budget limits, authentication, server overload, policy and transport failures. HTTP 429 is throttling; a disconnected stream stays a transport failure. Unknown codes and prose remain unknown. Source: [official app-server errors](https://learn.chatgpt.com/docs/app-server#errors).
+
+Claude Code is pinned to 2.1.283. Its SDK documents `rate_limit_event.rate_limit_info.errorCode = credits_required` as exhausted included usage (introduced in 2.1.181). Confirmed exhaustion requires the current top-level session's canonical nonnil event UUID, rejected credits-required observation, current typed assistant `rate_limit` error, and an actual failed `error_during_execution` result. Signals are collected only after the complete original input write. Other typed assistant errors supersede quota signals; subagent observations cannot supply them. Billing and explicit spending/turn limits remain separate. Source: [official SDK rate-limit event and message types](https://code.claude.com/docs/en/agent-sdk/typescript#sdkratelimitevent).
+
+Stop takes precedence. Missing original acknowledgment, malformed/out-of-scope protocol, missing terminal evidence or incomplete cleanup cannot surface confirmed exhaustion. A successful terminal result clears an earlier warning for outcome classification, while original protocol observations remain retained.
+
+Added regression sources exercise the actual disposable CLI parser for exhausted credits, generic rejection, authentication, billing, budget, quota-looking text, superseded signals, premature/nil/subagent signals, system retry notices, successful warnings, wrong sessions, missing acknowledgment/result, protocol failure and independent Stop. Unit groups also cover typed Codex variants and settlement precedence. Existing five-second fixture deadline and cleanup/acknowledgment assertions are unchanged.
+
+Validation in this isolated increment: Rust source formatting and diff whitespace checks only. Native compilation and fixture execution are reserved for the integration lead's frozen candidate. This is not live-provider or installed runtime qualification; automatic switching remains gated by verified handoff and its own saved policy.
