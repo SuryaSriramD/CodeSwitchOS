@@ -1,0 +1,326 @@
+diff --git a/crates/storage/src/namespace_initialization.rs b/crates/storage/src/namespace_initialization.rs
+index 62865473c7a4d8b0b56a66e62b6b57ffaf9110b9..fd385acc8360486630ae25bfae287480b8ce92c7 100644
+--- a/crates/storage/src/namespace_initialization.rs
++++ b/crates/storage/src/namespace_initialization.rs
+@@ -13,6 +13,11 @@
+ #[serde(tag = "domain", rename_all = "kebab-case")]
+ pub enum NativeNamespaceSelection {
+     Admission,
++    /// Current protected qualification only; no default or initializer.
++    NativeQualification {
++        project: Uuid,
++        qualification: Uuid,
++    },
+     ExternalReadGrant {
+         project: Uuid,
+         connection: Uuid,
+@@ -56,6 +61,7 @@
+     fn domain(&self) -> &'static str {
+         match self {
+             Self::Admission => "admission",
++            Self::NativeQualification { .. } => "native-qualification-current",
+             Self::ExternalReadGrant { .. } => "external-read-grant",
+             Self::GitHubPublicationGrant { .. } => "github-publication-grant",
+             Self::LearningMemoryControl { .. } => "learning-memory-control",
+@@ -71,6 +77,15 @@
+     fn selected(&self) -> Result<String> {
+         match self {
+             Self::Admission => Ok("execution.admission.v1".into()),
++            Self::NativeQualification {
++                project,
++                qualification,
++            } => {
++                if project.is_nil() || qualification.is_nil() {
++                    return Err(Error::InvalidInput);
++                }
++                Ok(format!("native.qualification.v1.{qualification}"))
++            }
+             Self::LearningReviewScheduler => Ok("learning.review.scheduler.v1".into()),
+             Self::LearningReviewSettings { project } | Self::LearningReviewQuota { project } => {
+                 if project.is_nil() {
+@@ -158,6 +173,7 @@
+             Self::CanonicalChatEvidence { .. }
+             | Self::LearningEvaluation { .. }
+             | Self::LearningProposal { .. }
++            | Self::NativeQualification { .. }
+             | Self::LearningReviewSettings { .. }
+             | Self::LearningReviewQuota { .. }
+             | Self::LearningReviewJob { .. }
+@@ -173,6 +189,7 @@
+             | Self::CanonicalChatEvidence { project, .. }
+             | Self::LearningEvaluation { project }
+             | Self::LearningProposal { project, .. }
++            | Self::NativeQualification { project, .. }
+             | Self::LearningReviewSettings { project }
+             | Self::LearningReviewQuota { project }
+             | Self::LearningReviewJob { project, .. } => {
+@@ -306,6 +323,7 @@
+             NativeNamespaceSelection::CanonicalChatEvidence { .. }
+                 | NativeNamespaceSelection::LearningEvaluation { .. }
+                 | NativeNamespaceSelection::LearningProposal { .. }
++                | NativeNamespaceSelection::NativeQualification { .. }
+                 | NativeNamespaceSelection::LearningReviewSettings { .. }
+                 | NativeNamespaceSelection::LearningReviewQuota { .. }
+                 | NativeNamespaceSelection::LearningReviewJob { .. }
+@@ -580,6 +598,7 @@
+         | NativeNamespaceSelection::CanonicalChatEvidence { .. }
+         | NativeNamespaceSelection::LearningEvaluation { .. }
+         | NativeNamespaceSelection::LearningProposal { .. }
++        | NativeNamespaceSelection::NativeQualification { .. }
+         | NativeNamespaceSelection::LearningReviewSettings { .. }
+         | NativeNamespaceSelection::LearningReviewQuota { .. }
+         | NativeNamespaceSelection::LearningReviewJob { .. }
+@@ -630,6 +649,7 @@
+                 | NativeNamespaceSelection::CanonicalChatEvidence { .. }
+                 | NativeNamespaceSelection::LearningEvaluation { .. }
+                 | NativeNamespaceSelection::LearningProposal { .. }
++                | NativeNamespaceSelection::NativeQualification { .. }
+                 | NativeNamespaceSelection::LearningReviewSettings { .. }
+                 | NativeNamespaceSelection::LearningReviewQuota { .. }
+                 | NativeNamespaceSelection::LearningReviewJob { .. }
+diff --git a/crates/storage/src/namespace_current.rs b/crates/storage/src/namespace_current.rs
+index 42ba9d242caadb31e72bff3958f7ccf5eb0481dc..e25ea278f66add0c3d547d8d8c939b705f776206 100644
+--- a/crates/storage/src/namespace_current.rs
++++ b/crates/storage/src/namespace_current.rs
+@@ -78,6 +78,27 @@
+         namespace::authenticate_selected(c, key, selected, &projection, &original, charge)?;
+     authenticate_version_companion(c, key, selected, &projection, &original, charge)?;
+     authenticate_reviewer_selection(c, selection, selected, &projection, charge)?;
++    if let NativeNamespaceSelection::NativeQualification {
++        project,
++        qualification,
++    } = selection
++    {
++        if binding.primary != selected
++            || !(1..=2).contains(&projection.revision)
++            || projection.value.get("id") != Some(&Value::from(qualification.to_string()))
++            || projection.value.get("revision").and_then(Value::as_u64) != Some(projection.revision)
++            || projection.value.pointer("/binding/projectId")
++                != Some(&Value::from(project.to_string()))
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        execution_receipts::charge_inventoried_fixed(c, selected, &original, charge)?;
++        let proof = inventory::authenticated_command_projection_in(c, selected, &original)?
++            .ok_or(Error::IntegrityFailed)?;
++        if proof.ownership != InventoryOwnership::project(project.to_string()) {
++            return Err(Error::IntegrityFailed);
++        }
++    }
+     if let NativeNamespaceSelection::CanonicalChatEvidence {
+         project,
+         conversation,
+@@ -426,6 +447,52 @@
+         charge(0)?;
+         Ok(projection)
+     }
++    /// Exact completed native qualification inspection only. Restored data or
++    /// another Store allocation cannot substitute for this retained owner.
++    /// Errors preserve the original proof; no retry owner or cache is created.
++    pub fn read_native_qualification_current_owner_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        owner: &NativeNamespaceCurrent,
++    ) -> Result<Projection> {
++        self.validate_dispatch_guard(gate)?;
++        if owner.instance != self.archive_instance
++            || !owner.complete
++            || owner.interrupted
++            || !matches!(
++                owner.selection,
++                NativeNamespaceSelection::NativeQualification { .. }
++            )
++        {
++            return Err(Error::InvalidInput);
++        }
++        let selected = owner.selection.selected()?;
++        let mut c = self.lock()?;
++        let before = stamp(&c)?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let mut budget = Budget::new();
++        let (projection, binding) =
++            candidate(&tx, &self.key, &owner.selection, &mut |n| budget.charge(n))?
++                .ok_or(Error::IntegrityFailed)?;
++        if binding != owner.candidate {
++            return Err(Error::IntegrityFailed);
++        }
++        let cache = self
++            .namespace_current
++            .lock()
++            .map_err(|_| Error::LockPoisoned)?;
++        if cache.stamp != Some(before) || cache.entries.get(&selected) != Some(&binding) {
++            return Err(Error::RequestClaimArchiveUnavailable);
++        }
++        drop(cache);
++        budget.charge(0)?;
++        tx.commit()?;
++        if stamp(&c)? != before {
++            return Err(Error::IntegrityFailed);
++        }
++        self.validate_dispatch_guard(gate)?;
++        Ok(projection)
++    }
+     /// Notification belongs only to the complete Store-owned native transaction.
+     /// It cannot seed a proof, interpret a public row as current, or recover an
+     /// interrupted proof. Failure invalidates the cache; the commit stays real.
+diff --git a/crates/storage/src/namespace_initialization_tests.rs b/crates/storage/src/namespace_initialization_tests.rs
+index d6e5bde68cbea87d801680c53d9a4e41828bc748..7e8c82a350bc15c1ed1ab4117a6c5a6dbec2596e 100644
+--- a/crates/storage/src/namespace_initialization_tests.rs
++++ b/crates/storage/src/namespace_initialization_tests.rs
+@@ -1537,3 +1537,156 @@
+     );
+     assert_eq!(counts(&store), before);
+ }
++
++#[test]
++fn native_qualification_current_is_project_scoped_and_has_no_initializer() {
++    let (directory, store) = fixture();
++    let project = Uuid::new_v4();
++    let qualification = Uuid::new_v4();
++    let selection = NativeNamespaceSelection::NativeQualification {
++        project,
++        qualification,
++    };
++    let name = format!("native.qualification.v1.{qualification}");
++    let gate = store.dispatch_guard().unwrap();
++    assert!(store
++        .begin_native_namespace_census_with_dispatch(&gate, selection.clone(), Uuid::new_v4())
++        .is_err());
++    assert!(store
++        .read_native_namespace_initialization_with_dispatch(
++            &gate,
++            selection.clone(),
++            Uuid::new_v4()
++        )
++        .is_err());
++    assert!(store
++        .prepare_native_namespace_current_with_dispatch(&gate, selection.clone())
++        .unwrap()
++        .is_none());
++    store.commit_with_inventory_with_dispatch(&gate,&name,0,"qualification-measured",&json!({"id":qualification,"revision":1,"binding":{"projectId":project},"revoked":false}),&[],&[],&guards(),&CommitInventory::project(&project.to_string(),0)).unwrap();
++    assert!(store
++        .read_native_namespace_current_with_dispatch(&gate, selection.clone())
++        .is_err());
++    assert!(store
++        .prepare_native_namespace_current_with_dispatch(
++            &gate,
++            NativeNamespaceSelection::NativeQualification {
++                project: Uuid::new_v4(),
++                qualification
++            }
++        )
++        .is_err());
++    let mut original = store
++        .prepare_native_namespace_current_with_dispatch(&gate, selection.clone())
++        .unwrap()
++        .unwrap();
++    for _ in 0..500 {
++        if original.progress().complete {
++            break;
++        }
++        store
++            .advance_native_namespace_current_with_dispatch(&gate, &mut original)
++            .unwrap();
++    }
++    assert!(original.progress().complete);
++    assert_eq!(
++        store
++            .read_native_qualification_current_owner_with_dispatch(&gate, &original)
++            .unwrap()
++            .revision,
++        1
++    );
++    assert_eq!(
++        store
++            .read_native_namespace_current_with_dispatch(&gate, selection.clone())
++            .unwrap()
++            .unwrap()
++            .revision,
++        1
++    );
++    store.commit_with_inventory_with_dispatch(&gate,&name,1,"qualification-revoked",&json!({"id":qualification,"revision":2,"binding":{"projectId":project},"revoked":true}),&[],&[],&guards(),&CommitInventory::project(&project.to_string(),0)).unwrap();
++    let current = store
++        .read_native_namespace_current_with_dispatch(&gate, selection)
++        .unwrap()
++        .unwrap();
++    assert_eq!(current.revision, 2);
++    assert_eq!(current.value["revoked"], true);
++    assert!(store
++        .read_native_qualification_current_owner_with_dispatch(&gate, &original)
++        .is_err());
++    assert!(
++        original.progress().complete,
++        "failed historical owner validation must not reset it"
++    );
++    let cold = Store::open(directory.path().join("state.db"), &KEY).unwrap();
++    let cold_gate = cold.dispatch_guard().unwrap();
++    assert!(cold
++        .read_native_qualification_current_owner_with_dispatch(&cold_gate, &original)
++        .is_err());
++}
++
++#[test]
++fn valid_old_public_qualification_cannot_hide_protected_revocation() {
++    let (dir, store) = fixture();
++    let project = Uuid::new_v4();
++    let qualification = Uuid::new_v4();
++    let selection = NativeNamespaceSelection::NativeQualification {
++        project,
++        qualification,
++    };
++    let name = format!("native.qualification.v1.{qualification}");
++    let first =
++        json!({"id":qualification,"revision":1,"binding":{"projectId":project},"revoked":false});
++    store
++        .commit_with_inventory(
++            &name,
++            0,
++            "qualification-measured",
++            &first,
++            &[],
++            &[],
++            &guards(),
++            &CommitInventory::project(&project.to_string(), 0),
++        )
++        .unwrap();
++    let saved:(String,String,String)=store.lock().unwrap().query_row("SELECT content_hash,ownership_json,origin_command_id FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1",[&name],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap();
++    store.commit_with_inventory(&name,1,"qualification-revoked",&json!({"id":qualification,"revision":2,"binding":{"projectId":project},"revoked":true}),&[],&[],&guards(),&CommitInventory::project(&project.to_string(),0)).unwrap();
++    let c = store.lock().unwrap();
++    assert_eq!(
++        c.execute(
++            "UPDATE projections SET revision=1,value_json=?1 WHERE projection_key=?2",
++            params![serde_json::to_string(&first).unwrap(), name]
++        )
++        .unwrap(),
++        1
++    );
++    assert_eq!(c.execute("UPDATE data_inventory_records SET content_hash=?1,ownership_json=?2,origin_command_id=?3 WHERE record_kind='projection' AND record_id=?4",params![saved.0,saved.1,saved.2,name]).unwrap(),1);
++    let before = counts_from_connection(&c);
++    drop(c);
++    drop(store);
++    let cold = Store::open(dir.path().join("state.db"), &KEY).unwrap();
++    let gate = cold.dispatch_guard().unwrap();
++    let mut owner = cold
++        .prepare_native_namespace_current_with_dispatch(&gate, selection.clone())
++        .unwrap()
++        .unwrap();
++    let mut refused = false;
++    for _ in 0..500 {
++        match cold.advance_native_namespace_current_with_dispatch(&gate, &mut owner) {
++            Ok(progress) => assert!(!progress.complete, "old valid public head became current"),
++            Err(_) => {
++                refused = true;
++                break;
++            }
++        }
++    }
++    assert!(refused);
++    assert!(!owner.progress().complete);
++    assert!(cold
++        .read_native_namespace_current_with_dispatch(&gate, selection)
++        .is_err());
++    assert_eq!(counts(&cold), before);
++}
++fn counts_from_connection(c: &Connection) -> (u64, u64, u64) {
++    c.query_row("SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM projections),(SELECT count(*) FROM events)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap()
++}

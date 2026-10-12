@@ -230,7 +230,13 @@ fn complete_synthetic_coverage_cannot_enroll_or_record_a_production_profile() {
         .record_measurement(&f.session, &observation)
         .unwrap();
     assert!(ready.missing_gates.is_empty());
-    assert_eq!(ready.issues, vec![QualificationIssue::Synthetic]);
+    assert_eq!(
+        ready.issues,
+        vec![
+            QualificationIssue::Synthetic,
+            QualificationIssue::CurrentInspectionUnavailable
+        ]
+    );
     assert!(!ready.execution_eligible);
     assert!(f
         .service
@@ -797,4 +803,148 @@ fn real_legacy_measurement_retry_after_owned_revocation_preserves_unproven_scope
     assert!(!retried.execution_eligible);
     assert!(!retried.sources[0].project_ownership_authenticated);
     assert!(retried.sources[1].project_ownership_authenticated);
+}
+
+fn collect_current(f: &Fixture, owner: &mut QualificationCurrentInspection) {
+    for _ in 0..4096 {
+        if owner.progress().complete {
+            return;
+        }
+        f.service
+            .qualification()
+            .advance_current_inspection(&f.session, owner)
+            .unwrap();
+    }
+    panic!("bounded qualification source fixture did not complete");
+}
+#[test]
+fn actual_current_inspection_is_read_only_and_cannot_qualify_file_measurements() {
+    let f = Fixture::new();
+    let saved = f.save();
+    assert!(saved
+        .issues
+        .contains(&QualificationIssue::CurrentInspectionUnavailable));
+    let before = f
+        .service
+        .store
+        .command_ids_page(&key(f.target.id), None, None, 128)
+        .unwrap();
+    let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let mut owner = f
+        .service
+        .qualification()
+        .prepare_current_inspection(&f.session, f.target.id, stop)
+        .unwrap();
+    collect_current(&f, &mut owner);
+    let ready = f
+        .service
+        .qualification()
+        .finish_current_inspection(&f.session, &mut owner)
+        .unwrap();
+    assert!(!ready.execution_eligible);
+    assert!(ready
+        .issues
+        .contains(&QualificationIssue::MissingNativeEvidence));
+    assert!(!ready
+        .issues
+        .contains(&QualificationIssue::CurrentInspectionUnavailable));
+    assert_eq!(
+        before,
+        f.service
+            .store
+            .command_ids_page(&key(f.target.id), None, None, 128)
+            .unwrap()
+    );
+    assert!(f
+        .service
+        .qualification()
+        .finish_current_inspection(&f.session, &mut owner)
+        .is_err());
+    assert!(AdmissionService::new(&f.service.store)
+        .snapshot()
+        .unwrap()
+        .profiles
+        .is_empty());
+}
+#[test]
+fn original_qualification_inspection_stop_and_replaced_store_cannot_finish() {
+    let f = Fixture::new();
+    f.save();
+    let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let mut stopped = f
+        .service
+        .qualification()
+        .prepare_current_inspection(&f.session, f.target.id, Arc::clone(&stop))
+        .unwrap();
+    stop.store(true, std::sync::atomic::Ordering::Release);
+    assert!(f
+        .service
+        .qualification()
+        .advance_current_inspection(&f.session, &mut stopped)
+        .is_err());
+    assert!(stopped.progress().interrupted);
+    assert!(f
+        .service
+        .qualification()
+        .finish_current_inspection(&f.session, &mut stopped)
+        .is_err());
+    let mut original = f
+        .service
+        .qualification()
+        .prepare_current_inspection(
+            &f.session,
+            f.target.id,
+            Arc::new(std::sync::atomic::AtomicBool::new(false)),
+        )
+        .unwrap();
+    collect_current(&f, &mut original);
+    let replacement = Store::open(f.directory.path().join("qualification.db"), &KEY).unwrap();
+    assert!(QualificationService::new(&replacement)
+        .finish_current_inspection(&f.session, &mut original)
+        .is_err());
+    assert!(original.progress().interrupted);
+    assert!(
+        !f.service
+            .qualification()
+            .inspect(&f.session, f.target.id)
+            .unwrap()
+            .execution_eligible
+    );
+}
+#[test]
+fn retained_current_inspection_cannot_publish_an_older_result_after_native_revocation() {
+    let f = Fixture::new();
+    f.save();
+    let mut original = f
+        .service
+        .qualification()
+        .prepare_current_inspection(
+            &f.session,
+            f.target.id,
+            Arc::new(std::sync::atomic::AtomicBool::new(false)),
+        )
+        .unwrap();
+    collect_current(&f, &mut original);
+    let revoked = f
+        .service
+        .qualification()
+        .revoke(&f.session, f.target.id, 1, "current-revoke")
+        .unwrap();
+    assert!(revoked.record.revoked);
+    assert!(!revoked
+        .issues
+        .contains(&QualificationIssue::CurrentInspectionUnavailable));
+    assert!(f
+        .service
+        .qualification()
+        .finish_current_inspection(&f.session, &mut original)
+        .is_err());
+    assert!(
+        f.service
+            .qualification()
+            .inspect(&f.session, f.target.id)
+            .unwrap()
+            .record
+            .revoked
+    );
 }

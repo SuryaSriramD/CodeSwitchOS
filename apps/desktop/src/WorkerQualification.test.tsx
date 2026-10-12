@@ -58,6 +58,16 @@ describe("saved worker qualification", () => {
     expect(screen.getByText(/Provider execution remains unavailable/)).toBeInTheDocument();
     expect(api.prepareWorkerTurn).not.toHaveBeenCalled();
   });
+  it("distinguishes saved qualification from completed current native inspection", async () => {
+    const api = fixture(); const result = page(); const item = evidence();
+    item.sources[0]!.projectOwnershipAuthenticated = true;
+    item.issues.push("currentInspectionUnavailable"); result.items = [item]; result.scannedRecords = 1;
+    api.getWorkerQualification.mockResolvedValue(result);
+    render(<WorkerQualification api={api} jobId={jobId} jobRevision={2} />); await read();
+    expect(screen.getByText("Current qualification needs native inspection")).toBeInTheDocument();
+    expect(screen.getByText(/Provider execution remains unavailable/)).toBeInTheDocument();
+    expect(api.prepareWorkerTurn).not.toHaveBeenCalled();
+  });
   it("keeps partial empty scans distinct from complete absence and paginates explicitly", async () => {
     const api = fixture(); const first = page(); first.scannedRecords = 64; first.nextCursor = "opaque-next";
     api.getWorkerQualification.mockResolvedValueOnce(first).mockImplementationOnce(async input => {
