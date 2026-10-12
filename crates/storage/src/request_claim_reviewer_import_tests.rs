@@ -539,3 +539,89 @@ fn ordinary_claims_preserve_existing_leaf_bytes_after_typed_cutover() {
     hash.update(serde_json::to_vec(&canonical_value(&bytes)).unwrap());
     assert_eq!(node_hash(&node).unwrap(), hex::encode(hash.finalize()));
 }
+#[test]
+fn scheduler_genesis_is_exact_cutover_companion_and_does_not_adopt_missing_heads() {
+    let f = Fixture::new(1);
+    let mut run = f.census();
+    f.finish(&mut run);
+    let c = f.store.lock().unwrap();
+    let original = read(&c, &KEY, &mut Budget::new())
+        .unwrap()
+        .unwrap()
+        .scheduler_origin
+        .unwrap();
+    let (revision, bytes): (u64, String) = c
+        .query_row(
+            "SELECT revision,value_json FROM projections WHERE projection_key=?1",
+            [SCHEDULER],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(revision, 1);
+    assert_eq!(
+        serde_json::from_str::<Value>(&bytes).unwrap(),
+        initial_scheduler(original)
+    );
+    original_companion::authenticate(
+        &c,
+        &KEY,
+        NAMESPACE,
+        &original.to_string(),
+        SCHEDULER,
+        &Projection {
+            revision,
+            value: initial_scheduler(original),
+        },
+        &mut |_| Ok(()),
+    )
+    .unwrap();
+    drop(c);
+    for missing_head in [false, true] {
+        let f = Fixture::new(1);
+        let original = Uuid::new_v4();
+        let application = InventoryAttribution {
+            ownership: InventoryOwnership {
+                application: true,
+                projects: vec![],
+            },
+            resources: vec![],
+        };
+        f.store
+            .commit_with_inventory(
+                SCHEDULER,
+                0,
+                &original.to_string(),
+                &initial_scheduler(original),
+                &[],
+                &[],
+                &[],
+                &CommitInventory {
+                    primary: application.clone(),
+                    command: application,
+                    events: vec![],
+                    companions: Default::default(),
+                },
+            )
+            .unwrap();
+        if missing_head {
+            let c = f.store.lock().unwrap();
+            c.execute(
+                "DELETE FROM projections WHERE projection_key=?1",
+                [SCHEDULER],
+            )
+            .unwrap();
+            c.execute("DELETE FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1",[SCHEDULER]).unwrap();
+        }
+        let mut run = f.census();
+        let before = f.counts();
+        let mut refused = false;
+        for _ in 0..64 {
+            if f.step(&mut run).is_err() {
+                refused = true;
+                break;
+            }
+        }
+        assert!(refused, "pre-existing scheduler was adopted");
+        assert_eq!(f.counts(), before);
+    }
+}
