@@ -64,9 +64,10 @@ fn client(peer: SocketAddr) -> std::result::Result<reqwest::Client, BrokerFailur
 pub(super) async fn drive(
     session: Uuid,
     source: Arc<BrokerSource>,
-    mut credential: BrokerCredential,
+    credential: BrokerCredential,
     activation: ExternalTransportActivation,
     control: SessionControl,
+    custody: Arc<dyn super::broker::NativeBrokerCustody>,
     catalog: Arc<Mutex<Option<journal::CapturedCatalog>>>,
     mut queue: mpsc::Receiver<Frozen>,
     incoming: mpsc::Sender<ServerJsonRpcMessage>,
@@ -75,6 +76,8 @@ pub(super) async fn drive(
         control.cancel();
         return;
     };
+    let credential = Arc::new(Mutex::new(credential));
+    let activation = Arc::new(activation);
     let mut remote_session = None;
     loop {
         let mut frozen = tokio::select! {_=control.cancelled_future()=>break,next=queue.recv()=>match next {Some(v)=>v,None=>break}};
@@ -82,94 +85,30 @@ pub(super) async fn drive(
             Kind::Call(action) => Some(Arc::clone(action)),
             _ => None,
         };
-        // Synchronous native admission and handoff share the actual Store guard.
-        // No callback can replace the fixed request or the reqwest execution.
-        let handed = (|| {
-            frozen.claim_token().map_err(|_| BrokerFailure::Stopped)?;
-            if control.cancelled() {
-                return Err(BrokerFailure::Stopped);
-            }
-            activation
-                .matches_source(&source)
-                .map_err(|_| BrokerFailure::Qualification)?;
-            let gate = source
-                .service
-                .store
-                .dispatch_guard()
-                .map_err(|_| BrokerFailure::Journal)?;
-            source
-                .current(&gate)
-                .map_err(|_| BrokerFailure::Unavailable)?;
-            if let Some(action) = &action {
-                let retained = catalog.lock().map_err(|_| BrokerFailure::Unavailable)?;
-                let retained = retained.as_ref().ok_or(BrokerFailure::Unavailable)?;
-                journal::verify_catalog(&source, &gate, retained)
-                    .map_err(|_| BrokerFailure::Journal)?;
-                let mut journal = action.journal.lock().map_err(|_| BrokerFailure::Journal)?;
-                let journal = journal.as_mut().ok_or(BrokerFailure::Journal)?;
-                let record = journal.record();
-                let wire: Value =
-                    serde_json::from_slice(&frozen.body).map_err(|_| BrokerFailure::Protocol)?;
-                if wire.get("method").and_then(Value::as_str) != Some("tools/call")
-                    || wire.get("id") != frozen.id.as_ref()
-                    || wire.pointer("/params/name").and_then(Value::as_str)
-                        != Some(record.binding.tool.as_str())
-                    || wire.pointer("/params/arguments") != Some(&record.binding.arguments)
-                {
-                    return Err(BrokerFailure::Protocol);
-                }
-                if record.original != action.original
-                    || record.binding.session != session
-                    || record.binding.account != *source.account()
-                    || record.binding.project != source.project()
-                    || record.binding.catalog_digest != retained.digest
-                {
-                    return Err(BrokerFailure::Unavailable);
-                }
-                journal
-                    .claim(
-                        &source,
-                        &gate,
-                        frozen.id.clone().ok_or(BrokerFailure::Protocol)?,
-                        frozen.digest.clone(),
-                    )
-                    .map_err(|_| BrokerFailure::Journal)?;
-                action.publish(ActionPhase::DispatchClaimed, None);
-            }
-            let request = credential
-                .construct(
-                    &client,
-                    std::mem::take(&mut frozen.body),
-                    remote_session.as_deref(),
-                )
-                .map_err(|_| BrokerFailure::Authentication)?;
-            source
-                .current(&gate)
-                .map_err(|_| BrokerFailure::Unavailable)?;
-            if control.cancelled() || action.as_ref().is_some_and(|a| a.cancelled()) {
-                return Err(BrokerFailure::Stopped);
-            }
-            let client = client.clone();
-            let original_id = frozen.id.clone();
-            let peer = activation.peer();
-            let is_init = matches!(frozen.kind, Kind::Initialize);
-            let is_notification = matches!(frozen.kind, Kind::Initialized);
-            let global = control.clone();
-            let operation = action.clone();
-            // The fixed authenticated request is now owned by this retained
-            // actual HTTP task; this is the native handoff linearization point.
-            let handle = tokio::spawn(async move {
-                let exchange =
-                    exchange(client, request, peer, original_id, is_init, is_notification);
-                tokio::pin!(exchange);
-                if let Some(operation) = operation {
-                    tokio::select! {value=&mut exchange=>value,_=global.cancelled_future()=>Err(BrokerFailure::Stopped),_=operation.cancelled_future()=>Err(BrokerFailure::Stopped)}
-                } else {
-                    tokio::select! {value=&mut exchange=>value,_=global.cancelled_future()=>Err(BrokerFailure::Stopped)}
-                }
+        let handed = frozen
+            .claim_token()
+            .map_err(|_| BrokerFailure::Stopped)
+            .and_then(|()| {
+                custody
+                    .handoff(NativeBrokerDispatch {
+                        session,
+                        source: Arc::clone(&source),
+                        credential: Arc::clone(&credential),
+                        activation: Arc::clone(&activation),
+                        control: control.clone(),
+                        catalog: Arc::clone(&catalog),
+                        action: action.clone(),
+                        client: client.clone(),
+                        body: std::mem::take(&mut frozen.body),
+                        id: frozen.id.clone(),
+                        digest: frozen.digest.clone(),
+                        remote_session: remote_session.clone(),
+                        initialize: matches!(frozen.kind, Kind::Initialize),
+                        notification: matches!(frozen.kind, Kind::Initialized),
+                        attempted: false,
+                    })
+                    .map_err(|_| BrokerFailure::Unavailable)
             });
-            Ok(handle)
-        })();
         let handle = match handed {
             Ok(handle) => {
                 frozen.acknowledge(Ok(()));
@@ -192,7 +131,7 @@ pub(super) async fn drive(
         };
         // A response callback is insufficient: consume and join the actual
         // child before publishing a native result or terminal action stage.
-        let observed = handle.await.unwrap_or(Err(BrokerFailure::Transport));
+        let observed = handle.handle.await.unwrap_or(Err(BrokerFailure::Transport));
         match observed {
             Ok(reply) => {
                 if matches!(frozen.kind, Kind::Initialize) {
@@ -295,6 +234,162 @@ pub(super) async fn drive(
         queued.acknowledge(Err(WireError::Protocol));
     }
 }
+/// Native-only owned request. The renderer cannot create, clone, serialize or
+/// inspect it. Its only positive operation returns fixed borrowed submission.
+pub struct NativeBrokerDispatch {
+    session: Uuid,
+    source: Arc<BrokerSource>,
+    credential: Arc<Mutex<BrokerCredential>>,
+    activation: Arc<ExternalTransportActivation>,
+    control: SessionControl,
+    catalog: Arc<Mutex<Option<journal::CapturedCatalog>>>,
+    action: Option<Arc<super::broker::Action>>,
+    client: reqwest::Client,
+    body: Vec<u8>,
+    id: Option<Value>,
+    digest: String,
+    remote_session: Option<String>,
+    initialize: bool,
+    notification: bool,
+    attempted: bool,
+}
+pub struct NativeBrokerSubmission<'a> {
+    source: &'a BrokerSource,
+    gate: codeswitch_storage::DispatchGuard<'a>,
+    _credential: std::sync::MutexGuard<'a, BrokerCredential>,
+    control: SessionControl,
+    action: Option<Arc<super::broker::Action>>,
+    client: reqwest::Client,
+    request: reqwest::Request,
+    peer: SocketAddr,
+    id: Option<Value>,
+    initialize: bool,
+    notification: bool,
+}
+/// Opaque custody of the actual HTTP task; only the retained SDK owner observes
+/// its completion. Native callers cannot synthesize a successful HTTP outcome.
+pub struct NativeBrokerHttp {
+    handle: tokio::task::JoinHandle<std::result::Result<Reply, BrokerFailure>>,
+}
+impl NativeBrokerDispatch {
+    pub fn original(&self) -> Uuid {
+        self.session
+    }
+    pub fn prepare(&mut self) -> super::Result<NativeBrokerSubmission<'_>> {
+        if self.attempted {
+            return Err(super::unavailable());
+        }
+        self.attempted = true;
+        if self.control.cancelled() {
+            return Err(super::unavailable());
+        }
+        self.activation.matches_source(&self.source)?;
+        let gate = self
+            .source
+            .service
+            .store
+            .dispatch_guard()
+            .map_err(super::persistence)?;
+        self.source.current(&gate)?;
+        if let Some(action) = &self.action {
+            let retained = self.catalog.lock().map_err(super::persistence)?;
+            let retained = retained.as_ref().ok_or_else(super::unavailable)?;
+            journal::verify_catalog(&self.source, &gate, retained)?;
+            let mut journal = action.journal.lock().map_err(super::persistence)?;
+            let journal = journal.as_mut().ok_or_else(super::unavailable)?;
+            let record = journal.record();
+            let wire: Value = serde_json::from_slice(&self.body).map_err(super::persistence)?;
+            if wire.get("method").and_then(Value::as_str) != Some("tools/call")
+                || wire.get("id") != self.id.as_ref()
+                || wire.pointer("/params/name").and_then(Value::as_str)
+                    != Some(record.binding.tool.as_str())
+                || wire.pointer("/params/arguments") != Some(&record.binding.arguments)
+                || record.original != action.original
+                || record.binding.session != self.session
+                || record.binding.account != *self.source.account()
+                || record.binding.project != self.source.project()
+                || record.binding.catalog_digest != retained.digest
+            {
+                return Err(super::unavailable());
+            }
+            journal.claim(
+                &self.source,
+                &gate,
+                self.id.clone().ok_or_else(super::unavailable)?,
+                self.digest.clone(),
+            )?;
+            action.publish(ActionPhase::DispatchClaimed, None);
+        }
+        let mut credential = self.credential.lock().map_err(super::persistence)?;
+        let request = credential.construct(
+            &self.client,
+            std::mem::take(&mut self.body),
+            self.remote_session.as_deref(),
+        )?;
+        Ok(NativeBrokerSubmission {
+            source: &self.source,
+            gate,
+            _credential: credential,
+            control: self.control.clone(),
+            action: self.action.clone(),
+            client: self.client.clone(),
+            request,
+            peer: self.activation.peer(),
+            id: self.id.clone(),
+            initialize: self.initialize,
+            notification: self.notification,
+        })
+    }
+}
+impl NativeBrokerSubmission<'_> {
+    /// The fixed HTTP task is created while the actual Store guard remains held.
+    /// The desktop holds runtime/source/leases and activity.try_lock around this.
+    pub fn handoff(self) -> super::Result<NativeBrokerHttp> {
+        self.source.current(&self.gate)?;
+        if self.control.cancelled() || self.action.as_ref().is_some_and(|a| a.cancelled()) {
+            return Err(super::unavailable());
+        }
+        let global = self.control;
+        let operation = self.action;
+        let client = self.client;
+        let request = self.request;
+        let peer = self.peer;
+        let id = self.id;
+        let initialize = self.initialize;
+        let notification = self.notification;
+        // Poll the single exact exchange once while Store/runtime/activity are
+        // held. Merely creating a future and checking before its later first
+        // poll would allow a queued revocation to be bypassed.
+        let mut exchange = Box::pin(exchange(
+            client,
+            request,
+            peer,
+            id,
+            initialize,
+            notification,
+        ));
+        let first = std::future::Future::poll(
+            exchange.as_mut(),
+            &mut std::task::Context::from_waker(std::task::Waker::noop()),
+        );
+        let handle = tokio::spawn(async move {
+            let continue_original = async move {
+                match first {
+                    std::task::Poll::Ready(value) => value,
+                    std::task::Poll::Pending => exchange.await,
+                }
+            };
+            tokio::pin!(continue_original);
+            if let Some(operation) = operation {
+                tokio::select! {value=&mut continue_original=>value,_=global.cancelled_future()=>Err(BrokerFailure::Stopped),_=operation.cancelled_future()=>Err(BrokerFailure::Stopped)}
+            } else {
+                tokio::select! {value=&mut continue_original=>value,_=global.cancelled_future()=>Err(BrokerFailure::Stopped)}
+            }
+        });
+        Ok(NativeBrokerHttp { handle })
+    }
+}
+
 fn finish(
     source: &BrokerSource,
     action: &super::broker::Action,
@@ -403,30 +498,52 @@ async fn exchange(
         _ => return Err(BrokerFailure::Protocol),
     };
     let mut body = ResponseBody::new(content);
+    let mut terminal = None;
     while let Some(chunk) = response
         .chunk()
         .await
         .map_err(|_| BrokerFailure::Transport)?
     {
-        for value in body.push(&chunk).map_err(|_| BrokerFailure::Bound)? {
-            if let Some(value) = matching(value, id.as_ref(), initialize)? {
-                return Ok(Reply {
-                    session,
-                    value: Some(value),
-                });
-            }
-        }
+        observe_batch(
+            body.push(&chunk).map_err(|_| BrokerFailure::Bound)?,
+            id.as_ref(),
+            initialize,
+            &mut terminal,
+        )?;
     }
-    if let Some(value) = body.finish().map_err(|_| BrokerFailure::Protocol)? {
-        if let Some(value) = matching(value, id.as_ref(), initialize)? {
-            return Ok(Reply {
-                session,
-                value: Some(value),
-            });
-        }
+    let last = body.finish().map_err(|_| BrokerFailure::Protocol)?;
+    observe_batch(
+        last.into_iter().collect(),
+        id.as_ref(),
+        initialize,
+        &mut terminal,
+    )?;
+    if let Some(value) = terminal {
+        return Ok(Reply {
+            session,
+            value: Some(value),
+        });
     }
+
     Err(BrokerFailure::Transport)
 }
+fn observe_batch(
+    values: Vec<Value>,
+    id: Option<&Value>,
+    initialize: bool,
+    terminal: &mut Option<Value>,
+) -> std::result::Result<(), BrokerFailure> {
+    for value in values {
+        if let Some(value) = matching(value, id, initialize)? {
+            if terminal.is_some() {
+                return Err(BrokerFailure::Protocol);
+            }
+            *terminal = Some(value);
+        }
+    }
+    Ok(())
+}
+
 fn matching(
     value: Value,
     id: Option<&Value>,
@@ -464,4 +581,36 @@ fn matching(
         return Err(BrokerFailure::Protocol);
     }
     Ok(Some(value))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    #[test]
+    fn every_received_sse_event_is_checked_before_a_result_is_accepted() {
+        for result in [json!({"content":[]}), json!({"tools":[]})] {
+            let answer = json!({"jsonrpc":"2.0","id":1,"result":result});
+            for tail in [
+                json!({"jsonrpc":"2.0","method":"notifications/tools/list_changed"}),
+                answer.clone(),
+                json!({"jsonrpc":"2.0","id":2,"method":"roots/list"}),
+            ] {
+                let batch = format!("data: {}\n\ndata: {}\n\n", answer, tail);
+                let mut body = ResponseBody::new(Content::Events);
+                let parsed = body.push(batch.as_bytes()).unwrap();
+                let mut terminal = None;
+                assert!(observe_batch(parsed, Some(&json!(1)), false, &mut terminal).is_err());
+            }
+            let mut terminal = None;
+            observe_batch(vec![answer], Some(&json!(1)), false, &mut terminal).unwrap();
+            assert!(observe_batch(
+                vec![json!({"jsonrpc":"2.0","method":"notifications/tools/list_changed"})],
+                Some(&json!(1)),
+                false,
+                &mut terminal
+            )
+            .is_err());
+        }
+    }
 }

@@ -463,3 +463,62 @@ fn broker_missing_original_protected_command_or_footprint_blocks_claim_and_read(
         assert_eq!(f.counts(), before);
     }
 }
+
+#[test]
+fn broker_rejected_before_dispatch_original_survives_serialization_and_restart() {
+    use super::super::{
+        broker::{ActionPhase, BrokerFailure},
+        broker_journal as journal,
+    };
+    let f = Fixture::new();
+    let source = approved_broker_source(&f);
+    let mut original = original_action(&source);
+    let id = original.record().original;
+    let gate = source.service.store.dispatch_guard().unwrap();
+    original
+        .finish(
+            &source,
+            &gate,
+            ActionPhase::StoppedBeforeDispatch,
+            None,
+            Some(BrokerFailure::Stopped),
+        )
+        .unwrap();
+    let stored = journal::read(&source.service, &gate, source.project(), id).unwrap();
+    assert_eq!(stored.stage, 3);
+    assert_eq!(stored.phase, ActionPhase::StoppedBeforeDispatch);
+    assert!(stored.request_id.is_none());
+    assert!(stored.wire_digest.is_none());
+    drop(gate);
+    let core = source.service.begin_execution_lifecycle().unwrap();
+    assert_eq!(
+        source
+            .service
+            .inspect_external_action(&core, source.project(), id)
+            .unwrap()
+            .phase,
+        ActionPhase::StoppedBeforeDispatch
+    );
+}
+
+#[test]
+fn broker_revocation_signals_same_inflight_control_without_waiting_for_store() {
+    let f = Fixture::new();
+    let source = approved_broker_source(&f);
+    let allocation = super::super::broker::NativeBrokerAllocation::new();
+    let broker = allocation.stop_handle();
+    source.link_stop(broker.clone()).unwrap();
+    let gate = source.service.store.dispatch_guard().unwrap();
+    let stop = source.stop.clone();
+    let (send, receive) = std::sync::mpsc::channel();
+    let handle = std::thread::spawn(move || {
+        stop.stop();
+        send.send(()).unwrap();
+    });
+    receive
+        .recv_timeout(std::time::Duration::from_secs(2))
+        .unwrap();
+    assert!(broker.stopped());
+    drop(gate);
+    handle.join().unwrap();
+}

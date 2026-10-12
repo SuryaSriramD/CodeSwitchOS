@@ -94,3 +94,54 @@ pub(crate) fn inspect_github_project_consent(
 ) -> Result<crate::native_activity::external_grant::View, String> {
     crate::native_activity::external_grant::inspect(&state.native_activity, original)
 }
+
+#[tauri::command]
+pub(crate) fn prepare_github_broker(
+    state: State<'_, DesktopState>,
+    approval_original: Uuid,
+) -> Result<crate::native_activity::external_broker::View, String> {
+    crate::native_activity::external_broker::prepare(&state.native_activity, approval_original)
+}
+#[tauri::command]
+pub(crate) fn start_github_broker(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<crate::native_activity::external_broker::View, String> {
+    crate::native_activity::external_broker::start(&state.native_activity, original)
+}
+#[tauri::command]
+pub(crate) fn github_broker_status(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<crate::native_activity::external_broker::View, String> {
+    crate::native_activity::external_broker::status(&state.native_activity, original)
+}
+#[tauri::command]
+pub(crate) fn get_github_brokers(
+    state: State<'_, DesktopState>,
+) -> Result<Vec<crate::native_activity::external_broker::View>, String> {
+    crate::native_activity::external_broker::list(&state.native_activity)
+}
+#[tauri::command]
+pub(crate) fn cancel_github_broker(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<(), String> {
+    crate::native_activity::external_broker::stop(&state.native_activity, original)
+}
+#[tauri::command]
+pub(crate) fn submit_github_read(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+    request: codeswitch_orchestrator::external_connections::broker::ReadToolRequest,
+) -> Result<codeswitch_orchestrator::external_connections::broker::ActionStatus, String> {
+    crate::native_activity::external_broker::submit(&state.native_activity, original, request)
+}
+#[tauri::command]
+pub(crate) fn cancel_github_read(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+    action: Uuid,
+) -> Result<(), String> {
+    crate::native_activity::external_broker::cancel_action(&state.native_activity, original, action)
+}

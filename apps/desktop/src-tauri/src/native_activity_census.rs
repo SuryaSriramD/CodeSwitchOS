@@ -2,6 +2,7 @@
 //! native source, not caller-selected input; even an empty observation is partial.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum MissingCoverage {
+    ExternalConnectionsAndBrokerQualification,
     ReleaseVerificationAndInstallation,
     ExactRuntimeAndSourceBinding,
     ForegroundAndDetachedWriters,
@@ -20,6 +21,7 @@ pub(crate) enum MissingCoverage {
 }
 
 pub(crate) const MISSING: &[MissingCoverage] = &[
+    MissingCoverage::ExternalConnectionsAndBrokerQualification,
     MissingCoverage::ReleaseVerificationAndInstallation,
     MissingCoverage::ExactRuntimeAndSourceBinding,
     MissingCoverage::ForegroundAndDetachedWriters,

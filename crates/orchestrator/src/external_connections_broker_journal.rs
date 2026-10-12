@@ -97,7 +97,12 @@ fn valid(r: &Record) -> Result<()> {
         )
         || (r.stage == 1) != r.previous_digest.is_none()
         || (r.stage == 1 && (r.request_id.is_some() || r.wire_digest.is_some()))
-        || (r.stage == 2 && (r.request_id.is_none() || r.wire_digest.is_none()))
+        || (r.stage == 2
+            && r.phase == ActionPhase::DispatchClaimed
+            && (r.request_id.as_ref().is_none_or(Value::is_null) || r.wire_digest.is_none()))
+        || (r.stage == 2
+            && r.phase == ActionPhase::RejectedBeforeDispatch
+            && (r.request_id.is_some() || r.wire_digest.is_some()))
         || (r.stage != 3 && (r.result.is_some() || r.failure.is_some()))
     {
         return Err(unavailable());
@@ -222,8 +227,8 @@ impl ActionJournal {
             self.record.previous_digest = Some(digest(&self.record)?);
             self.record.stage = 2;
             self.record.phase = ActionPhase::RejectedBeforeDispatch;
-            self.record.request_id = Some(Value::Null);
-            self.record.wire_digest = Some(digest(&"not-dispatched")?);
+            self.record.request_id = None;
+            self.record.wire_digest = None;
             self.write(&source.service, gate)?;
         }
         if self.record.stage != 2 || !self.attempted[1] {

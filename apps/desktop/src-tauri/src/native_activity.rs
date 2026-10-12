@@ -60,6 +60,8 @@ pub(crate) mod project_capture;
 #[path = "native_activity_external_credential.rs"]
 pub(crate) mod external_credential;
 
+#[path = "native_activity_external_broker.rs"]
+pub(crate) mod external_broker;
 #[path = "native_activity_external_grant.rs"]
 pub(crate) mod external_grant;
 
@@ -69,6 +71,7 @@ type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Family {
+    ExternalBroker,
     ExternalCredentialSetup,
     ExternalProjectGrant,
     CandidateRead,
@@ -122,6 +125,7 @@ pub(crate) struct Entry {
 }
 
 struct Inner {
+    external_broker_tasks: BTreeMap<Uuid, Arc<external_broker::Task>>,
     external_grant_tasks: BTreeMap<Uuid, Arc<external_grant::Task>>,
     external_credential_tasks: BTreeMap<Uuid, Arc<external_credential::Task>>,
     scm_reads: BTreeMap<Uuid, Arc<scm_read::Task>>,
@@ -154,6 +158,8 @@ struct Inner {
 /// Created once by native app setup, before startup and independent auth brokers.
 /// This is not a global path map and has no serialized or restart constructor.
 pub(crate) struct NativeActivity {
+    external_broker_controls:
+        Mutex<BTreeMap<Uuid, codeswitch_orchestrator::external_connections::broker::BrokerStop>>,
     external_grant_controls:
         Mutex<BTreeMap<Uuid, codeswitch_orchestrator::external_connections::grant::GrantStop>>,
     external_credential_controls:
@@ -190,9 +196,11 @@ pub(crate) struct Observation {
 impl NativeActivity {
     pub(crate) fn new() -> Arc<Self> {
         Arc::new(Self {
+            external_broker_controls: Mutex::new(BTreeMap::new()),
             external_grant_controls: Mutex::new(BTreeMap::new()),
             external_credential_controls: Mutex::new(BTreeMap::new()),
             inner: Mutex::new(Inner {
+                external_broker_tasks: BTreeMap::new(),
                 external_grant_tasks: BTreeMap::new(),
                 external_credential_tasks: BTreeMap::new(),
                 scm_reads: BTreeMap::new(),
