@@ -1,6 +1,7 @@
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { CoordinatorApi, GithubPublicationPreview } from "@codeswitchos/shared";
 import { publicationOwner } from "./github-publication-owner";
+import { sourceControlOwner } from "./source-control-owner";
 import { historyOwner } from "./external-history-owner";
 export function PublicationPreview({ preview }: { preview: GithubPublicationPreview }) {
   const binaries = preview.snapshot.files.filter(file => file.binaryContentOmitted);
@@ -16,17 +17,25 @@ export function PublicationPreview({ preview }: { preview: GithubPublicationPrev
 export function GithubPublication({ api, browser, project, issueAction }: { api: CoordinatorApi; browser: boolean; project: { id: string; revision: number } | null; issueAction?: string }) {
   const owner = publicationOwner(api, project?.id ?? null), history = historyOwner(api);
   useSyncExternalStore(owner.subscribe, owner.snapshot, owner.snapshot);
-  const [copy, setCopy] = useState("original"), [base, setBase] = useState(""), [branch, setBranch] = useState("main"), [title, setTitle] = useState(""), [body, setBody] = useState(""), [recovery, setRecovery] = useState("");
+  const scm = useMemo(() => sourceControlOwner(api, project?.id ?? ""), [api, project?.id]);
+  useSyncExternalStore(scm.subscribe, scm.snapshot, scm.snapshot);
+  useEffect(() => { scm.bind(project?.revision ?? -1); setCopy(""); }, [scm, project?.revision]);
+  const copies = scm.revision === project?.revision ? scm.status?.workingCopies ?? [] : [];
+  const [copy, setCopy] = useState(""), [base, setBase] = useState(""), [branch, setBranch] = useState("main"), [title, setTitle] = useState(""), [body, setBody] = useState(""), [recovery, setRecovery] = useState("");
   const available = !browser && owner.available;
+  const selectedCopy = copies.find(candidate => candidate.id === copy);
+  const workingCopyId = selectedCopy?.workingCopyId ?? (selectedCopy?.kind === "original" ? "original" : null);
   return <section aria-label="Local GitHub publication review"><h3>Review changes for GitHub</h3>
     <p>Inspect a completed issue read above, then capture committed changes from a clean working copy. This saves a local review without contacting GitHub.</p>
-    <form onSubmit={event => { event.preventDefault(); if (project && issueAction) void owner.capture({ project: project.id, projectRevision: project.revision, issueAction, workingCopyId: copy, baseCommit: base, baseBranch: branch, title, body }); }}>
-      <label>Working copy ID<input value={copy} onChange={e => setCopy(e.target.value)} maxLength={256} /></label>
+    <form onSubmit={event => { event.preventDefault(); if (project && issueAction && workingCopyId) void owner.capture({ project: project.id, projectRevision: project.revision, issueAction, workingCopyId, baseCommit: base, baseBranch: branch, title, body }); }}>
+      <button type="button" className="button secondary" disabled={!available || !project || scm.reading} onClick={() => { void scm.refresh(); }}>Load working copies</button>
+      <label>Working copy<select value={copy} onChange={e => setCopy(e.target.value)}><option value="">Select a working copy</option>{copies.map(candidate => <option key={candidate.id} value={candidate.id} disabled={!candidate.workingCopyId && candidate.kind !== "original"}>{candidate.name} ({candidate.kind})</option>)}</select></label>
+      {scm.error && <p role="status">Working copies could not be loaded. Refresh the selected project and try again.</p>}
       <label>Base commit SHA<input value={base} onChange={e => setBase(e.target.value)} pattern="[0-9a-f]{40}" required /></label>
       <label>Base branch<input value={branch} onChange={e => setBranch(e.target.value)} maxLength={200} required /></label>
       <label>Draft pull request title<input value={title} onChange={e => setTitle(e.target.value)} maxLength={160} required /></label>
       <label>Draft pull request description<textarea value={body} onChange={e => setBody(e.target.value)} maxLength={16384} /></label>
-      <button className="button" disabled={!available || owner.pending || !project || !issueAction}>Save local publication preview</button>
+      <button className="button" disabled={!available || owner.pending || !project || !issueAction || !workingCopyId}>Save local publication preview</button>
     </form>
     {owner.pending && <p role="status">Capturing the original local changes…</p>}{owner.failure && <p role="alert">{owner.failure}</p>}
     {owner.preview && <PublicationPreview preview={owner.preview} />}

@@ -4,6 +4,14 @@ use super::*;
 use serde::{Deserialize, Serialize};
 const MAX_COMMIT_CHANGES: usize = 128;
 const MAX_PATCH_BYTES: usize = 256 * 1024;
+const MAX_BLOB_OBJECT: usize = 1024 * 1024;
+const MAX_TREE_OBJECT: usize = 256 * 1024;
+const MAX_OBJECT_BYTES: usize = 64 * 1024 * 1024;
+const MAX_TREE_ENTRIES: usize = 20_000;
+const MAX_TREES: usize = 2048;
+const MAX_TREE_DEPTH: usize = 64;
+#[cfg(test)]
+thread_local! { static DIFF_EXPANSIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PublicationFile {
@@ -62,24 +70,38 @@ impl NativeGitRead {
         {
             return Err(unsupported());
         }
-        let before = self.status(repository)?;
-        if !before.entries.is_empty() {
-            return Err(ScmError::Changed);
-        }
         let repo = metadata::repository(repository)?;
         metadata::preflight(&repo, repository, deadline)?;
-        let head = before.head.as_ref().ok_or_else(unsupported)?;
-        let commit = repo
-            .find_commit(git2::Oid::from_str(head).map_err(git)?)
-            .map_err(git)?;
-        let base = repo
-            .find_commit(git2::Oid::from_str(base).map_err(git)?)
-            .map_err(git)?;
-        if commit.id() == base.id() || !bounded_ancestor(&repo, commit.id(), base.id(), deadline)? {
+        // Inspect the exact HEAD/base object declarations before status or diff
+        // can expand trees or historical blobs that the workdir preflight cannot see.
+        let head = repo.head().map_err(git)?.target().ok_or_else(unsupported)?;
+        let base_id = git2::Oid::from_str(base).map_err(git)?;
+        let mut budget = ObjectBudget {
+            deadline,
+            bytes: 0,
+            entries: 0,
+            trees: 0,
+        };
+        budget.header(&repo, head, git2::ObjectType::Commit, MAX_TREE_OBJECT)?;
+        budget.header(&repo, base_id, git2::ObjectType::Commit, MAX_TREE_OBJECT)?;
+        let commit = repo.find_commit(head).map_err(git)?;
+        let base = repo.find_commit(base_id).map_err(git)?;
+        preflight_tree(&repo, commit.tree_id(), &mut budget)?;
+        preflight_tree(&repo, base.tree_id(), &mut budget)?;
+        if commit.id() == base.id()
+            || !bounded_ancestor(&repo, commit.id(), base.id(), &mut budget)?
+        {
             return Err(unsupported());
+        }
+        let before = self.status(repository)?;
+        if before.head.as_deref() != Some(head.to_string().as_str()) || !before.entries.is_empty() {
+            return Err(ScmError::Changed);
         }
         let tree = commit.tree().map_err(git)?;
         let base_tree = base.tree().map_err(git)?;
+        check_deadline(deadline)?;
+        #[cfg(test)]
+        DIFF_EXPANSIONS.with(|count| count.set(count.get() + 1));
         let mut options = git2::DiffOptions::new();
         options
             .include_typechange(true)
@@ -180,17 +202,94 @@ impl NativeGitRead {
     }
 }
 
+struct ObjectBudget {
+    deadline: Instant,
+    bytes: usize,
+    entries: usize,
+    trees: usize,
+}
+impl ObjectBudget {
+    fn header(
+        &mut self,
+        repo: &git2::Repository,
+        id: git2::Oid,
+        expected: git2::ObjectType,
+        ceiling: usize,
+    ) -> ScmResult<usize> {
+        check_deadline(self.deadline)?;
+        let (size, kind) = repo.odb().map_err(git)?.read_header(id).map_err(git)?;
+        if kind != expected || size > ceiling {
+            return Err(ScmError::OutputLimit);
+        }
+        self.bytes = self.bytes.checked_add(size).ok_or(ScmError::OutputLimit)?;
+        if self.bytes > MAX_OBJECT_BYTES {
+            return Err(ScmError::OutputLimit);
+        }
+        check_deadline(self.deadline)?;
+        Ok(size)
+    }
+}
+fn preflight_tree(
+    repo: &git2::Repository,
+    root: git2::Oid,
+    budget: &mut ObjectBudget,
+) -> ScmResult<()> {
+    let mut pending = vec![(root, 0usize, String::new())];
+    while let Some((id, depth, prefix)) = pending.pop() {
+        if depth > MAX_TREE_DEPTH {
+            return Err(ScmError::OutputLimit);
+        }
+        budget.trees = budget.trees.checked_add(1).ok_or(ScmError::OutputLimit)?;
+        if budget.trees > MAX_TREES {
+            return Err(ScmError::OutputLimit);
+        }
+        budget.header(repo, id, git2::ObjectType::Tree, MAX_TREE_OBJECT)?;
+        let tree = repo.find_tree(id).map_err(git)?;
+        budget.entries = budget
+            .entries
+            .checked_add(tree.len())
+            .ok_or(ScmError::OutputLimit)?;
+        if budget.entries > MAX_TREE_ENTRIES {
+            return Err(ScmError::OutputLimit);
+        }
+        for entry in tree.iter() {
+            check_deadline(budget.deadline)?;
+            let name = text(entry.name_bytes())?;
+            if name.contains('/') {
+                return Err(unsupported());
+            }
+            let path = if prefix.is_empty() {
+                name
+            } else {
+                format!("{prefix}/{name}")
+            };
+            valid_path(&path)?;
+            match entry.filemode() {
+                0o040000 => {
+                    if pending.len() >= MAX_TREES {
+                        return Err(ScmError::OutputLimit);
+                    }
+                    pending.push((entry.id(), depth + 1, path));
+                }
+                0o100644 | 0o100755 | 0o120000 => {
+                    budget.header(repo, entry.id(), git2::ObjectType::Blob, MAX_BLOB_OBJECT)?;
+                }
+                _ => return Err(unsupported()),
+            }
+        }
+    }
+    Ok(())
+}
 fn bounded_ancestor(
     repo: &git2::Repository,
     head: git2::Oid,
     base: git2::Oid,
-    deadline: Instant,
+    budget: &mut ObjectBudget,
 ) -> ScmResult<bool> {
     let mut pending = std::collections::VecDeque::from([head]);
     let mut seen = std::collections::BTreeSet::new();
-    let odb = repo.odb().map_err(git)?;
     while let Some(id) = pending.pop_front() {
-        check_deadline(deadline)?;
+        check_deadline(budget.deadline)?;
         if id == base {
             return Ok(true);
         }
@@ -200,10 +299,7 @@ fn bounded_ancestor(
         if seen.len() > 4096 {
             return Err(ScmError::OutputLimit);
         }
-        let (size, kind) = odb.read_header(id).map_err(git)?;
-        if size > 1024 * 1024 || kind != git2::ObjectType::Commit {
-            return Err(ScmError::OutputLimit);
-        }
+        budget.header(repo, id, git2::ObjectType::Commit, MAX_TREE_OBJECT)?;
         let commit = repo.find_commit(id).map_err(git)?;
         if commit.parent_count() > 64 {
             return Err(ScmError::OutputLimit);
@@ -303,5 +399,90 @@ mod tests {
             capture.snapshot().files[0].new_blob
         );
         capture.revalidate().unwrap();
+    }
+    #[test]
+    fn historical_object_limits_refuse_before_libgit2_diff_expansion() {
+        for damage in 0..5 {
+            let directory = tempfile::tempdir().unwrap();
+            let repo = git2::Repository::init(directory.path()).unwrap();
+            let current = commit(&repo, directory.path(), "small current file\n");
+            let current = repo
+                .find_commit(git2::Oid::from_str(&current).unwrap())
+                .unwrap();
+            let blob_bytes = if damage == 0 {
+                vec![b'x'; MAX_BLOB_OBJECT + 1]
+            } else {
+                b"small historical file".to_vec()
+            };
+            let blob = repo.blob(&blob_bytes).unwrap();
+            let mut tree = repo.treebuilder(None).unwrap();
+            if damage == 1 {
+                for n in 0..9000 {
+                    tree.insert(format!("historical-{n:05}"), blob, 0o100644)
+                        .unwrap();
+                }
+            } else if damage == 3 {
+                let large = repo.blob(&vec![b'x'; MAX_BLOB_OBJECT]).unwrap();
+                for n in 0..65 {
+                    tree.insert(format!("historical-{n}"), large, 0o100644)
+                        .unwrap();
+                }
+            } else {
+                tree.insert("old-file", blob, 0o100644).unwrap();
+            }
+            let mut tree_id = tree.write().unwrap();
+            if damage == 2 {
+                for _ in 0..=MAX_TREE_DEPTH {
+                    let mut parent = repo.treebuilder(None).unwrap();
+                    parent.insert("nested", tree_id, 0o040000).unwrap();
+                    tree_id = parent.write().unwrap();
+                }
+            }
+            let who = git2::Signature::now("Fixture", "fixture@example.invalid").unwrap();
+            let message = if damage == 4 {
+                "x".repeat(MAX_TREE_OBJECT + 1)
+            } else {
+                "Historical base".into()
+            };
+            let base = repo
+                .commit(
+                    None,
+                    &who,
+                    &who,
+                    &message,
+                    &repo.find_tree(tree_id).unwrap(),
+                    &[],
+                )
+                .unwrap();
+            let changed = repo
+                .commit(
+                    None,
+                    &who,
+                    &who,
+                    "Current small tree",
+                    &current.tree().unwrap(),
+                    &[&repo.find_commit(base).unwrap()],
+                )
+                .unwrap();
+            let branch = repo.head().unwrap().name().unwrap().to_string();
+            repo.reference(&branch, changed, true, "bounded fixture")
+                .unwrap();
+            let repository = NativeGitRead.open(directory.path()).unwrap();
+            DIFF_EXPANSIONS.with(|count| count.set(0));
+            assert!(
+                matches!(
+                    NativeGitRead.capture_publication(&repository, &base.to_string()),
+                    Err(ScmError::OutputLimit)
+                ),
+                "damage {damage}"
+            );
+            DIFF_EXPANSIONS.with(|count| {
+                assert_eq!(
+                    count.get(),
+                    0,
+                    "historical object expanded for damage {damage}"
+                )
+            });
+        }
     }
 }
