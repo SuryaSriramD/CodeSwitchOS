@@ -1,0 +1,326 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s
+Private runner staged: ed5e9b2ca8b979b8ed931bd7829a1dab58bc8f6b46ee32c345590ec60833d63d
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 57s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-c21162567276e4c6)
+
+running 272 tests
+test direct_chat::archive_codec::auxiliary_origins::tests::actual_auxiliary_driver_interrupts_on_unrelated_original_store_write ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::actual_auxiliary_driver_keeps_original_core_and_never_adopts_a_restart ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::actual_committed_backfill_lost_reply_keeps_activity_and_reads_only_original_receipt ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::actual_desktop_driver_witnesses_auxiliary_once_and_resumes_from_original_receipt ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::closed_app_collection_refuses_real_backfill_before_census_or_publication ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::core_replacement_refuses_even_original_receipt_retry_without_recreating_custody ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::distinct_blob_owner_cannot_substitute_same_directory_key_on_publish ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::exact_actual_policy_dto_and_complete_handoff_transition_remain_historical ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::failed_original_census_retains_activity_and_cannot_reopen_as_an_empty_pass ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::genuine_desktop_dto_native_custody_and_storage_publish_retry_remove_forced_blocker ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::genuine_handoff_preview_and_cancel_command_are_accounted_without_native_verification ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::handoff_body_digest_and_foreign_project_are_not_repaired_from_saved_success ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::interrupted_real_step_remains_held_and_invalidates_prior_activity_capture ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::later_handoff_cannot_change_original_private_source_binding ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::removed_or_reassigned_command_and_policy_receipt_refuse ... ok
+test direct_chat::archive_codec::auxiliary_origins::tests::unknown_fields_and_non_auxiliary_kind_are_never_backfilled ... ok
+test direct_chat::archive_codec::catalogue::joined_tests::catalogue_cursor_cannot_change_query_selection_or_project_scope ... ok
+test direct_chat::archive_codec::catalogue::joined_tests::catalogue_pages_beyond_legacy_conversation_limit_without_loading_journal ... ok
+test direct_chat::archive_codec::catalogue::joined_tests::catalogue_rechecks_original_core_and_lifecycle_before_each_page ... ok
+test direct_chat::archive_codec::catalogue::tests::only_distinct_accessible_projects_enter_the_native_query ... ok
+test direct_chat::archive_codec::catalogue::tests::query_keeps_the_exact_cursor_scope_and_bounded_page ... ok
+test direct_chat::archive_codec::controls::tests::body_failure_during_attachment_keeps_stop_registered_before_any_cache_read ... ok
+test direct_chat::archive_codec::controls::tests::cancellation_does_not_wait_for_pending_cache_inner_or_broker_service_locks ... ok
+test direct_chat::archive_codec::controls::tests::deletion_revoked_core_and_missing_body_cannot_remove_retained_negative_control ... ok
+test direct_chat::archive_codec::controls::tests::evaluation_stop_tests::evaluation_original_signal_precedes_failed_history_core_and_source_loading ... ok
+test direct_chat::archive_codec::controls::tests::evaluation_stop_tests::evaluation_selectors_must_match_all_retained_original_fields ... ok
+test direct_chat::archive_codec::controls::tests::evaluation_stop_tests::restarted_negative_registry_cannot_reconstruct_control_from_grant_ids ... ok
+test direct_chat::archive_codec::controls::tests::original_stop_never_invokes_startup_and_absent_control_cannot_open_activated_legacy ... ok
+test direct_chat::archive_codec::controls::tests::registered_original_stop_precedes_native_effects_and_is_not_reset_by_retry ... ok
+test direct_chat::archive_codec::controls::tests::scope_mismatch_and_restarted_registry_do_not_adopt_original_by_ids ... ok
+test direct_chat::archive_codec::controls::tests::shutdown_signals_all_originals_without_body_or_pending_access ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::actual_driver_consumes_source_pages_and_lost_adapter_keeps_original_native_slot ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::closed_collection_refuses_new_source_owner_while_admitted_step_invalidates_observation ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::failed_open_is_held_and_other_project_cannot_bypass_the_global_source_slot ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::original_core_loss_refuses_first_intent_and_keeps_charged_native_owner ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::poisoned_slot_precedes_native_open_and_failed_postcheck_retains_actual_original ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_command_surfaces_without_retiring_its_native_obligation ... ok
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_event_relations_without_retiring_its_native_obligation ... FAILED
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_projection_resources_and_search_without_releasing_custody ... FAILED
+test direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_continues_into_durable_q_range_without_new_activity_owner ... ok
+test direct_chat::archive_codec::domain_backfill::tests::accepted_and_child_conversation_cannot_revert_or_switch ... ok
+test direct_chat::archive_codec::domain_backfill::tests::actual_settlement_dto_flags_remain_history_with_exact_original_copy ... ok
+test direct_chat::archive_codec::domain_backfill::tests::empty_missing_noncanonical_or_wrong_kind_sources_never_supply_backfill ... ok
+test direct_chat::archive_codec::domain_backfill::tests::every_intermediate_version_is_validated ... ok
+test direct_chat::archive_codec::domain_backfill::tests::native_association_scope_is_required_even_for_well_formed_saved_body ... ok
+test direct_chat::archive_codec::domain_backfill::tests::proposal_child_identity_order_dependency_and_digest_are_frozen ... ok
+test direct_chat::archive_codec::domain_backfill::tests::proposal_preserves_full_opaque_suffix_and_original_bytes ... ok
+test direct_chat::archive_codec::domain_backfill::tests::recorded_proposal_is_terminal_and_valid_transition_retains_exact_body ... ok
+test direct_chat::archive_codec::domain_backfill::tests::settlement_run_project_and_copy_cannot_be_reassigned_by_saved_settled_flag ... ok
+test direct_chat::archive_codec::effects::tests::actual_activated_callback_refuses_uncaptured_run_without_rebuilding_matching_legacy_history ... ok
+test direct_chat::archive_codec::effects::tests::delivered_and_context_observations_keep_exact_native_manifest_and_acknowledgement ... ok
+test direct_chat::archive_codec::effects::tests::fragmented_message_updates_one_original_event_and_only_complete_frame_gets_evidence ... ok
+test direct_chat::archive_codec::effects::tests::inherited_foreign_run_refuses_before_body_mutation ... ok
+test direct_chat::archive_codec::effects::tests::negative_or_missing_command_exit_never_becomes_observed_check_result ... ok
+test direct_chat::archive_codec::effects::tests::oversized_raw_frame_keeps_explicit_omission_and_normalized_identity ... ok
+test direct_chat::archive_codec::effects::tests::raw_protocol_identity_is_preserved_without_admission_or_runtime_claim ... ok
+test direct_chat::archive_codec::effects::tests::request_written_only_advances_original_writing_state_and_resolve_stays_observation ... ok
+test direct_chat::archive_codec::effects::tests::settings_and_session_update_header_without_changing_immutable_input_or_claiming_actual_runtime ... ok
+test direct_chat::archive_codec::evaluation::read_tests::actual_evaluation_inspection_uses_no_legacy_or_pending_lock_and_writes_nothing ... ok
+test direct_chat::archive_codec::evaluation::read_tests::bodyless_evaluation_retains_selector_but_never_capture_or_new_owner ... ok
+test direct_chat::archive_codec::evaluation::read_tests::fully_projected_evaluation_status_is_withheld_if_original_body_disappears ... ok
+test direct_chat::archive_codec::evaluation::read_tests::projected_evaluation_status_does_not_survive_source_header_loss ... ok
+test direct_chat::archive_codec::evaluation::tests::altered_requested_settings_delegation_copy_and_prompt_cannot_match_original_evaluation ... ok
+test direct_chat::archive_codec::evaluation::tests::exact_terminal_original_is_observation_only_and_does_not_open_a_legacy_service ... ok
+test direct_chat::archive_codec::evaluation::tests::first_identity_and_full_ordinal_counter_are_required_even_for_one_visible_turn ... ok
+test direct_chat::archive_codec::evaluation::tests::missing_active_and_latest_discovery_is_not_an_empty_or_missing_evaluation ... ok
+test direct_chat::archive_codec::evaluation::tests::missing_original_body_keeps_exact_locator_and_held_identity_without_legacy_fallback ... ok
+test direct_chat::archive_codec::evaluation::tests::reconstructed_grant_neither_marks_missing_body_unavailable_nor_captures_terminal_body ... ok
+test direct_chat::archive_codec::evaluation::tests::redacted_or_retained_input_never_becomes_an_evaluation_receipt ... ok
+test direct_chat::archive_codec::evaluation::tests::unused_historical_request_is_recovery_only_and_access_revocation_still_refuses ... ok
+test direct_chat::archive_codec::evaluation::tests::wrong_run_copy_provider_or_immutable_input_remains_recovery_with_owner_retained ... ok
+test direct_chat::archive_codec::handoff::tests::complete_history_can_cross_old_page_size_with_zero_omissions ... ok
+test direct_chat::archive_codec::handoff::tests::complete_reference_matches_legacy_bytes_including_requests_and_every_event ... ok
+test direct_chat::archive_codec::handoff::tests::context_budget_counts_full_requests_and_json_encoding_without_truncation ... ok
+test direct_chat::archive_codec::handoff::tests::empty_unimported_or_same_provider_sources_refuse ... ok
+test direct_chat::archive_codec::handoff::tests::inherited_checkpoint_and_header_bytes_count_even_without_new_turns ... ok
+test direct_chat::archive_codec::handoff::tests::missing_or_reordered_turns_never_return_partial_reference ... ok
+test direct_chat::archive_codec::handoff::tests::terminal_display_does_not_make_open_ordinal_or_active_phase_usable ... ok
+test direct_chat::archive_codec::identity_migration::tests::actual_desktop_driver_refuses_foreign_write_and_current_core_drift_without_restart ... ok
+test direct_chat::archive_codec::identity_migration::tests::actual_desktop_driver_requires_frozen_source_and_completes_only_identity_coverage ... ok
+test direct_chat::archive_codec::joined_tests::activated_cached_broker_refuses_legacy_open_without_replacing_original ... ok
+test direct_chat::archive_codec::joined_tests::activated_question_route_works_without_any_chat_service_or_broker_entry ... ok
+test direct_chat::archive_codec::joined_tests::activated_route_checks_current_core_and_lifecycle_without_a_chat_service ... ok
+test direct_chat::archive_codec::joined_tests::activated_route_does_not_create_a_legacy_fallback_after_original_body_loss ... ok
+test direct_chat::archive_codec::joined_tests::archived_question_page_and_read_use_original_without_legacy_cache ... ok
+test direct_chat::archive_codec::joined_tests::changed_native_core_invalidates_previously_read_archived_question ... ok
+test direct_chat::archive_codec::joined_tests::command_only_archived_status_uses_protected_identity_without_opening_chat_service ... ok
+test direct_chat::archive_codec::joined_tests::lifecycle_revocation_invalidates_previously_read_archived_question ... ok
+test direct_chat::archive_codec::joined_tests::malformed_legacy_cache_cannot_change_authenticated_archived_question ... ok
+test direct_chat::archive_codec::joined_tests::missing_active_and_latest_discovery_do_not_hide_exact_original_questions ... ok
+test direct_chat::archive_codec::joined_tests::missing_original_body_refuses_question_read_even_with_matching_legacy_body ... ok
+test direct_chat::archive_codec::joined_tests::missing_protected_original_proof_is_recovery_and_never_catalog_fallback ... ok
+test direct_chat::archive_codec::joined_tests::original_status_rejects_wrong_scope_and_unknown_command_never_selects_latest ... ok
+test direct_chat::archive_codec::joined_tests::question_page_resolves_adjacent_raw_evidence_across_page_boundary ... ok
+test direct_chat::archive_codec::joined_tests::selected_status_preserves_held_original_identity_after_body_loss ... ok
+test direct_chat::archive_codec::mutation::tests::aggregate_body_budget_and_wrong_staged_body_references_fail_before_publication ... ok
+test direct_chat::archive_codec::mutation::tests::append_can_advance_beyond_the_former_hundred_turn_limit_without_loading_prior_turns ... ok
+test direct_chat::archive_codec::mutation::tests::append_never_overwrites_a_terminal_but_still_held_original_owner ... ok
+test direct_chat::archive_codec::mutation::tests::append_plans_one_header_one_turn_and_one_exact_held_owner_without_io ... ok
+test direct_chat::archive_codec::mutation::tests::authenticated_empty_existing_header_appends_its_first_turn_at_existing_revisions ... ok
+test direct_chat::archive_codec::mutation::tests::changed_closed_progress_body_is_rejected_while_header_only_bookkeeping_preserves_it ... ok
+test direct_chat::archive_codec::mutation::tests::closed_prior_body_is_immutable_and_legacy_defaults_are_never_written_as_original_bytes ... ok
+test direct_chat::archive_codec::mutation::tests::fresh_append_accepts_only_queued_or_preparing_original_turns ... ok
+test direct_chat::archive_codec::mutation::tests::mixed_revision_epoch_lifecycle_or_foreign_active_baselines_are_rejected ... ok
+test direct_chat::archive_codec::mutation::tests::omitted_closed_turn_and_empty_active_writes_keep_complete_original_read_guards ... ok
+test direct_chat::archive_codec::mutation::tests::ordinal_overflow_and_noncontiguous_closed_predecessors_refuse_append_and_update ... ok
+test direct_chat::archive_codec::mutation::tests::proposed_original_binding_cannot_rewrite_the_authenticated_prior_request ... ok
+test direct_chat::archive_codec::mutation::tests::provider_project_and_copy_changes_or_embedded_transcript_cannot_be_smuggled_in_a_header ... ok
+test direct_chat::archive_codec::mutation::tests::terminal_phase_closes_content_but_preserves_the_exact_original_active_pointer ... ok
+test direct_chat::archive_codec::mutation::tests::updates_refuse_changes_to_original_request_fields_even_with_same_turn_identity ... ok
+test direct_chat::archive_codec::pending::activity::tests::actual_failed_startup_keeps_original_admission_and_cannot_retry_under_same_broker_id ... ok
+test direct_chat::archive_codec::pending::activity::tests::actual_service_startup_binds_before_recovery_and_marks_ready_only_after_return ... ok
+test direct_chat::archive_codec::pending::activity::tests::closed_collection_prevents_container_admission_before_native_resource_cloning ... ok
+test direct_chat::archive_codec::pending::activity::tests::every_registered_container_participates_and_foreign_collection_cannot_validate_it ... ok
+test direct_chat::archive_codec::pending::activity::tests::failed_existing_attempt_invalidates_observation_without_removing_original ... ok
+test direct_chat::archive_codec::pending::activity::tests::foreign_original_cannot_install_an_existing_pending_container ... ok
+test direct_chat::archive_codec::pending::activity::tests::genuine_pending_update_is_observed_and_closed_collection_refuses_new_originals ... ok
+test direct_chat::archive_codec::pending::activity::tests::ledger_retains_actual_send_writer_and_negative_control_after_service_owner_loss ... ok
+test direct_chat::archive_codec::pending::activity::tests::locked_or_poisoned_actual_container_never_becomes_absent ... ok
+test direct_chat::archive_codec::pending::activity::tests::lost_actual_commit_ack_retains_exact_recipe_then_recovers_without_second_transition ... ok
+test direct_chat::archive_codec::pending::activity::tests::lost_container_retains_both_exact_locks_without_an_activity_reference_cycle ... ok
+test direct_chat::archive_codec::pending::activity::tests::missing_original_container_is_unknown_even_with_bound_native_resources ... ok
+test direct_chat::archive_codec::pending::activity::tests::startup_not_returned_and_failed_original_cannot_be_reported_empty_or_reminted ... ok
+test direct_chat::archive_codec::pending::send_tests::actual_pending_ledger_keeps_original_fresh_custody_across_repeated_outer_requests ... ok
+test direct_chat::archive_codec::pending::send_tests::existing_held_body_and_automatic_copy_never_fall_back_to_a_new_blank_conversation ... ok
+test direct_chat::archive_codec::pending::send_tests::failed_reservation_retains_original_stage_and_does_not_retry_after_competitor_finishes ... ok
+test direct_chat::archive_codec::pending::send_tests::original_closing_or_core_replacement_fences_retained_send_before_next_effect ... ok
+test direct_chat::archive_codec::pending::send_tests::restart_or_dropped_pending_custody_cannot_reconstruct_fresh_or_release_original_writer ... ok
+test direct_chat::archive_codec::pending::send_tests::shared_capacity_refuses_a_send_before_start_receipt_or_native_reservation ... ok
+test direct_chat::archive_codec::pending::tests::a_new_process_registry_has_no_live_recipe_from_a_retained_uuid ... ok
+test direct_chat::archive_codec::pending::tests::actual_chat_registry_retains_committed_original_after_lost_ack_and_only_recovers_receipt ... ok
+test direct_chat::archive_codec::pending::tests::byte_and_entry_limits_refuse_before_any_operation_and_never_evict ... ok
+test direct_chat::archive_codec::pending::tests::lost_reply_retains_the_same_recipe_and_recovery_removes_it_only_after_success ... ok
+test direct_chat::archive_codec::pending::tests::newer_attempt_cannot_be_operated_by_an_old_key_or_replace_an_uncertain_one ... ok
+test direct_chat::archive_codec::pending::tests::pending_original_retains_both_application_locks_after_original_backend_is_dropped ... ok
+test direct_chat::archive_codec::preparation_tests::archive_preparation_mints_exact_native_ids_retains_original_owners_and_writes_nothing ... ok
+test direct_chat::archive_codec::preparation_tests::capacity_expiry_restart_and_lost_consumption_cannot_reconstruct_native_preparation ... ok
+test direct_chat::archive_codec::preparation_tests::different_blob_or_service_owner_cannot_take_a_prepared_request_even_on_same_files ... ok
+test direct_chat::archive_codec::preparation_tests::every_renderer_input_change_refuses_without_consuming_the_exact_original ... ok
+test direct_chat::archive_codec::preparation_tests::final_take_rechecks_ttl_and_recovery_requires_protected_original_not_a_blank_selection ... ok
+test direct_chat::archive_codec::preparation_tests::opposite_mode_consumer_never_unwraps_a_foreign_preparation ... ok
+test direct_chat::archive_codec::preparation_tests::original_core_lifecycle_closing_and_mode_changes_remove_unsubmitted_authority ... ok
+test direct_chat::archive_codec::preparation_tests::saved_disconnect_account_or_runtime_change_is_a_negative_fence_before_and_after_consume ... ok
+test direct_chat::archive_codec::preparation_tests::selected_header_is_exact_and_held_owner_never_becomes_settled_from_preparation ... ok
+test direct_chat::archive_codec::preparation_tests::simultaneous_archive_consumers_have_only_one_retained_native_owner ... ok
+test direct_chat::archive_codec::projection::tests::bad_active_body_preserves_authenticated_active_and_request_identity ... ok
+test direct_chat::archive_codec::projection::tests::closed_page_rejects_duplicates_active_rows_and_out_of_bound_counts ... ok
+test direct_chat::archive_codec::projection::tests::content_snapshot_mismatch_does_not_discard_independent_active_observation ... ok
+test direct_chat::archive_codec::projection::tests::exact_and_page_budget_failures_retain_original_operation_identity ... ok
+test direct_chat::archive_codec::projection::tests::exact_nonoccupancy_and_retained_input_stay_recovery_only ... ok
+test direct_chat::archive_codec::projection::tests::foreign_exact_identity_is_not_adopted_as_the_original_active_owner ... ok
+test direct_chat::archive_codec::projection::tests::operation_identities_and_exact_bodies_survive_page_read_failure ... ok
+test direct_chat::archive_codec::projection::tests::redaction_keeps_original_identity_without_reconstructing_a_turn ... ok
+test direct_chat::archive_codec::projection::tests::scope_and_exact_query_shape_must_match_before_projection ... ok
+test direct_chat::archive_codec::projection::tests::terminal_phase_never_erases_an_independently_held_active_identity ... ok
+test direct_chat::archive_codec::projection::tests::unavailable_active_observation_is_distinct_from_authenticated_empty_pointer ... ok
+test direct_chat::archive_codec::projection::tests::visible_page_never_repairs_a_failed_exact_request_dto ... ok
+test direct_chat::archive_codec::replay::tests::empty_and_more_than_former100_turns_match_complete_legacy_format ... ok
+test direct_chat::archive_codec::replay::tests::exact_prompt_parity_preserves_order_outcomes_message_filter_and_delimiters ... ok
+test direct_chat::archive_codec::replay::tests::foreign_or_corrupted_exact_turn_fails_the_entire_reducer ... ok
+test direct_chat::archive_codec::replay::tests::full_rendered_budget_accepts_exact_limit_and_refuses_one_more_byte ... ok
+test direct_chat::archive_codec::replay::tests::imported_history_and_legacy_checkpoint_fields_remain_exact_reference_text ... ok
+test direct_chat::archive_codec::replay::tests::invalid_current_input_and_complete_fold_turn_overflow_fail_before_consumption ... ok
+test direct_chat::archive_codec::replay::tests::missing_original_defaults_are_interpreted_without_rewriting_source_bytes ... ok
+test direct_chat::archive_codec::replay::tests::native_session_and_new_conversation_routes_never_request_history_replay ... ok
+test direct_chat::archive_codec::replay::tests::partial_gapped_duplicate_and_out_of_order_ordinals_never_return_context ... ok
+test direct_chat::archive_codec::replay::tests::sessionless_route_requires_the_complete_callback_and_propagates_failure ... ok
+test direct_chat::archive_codec::replay::tests::stale_selected_header_or_malformed_content_never_becomes_current_input_only ... ok
+test direct_chat::archive_codec::replay::tests::unicode_json_escaping_and_large_assistant_messages_count_all_prompt_bytes ... ok
+test direct_chat::archive_codec::runtime::tests::actual_chat_update_route_requires_live_attachment_and_leaves_legacy_journal_untouched ... ok
+test direct_chat::archive_codec::runtime::tests::atomic_cache_capacity_failure_retains_committed_child_and_prior_pinned_entry ... ok
+test direct_chat::archive_codec::runtime::tests::changed_authenticated_baseline_rejects_stale_cache_without_preparing_a_child ... ok
+test direct_chat::archive_codec::runtime::tests::committed_child_lost_reply_recovers_receipt_without_repeating_evidence_or_new_change ... ok
+test direct_chat::archive_codec::runtime::tests::disconnect_and_closing_allow_original_bookkeeping_but_never_reenable_send ... ok
+test direct_chat::archive_codec::runtime::tests::failed_evidence_keeps_exact_child_and_recovers_before_new_update ... ok
+test direct_chat::archive_codec::runtime::tests::missing_committed_body_retains_child_and_never_replaces_original_cache_or_owner ... ok
+test direct_chat::archive_codec::runtime::tests::oversized_child_refuses_before_evidence_or_publication_and_keeps_original_slot ... ok
+test direct_chat::archive_codec::runtime::tests::restarted_pending_ledger_cannot_adopt_attached_original_or_its_child ... ok
+test direct_chat::archive_codec::runtime::tests::retained_send_provenance_precedes_inner_metadata_without_legacy_reconstruction ... ok
+test direct_chat::archive_codec::runtime::tests::revoked_core_or_lifecycle_refuses_original_update_before_closure_or_effect ... ok
+test direct_chat::archive_codec::runtime::tests::terminal_original_update_commits_exact_records_without_releasing_send_or_active ... ok
+test direct_chat::archive_codec::status::tests::frozen_and_activated_storage_never_enter_legacy_startup ... ok
+test direct_chat::archive_codec::status::tests::known_originals_cannot_change_project_request_or_selected_conversation ... ok
+test direct_chat::archive_codec::status::tests::missing_original_does_not_invent_a_conversation_selector ... ok
+test direct_chat::archive_codec::status::tests::occupied_metadata_keeps_original_selector_without_any_body_or_provenance ... ok
+test direct_chat::archive_codec::store_fixture::auxiliary_joined_tests::actual_complete_fold_preserves_context_without_clearing_terminal_native_owner ... ok
+test direct_chat::archive_codec::store_fixture::auxiliary_joined_tests::changed_arguments_and_opaque_suffix_do_not_select_a_similar_proposal ... ok
+test direct_chat::archive_codec::store_fixture::auxiliary_joined_tests::cold_helper_duplicate_preserves_exact_receipt_even_when_original_turn_body_is_missing ... ok
+test direct_chat::archive_codec::store_fixture::auxiliary_joined_tests::exact_settlement_read_is_historical_and_missing_policy_is_not_default ... ok
+test direct_chat::archive_codec::store_fixture::auxiliary_joined_tests::known_handoff_uses_exact_checkpoint_command_and_never_grants_activation ... ok
+test direct_chat::archive_codec::store_fixture::auxiliary_joined_tests::missing_proposal_body_never_becomes_a_new_helper_or_legacy_cache_fallback ... ok
+test direct_chat::archive_codec::store_fixture::auxiliary_read_tests::compound_helper_reply_preserves_opaque_key_and_has_no_legacy_or_turn_dependency ... ok
+test direct_chat::archive_codec::store_fixture::auxiliary_read_tests::deleting_project_refuses_actual_helper_reply_without_new_commands ... ok
+test direct_chat::archive_codec::store_fixture::auxiliary_read_tests::exact_auxiliary_projection_is_discarded_when_its_body_disappears ... ok
+test direct_chat::archive_codec::store_fixture::auxiliary_read_tests::oversized_arguments_refuse_before_dto_clone_or_archive_lookup ... ok
+test direct_chat::archive_codec::store_fixture::checkpoint_search_tests::actual_catalog_and_codec_search_reads_exact_checkpoint_without_legacy_inner_or_owner_discovery ... ok
+test direct_chat::archive_codec::store_fixture::checkpoint_search_tests::actual_original_reference_refuses_later_source_revision_body_loss_and_revoked_access ... ok
+test direct_chat::archive_codec::store_fixture::evaluation_controls_joined_tests::actual_check_flag_is_selectable_without_original_provider_controls_or_startup ... ok
+test direct_chat::archive_codec::store_fixture::evaluation_controls_joined_tests::concurrent_second_arm_registration_cannot_escape_an_acknowledged_original_stop ... ok
+test direct_chat::archive_codec::store_fixture::evaluation_controls_joined_tests::original_stop_prevents_later_other_arm_and_reviewed_check_registration ... ok
+test direct_chat::archive_codec::store_fixture::evaluation_controls_joined_tests::outer_evaluation_stop_skips_unavailable_startup_after_body_loss_and_core_revocation ... ok
+test direct_chat::archive_codec::store_fixture::evaluation_controls_joined_tests::outer_stop_mismatch_calls_failed_startup_without_signalling_another_evaluation ... ok
+test direct_chat::archive_codec::store_fixture::evaluation_controls_joined_tests::retained_original_flag_cannot_be_replaced_by_a_reconstructed_grant ... ok
+test direct_chat::archive_codec::store_fixture::service_tests::actual_archive_service_keeps_internal_original_stop_and_no_effects_before_qualification ... ok
+test direct_chat::archive_codec::store_fixture::service_tests::actual_archive_startup_never_reads_or_repairs_unavailable_legacy_journal ... ok
+test direct_chat::archive_codec::store_fixture::service_tests::actual_normal_prepare_refuses_before_mint_and_legacy_provider_inspection ... ok
+test direct_chat::archive_codec::store_fixture::service_tests::collection_closure_refuses_archive_startup_before_tools_or_any_mutation ... ok
+test direct_chat::archive_codec::store_fixture::service_tests::concurrent_archive_opens_reuse_one_actual_pending_container ... ok
+test direct_chat::archive_codec::store_fixture::service_tests::damaged_mode_and_wrong_stored_source_never_open_or_prepare_legacy ... ok
+test direct_chat::archive_codec::store_fixture::service_tests::failed_archive_startup_retains_original_admission_and_never_remints ... ok
+test direct_chat::archive_codec::store_fixture::service_tests::lost_service_and_foreign_resources_never_become_reopened_native_custody ... ok
+test direct_chat::archive_codec::store_fixture::service_tests::reused_service_requires_the_same_actual_base_and_selected_lock_owners ... ok
+test direct_chat::archive_codec::store_fixture::service_tests::source_bound_archive_service_refuses_legacy_save_recovery_and_dispatch ... ok
+test direct_chat::archive_codec::store_fixture::service_tests::unanchored_legacy_head_refuses_archive_startup_without_repair_or_cache_replacement ... ok
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::bodyless_original_send_retry_never_opens_locked_legacy_or_creates_owner ... ok
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::damaged_archive_mode_never_invokes_legacy_fallback ... ok
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::deletion_and_revoked_core_refuse_send_and_reply_without_legacy_access ... ok
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::different_reply_command_response_or_provider_request_cannot_acknowledge_original ... ok
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::exact_recorded_reply_recovers_without_active_latest_inner_or_pending_owner ... ok
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::missing_protected_original_refuses_even_when_exact_turn_and_legacy_body_survive ... ok
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::retained_original_stop_precedes_unavailable_startup_after_send_recovery_refuses ... ok
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::unanswered_reply_and_lost_body_do_not_restore_provider_transmission ... ok
+test direct_chat::archive_codec::store_fixture::submit_recovery_tests::unknown_send_or_mismatched_conversation_never_falls_back_or_consumes_preparation ... ok
+test direct_chat::archive_codec::tests::absent_legacy_defaults_are_interpreted_without_rewriting_original_bytes ... ok
+test direct_chat::archive_codec::tests::actual_pending_request_and_model_dtos_are_preserved_without_reopening_requests ... ok
+test direct_chat::archive_codec::tests::archived_read_codec_checks_blob_reference_and_index_identity ... ok
+test direct_chat::archive_codec::tests::checkpoint_and_skill_dtos_keep_defaults_and_exact_scope_without_new_permissions ... ok
+test direct_chat::archive_codec::tests::empty_header_is_only_content_and_active_item_still_requires_owner_evidence ... ok
+test direct_chat::archive_codec::tests::finite_policy_and_exact_receipt_revision_are_required_without_enabling_failover ... ok
+test direct_chat::archive_codec::tests::first_last_closed_and_phase_bounds_are_checked_without_owner_inference ... ok
+test direct_chat::archive_codec::tests::handoff_uses_actual_legacy_defaults_and_rejects_nested_cross_project_binding ... ok
+test direct_chat::archive_codec::tests::header_rejects_embedded_turns_unknown_fields_wrong_scope_and_metadata ... ok
+test direct_chat::archive_codec::tests::latest_turn_requires_exact_snapshot_correlation_and_never_infers_empty_from_missing ... ok
+test direct_chat::archive_codec::tests::proposal_full_opaque_key_is_preserved_and_native_parent_evidence_remains_required ... ok
+test direct_chat::archive_codec::tests::proposal_legacy_snake_case_does_not_silently_drop_unknown_or_cyclic_children ... ok
+test direct_chat::archive_codec::tests::retained_item_cannot_be_mapped_after_original_frozen_source_changes ... ok
+test direct_chat::archive_codec::tests::sealed_items_revalidate_and_only_same_source_header_turn_can_pair ... ok
+test direct_chat::archive_codec::tests::settlement_is_typed_history_and_exact_parent_project_are_required ... ok
+test direct_chat::archive_codec::tests::turn_rejects_cross_request_scope_closed_mismatch_and_noncanonical_body ... ok
+test direct_chat::archive_codec::wire::tests::absent_ownership_proof_is_recovery_while_explicit_empty_remains_empty ... ok
+test direct_chat::archive_codec::wire::tests::exact_redacted_receipt_retains_identity_without_reconstructing_content ... ok
+test direct_chat::archive_codec::wire::tests::foreign_history_or_runtime_inspection_is_rejected ... ok
+test direct_chat::archive_codec::wire::tests::held_owner_keeps_terminal_protocol_phase_outside_history_page ... ok
+test direct_chat::archive_codec::wire::tests::unavailable_history_preserves_exact_stop_target_and_does_not_claim_connection_readiness ... ok
+test direct_chat::archive_codec::working_set::load::tests::actual_dtos_keep_terminal_original_and_complete_baselines ... ok
+test direct_chat::archive_codec::working_set::load::tests::aggregate_budget_prioritizes_original_body_and_preserves_atomic_cache_capacity ... ok
+test direct_chat::archive_codec::working_set::load::tests::authenticated_empty_pointer_is_distinct_from_missing_active_metadata ... ok
+test direct_chat::archive_codec::working_set::load::tests::conflicting_latest_body_cannot_replace_exact_original_body ... ok
+test direct_chat::archive_codec::working_set::load::tests::foreign_top_level_scope_is_rejected_without_an_observation ... ok
+test direct_chat::archive_codec::working_set::load::tests::independent_read_and_recovery_failures_preserve_held_original_body ... ok
+test direct_chat::archive_codec::working_set::load::tests::malformed_content_preserves_independent_identity_and_original_body ... ok
+test direct_chat::archive_codec::working_set::load::tests::missing_active_metadata_keeps_content_without_claiming_empty_owner ... ok
+test direct_chat::archive_codec::working_set::load::tests::mixed_snapshot_discards_content_and_preserves_original_owner ... ok
+test direct_chat::archive_codec::working_set::load::tests::oversized_original_is_refused_before_decode_without_losing_owner ... ok
+test direct_chat::archive_codec::working_set::load::tests::retained_input_is_not_an_original_turn_even_with_a_complete_body ... ok
+test direct_chat::archive_codec::working_set::load::tests::unavailable_or_corrupt_active_body_never_uses_latest_as_exact_original ... ok
+test direct_chat::archive_codec::working_set::load::tests::unexpected_body_on_empty_or_unknown_pointer_is_never_retained_as_original ... ok
+test direct_chat::archive_codec::working_set::tests::failed_or_retained_input_active_read_cannot_fall_back_to_latest_as_exact_original ... ok
+test direct_chat::archive_codec::working_set::tests::foreign_scope_and_mixed_epoch_or_inconsistent_exact_body_are_refused ... ok
+test direct_chat::archive_codec::working_set::tests::full_entry_and_aggregate_byte_budgets_refuse_atomically ... ok
+test direct_chat::archive_codec::working_set::tests::independent_active_body_survives_missing_header_and_latest ... ok
+test direct_chat::archive_codec::working_set::tests::missing_all_content_still_keeps_exact_held_identity ... ok
+test direct_chat::archive_codec::working_set::tests::missing_conversation_and_original_never_mean_unused ... ok
+test direct_chat::archive_codec::working_set::tests::oversized_replacement_retains_prior_body_budget_and_pin ... ok
+test direct_chat::archive_codec::working_set::tests::pinned_terminal_original_cannot_be_evicted_cleared_or_replaced_by_another_owner ... ok
+test direct_chat::archive_codec::working_set::tests::same_last_ordinal_cannot_change_original_identity_even_after_content_loss ... ok
+test direct_chat::archive_codec::working_set::tests::same_original_replacement_preserves_pin_and_legacy_canonical_bytes ... ok
+test direct_chat::archive_codec::working_set::tests::single_turn_evaluation_uses_first_identity_and_exact_ordinal_not_cached_count ... ok
+test direct_chat::archive_codec::working_set::tests::stale_revisions_epoch_and_changed_first_identity_refuse_without_replacement ... ok
+test direct_chat::archive_codec::working_set::tests::temporary_content_loss_keeps_metadata_watermark_and_refuses_older_hydration ... ok
+test direct_chat::archive_codec::working_set::tests::terminal_body_keeps_independent_original_owner_and_empty_header_turns ... ok
+test direct_chat::archive_codec::working_set::tests::unavailable_components_cannot_hide_epoch_conflict_between_later_partial_reads ... ok
+
+failures:
+
+---- direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_event_relations_without_retiring_its_native_obligation stdout ----
+
+thread 'direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_event_relations_without_retiring_its_native_obligation' (4637958) panicked at apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs:390:36:
+called `Result::unwrap()` on an `Err` value: "Persistence failed: invalid or oversized storage input"
+
+---- direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_projection_resources_and_search_without_releasing_custody stdout ----
+
+thread 'direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_projection_resources_and_search_without_releasing_custody' (4639203) panicked at apps/desktop/src-tauri/src/direct_chat_archive_source_census_tests.rs:429:36:
+called `Result::unwrap()` on an `Err` value: "Persistence failed: invalid or oversized storage input"
+
+
+failures:
+    direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_event_relations_without_retiring_its_native_obligation
+    direct_chat::archive_codec::domain_backfill::driver::source_tests::same_original_driver_collects_projection_resources_and_search_without_releasing_custody
+
+test result: FAILED. 270 passed; 2 failed; 0 ignored; 0 measured; 1067 filtered out; finished in 627.94s
+
+error: test failed, to rerun pass `-p codeswitch-desktop --lib`

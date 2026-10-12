@@ -1,0 +1,27 @@
+{
+  "name": "external-connections",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "external_connections::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "startedAt": "2026-10-11T18:20:27.198Z",
+  "finishedAt": "2026-10-11T18:20:28.648Z",
+  "durationMs": 1449,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "b0fb80590a49d26154fbd009906394d27f85de8a08e8cf11565227be426bb24d",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

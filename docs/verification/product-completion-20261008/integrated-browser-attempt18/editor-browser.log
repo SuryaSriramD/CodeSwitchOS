@@ -1,0 +1,21 @@
+{
+  "command": [
+    "pnpm",
+    "test:editor-browser"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ node scripts/editor-browser-smoke.cjs
+Evidence: /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-DDdGHm
+BOOTSTRAP {"stage":"source_capture_started","elapsedMs":5}
+BOOTSTRAP {"stage":"source_capture_completed","elapsedMs":27037}
+BOOTSTRAP {"stage":"fixture_extraction_started","elapsedMs":27261}
+BOOTSTRAP {"stage":"fixture_extraction_completed","elapsedMs":27580}
+BOOTSTRAP {"stage":"vite_listening","elapsedMs":28971}
+HARNESSERROR browserType.launch: Failed to launch chromium because executable doesn't exist at /Users/suryasriramduvvuri/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing
+    at /Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/editor-browser-smoke.cjs:73:35
+FAIL chromium: /var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-editor-chromium-DDdGHm/report.json
+[ELIFECYCLE] Command failed with exit code 1.

@@ -1,0 +1,30 @@
+{
+  "name": "capture-clippy",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "-p",
+    "codeswitch-orchestrator",
+    "--features",
+    "fixture-dispatch",
+    "--test",
+    "capture_archive",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "startedAt": "2026-10-11T18:16:56.845Z",
+  "finishedAt": "2026-10-11T18:17:33.773Z",
+  "durationMs": 36928,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "e3a2a353846a8adaa8ea18faba897c7c0efdb173461e21d44be40d3a22242e22",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

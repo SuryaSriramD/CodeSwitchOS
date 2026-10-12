@@ -1,0 +1,17 @@
+{
+  "name": "packaging",
+  "command": [
+    "pnpm",
+    "test:packaging"
+  ],
+  "startedAt": "2026-10-11T18:17:33.795Z",
+  "finishedAt": "2026-10-11T18:17:48.718Z",
+  "durationMs": 14922,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "6c83235e36847a9514527312a49174efc053eaf4f1d7f9014aebe3bb3570e4e9",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

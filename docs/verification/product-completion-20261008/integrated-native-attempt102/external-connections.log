@@ -1,0 +1,42 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "external_connections::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-1e97a3b4965e72b9)
+
+running 13 tests
+test external_connections::github::tests::canonical_repository_and_configuration_digest_are_native_and_exact ... ok
+test external_connections::github::tests::file_reads_reject_ambiguous_paths_refs_and_sha_aliases ... ok
+test external_connections::github::tests::pagination_and_integer_inputs_are_finite_and_typed ... ok
+test external_connections::github::tests::remote_annotations_cannot_expand_native_read_policy_or_routing ... ok
+test external_connections::github::tests::serialized_configuration_cannot_nominate_digest_or_endpoint ... ok
+test external_connections::setup::tests::abandoning_or_stopping_entry_never_reopens_or_calls_native_vault ... ok
+test external_connections::setup::tests::entered_token_cannot_rebind_original_setup ... ok
+test external_connections::setup::tests::missing_original_protected_receipt_or_footprint_never_becomes_unused ... ok
+test external_connections::setup::tests::native_add_boundary_holds_actual_core_gate_but_stop_stays_independent ... ok
+test external_connections::setup::tests::original_write_is_spent_before_unknown_reply_and_exact_read_cannot_redispatch ... ok
+test external_connections::setup::tests::replacement_core_refuses_entry_and_registration_without_new_writes ... ok
+test external_connections::setup::tests::setup_persists_only_original_pending_metadata_and_never_project_grant_or_token ... ok
+test external_connections::setup::tests::stop_does_not_wait_for_store_dispatch_or_setup_custody ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 2160 filtered out; finished in 0.37s
+
