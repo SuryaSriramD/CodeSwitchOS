@@ -12,7 +12,12 @@ pub(crate) mod domain_census;
 mod reviewer;
 #[path = "request_claim_reviewer_queue.rs"]
 pub(super) mod reviewer_queue;
+#[path = "request_claim_reviewer_reservation.rs"]
+mod reviewer_reservation;
 pub use reviewer::{ReviewerRequestDomain, ReviewerRequestIdentity, ReviewerRequestInspection};
+pub use reviewer_reservation::{
+    FreshReviewerClaim, ReviewerAttemptReservation, ReviewerReservationSpec,
+};
 #[path = "request_claim_reviewer_namespace.rs"]
 mod reviewer_namespace;
 pub use reviewer_namespace::{

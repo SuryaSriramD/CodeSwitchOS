@@ -68,7 +68,7 @@ fn queue_id(project: Uuid, digest: &str) -> Uuid {
     bytes[8] = (bytes[8] & 0x3f) | 0x80;
     Uuid::from_bytes(bytes)
 }
-fn prospective_root(
+pub(super) fn prospective_root(
     current: AuthenticatedRoot,
     leaf: &reviewer::ReviewerLeaf,
     proof: Proof,

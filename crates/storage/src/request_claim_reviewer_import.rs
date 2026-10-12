@@ -140,6 +140,15 @@ fn read(c: &Connection, key: &[u8; 32], budget: &mut Budget) -> Result<Option<Re
     }
     Ok(Some(record))
 }
+pub(in crate::request_claims) fn scheduler_origin(c: &Connection, key: &[u8; 32]) -> Result<Uuid> {
+    let mut budget = Budget::new();
+    let record = read(c, key, &mut budget)?
+        .filter(|r| r.complete)
+        .ok_or(Error::RequestClaimArchiveUnavailable)?;
+    record
+        .scheduler_origin
+        .ok_or(Error::RequestClaimArchiveUnavailable)
+}
 /// Called on Store open/restore only after the reader-format selector is 2.
 /// Partial imports remain readable history, but never namespace-ready by version.
 pub(crate) fn verify_activated(c: &Connection, key: &[u8; 32]) -> Result<()> {

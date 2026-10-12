@@ -78,9 +78,10 @@ pub use projection_keys::ProjectionKeyPage;
 pub use redaction::{redact_text, redact_value, screen_bytes};
 pub use release_cohort::{CurrentReleaseCohort, ReleaseCohortEnrollment, ReleaseCohortObservation};
 pub use request_claims::{
-    FreshRequestClaim, RequestClaimCommit, RequestClaimInspection, RequestClaimSpec,
-    ReviewerBackfillProgress, ReviewerNamespaceCensus, ReviewerNamespaceProgress,
-    ReviewerRequestDomain, ReviewerRequestIdentity, ReviewerRequestInspection,
+    FreshRequestClaim, FreshReviewerClaim, RequestClaimCommit, RequestClaimInspection,
+    RequestClaimSpec, ReviewerAttemptReservation, ReviewerBackfillProgress,
+    ReviewerNamespaceCensus, ReviewerNamespaceProgress, ReviewerRequestDomain,
+    ReviewerRequestIdentity, ReviewerRequestInspection, ReviewerReservationSpec,
     SUPPORTED_REQUEST_CLAIM_ARCHIVE_FORMATS,
 };
 

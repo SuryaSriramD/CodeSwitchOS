@@ -328,3 +328,16 @@ fn legacy_membership_remains_duplicate_history_only_without_a_guarded_q_witness(
         .is_none());
     assert_eq!(tx.total_changes(), before);
 }
+
+#[test]
+fn exact_command_witness_lookup_does_not_confuse_an_older_mutable_head_with_new_original() {
+    let f = Fixture::new(false);
+    let c = f.store.lock().unwrap();
+    assert!(command_evidence_present(&c, COMMAND, &mut |_| Ok(())).unwrap());
+    let unused = Uuid::new_v4().to_string();
+    assert!(fixed_original_evidence_present(&c, f.name, &unused, &mut |_| Ok(())).unwrap());
+    assert!(!command_evidence_present(&c, &unused, &mut |_| Ok(())).unwrap());
+    c.execute("DELETE FROM commands WHERE command_id=?1", [COMMAND])
+        .unwrap();
+    assert!(command_evidence_present(&c, COMMAND, &mut |_| Ok(())).unwrap());
+}

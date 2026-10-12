@@ -625,3 +625,201 @@ fn scheduler_genesis_is_exact_cutover_companion_and_does_not_adopt_missing_heads
         assert_eq!(f.counts(), before);
     }
 }
+
+fn reservable() -> (Fixture, ReviewerReservationSpec) {
+    let f = Fixture::new(2);
+    let application = InventoryAttribution {
+        ownership: InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        resources: vec![],
+    };
+    let inventory = CommitInventory {
+        primary: application.clone(),
+        command: application,
+        events: vec![],
+        companions: Default::default(),
+    };
+    for key in ["execution.authority.v1", "execution.admission.v1"] {
+        f.store
+            .commit_with_inventory(
+                key,
+                0,
+                &Uuid::new_v4().to_string(),
+                &json!({"revision":1}),
+                &[],
+                &[],
+                &[],
+                &inventory,
+            )
+            .unwrap();
+    }
+    f.store.commit_with_inventory(&format!("learning.review.quota.v1.{}",f.project),0,&Uuid::new_v4().to_string(),&json!({"format":1,"project":f.project,"revision":1,"clockHighWaterMs":0,"reservations":[]}),&[],&[],&[],&CommitInventory::project(&f.project.to_string(),0)).unwrap();
+    let mut run = f.census();
+    assert!(f.finish(&mut run).namespace_ready);
+    let spec = ReviewerReservationSpec {
+        project: f.project,
+        job: f.jobs[0],
+        expected_job_revision: 1,
+        expected_settings_revision: 1,
+        policy_digest: "a".repeat(64),
+        core_guard: ProjectionGuard {
+            key: "execution.authority.v1".into(),
+            expected_revision: 1,
+        },
+        lifecycle_guard: ProjectionGuard {
+            key: format!("project.lifecycle.v1.{}", f.project),
+            expected_revision: 0,
+        },
+        guards: vec![],
+        admission_update: ProjectionUpdate {
+            key: "execution.admission.v1".into(),
+            expected_revision: 1,
+            value: json!({"revision":2,"reviewerCapacity":{"bounded-fixture":{"active":1,"total":1}}}),
+        },
+    };
+    (f, spec)
+}
+#[test]
+fn reviewer_attempt_reserves_one_uuid_quota_global_slot_and_admission_atomically_and_recovers_only_history(
+) {
+    let (f, spec) = reservable();
+    let gate = f.store.dispatch_guard().unwrap();
+    let ReviewerAttemptReservation::Fresh {
+        claim,
+        job,
+        receipt,
+    } = f
+        .store
+        .reserve_reviewer_attempt_with_dispatch(&gate, &spec)
+        .unwrap()
+    else {
+        panic!("first reservation was not fresh")
+    };
+    assert!(!receipt.duplicate);
+    let identity = claim.into_identity();
+    assert_ne!(identity.request_id, spec.job);
+    assert_eq!(identity.domain, ReviewerRequestDomain::ReviewAttempt);
+    assert_eq!(job["attempt"]["original"], json!(identity.request_id));
+    assert_eq!(job["attempts"], 1);
+    for name in [
+        format!("learning.review.quota.v1.{}", f.project),
+        "learning.review.scheduler.v1".into(),
+        "execution.admission.v1".into(),
+    ] {
+        assert_eq!(f.store.load_projection(&name).unwrap().unwrap().revision, 2);
+    }
+    let before = f.counts();
+    drop(gate);
+    let reopened = Store::open(f.dir.path().join("import.db"), &KEY).unwrap();
+    let gate = reopened.dispatch_guard().unwrap();
+    let ReviewerAttemptReservation::Existing {
+        identity: old,
+        receipt,
+        ..
+    } = reopened
+        .reserve_reviewer_attempt_with_dispatch(&gate, &spec)
+        .unwrap()
+    else {
+        panic!("cold original replay reconstructed freshness")
+    };
+    assert!(receipt.duplicate);
+    assert_eq!(old, identity);
+    assert_eq!(f.counts(), before);
+    assert!(matches!(
+        reopened.inspect_request_claim(f.project, identity.request_id),
+        Err(Error::IdempotencyConflict)
+    ));
+    let mut second = spec;
+    second.job = f.jobs[1];
+    second.admission_update.expected_revision = 2;
+    second.admission_update.value["revision"] = json!(3);
+    assert!(reopened
+        .reserve_reviewer_attempt_with_dispatch(&gate, &second)
+        .is_err());
+    assert_eq!(f.counts(), before);
+}
+#[test]
+fn reviewer_reservation_refuses_disabled_stale_core_or_missing_protected_source_without_writes() {
+    for cause in 0..5 {
+        let (f, mut spec) = reservable();
+        match cause {
+            0 => spec.core_guard.expected_revision += 1,
+            1 => spec.expected_settings_revision += 1,
+            2 => {
+                let name = format!("learning.review.settings.v1.{}", f.project);
+                f.store
+                    .commit_with_inventory(
+                        &name,
+                        1,
+                        &Uuid::new_v4().to_string(),
+                        &json!({"format":1,"project":f.project,"revision":2,"enabled":false}),
+                        &[],
+                        &[],
+                        &[],
+                        &CommitInventory::project(&f.project.to_string(), 0),
+                    )
+                    .unwrap();
+                spec.expected_settings_revision = 2;
+            }
+            3 => {
+                let c = f.store.lock().unwrap();
+                c.execute(
+                    "DELETE FROM projections WHERE projection_key='learning.review.scheduler.v1'",
+                    [],
+                )
+                .unwrap();
+            }
+            _ => {
+                let c = f.store.lock().unwrap();
+                c.execute("UPDATE projections SET value_json=?1 WHERE projection_key='execution.admission.v1'",[json!({"revision":1,"altered":true}).to_string()]).unwrap();
+            }
+        }
+        let before = f.counts();
+        let gate = f.store.dispatch_guard().unwrap();
+        assert!(
+            f.store
+                .reserve_reviewer_attempt_with_dispatch(&gate, &spec)
+                .is_err(),
+            "cause {cause}"
+        );
+        assert_eq!(f.counts(), before);
+        assert_eq!(
+            f.store
+                .load_projection(&format!("learning.review.job.v1.{}", spec.job))
+                .unwrap()
+                .unwrap()
+                .revision,
+            1
+        );
+    }
+}
+#[test]
+fn reviewer_reservation_root_failure_rolls_back_job_quota_scheduler_and_capacity() {
+    let (f, spec) = reservable();
+    let names = [
+        format!("learning.review.job.v1.{}", spec.job),
+        format!("learning.review.quota.v1.{}", spec.project),
+        "learning.review.scheduler.v1".into(),
+        "execution.admission.v1".into(),
+    ];
+    let before: Vec<_> = names
+        .iter()
+        .map(|n| f.store.load_projection(n).unwrap().unwrap().value)
+        .collect();
+    let counts = f.counts();
+    f.store.lock().unwrap().execute_batch("CREATE TEMP TRIGGER reviewer_reservation_root_fault BEFORE INSERT ON request_claim_roots BEGIN SELECT RAISE(ABORT,'retained fixture root fault'); END;").unwrap();
+    let gate = f.store.dispatch_guard().unwrap();
+    assert!(f
+        .store
+        .reserve_reviewer_attempt_with_dispatch(&gate, &spec)
+        .is_err());
+    assert_eq!(f.counts(), counts);
+    for (name, expected) in names.iter().zip(before) {
+        assert_eq!(
+            f.store.load_projection(name).unwrap().unwrap().value,
+            expected
+        );
+    }
+}

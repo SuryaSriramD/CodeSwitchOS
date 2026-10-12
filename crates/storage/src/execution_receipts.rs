@@ -1132,7 +1132,8 @@ mod tests;
 #[path = "execution_receipts_guarded_budget.rs"]
 mod guarded_budget;
 pub(crate) use guarded_budget::{
-    authenticate_guarded_witness_charged, charge_inventoried_fixed, fixed_original_evidence_present,
+    authenticate_guarded_witness_charged, charge_inventoried_fixed, command_evidence_present,
+    fixed_original_evidence_present,
 };
 
 #[path = "execution_receipts_archive_controls.rs"]
