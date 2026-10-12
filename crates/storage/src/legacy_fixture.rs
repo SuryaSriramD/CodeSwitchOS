@@ -40,6 +40,7 @@ impl LegacyFixture {
                 dispatch_gate: gate,
                 archive_instance: Uuid::new_v4(),
                 creation: Mutex::new(None),
+                namespace_current: Default::default(),
             },
             version,
         }

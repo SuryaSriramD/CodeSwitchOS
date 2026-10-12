@@ -1,0 +1,74 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.52s
+Private runner staged: f00f4aa2e713c172a485f615a76ef2a71d5c55df6bdae2d6222693950bb5f5be
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+error[E0063]: missing field `namespace_current` in initializer of `Store`
+  --> crates/storage/src/legacy_fixture.rs:37:20
+   |
+37 |             store: Store {
+   |                    ^^^^^ missing `namespace_current`
+
+error[E0505]: cannot move out of `value` because it is borrowed
+    --> crates/storage/src/namespace_initialization_tests.rs:1208:21
+     |
+1197 |         let value = json!({"revision":revision,"disabled":revision == 2});
+     |             ----- binding `value` declared here
+1198 |         store
+1199 |             .commit_with_inventory(
+     |              --------------------- borrow later used by call
+...
+1203 |                 &value,
+     |                 ------ borrow of `value` occurs here
+...
+1208 |                     value,
+     |                     ^^^^^ move out of `value` occurs here
+     |
+help: consider cloning the value if the performance cost is acceptable
+     |
+1203 |                 &value.clone(),
+     |                       ++++++++
+
+error[E0505]: cannot move out of `value` because it is borrowed
+  --> crates/storage/src/namespace_learning_memory_tests.rs:81:21
+   |
+60 |         let value = json!({"request":{"reference":candidate,"commandId":stage_id},"metadata":metadata,"resources":[metadata]});
+   |             ----- binding `value` declared here
+...
+72 |             .commit_with_inventory(
+   |              --------------------- borrow later used by call
+...
+76 |                 &value,
+   |                 ------ borrow of `value` occurs here
+...
+81 |                     value,
+   |                     ^^^^^ move out of `value` occurs here
+   |
+help: consider cloning the value if the performance cost is acceptable
+   |
+76 |                 &value.clone(),
+   |                       ++++++++
+
+Some errors have detailed explanations: E0063, E0505.
+For more information about an error, try `rustc --explain E0063`.
+error: could not compile `codeswitch-storage` (lib test) due to 3 previous errors

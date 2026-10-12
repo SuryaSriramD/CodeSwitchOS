@@ -1205,7 +1205,7 @@ fn memory_control_current_is_exact_and_advances_only_actual_native_head_writes()
                 &[ProjectionUpdate {
                     key: version.clone(),
                     expected_revision: 0,
-                    value,
+                    value: value.clone(),
                 }],
                 &[],
                 &CommitInventory {

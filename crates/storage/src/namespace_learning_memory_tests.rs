@@ -78,7 +78,7 @@ impl Fixture {
                 &[ProjectionUpdate {
                     key: immutable.clone(),
                     expected_revision: 0,
-                    value,
+                    value: value.clone(),
                 }],
                 &[],
                 &CommitInventory {

@@ -1,0 +1,11 @@
+{
+  "status": "source-correction-native-tests-not-run",
+  "files": [
+    "crates/storage/src/legacy_fixture.rs",
+    "crates/storage/src/namespace_initialization_tests.rs",
+    "crates/storage/src/namespace_learning_memory_tests.rs"
+  ],
+  "change": "Initialize the process-local cache empty in the legacy Store fixture; clone the same JSON values for owned companion updates while borrowing the originals as primary input.",
+  "review": "Storage specialist supplied exact patch against the frozen root; integration lead reviewed all three hunks. No assertions, original recipes or production predicates changed.",
+  "validation": "Fresh native attempt required."
+}
