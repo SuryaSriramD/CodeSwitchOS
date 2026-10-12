@@ -11,6 +11,9 @@ pub(crate) mod domain_census;
 #[path = "request_claim_reviewer.rs"]
 mod reviewer;
 pub use reviewer::{ReviewerRequestDomain, ReviewerRequestIdentity, ReviewerRequestInspection};
+#[path = "request_claim_reviewer_namespace.rs"]
+mod reviewer_namespace;
+pub use reviewer_namespace::{ReviewerNamespaceCensus, ReviewerNamespaceProgress};
 
 /// Passive binary compatibility stamp: bit N denotes archive format N, as in
 /// the direct-chat journal compatibility mask. Keep this bound to the versions accepted by `verify_schema`.

@@ -453,3 +453,6 @@ pub(crate) mod resume;
 
 #[path = "execution_receipts_census_suffix.rs"]
 pub(crate) mod suffix;
+
+#[path = "execution_receipts_review_namespace.rs"]
+pub(crate) mod review_namespace;
