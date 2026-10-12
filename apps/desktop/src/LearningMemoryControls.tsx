@@ -2,12 +2,11 @@ import { useState, useSyncExternalStore } from "react";
 import type { LearningCandidateRef, MemoryOperation } from "@codeswitchos/shared";
 import type { LearningApiOwner, LearningProject } from "./learning-owner";
 import { memoryOwner } from "./learning-memory-owner";
-import { sameLearning } from "./learning-validation";
 export function LearningMemoryControls({ api, project, candidate }: { api: LearningApiOwner; project: LearningProject; candidate: LearningCandidateRef }) {
  const owner = memoryOwner(api); useSyncExternalStore(owner.subscribe, owner.snapshot, owner.snapshot);
  const [error, setError] = useState<string | null>(null), [replacement, setReplacement] = useState({ proposalId: "", version: "1", candidateDigest: "" });
- const inspected = owner.inspected && sameLearning(owner.inspected.project, project) && sameLearning(owner.inspected.candidate, candidate) ? owner.inspected.value : null;
- const history = owner.history && sameLearning(owner.history.project, project) && sameLearning(owner.history.candidate, candidate) ? owner.history.value : null;
+ const inspected = owner.currentInspection(project, candidate);
+ const history = owner.currentHistory(project, candidate);
  const task = owner.task, current = task?.project.id === project.id && task.project.revision === project.revision;
  const run = (operation: () => Promise<unknown> | unknown) => { setError(null); void Promise.resolve().then(operation).catch(e => setError(e instanceof Error ? e.message : String(e))); };
  const change = (operation: MemoryOperation) => run(() => owner.change(project, candidate, operation));

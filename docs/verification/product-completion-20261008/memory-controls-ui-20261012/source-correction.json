@@ -1,0 +1,14 @@
+{
+  "sourceBase": "ca62ed79",
+  "finding": "Acknowledged metadata did not bind its producing native source; corrected with signature-bound retained inspection/history and pre-write/current-presentation checks.",
+  "sourceHashes": {
+    "apps/desktop/src/learning-memory-owner.ts": "06fa6b2613a88b71c00413c6b2b4e2cb87fb451e88b0b1d37a41596cedbcccbd",
+    "apps/desktop/src/LearningMemoryControls.tsx": "5cfa4afd5445efa7f3d1af976dca0b11175dd18bf89e07093b32470e7bfda398",
+    "apps/desktop/src/learning-memory.test.tsx": "7d719a9c3ced65afc2f550d436541444dcd0773785afce2078c92d19d5e5a28d"
+  },
+  "focusedTests": 69,
+  "focusedFiles": 3,
+  "durationSeconds": 6.76,
+  "typecheck": "pass",
+  "native": "not run"
+}

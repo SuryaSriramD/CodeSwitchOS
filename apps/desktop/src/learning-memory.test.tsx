@@ -64,6 +64,14 @@ describe("memory original ownership", () => {
   expect(owner.inspected).toBeNull(); expect(a.acknowledgeLearningMemoryMetadata).not.toHaveBeenCalled();
   owner.stop(); expect(a.stopLearningMemoryMetadata).toHaveBeenCalledWith(original.requestId);
  });
+ it("never uses an acknowledged inspection with a replacement native source", async () => {
+  const a = api(), owner = new MemoryOwner(a); await owner.warm(project, candidate);
+  expect(owner.currentInspection(project, candidate)?.selectionRevision).toBe(3);
+  const replacement = vi.fn(async (r: MemoryMetadataRequest) => done(r)); a.submitLearningMemoryMetadata = replacement;
+  expect(owner.currentInspection(project, candidate)).toBeNull();
+  await expect(owner.change(project, candidate, { kind: "disable" })).rejects.toThrow('Inspect');
+  expect(replacement).not.toHaveBeenCalled();
+ });
  it("retains joined result while acknowledgment is blocked", async () => {
   const a = api(), acknowledgment = deferred<void>(); a.acknowledgeLearningMemoryMetadata = vi.fn(() => acknowledgment.promise);
   const owner = new MemoryOwner(a), completion = owner.warm(project, candidate);
