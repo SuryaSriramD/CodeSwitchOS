@@ -537,17 +537,17 @@ async fn run(
     let catalog = Arc::new(Mutex::new(None));
     let (transport, outgoing, incoming) =
         super::mcp_wire::ClosedTransport::new(original, shared.control.clone());
-    let driver = tokio::spawn(super::mcp_http::drive(
-        original,
-        Arc::clone(&source),
+    let driver = tokio::spawn(super::mcp_http::drive(super::mcp_http::DriverInputs {
+        session: original,
+        source: Arc::clone(&source),
         credential,
         activation,
-        shared.control.clone(),
+        control: shared.control.clone(),
         custody,
-        Arc::clone(&catalog),
-        outgoing,
+        catalog: Arc::clone(&catalog),
+        queue: outgoing,
         incoming,
-    ));
+    }));
     let config = ClientConfig::new(
         ClientCapabilities::default(),
         Implementation::new("CodeSwitchOS", "0.1.0"),
