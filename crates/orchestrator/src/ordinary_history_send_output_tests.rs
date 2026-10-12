@@ -367,3 +367,106 @@ fn stopped_input_held_output_cannot_create_a_provider_turn_binding() {
         .is_none());
     f.assert_held();
 }
+
+#[test]
+fn read_only_receipt_observations_require_original_archive_delivery_and_native_completion() {
+    let mut f = input_sent();
+    let batch = capture(&mut f);
+    let mut evidence = seed_original_evidence(&f);
+    evidence.command_id = Uuid::new_v4();
+    evidence.observations[0].event_id = Uuid::new_v4();
+    evidence.identity.run_id = f.owner.run.as_ref().map(|run| run.run_id);
+    let update = f
+        .service
+        .prepare_ordinary_history_update(
+            &f.session,
+            &f.owner.append.blobs,
+            f.owner.identity().project_id,
+            f.owner.identity().request_id,
+            |source| {
+                let mut header = source.conversation.record.clone();
+                header.catalog.updated_at += 1;
+                Ok(OrdinaryHistoryUpdateContent {
+                    conversation_body: source.conversation.body.clone(),
+                    turn_body: None,
+                    changes: vec![ArchiveRecordChange::Conversation {
+                        expected_revision: source.conversation.revision,
+                        record: header,
+                    }],
+                })
+            },
+        )
+        .unwrap();
+    let mut observation = f
+        .service
+        .prepare_ordinary_history_output_observation(
+            &f.session,
+            &f.owner,
+            &batch,
+            OrdinarySendBookkeeping::None,
+        )
+        .unwrap();
+    let authenticate = |request: &crate::chat_evidence::AppendChatEvidence,
+                        observation: &NativeOrdinarySendObservation| {
+        f.service.observe_ordinary_history_output_receipts(
+            &f.session,
+            &f.owner,
+            &batch,
+            &update,
+            request,
+            observation,
+        )
+    };
+    assert!(authenticate(&evidence, &observation).is_err());
+    f.service
+        .publish_ordinary_history_update(&f.session, &f.owner.append.blobs, &update)
+        .unwrap();
+    f.service
+        .stage_chat_evidence(&f.session, &evidence)
+        .unwrap();
+    assert!(authenticate(&evidence, &observation).is_err());
+    f.service
+        .publish_ordinary_history_send_observation(&f.session, &f.owner, &mut observation)
+        .unwrap();
+    // A recoverable pending outbox descriptor is insufficient for this join.
+    assert!(authenticate(&evidence, &observation).is_err());
+    f.service
+        .flush_chat_evidence(&f.session, &f.owner.append.blobs, evidence.command_id)
+        .unwrap();
+    let commands = || {
+        let c = rusqlite::Connection::open(f._dir.path().join("store.db")).unwrap();
+        c.pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
+            .unwrap();
+        c.query_row("SELECT count(*) FROM commands", [], |row| {
+            row.get::<_, u64>(0)
+        })
+        .unwrap()
+    };
+    let before = commands();
+    for _ in 0..3 {
+        authenticate(&evidence, &observation).unwrap();
+    }
+    let mut changed = evidence.clone();
+    changed.observations[0].source_event_id = Some("different original".into());
+    assert!(authenticate(&changed, &observation).is_err());
+    let foreign = input_sent();
+    assert!(foreign
+        .service
+        .observe_ordinary_history_output_receipts(
+            &foreign.session,
+            &foreign.owner,
+            &batch,
+            &update,
+            &evidence,
+            &observation,
+        )
+        .is_err());
+    assert_eq!(commands(), before);
+    assert!(f
+        .service
+        .ordinary_history_startup_output(&f.session, &mut f.owner)
+        .is_err());
+    let retained = capture(&mut f);
+    assert!(std::ptr::eq(retained.output(), batch.output()));
+    f.assert_held();
+}

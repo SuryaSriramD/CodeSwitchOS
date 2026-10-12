@@ -104,6 +104,35 @@ pub struct OrderedChatObservations {
 }
 
 impl CoordinatorService {
+    /// Read only: Pending and Omitted do not prove canonical delivery. The
+    /// original unredacted input digest is compared before receipt inspection.
+    pub(crate) fn authenticate_chat_evidence_delivery_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        session: &CoreSession,
+        request: &AppendChatEvidence,
+    ) -> Result<()> {
+        validate_request(request)?;
+        working_copy::check_session(self, session)?;
+        let stage = load_stage(self, gate, request.command_id)?
+            .ok_or_else(|| invalid("Original evidence stage is unavailable."))?;
+        if stage.input_digest != digest(request)? {
+            return Err(invalid("Original evidence input changed."));
+        }
+        require_active(&project_lifecycle_snapshot(
+            &self.store,
+            stage.identity.project_id,
+        )?)?;
+        let (_, record) = read_record(self, &stage)?
+            .ok_or_else(|| invalid("Original evidence delivery is unavailable."))?;
+        if record.delivery.state != ChatEvidenceDeliveryState::Delivered {
+            return Err(invalid(
+                "Original evidence has not reached canonical delivery.",
+            ));
+        }
+        verify_delivered(self, &stage, &record)
+    }
+
     /// Read only: this never flushes pending outbox data, recreates requests or
     /// claims that no later observation exists. Both original live callbacks
     /// must already have authenticated canonical delivery and adjacent staging.

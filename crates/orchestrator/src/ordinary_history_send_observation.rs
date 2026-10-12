@@ -26,6 +26,27 @@ pub struct NativeOrdinarySendObservation {
     pub(super) output_batch: Option<NativeOrdinaryOutputBatch>,
 }
 impl NativeOrdinarySendObservation {
+    pub(crate) fn authenticate_output_completion(
+        &self,
+        owner: &NativeOrdinarySend,
+        batch: &NativeOrdinaryOutputBatch,
+    ) -> Result<()> {
+        ensure(
+            self.attempt == Attempt::Complete
+                && self.original == *owner.identity()
+                && self.core == owner.append.core
+                && self.control.is_same_original(&owner.control),
+        )?;
+        let observed = self
+            .output_batch
+            .as_ref()
+            .ok_or_else(|| invalid("Original child has no native output binding."))?;
+        ensure(
+            observed.is_same_batch(batch)
+                && !matches!(self.action, OrdinarySendBookkeeping::Delivery { .. }),
+        )
+    }
+
     pub fn retained_bytes(&self) -> usize {
         self.bytes
     }
