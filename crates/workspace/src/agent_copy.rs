@@ -41,8 +41,23 @@ pub struct AgentBaseline {
     snapshot: Snapshot,
     source_state_token: String,
     repository_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    native_source_format: Option<u32>,
 }
 impl AgentBaseline {
+    pub(crate) fn native_clean(
+        snapshot: Snapshot,
+        state_token: String,
+        repository_id: String,
+    ) -> Self {
+        Self {
+            snapshot,
+            source_state_token: state_token,
+            repository_id,
+            native_source_format: Some(1),
+        }
+    }
+
     pub fn snapshot(&self) -> &Snapshot {
         &self.snapshot
     }
@@ -56,6 +71,25 @@ impl AgentBaseline {
     /// to the captured paths checked by Snapshot::verify_source.
     pub fn verify_source(&self) -> Result<()> {
         self.snapshot.verify_integrity()?;
+        if let Some(format) = self.native_source_format {
+            if format != 1 {
+                return Err(Error::Integrity);
+            }
+            let reader = crate::source_control::NativeGitRead;
+            let repo = reader
+                .open(self.snapshot.source_root())
+                .map_err(git_error)?;
+            let current = reader
+                .capture_clean_agent_baseline(&repo)
+                .map_err(git_error)?;
+            if current.repository_id != self.repository_id
+                || current.source_state_token != self.source_state_token
+                || current.snapshot.id() != self.snapshot.id()
+            {
+                return Err(Error::SourceChanged);
+            }
+            return Ok(());
+        }
         let engine = GitEngine::discover().map_err(git_error)?;
         let repo = engine
             .open(self.snapshot.source_root())
@@ -114,6 +148,7 @@ pub fn capture_baseline(source: &Path, limits: SnapshotLimits) -> Result<AgentBa
         snapshot,
         source_state_token: before.state_token,
         repository_id: repo.id().into(),
+        native_source_format: None,
     };
     baseline.verify_source()?;
     Ok(baseline)
