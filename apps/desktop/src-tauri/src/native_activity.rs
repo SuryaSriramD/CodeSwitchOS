@@ -80,6 +80,9 @@ pub(crate) mod learning_memory;
 #[path = "native_activity_learning_review.rs"]
 pub(crate) mod learning_review;
 
+#[path = "native_activity_github_issue_task.rs"]
+pub(crate) mod github_issue_task;
+
 const LIMIT: usize = 4096;
 const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
 type Result<T> = std::result::Result<T, String>;
@@ -87,6 +90,7 @@ type Result<T> = std::result::Result<T, String>;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Family {
     LearningReview,
+    GithubIssueTask,
     ExternalPublication,
     ExternalHistory,
     LearningMemory,
@@ -148,6 +152,7 @@ pub(crate) struct Entry {
 
 struct Inner {
     learning_review_tasks: BTreeMap<Uuid, Arc<learning_review::Task>>,
+    github_issue_tasks: BTreeMap<Uuid, Arc<github_issue_task::Task>>,
     external_publication_tasks: BTreeMap<Uuid, Arc<external_publication::Task>>,
     external_publication_retired: std::collections::VecDeque<external_publication::View>,
     external_history_tasks: BTreeMap<Uuid, Arc<external_history::Task>>,
@@ -190,6 +195,7 @@ struct Inner {
 /// This is not a global path map and has no serialized or restart constructor.
 pub(crate) struct NativeActivity {
     learning_review_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+    github_issue_controls: Mutex<BTreeMap<Uuid, codeswitch_workspace::VolumeCancellation>>,
     external_publication_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     external_history_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     learning_memory_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
@@ -243,6 +249,7 @@ impl NativeActivity {
     pub(crate) fn new() -> Arc<Self> {
         Arc::new(Self {
             learning_review_controls: Mutex::new(BTreeMap::new()),
+            github_issue_controls: Mutex::new(BTreeMap::new()),
             external_publication_controls: Mutex::new(BTreeMap::new()),
             external_history_controls: Mutex::new(BTreeMap::new()),
             learning_memory_controls: Mutex::new(BTreeMap::new()),
@@ -254,6 +261,7 @@ impl NativeActivity {
             github_publication_credential_controls: Mutex::new(BTreeMap::new()),
             inner: Mutex::new(Inner {
                 learning_review_tasks: BTreeMap::new(),
+                github_issue_tasks: BTreeMap::new(),
                 external_publication_tasks: BTreeMap::new(),
                 external_publication_retired: std::collections::VecDeque::new(),
                 external_history_tasks: BTreeMap::new(),

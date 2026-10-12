@@ -404,3 +404,39 @@ pub(crate) fn submit_github_publication_action(
         action,
     )
 }
+
+#[tauri::command]
+pub(crate) fn prepare_github_issue_task(
+    state: State<'_, DesktopState>,
+    request: crate::native_activity::github_issue_task::Selection,
+) -> Result<crate::native_activity::github_issue_task::View, String> {
+    let runtime = state.startup.runtime()?;
+    crate::native_activity::github_issue_task::prepare(&state.native_activity, &runtime, request)
+}
+#[tauri::command]
+pub(crate) fn submit_github_issue_task(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<crate::native_activity::github_issue_task::View, String> {
+    crate::native_activity::github_issue_task::submit(&state.native_activity, original)
+}
+#[tauri::command]
+pub(crate) fn github_issue_task_status(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<crate::native_activity::github_issue_task::View, String> {
+    crate::native_activity::github_issue_task::status(&state.native_activity, original)
+}
+#[tauri::command]
+pub(crate) fn get_github_issue_tasks(
+    state: State<'_, DesktopState>,
+) -> Result<Vec<crate::native_activity::github_issue_task::View>, String> {
+    crate::native_activity::github_issue_task::list(&state.native_activity)
+}
+#[tauri::command]
+pub(crate) fn cancel_github_issue_task(
+    state: State<'_, DesktopState>,
+    original: Uuid,
+) -> Result<(), String> {
+    crate::native_activity::github_issue_task::stop(&state.native_activity, original)
+}

@@ -373,6 +373,37 @@ impl NativeBrokerCustody for Task {
     }
 }
 
+impl Task {
+    pub(super) fn issue_context(
+        &self,
+        runtime: &Arc<Mutex<DesktopRuntime>>,
+        resources: &resources::Resources,
+        project: Uuid,
+    ) -> Result<codeswitch_orchestrator::external_connections::issue_task::NativeIssueContext> {
+        if self.project != project
+            || self.control.stopped()
+            || !self.resources.same_native_sources(resources)
+            || self
+                .runtime
+                .upgrade()
+                .is_none_or(|original| !Arc::ptr_eq(&original, runtime))
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        runtime_inspection::same_leases(
+            self.resources.application_lock(),
+            resources.application_lock(),
+        )?;
+        self.handle
+            .try_lock()
+            .map_err(|_| UNAVAILABLE)?
+            .as_ref()
+            .ok_or(UNAVAILABLE)?
+            .issue_context()
+            .map_err(|_| UNAVAILABLE.into())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

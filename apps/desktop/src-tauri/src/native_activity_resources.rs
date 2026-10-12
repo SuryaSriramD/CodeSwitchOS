@@ -8,6 +8,10 @@ use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scope {
+    GithubIssueTask {
+        original: Uuid,
+        project: Uuid,
+    },
     ExternalPublication {
         original: Uuid,
         project: Uuid,
@@ -162,6 +166,9 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (Self::GithubIssueTask { original, project }, Family::GithubIssueTask) => {
+                !original.is_nil() && !project.is_nil()
+            }
             (
                 Self::GithubPublicationWorkflow { original, project },
                 Family::GithubPublicationWorkflow,
@@ -443,6 +450,16 @@ impl Resources {
         request: &codeswitch_orchestrator::supervisor_request::PrepareSupervisorRequest,
     ) -> Result<bool> {
         Ok(self._scope == Scope::supervisor(request)?)
+    }
+    pub(super) fn github_issue_task(
+        runtime: &crate::DesktopRuntime,
+        original: Uuid,
+        project: Uuid,
+    ) -> Result<Arc<Self>> {
+        let mut resources = Self::external_publication(runtime, original, project)?;
+        Arc::get_mut(&mut resources).ok_or(UNAVAILABLE)?._scope =
+            Scope::GithubIssueTask { original, project };
+        Ok(resources)
     }
     pub(super) fn external_publication(
         runtime: &crate::DesktopRuntime,
