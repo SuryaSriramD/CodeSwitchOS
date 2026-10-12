@@ -180,3 +180,78 @@ fn another_projects_unchanged_fenced_copy_does_not_block_an_active_project() {
         serde_json::to_value(&added).unwrap()
     );
 }
+
+#[test]
+fn new_catalogue_ownership_preserves_legacy_original_recipe_without_retrofit() {
+    let (dir, service, session, project, _) = fixture();
+    let record = copy_record(project, dir.path());
+    let projection = serde_json::to_value(CopyCatalog {
+        revision: 1,
+        copies: vec![record],
+    })
+    .unwrap();
+    let events = [NewEvent::new(
+        "managed-agent-copies",
+        "copyLifecycle",
+        serde_json::json!({"revision":1}),
+    )];
+    let gate = service.store.dispatch_guard().unwrap();
+    let guards = [ProjectionGuard {
+        key: crate::execution::KEY.into(),
+        expected_revision: check_session(&service, &session).unwrap(),
+    }];
+    let command = Uuid::new_v4().to_string();
+    service
+        .store
+        .commit_guarded_with_dispatch(&gate, COPIES, 0, &command, &projection, &events, &guards)
+        .unwrap();
+    let original = service
+        .store
+        .load_command_evidence(COPIES, &command)
+        .unwrap()
+        .unwrap();
+    let old = service
+        .store
+        .observe_guarded_commit_with_dispatch(
+            &gate,
+            COPIES,
+            0,
+            &command,
+            &projection,
+            &events,
+            &guards,
+        )
+        .unwrap();
+    let new = update_copies_with_dispatch(&service, &session, &gate, Uuid::new_v4(), |catalog| {
+        catalog.copies[0].state = "ready".into();
+        Ok(())
+    })
+    .unwrap();
+    service
+        .store
+        .validate_guarded_commit_witness(&gate, &old)
+        .unwrap();
+    service
+        .store
+        .validate_guarded_commit_witness(&gate, &new)
+        .unwrap();
+    let retained = service
+        .store
+        .load_command_evidence(COPIES, &command)
+        .unwrap()
+        .unwrap();
+    assert_eq!(original, retained);
+    assert!(service
+        .store
+        .authenticated_command_projection(COPIES, &command)
+        .is_err());
+    assert!(
+        service
+            .store
+            .authenticated_command_projection(COPIES, new.command_id())
+            .unwrap()
+            .unwrap()
+            .ownership
+            .application
+    );
+}
