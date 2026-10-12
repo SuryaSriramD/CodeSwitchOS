@@ -224,6 +224,74 @@ impl Task {
         }
         Ok(())
     }
+    pub(super) fn validate_negative_sources(
+        &self,
+        runtime: &DesktopRuntime,
+        inner: &Inner,
+    ) -> Result<()> {
+        if !Arc::ptr_eq(self.resources.service(), &runtime.service)
+            || !Arc::ptr_eq(self.resources.session(), &runtime.execution_session)
+            || !Arc::ptr_eq(self.resources.blobs(), &runtime.blobs)
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        super::runtime_inspection::same_leases(
+            self.resources.application_lock(),
+            &runtime._application_lock,
+        )?;
+        if inner.capture.is_some()
+            || !inner
+                .entries
+                .get(&(Family::GithubPublicationCredential, self.original))
+                .is_some_and(|e| {
+                    e.generation == self.generation
+                        && e.attempted
+                        && matches!(e.state, State::Held | State::ReturnedRecoveryRequired)
+                })
+            || !inner
+                .resources
+                .get(&(Family::GithubPublicationCredential, self.original))
+                .is_some_and(|r| Arc::ptr_eq(r, &self.resources))
+            || !inner
+                .github_publication_credential_tasks
+                .get(&self.original)
+                .is_some_and(|t| std::ptr::eq(t.as_ref(), self))
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(())
+    }
+    pub(super) fn consent_resources(
+        &self,
+        original: Uuid,
+        project: Uuid,
+    ) -> Result<(Weak<Mutex<DesktopRuntime>>, Arc<Resources>)> {
+        Ok((
+            self.runtime.clone(),
+            self.resources
+                .github_publication_consent(original, project)?,
+        ))
+    }
+    pub(super) fn validate_consent_sources(
+        &self,
+        runtime: &DesktopRuntime,
+        inner: &Inner,
+    ) -> Result<()> {
+        if self.control.stopped() || self.control.phase() != SetupPhase::Registered {
+            return Err(UNAVAILABLE.into());
+        }
+        self.validate_negative_sources(runtime, inner)
+    }
+    pub(super) fn consent_source(
+        &self,
+    ) -> Result<codeswitch_orchestrator::external_connections::publication_setup::ConsentSource>
+    {
+        self.setup
+            .lock()
+            .map_err(|_| UNAVAILABLE)?
+            .consent_source()
+            .map_err(|_| UNAVAILABLE.into())
+    }
     fn before_effect(&self) -> Result<()> {
         let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
         let runtime = runtime.lock().map_err(|_| UNAVAILABLE)?;

@@ -17,7 +17,7 @@ pub(crate) fn enter(
     alert.setMessageText(&NSString::from_str(
         "Save GitHub publication token on this Mac",
     ));
-    alert.setInformativeText(&NSString::from_str(&format!("Repository: {}/{}\nProfile: github.publish.v1\nThis token is separate from read access. Saving it does not authorize a project, publish changes, or contact GitHub.", configuration.owner(), configuration.repository())));
+    alert.setInformativeText(&NSString::from_str(&format!("Repository: {}/{}\nPermission profile: publication\nThis token is separate from read access. Saving it does not authorize a project, publish changes, or contact GitHub.", configuration.owner(), configuration.repository())));
     alert.addButtonWithTitle(&NSString::from_str("Save publication token"));
     alert.addButtonWithTitle(&NSString::from_str("Cancel"));
     let field = NSSecureTextField::initWithFrame(

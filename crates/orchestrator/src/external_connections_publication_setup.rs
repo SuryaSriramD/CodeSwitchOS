@@ -136,6 +136,26 @@ impl NativeAllocation {
         })
     }
 }
+/// A live setup's local-consent source. This has no secret getter, Clone,
+/// deserialization or dispatch interface. Saved Registered metadata cannot mint it.
+pub struct ConsentSource {
+    pub(super) service: Arc<CoordinatorService>,
+    pub(super) core: Arc<CoreSession>,
+    pub(super) record: journal::Record,
+    control: SetupControl,
+}
+impl ConsentSource {
+    pub(super) fn current(&self, gate: &codeswitch_storage::DispatchGuard<'_>) -> Result<()> {
+        self.control.available()?;
+        journal::current_core(&self.service, gate, &self.core)?;
+        if journal::latest(&self.service, gate, self.record.binding.connection)?.as_ref()
+            != Some(&self.record)
+        {
+            return Err(unavailable());
+        }
+        Ok(())
+    }
+}
 pub struct CredentialSetup {
     allocation: NativeAllocation,
     service: Arc<CoordinatorService>,
@@ -202,6 +222,33 @@ impl Drop for EntryPermit {
 impl CredentialSetup {
     pub fn control(&self) -> SetupControl {
         self.allocation.control.clone()
+    }
+    pub fn consent_source(&self) -> Result<ConsentSource> {
+        self.current()?;
+        if self.control().phase() != SetupPhase::Registered
+            || self.credential.as_ref().is_none_or(|credential| {
+                credential.status().phase
+                    != codeswitch_storage::external_credential::ExternalCredentialPhase::Completed(
+                        ExternalCredentialCompletion::Added,
+                    )
+            })
+        {
+            return Err(unavailable());
+        }
+        let source = ConsentSource {
+            service: Arc::clone(&self.service),
+            core: Arc::clone(&self.core),
+            record: self
+                .registration
+                .as_ref()
+                .ok_or_else(unavailable)?
+                .record
+                .clone(),
+            control: self.control(),
+        };
+        let gate = self.service.store.dispatch_guard().map_err(persistence)?;
+        source.current(&gate)?;
+        Ok(source)
     }
     fn current(&self) -> Result<()> {
         self.allocation.control.available()?;
@@ -348,6 +395,42 @@ impl CredentialSetup {
         self.control().set(SetupPhase::RecoveryRequired);
     }
 }
+#[cfg(test)]
+impl ConsentSource {
+    // Local-consent storage fixture only. This never constructs a live vault,
+    // dispatch permit or production credential setup and calls no Keychain API.
+    pub(super) fn test_registered(
+        service: &Arc<CoordinatorService>,
+        core: &Arc<CoreSession>,
+    ) -> Self {
+        let allocation = NativeAllocation::new(
+            GithubPublicationConfiguration::for_repository("org", "repo").unwrap(),
+        )
+        .unwrap();
+        let control = allocation.control();
+        let mut intent =
+            OriginalWrite::pending(service, core, allocation.original, allocation.binding).unwrap();
+        intent.write(core).unwrap();
+        let mut registration = intent.registered(core).unwrap();
+        registration.write(core).unwrap();
+        control.set(SetupPhase::Registered);
+        Self {
+            service: Arc::clone(service),
+            core: Arc::clone(core),
+            record: registration.record,
+            control,
+        }
+    }
+    pub(super) fn test_copy(&self) -> Self {
+        Self {
+            service: Arc::clone(&self.service),
+            core: Arc::clone(&self.core),
+            record: self.record.clone(),
+            control: self.control.clone(),
+        }
+    }
+}
+
 #[cfg(test)]
 #[path = "external_connections_publication_setup_tests.rs"]
 mod tests;
