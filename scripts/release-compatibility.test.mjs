@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { initializeCompatibilityResource, parseCapabilities, produceCompatibilityResource, readCapabilities } from './release-compatibility.mjs';
 
-function fixture(kind, version = 3) {
+function fixture(kind, version = 4) {
   const bytes = Buffer.alloc(512), put = (at, v) => bytes.writeUInt32LE(v, at), wide = (at, v) => bytes.writeBigUInt64LE(BigInt(v), at);
   put(0, 0xfeedfacf); put(4, 0x0100000c); put(12, 2); put(16, 2); put(20, 176);
   put(32, 0x1b); put(36, 24); bytes.fill(kind === 'application' ? 1 : 2, 40, 56);
@@ -14,7 +14,7 @@ function fixture(kind, version = 3) {
   bytes.write(`CSWBUILD-CAPS-V${version}`, 256); bytes[272] = kind === 'application' ? 1 : 2; bytes[274] = version;
   if (kind === 'application') { put(276, 1); put(280, 7); put(284, 2); }
   wide(288, 1016); bytes[296] = 5; bytes.write('0.1.0', 297);
-  if (kind === 'application') { put(329, 2); put(333, 3); wide(337, 12); if (version >= 2) wide(345, 6); if (version >= 3) wide(353, 6); }
+  if (kind === 'application') { put(329, 2); put(333, 3); wide(337, 12); if (version >= 2) wide(345, 6); if (version >= 3) wide(353, 6); if (version >= 4) wide(361, 6); }
   return bytes;
 }
 const parse = (bytes, kind = 'application') => parseCapabilities(bytes.length, kind, async (at, length) => { if (at + length > bytes.length) throw Error('bounded'); return bytes.subarray(at, at + length); });
@@ -47,7 +47,7 @@ test('missing/duplicate identities and foreign capability sections are rejected'
   await assert.rejects(parse(fixture('helper')));
 });
 test('unknown flags, reserved bytes, versions and active ordinary claims are not accepted', async () => {
-  for (const [at, value] of [[16, 2], [17, 1], [18, 4], [19, 1], [32, 0], [40, 33], [41, 118], [73, 1], [127, 1]]) {
+  for (const [at, value] of [[16, 2], [17, 1], [18, 5], [19, 1], [32, 0], [40, 33], [41, 118], [73, 1], [127, 1]]) {
     const bytes = fixture('application'); bytes[256 + at] = value; await assert.rejects(parse(bytes), undefined, `stamp ${at}`);
   }
 });
@@ -94,7 +94,9 @@ test('request-index support is explicit; legacy schema and helper cannot supply 
   const mismatched = fixture('application', 1); mismatched[274] = 2; await assert.rejects(parse(mismatched));
 });
 test('resource format distinguishes explicit canonical and request readers from legacy unknown support', async t => {
-  const f = await files(t); assert.equal((await produceCompatibilityResource(f)).format, 3);
+  const f = await files(t); assert.equal((await produceCompatibilityResource(f)).format, 4);
+  await writeFile(f.application, fixture('application', 3)); await writeFile(f.helper, fixture('helper', 3));
+  assert.equal((await produceCompatibilityResource(f)).format, 3);
   await writeFile(f.application, fixture('application', 2)); await writeFile(f.helper, fixture('helper', 2));
   const requestOnly = await produceCompatibilityResource(f); assert.equal(requestOnly.format, 2);
   assert.equal(Object.hasOwn(requestOnly.application, 'recognizedCanonicalChatEvidenceFormats'), false);
@@ -123,4 +125,24 @@ test('canonical evidence readers require V3 and exact native masks on each binar
   for (const version of [1, 2]) {
     const bytes = fixture('application'); bytes[274] = version; await assert.rejects(parse(bytes));
   }
+});
+
+test('memory-aware admission readers require V4 with no inference from older capability fields', async () => {
+  assert.deepEqual((await parse(fixture('application'))).recognizedConversationAdmissionFormats, [1, 2]);
+  assert.deepEqual((await parse(fixture('helper'), 'helper')).recognizedConversationAdmissionFormats, []);
+  for (const version of [1, 2, 3]) {
+    for (const kind of ['application', 'helper']) {
+      const bytes = fixture(kind, version), old = await parse(bytes, kind);
+      assert.equal(Object.hasOwn(old, 'recognizedConversationAdmissionFormats'), false);
+      bytes.writeBigUInt64LE(2n, 361); await assert.rejects(parse(bytes, kind));
+    }
+    const mismatched = fixture('application'); mismatched[274] = version;
+    await assert.rejects(parse(mismatched));
+  }
+  const one = fixture('application'); one.writeBigUInt64LE(2n, 361);
+  assert.deepEqual((await parse(one)).recognizedConversationAdmissionFormats, [1]);
+  for (const mask of [0n, 1n, 4n, 8n, 0xffffffffffffffffn]) {
+    const bytes = fixture('application'); bytes.writeBigUInt64LE(mask, 361); await assert.rejects(parse(bytes));
+  }
+  const helper = fixture('helper'); helper.writeBigUInt64LE(2n, 361); await assert.rejects(parse(helper, 'helper'));
 });

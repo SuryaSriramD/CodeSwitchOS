@@ -1,0 +1,12 @@
+{
+  "crates/runner/src/build_compatibility.rs": "4c2090785b42a61b3b1110c1dae818d37f0035b4b69ec07e9574ef1a1c4905e4",
+  "crates/orchestrator/src/release_update/install_inputs.rs": "c4afb5cbee122ed502066b25651e4f4247bb23584dde642e442b5ae0306fb38e",
+  "crates/orchestrator/src/release_update/installed_identity_resource_tests.rs": "74f7758a41a88bd719cd8d9e0c2254886087823ee33fc0dfa3f52bbc94f32a5a",
+  "crates/orchestrator/src/release_update/installed_identity_resource.rs": "d04bc304455b67ea3d75bdfdcf09b632b426cb4068ec18529704846cb9791af2",
+  "crates/orchestrator/src/release_update/compatibility_tests.rs": "a0cd2afec2d60b7a7ec57945e7276cf65de2268684a8d1872e7005cad65068c7",
+  "crates/orchestrator/src/release_update/compatibility.rs": "19e96d0da0d40012664475562641b968ab55babe2427aa7c21aa3a79aebf768f",
+  "crates/orchestrator/src/release_update/install_external_tests.rs": "a2adf957beb45ed5f8fca8b9efb5a8b876420090324cb14016cd0bb04b2f3faf",
+  "crates/orchestrator/src/release_update/install_inputs_tests.rs": "3080de067749d846d42c1d7ac9b7b6d28bab0c2b290531e2f95c6dee975390f0",
+  "scripts/release-compatibility.test.mjs": "904032527c625fbf990b5551d224dcede5aba7f98b2cd765cf57e34a05d23b60",
+  "scripts/release-compatibility.mjs": "ca5c038fcf296f45ab7e4928ea7f8f18ed190836b36c8c2e69af0b14aead0145"
+}

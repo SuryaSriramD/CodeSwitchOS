@@ -33,6 +33,7 @@ fn caps() -> BundleCompatibilityObservation {
         recognized_journal_formats: vec![2, 3],
         recognized_request_claim_archive_formats: Some(vec![1]),
         recognized_canonical_chat_evidence_formats: Some(vec![1]),
+        recognized_conversation_admission_formats: Some(vec![1]),
         ordinary_activation_supported: false,
         runner_protocols: vec![3, 4, 5, 6, 7, 8, 9],
     };
@@ -45,6 +46,7 @@ fn caps() -> BundleCompatibilityObservation {
     helper.recognized_journal_formats.clear();
     helper.recognized_request_claim_archive_formats = Some(vec![]);
     helper.recognized_canonical_chat_evidence_formats = Some(vec![]);
+    helper.recognized_conversation_admission_formats = Some(vec![]);
     BundleCompatibilityObservation {
         format: 3,
         platform: "macos_aarch64".into(),
@@ -66,6 +68,7 @@ fn formats(summary: &BackupSummary) -> BackupFormats<'_> {
         indexed: Some(2),
         request_claims: Some(1),
         canonical_chat_evidence: Some(1),
+        conversation_admission: Some(1),
         activated: false,
         frozen: false,
     }
@@ -268,6 +271,34 @@ fn canonical_format_change_blocks_same_schema_rollback_and_missing_reader_claims
     }
     for format in [None, Some(0), Some(-1), Some(3), Some(i64::MAX)] {
         source.canonical_chat_evidence = format;
+        assert!(blockers(&source, Some(&current), Some(&current), contract(), 7).contains(&denied));
+    }
+}
+
+#[test]
+fn memory_admission_change_requires_both_exact_binary_readers() {
+    let summary = summary();
+    let previous = caps();
+    let mut current = previous.clone();
+    current
+        .application
+        .recognized_conversation_admission_formats = Some(vec![1, 2]);
+    let mut source = formats(&summary);
+    source.conversation_admission = Some(2);
+    let denied = InstallInputCompatibilityBlocker::ConversationAdmissionFormatUnsupported;
+    assert!(blockers(&source, Some(&previous), Some(&current), contract(), 7).contains(&denied));
+    assert!(blockers(&source, Some(&current), Some(&previous), contract(), 7).contains(&denied));
+    assert!(blockers(&source, Some(&current), Some(&current), contract(), 7).is_empty());
+    let mut legacy = current.clone();
+    legacy.application.recognized_conversation_admission_formats = None;
+    // Even format1 requires an explicit reader claim on both retained binaries.
+    for format in [1, 2] {
+        source.conversation_admission = Some(format);
+        assert!(blockers(&source, Some(&legacy), Some(&current), contract(), 7).contains(&denied));
+        assert!(blockers(&source, Some(&current), Some(&legacy), contract(), 7).contains(&denied));
+    }
+    for format in [None, Some(0), Some(-1), Some(3), Some(i64::MAX)] {
+        source.conversation_admission = format;
         assert!(blockers(&source, Some(&current), Some(&current), contract(), 7).contains(&denied));
     }
 }

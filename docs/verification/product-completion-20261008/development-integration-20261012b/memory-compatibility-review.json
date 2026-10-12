@@ -1,0 +1,18 @@
+{
+  "status": "reviewed-source-native-qualification-pending",
+  "scope": "V4 compiled compatibility metadata adds independent conversation admission readers and verifies both candidate and preserved rollback application against the authenticated live backup marker. Legacy V1-V3 fields remain omitted; unknown format support is not inferred.",
+  "review": {
+    "reviewer": "connections_completion",
+    "result": "clear after keeping journal activation format 3 independent of compatibility resource version 4"
+  },
+  "checks": {
+    "packagingTests": 12,
+    "packagingStatus": "passed",
+    "nativeTests": "not run",
+    "installedAcceptance": "not run"
+  },
+  "limitations": [
+    "No activation authority or runtime qualification is granted.",
+    "No release candidate or rollback has been installed."
+  ]
+}

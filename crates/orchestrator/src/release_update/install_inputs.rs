@@ -19,6 +19,7 @@ pub enum InstallInputCompatibilityBlocker {
     IndexFormatMismatch,
     RequestClaimFormatUnsupported,
     CanonicalChatEvidenceFormatUnsupported,
+    ConversationAdmissionFormatUnsupported,
     MigrationFreezeUnsupported,
     ActivationCapabilityUnavailable,
     ManagedRecoveryCoverageUnproven,
@@ -41,6 +42,8 @@ pub struct InstallInputObservation {
     pub backup_request_claim_archive_format: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub backup_canonical_chat_evidence_format: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub backup_conversation_admission_format: Option<i64>,
     pub backup_activation_authenticated: bool,
     pub backup_migration_frozen: bool,
     pub previous_capabilities: Option<BundleCompatibilityObservation>,
@@ -83,6 +86,7 @@ struct BackupFormats<'a> {
     indexed: Option<i64>,
     request_claims: Option<i64>,
     canonical_chat_evidence: Option<i64>,
+    conversation_admission: Option<i64>,
     activated: bool,
     frozen: bool,
 }
@@ -165,6 +169,20 @@ fn blockers(
         {
             out.insert(CanonicalChatEvidenceFormatUnsupported);
         }
+        // A previous application must preserve memory controls just as the
+        // candidate does. Schema agreement cannot imply this reader support.
+        if (source >= 5 || backup.conversation_admission.is_some())
+            && !backup
+                .conversation_admission
+                .and_then(|format| u32::try_from(format).ok())
+                .is_some_and(|format| {
+                    caps.recognized_conversation_admission_formats
+                        .as_ref()
+                        .is_some_and(|formats| formats.contains(&format))
+                })
+        {
+            out.insert(ConversationAdmissionFormatUnsupported);
+        }
         if u32::try_from(backup.journal).is_err()
             || !caps
                 .recognized_journal_formats
@@ -224,6 +242,7 @@ fn inspect(
         indexed: backup.indexed_record_format(),
         request_claims: backup.request_claim_archive_format(),
         canonical_chat_evidence: backup.canonical_chat_evidence_format(),
+        conversation_admission: backup.conversation_admission_format(),
         activated: backup.archive_activation_authenticated(),
         frozen: backup.archive_migration_frozen(),
     };
@@ -246,6 +265,7 @@ fn inspect(
         backup_indexed_record_format: formats.indexed,
         backup_request_claim_archive_format: formats.request_claims,
         backup_canonical_chat_evidence_format: formats.canonical_chat_evidence,
+        backup_conversation_admission_format: formats.conversation_admission,
         backup_activation_authenticated: formats.activated,
         backup_migration_frozen: formats.frozen,
         previous_capabilities: previous_caps,

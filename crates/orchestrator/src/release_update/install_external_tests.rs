@@ -75,6 +75,7 @@ pub(super) fn input() -> FrozenInstallPublicationInput {
         backup_indexed_record_format: Some(2),
         backup_request_claim_archive_format: Some(1),
         backup_canonical_chat_evidence_format: Some(1),
+        backup_conversation_admission_format: Some(1),
         backup_activation_authenticated: false,
         backup_migration_frozen: false,
         previous_capabilities: None,
