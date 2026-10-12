@@ -41,3 +41,16 @@ describe("authenticated local GitHub history adapter", () => {
     }
   });
 });
+
+it("publication outcome history binds the exact original revision and cannot recover a write capability", async () => {
+  const selected: ExternalHistoryRequest = { kind: "publicationWorkflow", project, original: action, revision: 3 };
+  const saved = { project, original: action, approval: original, revision: 3, phase: "intent", previewDigest: "a".repeat(64), restDigest: "b".repeat(64), gitDataDigest: "c".repeat(64), request: { index: 0, kind: "blob", digest: "d".repeat(64), expectedOid: "e".repeat(40) }, observation: null, stopped: false };
+  for (const outcome of [saved, { ...saved, revision: 2 }, { ...saved, original }, { ...saved, qualified: true }]) {
+    const invoke = vi.fn().mockResolvedValue(view()), api = createExternalHistoryApi(invoke); await api.prepare(selected);
+    invoke.mockResolvedValue({ kind: "publicationWorkflow", outcome });
+    if (outcome === saved) await expect(api.read(original)).resolves.toEqual({ kind: "publicationWorkflow", outcome });
+    else await expect(api.read(original)).rejects.toThrow();
+    await expect(api.read(original)).rejects.toThrow();
+    expect(invoke.mock.calls.map(v => v[0])).toEqual(["prepare_github_history_read", "read_github_history"]);
+  }
+});

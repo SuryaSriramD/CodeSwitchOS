@@ -361,3 +361,51 @@ fn competing_content_approvals_cannot_replace_the_first_original() {
     );
     assert_eq!(f.count(), before);
 }
+
+#[test]
+fn retained_history_route_reads_only_the_exact_original_publication_revision() {
+    let f = Fixture::new();
+    let gate = f.service.store.dispatch_guard().unwrap();
+    let mut journal = OriginalJournal::default();
+    journal.write(&f.service, &gate, f.approval(&gate)).unwrap();
+    drop(gate);
+    let before = f.count();
+    let request = super::super::history::HistoryRequest::PublicationWorkflow {
+        project: f.binding.project,
+        original: f.binding.workflow,
+        revision: 2,
+    };
+    let value = f
+        .service
+        .publish_external_history(&f.core, &request, |value| value)
+        .unwrap();
+    let super::super::history::HistoryValue::PublicationWorkflow { outcome } = value else {
+        panic!("exact publication outcome expected")
+    };
+    assert_eq!(outcome.original, f.binding.workflow);
+    assert_eq!(outcome.revision, 2);
+    assert_eq!(outcome.approval, f.binding.approval);
+    assert!(outcome.request.is_none());
+    assert!(outcome.observation.is_none());
+    for (project, original, revision) in [
+        (f.binding.project, f.binding.workflow, 3),
+        (Uuid::new_v4(), f.binding.workflow, 2),
+        (f.binding.project, Uuid::new_v4(), 2),
+        (f.binding.project, f.binding.workflow, 1),
+    ] {
+        let wrong = super::super::history::HistoryRequest::PublicationWorkflow {
+            project,
+            original,
+            revision,
+        };
+        assert!(f
+            .service
+            .publish_external_history(&f.core, &wrong, |_| ())
+            .is_err());
+    }
+    assert_eq!(
+        f.count(),
+        before,
+        "historical inspection must not create another intent"
+    );
+}
