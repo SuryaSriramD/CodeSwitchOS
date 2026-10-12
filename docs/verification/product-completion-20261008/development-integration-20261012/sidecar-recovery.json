@@ -1,0 +1,9 @@
+{
+  "original": ".git/objects/pack/._pack-176ba2950671b72dd61fc5d8a6a1bd1ceaf6d3cd.idx",
+  "preserved": ".git/codex-sidecar-recovery-20261011/pack-176ba2950671b72dd61fc5d8a6a1bd1ceaf6d3cd.idx.appledouble",
+  "length": 4096,
+  "magic": "0005160700020000",
+  "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b",
+  "realCounterpartPresent": true,
+  "realPackOrIndexModified": false
+}

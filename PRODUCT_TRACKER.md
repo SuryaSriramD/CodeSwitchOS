@@ -1,10 +1,16 @@
 # CodeSwitchOS — product decisions and delivery tracker
 
-Updated: 11 October 2026
+Updated: 12 October 2026
 
 **This is the central record of scope, decisions, implementation progress, open questions and verification.** Update this file when work starts, scope changes or evidence arrives. The [implementation plan](IMPLEMENTATION_PLAN.md) describes the design; dated records retain detailed test evidence. Source specifications are preserved. This tracker records decisions and outcomes, not private credentials or raw model reasoning.
 
 ## Current completion baseline
+
+Native attempt **102** finished with unchanged source `cea0fc5`: **892 native cases passed, 11 failed**, plus two empty test selections that do not qualify as passes. Formatting, strict workspace/all-target and capture Clippy passed. Failures remain in archive census cost/corruption fixtures, one Git receipt-publication race, and three macOS endpoint mechanism cases. The two admission filters are corrected for the next batch. [Exact retained result](docs/verification/product-completion-20261008/integrated-native-attempt102/result.json).
+
+Full application check **16** passed on that exact source: **107** packaging, **2,783** interface cases (one skipped), **20** editor-service and **ten** theme cases, TypeScript and production build. Source-browser attempts **17–19** failed: missing Playwright module, missing bundled browser executable, then local fixture navigation/network-change errors with installed Chrome. These source checks do not establish installed acceptance. [Application](docs/verification/product-completion-20261008/integrated-frontend-attempt16/result.json), [browser19](docs/verification/product-completion-20261008/integrated-browser-attempt19/result.json).
+
+Reviewed source now adds bounded authenticated census batches and reverse request-root/publication-child joins; retained native project-consent workers and Connections UI; learned-context source checks at provider writes; structured provider failure classes; and a Git receipt-publication lock-order repair. Development strict workspace/all-target Clippy passed before the final reverse-child increment. New source awaits combined focused qualification. Learning-ledger original authentication is under further review; archive closure/activation, the actual MCP broker, qualified runtime, local beta and installed/public-distribution gates remain open. [Development evidence](docs/verification/product-completion-20261008/development-integration-20261012/result.json).
 
 Native attempt **101** also passed formatting with stable source, then strict Clippy rejected a redundant unit expression; its **16** later scopes remain not run. Development compilation subsequently exposed and repaired equivalent assertion/waker/layout lints and passed strict workspace/all-target checks. Review added consistent typed Keychain submission guards, nonblocking Git receipt publication and negative replies for poisoned recovery ownership. These changes and bounded archive adapters await a fresh combined run. The revised disposable endpoint fixture compiled, but its **three** mechanism cases still fail at private bootstrap namespace setup; three diagnostic cases passed. No original assertion or deadline changed. [Attempt101](docs/verification/product-completion-20261008/integrated-native-attempt101/result.json), [development results and limits](docs/verification/product-completion-20261008/compile-repairs-20261011/results.json).
 

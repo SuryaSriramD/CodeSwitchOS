@@ -1,0 +1,11 @@
+{
+  "command": [
+    "/private/tmp/codeswitch-fileport-error-20261012",
+    "0"
+  ],
+  "fixtureSource": "crates/providers/src/ordinary_endpoint_fileport_fixture.c at 36733cc with fixed RPC-error print only",
+  "exitCode": 99,
+  "stderr": "bootstrap_subset fixed result: 125 (unknown error code)",
+  "status": "failed",
+  "qualification": "No accepting containment evidence. Original diagnostic stage retained; no global namespace registration, provider, credential, or external network was used."
+}

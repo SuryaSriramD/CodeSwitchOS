@@ -1,0 +1,20 @@
+{
+  "sourceHead": "dfb23a0",
+  "additionalSource": "native_activity_scm_recovery.rs and its tests, subsequently committed as d83e5df (format-only adjustment after compilation)",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "exitCode": 0,
+  "status": "passed",
+  "logSha256": "8f6852843f923507ac242d6ac9e1d871d6263b6e85ea31d81e06b35ff8e5cb57",
+  "scope": "Development compilation only; not installed or frozen release acceptance. Later 7bcb794 was not part of this compilation."
+}
