@@ -1,3 +1,4 @@
+import { GithubPublicationWorkflow } from "./GithubPublicationWorkflow";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CoordinatorApi, GithubPublicationPreview, NativeCheckEvidenceSearchHit, PublicationCheckBlocker } from "@codeswitchos/shared";
 import { historyOwner } from "./external-history-owner";
@@ -40,5 +41,6 @@ export function GithubPublicationChecks({ api, browser, preview }: { api: Coordi
     {evidence && <div><p>{evidence.treeMatches ? "Every committed file matches the recorded integration candidate." : "Committed files differ from the recorded integration candidate."}</p><p>Selected check: {evidence.nativeCheck.title} · {evidence.nativeCheck.result.outcome}. {evidence.observedCheckCount} of {evidence.requiredCheckCount} selected checks observed. Required check status: {evidence.requiredCheckStatus}.</p>
       <ul aria-label="Remaining publication requirements">{evidence.blockers.map(reason => <li key={reason}>{labels[reason]}</li>)}</ul>
       <details><summary>Check provenance</summary><pre>{JSON.stringify({ reference: evidence.nativeCheck.reference, candidate: evidence.candidate, mergeDigest: evidence.mergeDigest, commit: evidence.commit, tree: evidence.tree, runtimeDigest: evidence.nativeCheck.runtimeDigest }, null, 2)}</pre></details></div>}
+    {evidence && <GithubPublicationWorkflow api={api} browser={browser} preview={preview} check={evidence.nativeCheck.reference} checksVerified={evidence.requiredCheckStatus === "verified" && evidence.treeMatches && evidence.blockers.every(reason => ["publicationReviewRequired", "publicationApprovalRequired", "qualifiedPublicationRuntimeRequired"].includes(reason))} />}
   </section>;
 }

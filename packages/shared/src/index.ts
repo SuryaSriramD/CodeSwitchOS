@@ -1,3 +1,5 @@
+import type { GithubPublicationWorkflowApi } from "./github-publication-workflow";
+export * from "./github-publication-workflow";
 import type { GithubPublicationConsentApi } from "./github-publication-consent";
 export type { GithubPublicationConsentApi, GithubPublicationConsentSelection, GithubPublicationConsentView, GithubPublicationConsentPreview, GithubPublicationRight } from "./github-publication-consent";
 import type { GithubPublicationCredentialApi } from "./github-publication-credential";
@@ -921,6 +923,7 @@ export interface CoordinatorApi extends Partial<CheckpointSearchApi>, FileEviden
   externalBroker: ExternalBrokerApi | null;
   externalHistory: ExternalHistoryApi | null;
   githubPublication: GithubPublicationApi | null;
+  githubPublicationWorkflow: GithubPublicationWorkflowApi | null;
   getConnections(): Promise<ConnectionRegistry>;
   inspectCodexRuntime(request: InspectCodexRuntimeRequest): Promise<RuntimeInspectionRecord>;
   getRuntimeInspection(request: InspectCodexRuntimeRequest): Promise<RuntimeInspectionRecord | null>;
