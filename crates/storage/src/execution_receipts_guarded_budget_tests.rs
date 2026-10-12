@@ -337,6 +337,9 @@ fn exact_command_witness_lookup_does_not_confuse_an_older_mutable_head_with_new_
     let unused = Uuid::new_v4().to_string();
     assert!(fixed_original_evidence_present(&c, f.name, &unused, &mut |_| Ok(())).unwrap());
     assert!(!command_evidence_present(&c, &unused, &mut |_| Ok(())).unwrap());
+    // Remove the public parent deliberately; protected Q/private witnesses
+    // survive. SQL foreign-key enforcement is not the condition under test.
+    c.pragma_update(None, "foreign_keys", "OFF").unwrap();
     c.execute("DELETE FROM commands WHERE command_id=?1", [COMMAND])
         .unwrap();
     assert!(command_evidence_present(&c, COMMAND, &mut |_| Ok(())).unwrap());

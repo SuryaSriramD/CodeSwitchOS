@@ -115,7 +115,14 @@ fn read(c: &Connection, key: &[u8; 32], budget: &mut Budget) -> Result<Option<Re
     // protected primary recipe separately binds the original root event bytes.
     budget.charge(4 * ROOT_BYTES + 4096)?;
     census_point::authenticated_root(c, key, &mut |n| budget.charge(n))?;
-    authenticate_root_anchor(c, key, record.epoch, record.root_revision, record.command)?;
+    authenticate_typed_root_anchor(
+        c,
+        key,
+        record.epoch,
+        record.root_revision,
+        record.command,
+        RootAnchorDomain::ReviewerNamespace,
+    )?;
     let root_json: String = c.query_row(
         "SELECT commit_json FROM request_claim_roots WHERE revision=?1",
         [record.root_revision],
