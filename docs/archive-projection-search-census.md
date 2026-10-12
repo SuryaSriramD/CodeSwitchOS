@@ -201,3 +201,24 @@ for the corruption test. All refusal and no-write assertions remain. The search
 actual-driver fixture advances the added reverse-request lane before applying its
 unchanged terminal no-write equality; it also checks the empty root's exact node
 and leaf counts and retained search coverage.
+
+
+## Fresh native core event attribution (source pending qualification)
+
+The desktop census exposed two genuine un-inventoried originals: core startup and
+project registration. Each event appeared in both logical-search directions, so
+four MissingInventory blockers were correct. The core writer now supplies the
+existing shared application attribution for its fresh primary, original command
+and event. The project-registration writer is handled by the integration's
+separate original-project change. Census blockers and the desktop zero-blocker
+assertion remain unchanged.
+
+Core attribution does not assign embedded run state to an inferred project or
+prove complete linkage to repositories, copies, processes or blobs. Domain,
+physical, unsettled-owner and cleanup gates remain independent. Historical
+un-inventoried core originals are recovered through their unchanged receipt path;
+they are neither rewritten nor assigned fresh ownership. New tests retain exact
+protected inventoried recipes through duplicate reads, reopen and a later core,
+refuse damaged private witness evidence, and verify old un-inventoried recipe
+bytes still recover without becoming inventoried. Application-inventory fixtures
+retain exact partitions while accounting for the newly owned startup original.
