@@ -9,6 +9,8 @@ mod event_relations;
 mod originals;
 #[path = "ordinary_archive_census_pages.rs"]
 mod pages;
+#[path = "ordinary_archive_census_physical.rs"]
+mod physical;
 #[path = "ordinary_archive_census_projection_resources.rs"]
 mod projection_resources;
 #[path = "ordinary_archive_census_proof.rs"]
@@ -69,6 +71,10 @@ pub struct ArchiveSourceCensusProgress {
     pub projection_resource_rows: u64,
     pub projection_resource_blockers: u64,
     pub deferred_projection_rows: u64,
+    pub physical_reference_format: Option<u32>,
+    pub physical_references: u64,
+    pub physical_authenticated_blobs: u64,
+    pub physical_reference_blockers: u64,
     pub phase: ArchiveSourceCensusPhase,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -145,6 +151,22 @@ impl ArchiveSourceCensusRun {
             .projection_resources
             .as_ref()
             .map_or(0, projection_resources::Stage::deferred);
+        self.progress.physical_reference_format = record
+            .projection_resources
+            .as_ref()
+            .and_then(projection_resources::Stage::physical_format);
+        self.progress.physical_references = record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::physical_references);
+        self.progress.physical_authenticated_blobs = record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::physical_authenticated);
+        self.progress.physical_reference_blockers = record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::physical_blockers);
         self.progress.request_relation_nodes =
             record.requests.as_ref().map_or(0, requests::Stage::count);
         self.progress.request_relation_leaves =
@@ -225,6 +247,10 @@ fn progress(m: &Manifest, phase: ArchiveSourceCensusPhase) -> Result<ArchiveSour
         projection_resource_rows: 0,
         projection_resource_blockers: 0,
         deferred_projection_rows: 0,
+        physical_reference_format: None,
+        physical_references: 0,
+        physical_authenticated_blobs: 0,
+        physical_reference_blockers: 0,
         search_relation_rows: 0,
         search_relation_blockers: 0,
         request_relation_nodes: 0,
@@ -427,6 +453,26 @@ impl Store {
             .search
             .as_ref()
             .map_or(0, search::Stage::blockers);
+        result.physical_reference_format = current
+            .record
+            .projection_resources
+            .as_ref()
+            .and_then(projection_resources::Stage::physical_format);
+        result.physical_references = current
+            .record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::physical_references);
+        result.physical_authenticated_blobs = current
+            .record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::physical_authenticated);
+        result.physical_reference_blockers = current
+            .record
+            .projection_resources
+            .as_ref()
+            .map_or(0, projection_resources::Stage::physical_blockers);
         result.request_relation_nodes = current
             .record
             .requests
@@ -451,12 +497,33 @@ impl Store {
         dispatch: &DispatchGuard<'_>,
         run: &mut ArchiveSourceCensusRun,
     ) -> Result<ArchiveSourceCensusStep> {
-        self.step_source_census_observed(dispatch, run, |_| Ok(()))
+        self.step_source_census_with_blobs_observed(dispatch, run, None, |_| Ok(()))
     }
+    /// Continue the original census with the coordinator's retained blob store.
+    /// Physical observations stay bound to authenticated resource references;
+    /// this does not enumerate filesystem orphans or authorize cleanup.
+    pub fn step_archive_source_census_with_blobs(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        run: &mut ArchiveSourceCensusRun,
+        blobs: &BlobStore,
+    ) -> Result<ArchiveSourceCensusStep> {
+        self.step_source_census_with_blobs_observed(dispatch, run, Some(blobs), |_| Ok(()))
+    }
+    #[cfg(test)]
     fn step_source_census_observed(
         &self,
         dispatch: &DispatchGuard<'_>,
         run: &mut ArchiveSourceCensusRun,
+        observer: impl FnMut(observation::CommitBoundary) -> Result<()>,
+    ) -> Result<ArchiveSourceCensusStep> {
+        self.step_source_census_with_blobs_observed(dispatch, run, None, observer)
+    }
+    fn step_source_census_with_blobs_observed(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        run: &mut ArchiveSourceCensusRun,
+        blobs: Option<&BlobStore>,
         mut observer: impl FnMut(observation::CommitBoundary) -> Result<()>,
     ) -> Result<ArchiveSourceCensusStep> {
         self.dispatch_gate.validate(dispatch)?;
@@ -606,7 +673,9 @@ impl Store {
                 run.pending = Some(Recipe::new(projection_resources::begin(
                     &tx, &self.key, run, &mut b,
                 )?)?);
-            } else if let Some(record) = projection_resources::next(&tx, &self.key, run, &mut b)? {
+            } else if let Some(record) =
+                projection_resources::next(blobs, &tx, &self.key, run, &mut b)?
+            {
                 run.pending = Some(Recipe::new(record)?);
             } else if run.record.as_ref().is_some_and(|v| v.search.is_none()) {
                 run.pending = Some(Recipe::new(search::begin(&tx, &self.key, run, &mut b)?)?);

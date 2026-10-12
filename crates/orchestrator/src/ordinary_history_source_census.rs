@@ -8,7 +8,7 @@ use std::sync::Arc;
 pub struct OrdinaryHistorySourceCensus {
     service: Arc<CoordinatorService>,
     core: Arc<CoreSession>,
-    _blobs: Arc<BlobStore>,
+    blobs: Arc<BlobStore>,
     run: ArchiveSourceCensusRun,
 }
 impl OrdinaryHistorySourceCensus {
@@ -20,9 +20,11 @@ impl OrdinaryHistorySourceCensus {
         let dispatch = service.store.dispatch_guard().map_err(persist)?;
         let project = self.run.progress().project_id;
         service.ordinary_history_scope(&self.core, &[project])?;
-        let result = service
-            .store
-            .step_archive_source_census(&dispatch, &mut self.run);
+        let result = service.store.step_archive_source_census_with_blobs(
+            &dispatch,
+            &mut self.run,
+            &self.blobs,
+        );
         service.ordinary_history_scope(&self.core, &[project])?;
         result.map_err(persist)
     }
@@ -44,7 +46,7 @@ impl CoordinatorService {
         Ok(OrdinaryHistorySourceCensus {
             service: Arc::clone(self),
             core: Arc::clone(session),
-            _blobs: Arc::clone(blobs),
+            blobs: Arc::clone(blobs),
             run,
         })
     }

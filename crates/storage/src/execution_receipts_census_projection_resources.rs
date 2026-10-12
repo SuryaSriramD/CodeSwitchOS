@@ -79,6 +79,9 @@ pub(crate) struct Fact {
     original: Option<RangeFact>,
 }
 impl Fact {
+    pub(crate) fn is_reference(&self) -> bool {
+        self.surface == Surface::Reference
+    }
     fn blocked(&self) -> bool {
         !matches!(
             self.relation,
@@ -593,4 +596,53 @@ pub(crate) fn read_one(
     cut.validate_cursor(&next)?;
     charge(0)?;
     Ok((next, None))
+}
+
+/// Reauthenticate the exact selected reference before returning any physical
+/// resource locator. Unproven relations never supply paths or blob identities.
+pub(crate) fn authenticated_resource(
+    c: &Connection,
+    key: &[u8; 32],
+    cut: &Cut,
+    current_command: &str,
+    fact: &Fact,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<Option<crate::InventoryResource>> {
+    fact.validate()?;
+    if !fact.is_reference() {
+        return Ok(None);
+    }
+    verify_own(c, key, &cut.own_key, current_command, charge)?;
+    surfaces::verify_chain(c, key, &cut.chain, charge)?;
+    if cut.boundaries[Surface::Reference.index()]
+        .as_ref()
+        .is_none_or(|boundary| fact.rowid > boundary.rowid)
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let selected = row(c, Surface::Reference, fact.rowid, charge)?.ok_or(Error::IntegrityFailed)?;
+    if selected.digest != fact.row_digest
+        || hex::encode(Sha256::digest(selected.locator.as_bytes())) != fact.locator_digest
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let (relation, original) = relation(c, key, cut, &selected, charge)?;
+    if relation != fact.relation || original != fact.original {
+        return Err(Error::IntegrityFailed);
+    }
+    if !matches!(
+        relation,
+        Relation::Protected | Relation::ProtectedAnchor | Relation::ProtectedBaseline
+    ) {
+        return Ok(None);
+    }
+    charge(4096)?;
+    let value: String = c.query_row(
+        "SELECT reference_json FROM data_inventory_references WHERE rowid=?1",
+        [fact.rowid],
+        |r| bounded(r, 0, 4096),
+    )?;
+    // relation() has authenticated both the full attribution and every exact
+    // resource entry against protected native original bytes in this snapshot.
+    Ok(Some(serde_json::from_str(&value)?))
 }
