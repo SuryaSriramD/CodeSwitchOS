@@ -206,3 +206,23 @@ readback after a new inventoried head, current/original corruption and lost publ
 locators, shared-account reconnect/replacement counting, overflow, omitted empty
 serialization, and explicit census refusal. Native execution remains assigned to
 the integration lead; this source increment does not claim those tests passed.
+
+### Automatic metadata result observation
+
+Normal queue reads, preference changes and queued-review cancellation now observe
+their original native request for up to 10 seconds and 40 status reads, then
+automatically acknowledge only a validated joined publication. Results remain
+retained after acknowledgment. Stop is independent of a pending status reply; a
+late original reply can still publish its exact result. Missing status, timeout,
+malformed replies and failed acknowledgment keep explicit original recovery
+controls. No automatic submission retry or inference request was added.
+
+Validation: the focused UI suite passed 14 tests after local dependency-link
+repair. The first run had nine passing owner/API tests and three render failures
+(`useSyncExternalStore` saw a null dispatcher). Its stack showed the isolated
+checkout's React with the root checkout's React DOM via the preexisting
+`@testing-library` link. Only ignored local links were repaired to the matching
+already-installed packages; no product assertion or deadline changed. The rerun
+includes pending-to-joined acknowledgment, Stop during status observation, lost
+submission reply without resubmission, delayed status beyond the observation
+budget, unavailable original status, project switches and retained pagination.

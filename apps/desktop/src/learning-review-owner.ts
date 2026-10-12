@@ -58,7 +58,7 @@ export function validateReviewView(value: unknown, request: ReviewMetadataReques
 }
 export interface ReviewTask {
   project: LearningProject; request: ReviewMetadataRequest; view: ReviewMetadataView | null; error: string | null;
-  submitting: boolean; polling: boolean; stopping: boolean; acknowledging: boolean; acknowledged: boolean;
+  submitting: boolean; polling: boolean; observing: boolean; stopping: boolean; acknowledging: boolean; acknowledged: boolean;
 }
 const owners = new WeakMap<LearningApiOwner, ReviewOwner>();
 export function reviewOwner(api: LearningApiOwner): ReviewOwner {
@@ -76,12 +76,12 @@ export class ReviewOwner {
   snapshot = () => this.revision;
   private changed() { this.revision++; this.listeners.forEach(fn => fn()); }
   get available() { return this.api.transport === "native" && [this.api.submitLearningReviewMetadata, this.api.getLearningReviewMetadataStatus, this.api.stopLearningReviewMetadata, this.api.acknowledgeLearningReviewMetadata].every(fn => typeof fn === "function"); }
-  get canStart() { return this.available && (!this.task || (this.task.acknowledged && !this.task.submitting && !this.task.polling && !this.task.stopping)); }
+  get canStart() { return this.available && (!this.task || (this.task.acknowledged && !this.task.submitting && !this.task.polling && !this.task.observing && !this.task.stopping)); }
   start(project: LearningProject, operation: ReviewMetadataOperation) {
     if (!this.canStart) return;
     const expected = operation.kind === "settings" ? operation.request.scope.expectedProjectId : operation.request.project;
     if (expected !== project.id) return;
-    const task: ReviewTask = { project: { ...project }, request: { requestId: crypto.randomUUID(), operation: structuredClone(operation) }, view: null, error: null, submitting: false, polling: false, stopping: false, acknowledging: false, acknowledged: false };
+    const task: ReviewTask = { project: { ...project }, request: { requestId: crypto.randomUUID(), operation: structuredClone(operation) }, view: null, error: null, submitting: false, polling: false, observing: false, stopping: false, acknowledging: false, acknowledged: false };
     this.task = task;
     this.submitOriginal(task);
   }
@@ -107,26 +107,61 @@ export class ReviewOwner {
       if (view.result?.kind === "cancel") { const job = view.result.value; this.page.value = { ...this.page.value, jobs: this.page.value.jobs.map(j => j.original === job.original && job.revision >= j.revision ? job : j) }; }
     }
     this.changed();
+    if (view.joined && !view.recoveryRequired) this.acknowledge(task);
   }
   private submitOriginal(task: ReviewTask) {
     if (task.submitting || task.acknowledged || !this.available) return;
     task.submitting = true; task.error = null; this.changed();
-    void this.api.submitLearningReviewMetadata!(structuredClone(task.request)).then(v => this.accept(task, v)).catch(() => { if (this.task === task) task.error = unavailable; }).finally(() => { task.submitting = false; this.changed(); });
+    void this.api.submitLearningReviewMetadata!(structuredClone(task.request)).then(v => this.accept(task, v)).catch(() => { if (this.task === task && !task.view?.joined) task.error = unavailable; }).finally(() => { task.submitting = false; this.changed(); this.observeOriginal(task); });
   }
-  recoverOriginal() { if (this.task && !this.task.view?.joined && !this.task.polling) this.submitOriginal(this.task); }
-  inspect() {
-    const task = this.task; if (!task || task.polling || task.acknowledged) return;
+  recoverOriginal() { if (this.task && !this.task.view?.joined && !this.task.polling && !this.task.observing) this.submitOriginal(this.task); }
+  // Polling only observes the retained native request. Neither a missing reply
+  // nor this bounded observer can issue another metadata write or inference.
+  private observeOriginal(task: ReviewTask) {
+    if (this.task !== task || task.observing || task.acknowledged || task.view?.joined) return;
+    task.observing = true; this.changed();
+    const deadline = setTimeout(() => {
+      if (this.task === task && task.observing && !task.view?.joined) {
+        task.observing = false;
+        task.error = "This request is still unresolved. Inspect its original status or request Stop.";
+        this.changed();
+      }
+    }, 10_000);
+    void (async () => {
+      try {
+        for (let observed = 0; observed < 40 && this.task === task && task.observing && !task.view?.joined && !task.acknowledged; observed++) {
+          if (!await this.inspectOriginal(task)) break;
+          if (task.observing && !task.view?.joined && !task.acknowledged) await new Promise(resolve => setTimeout(resolve, 250));
+        }
+      } finally {
+        clearTimeout(deadline);
+        task.observing = false;
+        if (this.task === task && !task.view?.joined && !task.error) task.error = "This request is still unresolved. Inspect its original status or request Stop.";
+        this.changed();
+      }
+    })();
+  }
+  inspect() { if (this.task) void this.inspectOriginal(this.task); }
+  private async inspectOriginal(task: ReviewTask): Promise<boolean> {
+    if (this.task !== task || task.polling || task.acknowledged) return false;
     task.polling = true; this.changed();
-    void this.api.getLearningReviewMetadataStatus!(task.request.requestId).then(v => this.accept(task, v)).catch(() => { if (this.task === task) task.error = unavailable; }).finally(() => { task.polling = false; this.changed(); });
+    try {
+      this.accept(task, await this.api.getLearningReviewMetadataStatus!(task.request.requestId));
+      return true;
+    } catch {
+      if (this.task === task) task.error = unavailable;
+      return false;
+    } finally { task.polling = false; this.changed(); }
   }
   stop() {
     const task = this.task; if (!task || task.stopping || task.acknowledged) return;
     task.stopping = true; this.changed();
     void this.api.stopLearningReviewMetadata!(task.request.requestId).catch(() => { if (this.task === task) task.error = "Stop could not be confirmed. Inspect the original request."; }).finally(() => { task.stopping = false; this.changed(); });
   }
-  close() {
-    const task = this.task, view = task?.view;
-    if (!task || !view?.joined || !view.publication || view.recoveryRequired || task.acknowledging || task.acknowledged) return;
+  close() { if (this.task) this.acknowledge(this.task); }
+  private acknowledge(task: ReviewTask) {
+    const view = task.view;
+    if (this.task !== task || !view?.joined || !view.publication || view.recoveryRequired || task.acknowledging || task.acknowledged) return;
     task.acknowledging = true; this.changed();
     void this.api.acknowledgeLearningReviewMetadata!(task.request.requestId, view.publication).then(() => { if (this.task === task) task.acknowledged = true; }).catch(() => { if (this.task === task) task.error = "The result is retained. Its native acknowledgment could not be confirmed."; }).finally(() => { task.acknowledging = false; this.changed(); });
   }
