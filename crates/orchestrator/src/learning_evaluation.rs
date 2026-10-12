@@ -36,6 +36,19 @@ fn invalid(message: &str) -> Error {
 fn key(project: Uuid) -> String {
     format!("project.learning-evaluations.v1.{project}")
 }
+/// Only a newly generated project registration may include this atomic companion.
+/// Existing or removed projects never acquire an empty selection by this path.
+pub(crate) fn fresh_project_selection(project: Uuid) -> codeswitch_storage::ProjectionUpdate {
+    codeswitch_storage::ProjectionUpdate {
+        key: key(project),
+        expected_revision: 0,
+        value: serde_json::to_value(Ledger {
+            revision: 1,
+            ..Ledger::default()
+        })
+        .expect("empty learning selection is serializable"),
+    }
+}
 fn hash(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }

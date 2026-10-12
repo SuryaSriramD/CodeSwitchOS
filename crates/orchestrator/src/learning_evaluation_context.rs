@@ -58,28 +58,20 @@ fn bad() -> Error {
 fn digest(value: &impl Serialize) -> Result<String> {
     Ok(hash(&serde_json::to_vec(value).map_err(fail)?))
 }
-// Authenticate legacy original commands without inventing ownership for them.
-fn ledger(service: &CoordinatorService, project: Uuid) -> Result<Ledger> {
-    let k = key(project);
-    let projection = service.store.load_projection(&k).map_err(fail)?;
-    let latest = service.store.latest_command_id(&k).map_err(fail)?;
-    let (projection, latest) = match (projection, latest) {
-        (None, None) => return Ok(Ledger::default()),
-        (Some(p), Some(id)) => (p, id),
-        _ => return Err(bad()),
-    };
-    let original = service
+// Exact post-anchor originals are historical evidence, not grants. Missing
+// legacy locators remain unavailable; they never establish an empty selection.
+fn ledger(
+    service: &CoordinatorService,
+    project: Uuid,
+    gate: &DispatchGuard<'_>,
+) -> Result<Option<Ledger>> {
+    let Some(projection) = service
         .store
-        .load_command_evidence(&k, &latest)
+        .read_learning_evaluation_projection_with_dispatch(gate, project)
         .map_err(fail)?
-        .ok_or_else(bad)?;
-    if original.projection != projection.value
-        || original.result.revision != projection.revision
-        || original.result.duplicate
-        || !original.events.is_empty()
-    {
-        return Err(bad());
-    }
+    else {
+        return Ok(None);
+    };
     let ledger: Ledger = serde_json::from_value(projection.value).map_err(fail)?;
     let unique: BTreeSet<_> = ledger.records.iter().map(|r| r.view.id).collect();
     if ledger.revision != projection.revision
@@ -93,7 +85,7 @@ fn ledger(service: &CoordinatorService, project: Uuid) -> Result<Ledger> {
     {
         return Err(bad());
     }
-    Ok(ledger)
+    Ok(Some(ledger))
 }
 fn reviewed(r: &EvaluationRecord) -> Result<()> {
     let expected = digest(
@@ -172,17 +164,29 @@ fn snapshot(
     }
     let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;
     let budget = service.store.evidence_read_budget(gate).map_err(fail)?;
-    let ledger = ledger(service, project)?;
+    let observed = ledger(service, project, gate)?;
+    let unavailable = observed.is_none();
+    let empty = Ledger::default(); // Only a traversal placeholder; never an empty-selection proof.
+    let ledger = observed.as_ref().unwrap_or(&empty);
     let mut lineage = Lineage {
         service,
         blobs,
-        ledger: &ledger,
+        ledger,
         seen: BTreeSet::new(),
         limits: Default::default(),
         items: vec![],
     };
     let mut omissions = vec![];
     let (text, selection_revision, selection_digest, evaluation_request) = match mode {
+        LearningContextMode::Active if unavailable => {
+            omissions.push("Project learning selection is unavailable. No learned instructions were included; missing legacy records do not prove an empty selection.".into());
+            (
+                String::new(),
+                None,
+                digest(&"learning-selection-unavailable:v1")?,
+                None,
+            )
+        }
         LearningContextMode::Active => (
             lineage.promoted(ledger.active.as_ref())?,
             Some(ledger.revision),
@@ -190,6 +194,9 @@ fn snapshot(
             None,
         ),
         LearningContextMode::Evaluation { run_id } => {
+            if unavailable {
+                return Err(bad());
+            }
             let mut matches = ledger.records.iter().flat_map(|r| {
                 r.view
                     .arms
@@ -449,7 +456,12 @@ impl CoordinatorService {
             return Ok(None);
         };
         let gate = self.store.dispatch_guard().map_err(fail)?;
-        let ledger = ledger(self, project)?;
+        let budget = self.store.evidence_read_budget(&gate).map_err(fail)?;
+        let Some(ledger) = ledger(self, project, &gate)? else {
+            return Ok(None);
+        };
+        budget.check().map_err(fail)?;
+        drop(budget);
         if !ledger
             .records
             .iter()
@@ -474,10 +486,14 @@ impl CoordinatorService {
         };
         let gate = self.store.dispatch_guard().map_err(fail)?;
         working_copy::check_session(self, session)?;
-        let result = ledger(self, project)?
+        let budget = self.store.evidence_read_budget(&gate).map_err(fail)?;
+        let result = ledger(self, project, &gate)?
+            .ok_or_else(bad)?
             .records
             .iter()
             .any(|r| r.view.arms.iter().any(|a| a.run_id == run_id));
+        budget.check().map_err(fail)?;
+        drop(budget);
         drop(gate);
         Ok(result)
     }

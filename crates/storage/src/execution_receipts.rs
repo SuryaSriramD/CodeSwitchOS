@@ -1139,3 +1139,6 @@ pub(crate) use archive_controls::retained_archive_blocker_pages;
 
 #[path = "execution_receipts_census_range.rs"]
 pub(crate) mod census_range;
+
+#[path = "execution_receipts_learning_projection.rs"]
+mod learning_projection;

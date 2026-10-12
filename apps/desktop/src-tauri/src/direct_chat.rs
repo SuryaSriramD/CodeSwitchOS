@@ -1328,6 +1328,7 @@ impl ChatService {
                     &run,
                     &stop,
                     connection_fence,
+                    evaluation.is_some(),
                 );
             });
         if spawned.is_err() {
@@ -1448,6 +1449,7 @@ impl ChatService {
         run: &ProjectRunHandle,
         stop: &AtomicBool,
         connection_fence: connection::ConnectionFence,
+        required_evaluation: bool,
     ) {
         if self.require_legacy_source().is_err() {
             stop.store(true, Ordering::Release);
@@ -1511,6 +1513,9 @@ impl ChatService {
                     &self.backend.blobs,
                 )
                 .map_err(|e| e.to_string())?;
+            if required_evaluation && frozen.is_none() {
+                return Err("The original evaluation selection is unavailable; it cannot continue as an ordinary turn.".into());
+            }
             let prepared_learning = match frozen {
                 Some(prepared) => prepared,
                 None => self
@@ -1523,10 +1528,11 @@ impl ChatService {
                     )
                     .map_err(|e| e.to_string())?,
             };
-            let input = if matches!(
+            let evaluation_context = matches!(
                 prepared_learning.manifest().mode,
                 codeswitch_orchestrator::learning_evaluation::LearningContextMode::Evaluation { .. }
-            ) {
+            );
+            let input = if evaluation_context {
                 let context = prepared_learning.text();
                 if context != brief.text || native.is_some() || registered.parallel_enabled {
                     return Err(
@@ -1547,7 +1553,12 @@ impl ChatService {
             if input.len() > MAX_CONTEXT {
                 return Err("The conversation and project context exceed this runtime's input limit. Start a shorter task; no context was silently omitted.".into());
             }
-            self.update(conversation_id, turn_id, |t| t.phase = Phase::Running)?;
+            self.update(conversation_id, turn_id, |t| {
+                t.phase = Phase::Running;
+                for omission in &prepared_learning.manifest().omissions {
+                    event(t, DemoEventKind::Status, omission);
+                }
+            })?;
             let effect = |effect| {
                 self.record_effect(conversation_id, turn_id, run, brief.manifest_id, effect)
             };
@@ -1564,8 +1575,22 @@ impl ChatService {
                     stop,
                     effect,
                     || self.take_replies(conversation_id, turn_id),
-                    |name, args| self.project_tool(writer.working_copy.project_id, run, name, args),
-                    || self.next_context(writer.working_copy.project_id, run, turn_id),
+                    |name, args| {
+                        self.project_tool(
+                            writer.working_copy.project_id,
+                            run,
+                            name,
+                            args,
+                            evaluation_context,
+                        )
+                    },
+                    || {
+                        if evaluation_context {
+                            Ok(None)
+                        } else {
+                            self.next_context(writer.working_copy.project_id, run, turn_id)
+                        }
+                    },
                     execution_profile.clone(),
                 ),
                 ChatProvider::Claude => provider::run_claude_profile(
@@ -1577,7 +1602,15 @@ impl ChatService {
                     stop,
                     effect,
                     || self.take_replies(conversation_id, turn_id),
-                    |name, args| self.project_tool(writer.working_copy.project_id, run, name, args),
+                    |name, args| {
+                        self.project_tool(
+                            writer.working_copy.project_id,
+                            run,
+                            name,
+                            args,
+                            evaluation_context,
+                        )
+                    },
                     execution_profile,
                 ),
             }?;
@@ -1858,14 +1891,9 @@ impl ChatService {
         ) {
             return Err("Archived context input requires the original qualified native transmission owner. No new context was prepared.".into());
         }
-        if self
-            .backend
-            .service
-            .is_learning_evaluation_run(&self.backend.session, run.run_id)
-            .map_err(|e| e.to_string())?
-        {
-            return Ok(None);
-        }
+        // Only the actual ordinary prepared-context branch calls this method.
+        // Evaluation producers retain their restriction in the native closure,
+        // even when their historical selection later becomes unavailable.
         let view = self
             .backend
             .service
@@ -1911,6 +1939,7 @@ impl ChatService {
         run: &ProjectRunHandle,
         name: &str,
         args: &serde_json::Value,
+        required_evaluation: bool,
     ) -> Result<serde_json::Value> {
         self.require_legacy_source()?;
         let object = args
@@ -1923,6 +1952,12 @@ impl ChatService {
             .map_err(|e| e.to_string())?
         {
             return evaluation::frozen_tool(name, args, &context);
+        }
+        if required_evaluation {
+            return Err(
+                "The original evaluation context is unavailable; project tools remain restricted."
+                    .into(),
+            );
         }
         match name {
             "propose_parallel_tasks" => self.propose_parallel_tasks(run, args),
