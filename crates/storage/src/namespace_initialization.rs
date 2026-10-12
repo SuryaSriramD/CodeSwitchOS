@@ -13,8 +13,27 @@ const MAX_VALUE: usize = 64 * 1024;
 #[serde(tag = "domain", rename_all = "kebab-case")]
 pub enum NativeNamespaceSelection {
     Admission,
-    ExternalReadGrant { project: Uuid, connection: Uuid },
-    GitHubPublicationGrant { project: Uuid, connection: Uuid },
+    ExternalReadGrant {
+        project: Uuid,
+        connection: Uuid,
+    },
+    GitHubPublicationGrant {
+        project: Uuid,
+        connection: Uuid,
+    },
+    LearningMemoryControl {
+        project: Uuid,
+        proposal: Uuid,
+    },
+    /// Current inspection only; no empty/default or initializer is available.
+    LearningEvaluation {
+        project: Uuid,
+    },
+    /// Current inspection includes its exact immutable staged-version companion.
+    LearningProposal {
+        project: Uuid,
+        proposal: Uuid,
+    },
 }
 impl NativeNamespaceSelection {
     fn domain(&self) -> &'static str {
@@ -22,11 +41,34 @@ impl NativeNamespaceSelection {
             Self::Admission => "admission",
             Self::ExternalReadGrant { .. } => "external-read-grant",
             Self::GitHubPublicationGrant { .. } => "github-publication-grant",
+            Self::LearningMemoryControl { .. } => "learning-memory-control",
+            Self::LearningEvaluation { .. } => "learning-evaluation-current",
+            Self::LearningProposal { .. } => "learning-proposal-current",
         }
     }
     fn selected(&self) -> Result<String> {
         match self {
             Self::Admission => Ok("execution.admission.v1".into()),
+            Self::LearningEvaluation { project } => {
+                if project.is_nil() {
+                    return Err(Error::InvalidInput);
+                }
+                Ok(format!("project.learning-evaluations.v1.{project}"))
+            }
+            Self::LearningProposal { project, proposal } => {
+                if project.is_nil() || proposal.is_nil() {
+                    return Err(Error::InvalidInput);
+                }
+                Ok(format!("learning-proposal:{project}:{proposal}"))
+            }
+            Self::LearningMemoryControl { project, proposal } => {
+                if project.is_nil() || proposal.is_nil() {
+                    return Err(Error::InvalidInput);
+                }
+                Ok(format!(
+                    "project.learning.memory-control.v1.{project}.{proposal}"
+                ))
+            }
             Self::ExternalReadGrant {
                 project,
                 connection,
@@ -56,20 +98,27 @@ impl NativeNamespaceSelection {
             hash(self.selected()?.as_bytes())
         ))
     }
-    fn command(&self, original: Uuid) -> String {
-        match self {
+    fn command(&self, original: Uuid) -> Result<String> {
+        Ok(match self {
             Self::Admission => format!("native-admission-bootstrap:v1:{original}"),
+            Self::LearningMemoryControl { .. } => format!("learning-memory-control:v1:{original}"),
             Self::ExternalReadGrant { .. } => format!("external-grant:v1:{original}:record:1"),
             Self::GitHubPublicationGrant { .. } => {
                 format!("github-publication-grant:v1:{original}:record:1")
             }
-        }
+            Self::LearningEvaluation { .. } | Self::LearningProposal { .. } => {
+                return Err(Error::InvalidInput)
+            }
+        })
     }
     fn attribution(&self) -> InventoryAttribution {
         match self {
             Self::Admission => app(),
             Self::ExternalReadGrant { project, .. }
-            | Self::GitHubPublicationGrant { project, .. } => {
+            | Self::GitHubPublicationGrant { project, .. }
+            | Self::LearningMemoryControl { project, .. }
+            | Self::LearningEvaluation { project }
+            | Self::LearningProposal { project, .. } => {
                 InventoryAttribution::project(project.to_string())
             }
         }
@@ -189,6 +238,13 @@ impl Store {
     ) -> Result<NativeNamespaceCensus> {
         self.validate_dispatch_guard(gate)?;
         if original.is_nil() || original.get_version_num() != 4 {
+            return Err(Error::InvalidInput);
+        }
+        if matches!(
+            selection,
+            NativeNamespaceSelection::LearningEvaluation { .. }
+                | NativeNamespaceSelection::LearningProposal { .. }
+        ) {
             return Err(Error::InvalidInput);
         }
         let selected = selection.selected()?;
@@ -325,7 +381,7 @@ impl Store {
         }
         let selected = run.selection.selected()?;
         let control = run.selection.bootstrap()?;
-        let command = run.selection.command(run.original);
+        let command = run.selection.command(run.original)?;
         let mut budget = Budget::new();
         budget.charge(MAX_VALUE)?;
         if occupied_original(&tx, &selected, &command, &mut budget)? {
@@ -438,7 +494,10 @@ fn valid_rights(selection: &NativeNamespaceSelection, value: Option<&Value>) -> 
         NativeNamespaceSelection::GitHubPublicationGrant { .. } => {
             &["draftPullRequest", "newBranch"]
         }
-        NativeNamespaceSelection::Admission => return false,
+        NativeNamespaceSelection::Admission
+        | NativeNamespaceSelection::LearningMemoryControl { .. }
+        | NativeNamespaceSelection::LearningEvaluation { .. }
+        | NativeNamespaceSelection::LearningProposal { .. } => return false,
     };
     let Some(rights) = value.and_then(Value::as_array) else {
         return false;
@@ -479,12 +538,22 @@ impl Store {
         original: Uuid,
     ) -> Result<Option<NativeNamespaceReceipt>> {
         self.validate_dispatch_guard(gate)?;
+        if matches!(
+            selection,
+            NativeNamespaceSelection::LearningMemoryControl { .. }
+                | NativeNamespaceSelection::LearningEvaluation { .. }
+                | NativeNamespaceSelection::LearningProposal { .. }
+        ) {
+            // Its fixed original includes the immutable revision companion and
+            // must be authenticated by that domain's closed reader.
+            return Err(Error::InvalidInput);
+        }
         if original.is_nil() || original.get_version_num() != 4 {
             return Err(Error::InvalidInput);
         }
         let selected = selection.selected()?;
         let control = selection.bootstrap()?;
-        let command = selection.command(original);
+        let command = selection.command(original)?;
         let mut c = self.lock()?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
         let mut b = Budget::new();
