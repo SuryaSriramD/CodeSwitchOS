@@ -26,6 +26,7 @@ fn supported(record: &Record) -> Result<()> {
         || record.projection_resources.is_some()
         || record.search.is_some()
         || record.requests.is_some()
+        || record.files.is_some()
     {
         return Err(Error::RequestClaimArchiveUnavailable);
     }
@@ -153,6 +154,7 @@ impl Store {
             pending: None,
             attempted: false,
             source: None,
+            files: None,
             cold: Some(Cold {
                 previous: None,
                 selected: None,
@@ -289,6 +291,7 @@ fn advance(
         expected.projection_page = None;
         expected.search_page = None;
         expected.request_page = None;
+        expected.file_page = None;
         expected.resume = selected.resume.clone();
         if expected != *selected {
             return Err(Error::IntegrityFailed);

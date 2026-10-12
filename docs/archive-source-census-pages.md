@@ -82,3 +82,38 @@ activation were added. Event/projection/search/request-stage cold revalidation,
 complete global ownership, filesystem orphan inventory and archive activation
 remain unfinished. Formatting and source checks passed; central native tests
 remain pending.
+
+### Retained physical-directory observations
+
+The same coordinator and desktop driver now continue after reverse request
+relations into the actual retained blob directory. A native directory descriptor
+and an exclusive `fdopendir` iterator bind traversal to the opened directory.
+Named and held directory identity are checked around each bounded step. One
+canonical child is inspected with no-follow metadata and `openat`; symlinks,
+pipes, directories, foreign ownership and hard links cannot become authenticated
+content. Ciphertext at most 8 MiB is precharged and authenticated with the actual
+application key and filename hash. In-place change during that read refuses.
+Unknown names, malformed/authentication-failed envelopes and oversized objects
+are explicit protected observations; names appear only as digests.
+
+Each directory entry, each indexed positive owner relation, each unresolved
+ownership summary and the terminal observation is a separate original durable
+census page. The exact resource row is matched to its original inventory and
+P/Q/private proof. Shared ownership is retained. An exhausted public reference
+index is **not** a global absence proof: untracked legacy ownership can remain,
+and every physical entry therefore stays unresolved for deletion. Completion
+reports observations only; it grants no cleanup, activation or writer authority.
+Directory identity does not make all previously observed children immutable.
+A future cleanup preview must freshly authenticate its exact physical objects
+and complete ownership coverage. Physical-stage cold resume remains unavailable.
+
+Optional fields preserve earlier original census recipe bytes. No schema, root
+format, new namespace or extra execution path was added. Tests cover real
+ciphertext, unreferenced and shared entries, corruption, hard links/symlinks/FIFO,
+wrong keys, directory replacement and drift, precharge, exact indexed provenance,
+original lost acknowledgments, and actual desktop custody through the new stage.
+Selectors: `blobs::inventory::tests::`,
+`ordinary_archive::migration::census::tests::file_tests::`, and the existing
+`direct_chat::archive_codec::domain_backfill_driver::source_tests::` cohort.
+This increment is formatted/source-reviewed only until central native validation;
+full ownership closure, cleanup and archive activation remain open.

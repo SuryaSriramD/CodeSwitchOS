@@ -453,3 +453,6 @@ pub(crate) mod resume;
 
 #[path = "execution_receipts_census_suffix.rs"]
 pub(crate) mod suffix;
+
+#[path = "execution_receipts_census_blob_owners.rs"]
+pub(crate) mod blob_owners;

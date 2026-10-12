@@ -415,6 +415,10 @@ fn same_original_driver_collects_event_relations_without_retiring_its_native_obl
 #[test]
 fn same_original_driver_collects_projection_resources_and_search_without_releasing_custody() {
     let s = Setup::new();
+    let physical =
+        s.f.blobs
+            .put(b"unattributed physical census fixture")
+            .unwrap();
     let ledger = NativeActivity::new();
     let mut driver =
         OriginBackfillDriver::open_source_pages(&s.backend, &ledger, s.project).unwrap();
@@ -506,6 +510,39 @@ fn same_original_driver_collects_projection_resources_and_search_without_releasi
     assert_eq!(cold.phase, ArchiveSourceCensusPhase::Revalidating);
     assert_eq!(cold.request_relation_nodes, 1);
     assert_eq!(cold.request_relation_leaves, 0);
+    driver.step_source_pages().unwrap();
+    assert_eq!(
+        driver.source_progress().unwrap().phase,
+        ArchiveSourceCensusPhase::CollectingPhysicalEntries
+    );
+    for _ in 0..8 {
+        if driver.source_progress().unwrap().phase
+            == ArchiveSourceCensusPhase::PhysicalEntriesCollected
+        {
+            break;
+        }
+        driver.step_source_pages().unwrap();
+    }
+    let physical_progress = driver.source_progress().unwrap();
+    assert_eq!(
+        physical_progress.phase,
+        ArchiveSourceCensusPhase::PhysicalEntriesCollected
+    );
+    assert_eq!(physical_progress.run_id, original);
+    assert_eq!(physical_progress.physical_entries, 1);
+    assert_eq!(physical_progress.authenticated_physical_entries, 1);
+    assert_eq!(physical_progress.unattributed_physical_entries, 1);
+    assert_eq!(physical_progress.physical_owner_facts, 0);
+    assert_eq!(
+        s.f.blobs.get(&physical).unwrap(),
+        b"unattributed physical census fixture"
+    );
+    assert!(Arc::ptr_eq(&original_slot, &driver.native));
+    assert_eq!(
+        collection.observe().unwrap().entries().len(),
+        before.entries().len()
+    );
+    assert!(OriginBackfillDriver::open_source_pages(&s.backend, &ledger, s.project).is_err());
 }
 
 #[test]

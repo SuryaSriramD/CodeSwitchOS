@@ -216,3 +216,7 @@ pub(crate) fn authenticate_backup_ciphertext(
     }
     Ok(reference)
 }
+
+#[cfg(unix)]
+#[path = "blobs_inventory.rs"]
+pub(crate) mod inventory;

@@ -514,3 +514,6 @@ mod request_relation_tests;
 
 #[path = "ordinary_archive_census_recovery_tests.rs"]
 mod recovery_tests;
+
+#[path = "ordinary_archive_census_files_tests.rs"]
+mod file_tests;
