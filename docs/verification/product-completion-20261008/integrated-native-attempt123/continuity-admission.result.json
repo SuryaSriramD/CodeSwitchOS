@@ -1,0 +1,28 @@
+{
+  "name": "continuity-admission",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "commit_engine::execution_receipts::admission::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:28:44.754Z",
+  "finishedAt": "2026-10-12T16:28:45.477Z",
+  "durationMs": 723,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "ea93419e4ce767a29b3fc6c03706c3d859d3314a5685b937ff86a663ffba8542",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

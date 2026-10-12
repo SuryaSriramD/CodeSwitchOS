@@ -1,0 +1,54 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "ordinary_archive::migration::fresh_bootstrap::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 34.62s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 9 tests
+test ordinary_archive::migration::fresh_bootstrap::tests::actual_creation_derivative_and_closed_recipe_recover_only_original_metadata ... ok
+test ordinary_archive::migration::fresh_bootstrap::tests::derivative_is_spent_on_failed_physical_proof_and_existing_store_cannot_issue ... ok
+test ordinary_archive::migration::fresh_bootstrap::tests::empty_directory_from_another_copy_cannot_hide_real_application_blobs ... ok
+test ordinary_archive::migration::fresh_bootstrap::tests::fixed_metadata_controls_complete_atomically_and_cold_readback_does_not_activate ... 
+thread 'ordinary_archive::migration::fresh_bootstrap::tests::fixed_metadata_controls_complete_atomically_and_cold_readback_does_not_activate' (6221548) panicked at crates/storage/src/ordinary_archive_fresh_bootstrap_tests.rs:336:10:
+called `Result::unwrap()` on an `Err` value: IntegrityFailed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test ordinary_archive::migration::fresh_bootstrap::tests::generic_freeze_preserves_old_bytes_and_has_no_fresh_descriptor ... ok
+test ordinary_archive::migration::fresh_bootstrap::tests::intent_crash_and_lost_ack_never_allocate_a_second_original ... ok
+test ordinary_archive::migration::fresh_bootstrap::tests::late_source_or_unknown_physical_entry_refuses_without_freezing_legacy ... ok
+test ordinary_archive::migration::fresh_bootstrap::tests::missing_descriptor_private_witness_or_extra_survivor_never_reconstructs_bootstrap ... fresh metadata closed originals and survivors (complete=false): IntegrityFailed
+ok
+test ordinary_archive::migration::fresh_bootstrap::tests::partial_metadata_crash_rolls_back_both_controls_and_same_fixed_originals_resume ... fresh metadata validation publication: InvalidInput
+
+thread 'ordinary_archive::migration::fresh_bootstrap::tests::partial_metadata_crash_rolls_back_both_controls_and_same_fixed_originals_resume' (6221584) panicked at crates/storage/src/ordinary_archive_fresh_bootstrap_tests.rs:442:14:
+called `Result::unwrap()` on an `Err` value: IntegrityFailed
+FAILED
+
+failures:
+
+failures:
+    ordinary_archive::migration::fresh_bootstrap::tests::fixed_metadata_controls_complete_atomically_and_cold_readback_does_not_activate
+    ordinary_archive::migration::fresh_bootstrap::tests::partial_metadata_crash_rolls_back_both_controls_and_same_fixed_originals_resume
+
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 937 filtered out; finished in 3.10s
+
+error: test failed, to rerun pass `-p codeswitch-storage --lib`

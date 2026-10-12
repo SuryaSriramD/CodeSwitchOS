@@ -1,0 +1,28 @@
+{
+  "name": "scm-reservations",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "source_control::reservations::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:41:15.681Z",
+  "finishedAt": "2026-10-12T16:41:18.124Z",
+  "durationMs": 2443,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "85c75833d33b1452d4037a537021a190e414d900f2b708caaf0da76366f6fc66",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

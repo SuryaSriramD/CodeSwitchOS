@@ -1,0 +1,29 @@
+{
+  "name": "capture-inventory",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "capture_archive",
+    "inventory::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:42:42.971Z",
+  "finishedAt": "2026-10-12T16:42:47.968Z",
+  "durationMs": 4997,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "dba9d24e49f49d85ebc105ecfb13ffed5c381a1ad2a83acbb6c20be0c97b60bf",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

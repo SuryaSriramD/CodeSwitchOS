@@ -1,0 +1,28 @@
+{
+  "name": "desktop-codex-items",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::provider::codex_item::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:31:41.305Z",
+  "finishedAt": "2026-10-12T16:31:41.805Z",
+  "durationMs": 500,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "50c1617f317dec4861d6f315b35673bb52764eac734b07d375d9568aab0b8992",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

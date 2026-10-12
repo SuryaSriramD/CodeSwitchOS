@@ -1,0 +1,29 @@
+{
+  "name": "observation-inventory",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "workspace_observation",
+    "inventory::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:42:47.971Z",
+  "finishedAt": "2026-10-12T16:42:56.010Z",
+  "durationMs": 8038,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "e7a6743503d916e64292bb34485a0ac0e24ddc20517f31b188e4e7d1d81d709a",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

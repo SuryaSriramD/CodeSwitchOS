@@ -1,0 +1,28 @@
+{
+  "name": "desktop-archive-evaluation",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::evaluation::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:31:14.306Z",
+  "finishedAt": "2026-10-12T16:31:37.550Z",
+  "durationMs": 23243,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "bc8c0dbf01c486e7234e0be45539f7c99ff9521105718a03a53c811ab7419b61",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

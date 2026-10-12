@@ -1,0 +1,31 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "commit_engine::execution_receipts::admission::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 3 tests
+test commit_engine::execution_receipts::admission::tests::legacy_and_new_originals_stay_authenticated_without_retrofitting_ownership ... ok
+test commit_engine::execution_receipts::admission::tests::legacy_guarded_approval_original_authenticates_events_and_companions_without_inventory ... ok
+test commit_engine::execution_receipts::admission::tests::missing_public_original_with_retained_witness_and_changed_head_fail_closed ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 943 filtered out; finished in 0.08s
+

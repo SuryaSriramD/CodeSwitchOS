@@ -1,0 +1,30 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "recording_dates_precede",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 2 tests
+test native_check_search::tests::recording_dates_precede_check_ranking_and_normalize_offset_to_utc ... ok
+test native_file_search::tests::recording_dates_precede_file_newest_first_limit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 944 filtered out; finished in 0.04s
+

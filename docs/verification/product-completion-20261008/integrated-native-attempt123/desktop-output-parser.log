@@ -1,0 +1,35 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::output::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: f00f4aa2e713c172a485f615a76ef2a71d5c55df6bdae2d6222693950bb5f5be
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 4 tests
+test direct_chat::archive_codec::output::tests::decoded_node_amplification_is_refused_before_materializing_a_value_tree ... ok
+test direct_chat::archive_codec::output::tests::original_turn_must_be_correlated_before_completed_item_is_interpreted ... ok
+test direct_chat::archive_codec::output::tests::partial_utf8_carry_remains_bounded_until_the_original_frame_finishes ... ok
+test direct_chat::archive_codec::output::tests::requests_unknown_effects_and_provider_command_claims_remain_unresolved ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1420 filtered out; finished in 0.00s
+

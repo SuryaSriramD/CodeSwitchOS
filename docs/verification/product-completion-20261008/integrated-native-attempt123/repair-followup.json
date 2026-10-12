@@ -1,0 +1,26 @@
+{
+  "source": "4beb7275",
+  "result": "failed",
+  "sourceStable": true,
+  "nativeTests": {
+    "passed": 352,
+    "failed": 59,
+    "ignored": 0
+  },
+  "emptySelections": [
+    "commit-observer",
+    "release-backup-inputs"
+  ],
+  "repairs": {
+    "historicalOriginalPrecharge": "48e1b993",
+    "memoryOriginalAndCorruptionFixtures": "7bb41fca",
+    "releaseJoinObserverFixture": "/private/tmp/codeswitch-release-preparation-observer-20261012/preparation.patch",
+    "admissionFixtureCurrentProof": "/private/tmp/codeswitch-admission123-repairs-20261012/repair.patch"
+  },
+  "pending": [
+    "actual evaluation-copy publication inventory",
+    "publication HTTP lost-result diagnosis",
+    "rerun after integration"
+  ],
+  "acceptance": "Scoped failed native result; no local beta, installed or release acceptance. Assertions and deadlines unchanged."
+}

@@ -1,0 +1,40 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "source_control::reservations::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 10 tests
+test source_control::reservations::tests::changed_event_schema_is_not_reinterpreted_as_the_original_native_format ... ok
+test source_control::reservations::tests::empty_scm_never_certifies_other_domains_or_accepts_foreign_guard_core ... ok
+test source_control::reservations::tests::event_only_survivor_and_missing_middle_revision_require_recovery ... ok
+test source_control::reservations::tests::malformed_retained_execution_digest_is_not_a_valid_scm_observation ... ok
+test source_control::reservations::tests::missing_or_rolled_back_execution_cannot_hide_retained_scm_original ... ok
+test source_control::reservations::tests::original_held_unknown_and_released_metadata_are_distinct ... ok
+test source_control::reservations::tests::original_inventory_or_commit_only_survivor_is_not_an_empty_domain ... ok
+test source_control::reservations::tests::original_observation_rejects_changed_same_guard_evidence_without_rebinding ... ok
+test source_control::reservations::tests::repeated_status_reads_do_not_publish_or_reconstruct_an_owner ... ok
+test source_control::reservations::tests::terminal_display_never_releases_a_held_execution_owner ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 2324 filtered out; finished in 1.30s
+

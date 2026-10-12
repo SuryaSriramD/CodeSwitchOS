@@ -1,0 +1,28 @@
+{
+  "name": "namespace-originals",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "namespace_initialization::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:28:15.063Z",
+  "finishedAt": "2026-10-12T16:28:32.022Z",
+  "durationMs": 16959,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "c80078e7c8abff1e32748a79c85d4fd5e6798a7072372b316b90a66d50634f68",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

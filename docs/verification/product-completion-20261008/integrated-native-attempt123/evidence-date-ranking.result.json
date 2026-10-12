@@ -1,0 +1,28 @@
+{
+  "name": "evidence-date-ranking",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "recording_dates_precede",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T16:28:49.115Z",
+  "finishedAt": "2026-10-12T16:28:49.393Z",
+  "durationMs": 277,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "0a8f344dc73cd17bd8270dea05217e8aa530fc039fa1308e15e5ef263b898cad",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

@@ -1,0 +1,44 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "workspace_observation",
+    "inventory::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.45s
+     Running tests/workspace_observation.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/workspace_observation-eabaf3df75338cf7)
+
+running 12 tests
+test inventory::authentic_historical_receipt_and_reference_inventory_survive_real_reopen ... ok
+test inventory::exact_intent_stage_and_final_rows_have_only_original_project_and_direct_blob ... ok
+test inventory::exact_legacy_final_ack_bypasses_new_source_authentication_and_never_backfills ... ok
+test inventory::failed_blob_write_retains_expected_reference_and_blocks_reobservation ... ok
+test inventory::lost_prepared_owner_keeps_real_blob_reference_without_publication_or_restart_authority ... ok
+test inventory::navigating_to_another_project_does_not_relabel_prepared_observation ... ok
+test inventory::occupied_evidence_key_refuses_before_blob_write ... ok
+test inventory::replaced_latest_head_removes_only_its_old_resource_edge ... ok
+test inventory::storage_failure_retry_maps_original_bytes_once_without_tree_read ... ok
+test inventory::substituted_expected_or_intent_row_rejects_final_mapping ... ok
+test inventory::unavailable_original_capture_refuses_new_final_inventory_but_keeps_staged_ref ... ok
+test inventory::unclassified_existing_intent_is_not_backfilled_or_reobserved ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 5.47s
+
