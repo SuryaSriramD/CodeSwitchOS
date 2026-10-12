@@ -431,6 +431,14 @@ impl CoordinatorService {
             expected_revision: active.snapshot.revision,
             value: json(&next)?,
         });
+        let learning_key = if is_new {
+            let learning = crate::learning_evaluation::fresh_project_selection(destination_id);
+            let key = learning.key.clone();
+            updates.push(learning);
+            Some(key)
+        } else {
+            None
+        };
         let event = NewEvent::new(
             "application:projects",
             "localProjectSelected",
@@ -449,6 +457,16 @@ impl CoordinatorService {
             events: vec![project_inventory(&destination)],
         };
         for update in &updates {
+            if learning_key.as_deref() == Some(update.key.as_str()) {
+                inventory.companions.insert(
+                    update.key.clone(),
+                    InventoryAttribution {
+                        ownership: InventoryOwnership::project(destination_id.to_string()),
+                        resources: vec![],
+                    },
+                );
+                continue;
+            }
             let project = if update.key == PROJECTION_KEY {
                 &destination
             } else {

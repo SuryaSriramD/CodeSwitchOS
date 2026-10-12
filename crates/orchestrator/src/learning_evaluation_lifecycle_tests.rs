@@ -31,7 +31,7 @@ fn fence(f: &Fixture, state: ProjectLifecycleState) {
 #[test]
 fn every_evaluation_ledger_write_obeys_deleting_and_deleted_fences() {
     let f = Fixture::new();
-    let mut ledger = Ledger::default();
+    let mut ledger = load(&f.service, &f.session, f.project).unwrap();
     save(&f.service, &f.session, f.project, &mut ledger).unwrap();
     // This is deliberately a legacy uninventoried ledger. Authenticate its
     // original command bytes without inventing project ownership for it.
@@ -92,20 +92,23 @@ fn every_evaluation_ledger_write_obeys_deleting_and_deleted_fences() {
 #[test]
 fn evaluation_output_generation_binding_still_refuses_changed_active_generation() {
     let f = Fixture::new();
-    let mut ledger = Ledger::default();
+    let mut ledger = load(&f.service, &f.session, f.project).unwrap();
     fence(&f, ProjectLifecycleState::Active);
     assert!(
         save_with_output_fence(&f.service, &f.session, f.project, &mut ledger, Some(0)).is_err()
     );
-    assert_eq!(ledger.revision, 0);
-    assert!(f
-        .service
-        .store
-        .load_projection(&key(f.project))
-        .unwrap()
-        .is_none());
-    save_with_output_fence(&f.service, &f.session, f.project, &mut ledger, Some(1)).unwrap();
     assert_eq!(ledger.revision, 1);
+    assert_eq!(
+        f.service
+            .store
+            .load_projection(&key(f.project))
+            .unwrap()
+            .unwrap()
+            .value,
+        fresh_project_selection(f.project).value
+    );
+    save_with_output_fence(&f.service, &f.session, f.project, &mut ledger, Some(1)).unwrap();
+    assert_eq!(ledger.revision, 2);
 }
 
 #[test]

@@ -107,6 +107,8 @@ fn ordinary_empty_selection_is_bound_without_inference_or_restore_authority() {
     let context = prepare(&f);
     assert!(context.text().is_empty());
     assert!(context.manifest().sources.is_empty());
+    assert_eq!(context.manifest().selection_revision, Some(1));
+    assert!(context.manifest().omissions.is_empty());
     assert!(!context.manifest().execution_available);
     bind(&f, &original, &context);
     let key = format!("provider-learning-context.v1.{request}");
@@ -411,5 +413,286 @@ fn missing_original_protected_receipt_or_private_footprint_refuses_rebind_and_ou
             f.service.store.load_projection(&key).unwrap().unwrap(),
             before
         );
+    }
+}
+
+#[test]
+fn missing_evaluation_heads_and_originals_never_erase_a_retained_selection() {
+    for remove_originals in [false, true] {
+        let f = fixture();
+        promote(&f);
+        let original = binding(&f, Uuid::new_v4());
+        let context = prepare(&f);
+        bind(&f, &original, &context);
+        let name = key(f.project);
+        let db = db(&f);
+        assert_eq!(
+            db.execute("DELETE FROM projections WHERE projection_key=?1", [&name])
+                .unwrap(),
+            1
+        );
+        if remove_originals {
+            assert!(
+                db.execute("DELETE FROM commands WHERE projection_key=?1", [&name])
+                    .unwrap()
+                    > 0
+            );
+        }
+        let retained: u64 = db.query_row("SELECT COUNT(*) FROM commands WHERE projection_key='execution.continuity.head.v1' AND json_extract(projection_json,'$.original.primaryKey')=?1", [&name], |r| r.get(0)).unwrap();
+        assert!(
+            retained > 0,
+            "protected original evidence survives the lost public head"
+        );
+        drop(db);
+        let missing = f
+            .service
+            .prepare_active_learning_context(&f.session, f.project, &f.blobs);
+        if remove_originals {
+            let omitted = missing.unwrap();
+            assert!(omitted.text().is_empty());
+            assert!(omitted.manifest().sources.is_empty());
+            assert_eq!(omitted.manifest().selection_revision, None);
+            assert_eq!(omitted.manifest().omissions.len(), 1);
+            assert_ne!(omitted.manifest(), context.manifest());
+        } else {
+            assert!(missing.is_err());
+        }
+        refused(&f, &original, &context);
+    }
+}
+
+#[test]
+fn equal_modified_public_learning_head_and_original_do_not_replace_protected_evidence() {
+    let f = fixture();
+    promote(&f);
+    let original = binding(&f, Uuid::new_v4());
+    let context = prepare(&f);
+    bind(&f, &original, &context);
+    let name = key(f.project);
+    let command = f.service.store.latest_command_id(&name).unwrap().unwrap();
+    let mut changed = f
+        .service
+        .store
+        .load_projection(&name)
+        .unwrap()
+        .unwrap()
+        .value;
+    changed["records"][0]["view"]["message"] =
+        serde_json::json!("Untrusted replacement of original evaluation metadata");
+    let bytes = serde_json::to_string(&changed).unwrap();
+    let db = db(&f);
+    assert_eq!(
+        db.execute(
+            "UPDATE projections SET value_json=?1 WHERE projection_key=?2",
+            rusqlite::params![bytes, name]
+        )
+        .unwrap(),
+        1
+    );
+    assert_eq!(
+        db.execute(
+            "UPDATE commands SET projection_json=?1 WHERE command_id=?2",
+            rusqlite::params![bytes, command]
+        )
+        .unwrap(),
+        1
+    );
+    drop(db);
+    assert_eq!(
+        f.service
+            .store
+            .load_projection(&name)
+            .unwrap()
+            .unwrap()
+            .value,
+        f.service
+            .store
+            .load_command_evidence(&name, &command)
+            .unwrap()
+            .unwrap()
+            .projection
+    );
+    assert!(f
+        .service
+        .prepare_active_learning_context(&f.session, f.project, &f.blobs)
+        .is_err());
+    refused(&f, &original, &context);
+}
+
+#[test]
+fn unavailable_legacy_selection_is_an_explicit_rechecked_omission_not_empty_authority() {
+    let f = fixture();
+    let positive = prepare(&f);
+    // Remove only the current initialization companion. Its original protected
+    // registration remains. No empty-selection/absence proof is manufactured.
+    assert_eq!(
+        db(&f)
+            .execute(
+                "DELETE FROM projections WHERE projection_key=?1",
+                [key(f.project)]
+            )
+            .unwrap(),
+        1
+    );
+    let omitted = prepare(&f);
+    assert!(omitted.text().is_empty() && omitted.manifest().sources.is_empty());
+    assert_eq!(omitted.manifest().selection_revision, None);
+    assert_eq!(omitted.manifest().omissions.len(), 1);
+    assert_ne!(
+        omitted.manifest().selection_digest,
+        positive.manifest().selection_digest
+    );
+    let request = binding(&f, Uuid::new_v4());
+    bind(&f, &request, &omitted);
+    let writes = Cell::new(0);
+    f.service
+        .with_provider_submission_learning(&f.session, &request, &omitted, &f.blobs, || {
+            writes.set(writes.get() + 1);
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(
+        writes.get(),
+        1,
+        "ordinary zero-learning flow may use its original omission"
+    );
+    assert!(f
+        .service
+        .prepare_learning_evaluation(
+            &f.session,
+            &f.blobs,
+            &PrepareLearningEvaluation {
+                id: Uuid::new_v4(),
+                candidate: f.candidate.clone(),
+                objective: "Compare fixture".into(),
+                provider: Provider::Codex,
+            },
+            &f.dir.path().join("unavailable-evaluation")
+        )
+        .is_err());
+    // Restoring the authentic exact companion changes availability; the old
+    // omission cannot authorize newly available selected context.
+    db(&f)
+        .execute(
+            "INSERT INTO projections(projection_key,revision,value_json) VALUES(?1,1,?2)",
+            rusqlite::params![
+                key(f.project),
+                serde_json::to_string(&fresh_project_selection(f.project).value).unwrap()
+            ],
+        )
+        .unwrap();
+    refused(&f, &request, &omitted);
+    assert_eq!(prepare(&f).manifest().selection_revision, Some(1));
+}
+
+#[test]
+fn fresh_project_registration_companion_is_atomic_owned_and_never_resets_existing_learning() {
+    use crate::service::projects::{OpenProjectRequest, ProjectOpenOperation};
+    let f = fixture();
+    let name = key(f.project);
+    let gate = f.service.store.dispatch_guard().unwrap();
+    assert_eq!(
+        f.service
+            .store
+            .read_learning_evaluation_projection_with_dispatch(&gate, f.project)
+            .unwrap()
+            .unwrap()
+            .value,
+        fresh_project_selection(f.project).value
+    );
+    assert_eq!(
+        f.service
+            .store
+            .projection_revision_with_ownership(&name)
+            .unwrap(),
+        Some((
+            1,
+            codeswitch_storage::InventoryOwnership::project(f.project.to_string())
+        ))
+    );
+    drop(gate);
+    promote(&f);
+    let before = f.service.store.load_projection(&name).unwrap();
+    let catalog = f.service.project_catalog(&f.session).unwrap();
+    let request = OpenProjectRequest {
+        command_id: Uuid::new_v4().to_string(),
+        expected_project_id: Some(f.project),
+        expected_project_revision: catalog.project_revision,
+        expected_catalog_revision: catalog.revision,
+        operation: ProjectOpenOperation::Register {
+            name: "Existing directory".into(),
+            root_path: f.root.to_string_lossy().into(),
+        },
+    };
+    f.service.open_project(&f.session, &request).unwrap();
+    assert_eq!(f.service.store.load_projection(&name).unwrap(), before);
+    assert!(
+        f.service
+            .open_project(&f.session, &request)
+            .unwrap()
+            .duplicate
+    );
+    assert_eq!(f.service.store.load_projection(&name).unwrap(), before);
+    let other = f.dir.path().join("new-project");
+    std::fs::create_dir(&other).unwrap();
+    let catalog = f.service.project_catalog(&f.session).unwrap();
+    let receipt = f
+        .service
+        .open_project(
+            &f.session,
+            &OpenProjectRequest {
+                command_id: Uuid::new_v4().to_string(),
+                expected_project_id: Some(f.project),
+                expected_project_revision: catalog.project_revision,
+                expected_catalog_revision: catalog.revision,
+                operation: ProjectOpenOperation::Register {
+                    name: "New directory".into(),
+                    root_path: other.to_string_lossy().into(),
+                },
+            },
+        )
+        .unwrap();
+    let gate = f.service.store.dispatch_guard().unwrap();
+    let initialized = f
+        .service
+        .store
+        .read_learning_evaluation_projection_with_dispatch(&gate, receipt.project_id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        initialized.value,
+        fresh_project_selection(receipt.project_id).value
+    );
+    assert_eq!(f.service.store.load_projection(&name).unwrap(), before);
+}
+
+#[test]
+fn missing_protected_learning_receipt_or_private_source_blocks_existing_selection() {
+    for private in [false, true] {
+        let f = fixture();
+        promote(&f);
+        let original = binding(&f, Uuid::new_v4());
+        let context = prepare(&f);
+        bind(&f, &original, &context);
+        let name = key(f.project);
+        let command = f.service.store.latest_command_id(&name).unwrap().unwrap();
+        let db = db(&f);
+        let sql = if private {
+            "SELECT json_extract(projection_json,'$.footprint.command') FROM commands WHERE projection_key='execution.continuity.head.v1' AND json_extract(projection_json,'$.original.commandId')=?1"
+        } else {
+            "SELECT command_id FROM commands WHERE projection_key='execution.continuity.head.v1' AND json_extract(projection_json,'$.original.commandId')=?1"
+        };
+        let removed: String = db.query_row(sql, [&command], |row| row.get(0)).unwrap();
+        assert_eq!(
+            db.execute("DELETE FROM commands WHERE command_id=?1", [&removed])
+                .unwrap(),
+            1
+        );
+        drop(db);
+        assert!(f
+            .service
+            .prepare_active_learning_context(&f.session, f.project, &f.blobs)
+            .is_err());
+        refused(&f, &original, &context);
     }
 }

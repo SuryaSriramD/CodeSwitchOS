@@ -177,13 +177,46 @@ impl CoordinatorService {
             event_watermark,
         })
         .map_err(persistence)?;
-        if let Err(error) = self.store.commit(
-            PROJECTION_KEY,
-            current.revision,
-            &command.command_id,
-            &projection,
-            &events,
-        ) {
+        let committed = if matches!(command.operation, Operation::CreateProject { .. }) {
+            let project = next
+                .project
+                .as_ref()
+                .ok_or_else(|| Error::InvalidState("Fresh project is unavailable".into()))?;
+            let id = uuid::Uuid::parse_str(&project.id).map_err(persistence)?;
+            let learning = crate::learning_evaluation::fresh_project_selection(id);
+            let attribution = projects::project_inventory(project);
+            let inventory = codeswitch_storage::CommitInventory {
+                primary: attribution.clone(),
+                command: attribution.clone(),
+                companions: std::collections::BTreeMap::from([(
+                    learning.key.clone(),
+                    codeswitch_storage::InventoryAttribution {
+                        ownership: codeswitch_storage::InventoryOwnership::project(id.to_string()),
+                        resources: vec![],
+                    },
+                )]),
+                events: vec![attribution; events.len()],
+            };
+            self.store.commit_with_inventory(
+                PROJECTION_KEY,
+                current.revision,
+                &command.command_id,
+                &projection,
+                &events,
+                &[learning],
+                &[],
+                &inventory,
+            )
+        } else {
+            self.store.commit(
+                PROJECTION_KEY,
+                current.revision,
+                &command.command_id,
+                &projection,
+                &events,
+            )
+        };
+        if let Err(error) = committed {
             // Another caller may have committed the identical request between lookup and CAS.
             if let Some(previous) = self.receipt(&command.command_id, &digest)? {
                 return Ok(previous);
