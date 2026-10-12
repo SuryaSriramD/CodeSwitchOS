@@ -1,0 +1,67 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::append::send_origin::startup::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 37 tests
+test ordinary_history::append::send_origin::startup::output::codec::tests::installed_codec_is_construction_only_and_replacement_refuses ... ok
+test ordinary_history::append::send_origin::startup::tests::account_disconnect_or_signed_policy_change_blocks_first_actual_byte ... ok
+test ordinary_history::append::send_origin::startup::tests::actual_original_process_receives_one_shared_claimed_frame_and_keeps_writer_held ... ok
+test ordinary_history::append::send_origin::startup::tests::changed_exact_launch_or_original_service_refuses_before_startup_effects ... ok
+test ordinary_history::append::send_origin::startup::tests::claude::claude_changed_bound_session_is_rejected_before_durable_startup_or_spawn ... ok
+test ordinary_history::append::send_origin::startup::tests::claude::claude_exact_account_refusal_retains_stage5_fresh_process_and_original_owners ... ok
+test ordinary_history::append::send_origin::startup::tests::claude::claude_original_stop_before_spawn_and_after_core_revocation_retains_fresh_and_writer ... ok
+test ordinary_history::append::send_origin::startup::tests::claude::claude_pid_or_credential_route_drift_fails_without_consuming_fresh_or_relaunching ... ok
+test ordinary_history::append::send_origin::startup::tests::fresh_claim_requires_exact_retained_original_request_root_revision ... ok
+test ordinary_history::append::send_origin::startup::tests::lost_claimed_transmission_never_reconstructs_it_from_original_admission ... ok
+test ordinary_history::append::send_origin::startup::tests::lost_durable_startup_reply_does_not_repeat_scheduler_or_spawn ... ok
+test ordinary_history::append::send_origin::startup::tests::lost_partial_write_reply_preserves_both_original_cursors_and_never_repeats_prefix ... ok
+test ordinary_history::append::send_origin::startup::tests::original_stop_before_spawn_or_after_core_revocation_cannot_restart_or_release ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::absent_original_evidence_never_initializes_from_consumed_output ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::actual_consumed_batch_survives_lost_ack_and_raw_reader_cannot_poll_past_it ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::exact_sealed_child_publication_recovers_original_receipts_without_releasing_raw_batch ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::genuine_output_parser_source_binds_original_written_frame_and_exact_working_copy ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::installed_codec_prepares_indivisible_original_child_and_crossed_frame_is_refused_without_writes ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::read_only_receipt_observations_require_original_archive_delivery_and_native_completion ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::sealed_child_publication_refuses_foreign_owner_and_cold_service_without_writes ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::selected_head_change_does_not_rebase_retained_native_original ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::stopped_input_held_output_cannot_create_a_provider_turn_binding ... ok
+test ordinary_history::append::send_origin::startup::tests::oversized_codex_home_is_rejected_by_pure_preparation_before_startup_effects ... ok
+test ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute ... ok
+test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_foreign_local_client_cannot_start_dns_or_retry ... ok
+test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_foreign_process_and_control_cannot_adopt_original_transmission ... ok
+test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_lost_activation_reply_cannot_rearm_or_replace_original ... ok
+test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_original_stop_or_disconnect_refuses_before_accept ... ok
+test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_requires_same_original_activation_before_first_cli_slice ... ok
+test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener ... ok
+test ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::actual_external_reaping_error_stays_inside_same_send_and_duplicate_stop_is_one_shot ... ok
+test ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation ... ok
+test ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame ... ok
+test ordinary_history::append::send_origin::startup::tests::unknown_charge_requires_original_approval_before_fresh_or_input_is_consumed ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 2316 filtered out; finished in 240.43s
+

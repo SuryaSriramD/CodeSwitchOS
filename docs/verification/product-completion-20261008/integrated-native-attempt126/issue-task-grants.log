@@ -1,0 +1,59 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "external_connections::grant::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.48s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 29 tests
+test external_connections::grant::tests::absent_bootstrap_companion_cannot_downgrade_new_grant_to_legacy_recipe ... ok
+test external_connections::grant::tests::actual_driver_negative_publication_keeps_the_claimed_original_uncertain ... ok
+test external_connections::grant::tests::broker_activation_is_bound_to_the_exact_native_session_allocation ... ok
+test external_connections::grant::tests::broker_admission_acknowledges_only_a_durable_original_and_lost_reply_never_requeues ... ok
+test external_connections::grant::tests::broker_catalog_identity_keeps_account_and_unknown_tool_fields ... ok
+test external_connections::grant::tests::broker_durable_stages_recover_original_without_another_write ... ok
+test external_connections::grant::tests::broker_history_pages_beyond_live_resource_bound_and_survives_new_core ... ok
+test external_connections::grant::tests::broker_history_publication_is_exact_current_and_contains_no_vault_identity ... ok
+test external_connections::grant::tests::broker_history_request_cannot_select_other_scope_cursors_or_authority_fields ... ok
+test external_connections::grant::tests::broker_missing_original_protected_command_or_footprint_blocks_claim_and_read ... ok
+test external_connections::grant::tests::broker_queued_policy_revocation_and_grant_stop_prevent_claim ... ok
+test external_connections::grant::tests::broker_rejected_before_dispatch_original_survives_serialization_and_restart ... ok
+test external_connections::grant::tests::broker_revocation_signals_same_inflight_control_without_waiting_for_store ... ok
+test external_connections::grant::tests::concurrent_previews_cannot_silently_expand_same_connection_grant ... ok
+test external_connections::grant::tests::deleted_public_grant_heads_cannot_reset_generation_over_protected_originals ... ok
+test external_connections::grant::tests::dropped_approval_is_spent_and_holds_actual_core_gate_until_dropped ... ok
+test external_connections::grant::tests::exact_original_read_rejects_missing_authenticated_command_without_retry ... ok
+test external_connections::grant::tests::exact_preview_then_one_commit_preserves_original_recovery_without_remote_authority ... ok
+test external_connections::grant::tests::first_grant_consumes_retained_absence_and_cold_original_reader_never_recreates_it ... ok
+test external_connections::grant::tests::intact_legacy_grant_recipe_remains_readable_without_bootstrap_adoption ... ok
+test external_connections::grant::tests::intact_older_public_head_cannot_replace_a_later_protected_generation ... ok
+test external_connections::grant::tests::negative_receipt_honors_deletion_and_reopened_lifecycle_generations ... ok
+test external_connections::grant::tests::negative_receipt_requires_exact_retained_source_and_current_core_without_any_write ... ok
+test external_connections::grant::tests::negative_receipt_requires_original_registration_consent_and_action_footprints ... ok
+test external_connections::grant::tests::original_issue_task_preallocates_one_copy_and_cold_evidence_cannot_rematerialize ... ok
+test external_connections::grant::tests::renderer_cannot_nominate_original_policy_endpoint_or_write_rights ... ok
+test external_connections::grant::tests::stop_wrong_digest_policy_replacement_and_core_replacement_refuse_without_consent_write ... ok
+test external_connections::grant::tests::stopped_or_policy_revoked_originals_can_append_only_derived_negative_receipts ... ok
+test external_connections::grant::tests::unrelated_write_after_preview_invalidates_first_source_cut_without_refreezing ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 2324 filtered out; finished in 50.60s
+

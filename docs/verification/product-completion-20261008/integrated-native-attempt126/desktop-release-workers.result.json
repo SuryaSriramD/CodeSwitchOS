@@ -1,0 +1,28 @@
+{
+  "name": "desktop-release-workers",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "release_update_broker::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T17:26:33.828Z",
+  "finishedAt": "2026-10-12T17:26:34.867Z",
+  "durationMs": 1039,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "01757c480c86124a5c9909aac3af463540c173cf3eb839a371e46d927d1feb56",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

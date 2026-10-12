@@ -1,0 +1,28 @@
+{
+  "name": "desktop-broker-joins",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::external_broker::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T17:49:01.673Z",
+  "finishedAt": "2026-10-12T17:49:02.549Z",
+  "durationMs": 876,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "dbe7cfd1d59b8ac6bb15c90bb0c4ead145f735e750342e523a18e213912b9890",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

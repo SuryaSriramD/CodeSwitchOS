@@ -1,0 +1,36 @@
+{
+  "source": "c276f8befdf373bb84001fa6fa26bf0f771948a3",
+  "sourceIdentitySha256": "ba3f5b3f2b2402957e837267cf28344bc59bb06c82d73c25d751de01f9e21793",
+  "sourceStable": true,
+  "commands": 50,
+  "actualTests": {
+    "passed": 532,
+    "failed": 3,
+    "ignored": 0
+  },
+  "notRun": [],
+  "status": "failed",
+  "formatting": "passed",
+  "strictWorkspaceAllTargetsClippy": "passed",
+  "failures": [
+    {
+      "scope": "desktop-publication",
+      "cause": "Actual grant preview worker can hold activity mutex before publication fixture start. Same-original retry under unchanged total5s entry deadline reviewed in d30af1e8.",
+      "status": "repair pending exact-source rerun"
+    },
+    {
+      "scope": "desktop-issue-task",
+      "cause": "Fixture unwraps temporary try_lock status read while same worker/observer still publishes. Product retains original and retries the same status. Fix bdb6f373 keeps original5s deadline.",
+      "status": "repair pending exact-source rerun"
+    },
+    {
+      "scope": "memory-export",
+      "cause": "Fixture UPDATE value_json=value_json may not change actual SQLite bytes/data_version. Genuine changed-byte fixture correction under review; production stale-read assertion retained.",
+      "status": "diagnosed; repair pending"
+    }
+  ],
+  "limits": [
+    "Focused source regressions only, not complete workspace/MSRV/installed qualification",
+    "Original native123/full111 failures and external runtime/installed gates remain preserved"
+  ]
+}

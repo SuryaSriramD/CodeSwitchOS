@@ -1,0 +1,41 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "release_update::bundle::preservation::inputs::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 11 tests
+test release_update::bundle::preservation::inputs::tests::canonical_format_change_blocks_same_schema_rollback_and_missing_reader_claims ... ok
+test release_update::bundle::preservation::inputs::tests::each_binary_must_recognize_the_exact_authenticated_journal ... ok
+test release_update::bundle::preservation::inputs::tests::exact_equal_schema_and_unactivated_formats_match_only_compatibility ... ok
+test release_update::bundle::preservation::inputs::tests::format_two_with_frozen_migration_is_not_ordinary_writable_compatibility ... ok
+test release_update::bundle::preservation::inputs::tests::incomplete_managed_recovery_or_execution_claim_never_matches ... ok
+test release_update::bundle::preservation::inputs::tests::memory_admission_change_requires_both_exact_binary_readers ... ok
+test release_update::bundle::preservation::inputs::tests::missing_resource_or_index_formats_remain_explicitly_unproven ... ok
+test release_update::bundle::preservation::inputs::tests::old_or_future_schema_never_infers_migration_or_previous_binary_safety ... ok
+test release_update::bundle::preservation::inputs::tests::recognized_format_three_never_implies_ordinary_activation_support ... ok
+test release_update::bundle::preservation::inputs::tests::request_format_change_blocks_same_schema_rollback_and_unknown_legacy_caps ... ok
+test release_update::bundle::preservation::inputs::tests::signed_manifest_cannot_overclaim_candidate_read_or_write_capabilities ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 2342 filtered out; finished in 0.00s
+

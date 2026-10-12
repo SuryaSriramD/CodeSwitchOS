@@ -1,0 +1,39 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "release_update::compatibility::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 9 tests
+test release_update::compatibility::tests::canonical_evidence_support_is_explicit_and_legacy_stamps_remain_passive ... ok
+test release_update::compatibility::tests::duplicate_or_absent_build_identity_and_wrong_section_fail_closed ... ok
+test release_update::compatibility::tests::exact_protocol_set_refuses_old_or_unknown_future_capabilities ... ok
+test release_update::compatibility::tests::malformed_architecture_commands_and_sections_are_bounded ... ok
+test release_update::compatibility::tests::memory_admission_requires_v4_and_never_infers_support_from_canonical_evidence ... ok
+test release_update::compatibility::tests::passive_fields_bind_actual_native_constants_without_activation ... ok
+test release_update::compatibility::tests::request_claim_support_is_explicit_and_never_inferred_from_legacy_schema ... ok
+test release_update::compatibility::tests::resource_must_match_both_actual_uuids_versions_and_capabilities ... ok
+test release_update::compatibility::tests::unsupported_or_ambiguous_stamp_never_claims_compatibility ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 2344 filtered out; finished in 0.00s
+

@@ -1,0 +1,28 @@
+{
+  "name": "memory-export",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "learning_evaluation::tests::memory_export",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T17:49:08.220Z",
+  "finishedAt": "2026-10-12T17:52:42.114Z",
+  "durationMs": 213893,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "2e7864be57b596d4f72a8d7760eaffc382b2ef272aa28ed0da3511849a2edc4d",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

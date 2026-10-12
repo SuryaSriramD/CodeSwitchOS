@@ -1,0 +1,36 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "working_copy::lifecycle_tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 6 tests
+test working_copy::lifecycle_tests::active_lifecycle_replacement_invalidates_original_baseline_write_guard ... ok
+test working_copy::lifecycle_tests::another_projects_unchanged_fenced_copy_does_not_block_an_active_project ... ok
+test working_copy::lifecycle_tests::baseline_retention_refuses_fenced_projects_before_any_chunk_or_manifest_write ... ok
+test working_copy::lifecycle_tests::copy_catalogue_add_change_remove_and_owner_transfer_obey_all_affected_fences ... ok
+test working_copy::lifecycle_tests::new_catalogue_ownership_preserves_legacy_original_recipe_without_retrofit ... ok
+test working_copy::lifecycle_tests::retained_baseline_is_readable_but_cannot_be_reaffirmed_after_deletion ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 2347 filtered out; finished in 32.24s
+

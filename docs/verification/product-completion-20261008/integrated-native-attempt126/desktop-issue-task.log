@@ -1,0 +1,43 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::github_issue_task::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.74s
+Private runner staged: f00f4aa2e713c172a485f615a76ef2a71d5c55df6bdae2d6222693950bb5f5be
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.51s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 2 tests
+test native_activity::github_issue_task::tests::original_join_and_status_remain_independent_of_tls_cleanup_and_stop ... ok
+test native_activity::github_issue_task::tests::unqualified_session_and_repeated_original_never_make_copy_or_remote_authority ... 
+thread 'native_activity::github_issue_task::tests::unqualified_session_and_repeated_original_never_make_copy_or_remote_authority' (6490437) panicked at apps/desktop/src-tauri/src/native_activity_github_issue_task_tests.rs:72:24:
+called `Result::unwrap()` on an `Err` value: "Original native activity is unavailable; recovery is required"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    native_activity::github_issue_task::tests::unqualified_session_and_repeated_original_never_make_copy_or_remote_authority
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1435 filtered out; finished in 0.25s
+
+error: test failed, to rerun pass `-p codeswitch-desktop --lib`

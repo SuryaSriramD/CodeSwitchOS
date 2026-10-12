@@ -1,0 +1,36 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "chat_export::writer::checkpoints::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: f00f4aa2e713c172a485f615a76ef2a71d5c55df6bdae2d6222693950bb5f5be
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 5 tests
+test chat_export::writer::checkpoints::tests::checkpoint_parts_have_separate_identity_and_manifest_is_last ... ok
+test chat_export::writer::checkpoints::tests::invalid_index_or_byte_budget_refuses_before_first_checkpoint_write ... ok
+test chat_export::writer::checkpoints::tests::legacy_manifest_cannot_claim_selected_bytes_and_changed_prefix_refuses_final_seal ... ok
+test chat_export::writer::checkpoints::tests::memory_aggregate_and_original_order_are_checked_before_any_part_write ... ok
+test chat_export::writer::checkpoints::tests::memory_parts_preserve_selected_provenance_and_finish_with_v5_manifest ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1432 filtered out; finished in 0.12s
+

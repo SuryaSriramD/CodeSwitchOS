@@ -1,0 +1,79 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "external_connections::publication",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 46 tests
+test external_connections::publication::tests::absent_private_original_issue_or_publication_witness_never_returns_saved_preview ... ok
+test external_connections::publication::tests::durable_local_preview_has_exact_issue_and_native_commit_and_cold_read_never_redispatches ... ok
+test external_connections::publication::tests::frozen_rest_bodies_preserve_native_objects_and_exact_original_draft ... ok
+test external_connections::publication::tests::legacy_preview_omits_new_manifest_and_retains_original_digest_bytes ... ok
+test external_connections::publication::tests::remote_observations_never_turn_missing_or_conflicting_replies_into_retry_permission ... ok
+test external_connections::publication::tests::stop_dirty_source_and_error_issue_results_never_write_preview ... ok
+test external_connections::publication_grant::tests::absent_bootstrap_companion_cannot_downgrade_new_grant_to_legacy_recipe ... ok
+test external_connections::publication_grant::tests::concurrent_previews_cannot_silently_expand_same_connection_grant ... ok
+test external_connections::publication_grant::tests::deleted_public_grant_heads_cannot_reset_generation_over_protected_originals ... ok
+test external_connections::publication_grant::tests::dropped_approval_is_spent_and_holds_actual_core_gate_until_dropped ... ok
+test external_connections::publication_grant::tests::dropped_revocation_stays_spent_and_never_restores_live_consent ... ok
+test external_connections::publication_grant::tests::exact_original_read_rejects_missing_authenticated_command_without_retry ... ok
+test external_connections::publication_grant::tests::exact_preview_then_one_commit_preserves_original_recovery_without_remote_authority ... ok
+test external_connections::publication_grant::tests::first_grant_consumes_retained_absence_and_cold_original_reader_never_recreates_it ... ok
+test external_connections::publication_grant::tests::intact_legacy_grant_recipe_remains_readable_without_bootstrap_adoption ... ok
+test external_connections::publication_grant::tests::intact_older_public_head_cannot_replace_a_later_protected_generation ... ok
+test external_connections::publication_grant::tests::negative_revocation_honors_deletion_and_changed_active_lifecycle ... ok
+test external_connections::publication_grant::tests::renderer_cannot_nominate_original_policy_endpoint_or_read_profile_rights ... ok
+test external_connections::publication_grant::tests::revocation_cannot_claim_unwritten_approval_or_rebind_replaced_core ... ok
+test external_connections::publication_grant::tests::revocation_is_a_separate_one_attempt_generation_and_survives_policy_disable ... ok
+test external_connections::publication_grant::tests::revocation_requires_original_private_registration_and_consent_witnesses ... ok
+test external_connections::publication_grant::tests::stop_wrong_digest_policy_replacement_and_core_replacement_refuse_without_consent_write ... ok
+test external_connections::publication_grant::tests::unrelated_write_after_preview_invalidates_first_source_cut_without_refreezing ... ok
+test external_connections::publication_profile::tests::publication_profile_is_canonical_and_cannot_accept_read_bytes_or_digest ... ok
+test external_connections::publication_setup::tests::abandoning_or_stopping_entry_never_reopens_or_calls_native_vault ... ok
+test external_connections::publication_setup::tests::entered_token_cannot_rebind_original_setup ... ok
+test external_connections::publication_setup::tests::missing_original_protected_receipt_or_footprint_never_becomes_unused ... ok
+test external_connections::publication_setup::tests::native_add_boundary_holds_actual_core_gate_but_stop_stays_independent ... ok
+test external_connections::publication_setup::tests::original_write_is_spent_before_unknown_reply_and_exact_read_cannot_redispatch ... ok
+test external_connections::publication_setup::tests::read_and_publication_setups_have_separate_originals_slots_and_records ... ok
+test external_connections::publication_setup::tests::replacement_core_refuses_entry_and_registration_without_new_writes ... ok
+test external_connections::publication_setup::tests::setup_persists_only_original_pending_metadata_and_never_project_grant_or_token ... ok
+test external_connections::publication_setup::tests::stop_does_not_wait_for_store_dispatch_or_setup_custody ... ok
+test external_connections::publication_workflow::http::tests::bounded_complete_original_http_body_and_peer_are_required ... publication exchange body failure: timeout=false body=false
+publication exchange empty complete body
+publication exchange route mismatch: url=true peer=false
+ok
+test external_connections::publication_workflow::http::tests::exact_native_rest_routes_do_not_admit_foreign_urls_or_broad_ref_queries ... ok
+test external_connections::publication_workflow::http::tests::lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected ... ok
+test external_connections::publication_workflow::http::tests::original_startup_check_does_not_hold_negative_stop_behind_actual_store ... ok
+test external_connections::publication_workflow::http::tests::production_client_rejects_unqualified_endpoint_before_any_request ... ok
+test external_connections::publication_workflow::http::tests::stop_before_dequeue_refuses_first_poll_and_wakes_same_unreleased_thread ... ok
+test external_connections::publication_workflow::tests::competing_content_approvals_cannot_replace_the_first_original ... ok
+test external_connections::publication_workflow::tests::conflict_wrong_observation_and_changed_approval_never_advance_original ... ok
+test external_connections::publication_workflow::tests::empty_reconciliation_never_advances_and_stop_is_monotonic ... ok
+test external_connections::publication_workflow::tests::exact_intent_survives_restart_but_never_reconstructs_another_dispatch ... ok
+test external_connections::publication_workflow::tests::lost_intent_ack_and_duplicate_original_stay_spent_after_exact_inspection ... ok
+test external_connections::publication_workflow::tests::missing_private_approval_or_intent_refuses_original_read_without_new_writes ... ok
+test external_connections::publication_workflow::tests::retained_history_route_reads_only_the_exact_original_publication_revision ... ok
+
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 2307 filtered out; finished in 26.10s
+

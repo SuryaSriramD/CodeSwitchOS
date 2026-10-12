@@ -1,0 +1,34 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::learning_memory::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: f00f4aa2e713c172a485f615a76ef2a71d5c55df6bdae2d6222693950bb5f5be
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 3 tests
+test native_activity::learning_memory::tests::negative_stop_does_not_wait_for_runtime_activity_or_reply_and_retains_original ... ok
+test native_activity::learning_memory::tests::original_thread_join_and_consumed_publication_bound_recovery_without_reapplying_control ... ok
+test native_activity::learning_memory::tests::replaced_native_resources_and_altered_original_cannot_publish_or_retire ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1434 filtered out; finished in 1.97s
+

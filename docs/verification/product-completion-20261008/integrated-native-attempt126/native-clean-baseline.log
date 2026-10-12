@@ -1,0 +1,36 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-workspace",
+    "--lib",
+    "source_control::native_read::publication::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.74s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_workspace-230185ed4b7acd15)
+
+running 7 tests
+test source_control::native_read::publication::tests::binary_changes_have_explicit_omissions_and_exact_blob_ids ... ok
+test source_control::native_read::publication::tests::changed_head_wrong_base_and_replaced_repository_cannot_reuse_review ... ok
+test source_control::native_read::publication::tests::clean_issue_baseline_is_process_free_and_refuses_dirty_or_oversized_sources ... ok
+test source_control::native_read::publication::tests::complete_tree_equality_rejects_unrelated_files_bytes_modes_and_stale_head ... ok
+test source_control::native_read::publication::tests::exact_commit_tree_diff_and_original_repository_are_revalidated_without_git_processes ... ok
+test source_control::native_read::publication::tests::historical_object_limits_refuse_before_libgit2_diff_expansion ... ok
+test source_control::native_read::publication::tests::replacement_head_is_refused_before_snapshot_object_expansion ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 394 filtered out; finished in 0.59s
+

@@ -1,0 +1,56 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::startup_worker::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+Private runner staged: f00f4aa2e713c172a485f615a76ef2a71d5c55df6bdae2d6222693950bb5f5be
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 14s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 14 tests
+test native_activity::startup_worker::tests::actual_join_result_survives_task_lock_contention_before_ledger_publication ... ok
+test native_activity::startup_worker::tests::collection_closes_new_startup_before_any_initializer_or_handle ... ok
+test native_activity::startup_worker::tests::failed_or_panicked_initializer_never_becomes_published_from_phase_or_thread_exit ... 
+thread 'codeswitch-storage-startup' (6403154) panicked at apps/desktop/src-tauri/src/native_activity_startup_worker_tests.rs:122:21:
+disposable startup failure
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test native_activity::startup_worker::tests::failure_after_publication_retains_sources_without_joined_publication_success ... ok
+test native_activity::startup_worker::tests::lost_original_ticket_retains_actual_thread_and_never_counts_as_empty ... ok
+test native_activity::startup_worker::tests::missing_original_handle_is_unknown_even_after_successful_native_publication ... ok
+test native_activity::startup_worker::tests::original_handle_is_retained_before_initializer_and_joined_with_actual_published_sources ... ok
+test native_activity::startup_worker::tests::original_negative_control_does_not_wait_for_held_task_or_collection ... ok
+test native_activity::startup_worker::tests::original_published_resources_cannot_be_rebound_to_foreign_objects ... ok
+test native_activity::startup_worker::tests::published_owner_survives_lost_runtime_reply_without_activity_cycle ... ok
+test native_activity::startup_worker::tests::raw_startup_ticket_or_missing_task_cannot_prove_complete_registered_worker_coverage ... ok
+test native_activity::startup_worker::tests::ready_without_original_published_sources_is_still_recovery_only ... ok
+test native_activity::startup_worker::tests::startup_thread_teardown_does_not_hold_task_or_ledger_mutex ... ok
+test native_activity::startup_worker::tests::task_poison_and_foreign_collection_refuse_instead_of_reporting_absence ... 
+thread 'native_activity::startup_worker::tests::task_poison_and_foreign_collection_refuse_instead_of_reporting_absence' (6403175) panicked at apps/desktop/src-tauri/src/native_activity_startup_worker_tests.rs:279:9:
+disposable task poison
+ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 1423 filtered out; finished in 0.17s
+

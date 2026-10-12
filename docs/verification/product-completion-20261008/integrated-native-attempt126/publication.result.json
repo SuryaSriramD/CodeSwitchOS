@@ -1,0 +1,28 @@
+{
+  "name": "publication",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "external_connections::publication",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T17:46:05.158Z",
+  "finishedAt": "2026-10-12T17:46:31.682Z",
+  "durationMs": 26524,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "f09105482ef9f594e063040ea4f4317b7f68f5b129b8b09ce754d7f6d668c927",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

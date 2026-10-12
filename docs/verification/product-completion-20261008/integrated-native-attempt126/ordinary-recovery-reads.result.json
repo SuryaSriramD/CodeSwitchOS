@@ -1,0 +1,28 @@
+{
+  "name": "ordinary-recovery-reads",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::reads::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T17:45:19.712Z",
+  "finishedAt": "2026-10-12T17:45:24.772Z",
+  "durationMs": 5060,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "4fdf6d81306ca5a988e889cce265a71c1192a2debb610b84e412d815122f0b33",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

@@ -1,0 +1,28 @@
+{
+  "name": "desktop-read-consent",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::external_grant::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T17:49:02.708Z",
+  "finishedAt": "2026-10-12T17:49:03.864Z",
+  "durationMs": 1156,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "c0f3b985e4a043d557b3a846e08a16456c1cb935aced4adf44a8cee0516f4f23",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

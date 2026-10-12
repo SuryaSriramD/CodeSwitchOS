@@ -1,0 +1,28 @@
+{
+  "name": "working-copy-lifecycle",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "working_copy::lifecycle_tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T17:52:56.857Z",
+  "finishedAt": "2026-10-12T17:53:29.603Z",
+  "durationMs": 32745,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "5c8b6ebfd826af17bbed1d16100180e27a7d23305b03cbf7baf7fcf0a7484654",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

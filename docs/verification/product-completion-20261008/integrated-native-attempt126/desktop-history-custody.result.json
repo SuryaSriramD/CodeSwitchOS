@@ -1,0 +1,28 @@
+{
+  "name": "desktop-history-custody",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::external_history::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T17:26:39.185Z",
+  "finishedAt": "2026-10-12T17:26:40.014Z",
+  "durationMs": 828,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "72f4d2b4e506cb7a3bc4b75dcdb81fd294f7f458db70ac9042eab72b31ec67fe",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

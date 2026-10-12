@@ -1,0 +1,28 @@
+{
+  "name": "admission-profile",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "admission::conversation::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T17:45:24.777Z",
+  "finishedAt": "2026-10-12T17:46:02.049Z",
+  "durationMs": 37271,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "2e5bbba0b4b35cf1e6ae6997ad5ae66fa2e85e87ef7650e495ba9d0b4a598948",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

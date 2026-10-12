@@ -1,0 +1,28 @@
+{
+  "name": "canonical-output",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "canonical_chat_evidence::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T17:22:09.638Z",
+  "finishedAt": "2026-10-12T17:22:10.481Z",
+  "durationMs": 842,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "77e2cd38f290ae44a6758d593b90445ce2aff621f1af8f71f92be6eb007cbc77",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

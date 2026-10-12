@@ -1,0 +1,37 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::store_fixture::evaluation_controls_joined_tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: f00f4aa2e713c172a485f615a76ef2a71d5c55df6bdae2d6222693950bb5f5be
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 6 tests
+test direct_chat::archive_codec::store_fixture::evaluation_controls_joined_tests::actual_check_flag_is_selectable_without_original_provider_controls_or_startup ... ok
+test direct_chat::archive_codec::store_fixture::evaluation_controls_joined_tests::concurrent_second_arm_registration_cannot_escape_an_acknowledged_original_stop ... ok
+test direct_chat::archive_codec::store_fixture::evaluation_controls_joined_tests::original_stop_prevents_later_other_arm_and_reviewed_check_registration ... ok
+test direct_chat::archive_codec::store_fixture::evaluation_controls_joined_tests::outer_evaluation_stop_skips_unavailable_startup_after_body_loss_and_core_revocation ... ok
+test direct_chat::archive_codec::store_fixture::evaluation_controls_joined_tests::outer_stop_mismatch_calls_failed_startup_without_signalling_another_evaluation ... ok
+test direct_chat::archive_codec::store_fixture::evaluation_controls_joined_tests::retained_original_flag_cannot_be_replaced_by_a_reconstructed_grant ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1431 filtered out; finished in 3.76s
+

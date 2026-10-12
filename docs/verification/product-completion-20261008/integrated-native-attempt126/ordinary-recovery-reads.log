@@ -1,0 +1,42 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::reads::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.43s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 12 tests
+test ordinary_history::reads::tests::active_exact_read_mismatch_never_substitutes_another_original ... ok
+test ordinary_history::reads::tests::actual_published_working_domain_and_complete_fold_read_exact_bodies ... ok
+test ordinary_history::reads::tests::deleting_project_refuses_domain_working_and_complete_fold ... ok
+test ordinary_history::reads::tests::exact_original_view_is_independent_of_missing_active_and_latest_discovery ... ok
+test ordinary_history::reads::tests::exact_original_view_refuses_unavailable_original_or_foreign_scope ... ok
+test ordinary_history::reads::tests::format_only_activation_or_retained_activation_downgrade_is_not_a_mode ... ok
+test ordinary_history::reads::tests::lost_header_does_not_erase_actual_active_identity_or_exact_active_body ... ok
+test ordinary_history::reads::tests::mode_distinguishes_authenticated_legacy_frozen_and_activated ... ok
+test ordinary_history::reads::tests::oversized_active_body_preserves_independent_active_identity ... ok
+test ordinary_history::reads::tests::retained_freeze_cannot_become_legacy_after_mutable_head_loss ... ok
+test ordinary_history::reads::tests::unactivated_domain_working_and_complete_fold_remain_recovery_only ... ok
+test ordinary_history::reads::tests::unauthorized_project_and_old_core_are_refused_before_reading ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 2341 filtered out; finished in 3.66s
+

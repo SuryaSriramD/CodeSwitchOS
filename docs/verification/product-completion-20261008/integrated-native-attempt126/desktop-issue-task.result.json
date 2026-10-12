@@ -1,0 +1,28 @@
+{
+  "name": "desktop-issue-task",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::github_issue_task::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T17:48:58.631Z",
+  "finishedAt": "2026-10-12T17:49:01.528Z",
+  "durationMs": 2897,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "d9ef6f423a47213deca085d66999309c5d1e2e3951246fd3adafacb9efb60ae7",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

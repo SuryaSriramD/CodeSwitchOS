@@ -1,0 +1,28 @@
+{
+  "name": "native-clean-baseline",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-workspace",
+    "--lib",
+    "source_control::native_read::publication::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T17:47:50.890Z",
+  "finishedAt": "2026-10-12T17:48:06.181Z",
+  "durationMs": 15290,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "05622608bbc53f5d2c1313575c8e23be02eccfbf06c14c9ba6df4e2460609637",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

@@ -1,0 +1,28 @@
+{
+  "name": "desktop-export-checkpoint-memory",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "chat_export::writer::checkpoints::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-12T17:52:47.221Z",
+  "finishedAt": "2026-10-12T17:52:48.094Z",
+  "durationMs": 873,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "5ae73be2c81628f332b98292ad3b0894f05a1b442ac1aad6bf24a02c9a990694",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}
