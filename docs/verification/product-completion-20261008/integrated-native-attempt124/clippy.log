@@ -1,0 +1,35 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.36s
+Private runner staged: f00f4aa2e713c172a485f615a76ef2a71d5c55df6bdae2d6222693950bb5f5be
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error[E0599]: no method named `complete` found for struct `codeswitch_storage::NativeNamespaceCurrentProgress` in the current scope
+   --> crates/orchestrator/src/chat_export/memory.rs:714:78
+    |
+714 |             if let Some(c) = owner.current.as_mut().filter(|v| !v.progress().complete()) {
+    |                                                                              ^^^^^^^^-- help: remove the arguments
+    |                                                                              |
+    |                                                                              field, not a method
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `codeswitch-orchestrator` (lib) due to 1 previous error

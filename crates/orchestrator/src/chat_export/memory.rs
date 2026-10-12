@@ -711,7 +711,7 @@ impl CoordinatorService {
             }
             let gate = self.store.dispatch_guard().map_err(persist)?;
             active_project_fence(&self.store, owner.project)?;
-            if let Some(c) = owner.current.as_mut().filter(|v| !v.progress().complete()) {
+            if let Some(c) = owner.current.as_mut().filter(|v| !v.progress().complete) {
                 self.store
                     .advance_native_namespace_current_with_dispatch(&gate, c)
                     .map_err(persist)?;
