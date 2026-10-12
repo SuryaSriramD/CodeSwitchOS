@@ -29,3 +29,27 @@ New regressions cover cold intent, partial and completed source pages; exact los
 Cold recovery additionally revalidates the original-chain stage intent and every previously visited Q/P/private-footprint fact against the native captured historical cut. Stage links, before/after cursors, page digests, original source digest, receipt sequence and all facts must match exactly. The stage intent itself contains no visited range facts; the next actual range read authenticates its historical terminal and anchor. Recovery continues to perform zero writes until it reaches the exact retained head. A completed immutable range permits continuation into a newly captured command-surface stage, not automatic acceptance of any old mutable cut.
 
 Two further storage regression groups cover cold original-chain intent/partial/complete pages and a missing previously visited private witness. The actual desktop driver regression repeats a saved original-chain page before advancing the same native run and retaining the resource fence. Central compilation/tests are still required; no specialist Cargo jobs were run. The existing unsupported-range regression now selects command surfaces, the first unsupported stage. No deadline, original equality or refusal assertion was removed.
+
+### Census v2 native restart checkpoint
+
+Fresh census run records use local format 2; database schema remains 9 and the
+same run/page family is retained. Optional `resume` fields are absent from v1
+recipes, preserving their original serialized fingerprints. A native current
+Core startup can be inserted only as one exact protected Q successor of the
+retained census head. The coordinator supplies its actual Core instance and
+generation; storage rechecks the current execution snapshot, original beginCore
+digest, exact startup event and private P/Q witnesses. Every v2 saved census
+transition must be an immediate Q successor, with that one startup accounted
+for only by its checkpoint. Unrelated intervening protected writes refuse.
+
+After read-only page revalidation, the original run retains one fresh checkpoint
+recipe guarded by the exact current execution revision. It is committed through
+the normal original-intent/lost-ack path; it advances no stage cursor and does
+not restore an old native owner. The actual desktop path includes a genuine
+`begin_execution_lifecycle` regression. Storage cases cover wrong current Core,
+an intervening writer before/after startup, missing private startup proof,
+checkpoint lost acknowledgment and another cold read, plus v1 recipe retention.
+These additions were source-reviewed and formatted; central native execution is
+pending. This checkpoint proves the exact native Q interval, not physical
+post-cut survivor completeness. Mutable ranges, global closure, physical orphan
+inventory and archive activation remain separate unfinished gates.

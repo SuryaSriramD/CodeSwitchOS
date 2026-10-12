@@ -269,7 +269,7 @@ fn next_record(
 ) -> Result<Record> {
     let old = run.record.as_ref().ok_or(Error::IntegrityFailed)?;
     Ok(Record {
-        format: 1,
+        format: old.format,
         manifest: run.manifest.clone(),
         publication: Uuid::new_v4(),
         revision: old.revision.checked_add(1).ok_or(Error::InvalidInput)?,
@@ -291,6 +291,7 @@ fn next_record(
         search_page: None,
         requests: run.record.as_ref().and_then(|v| v.requests.clone()),
         request_page: None,
+        resume: None,
     })
 }
 fn first_command(c: &Connection, name: &str, b: &mut proof::Budget) -> Result<String> {
@@ -322,7 +323,7 @@ impl Store {
         let before = proof::stamp(&tx)?;
         let manifest = proof::boundary(&tx, &self.key, project, Uuid::new_v4(), &mut b)?;
         let record = Record {
-            format: 1,
+            format: 2,
             manifest: manifest.clone(),
             publication: Uuid::new_v4(),
             revision: 1,
@@ -341,6 +342,7 @@ impl Store {
             search_page: None,
             requests: None,
             request_page: None,
+            resume: None,
         };
         let pending = Recipe::new(record)?;
         b.add(0)?;
@@ -593,6 +595,21 @@ impl Store {
                 return Err(Error::IntegrityFailed);
             }
             proof::record(&tx, &self.key, &run.manifest.key(), &old.command(), &mut b)?;
+            if old.format == 2 {
+                // A live owner permits no intervening write. Cold recovery may
+                // retain exactly one authenticated current-Core checkpoint.
+                let expected = run.pending.as_ref().and_then(|p| p.record.resume.as_ref());
+                if expected.is_none() {
+                    commit_engine::execution_receipts::census_range::resume::current(
+                        &tx,
+                        &self.key,
+                        &run.manifest.key(),
+                        &old.command(),
+                        None,
+                        &mut |n| b.add(n),
+                    )?;
+                }
+            }
         }
         if run.pending.is_none() {
             let mut cursor = run

@@ -633,3 +633,80 @@ fn actual_cold_driver_rechecks_visited_original_chain_pages_before_advancing_the
         .any(|entry| entry.family == Family::ArchiveBackfill
             && entry.state == State::LostRecoveryRequired));
 }
+
+#[test]
+fn actual_core_startup_is_checkpointed_before_the_same_cold_census_can_continue() {
+    let s = Setup::new();
+    let old_ledger = NativeActivity::new();
+    let mut original =
+        OriginBackfillDriver::open_source_pages(&s.backend, &old_ledger, s.project).unwrap();
+    for _ in 0..12 {
+        if original.source_progress().unwrap().phase
+            == ArchiveSourceCensusPhase::SourceFactsCollected
+        {
+            break;
+        }
+        original.step_source_pages().unwrap();
+    }
+    let saved = original.source_progress().unwrap();
+    assert_eq!(saved.phase, ArchiveSourceCensusPhase::SourceFactsCollected);
+    drop(original);
+    let current = Arc::new(s.f.service.begin_execution_lifecycle().unwrap());
+    assert_ne!(current.instance(), s.backend.session.instance());
+    let backend = Backend {
+        service: Arc::clone(&s.backend.service),
+        session: current,
+        blobs: Arc::clone(&s.backend.blobs),
+        workspace_root: s.backend.workspace_root.clone(),
+        _application_lock: s.f.lease.try_clone().unwrap(),
+    };
+    let ledger = NativeActivity::new();
+    let mut recovered = OriginBackfillDriver::reopen_source_pages(
+        &backend,
+        &ledger,
+        s.project,
+        saved.epoch,
+        saved.run_id,
+    )
+    .unwrap();
+    let key = format!(
+        "ordinary.archive.v1.census-run.{}.{}",
+        saved.epoch, saved.run_id
+    );
+    let before = s.store.load_projection(&key).unwrap();
+    for _ in 0..32 {
+        if recovered.source_progress().unwrap().phase != ArchiveSourceCensusPhase::Revalidating {
+            break;
+        }
+        assert!(recovered.step_source_pages().unwrap().recovered);
+        assert_eq!(s.store.load_projection(&key).unwrap(), before);
+    }
+    assert_eq!(recovered.source_progress().unwrap(), saved);
+    recovered.step_source_pages().unwrap();
+    let checkpoint = s.store.load_projection(&key).unwrap().unwrap();
+    assert_eq!(checkpoint.revision, saved.revision + 1);
+    assert_eq!(checkpoint.value["format"], 2);
+    assert_eq!(
+        checkpoint.value["resume"]["instance"],
+        backend.session.instance().to_string()
+    );
+    assert_eq!(
+        recovered.source_progress().unwrap().phase,
+        ArchiveSourceCensusPhase::SourceFactsCollected
+    );
+    recovered.step_source_pages().unwrap();
+    assert_eq!(
+        recovered.source_progress().unwrap().phase,
+        ArchiveSourceCensusPhase::CollectingOriginals
+    );
+    assert_eq!(recovered.source_progress().unwrap().run_id, saved.run_id);
+    drop(recovered);
+    assert!(ledger
+        .collect()
+        .unwrap()
+        .observe()
+        .unwrap()
+        .entries()
+        .iter()
+        .any(|e| e.family == Family::ArchiveBackfill && e.state == State::LostRecoveryRequired));
+}

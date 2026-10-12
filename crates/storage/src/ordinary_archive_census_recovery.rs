@@ -2,11 +2,13 @@
 //! its exact original recipe and regenerated from authenticated source bytes.
 //! Mutable global ranges remain unavailable until their own cuts are revalidated.
 use super::*;
+use commit_engine::execution_receipts::census_range::resume;
 
 pub(super) struct Cold {
     previous: Option<Record>,
     selected: Option<Record>,
     source: Option<source::CachedSource>,
+    checkpoint: Option<resume::CoreCheckpoint>,
 }
 
 fn supported(record: &Record) -> Result<()> {
@@ -57,6 +59,39 @@ impl Store {
         epoch: Uuid,
         original_run: Uuid,
     ) -> Result<ArchiveSourceCensusRun> {
+        self.reopen_source_census_native(dispatch, project, epoch, original_run, None)
+    }
+    /// The coordinator supplies its actual current native Core. Storage accepts
+    /// only its exact protected startup, immediately after this census original.
+    /// This observation grants no generic execution or archive activation.
+    pub fn reopen_archive_source_census_for_core(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        project: Uuid,
+        epoch: Uuid,
+        original_run: Uuid,
+        core_instance: Uuid,
+        core_generation: u64,
+    ) -> Result<ArchiveSourceCensusRun> {
+        if core_instance.is_nil() || core_generation == 0 {
+            return Err(Error::InvalidInput);
+        }
+        self.reopen_source_census_native(
+            dispatch,
+            project,
+            epoch,
+            original_run,
+            Some((core_instance, core_generation)),
+        )
+    }
+    fn reopen_source_census_native(
+        &self,
+        dispatch: &DispatchGuard<'_>,
+        project: Uuid,
+        epoch: Uuid,
+        original_run: Uuid,
+        core: Option<(Uuid, u64)>,
+    ) -> Result<ArchiveSourceCensusRun> {
         self.dispatch_gate.validate(dispatch)?;
         if project.is_nil() || epoch.is_nil() || original_run.is_nil() {
             return Err(Error::InvalidInput);
@@ -77,6 +112,13 @@ impl Store {
         {
             return Err(Error::IntegrityFailed);
         }
+        let checkpoint = if latest.format == 2 {
+            resume::current(&tx, &self.key, &name, &latest.command(), core, &mut |n| {
+                b.add(n)
+            })?
+        } else {
+            None
+        };
         b.add(0)?;
         tx.commit()?;
         if proof::stamp(&c)? != before {
@@ -96,6 +138,7 @@ impl Store {
                 previous: None,
                 selected: None,
                 source: None,
+                checkpoint,
             }),
         };
         run.accept(latest);
@@ -140,6 +183,12 @@ pub(super) fn step(
         let record = run.record.clone().ok_or(Error::IntegrityFailed)?;
         run.progress.phase = ArchiveSourceCensusPhase::Revalidating;
         run.accept(record);
+        if let Some(checkpoint) = cold.checkpoint {
+            let old = run.record.as_ref().ok_or(Error::IntegrityFailed)?;
+            let mut record = next_record(run, old.cursor.clone(), None)?;
+            record.resume = Some(checkpoint);
+            run.pending = Some(Recipe::new(record)?);
+        }
     } else {
         run.cold = Some(cold);
         run.progress.phase = ArchiveSourceCensusPhase::Revalidating;
@@ -178,14 +227,46 @@ fn advance(
             b,
         )?;
         if selected.manifest != *manifest
+            || selected.format != previous.format
             || selected.previous_command.as_ref() != Some(&previous.command())
         {
             return Err(Error::IntegrityFailed);
+        }
+        if selected.format == 2 {
+            resume::transition(
+                c,
+                key,
+                &manifest.key(),
+                &previous.command(),
+                &selected.command(),
+                selected.resume.as_ref(),
+                &mut |n| b.add(n),
+            )?;
         }
         cold.selected = Some(selected);
         return Ok(false);
     }
     let selected = cold.selected.as_ref().ok_or(Error::IntegrityFailed)?;
+    if selected.resume.is_some() {
+        let mut expected = previous.clone();
+        expected.revision = selected.revision;
+        expected.publication = selected.publication;
+        expected.previous_command = Some(previous.command());
+        expected.page = None;
+        expected.original_page = None;
+        expected.surface_page = None;
+        expected.event_page = None;
+        expected.projection_page = None;
+        expected.search_page = None;
+        expected.request_page = None;
+        expected.resume = selected.resume.clone();
+        if expected != *selected {
+            return Err(Error::IntegrityFailed);
+        }
+        Recipe::new(selected.clone())?.authenticate(c, key, &mut |n| b.add(n))?;
+        cold.previous = cold.selected.take();
+        return completed(cold, target);
+    }
     let mut cursor = previous.cursor.clone();
     if cursor.next(manifest).is_none() {
         originals::revalidate(c, key, previous, selected, b)?;
@@ -257,6 +338,7 @@ fn advance(
     expected.previous_command = Some(previous.command());
     expected.cursor = cursor;
     expected.page = page;
+    expected.resume = None;
     if expected != *selected {
         return Err(Error::IntegrityFailed);
     }
