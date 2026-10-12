@@ -1,15 +1,24 @@
 //! Complete occupied identity traversal for the bounded format4 census. No
 //! negative request result or Fresh capability is exposed by this helper.
 use super::*;
+#[derive(Debug, Serialize)]
+pub(crate) struct OccupiedDomains {
+    pub(crate) ordinary: Vec<ordinary_archive::RequestIdentity>,
+    pub(crate) reviewer: Vec<ReviewerRequestIdentity>,
+}
 pub(crate) fn occupied_domain_identities(
     c: &Connection,
     key: &[u8; 32],
     charge: &mut impl FnMut(usize) -> Result<()>,
-) -> Result<(String, Vec<ordinary_archive::RequestIdentity>)> {
+) -> Result<(String, OccupiedDomains)> {
     let root = current_root(c, key)?.ok_or(Error::RequestClaimArchiveUnavailable)?;
+    if root.commit.body.version == 2 {
+        reviewer_namespace::import::require_ready(c, key)?;
+    }
     let empty = empty_hashes();
     let mut pending = vec![(root.commit.body.root_hash.clone(), 0usize, [0u8; 32])];
     let mut identities = std::collections::BTreeMap::new();
+    let mut reviewers = std::collections::BTreeMap::new();
     while let Some((hash, depth, path)) = pending.pop() {
         charge(hash.len())?;
         if depth > DEPTH {
@@ -52,7 +61,9 @@ pub(crate) fn occupied_domain_identities(
                     descriptor_digest: value.descriptor_digest,
                 };
                 identity.validate()?;
-                if identities.insert(request, identity).is_some() || identities.len() > 4096 {
+                if identities.insert(request, identity).is_some()
+                    || identities.len() + reviewers.len() > 4096
+                {
                     return Err(Error::InvalidInput);
                 }
             }
@@ -62,14 +73,24 @@ pub(crate) fn occupied_domain_identities(
                     return Err(Error::IntegrityFailed);
                 }
                 reviewer::authenticate_original(c, key, &value, charge)?;
-                // The old format4 accounting result is ordinary-only. It must
-                // not silently exclude occupied reviewer UUIDs from coverage.
-                return Err(Error::RequestClaimArchiveUnavailable);
+                if reviewers
+                    .insert(value.identity.request_id, value.identity)
+                    .is_some()
+                    || reviewers.len() + identities.len() > 4096
+                {
+                    return Err(Error::InvalidInput);
+                }
             }
             _ => return Err(Error::IntegrityFailed),
         }
     }
-    Ok((root.digest, identities.into_values().collect()))
+    Ok((
+        root.digest,
+        OccupiedDomains {
+            ordinary: identities.into_values().collect(),
+            reviewer: reviewers.into_values().collect(),
+        },
+    ))
 }
 
 #[cfg(test)]
@@ -119,10 +140,11 @@ mod tests {
         let (_dir, store, spec) = fixture();
         let c = store.lock().unwrap();
         let (_, values) = occupied_domain_identities(&c, &KEY, &mut |_| Ok(())).unwrap();
-        assert_eq!(values.len(), 1);
-        assert_eq!(values[0].request_id, spec.request_id);
-        assert_eq!(values[0].project_id, spec.project_id);
-        assert_eq!(values[0].turn_id, spec.turn_id);
+        assert_eq!(values.ordinary.len(), 1);
+        assert!(values.reviewer.is_empty());
+        assert_eq!(values.ordinary[0].request_id, spec.request_id);
+        assert_eq!(values.ordinary[0].project_id, spec.project_id);
+        assert_eq!(values.ordinary[0].turn_id, spec.turn_id);
     }
     #[test]
     fn missing_branch_or_leaf_refuses_instead_of_skipping_subtree() {

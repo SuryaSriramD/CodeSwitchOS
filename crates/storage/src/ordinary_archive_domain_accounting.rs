@@ -449,9 +449,15 @@ pub(super) fn capture(
             budget.charge(n)
         })?;
     budget.bind(&claim_root)?;
-    budget.bind(&identities)?;
+    // Preserve the existing ordinary-only census commitment bytes. Format2
+    // adds a separate tagged reviewer commitment only when that domain exists.
+    budget.bind(&identities.ordinary)?;
+    if !identities.reviewer.is_empty() {
+        budget.bind(&("reviewer-request-identities-v2", &identities.reviewer))?;
+    }
     let mut originals = BTreeMap::new();
-    for identity in identities {
+    // Only ordinary identities have ordinary request metadata.
+    for identity in identities.ordinary {
         let value = metadata_in(c, key, identity.project_id, identity.request_id)?
             .ok_or(Error::IntegrityFailed)?;
         if value.identity != identity {

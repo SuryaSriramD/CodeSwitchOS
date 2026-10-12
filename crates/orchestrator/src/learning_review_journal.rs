@@ -86,9 +86,12 @@ pub(super) fn commit<T: Serialize>(
     if guards.windows(2).any(|w| w[0].key == w[1].key) {
         return Err(unavailable());
     }
-    let receipt = service
-        .store
-        .commit_with_inventory_with_dispatch(
+    let receipt = if key.starts_with("learning.review.job.v1.") {
+        service.store.commit_reviewer_job_with_dispatch(
+            gate, project, key, revision, command, &value, updates, &guards, &inventory,
+        )
+    } else {
+        service.store.commit_with_inventory_with_dispatch(
             gate,
             key,
             revision,
@@ -99,7 +102,8 @@ pub(super) fn commit<T: Serialize>(
             &guards,
             &inventory,
         )
-        .map_err(fail)?;
+    }
+    .map_err(fail)?;
     if receipt.duplicate {
         return Err(unavailable());
     }

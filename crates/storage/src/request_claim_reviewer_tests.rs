@@ -213,6 +213,6 @@ fn dormant_read_is_unavailable_and_format_two_is_not_accepted_before_cutover() {
         [],
     )
     .unwrap();
-    assert!(super::super::verify_schema(&c).is_err());
+    assert!(super::super::verify_schema(&c, &KEY).is_err());
     assert!(crate::verify_schema(&c, &KEY).is_err());
 }

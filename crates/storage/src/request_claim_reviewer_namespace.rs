@@ -3,12 +3,16 @@
 use super::*;
 use crate::commit_engine::execution_receipts::census_range::review_namespace;
 use std::time::Instant;
+#[path = "request_claim_reviewer_import.rs"]
+pub(super) mod import;
+pub use import::ReviewerBackfillProgress;
 
 pub struct ReviewerNamespaceCensus {
     instance: Uuid,
     stamp: (u64, u64),
     scan: review_namespace::Scan,
     failed: bool,
+    import: Option<import::Import>,
 }
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -38,18 +42,18 @@ fn stamp(c: &Connection) -> Result<(u64, u64)> {
         c.total_changes(),
     ))
 }
-struct Budget {
+pub(super) struct Budget {
     at: Instant,
     bytes: usize,
 }
 impl Budget {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         Self {
             at: Instant::now(),
             bytes: 0,
         }
     }
-    fn charge(&mut self, next: usize) -> Result<()> {
+    pub(super) fn charge(&mut self, next: usize) -> Result<()> {
         self.bytes = self.bytes.checked_add(next).ok_or(Error::InvalidInput)?;
         if self.bytes > 32 * 1024 * 1024 || self.at.elapsed() > Duration::from_secs(5) {
             return Err(Error::InvalidInput);
@@ -81,6 +85,7 @@ impl Store {
             stamp: before,
             scan,
             failed: false,
+            import: None,
         })
     }
     /// Authenticate one protected original or one physical survivor. Store

@@ -79,8 +79,9 @@ pub use redaction::{redact_text, redact_value, screen_bytes};
 pub use release_cohort::{CurrentReleaseCohort, ReleaseCohortEnrollment, ReleaseCohortObservation};
 pub use request_claims::{
     FreshRequestClaim, RequestClaimCommit, RequestClaimInspection, RequestClaimSpec,
-    ReviewerNamespaceCensus, ReviewerNamespaceProgress, ReviewerRequestDomain,
-    ReviewerRequestIdentity, ReviewerRequestInspection, SUPPORTED_REQUEST_CLAIM_ARCHIVE_FORMATS,
+    ReviewerBackfillProgress, ReviewerNamespaceCensus, ReviewerNamespaceProgress,
+    ReviewerRequestDomain, ReviewerRequestIdentity, ReviewerRequestInspection,
+    SUPPORTED_REQUEST_CLAIM_ARCHIVE_FORMATS,
 };
 
 #[cfg(feature = "fault-injection")]
@@ -1094,7 +1095,7 @@ fn verify_schema(connection: &Connection, key: &[u8; 32]) -> Result<()> {
         }
     }
     if found >= 6 {
-        request_claims::verify_schema(connection)?;
+        request_claims::verify_schema(connection, key)?;
     }
     if found >= 7 {
         ordinary_archive::verify_index_schema(connection)?;

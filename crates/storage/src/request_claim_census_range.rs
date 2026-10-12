@@ -212,10 +212,9 @@ fn apply(cut: &Cut, cursor: &mut Cursor, fact: &Fact, empty: &[String]) -> Resul
                 return Err(Error::IntegrityFailed);
             }
             cursor.leaves = cursor.leaves.checked_add(1).ok_or(Error::InvalidInput)?;
-            // A positive reviewer relation is visible in the transcript. The
-            // ordinary archive activation consumer still lacks the new domain
-            // accounting contract, so this remains an explicit blocker.
-            cursor.blockers = cursor.blockers.checked_add(1).ok_or(Error::InvalidInput)?;
+            // Typed reviewer occupancy and its exact original digest remain
+            // explicit in this complete tree transcript. No ordinary identity
+            // or Fresh permission is synthesized for this leaf.
         }
         FactValue::Leaf {
             value,
@@ -259,6 +258,9 @@ pub(crate) fn capture(
     charge: &mut impl FnMut(usize) -> Result<()>,
 ) -> Result<Cut> {
     let root = census_point::authenticated_root(c, key, charge)?;
+    if root.commit.body.version == 2 {
+        reviewer_namespace::import::require_ready(c, key)?;
+    }
     if root.commit.body.epoch != expected.epoch.to_string()
         || root.commit.body.revision != expected.revision
         || root.commit.body.command_id != expected.command
