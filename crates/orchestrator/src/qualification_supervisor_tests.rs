@@ -15,6 +15,7 @@ use std::{collections::BTreeMap, os::unix::fs::PermissionsExt, time::Duration};
 const KEY: [u8; 32] = [149; 32];
 pub(crate) struct Fixture {
     directory: tempfile::TempDir,
+    _application_lock: codeswitch_storage::RetainedApplicationLock,
     pub(crate) service: CoordinatorService,
     pub(crate) session: CoreSession,
     pub(crate) target: QualificationTarget,
@@ -23,13 +24,11 @@ pub(crate) struct Fixture {
 impl Fixture {
     pub(crate) fn new() -> Self {
         let directory = tempfile::tempdir().unwrap();
+        std::fs::set_permissions(directory.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
         let root = directory.path().canonicalize().unwrap();
-        let service =
-            CoordinatorService::new(Store::open(root.join("qualification.db"), &KEY).unwrap());
-        let session = ExecutionAuthority::new(&service.store)
-            .begin_core("fixture-core", 0)
-            .unwrap()
-            .session;
+        let (mut service, session, application_lock) =
+            crate::connections::current::tests::fixture_service(&root, &KEY);
+        service.runtime_policy_trust = crate::runtime_policy::PRODUCTION_TRUST;
         crate::admission::initialization::initialize_fixture(&service, &session);
         let observation = ConnectionObservation {
             provider: ProviderKind::Codex,
@@ -49,7 +48,7 @@ impl Fixture {
             .update_connection(
                 &ConnectionCommand {
                     command_id: "fixture-connect".into(),
-                    expected_revision: 0,
+                    expected_revision: service.connections().unwrap().revision,
                     actor: Actor::User,
                     operation: ConnectionOperation::Connect {
                         provider: observation.provider,
@@ -69,7 +68,24 @@ impl Fixture {
             runtime_version: connection.version.clone(),
             configuration_digest: "b".repeat(64),
         };
-        let project_id = Uuid::new_v4();
+        let cwd = root.join("workspace");
+        std::fs::create_dir(&cwd).unwrap();
+        let project_id = service
+            .execute(crate::Command {
+                command_id: "qualification-project".into(),
+                expected_revision: service.snapshot().unwrap().revision,
+                actor: Actor::User,
+                operation: crate::Operation::CreateProject {
+                    name: "Qualification fixture".into(),
+                    root_path: cwd.to_string_lossy().into(),
+                },
+            })
+            .unwrap()
+            .project
+            .unwrap()
+            .id
+            .parse()
+            .unwrap();
         let profile_id = Uuid::new_v4();
         AdmissionService::new(&service.store)
             .update_setting(
@@ -87,8 +103,6 @@ impl Fixture {
                 }),
             )
             .unwrap();
-        let cwd = root.join("workspace");
-        std::fs::create_dir(&cwd).unwrap();
         let program = root.join("synthetic-runtime");
         let helper_path = root.join("synthetic-helper");
         for path in [&program, &helper_path] {
@@ -141,6 +155,7 @@ impl Fixture {
         };
         Self {
             directory,
+            _application_lock: application_lock,
             service,
             session,
             target,
@@ -332,7 +347,7 @@ fn supervisor_measurement_retry_and_reopen_preserve_original_evidence() {
     );
     assert_eq!(retry.missing_gates, saved.missing_gates);
 
-    let store = Store::open(f.directory.path().join("qualification.db"), &KEY).unwrap();
+    let store = Store::open(f.directory.path().join("projects.db"), &KEY).unwrap();
     let revision = ExecutionAuthority::new(&store).snapshot().unwrap().revision;
     let session = ExecutionAuthority::new(&store)
         .begin_core("supervisor-reopened-core", revision)
@@ -348,6 +363,13 @@ fn supervisor_measurement_retry_and_reopen_preserve_original_evidence() {
     );
     assert_eq!(reopened.missing_gates, saved.missing_gates);
     assert!(!reopened.execution_eligible);
+    assert!(reopened
+        .issues
+        .contains(&QualificationIssue::ProviderInspectionUnavailable));
+    assert!(reopened
+        .issues
+        .contains(&QualificationIssue::AdmissionInspectionUnavailable));
+    super::tests::warm_readiness_inputs(&store);
     assert!(AdmissionService::new(&store)
         .snapshot()
         .unwrap()
@@ -374,7 +396,7 @@ fn complete_synthetic_supervisor_coverage_cannot_enroll_or_register() {
         ready.issues,
         vec![
             QualificationIssue::Synthetic,
-            QualificationIssue::CurrentInspectionUnavailable
+            QualificationIssue::CurrentInspectionUnavailable,
         ]
     );
     assert!(!ready.execution_eligible);
@@ -433,7 +455,7 @@ fn historical_supervisor_build_observations_remain_readable_and_synthetic() {
         .qualification()
         .record_measurement(&f.session, &observation)
         .unwrap();
-    let store = Store::open(f.directory.path().join("qualification.db"), &KEY).unwrap();
+    let store = Store::open(f.directory.path().join("projects.db"), &KEY).unwrap();
     let reopened = QualificationService::new(&store)
         .inspect(&f.session, f.target.id)
         .unwrap();
@@ -452,7 +474,9 @@ fn historical_supervisor_build_observations_remain_readable_and_synthetic() {
         reopened.issues,
         vec![
             QualificationIssue::Synthetic,
-            QualificationIssue::CurrentInspectionUnavailable
+            QualificationIssue::CurrentInspectionUnavailable,
+            QualificationIssue::ProviderInspectionUnavailable,
+            QualificationIssue::AdmissionInspectionUnavailable,
         ]
     );
     assert!(!reopened.execution_eligible);

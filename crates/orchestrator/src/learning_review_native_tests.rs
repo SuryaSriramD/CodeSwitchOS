@@ -1,7 +1,9 @@
 use super::*;
 use crate::{Actor, Command, Operation};
+use std::os::unix::fs::PermissionsExt;
 struct Fixture {
     _dir: tempfile::TempDir,
+    _application_lock: codeswitch_storage::RetainedApplicationLock,
     service: Arc<CoordinatorService>,
     core: Arc<CoreSession>,
     project: Uuid,
@@ -9,10 +11,12 @@ struct Fixture {
 impl Fixture {
     fn new() -> Self {
         let dir = tempfile::tempdir().unwrap();
-        let service = Arc::new(CoordinatorService::new(
-            codeswitch_storage::Store::open(dir.path().join("state.db"), &[80; 32]).unwrap(),
-        ));
-        let core = Arc::new(service.begin_execution_lifecycle().unwrap());
+        std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
+        let (mut service, core, application_lock) =
+            crate::connections::current::tests::fixture_service(dir.path(), &[80; 32]);
+        service.runtime_policy_trust = crate::runtime_policy::PRODUCTION_TRUST;
+        let service = Arc::new(service);
+        let core = Arc::new(core);
         crate::admission::initialization::initialize_fixture(&service, &core);
         let state = service
             .execute(Command {
@@ -28,6 +32,7 @@ impl Fixture {
         let project = state.project.unwrap().id.parse().unwrap();
         Self {
             _dir: dir,
+            _application_lock: application_lock,
             service,
             core,
             project,
@@ -59,7 +64,7 @@ impl Fixture {
         )
     }
     fn commands(&self) -> u64 {
-        let c = rusqlite::Connection::open(self._dir.path().join("state.db")).unwrap();
+        let c = rusqlite::Connection::open(self._dir.path().join("projects.db")).unwrap();
         c.pragma_update(None, "key", format!("x'{}'", "50".repeat(32)))
             .unwrap();
         c.query_row("SELECT count(*) FROM commands", [], |r| r.get(0))

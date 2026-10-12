@@ -1,8 +1,10 @@
 use super::*;
 use crate::{chat_evidence::*, learning::LearningScope, Actor, Command, Operation};
-use codeswitch_storage::{BlobStore, Store};
+use codeswitch_storage::BlobStore;
+use std::os::unix::fs::PermissionsExt;
 struct Fixture {
     dir: tempfile::TempDir,
+    _application_lock: codeswitch_storage::RetainedApplicationLock,
     service: CoordinatorService,
     core: CoreSession,
     project: Uuid,
@@ -11,9 +13,10 @@ struct Fixture {
 impl Fixture {
     fn new() -> Self {
         let dir = tempfile::tempdir().unwrap();
-        let service =
-            CoordinatorService::new(Store::open(dir.path().join("state.db"), &[79; 32]).unwrap());
-        let core = service.begin_execution_lifecycle().unwrap();
+        std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
+        let (mut service, core, application_lock) =
+            crate::connections::current::tests::fixture_service(dir.path(), &[79; 32]);
+        service.runtime_policy_trust = crate::runtime_policy::PRODUCTION_TRUST;
         crate::admission::initialization::initialize_fixture(&service, &core);
         let state = service
             .execute(Command {
@@ -30,6 +33,7 @@ impl Fixture {
         let blobs = BlobStore::open(dir.path().join("blobs"), &[79; 32]).unwrap();
         Self {
             dir,
+            _application_lock: application_lock,
             service,
             core,
             project,
@@ -112,7 +116,7 @@ impl Fixture {
         }
     }
     fn sql(&self) -> rusqlite::Connection {
-        let sql = rusqlite::Connection::open(self.dir.path().join("state.db")).unwrap();
+        let sql = rusqlite::Connection::open(self.dir.path().join("projects.db")).unwrap();
         sql.pragma_update(None, "key", format!("x'{}'", "4f".repeat(32)))
             .unwrap();
         sql.pragma_update(None, "foreign_keys", false).unwrap();

@@ -20,6 +20,8 @@ const issues: Record<QualificationIssue | QualificationBindingIssue, string> = {
   workspaceChanged: "Workspace binding changed", providerChanged: "Assignment provider changed",
   unprovenLegacyOwnership: "Historical project ownership is unproven",
   currentInspectionUnavailable: "Current qualification needs native inspection",
+  providerInspectionUnavailable: "Current provider connection needs native inspection",
+  admissionInspectionUnavailable: "Current spending admission needs native inspection",
 };
 const errorText = "Qualification history could not be verified for this selection. Refresh the workspace and try again.";
 const uuid = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value) && value !== "00000000-0000-0000-0000-000000000000";

@@ -15,6 +15,7 @@ use std::{collections::BTreeMap, os::unix::fs::PermissionsExt, sync::Arc, time::
 const KEY: [u8; 32] = [149; 32];
 struct Fixture {
     directory: tempfile::TempDir,
+    _application_lock: codeswitch_storage::RetainedApplicationLock,
     service: CoordinatorService,
     session: CoreSession,
     target: QualificationTarget,
@@ -23,13 +24,11 @@ struct Fixture {
 impl Fixture {
     fn new() -> Self {
         let directory = tempfile::tempdir().unwrap();
+        std::fs::set_permissions(directory.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
         let root = directory.path().canonicalize().unwrap();
-        let service =
-            CoordinatorService::new(Store::open(root.join("qualification.db"), &KEY).unwrap());
-        let session = ExecutionAuthority::new(&service.store)
-            .begin_core("fixture-core", 0)
-            .unwrap()
-            .session;
+        let (mut service, session, application_lock) =
+            crate::connections::current::tests::fixture_service(&root, &KEY);
+        service.runtime_policy_trust = crate::runtime_policy::PRODUCTION_TRUST;
         crate::admission::initialization::initialize_fixture(&service, &session);
         let observation = ConnectionObservation {
             provider: ProviderKind::Codex,
@@ -49,7 +48,7 @@ impl Fixture {
             .update_connection(
                 &ConnectionCommand {
                     command_id: "fixture-connect".into(),
-                    expected_revision: 0,
+                    expected_revision: service.connections().unwrap().revision,
                     actor: Actor::User,
                     operation: ConnectionOperation::Connect {
                         provider: observation.provider,
@@ -69,7 +68,24 @@ impl Fixture {
             runtime_version: connection.version.clone(),
             configuration_digest: "b".repeat(64),
         };
-        let project_id = Uuid::new_v4();
+        let cwd = root.join("workspace");
+        std::fs::create_dir(&cwd).unwrap();
+        let project_id = service
+            .execute(crate::Command {
+                command_id: "qualification-project".into(),
+                expected_revision: service.snapshot().unwrap().revision,
+                actor: Actor::User,
+                operation: crate::Operation::CreateProject {
+                    name: "Qualification fixture".into(),
+                    root_path: cwd.to_string_lossy().into(),
+                },
+            })
+            .unwrap()
+            .project
+            .unwrap()
+            .id
+            .parse()
+            .unwrap();
         let profile_id = Uuid::new_v4();
         AdmissionService::new(&service.store)
             .update_setting(
@@ -87,8 +103,6 @@ impl Fixture {
                 }),
             )
             .unwrap();
-        let cwd = root.join("workspace");
-        std::fs::create_dir(&cwd).unwrap();
         let program = root.join("synthetic-runtime");
         let helper_path = root.join("synthetic-helper");
         for path in [&program, &helper_path] {
@@ -141,6 +155,7 @@ impl Fixture {
         };
         Self {
             directory,
+            _application_lock: application_lock,
             service,
             session,
             target,
@@ -163,6 +178,32 @@ impl Fixture {
             .qualification()
             .record_measurement(&self.session, &self.observe())
             .unwrap()
+    }
+}
+
+pub(super) fn warm_readiness_inputs(store: &Store) {
+    let gate = store.dispatch_guard().unwrap();
+    for selection in [
+        codeswitch_storage::NativeNamespaceSelection::ProviderConnections,
+        codeswitch_storage::NativeNamespaceSelection::Admission,
+    ] {
+        let mut owner = store
+            .prepare_native_namespace_current_with_dispatch(&gate, selection)
+            .unwrap()
+            .unwrap();
+        for _ in 0..4096 {
+            if owner.progress().complete {
+                break;
+            }
+            store
+                .advance_native_namespace_current_with_dispatch(&gate, &mut owner)
+                .unwrap();
+        }
+        assert!(owner.progress().complete);
+        assert!(store
+            .read_native_namespace_current_with_dispatch(&gate, selection)
+            .unwrap()
+            .is_some());
     }
 }
 
@@ -351,7 +392,7 @@ fn restart_preserves_evidence_but_never_reconstructs_registration_or_measurement
         .qualification()
         .record_measurement(&f.session, &observation)
         .unwrap();
-    let path = f.directory.path().join("qualification.db");
+    let path = f.directory.path().join("projects.db");
     let store = Store::open(path, &KEY).unwrap();
     let revision = ExecutionAuthority::new(&store).snapshot().unwrap().revision;
     let session = ExecutionAuthority::new(&store)
@@ -374,6 +415,13 @@ fn restart_preserves_evidence_but_never_reconstructs_registration_or_measurement
         value(&reopened.record).unwrap()
     );
     assert!(!reopened.execution_eligible);
+    assert!(reopened
+        .issues
+        .contains(&QualificationIssue::ProviderInspectionUnavailable));
+    assert!(reopened
+        .issues
+        .contains(&QualificationIssue::AdmissionInspectionUnavailable));
+    warm_readiness_inputs(&store);
     assert!(AdmissionService::new(&store)
         .snapshot()
         .unwrap()
@@ -410,7 +458,7 @@ fn runtime_helper_scope_account_and_policy_changes_invalidate_readiness() {
                     .update_connection(
                         &ConnectionCommand {
                             command_id: "disconnect".into(),
-                            expected_revision: 1,
+                            expected_revision: f.service.connections().unwrap().revision,
                             actor: Actor::User,
                             operation: ConnectionOperation::Disconnect {
                                 provider: ProviderKind::Codex,
@@ -426,7 +474,10 @@ fn runtime_helper_scope_account_and_policy_changes_invalidate_readiness() {
                     .update_setting(
                         &f.session,
                         "policy-change",
-                        1,
+                        AdmissionService::new(&f.service.store)
+                            .snapshot()
+                            .unwrap()
+                            .revision,
                         &Actor::User,
                         AdmissionSetting::SetProjectPolicy(ProjectAdmissionPolicy {
                             project_id: f.target.project_id,
@@ -517,6 +568,96 @@ fn original_command_receipts_reject_projection_substitution_even_with_recomputed
 }
 
 #[test]
+fn stale_second_store_recovers_only_original_measurement_and_refuses_fresh_measurement() {
+    let f = Fixture::new();
+    let observation = f.observe();
+    let mut fresh_target = f.target.clone();
+    fresh_target.id = Uuid::new_v4();
+    let fresh = f
+        .service
+        .qualification()
+        .measure_launch(
+            &f.session,
+            "separate-native-measurement",
+            &fresh_target,
+            &f.launch,
+        )
+        .unwrap();
+    let cold = Store::open(f.directory.path().join("projects.db"), &KEY).unwrap();
+    warm_readiness_inputs(&cold);
+    let saved = f
+        .service
+        .qualification()
+        .record_measurement(&f.session, &observation)
+        .unwrap();
+    let db = rusqlite::Connection::open(f.directory.path().join("projects.db")).unwrap();
+    db.pragma_update(None, "key", format!("x'{}'", "95".repeat(32)))
+        .unwrap();
+    let count = || {
+        db.query_row("SELECT count(*) FROM commands", [], |row| {
+            row.get::<_, u64>(0)
+        })
+        .unwrap()
+    };
+    let before = count();
+    let recovered = QualificationService::new(&cold)
+        .record_measurement(&f.session, &observation)
+        .unwrap();
+    assert_eq!(
+        value(&recovered.record).unwrap(),
+        value(&saved.record).unwrap()
+    );
+    assert_eq!(
+        value(&recovered.sources).unwrap(),
+        value(&saved.sources).unwrap()
+    );
+    assert!(recovered
+        .issues
+        .contains(&QualificationIssue::ProviderInspectionUnavailable));
+    assert!(recovered
+        .issues
+        .contains(&QualificationIssue::AdmissionInspectionUnavailable));
+    assert!(!recovered.execution_eligible);
+    assert!(QualificationService::new(&cold)
+        .record_measurement(&f.session, &fresh)
+        .is_err());
+    assert!(QualificationService::new(&cold)
+        .enroll_worker(
+            &f.session,
+            f.target.id,
+            "stale-no-enrollment",
+            2,
+            f.launch.clone(),
+            AcknowledgmentCapability::Unavailable,
+        )
+        .is_err());
+    assert_eq!(count(), before);
+    assert!(cold
+        .read_native_qualification_original(
+            f.target.project_id,
+            fresh_target.id,
+            "separate-native-measurement",
+            1
+        )
+        .unwrap()
+        .is_none());
+    // Current source unavailability does not conceal damaged original evidence.
+    db.pragma_update(None, "foreign_keys", false).unwrap();
+    assert_eq!(
+        db.execute(
+            "DELETE FROM events WHERE event_id=?1",
+            [&saved.sources[0].event_id]
+        )
+        .unwrap(),
+        1
+    );
+    assert!(QualificationService::new(&cold)
+        .inspect(&f.session, f.target.id)
+        .is_err());
+    assert_eq!(count(), before);
+}
+
+#[test]
 fn immutable_measurement_identity_rejects_changed_target_under_the_same_id() {
     let f = Fixture::new();
     let original = f.observe();
@@ -538,15 +679,24 @@ fn immutable_measurement_identity_rejects_changed_target_under_the_same_id() {
 fn concurrent_exact_measurement_commits_one_authenticated_record() {
     let f = Fixture::new();
     let observation = Arc::new(f.observe());
-    let path = f.directory.path().join("qualification.db");
+    let path = f.directory.path().join("projects.db");
+    // Both actual Store allocations establish their current source cuts
+    // before racing. The losing cut may become stale; original receipt
+    // recovery must still return the one authenticated measurement.
+    let stores: Vec<_> = (0..2)
+        .map(|_| {
+            let store = Store::open(&path, &KEY).unwrap();
+            warm_readiness_inputs(&store);
+            store
+        })
+        .collect();
     std::thread::scope(|scope| {
-        let handles: Vec<_> = (0..2)
-            .map(|_| {
+        let handles: Vec<_> = stores
+            .into_iter()
+            .map(|store| {
                 let observation = Arc::clone(&observation);
                 let session = f.session.clone();
-                let path = path.clone();
                 scope.spawn(move || {
-                    let store = Store::open(path, &KEY).unwrap();
                     QualificationService::new(&store)
                         .record_measurement(&session, &observation)
                         .unwrap()
@@ -720,7 +870,7 @@ fn actual_measurement_and_revocation_are_project_owned_and_close_cold_source_cov
         .sources
         .iter()
         .all(|source| source.project_ownership_authenticated));
-    let cold = Store::open(f.directory.path().join("qualification.db"), &KEY).unwrap();
+    let cold = Store::open(f.directory.path().join("projects.db"), &KEY).unwrap();
     let gate = cold.dispatch_guard().unwrap();
     let mut run = cold
         .prepare_native_namespace_current_with_dispatch(
@@ -898,7 +1048,7 @@ fn original_qualification_inspection_stop_and_replaced_store_cannot_finish() {
         )
         .unwrap();
     collect_current(&f, &mut original);
-    let replacement = Store::open(f.directory.path().join("qualification.db"), &KEY).unwrap();
+    let replacement = Store::open(f.directory.path().join("projects.db"), &KEY).unwrap();
     assert!(QualificationService::new(&replacement)
         .finish_current_inspection(&f.session, &mut original)
         .is_err());
