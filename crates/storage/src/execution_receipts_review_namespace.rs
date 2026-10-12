@@ -21,6 +21,7 @@ pub(crate) struct Scan {
     rows: u64,
     namespace_writes: u64,
     control_seen: bool,
+    scheduler_seen: bool,
     chain: String,
 }
 impl Scan {
@@ -55,6 +56,7 @@ impl Scan {
             rows: 0,
             namespace_writes: 0,
             control_seen: false,
+            scheduler_seen: false,
             chain,
         })
     }
@@ -66,6 +68,9 @@ impl Scan {
     }
     pub(crate) fn control_seen(&self) -> bool {
         self.control_seen
+    }
+    pub(crate) fn scheduler_seen(&self) -> bool {
+        self.scheduler_seen
     }
     pub(crate) fn namespace_writes(&self) -> u64 {
         self.namespace_writes
@@ -98,6 +103,7 @@ impl Scan {
             for write in footprint.writes {
                 if write.key.starts_with("learning.review.") {
                     self.control_seen |= write.key == "learning.review.namespace.v1";
+                    self.scheduler_seen |= write.key == "learning.review.scheduler.v1";
                     if !known_key(&write.key) {
                         return Err(Error::RequestClaimArchiveUnavailable);
                     }

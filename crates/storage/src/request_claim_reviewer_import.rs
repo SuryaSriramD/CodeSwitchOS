@@ -3,6 +3,10 @@
 use super::*;
 use crate::commit_engine::execution_receipts::original_companion;
 const NAMESPACE: &str = "learning.review.namespace.v1";
+pub(in crate::request_claims) const SCHEDULER: &str = "learning.review.scheduler.v1";
+fn initial_scheduler(original: Uuid) -> Value {
+    serde_json::json!({"format":1,"revision":1,"genesis":original,"clockHighWaterMs":0,"active":null})
+}
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Record {
@@ -18,6 +22,8 @@ struct Record {
     imported_identities: u64,
     complete: bool,
     root_revision: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    scheduler_origin: Option<Uuid>,
 }
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -51,6 +57,7 @@ fn validate(record: &Record) -> Result<()> {
         || record.command.is_nil()
         || record.epoch.is_nil()
         || !valid_hash(&record.coverage_digest)
+        || record.scheduler_origin.is_some_and(|id| id.is_nil())
         || record.root_revision < 2
         || record.after_original > record.original_records
         || record.imported_identities > record.after_original
@@ -116,6 +123,20 @@ fn read(c: &Connection, key: &[u8; 32], budget: &mut Budget) -> Result<Option<Re
     )?;
     if serde_json::from_str::<RootCommit>(&root_json)?.body.version != 2 {
         return Err(Error::IntegrityFailed);
+    }
+    if let Some(original) = record.scheduler_origin {
+        original_companion::authenticate(
+            c,
+            key,
+            NAMESPACE,
+            &original.to_string(),
+            SCHEDULER,
+            &Projection {
+                revision: 1,
+                value: initial_scheduler(original),
+            },
+            &mut |n| budget.charge(n),
+        )?;
     }
     Ok(Some(record))
 }
@@ -333,6 +354,24 @@ impl Store {
         let command = Uuid::new_v4();
         let claim = prepare_root(&tx, &self.key, current, leaf.as_ref(), command, &mut budget)?;
         let before = prior.as_ref().map_or(0, |r| r.revision);
+        let mut updates = vec![];
+        let scheduler_origin =
+            if let Some(original) = prior.as_ref().and_then(|r| r.scheduler_origin) {
+                Some(original)
+            } else {
+                // This retained native cut covers every protected namespace write
+                // and every physical survivor. Missing public heads alone cannot
+                // establish scheduler absence or replace an old global owner.
+                if run.scan.scheduler_seen() {
+                    return Err(Error::RequestClaimArchiveUnavailable);
+                }
+                updates.push(ProjectionUpdate {
+                    key: SCHEDULER.into(),
+                    expected_revision: 0,
+                    value: initial_scheduler(command),
+                });
+                Some(command)
+            };
         let record = Record {
             format: 1,
             revision: before.checked_add(1).ok_or(Error::InvalidInput)?,
@@ -346,6 +385,7 @@ impl Store {
             imported_identities: state.imported,
             complete: state.originals.complete()?,
             root_revision: claim.inner.root.body.revision,
+            scheduler_origin,
         };
         validate(&record)?;
         let value = serde_json::to_value(&record)?;
@@ -360,7 +400,10 @@ impl Store {
         let inventory = CommitInventory {
             primary: application.clone(),
             command: application.clone(),
-            companions: Default::default(),
+            companions: updates
+                .iter()
+                .map(|u| (u.key.clone(), application.clone()))
+                .collect(),
             events: vec![application],
         };
         let command_text = command.to_string();
@@ -370,7 +413,7 @@ impl Store {
             &command_text,
             &value,
             &events,
-            &[],
+            &updates,
             &[],
             Some(&inventory),
             claim.additional_commit_bytes()?,
