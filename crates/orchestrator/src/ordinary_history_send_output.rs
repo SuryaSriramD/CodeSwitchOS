@@ -16,6 +16,10 @@ pub(super) struct RetainedOutput {
     bytes: usize,
 }
 impl NativeOrdinaryOutputBatch {
+    pub(crate) fn is_same_batch(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.retained, &other.retained)
+    }
+
     pub fn original(&self) -> &RequestIdentity {
         &self.retained.original
     }
@@ -30,6 +34,38 @@ impl NativeOrdinaryOutputBatch {
     }
 }
 impl CoordinatorService {
+    /// Read-only observations of three original receipts. This does not prove
+    /// they represent one parsed child. It proves persistence and bookkeeping only; it does not cover framing,
+    /// acknowledge this raw batch, authorize another poll, or release a writer.
+    #[allow(clippy::too_many_arguments)]
+    pub fn observe_ordinary_history_output_receipts(
+        &self,
+        session: &CoreSession,
+        owner: &NativeOrdinarySend,
+        batch: &NativeOrdinaryOutputBatch,
+        prepared: &crate::ordinary_history::PreparedOrdinaryHistoryUpdate,
+        evidence: &crate::chat_evidence::AppendChatEvidence,
+        observation: &NativeOrdinarySendObservation,
+    ) -> Result<()> {
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        self.validate_send_owner(&gate, session, owner)?;
+        self.authenticate_send_journal(&gate, owner)?;
+        self.validate_ordinary_output_batch(owner, batch)?;
+        let original = owner.identity();
+        ensure(
+            evidence.identity.project_id == original.project_id
+                && evidence.identity.conversation_id == original.conversation_id
+                && evidence.identity.turn_id == original.turn_id
+                && evidence.identity.originating_request_id == original.request_id
+                && evidence.identity.run_id == owner.run.as_ref().map(|run| run.run_id),
+        )?;
+        self.authenticate_ordinary_history_update_with_dispatch(
+            &gate, session, original, prepared,
+        )?;
+        observation.authenticate_output_completion(owner, batch)?;
+        self.authenticate_chat_evidence_delivery_with_dispatch(&gate, session, evidence)
+    }
+
     /// First capture consumes only the existing original runtime's output.
     /// Repeated capture authenticates the original Send and returns the same
     /// retained allocation. No pending body is reconstructed from saved IDs.

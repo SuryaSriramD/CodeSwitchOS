@@ -258,6 +258,36 @@ fn same_source(a: &OrdinaryHistoryUpdateSource, b: &OrdinaryHistoryUpdateSource)
         }
 }
 impl CoordinatorService {
+    /// Read only: prove the exact already-committed original child. This cannot
+    /// stage content, publish a missing receipt, or settle any execution owner.
+    pub(crate) fn authenticate_ordinary_history_update_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        session: &CoreSession,
+        original: &codeswitch_storage::ordinary_archive::RequestIdentity,
+        prepared: &PreparedOrdinaryHistoryUpdate,
+    ) -> Result<()> {
+        ensure(
+            std::ptr::eq(self, prepared.service.as_ref())
+                && prepared.core == (session.instance(), session.generation())
+                && &prepared.source.original.identity == original,
+        )?;
+        self.ordinary_history_scope(session, &[original.project_id])?;
+        let receipt = self
+            .store
+            .read_archive_update_receipt(
+                gate,
+                prepared.publication,
+                original.request_id,
+                original.project_id,
+                &prepared.content.changes,
+                &prepared.guards,
+            )
+            .map_err(persist)?
+            .ok_or_else(|| invalid("Original child publication is not committed."))?;
+        ensure(receipt.publication_id == prepared.publication)
+    }
+
     fn ordinary_update_source(
         &self,
         gate: &DispatchGuard<'_>,
