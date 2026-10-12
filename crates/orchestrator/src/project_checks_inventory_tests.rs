@@ -710,7 +710,7 @@ fn wrong_original_event_project_cannot_be_retried_or_used_as_new_catalog_source(
 }
 
 #[test]
-fn original_coordinator_project_receipt_supports_new_check_mapping_without_project_backfill() {
+fn fresh_coordinator_project_receipt_keeps_its_ownership_after_new_check_mapping() {
     let dir = tempfile::tempdir().unwrap();
     let service =
         CoordinatorService::new(Store::open(dir.path().join("checks.db"), &[83; 32]).unwrap());
@@ -746,7 +746,7 @@ fn original_coordinator_project_receipt_supports_new_check_mapping_without_proje
         .iter()
         .find(|r| r.kind == InventoryRecordKind::Command && r.id == command.command_id)
         .unwrap();
-    assert_eq!(row.disposition, InventoryDisposition::Unmapped);
+    assert_eq!(row.disposition, InventoryDisposition::ProjectExclusive);
     assert_eq!(
         f.service
             .store
