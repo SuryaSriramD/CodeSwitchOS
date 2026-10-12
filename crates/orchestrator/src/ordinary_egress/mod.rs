@@ -69,10 +69,7 @@ impl NativeGuardedLaunch {
     /// credential or granting activation. Opaque gates reserve their complete
     /// bounded lifetime allowance, including buffers not allocated until use.
     pub fn retained_bytes(&self) -> Result<usize> {
-        let network = match &self.network {
-            GuardedNetwork::Responses(gate) => gate.retained_bytes(),
-            GuardedNetwork::Opaque(_) => MAX_TOTAL_BYTES,
-        };
+        let network = self.network_bytes();
         self.factory
             .retained_bytes()
             .checked_add(network)
@@ -91,9 +88,11 @@ impl NativeGuardedLaunch {
         }
     }
     pub(crate) fn network_bytes(&self) -> usize {
+        // The startup's network-specific ceiling uses the same complete lifetime
+        // reservation as retained custody, including not-yet-allocated buffers.
         match &self.network {
             GuardedNetwork::Responses(gate) => gate.retained_bytes(),
-            GuardedNetwork::Opaque(_) => 0,
+            GuardedNetwork::Opaque(_) => MAX_TOTAL_BYTES,
         }
     }
     pub(crate) fn revoke_network(&mut self) {
