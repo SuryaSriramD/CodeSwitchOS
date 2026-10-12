@@ -190,8 +190,31 @@ fn actual_tls_join_never_blocks_status_stop_or_original_slot() {
             }))))
         });
     }));
-    task.start(Stage::Prepare, None).unwrap();
-    entered.recv_timeout(Duration::from_secs(5)).unwrap();
+    // The real grant preview started by retained() can briefly own the activity
+    // ledger. A refused start before attempted is set has not launched this
+    // original; keep its admission and TLS entry within the same five seconds.
+    let entry_deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        match task.start(Stage::Prepare, None) {
+            Ok(()) => break,
+            Err(_) => {
+                let workers = task.workers.lock().unwrap();
+                assert!(!workers.prepare.attempted);
+                assert!(workers.prepare.handle.is_none());
+                assert!(workers.prepare.observer.is_none());
+                assert!(!task.control.stopped());
+                drop(workers);
+                assert!(
+                    Instant::now() < entry_deadline,
+                    "original start stayed unavailable"
+                );
+                std::thread::sleep(Duration::from_millis(2));
+            }
+        }
+    }
+    entered
+        .recv_timeout(entry_deadline.saturating_duration_since(Instant::now()))
+        .unwrap();
     let controller = Arc::clone(&activity);
     let original = task.original;
     let (sent, received) = std::sync::mpsc::sync_channel(1);
