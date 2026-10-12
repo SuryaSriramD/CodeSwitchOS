@@ -74,12 +74,16 @@ pub(crate) mod external_publication;
 #[path = "native_activity_github_publication_workflow.rs"]
 pub(crate) mod github_publication_workflow;
 
+#[path = "native_activity_github_issue_task.rs"]
+pub(crate) mod github_issue_task;
+
 const LIMIT: usize = 4096;
 const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
 type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Family {
+    GithubIssueTask,
     ExternalPublication,
     ExternalHistory,
     ExternalBroker,
@@ -139,6 +143,7 @@ pub(crate) struct Entry {
 }
 
 struct Inner {
+    github_issue_tasks: BTreeMap<Uuid, Arc<github_issue_task::Task>>,
     external_publication_tasks: BTreeMap<Uuid, Arc<external_publication::Task>>,
     external_publication_retired: std::collections::VecDeque<external_publication::View>,
     external_history_tasks: BTreeMap<Uuid, Arc<external_history::Task>>,
@@ -178,6 +183,7 @@ struct Inner {
 /// Created once by native app setup, before startup and independent auth brokers.
 /// This is not a global path map and has no serialized or restart constructor.
 pub(crate) struct NativeActivity {
+    github_issue_controls: Mutex<BTreeMap<Uuid, codeswitch_workspace::VolumeCancellation>>,
     external_publication_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     external_history_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     external_broker_controls:
@@ -229,6 +235,7 @@ pub(crate) struct Observation {
 impl NativeActivity {
     pub(crate) fn new() -> Arc<Self> {
         Arc::new(Self {
+            github_issue_controls: Mutex::new(BTreeMap::new()),
             external_publication_controls: Mutex::new(BTreeMap::new()),
             external_history_controls: Mutex::new(BTreeMap::new()),
             external_broker_controls: Mutex::new(BTreeMap::new()),
@@ -238,6 +245,7 @@ impl NativeActivity {
             external_credential_controls: Mutex::new(BTreeMap::new()),
             github_publication_credential_controls: Mutex::new(BTreeMap::new()),
             inner: Mutex::new(Inner {
+                github_issue_tasks: BTreeMap::new(),
                 external_publication_tasks: BTreeMap::new(),
                 external_publication_retired: std::collections::VecDeque::new(),
                 external_history_tasks: BTreeMap::new(),
