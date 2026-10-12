@@ -1,0 +1,106 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.69s
+Private runner staged: 816ceca733ae86f957498c11f3a80fc00f0c908bffa81bc42169c0cf8224b5bb
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0659]: `KEY` is ambiguous
+    --> crates/orchestrator/src/conversation_admission_tests.rs:1843:49
+     |
+1843 |             .projection_revision_with_ownership(KEY)
+     |                                                 ^^^ ambiguous name
+     |
+     = note: ambiguous because of multiple glob imports of a name in the same module
+note: `KEY` could refer to the constant imported here
+    --> crates/orchestrator/src/conversation_admission_tests.rs:4:5
+     |
+   4 | use super::*;
+     |     ^^^^^^^^
+     = help: consider adding an explicit import of `KEY` to disambiguate
+note: `KEY` could also refer to the constant imported here
+    --> crates/orchestrator/src/conversation_admission_tests.rs:6:5
+     |
+   6 |     connections::*,
+     |     ^^^^^^^^^^^^^^
+     = help: consider adding an explicit import of `KEY` to disambiguate
+
+error[E0659]: `KEY` is ambiguous
+    --> crates/orchestrator/src/conversation_admission_tests.rs:1852:43
+     |
+1852 |         .authenticated_command_projection(KEY, &f.request.command_id)
+     |                                           ^^^ ambiguous name
+     |
+     = note: ambiguous because of multiple glob imports of a name in the same module
+note: `KEY` could refer to the constant imported here
+    --> crates/orchestrator/src/conversation_admission_tests.rs:4:5
+     |
+   4 | use super::*;
+     |     ^^^^^^^^
+     = help: consider adding an explicit import of `KEY` to disambiguate
+note: `KEY` could also refer to the constant imported here
+    --> crates/orchestrator/src/conversation_admission_tests.rs:6:5
+     |
+   6 |     connections::*,
+     |     ^^^^^^^^^^^^^^
+     = help: consider adding an explicit import of `KEY` to disambiguate
+
+error[E0659]: `KEY` is ambiguous
+    --> crates/orchestrator/src/conversation_admission_tests.rs:1859:38
+     |
+1859 |             .read_admission_original(KEY, &f.request.command_id)
+     |                                      ^^^ ambiguous name
+     |
+     = note: ambiguous because of multiple glob imports of a name in the same module
+note: `KEY` could refer to the constant imported here
+    --> crates/orchestrator/src/conversation_admission_tests.rs:4:5
+     |
+   4 | use super::*;
+     |     ^^^^^^^^
+     = help: consider adding an explicit import of `KEY` to disambiguate
+note: `KEY` could also refer to the constant imported here
+    --> crates/orchestrator/src/conversation_admission_tests.rs:6:5
+     |
+   6 |     connections::*,
+     |     ^^^^^^^^^^^^^^
+     = help: consider adding an explicit import of `KEY` to disambiguate
+
+error[E0659]: `KEY` is ambiguous
+    --> crates/orchestrator/src/conversation_admission_tests.rs:1870:13
+     |
+1870 |             KEY,
+     |             ^^^ ambiguous name
+     |
+     = note: ambiguous because of multiple glob imports of a name in the same module
+note: `KEY` could refer to the constant imported here
+    --> crates/orchestrator/src/conversation_admission_tests.rs:4:5
+     |
+   4 | use super::*;
+     |     ^^^^^^^^
+     = help: consider adding an explicit import of `KEY` to disambiguate
+note: `KEY` could also refer to the constant imported here
+    --> crates/orchestrator/src/conversation_admission_tests.rs:6:5
+     |
+   6 |     connections::*,
+     |     ^^^^^^^^^^^^^^
+     = help: consider adding an explicit import of `KEY` to disambiguate
+
+For more information about this error, try `rustc --explain E0659`.
+error: could not compile `codeswitch-orchestrator` (lib test) due to 4 previous errors

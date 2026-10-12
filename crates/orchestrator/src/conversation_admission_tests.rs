@@ -2,6 +2,7 @@
 #[path = "ordinary_egress/admission_tests.rs"]
 mod egress_tests;
 use super::*;
+use crate::admission::KEY;
 use crate::{
     connections::*,
     project_activity::{ProjectRunInput, RunOutcome},

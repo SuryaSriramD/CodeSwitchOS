@@ -6,6 +6,8 @@ Updated: 12 October 2026
 
 ## Current completion baseline
 
+Native attempt **110** passed formatting and production compilation on unchanged exact `612a78a`; test compilation then found four ambiguous admission-key imports in a new ownership fixture. The correction explicitly selects the admission key, preserving every assertion. Full workspace tests and Rust 1.88 checks remain **not run** for this attempt. [Exact failure](docs/verification/product-completion-20261008/integrated-native-attempt110/result.json).
+
 Native attempt **109** passed formatting on unchanged exact `e532c33`, then strict Clippy rejected the enlarged learning cancellation result enum. The correction boxes that variant without changing serialized results or cancellation behavior. Full workspace tests and Rust 1.88 checks remain **not run** for this attempt. [Exact failure](docs/verification/product-completion-20261008/integrated-native-attempt109/result.json).
 
 Native attempt **108** passed formatting on unchanged exact `5e8aa98`, then stopped at a publication-history storage API mismatch during strict Clippy compilation. Full workspace tests and Rust 1.88 checks were **not run**. The correction keeps exact-command lookup and private original-recipe validation and adds wrong-original/no-write coverage. [Exact failure](docs/verification/product-completion-20261008/integrated-native-attempt108/result.json).
