@@ -358,7 +358,6 @@ pub(super) fn read(
         || record.guards.windows(2).any(|g| g[0].key >= g[1].key)
         || record.preview.content_digest != content_digest(&record.preview)?
         || proof.result.revision != 1
-        || proof.command_id != command(original, 1)
         || proof.ownership != inventory(project).primary.ownership
     {
         return Err(unavailable());

@@ -114,6 +114,8 @@ fn durable_local_preview_has_exact_issue_and_native_commit_and_cold_read_never_r
     assert_eq!(f.count(), before);
     let gate = f.service.store.dispatch_guard().unwrap();
     assert!(read(&f.service, &gate, Uuid::new_v4(), original).is_err());
+    assert!(read(&f.service, &gate, f.selection.project, Uuid::new_v4()).is_err());
+    assert_eq!(f.count(), before);
 }
 #[test]
 fn stop_dirty_source_and_error_issue_results_never_write_preview() {
