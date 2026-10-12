@@ -1,0 +1,15 @@
+{
+  "sourceSha256": "c81722d3264eb7aad3884bac32f32035ac108ac073afaff92bae81e2d2a53171",
+  "fixedStages": [
+    122041,
+    122041,
+    0
+  ],
+  "modes": [
+    0,
+    1,
+    2
+  ],
+  "status": "failed",
+  "scope": "connected audit peer and malformed mode now pass, occupied-bind check fails"
+}

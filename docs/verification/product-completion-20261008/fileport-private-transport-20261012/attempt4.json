@@ -1,0 +1,15 @@
+{
+  "sourceSha256": "880b34ec454e4bb5c553333f7275d13f5d079bca60428a4789f0be7f84929ed4",
+  "fixedStages": [
+    193041,
+    193041,
+    0
+  ],
+  "modes": [
+    0,
+    1,
+    2
+  ],
+  "status": "failed",
+  "scope": "occupied loopback bind with reuse succeeds; original failure93 plus group cleanup EPERM/original reap41"
+}

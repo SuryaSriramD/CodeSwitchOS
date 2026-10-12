@@ -1,0 +1,15 @@
+{
+  "sourceSha256": "6bb3a0b597f0f5e2d16b27288a29fcf054914eaf6bc318a9da9a2bf0839226c3",
+  "fixedStages": [
+    174041,
+    174041,
+    174041
+  ],
+  "modes": [
+    0,
+    1,
+    2
+  ],
+  "status": "failed",
+  "scope": "private fixed-stage peer diagnostic"
+}

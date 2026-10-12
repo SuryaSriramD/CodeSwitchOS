@@ -107,11 +107,46 @@ mod tests {
             103 => "private subset RPC method was unavailable",
             104 => "private subset RPC was unsupported",
             105 => "private subset RPC refused kernel access",
+            106 => "private peer-token observation rejected its argument",
+            107 => "private peer-token option is unavailable",
+            108 => "private peer-token observation was denied",
+            109 => "private peer-token observation failed",
+            110 => "private peer-token length differs",
+            111 => "private peer-token PID is not the original unreaped child",
+            112 => "private peer-token effective user differs",
+            113 => "private peer disconnected before audit observation",
+            114 => "private peer-token operation is unsupported",
+            115 => "private peer-token access was denied",
+            116 => "private fixture directory creation failed",
+            117 => "private fixture directory or Unix listener setup failed",
+            118 => "private original socket entry cleanup failed",
+            119 => "private original directory cleanup failed",
+            120 => "occupied wildcard control with reuse disabled: bind unexpectedly succeeded",
+            121 => "occupied wildcard control with reuse disabled: bind was denied with EPERM",
+            122 => "occupied wildcard control with reuse disabled: bind/configuration failed with another result",
+            123 => "occupied loopback control with reuse disabled: bind unexpectedly succeeded",
+            124 => "occupied loopback control with reuse disabled: bind was denied with EPERM",
+            125 => "occupied loopback control with reuse disabled: bind/configuration failed with another result",
+            126 => "occupied assigned IPv4 control with reuse disabled: bind unexpectedly succeeded",
+            127 => "occupied assigned IPv4 control with reuse disabled: bind was denied with EPERM",
+            128 => "occupied assigned IPv4 control with reuse disabled: bind/configuration failed with another result",
+            129 => "occupied wildcard control with reuse enabled: bind unexpectedly succeeded",
+            130 => "occupied wildcard control with reuse enabled: bind was denied with EPERM",
+            131 => "occupied wildcard control with reuse enabled: bind/configuration failed with another result",
+            132 => "occupied loopback control with reuse enabled: bind unexpectedly succeeded",
+            133 => "occupied loopback control with reuse enabled: bind was denied with EPERM",
+            134 => "occupied loopback control with reuse enabled: bind/configuration failed with another result",
+            135 => "occupied assigned IPv4 control with reuse enabled: bind unexpectedly succeeded",
+            136 => "occupied assigned IPv4 control with reuse enabled: bind was denied with EPERM",
+            137 => "occupied assigned IPv4 control with reuse enabled: bind/configuration failed with another result",
+            138 => "private Unix connection deadline exceeded",
+            139 => "private original accepted socket setup failed",
+            140 => "private original descriptor frame shape or EOF differs",
             _ => "other fixed probe stage",
         }
     }
     fn diagnostic(result: i32) -> String {
-        if !(100000..206000).contains(&result) {
+        if !(100000..241000).contains(&result) {
             return stage_name(result).into();
         }
         let encoded = result - 100000;
@@ -215,6 +250,21 @@ mod tests {
             assert!(value.ends_with("group signal denied (EPERM); original reaped"));
         }
         assert!(diagnostic(116041).starts_with("private bootstrap subset creation failed;"));
+    }
+
+    #[test]
+    fn private_transport_diagnostics_preserve_real_bind_failures_and_legacy_meanings() {
+        assert_eq!(diagnostic(232041), "occupied loopback control with reuse enabled: bind unexpectedly succeeded; cleanup: retained original observed; group signal denied (EPERM); original reaped");
+        assert_eq!(
+            diagnostic(111),
+            "private peer-token PID is not the original unreaped child"
+        );
+        assert_eq!(
+            diagnostic(140),
+            "private original descriptor frame shape or EOF differs"
+        );
+        assert!(diagnostic(193041).contains("child registration syscall failed"));
+        assert!(diagnostic(204041).contains("private subset RPC was unsupported"));
     }
 
     #[test]

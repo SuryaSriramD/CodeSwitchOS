@@ -1,0 +1,17 @@
+{
+  "sourceSha256": "ad4999901db2821fec2e2e8352cd0a996062404f10e51034403e139051df558c",
+  "fixedStages": [
+    143041,
+    143041,
+    143041
+  ],
+  "modes": [
+    0,
+    1,
+    2
+  ],
+  "status": "failed",
+  "scope": "private transport replacement diagnostic, not qualification",
+  "host": "macOS-27.0.1-arm64-arm-64bit",
+  "recordedAt": "2026-10-12T12:17:41.407481+00:00"
+}

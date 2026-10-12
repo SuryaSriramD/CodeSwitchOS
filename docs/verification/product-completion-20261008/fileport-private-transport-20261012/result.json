@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-10-12T12:29:25.969230+00:00",
+  "rootRevision": "faeead6",
+  "sourceFrozenRunUnaffected": "integrated-native-attempt107",
+  "host": "macOS-27.0.1-arm64-arm-64bit",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+  "scope": "Disposable local socket and same-owned-process fileport mechanism only. No provider/VM/credential/production qualification. All original assertions and deadlines retained.",
+  "attempts": [
+    {
+      "name": "initial-private-transport",
+      "stages": [
+        143041,
+        143041,
+        143041
+      ],
+      "status": "failed"
+    },
+    {
+      "name": "peer-token-diagnostic",
+      "stages": [
+        174041,
+        174041,
+        174041
+      ],
+      "status": "failed"
+    },
+    {
+      "name": "connected-peer-shutdown",
+      "stages": [
+        122041,
+        122041,
+        0
+      ],
+      "status": "failed"
+    },
+    {
+      "name": "exact-competing-bind-diagnostic",
+      "stages": [
+        193041,
+        193041,
+        0
+      ],
+      "status": "failed"
+    },
+    {
+      "name": "retained-normal-fd-control",
+      "stages": [
+        193041,
+        193041,
+        0
+      ],
+      "status": "failed"
+    },
+    {
+      "name": "versioned-final-diagnostics",
+      "stages": [
+        232041,
+        232041,
+        0
+      ],
+      "status": "failed"
+    }
+  ],
+  "finding": "Positive modes fail because the reuse-enabled loopback competitor successfully binds. The held-normal-FD control fails the same assertion. The malformed original transfer mode passes. Outer cleanup observes and reaps its original leader but group signal returns EPERM on positive-mode failures.",
+  "files": [
+    {
+      "path": "codeswitch-fileport-fixture-v2-attempt1.c",
+      "sha256": "ad4999901db2821fec2e2e8352cd0a996062404f10e51034403e139051df558c",
+      "bytes": 18964
+    },
+    {
+      "path": "codeswitch-fileport-fixture-v2-attempt2.c",
+      "sha256": "6bb3a0b597f0f5e2d16b27288a29fcf054914eaf6bc318a9da9a2bf0839226c3",
+      "bytes": 19105
+    },
+    {
+      "path": "codeswitch-fileport-fixture-v2-attempt3.c",
+      "sha256": "c81722d3264eb7aad3884bac32f32035ac108ac073afaff92bae81e2d2a53171",
+      "bytes": 19331
+    },
+    {
+      "path": "codeswitch-fileport-fixture-v2-attempt4.c",
+      "sha256": "880b34ec454e4bb5c553333f7275d13f5d079bca60428a4789f0be7f84929ed4",
+      "bytes": 19596
+    },
+    {
+      "path": "codeswitch-fileport-fixture-fd-control.c",
+      "sha256": "a581d2ea691c444c80f5060256c3f6644768ff09310632964850551dada976d4",
+      "bytes": 19676
+    },
+    {
+      "path": "codeswitch-fileport-fixture-reviewed.c",
+      "sha256": "98fe78579724f0b8918c80ae5176e15f4891875c4fcc4d07d364ab5aa127db60",
+      "bytes": 19723
+    },
+    {
+      "path": "codeswitch-fileport-probe-reviewed.c",
+      "sha256": "8c515049cdcb06dd5a507e76ba03691c6d30b9226a717dc05de7e8605e9b5f65",
+      "bytes": 5353
+    },
+    {
+      "path": "codeswitch-fileport-reviewed-launcher.c",
+      "sha256": "5b418b930fd6e32ddf9591dd29428cefa854b89ac6ddd0be72ab85d7049a4af6",
+      "bytes": 385
+    },
+    {
+      "path": "codeswitch-fileport-fd-control-launcher.c",
+      "sha256": "6b29d0b9420dda0140f7fc6ae57558350f90aea032b3fdf007c464ba1ad18c17",
+      "bytes": 387
+    }
+  ],
+  "binaries": [
+    {
+      "retainedPath": "/private/tmp/codeswitch-fileport-fixture-reviewed",
+      "sha256": "614533e45c51dc0986897a8ff823a216892d91c362e0ac8968fcc52f91776aed",
+      "bytes": 53512
+    },
+    {
+      "retainedPath": "/private/tmp/codeswitch-fileport-reviewed-launcher",
+      "sha256": "ab3f314535da84227817da01b32cebeb3dfc7d7dbe6f3858b92aa1773695f7e5",
+      "bytes": 34808
+    },
+    {
+      "retainedPath": "/private/tmp/codeswitch-fileport-fixture-fd-control",
+      "sha256": "b8d5018440f3b57989e274796cd1cd8dae9d63529e79dc368d1bb769e295a4c7",
+      "bytes": 53512
+    },
+    {
+      "retainedPath": "/private/tmp/codeswitch-fileport-fd-control-launcher",
+      "sha256": "981e71a55c46936e3c0a162cd8265dbab0734d37a65cacbf06d773be52caecee",
+      "bytes": 34808
+    }
+  ],
+  "qualified": false
+}

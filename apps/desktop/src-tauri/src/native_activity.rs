@@ -69,10 +69,10 @@ pub(crate) mod external_grant;
 #[path = "native_activity_external_history.rs"]
 pub(crate) mod external_history;
 
-#[path = "native_activity_learning_review.rs"]
-pub(crate) mod learning_review;
 #[path = "native_activity_external_publication.rs"]
 pub(crate) mod external_publication;
+#[path = "native_activity_learning_review.rs"]
+pub(crate) mod learning_review;
 
 const LIMIT: usize = 4096;
 const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";

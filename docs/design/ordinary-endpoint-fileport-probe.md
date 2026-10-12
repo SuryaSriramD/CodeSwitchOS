@@ -1,80 +1,72 @@
 # Disposable endpoint fileport evidence
 
-This macOS test-only source candidate studies fileport custody and capability.
-It does not qualify V3 confinement, register a helper purpose, create a production
-activation issuer, or change V1/V2 controls or their failed evidence.
+This macOS test-only fixture studies fileport custody and capability. It creates
+no production endpoint owner, helper purpose, runtime qualifier or writer grant.
+The positive mechanism remains **failed** on the measured host.
 
-## Preserved failure and corrected transport
+## Preserved failures and corrected private transport
 
-Native attempt80 selected the actual three probes. All failed fixed stage45:
-the required inline message size differed from the expected fixture message.
-That observation does not identify the unexpected sender. The prior harness
-replaced TASK_BOOTSTRAP_PORT while executing the Rust test binary; a system
-bootstrap service endpoint is not a private application message channel. These
-failures remain recorded. The replacement never enlarges the receive buffer,
-consumes unrelated messages, retries a too-large receive, or changes the inner
-three-second deadlines and exact shape/audit checks.
+Native attempt80 failed message-shape checks after an earlier fixture replaced
+the bootstrap port. Subsequent registered-port and private bootstrap-subset
+experiments also failed; the private subset API was unsupported on this host.
+Those original results and their fixed diagnostic meanings remain unchanged.
 
-The replacement is one fixed standalone C executable compiled into Cargo
-OUT_DIR with the already-locked SDK compiler edge. It is not a shipped resource,
-helper purpose or accepting-runtime artifact. Its SDK launcher uses normal
-bootstrap, CLOEXEC_DEFAULT, a new original process group, cleared environment
-and /dev/null standard streams. The synchronous Rust test owns this launcher
-until the exact original is reaped or ownership loss is reported. WNOWAIT keeps
-the original leader unreaped before negative group cleanup; ECHILD is sticky
-and forbids later numeric-PGID signals. An outer nine-second observation bound
-plus bounded three-second cleanup is additional to the unchanged inner bounds.
-Unknown exit or cleanup stays a failure.
+The replacement is a fixed standalone C executable compiled into Cargo OUT_DIR.
+Its launcher preserves normal bootstrap, clears the environment, uses
+CLOEXEC_DEFAULT and a new original process group, and retains the exact unreaped
+leader. It keeps the original nine-second outer deadline and three-second
+cleanup deadline. ECHILD forbids another numeric-PGID signal. Unexpected exit or
+cleanup remains failure. No unrelated process or system service is adopted.
 
-Only the standalone C process changes its registered-port table. It checks the
-fixed task-info result for one thread, snapshots all three slots, and refuses
-unless SERVICE_SLOT is empty. Existing slots are preserved. It temporarily
-registers its private receive endpoint, forks one direct C child, and restores
-the parent's original table. The child obtains its own local Mach names with
-mach_ports_lookup, clears only the temporary slot, restores its table, and then
-performs the socket fixture. No Rust/app registered table or special port is
-modified. Occupied slots, unexpected cardinality, registration/restoration
-failure or a threaded fixture refuse. This controlled child never execs again:
-the result is explicitly NOT official-runtime post-exec inheritance evidence.
+Only a private 0700 mkdtemp directory under /private/tmp and one AF_UNIX endpoint
+are created. The parent retains a no-follow directory descriptor. The spawned
+child connects with no inherited IPC descriptor. The parent requires the kernel
+LOCAL_PEERTOKEN effective user and PID to match the original unreaped child.
+The child sends exactly one 16-byte frame and one SCM_RIGHTS listener descriptor,
+then uses SHUT_WR for exact frame EOF while retaining the connected peer until
+it is reaped. Closing the channel immediately was observed to destroy the peer
+credential observation; its failed private diagnostic runs are retained.
 
-The inheritance contract is grounded in Apple's pinned
-[mach_ports_register documentation](https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/osfmk/man/mach_ports_register.html)
-and [task IPC implementation](https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/osfmk/kern/ipc_tt.c).
-The latter copies registered rights into a child independently of the bootstrap
-right; register replaces the task-wide table. The installed SDK mach_init.h
-reserves three runtime slots. Therefore the fixture does not treat these slots
-as a concurrent application namespace or infer safe use in the multithreaded
-Rust test host. Actual current-OS behavior remains for the central native run.
+The parent allows no second peer, retry of the send, expanded frame, extra
+right or extended deadline. It closes received descriptors on malformed input,
+converts the exact received listener to a fileport, and closes that descriptor
+before the existing lifetime assertions. Cleanup uses the retained original
+directory identity and exact socket entry. This proves no cross-process Mach
+fileport transfer or official-runtime post-exec inheritance.
 
-## Unchanged mechanism assertions
+## Mechanism assertions and actual outcome
 
-The direct C child alone creates a wildcard IPv4 listener with both reuse
-options false. It sends one bounded fixed message with a fileport. Its parent
-checks the exact shape, version and kernel audit sender against the original
-unreaped child, then reads exact socket identity through proc_pidfileportinfo.
-It kills and reaps that child and requires the held fileport to keep the same
-socket. Wildcard, loopback and an actual assigned nonloopback IPv4 address must
-refuse competing binds, with and without reuse. After dropping the fileport,
-each corresponding bind must succeed. Missing assigned interface, malformed
-observation, timeout or unexpected native outcome is a failure.
+The child alone creates a wildcard IPv4 listener with both reuse options false.
+The parent checks the original socket through proc_pidfileportinfo, kills and
+reaps its exact original child, and requires identical socket identity afterward.
+Wildcard, loopback and an actual assigned IPv4 competing bind must each refuse,
+with and without reuse. After the fileport is dropped, each bind must succeed.
+The capability mode additionally requires fileport_makefd to recover the same
+endpoint. The malformed mode requires rejection and descriptor cleanup. None of
+these assertions or deadlines is relaxed.
 
-The negative-design case converts the same fileport with fileport_makefd and
-checks its original bound endpoint. An ordinary send right is thus being tested
-as a usable socket capability, not presumed to be an inert lifetime token. The
-malformed-version case destroys the rejected received right. Kernel, socket
-and process identifiers stay private to C; Rust receives fixed stage codes.
-No DNS, provider request, credential read or host network change occurs.
+The corrected private fixture was compiled with -Wall -Wextra -Werror. Modes 0
+and 1 fail the reuse-enabled loopback bind: the competing bind succeeds. A
+separate control retaining a normal FD fails the same assertion. Thus these runs
+do not establish an exclusive wildcard reservation. The malformed mode passes.
+The positive-mode diagnostic is 232041: original failure132 and cleanup41
+(original leader observed/reaped, group signal EPERM). This never becomes a pass.
+The standalone probe still owns cleanup and no external PID is signalled.
+[Exact private sources, hashes and results](../verification/product-completion-20261008/fileport-private-transport-20261012/result.json).
 
-Exactly three real tests remain under
-`ordinary_runtime_owner::endpoint_fileport_probe::tests::`. The old inert child
-entry is removed. The launcher is linked by the existing provider build edge;
-its only Rust callers remain macOS cfg(test). The standalone executable may be
-built during macOS package compilation, but no production path or packaging
-registration references it. This candidate is source-only; central compilation
-and execution are pending.
+Apple's pinned XNU in_pcbbind implementation sets wildcard matching only when
+reuse options are absent; its conflict lookup then uses that selection. That
+published implementation is consistent with the measured same-user control,
+not a claim that a source revision identifies this shipping kernel.
+[Apple bind implementation](https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/bsd/netinet/in_pcb.c#L773-L1001).
 
-Production parent-only/simultaneous death, descendants, transferable usable
-capabilities, official runtime exec, and full route/configuration/account
-qualification remain unresolved by this fixture. Neither process exit, Stop
-metadata nor a passing mechanism probe establishes production containment or
-writer settlement.
+Fixed diagnostics106–140 describe only the new private transport and exact
+competing-bind failures; all earlier meanings are retained. Rust receives no
+socket, port or process identity. The three original native probes remain real
+asserting tests and require fresh assembled execution after integration.
+
+There is no DNS, provider request, credential read or host network change.
+Production parent/simultaneous death, descendants, transferable capabilities,
+actual provider/account/runtime qualification and writer settlement remain open.
+The stronger-isolation assessment remains conditional and needs its own
+provisioned guest and entitlement; this fixture enables none of it.
