@@ -1517,6 +1517,46 @@ impl ChatService {
             } else {
                 "Parallel agents are disabled for this conversation. Do not propose or start helper agents."
             };
+            // This read-only preparation belongs to the original retained turn
+            // worker. It never reconstructs a grant or issues a second request.
+            let learning_deadline = std::time::Instant::now() + Duration::from_secs(120);
+            let mut learning_current = self
+                .backend
+                .service
+                .prepare_learning_context_inspection(
+                    &self.backend.session,
+                    writer.working_copy.project_id,
+                )
+                .map_err(|e| e.to_string())?;
+            while !learning_current.complete() {
+                if stop.load(Ordering::Acquire) {
+                    return Ok(provider::Outcome {
+                        completed: false,
+                        stopped: true,
+                        settled: true,
+                        submitted: false,
+                        launched: false,
+                        failure_class: Some(provider::FailureClass::Cancelled),
+                        error: None,
+                    });
+                }
+                if std::time::Instant::now() >= learning_deadline {
+                    return Err(
+                        "Learning source inspection exceeded its deadline before inference.".into(),
+                    );
+                }
+                connection_fence.check()?;
+                writer.verify().map_err(|e| e.to_string())?;
+                self.backend
+                    .service
+                    .advance_learning_context_inspection(
+                        &self.backend.session,
+                        &mut learning_current,
+                    )
+                    .map_err(|e| e.to_string())?;
+            }
+            connection_fence.check()?;
+            writer.verify().map_err(|e| e.to_string())?;
             let frozen = self
                 .backend
                 .service

@@ -806,3 +806,64 @@ fn memory_control_drift_invalidates_an_already_frozen_evaluation_baseline() {
         .prepare_evaluation_run_context(&f.session, grant.run_id(), &f.blobs)
         .is_err());
 }
+
+#[test]
+fn cold_memory_context_is_warmed_by_a_bounded_original_read_without_dispatch() {
+    use crate::learning::memory::LearningMemoryOperation;
+    let f = fixture();
+    promote(&f);
+    super::memory_controls::apply(&f, LearningMemoryOperation::Enable);
+    let reopened =
+        CoordinatorService::new(Store::open(f.dir.path().join("state.db"), &[81; 32]).unwrap());
+    let session = reopened.begin_execution_lifecycle().unwrap();
+    assert!(reopened
+        .prepare_active_learning_context(&session, f.project, &f.blobs)
+        .is_err());
+    let before = reopened.store.load_projection(&key(f.project)).unwrap();
+    let mut owner = reopened
+        .prepare_learning_context_inspection(&session, f.project)
+        .unwrap();
+    for _ in 0..10_000 {
+        if owner.complete() {
+            break;
+        }
+        reopened
+            .advance_learning_context_inspection(&session, &mut owner)
+            .unwrap();
+    }
+    assert!(owner.complete());
+    let prepared = reopened
+        .prepare_active_learning_context(&session, f.project, &f.blobs)
+        .unwrap();
+    assert!(!prepared.text().is_empty());
+    assert_eq!(prepared.manifest().memory_controls_format, Some(2));
+    assert!(!prepared.manifest().execution_available);
+    assert_eq!(
+        reopened.store.load_projection(&key(f.project)).unwrap(),
+        before
+    );
+    assert!(reopened
+        .advance_learning_context_inspection(&session, &mut owner)
+        .is_err());
+}
+#[test]
+fn cold_learning_inspection_keeps_a_changed_core_original_interrupted() {
+    use crate::learning::memory::LearningMemoryOperation;
+    let f = fixture();
+    promote(&f);
+    super::memory_controls::apply(&f, LearningMemoryOperation::Disable);
+    let reopened =
+        CoordinatorService::new(Store::open(f.dir.path().join("state.db"), &[81; 32]).unwrap());
+    let original_session = reopened.begin_execution_lifecycle().unwrap();
+    let mut owner = reopened
+        .prepare_learning_context_inspection(&original_session, f.project)
+        .unwrap();
+    let replacement = reopened.begin_execution_lifecycle().unwrap();
+    assert!(reopened
+        .advance_learning_context_inspection(&replacement, &mut owner)
+        .is_err());
+    assert!(!owner.complete());
+    assert!(reopened
+        .advance_learning_context_inspection(&original_session, &mut owner)
+        .is_err());
+}

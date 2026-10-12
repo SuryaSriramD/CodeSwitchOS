@@ -658,3 +658,11 @@ pub(crate) fn authenticated_promoted_candidates(
         .map(|v| v.source.candidate)
         .collect())
 }
+
+pub(super) fn current_ledger_for_inspection(
+    service: &CoordinatorService,
+    gate: &DispatchGuard<'_>,
+    project: Uuid,
+) -> Result<Option<Ledger>> {
+    ledger(service, project, gate)
+}
