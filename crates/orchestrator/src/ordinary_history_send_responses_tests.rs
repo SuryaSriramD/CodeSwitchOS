@@ -164,3 +164,102 @@ fn original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute
     assert!(activate(&mut f, &mut gate, retry).is_err());
     f.assert_held();
 }
+
+#[test]
+fn responses_input_requires_same_original_activation_before_first_cli_slice() {
+    let mut f = Fixture::new(ChargeExposure::SubscriptionOnly, "none");
+    f.ready();
+    assert_eq!(f.admit().unwrap(), OrdinaryStartupProgress::InputHeld);
+    let mut gateway = NativeResponsesGate::prepare().unwrap();
+    gateway.take_configuration().unwrap();
+    let check = |f: &Fixture, gateway: &NativeResponsesGate| {
+        let startup = f.owner.startup.as_ref().unwrap();
+        gateway.require_first_input(
+            startup.transmission.as_ref().unwrap(),
+            startup.process.as_ref().unwrap(),
+            &f.owner.cancellation_control(),
+        )
+    };
+    assert!(check(&f, &gateway).is_err());
+    assert!(!f
+        .owner
+        .startup
+        .as_ref()
+        .unwrap()
+        .process
+        .as_ref()
+        .unwrap()
+        .first_input_complete());
+    let original = activation(&f, &gateway);
+    activate(&mut f, &mut gateway, original).unwrap();
+    check(&f, &gateway).unwrap();
+    check(&f, &gateway).unwrap(); // Readiness does not consume or recreate input.
+    assert!(!f
+        .owner
+        .startup
+        .as_ref()
+        .unwrap()
+        .process
+        .as_ref()
+        .unwrap()
+        .first_input_complete());
+    let other = Fixture::new(ChargeExposure::SubscriptionOnly, "none");
+    let startup = f.owner.startup.as_ref().unwrap();
+    assert!(gateway
+        .require_first_input(
+            startup.transmission.as_ref().unwrap(),
+            startup.process.as_ref().unwrap(),
+            &other.owner.cancellation_control()
+        )
+        .is_err());
+    f.owner.cancellation_control().request_stop();
+    assert!(check(&f, &gateway).is_err());
+    assert_eq!(gateway.fixture_observation(), (false, false, false));
+    f.assert_held();
+}
+
+#[test]
+fn responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener() {
+    for revoke in [false, true] {
+        let mut f = Fixture::new(ChargeExposure::SubscriptionOnly, "none");
+        f.ready();
+        assert_eq!(f.admit().unwrap(), OrdinaryStartupProgress::InputHeld);
+        let mut gateway = NativeResponsesGate::prepare().unwrap();
+        gateway.take_configuration().unwrap();
+        let original = activation(&f, &gateway);
+        activate(&mut f, &mut gateway, original).unwrap();
+        let mut foreign = None;
+        if revoke {
+            gateway.revoke();
+        } else {
+            let mut other = Fixture::new(ChargeExposure::SubscriptionOnly, "none");
+            other.ready();
+            assert_eq!(other.admit().unwrap(), OrdinaryStartupProgress::InputHeld);
+            foreign = Some(other);
+        }
+        let startup = f.owner.startup.as_ref().unwrap();
+        let transmission =
+            foreign
+                .as_ref()
+                .map_or(startup.transmission.as_ref().unwrap(), |other| {
+                    other
+                        .owner
+                        .startup
+                        .as_ref()
+                        .unwrap()
+                        .transmission
+                        .as_ref()
+                        .unwrap()
+                });
+        assert!(gateway
+            .require_first_input(
+                transmission,
+                startup.process.as_ref().unwrap(),
+                &f.owner.cancellation_control()
+            )
+            .is_err());
+        assert!(!startup.process.as_ref().unwrap().first_input_complete());
+        assert!(!gateway.fixture_observation().0 && !gateway.fixture_observation().1);
+        f.assert_held();
+    }
+}

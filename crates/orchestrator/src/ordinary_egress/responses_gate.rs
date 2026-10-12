@@ -243,6 +243,33 @@ impl NativeResponsesGate {
     pub(crate) fn armed(&self) -> bool {
         self.activation.is_some() && self.phase != Phase::Inert
     }
+    /// A retained activation must bind this original process/transmission before
+    /// any user-frame slice reaches the CLI. This is a check, not a permit or a
+    /// network effect; current policy/Stop is still checked at the actual write.
+    pub(crate) fn require_first_input(
+        &self,
+        transmission: &ConversationTransmission,
+        process: &OrdinaryRuntimeOwner,
+        control: &crate::ordinary_history::NativeOrdinarySendControl,
+    ) -> Result<()> {
+        let activation = self
+            .activation
+            .as_ref()
+            .ok_or_else(|| denied("Original Responses input activation is unavailable"))?;
+        if self.phase != Phase::Accept
+            || self.fenced
+            || self.revoked.load(std::sync::atomic::Ordering::Acquire)
+            || self.opened.elapsed() >= MAX_LIFETIME
+            || !self.configuration_taken
+            || transmission.egress_owner != Some(self.id)
+            || transmission.egress_unavailable()
+            || transmission.write_uncertain
+            || !activation.matches_control(control)
+        {
+            return Err(denied("Original Responses input activation changed"));
+        }
+        activation.check_original(process)
+    }
 }
 impl Drop for NativeResponsesGate {
     fn drop(&mut self) {

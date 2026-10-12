@@ -739,6 +739,18 @@ impl CoordinatorService {
             .process_identity
             .as_ref()
             .ok_or_else(|| invalid("Original process identity was lost."))?;
+        if let Some(gateway) = startup
+            .prepared
+            .guarded
+            .as_mut()
+            .and_then(|launch| launch.responses_mut())
+        {
+            if let Err(error) = gateway.require_first_input(transmission, process, &owner.control) {
+                startup.progress = OrdinaryStartupProgress::RecoveryRequired;
+                process.fence_input();
+                return Err(error);
+            }
+        }
         let outcome = self.write_conversation(
             session,
             &owners,
