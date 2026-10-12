@@ -238,11 +238,35 @@ fn active_export_requires_native_current_selection_proof_before_memory_activatio
     let r = request(&f, None, true);
     warm(&f, &r);
     let db = context_delivery::db(&f);
-    db.execute(
-        "UPDATE projections SET value_json=value_json WHERE projection_key=?1",
-        [key(f.project)],
-    )
-    .unwrap();
+    let before: String = db
+        .query_row(
+            "SELECT value_json FROM projections WHERE projection_key=?1",
+            [key(f.project)],
+            |row| row.get(0),
+        )
+        .unwrap();
+    // A same-value UPDATE may not change any SQLite page or data_version.
+    // Change actual stored bytes without changing the decoded selection.
+    assert_eq!(
+        db.execute(
+            "UPDATE projections SET value_json=value_json || ' ' WHERE projection_key=?1",
+            [key(f.project)],
+        )
+        .unwrap(),
+        1
+    );
+    let after: String = db
+        .query_row(
+            "SELECT value_json FROM projections WHERE projection_key=?1",
+            [key(f.project)],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_ne!(before, after);
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&before).unwrap(),
+        serde_json::from_str::<serde_json::Value>(&after).unwrap()
+    );
     // Ordinary legacy context remains a distinct compatibility path. An export
     // claiming a current selection must reprove the native current cut.
     assert!(f
