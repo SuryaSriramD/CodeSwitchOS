@@ -1,0 +1,52 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.45s
+Private runner staged: f00f4aa2e713c172a485f615a76ef2a71d5c55df6bdae2d6222693950bb5f5be
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0308]: mismatched types
+    --> crates/orchestrator/src/worker_artifact/../integration_candidate_inventory_tests.rs:1180:9
+     |
+1180 |         service,
+     |         ^^^^^^^ expected `Arc<CoordinatorService>`, found `CoordinatorService`
+     |
+     = note: expected struct `std::sync::Arc<service::CoordinatorService>`
+                found struct `service::CoordinatorService`
+help: call `Into::into` on this expression to convert `service::CoordinatorService` into `std::sync::Arc<service::CoordinatorService>`
+     |
+1180 |         service: service.into(),
+     |         ++++++++        +++++++
+
+error[E0308]: mismatched types
+    --> crates/orchestrator/src/worker_artifact/../integration_candidate_inventory_tests.rs:1181:9
+     |
+1181 |         session,
+     |         ^^^^^^^ expected `Arc<CoreSession>`, found `CoreSession`
+     |
+     = note: expected struct `std::sync::Arc<execution::CoreSession>`
+                found struct `execution::CoreSession`
+help: call `Into::into` on this expression to convert `execution::CoreSession` into `std::sync::Arc<execution::CoreSession>`
+     |
+1181 |         session: session.into(),
+     |         ++++++++        +++++++
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `codeswitch-orchestrator` (lib test) due to 2 previous errors

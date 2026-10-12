@@ -1,0 +1,12 @@
+{
+  "status": "fixture-corrections-integrated-native-tests-not-run",
+  "commits": [
+    "0a86501",
+    "365ff5c2"
+  ],
+  "changes": [
+    "Removed only the redundant empty argument; exact Core/lifecycle guards retained.",
+    "Preserved full selected-state equality without requiring Debug formatting.",
+    "Fixture creates original service/Core Arcs once; existing admission initialization preserved in merge. No reconstruction or new wrappers at use."
+  ]
+}

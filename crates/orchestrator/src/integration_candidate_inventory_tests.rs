@@ -1066,8 +1066,11 @@ pub(super) fn catalog_reader_fixture() -> Fixture {
     git2::Repository::init(&source).unwrap();
     fs::write(source.join("app.txt"), "original captured bytes\n").unwrap();
     let database = temp.path().join("store.db");
-    let service = CoordinatorService::new(Store::open(&database, &KEY).unwrap());
-    let session = service.begin_execution_lifecycle().unwrap();
+    let service = Arc::new(CoordinatorService::new(
+        Store::open(&database, &KEY).unwrap(),
+    ));
+    let session = Arc::new(service.begin_execution_lifecycle().unwrap());
+    crate::admission::initialization::initialize_fixture(&service, &session);
     let blobs = BlobStore::open(temp.path().join("blobs"), &KEY).unwrap();
     let snapshot = service
         .execute(Command {

@@ -1,0 +1,6 @@
+{
+  "status": "source-correction-native-tests-not-run",
+  "file": "crates/orchestrator/src/integration_candidate_inventory_tests.rs",
+  "change": "Create the catalog fixture's original service and Core as Arc owners once, and initialize admission through the existing fixture producer before use. Preserve every request, guard, assertion and deadline.",
+  "validation": "Fresh native attempt required; this does not qualify production or installed behavior."
+}
