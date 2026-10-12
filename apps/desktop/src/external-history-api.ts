@@ -1,3 +1,4 @@
+import { parsePublicationOutcome } from "./github-publication-workflow-api";
 import { parsePublicationChecks, validatePublicationCheckRef } from "./github-publication-checks-api";
 import { parsePublicationPreview } from "./github-publication-api";
 import type { ExternalHistoryApi, ExternalHistoryReadView, ExternalHistoryRequest, ExternalHistoryValue } from "@codeswitchos/shared";
@@ -17,12 +18,13 @@ function cursor(value: unknown, project: string): value is string | null {
   return value === null || (typeof value === "string" && value.startsWith(prefix) && uuid(value.slice(prefix.length)));
 }
 function request(value: ExternalHistoryRequest): ExternalHistoryRequest {
-  const r = object(value, value.kind === "page" ? ["kind", "project", "after", "upperBound", "limit"] : value.kind === "publicationChecks" ? ["kind", "project", "original", "check"] : ["kind", "project", "original"]);
+  const r = object(value, value.kind === "publicationWorkflow" ? ["kind", "project", "original", "revision"] : value.kind === "page" ? ["kind", "project", "after", "upperBound", "limit"] : value.kind === "publicationChecks" ? ["kind", "project", "original", "check"] : ["kind", "project", "original"]);
   if (!uuid(r.project)) throw unavailable();
   if (r.kind === "page") {
     if (!cursor(r.after, r.project) || !cursor(r.upperBound, r.project) || !Number.isSafeInteger(r.limit) || (r.limit as number) < 1 || (r.limit as number) > 128
       || (r.after !== null && r.upperBound !== null && r.after > r.upperBound)) throw unavailable();
-  } else if (!["action", "publication", "publicationChecks"].includes(String(r.kind)) || !uuid(r.original)) throw unavailable();
+  } else if (!["action", "publication", "publicationChecks", "publicationWorkflow"].includes(String(r.kind)) || !uuid(r.original)) throw unavailable();
+  if (value.kind === "publicationWorkflow" && (!Number.isSafeInteger(value.revision) || value.revision < 2)) throw unavailable();
   if (value.kind === "publicationChecks") validatePublicationCheckRef(value.check, value.project);
   return structuredClone(value);
 }
@@ -37,7 +39,11 @@ function result(value: unknown, selected: ExternalHistoryRequest): ExternalHisto
   // the renderable response and never interprets returned JSON as HTML/tools.
   const bytes = JSON.stringify(value);
   if (!bytes || new TextEncoder().encode(bytes).length > (selected.kind === "publicationChecks" ? 1024 : selected.kind === "publication" ? 520 : 300) * 1024) throw unavailable();
-  if (selected.kind === "publicationChecks") {
+  if (selected.kind === "publicationWorkflow") {
+    const v = object(value, ["kind", "outcome"]); if (v.kind !== "publicationWorkflow") throw unavailable();
+    const saved = parsePublicationOutcome(v.outcome, selected.project, selected.original);
+    if (saved.revision !== selected.revision) throw unavailable();
+  } else if (selected.kind === "publicationChecks") {
     const v = object(value, ["kind", "evidence"]); if (v.kind !== "publicationChecks") throw unavailable();
     parsePublicationChecks(v.evidence, selected);
   } else if (selected.kind === "publication") {

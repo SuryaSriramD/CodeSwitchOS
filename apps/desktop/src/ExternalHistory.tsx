@@ -36,6 +36,12 @@ export function ExternalHistory({ api, browser }: { api: CoordinatorApi; browser
     </section>}
     <GithubPublication api={api} browser={browser} project={project} issueAction={evidence?.tool === "issue_read" && evidence.status.phase === "completed" ? evidence.status.original : undefined} />
     {owner.publicationPreview && <><PublicationPreview preview={owner.publicationPreview} /><GithubPublicationChecks api={api} browser={browser} preview={owner.publicationPreview} /></>}
+    {owner.publicationOutcome && <section aria-label="Saved publication outcome"><h4>Original publication record</h4>
+      <p>Revision {owner.publicationOutcome.revision}: {owner.publicationOutcome.phase}{owner.publicationOutcome.stopped ? " · stopped" : ""}.</p>
+      <p>This is an authenticated historical observation. It supplies no live publication approval, retry permission or runtime access.</p>
+      {owner.publicationOutcome.observation?.state === "pullRequest" && <p>Recorded pull request #{owner.publicationOutcome.observation.number}{owner.publicationOutcome.observation.closed ? " (closed)" : ""}.</p>}
+      <details><summary>Exact original intent and recorded outcome</summary><pre>{JSON.stringify(owner.publicationOutcome, null, 2)}</pre></details>
+    </section>}
     {owner.omittedReads > 0 && <p>Older local read rows are omitted from this view. Refresh active history reads to recover any remaining read controls.</p>}
     {owner.rows.size > 0 && <details><summary>Local history reads and recovery</summary><p>If a read reply was lost, inspect or stop that read. A fresh snapshot reads local records again and cannot repeat a GitHub action.</p><ul>{[...owner.rows.values()].map(row => <li key={row.original}>
       <p>History read {row.original}: {row.joined ? "Finished" : row.stopped ? "Stop requested" : row.started ? "Reading" : "Prepared"}</p>

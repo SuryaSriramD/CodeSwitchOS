@@ -30,6 +30,11 @@ pub enum HistoryRequest {
         project: Uuid,
         original: Uuid,
     },
+    PublicationWorkflow {
+        project: Uuid,
+        original: Uuid,
+        revision: u64,
+    },
     PublicationChecks {
         project: Uuid,
         original: Uuid,
@@ -42,6 +47,7 @@ impl HistoryRequest {
             Self::Page { project, .. }
             | Self::Action { project, .. }
             | Self::Publication { project, .. }
+            | Self::PublicationWorkflow { project, .. }
             | Self::PublicationChecks { project, .. } => *project,
         }
     }
@@ -71,9 +77,13 @@ impl HistoryRequest {
             }
             Self::Action { original, .. }
             | Self::Publication { original, .. }
+            | Self::PublicationWorkflow { original, .. }
             | Self::PublicationChecks { original, .. }
                 if original.is_nil() =>
             {
+                return Err(unavailable())
+            }
+            Self::PublicationWorkflow { revision, .. } if *revision < 2 => {
                 return Err(unavailable())
             }
             Self::PublicationChecks { project, check, .. }
@@ -114,6 +124,9 @@ pub enum HistoryValue {
     },
     Publication {
         preview: Box<super::publication::PublicationPreview>,
+    },
+    PublicationWorkflow {
+        outcome: Box<super::publication_workflow::PublicationWorkflowView>,
     },
     PublicationChecks {
         evidence: Box<super::publication_checks::PublicationCheckEvidence>,
@@ -165,6 +178,24 @@ impl CoordinatorService {
         publish: impl FnOnce(HistoryValue) -> T,
     ) -> Result<T> {
         request.validate()?;
+        if let HistoryRequest::PublicationWorkflow {
+            project,
+            original,
+            revision,
+        } = request
+        {
+            return self.publish_github_publication_record(
+                core,
+                *project,
+                *original,
+                *revision,
+                |outcome| {
+                    publish(HistoryValue::PublicationWorkflow {
+                        outcome: Box::new(outcome),
+                    })
+                },
+            );
+        }
         let gate = self.store.dispatch_guard().map_err(persistence)?;
         journal::current_core(self, &gate, core)?;
         let project = request.project();
@@ -180,7 +211,8 @@ impl CoordinatorService {
             failure: record.failure,
         };
         let value = match request {
-            HistoryRequest::PublicationChecks { .. } => return Err(unavailable()),
+            HistoryRequest::PublicationChecks { .. }
+            | HistoryRequest::PublicationWorkflow { .. } => return Err(unavailable()),
             HistoryRequest::Page {
                 after,
                 upper_bound,

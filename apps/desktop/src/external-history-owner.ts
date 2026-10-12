@@ -1,4 +1,4 @@
-import type { CoordinatorApi, PublicationCheckEvidence, GithubPublicationPreview, ExternalActionEvidence, ExternalHistoryPage, ExternalHistoryReadView, ExternalHistoryRequest } from "@codeswitchos/shared";
+import type { CoordinatorApi, GithubPublicationOutcome, PublicationCheckEvidence, GithubPublicationPreview, ExternalActionEvidence, ExternalHistoryPage, ExternalHistoryReadView, ExternalHistoryRequest } from "@codeswitchos/shared";
 type Project = { id: string; name: string; revision: number };
 const unavailable = "This history read could not be verified. Inspect its original status or request a fresh read-only snapshot.";
 const owners = new WeakMap<CoordinatorApi, HistoryOwner>();
@@ -21,6 +21,7 @@ export class HistoryOwner {
   evidence: ExternalActionEvidence | null = null;
   publicationPreview: GithubPublicationPreview | null = null;
   publicationChecks: PublicationCheckEvidence | null = null;
+  publicationOutcome: GithubPublicationOutcome | null = null;
   rows = new Map<string, ExternalHistoryReadView>();
   pending = false;
   refreshing = false;
@@ -31,7 +32,7 @@ export class HistoryOwner {
     const source = signature(this.api);
     if (this.source.some((v, i) => v !== source[i])) {
       this.source = source; this.epoch++; this.revision++;
-      this.project = null; this.page = null; this.evidence = null; this.publicationPreview = null; this.publicationChecks = null; this.pending = false; this.refreshing = false;
+      this.project = null; this.page = null; this.evidence = null; this.publicationPreview = null; this.publicationChecks = null; this.publicationOutcome = null; this.pending = false; this.refreshing = false;
       this.failure = "The native source changed. Load a fresh history snapshot; previous reads remain available to inspect or stop.";
     }
   }
@@ -59,7 +60,7 @@ export class HistoryOwner {
   }
   async loadSelected() {
     if (!this.available || this.pending) return;
-    const epoch = this.epoch; this.pending = true; this.failure = null; this.page = null; this.evidence = null; this.publicationPreview = null; this.publicationChecks = null; this.project = null; this.changed();
+    const epoch = this.epoch; this.pending = true; this.failure = null; this.page = null; this.evidence = null; this.publicationPreview = null; this.publicationChecks = null; this.publicationOutcome = null; this.project = null; this.changed();
     try {
       const catalog = await this.api.getProjectCatalog();
       if (!this.current(epoch)) return;
@@ -72,7 +73,7 @@ export class HistoryOwner {
   }
   async select(request: ExternalHistoryRequest) {
     if (!this.available || this.pending || request.project !== this.project?.id) return;
-    const epoch = this.epoch; this.pending = true; this.failure = null; this.evidence = null; if (request.kind !== "publicationChecks") this.publicationPreview = null; this.publicationChecks = null; this.changed();
+    const epoch = this.epoch; this.pending = true; this.failure = null; this.evidence = null; if (request.kind !== "publicationChecks") this.publicationPreview = null; this.publicationChecks = null; this.publicationOutcome = null; this.changed();
     try { await this.read(request, epoch); }
     catch { if (this.current(epoch)) this.failure = unavailable; }
     finally { if (this.current(epoch)) { this.pending = false; this.changed(); } }
@@ -90,6 +91,7 @@ export class HistoryOwner {
     if (request.kind === "page" && value.kind === "page" && value.project === request.project) this.page = value.page;
     else if (request.kind === "action" && value.kind === "action" && value.evidence.project === request.project && value.evidence.status.original === request.original) this.evidence = value.evidence;
     else if (request.kind === "publication" && value.kind === "publication" && value.preview.project === request.project && value.preview.original === request.original) this.publicationPreview = value.preview;
+    else if (request.kind === "publicationWorkflow" && value.kind === "publicationWorkflow" && value.outcome.project === request.project && value.outcome.original === request.original && value.outcome.revision === request.revision) this.publicationOutcome = value.outcome;
     else if (request.kind === "publicationChecks" && value.kind === "publicationChecks" && value.evidence.project === request.project && value.evidence.original === request.original && value.evidence.nativeCheck.reference.batchId === request.check.batchId && value.evidence.nativeCheck.reference.sourceDigest === request.check.sourceDigest) this.publicationChecks = value.evidence;
     else throw new Error(unavailable);
     // Native read returns only after the original handle has joined. Status is
@@ -116,7 +118,7 @@ export class HistoryOwner {
     if (!this.available) return;
     const epoch = this.epoch; this.stopped.add(original);
     const row = this.rows.get(original); if (row) this.rows.set(original, { ...row, stopped: true });
-    this.evidence = null; this.publicationPreview = null; this.publicationChecks = null; this.changed();
+    this.evidence = null; this.publicationPreview = null; this.publicationChecks = null; this.publicationOutcome = null; this.changed();
     try { await this.api.externalHistory!.stop(original); }
     catch { if (this.current(epoch)) this.failure = "Stop could not be confirmed. Inspect this original read or request Stop again."; }
     finally { if (this.current(epoch)) this.changed(); }

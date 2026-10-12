@@ -31,7 +31,7 @@ export function GithubPublication({ api, browser, project, issueAction }: { api:
   useSyncExternalStore(scm.subscribe, scm.snapshot, scm.snapshot);
   useEffect(() => { scm.bind(project?.revision ?? -1); setCopy(""); }, [scm, project?.revision]);
   const copies = scm.revision === project?.revision ? scm.status?.workingCopies ?? [] : [];
-  const [copy, setCopy] = useState(""), [base, setBase] = useState(""), [branch, setBranch] = useState("main"), [title, setTitle] = useState(""), [body, setBody] = useState(""), [recovery, setRecovery] = useState("");
+  const [copy, setCopy] = useState(""), [base, setBase] = useState(""), [branch, setBranch] = useState("main"), [title, setTitle] = useState(""), [body, setBody] = useState(""), [recovery, setRecovery] = useState(""), [recordRevision, setRecordRevision] = useState(2);
   const available = !browser && owner.available;
   const selectedCopy = copies.find(candidate => candidate.id === copy);
   const workingCopyId = selectedCopy?.workingCopyId ?? (selectedCopy?.kind === "original" ? "original" : null);
@@ -52,6 +52,11 @@ export function GithubPublication({ api, browser, project, issueAction }: { api:
     <div className="workspace-section-actions"><button className="button secondary" disabled={!available || owner.refreshing} onClick={() => { void owner.refresh(); }}>Refresh active publication previews</button></div>
     <form onSubmit={event => { event.preventDefault(); if (project) void history.select({ kind: "publication", project: project.id, original: recovery }); }}>
       <label>Saved workflow ID<input value={recovery} onChange={e => setRecovery(e.target.value)} pattern="[0-9a-f-]{36}" required /></label><button className="button secondary" disabled={!available || !project || history.pending}>Read saved publication preview</button>
+    </form>
+    <form onSubmit={event => { event.preventDefault(); if (project) void history.select({ kind: "publicationWorkflow", project: project.id, original: recovery, revision: recordRevision }); }}>
+      <label>Saved publication record revision<input type="number" min={2} step={1} value={recordRevision} onChange={event => setRecordRevision(Number(event.target.value))} required /></label>
+      <button className="button secondary" disabled={!available || !project || history.pending || !/^[0-9a-f-]{36}$/.test(recovery) || !Number.isSafeInteger(recordRevision) || recordRevision < 2}>Read original publication outcome</button>
+      <p>This reads the exact saved workflow ID above and record revision. Historical results cannot resume a publication or recreate its approval.</p>
     </form>
     {owner.omitted > 0 && <p>Older preview rows are omitted. Saved workflows remain readable by their original ID.</p>}
     {owner.rows.size > 0 && <details><summary>Publication preview recovery</summary><ul>{[...owner.rows.values()].map(row => <li key={row.original}>

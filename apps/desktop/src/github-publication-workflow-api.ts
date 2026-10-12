@@ -6,7 +6,7 @@ const uuid = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{8}
 const hash = (v: unknown, size = 64) => typeof v === "string" && new RegExp(`^[0-9a-f]{${size}}$`).test(v);
 const number = (v: unknown) => Number.isSafeInteger(v) && (v as number) >= 0;
 function object(v: unknown, fields: string[]): Record<string, unknown> { if (!v || typeof v !== "object" || Array.isArray(v) || Object.keys(v).length !== fields.length || fields.some(k => !Object.hasOwn(v, k))) throw fail(); return v as Record<string, unknown>; }
-function outcome(raw: unknown, project: unknown, preview: unknown): GithubPublicationOutcome {
+export function parsePublicationOutcome(raw: unknown, project: unknown, preview: unknown): GithubPublicationOutcome {
   const v = object(raw, ["project", "original", "approval", "revision", "phase", "previewDigest", "restDigest", "gitDataDigest", "request", "observation", "stopped"]);
   if (v.project !== project || v.original !== preview || !uuid(v.approval) || !number(v.revision) || (v.revision as number) < 2 || !["approved", "intent", "observed"].includes(String(v.phase)) || [v.previewDigest, v.restDigest, v.gitDataDigest].some(v => !hash(v)) || typeof v.stopped !== "boolean") throw fail();
   if (v.request !== null) { const r = object(v.request, ["index", "kind", "digest", "expectedOid"]); if (!number(r.index) || (r.index as number) > 30000 || !["blob", "tree", "commit", "newBranch", "draftPullRequest"].includes(String(r.kind)) || !hash(r.digest) || !hash(r.expectedOid, 40)) throw fail(); }
@@ -27,8 +27,8 @@ export function parsePublicationWorkflow(raw: unknown, original?: string): Githu
     if (p.project !== v.project || p.original !== v.previewOriginal || !uuid(p.approval) || [p.previewDigest, p.restDigest, p.gitDataDigest, p.digest].some(v => !hash(v))) throw fail();
     validatePublicationCheckRef(p.check, v.project as string);
   }
-  if (v.outcome !== null) outcome(v.outcome, v.project, v.previewOriginal);
-  if (v.action !== null) { const a = object(v.action, ["original", "reconciliation", "started", "joined", "outcome"]); if (!uuid(a.original) || [a.reconciliation, a.started, a.joined].some(v => typeof v !== "boolean") || (a.outcome !== null && !a.joined)) throw fail(); if (a.outcome !== null) outcome(a.outcome, v.project, v.previewOriginal); }
+  if (v.outcome !== null) parsePublicationOutcome(v.outcome, v.project, v.previewOriginal);
+  if (v.action !== null) { const a = object(v.action, ["original", "reconciliation", "started", "joined", "outcome"]); if (!uuid(a.original) || [a.reconciliation, a.started, a.joined].some(v => typeof v !== "boolean") || (a.outcome !== null && !a.joined)) throw fail(); if (a.outcome !== null) parsePublicationOutcome(a.outcome, v.project, v.previewOriginal); }
   if (v.approval !== null) { const p = v.approval as Record<string, unknown>; for (const item of [v.outcome, (v.action as { outcome?: unknown } | null)?.outcome]) { if (item && ["approval", "previewDigest", "restDigest", "gitDataDigest"].some(k => (item as Record<string, unknown>)[k] !== p[k])) throw fail(); } }
   return structuredClone(raw) as GithubPublicationWorkflowView;
 }
