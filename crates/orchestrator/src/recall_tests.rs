@@ -446,3 +446,30 @@ fn missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstruct
     );
     assert_eq!(writes.get(), 0);
 }
+
+#[test]
+fn full_selection_of_one_large_original_includes_it_once_with_all_duplicate_dispositions() {
+    let f = Fixture::new();
+    let source = f.source(&"Historical provider claim. ".repeat(300));
+    let selection = RecallSelection {
+        max_bytes: 16 * 1024,
+        items: (0..32)
+            .map(|index| item(source.clone(), index == 31, false))
+            .collect(),
+    };
+    let prepared = f.prepare(&selection, "Current user task");
+    assert_eq!(prepared.manifest.items.len(), 32);
+    assert_eq!(
+        prepared.manifest.items[0].disposition,
+        RecallDisposition::Included
+    );
+    assert!(prepared.manifest.items.iter().all(|item| item.pinned));
+    assert!(prepared.manifest.items[1..]
+        .iter()
+        .all(|item| item.disposition == RecallDisposition::Duplicate { of: 0 }));
+    // The body is rendered only from included source indices, never duplicate text.
+    assert_eq!(
+        prepared.text.matches("Historical provider claim.").count(),
+        300
+    );
+}

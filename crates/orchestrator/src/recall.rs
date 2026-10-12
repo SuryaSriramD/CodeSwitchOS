@@ -7,7 +7,10 @@ use crate::{
 use codeswitch_storage::{BlobRef, BlobStore, CommitInventory, DispatchGuard, InventoryOwnership};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
 use uuid::Uuid;
 
 const MAX_ITEMS: usize = 32;
@@ -192,7 +195,7 @@ struct Entry<'a> {
 }
 fn render(
     items: &[RecallManifestItem],
-    resolved: &[Resolved],
+    resolved: &[Arc<Resolved>],
     included: &[usize],
 ) -> Result<String> {
     if included.is_empty() {
@@ -250,7 +253,7 @@ fn snapshot(
     let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;
     let budget = service.store.evidence_read_budget(gate).map_err(fail)?;
     let mut read_bytes = 0;
-    let mut resolved = Vec::new();
+    let mut resolved: Vec<Arc<Resolved>> = Vec::new();
     let mut items = Vec::new();
     let mut first = BTreeMap::<String, usize>::new();
     // Exclusion is source-wide and wins over every duplicate pin. Otherwise a
@@ -271,15 +274,11 @@ fn snapshot(
         let source_digest = digest(&item.source)?;
         let original = first.get(&source_digest).copied();
         let current = if let Some(index) = original {
-            let prior: &Resolved = &resolved[index];
-            Resolved {
-                text: prior.text.clone(),
-                provenance: prior.provenance.clone(),
-                omissions: prior.omissions.clone(),
-                blob: prior.blob.clone(),
-            }
+            // Duplicate references retain one immutable authenticated body;
+            // they do not multiply the deduplicated source read budget in memory.
+            Arc::clone(&resolved[index])
         } else {
-            resolve(
+            Arc::new(resolve(
                 service,
                 session,
                 gate,
@@ -287,7 +286,7 @@ fn snapshot(
                 &item.source,
                 blobs,
                 &mut read_bytes,
-            )?
+            )?)
         };
         let disposition = if excluded.contains(&source_digest) {
             RecallDisposition::Excluded
