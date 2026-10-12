@@ -1052,15 +1052,16 @@ fn open_service(
         startup.recovery_package(&backup.package)?;
     }
     startup.stage(StartupStage::Recovering)?;
-    // Original current-open/base custody only; unavailable rollout remains a
-    // historical observation and cannot prevent ordinary app startup.
-    startup.retain_release_cohort(&store, &application_lock);
-    let service = CoordinatorService::new_for_application(store, directory.join("workspaces"))
-        .map_err(|error| format!("Application working-copy binding could not open: {error}"))?;
-    // BlobStore derives a distinct key; neither key leaves the core. Open it
-    // while the same application lock and database key are still held.
+    // BlobStore derives a distinct key; neither key leaves the core. Open the
+    // actual application directory before consuming current creation custody.
     let blobs = BlobStore::open(directory.join("blobs"), &key)
         .map_err(|error| format!("Encrypted snapshots could not open: {error}"))?;
+    // This binary has not qualified the archive provider consumer yet. Capture
+    // the actual closed creation/cohort seam, then discard its unpersisted
+    // capability before publishing Core. No freeze blocks the legacy writer.
+    drop(startup.retain_release_cohort_and_prepare_archive(&store, &application_lock, &blobs));
+    let service = CoordinatorService::new_for_application(store, directory.join("workspaces"))
+        .map_err(|error| format!("Application working-copy binding could not open: {error}"))?;
     let execution_session = service
         .begin_execution_lifecycle()
         .map_err(|error| format!("Execution recovery could not initialize: {error}"))?;

@@ -217,3 +217,82 @@ fn stopped_startup_and_foreign_lock_never_consume_a_fresh_enrollment() {
     let guard = f.store.dispatch_guard().unwrap();
     assert!(f.store.take_fresh_creation(&guard).is_ok());
 }
+
+#[test]
+fn actual_startup_creation_cohort_and_blob_join_prepares_without_freezing_consumers() {
+    for lost_ack in [false, true] {
+        let f = Fixture::new();
+        let blobs = BlobStore::open(f.root.join("blobs"), &KEY).unwrap();
+        if lost_ack {
+            FAULT.set(2);
+        }
+        let prepared = f
+            .control
+            .retain_release_cohort_and_prepare_archive(&f.store, &f.locks, &blobs)
+            .unwrap();
+        assert_eq!(
+            f.observe().archive_original,
+            Some(prepared.original_request_id())
+        );
+        assert_eq!(
+            f.observe().stage,
+            if lost_ack {
+                Stage::RecoveredOriginal
+            } else {
+                Stage::Recorded
+            }
+        );
+        let before = f.count();
+        let gate = f.store.dispatch_guard().unwrap();
+        assert!(f
+            .store
+            .read_archive_migration_freeze(&gate)
+            .unwrap()
+            .is_none());
+        assert!(f
+            .store
+            .read_archive_activation_with_dispatch(&gate)
+            .is_err());
+        drop(gate);
+        assert!(f
+            .control
+            .retain_release_cohort_and_prepare_archive(&f.store, &f.locks, &blobs)
+            .is_none());
+        drop(prepared);
+        assert_eq!(f.count(), before);
+    }
+}
+#[test]
+fn failed_or_reopened_cohort_and_unknown_blobs_cannot_prepare_new_archive_original() {
+    for cause in 0..3 {
+        let mut f = Fixture::new();
+        let blobs = BlobStore::open(f.root.join("blobs"), &KEY).unwrap();
+        match cause {
+            0 => FAULT.set(1),
+            1 => {
+                f.initialize();
+                f.store = Store::open(f.root.join("projects.db"), &KEY).unwrap();
+                f.control = StartupControl::new();
+            }
+            _ => fs::write(f.root.join("blobs/retained"), b"protected").unwrap(),
+        }
+        assert!(f
+            .control
+            .retain_release_cohort_and_prepare_archive(&f.store, &f.locks, &blobs)
+            .is_none());
+        assert_eq!(f.observe().archive_original, None);
+        let gate = f.store.dispatch_guard().unwrap();
+        assert!(f
+            .store
+            .read_archive_migration_freeze(&gate)
+            .unwrap()
+            .is_none());
+        if cause == 2 {
+            assert_eq!(f.observe().stage, Stage::Recorded);
+            assert_eq!(
+                fs::read(f.root.join("blobs/retained")).unwrap(),
+                b"protected"
+            );
+        }
+    }
+}
