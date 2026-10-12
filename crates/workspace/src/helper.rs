@@ -30,6 +30,12 @@ pub enum HelperInterruption {
 #[derive(Debug, Clone, Default)]
 pub struct VolumeCancellation(Arc<AtomicBool>);
 impl VolumeCancellation {
+    /// Share a native owner's negative Stop signal with bounded read-only work.
+    /// This creates no execution authority or positive permission.
+    pub fn from_shared_flag(flag: Arc<AtomicBool>) -> Self {
+        Self(flag)
+    }
+
     pub fn cancel(&self) {
         self.0.store(true, Ordering::Release);
     }

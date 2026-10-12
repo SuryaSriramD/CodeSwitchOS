@@ -352,7 +352,13 @@ pub(super) fn read(
         || record.revision != 1
         || record.preview.project != project
         || record.preview.original != original
-        || record.lifecycle_generation == 0
+        || record
+            .guards
+            .iter()
+            .find(|guard| guard.key == crate::project_lifecycle::project_lifecycle_key(project))
+            .is_none_or(|guard| {
+                (guard.expected_revision == 0) != (record.lifecycle_generation == 0)
+            })
         || record.guards.is_empty()
         || record.guards.len() > 16
         || record.guards.windows(2).any(|g| g[0].key >= g[1].key)
@@ -387,3 +393,12 @@ pub(super) fn read(
 #[cfg(test)]
 #[path = "external_connections_publication_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+pub(crate) fn test_issue_source(
+    service: &CoordinatorService,
+    core: &CoreSession,
+    project: Uuid,
+) -> Uuid {
+    broker_journal::test_completed_issue(service, core, project, false)
+}
