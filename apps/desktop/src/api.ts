@@ -1,3 +1,4 @@
+import { createExternalBrokerApi } from "./external-broker-api";
 import { createExternalConsentApi } from "./external-consent-api";
 import { createExternalCredentialSetupApi } from "./external-credentials-api";
 import { createFileEvidenceApi } from "./file-evidence-api";
@@ -88,6 +89,7 @@ export function createCoordinatorApi(): CoordinatorApi {
     transport: "native",
     externalCredentials: createExternalCredentialSetupApi(invoke),
     externalConsent: createExternalConsentApi(invoke),
+    externalBroker: createExternalBrokerApi(invoke),
     ...createSourceControlApi(invoke),
     ...createOfflineBackupApi(invoke),
     ...createNativeExperimentApi(invoke),

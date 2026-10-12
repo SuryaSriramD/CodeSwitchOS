@@ -1,3 +1,4 @@
+import { ExternalBrokerControls } from "./ExternalBrokerControls";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { CoordinatorApi, ExternalConsentApi, ExternalConsentView, ExternalCredentialSetupView, ExternalReadRight, ProjectCatalogView } from "@codeswitchos/shared";
 import { consentIdentity, previewIdentity } from "./external-consent-api";
@@ -60,6 +61,7 @@ export function ExternalProjectConsent({api,browser,setup}:{api:CoordinatorApi;b
       <button className="button secondary" disabled={snapshot.pending.has(`status:${row.original}`)} onClick={()=>{void run(`status:${row.original}`,async native=>[await native.status(row.original)]);}}>Refresh consent status</button>
       <button className="button secondary" disabled={snapshot.pending.has(`inspect:${row.original}`)} onClick={()=>{void run(`inspect:${row.original}`,async native=>[await native.inspect(row.original)]);}}>Inspect original consent</button>
       <button className="button secondary" onClick={()=>stop(row)}>{row.stopped?"Request consent Stop again":"Stop consent"}</button></div>
+      <ExternalBrokerControls api={api} browser={browser} consent={row}/>
     </article>)}
   </section>;
 }
