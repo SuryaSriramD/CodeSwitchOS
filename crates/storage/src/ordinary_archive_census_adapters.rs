@@ -28,6 +28,7 @@ enum Detail {
     },
     OccupiedRequest(Box<RequestFact>),
     RequestChild(Box<publication::census::RequestChild>),
+    OtherPublication(Box<publication::census::OtherPublication>),
     AppendBlobIntent(Box<BodyIntent>),
     MutationBlobIntent {
         publication: Uuid,
@@ -78,6 +79,7 @@ impl Fact {
             Detail::Pending
                 | Detail::OccupiedRequest(_)
                 | Detail::RequestChild(_)
+                | Detail::OtherPublication(_)
                 | Detail::AppendBlobIntent(_)
                 | Detail::MutationBlobIntent { .. }
         )
@@ -114,6 +116,7 @@ impl Fact {
                 Ok(())
             }
             Detail::RequestChild(child) => child.validate(),
+            Detail::OtherPublication(parent) => parent.validate(),
             Detail::AppendBlobIntent(intent) => intent.validate(),
             Detail::MutationBlobIntent {
                 publication,
@@ -202,6 +205,19 @@ pub(super) fn observe(
             publication_digest: record.publication_digest,
             publication,
         }))
+    } else if original
+        .primary
+        .starts_with("ordinary.archive.v1.publication.")
+        || original
+            .primary
+            .starts_with("ordinary.archive.v1.metadata.")
+    {
+        Detail::OtherPublication(Box::new(publication::census::other_parent(
+            c,
+            key,
+            &original,
+            &mut |n| b.add(n),
+        )?))
     } else if original.command.starts_with("ordinary-record:") {
         publication::census::request_child(
             c,
