@@ -406,18 +406,26 @@ impl Store {
             recipe_digest,
             guards: guards.to_vec(),
         };
-        let updates = [ProjectionUpdate {
+        let mut updates = vec![ProjectionUpdate {
             key: control.clone(),
             expected_revision: 0,
             value: serde_json::to_value(record)?,
         }];
-        let attribution = run.selection.attribution();
-        let inventory = CommitInventory {
+        if let Some(update) = memory::initial_version(&run.selection, value)? {
+            updates.push(update);
+        }
+        let attribution = memory::attribution(&run.selection, value)?;
+        let mut inventory = CommitInventory {
             primary: attribution.clone(),
-            command: attribution,
+            command: attribution.clone(),
             events: vec![],
             companions: [(control, app())].into(),
         };
+        for update in updates.iter().skip(1) {
+            inventory
+                .companions
+                .insert(update.key.clone(), attribution.clone());
+        }
         let prepared = PreparedCommit::new(
             &selected,
             0,
@@ -548,6 +556,15 @@ impl Store {
             // must be authenticated by that domain's closed reader.
             return Err(Error::InvalidInput);
         }
+        self.read_native_namespace_initialization(gate, selection, original)
+    }
+    fn read_native_namespace_initialization(
+        &self,
+        gate: &DispatchGuard<'_>,
+        selection: NativeNamespaceSelection,
+        original: Uuid,
+    ) -> Result<Option<NativeNamespaceReceipt>> {
+        self.validate_dispatch_guard(gate)?;
         if original.is_nil() || original.get_version_num() != 4 {
             return Err(Error::InvalidInput);
         }
@@ -651,18 +668,38 @@ impl Store {
             &projection,
             &mut |n| b.charge(n),
         )?;
-        let updates = [ProjectionUpdate {
+        let mut updates = vec![ProjectionUpdate {
             key: control.clone(),
             expected_revision: 0,
             value: bootstrap_value,
         }];
-        let attribution = selection.attribution();
-        let inventory = CommitInventory {
+        if let Some(update) = memory::initial_version(&selection, &projection.value)? {
+            original_companion::authenticate(
+                &tx,
+                &self.key,
+                &selected,
+                &command,
+                &update.key,
+                &Projection {
+                    revision: 1,
+                    value: update.value.clone(),
+                },
+                &mut |n| b.charge(n),
+            )?;
+            updates.push(update);
+        }
+        let attribution = memory::attribution(&selection, &projection.value)?;
+        let mut inventory = CommitInventory {
             primary: attribution.clone(),
-            command: attribution,
+            command: attribution.clone(),
             events: vec![],
             companions: [(control, app())].into(),
         };
+        for update in updates.iter().skip(1) {
+            inventory
+                .companions
+                .insert(update.key.clone(), attribution.clone());
+        }
         let prepared = PreparedCommit::new(
             &selected,
             0,
@@ -707,3 +744,6 @@ mod tests;
 
 #[path = "namespace_current.rs"]
 pub(crate) mod current;
+
+#[path = "namespace_learning_memory.rs"]
+pub(crate) mod memory;

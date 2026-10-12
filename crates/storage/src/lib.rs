@@ -23,6 +23,10 @@ mod native_check_search;
 pub use namespace_initialization::current::{
     NativeNamespaceCurrent, NativeNamespaceCurrentProgress,
 };
+pub use namespace_initialization::memory::{
+    learning_memory_next_state, NativeMemoryCandidate, NativeMemoryControlRecord,
+    NativeMemoryOperation, NativeMemoryStage, NativeMemoryState, NativeMemoryStatus,
+};
 pub use namespace_initialization::{
     NativeNamespaceCensus, NativeNamespaceProgress, NativeNamespaceReceipt,
     NativeNamespaceSelection,
