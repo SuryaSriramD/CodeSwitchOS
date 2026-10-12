@@ -31,8 +31,8 @@ use zeroize::Zeroizing;
 const KEY: [u8; 32] = [19; 32];
 struct Fixture {
     _temp: tempfile::TempDir,
-    service: CoordinatorService,
-    session: CoreSession,
+    service: Arc<CoordinatorService>,
+    session: Arc<CoreSession>,
     blobs: BlobStore,
     source: PathBuf,
     root: PathBuf,
@@ -51,8 +51,10 @@ impl Fixture {
         git2::Repository::init(&source).unwrap();
         fs::write(source.join("app.txt"), "original captured bytes\n").unwrap();
         let database = temp.path().join("store.db");
-        let service = CoordinatorService::new(Store::open(&database, &KEY).unwrap());
-        let session = service.begin_execution_lifecycle().unwrap();
+        let service = Arc::new(CoordinatorService::new(
+            Store::open(&database, &KEY).unwrap(),
+        ));
+        let session = Arc::new(service.begin_execution_lifecycle().unwrap());
         crate::admission::initialization::initialize_fixture(&service, &session);
         let blobs = BlobStore::open(temp.path().join("blobs"), &KEY).unwrap();
         let snapshot = service

@@ -409,8 +409,8 @@ mod tests;
 
 #[cfg(test)]
 pub(crate) fn test_issue_source(
-    service: &CoordinatorService,
-    core: &CoreSession,
+    service: &Arc<CoordinatorService>,
+    core: &Arc<CoreSession>,
     project: Uuid,
 ) -> Uuid {
     broker_journal::test_completed_issue(service, core, project, false)
