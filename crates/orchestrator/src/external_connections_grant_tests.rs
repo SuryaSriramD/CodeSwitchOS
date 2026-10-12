@@ -1053,3 +1053,88 @@ fn intact_legacy_grant_recipe_remains_readable_without_bootstrap_adoption() {
     assert!(next.initialization.is_none());
     assert_eq!(next.record.generation, 2);
 }
+
+#[test]
+fn intact_older_public_head_cannot_replace_a_later_protected_generation() {
+    let f = Fixture::new();
+    let mut first = f.preview();
+    first
+        .prepare_approval(&first.preview().digest)
+        .unwrap()
+        .commit()
+        .unwrap();
+    let selected = key(first.record.project, first.record.connection);
+    let sql = f.sql();
+    sql.execute(
+        "CREATE TEMP TABLE saved_head AS SELECT * FROM projections WHERE projection_key=?1",
+        [&selected],
+    )
+    .unwrap();
+    sql.execute("CREATE TEMP TABLE saved_locator AS SELECT * FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1", [&selected]).unwrap();
+    let mut second = f.preview();
+    second
+        .prepare_approval(&second.preview().digest)
+        .unwrap()
+        .commit()
+        .unwrap();
+    let later = command(&second.record);
+    sql.pragma_update(None, "foreign_keys", false).unwrap();
+    sql.execute(
+        "DELETE FROM data_inventory_records WHERE origin_command_id=?1",
+        [&later],
+    )
+    .unwrap();
+    sql.execute(
+        "DELETE FROM data_inventory_commits WHERE command_id=?1",
+        [&later],
+    )
+    .unwrap();
+    assert_eq!(
+        sql.execute("DELETE FROM commands WHERE command_id=?1", [&later])
+            .unwrap(),
+        1
+    );
+    assert_eq!(
+        sql.execute(
+            "DELETE FROM projections WHERE projection_key=?1",
+            [&selected]
+        )
+        .unwrap(),
+        1
+    );
+    assert_eq!(
+        sql.execute("INSERT INTO projections SELECT * FROM saved_head", [])
+            .unwrap(),
+        1
+    );
+    assert_eq!(
+        sql.execute(
+            "INSERT INTO data_inventory_records SELECT * FROM saved_locator",
+            []
+        )
+        .unwrap(),
+        1
+    );
+    let retained:u64=sql.query_row("SELECT count(*) FROM commands WHERE projection_key='execution.continuity.head.v1' AND json_extract(projection_json,'$.original.commandId')=?1", [&later], |r|r.get(0)).unwrap();
+    assert_eq!(retained, 1);
+    drop(sql);
+    let before = f.counts();
+    // Exact past evidence can remain readable, but it cannot become current.
+    assert!(first.inspect_original().unwrap());
+    let gate = f.service.store.dispatch_guard().unwrap();
+    assert!(latest(
+        &f.service,
+        &gate,
+        first.record.project,
+        first.record.connection
+    )
+    .is_err());
+    drop(gate);
+    // A fresh retained preview must close the protected source cut and reject
+    // the missing later original, not reseed its cache from the intact old head.
+    assert!(NativeGrantAllocation::new(f.selection.clone())
+        .unwrap()
+        .preview(f.source.test_copy())
+        .is_err());
+    assert_eq!(f.counts(), before);
+}
