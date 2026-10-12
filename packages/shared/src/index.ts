@@ -1,3 +1,4 @@
+export * from "./learning-memory";
 import type { GithubPublicationWorkflowApi } from "./github-publication-workflow";
 export * from "./github-publication-workflow";
 import type { GithubPublicationConsentApi } from "./github-publication-consent";

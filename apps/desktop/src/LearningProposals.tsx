@@ -9,6 +9,8 @@ import { FileEvidence } from "./FileEvidence";
 import { NativeCheckEvidence } from "./NativeCheckEvidence";
 import { NativeProcessEvidence } from "./NativeProcessEvidence";
 import "./LearningProposals.css";
+import { LearningMemoryControls } from "./LearningMemoryControls";
+import { memoryOwner } from "./learning-memory-owner";
 import { LearningReviewQueue } from "./LearningReviewQueue";
 import {LearningEvaluation} from "./features/learning/LearningEvaluation";
 type Kind = "memoryAdd" | "skillCreate" | "skillPatch";
@@ -381,7 +383,8 @@ export function LearningProposals({ api, projectId, projectRevision, projectName
             </>}
       {result?.kind === "inspect" && <>
             <Inspection view={result.value}/>
-            {api.transport === "native" && projectId && result.value.candidate && result.value.receipt.request.reference.projectId === projectId && <LearningEvaluation projectId={projectId} candidate={result.value.receipt.request.reference}/>}
+            {api.transport === "native" && projectId && result.value.candidate && result.value.receipt.request.reference.projectId === projectId && <LearningEvaluation projectId={projectId} candidate={result.value.receipt.request.reference} beforePrepare={() => memoryOwner(api).warm({ id: projectId, revision: projectRevision, name: projectName }, result.value.receipt.request.reference)}/>}
+            {project && result.value.candidate?.content.kind === "memoryAdd" && result.value.receipt.request.reference.projectId === project.id && <LearningMemoryControls api={api} project={project} candidate={result.value.receipt.request.reference}/>}
             <button disabled={!project || !canRead || !result.value.candidate || result.value.receipt.request.reference.projectId !== projectId} onClick={() => start(result.value)}>Draft a new version</button>
             </>}
       {result?.kind === "bundle" && <Details value={result.value} title="Complete proposed bundle file inventory"/>}
