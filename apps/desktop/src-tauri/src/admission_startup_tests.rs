@@ -55,3 +55,42 @@ fn stopped_startup_never_starts_census_or_reconstructs_empty_policy() {
         .unwrap()
         .is_none());
 }
+
+#[test]
+fn cold_native_startup_proves_existing_admission_without_another_initialization() {
+    let (directory, service, session) = fixture();
+    let original = StartupControl::new();
+    original.initialize_admission(&service, &session);
+    assert_eq!(original.admission.lock().unwrap().phase, Phase::Ready);
+    let original_id = original.admission.lock().unwrap().original.unwrap();
+    drop(service);
+    let reopened = CoordinatorService::new(
+        Store::open(directory.path().join("admission.db"), &[229; 32]).unwrap(),
+    );
+    let session = reopened.begin_execution_lifecycle().unwrap();
+    assert!(reopened.inspect_admission_initialization(&session).is_err());
+    let startup = StartupControl::new();
+    startup.initialize_admission(&reopened, &session);
+    let state = startup.admission.lock().unwrap().clone();
+    assert_eq!(state.phase, Phase::Ready);
+    assert_eq!(
+        state.original, None,
+        "read-only proof never mints another bootstrap original"
+    );
+    assert_eq!(
+        reopened
+            .inspect_admission_initialization(&session)
+            .unwrap()
+            .unwrap()
+            .revision,
+        1
+    );
+    assert_eq!(
+        reopened
+            .read_original_admission_initialization(&session, original_id)
+            .unwrap()
+            .unwrap()
+            .revision,
+        1
+    );
+}

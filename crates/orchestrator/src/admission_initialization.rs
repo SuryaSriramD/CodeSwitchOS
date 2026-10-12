@@ -2,7 +2,8 @@
 //! census. Empty public rows alone never establish a new policy/counter state.
 use super::*;
 use codeswitch_storage::{
-    NativeNamespaceCensus, NativeNamespaceProgress, NativeNamespaceSelection,
+    NativeNamespaceCensus, NativeNamespaceCurrent, NativeNamespaceCurrentProgress,
+    NativeNamespaceProgress, NativeNamespaceSelection,
 };
 
 pub struct AdmissionInitialization {
@@ -19,6 +20,19 @@ impl AdmissionInitialization {
         self.original
     }
 }
+/// Read-only original native inspection, retained by startup before resources
+/// become available to producers. Restored metadata cannot reconstruct it.
+pub struct AdmissionCurrentInspection {
+    core_instance: Uuid,
+    core_generation: u64,
+    core_revision: u64,
+    owner: NativeNamespaceCurrent,
+}
+impl AdmissionCurrentInspection {
+    pub fn progress(&self) -> NativeNamespaceCurrentProgress {
+        self.owner.progress()
+    }
+}
 fn decode(projection: codeswitch_storage::Projection) -> Result<AdmissionSnapshot> {
     let snapshot: AdmissionSnapshot =
         serde_json::from_value(projection.value).map_err(persistence)?;
@@ -33,7 +47,7 @@ fn decode(projection: codeswitch_storage::Projection) -> Result<AdmissionSnapsho
 impl AdmissionService<'_> {
     pub(super) fn positive_snapshot(&self) -> Result<Option<AdmissionSnapshot>> {
         self.store
-            .read_admission_projection()
+            .read_native_namespace_current(NativeNamespaceSelection::Admission)
             .map_err(persistence)?
             .map(decode)
             .transpose()
@@ -54,6 +68,49 @@ impl AdmissionService<'_> {
     }
 }
 impl crate::service::CoordinatorService {
+    /// Capture current protected admission history for bounded native inspection.
+    /// A missing public candidate is only unavailable, never proven absence.
+    pub fn prepare_admission_current_inspection(
+        &self,
+        session: &CoreSession,
+    ) -> Result<Option<AdmissionCurrentInspection>> {
+        let gate = self.store.dispatch_guard().map_err(persistence)?;
+        let current = AdmissionService::new(&self.store).current_core(session)?;
+        let owner = self
+            .store
+            .prepare_native_namespace_current_with_dispatch(
+                &gate,
+                NativeNamespaceSelection::Admission,
+            )
+            .map_err(persistence)?;
+        Ok(owner.map(|owner| AdmissionCurrentInspection {
+            core_instance: session.instance(),
+            core_generation: session.generation(),
+            core_revision: current.revision,
+            owner,
+        }))
+    }
+    /// One bounded source step. No guard survives the call; interruption or
+    /// source/Core drift cannot release current policy or reset any counter.
+    pub fn advance_admission_current_inspection(
+        &self,
+        session: &CoreSession,
+        original: &mut AdmissionCurrentInspection,
+    ) -> Result<NativeNamespaceCurrentProgress> {
+        let gate = self.store.dispatch_guard().map_err(persistence)?;
+        let current = AdmissionService::new(&self.store).current_core(session)?;
+        if original.core_instance != session.instance()
+            || original.core_generation != session.generation()
+            || original.core_revision != current.revision
+        {
+            return Err(denied(
+                "Admission current inspection belongs to a changed Core",
+            ));
+        }
+        self.store
+            .advance_native_namespace_current_with_dispatch(&gate, &mut original.owner)
+            .map_err(persistence)
+    }
     /// A positive current original is ready. None means unavailable until the
     /// explicit native initialization below completes; it is not empty policy.
     pub fn inspect_admission_initialization(
@@ -149,7 +206,22 @@ impl crate::service::CoordinatorService {
                 "Admission initialization returned another original",
             ));
         }
-        decode(receipt.projection)
+        let recorded = decode(receipt.projection)?;
+        // The native cache seed follows the committed original and can refuse.
+        // Historical publication alone must not report current admission Ready.
+        let current = AdmissionService::new(&self.store)
+            .positive_snapshot()?
+            .ok_or_else(|| {
+                invalid("Admission initialized, but current protected state requires inspection")
+            })?;
+        if serde_json::to_value(&current).map_err(persistence)?
+            != serde_json::to_value(&recorded).map_err(persistence)?
+        {
+            return Err(invalid(
+                "Admission current proof differs from its original initialization",
+            ));
+        }
+        Ok(current)
     }
     /// Authenticated historical metadata only. This does not recreate a census
     /// owner or a permit and cannot fill in a missing current admission head.
