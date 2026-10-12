@@ -377,6 +377,24 @@ impl Resources {
     ) -> Result<bool> {
         Ok(self._scope == Scope::supervisor(request)?)
     }
+    pub(super) fn external_history(
+        runtime: &crate::DesktopRuntime,
+        original: Uuid,
+        project: Uuid,
+    ) -> Result<Arc<Self>> {
+        if original.is_nil() || project.is_nil() {
+            return Err(UNAVAILABLE.into());
+        }
+        let mut resources = Self::startup_original(
+            &runtime.service,
+            &runtime.execution_session,
+            &runtime.blobs,
+            &runtime._application_lock,
+        )?;
+        Arc::get_mut(&mut resources).ok_or(UNAVAILABLE)?._scope =
+            Scope::ExternalHistory { original, project };
+        Ok(resources)
+    }
     pub(super) fn startup_original(
         service: &Arc<CoordinatorService>,
         session: &Arc<CoreSession>,
