@@ -165,3 +165,86 @@ pub(super) fn next(
     record.validate()?;
     Ok(Some(record))
 }
+
+/// Cold recovery of an immutable original-chain stage. The selected census
+/// recipe has already been authenticated; its saved range counters are not
+/// accepted until every visited Q/P/private fact is read again and matches.
+pub(super) fn revalidate(
+    c: &Connection,
+    key: &[u8; 32],
+    previous: &Record,
+    selected: &Record,
+    b: &mut proof::Budget,
+) -> Result<()> {
+    if previous.cursor.next(&previous.manifest).is_some()
+        || previous.manifest != selected.manifest
+        || selected.revision
+            != previous
+                .revision
+                .checked_add(1)
+                .ok_or(Error::InvalidInput)?
+        || selected.previous_command.as_ref() != Some(&previous.command())
+    {
+        return Err(Error::IntegrityFailed);
+    }
+    let mut expected = previous.clone();
+    expected.revision = selected.revision;
+    expected.publication = selected.publication;
+    expected.previous_command = Some(previous.command());
+    expected.page = None;
+    let stage = selected.originals.as_ref().ok_or(Error::IntegrityFailed)?;
+    if let Some(prior) = &previous.originals {
+        if prior.complete()? {
+            return Err(Error::IntegrityFailed);
+        }
+        let retained = selected
+            .original_page
+            .as_ref()
+            .ok_or(Error::IntegrityFailed)?;
+        let (after, facts) = census_range::read_page(
+            c,
+            key,
+            &prior.cut,
+            &prior.cursor,
+            retained.facts.len(),
+            &mut |n| b.add(n),
+        )?;
+        let page = Page {
+            role: Role::OriginalChain,
+            epoch: previous.manifest.epoch,
+            run: previous.manifest.run,
+            source_digest: prior.source_digest.clone(),
+            cut_digest: pages::digest(&prior.cut)?,
+            previous: prior.last_page.clone(),
+            before: prior.cursor.clone(),
+            after: after.clone(),
+            facts,
+        };
+        let mut next = prior.clone();
+        next.cursor = after;
+        next.pages = prior.pages.checked_add(1).ok_or(Error::InvalidInput)?;
+        next.last_page = Some(page.digest()?);
+        expected.originals = Some(next);
+        expected.original_page = Some(page);
+    } else {
+        // This exact native stage intent captured its cut before publication.
+        // It contains no visited range facts. Future page reads authenticate
+        // the historical terminal and anchor before touching any next fact.
+        if stage.source_command != previous.command()
+            || stage.source_digest != pages::digest(previous)?
+            || stage.cursor != stage.cut.initial()
+            || stage.pages != 0
+            || stage.last_page.is_some()
+            || selected.original_page.is_some()
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        stage.validate()?;
+        expected.originals = Some(stage.clone());
+        expected.original_page = None;
+    }
+    if expected != *selected {
+        return Err(Error::IntegrityFailed);
+    }
+    b.add(0)
+}

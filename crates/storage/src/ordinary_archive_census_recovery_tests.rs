@@ -189,8 +189,13 @@ fn cold_scope_and_later_unrevalidated_ranges_never_restore_continuation() {
         assert!(reopen(&f.store, &selected).is_err());
     }
     assert_eq!(f.counts(), before);
-    f.step(&mut original).unwrap();
-    assert!(original.record.as_ref().unwrap().originals.is_some());
+    for _ in 0..40 {
+        if original.record.as_ref().unwrap().surfaces.is_some() {
+            break;
+        }
+        f.step(&mut original).unwrap();
+    }
+    assert!(original.record.as_ref().unwrap().surfaces.is_some());
     let before = f.counts();
     assert!(matches!(
         reopen(&f.store, original.progress()),
@@ -231,4 +236,93 @@ fn cold_lost_page_ack_selects_the_exact_committed_original_and_never_reapplies_i
     assert_eq!(recovered.record.as_ref(), Some(&pending));
     assert_eq!(recovered.progress().pages, 1);
     assert_eq!(recovered.progress().revision, 2);
+}
+
+#[test]
+fn cold_original_chain_intent_partial_and_complete_pages_are_regenerated_before_continuation() {
+    for saved_pages in [0, 1, u64::MAX] {
+        let f = Fixture::new(2);
+        let mut original = f.open();
+        f.finish(&mut original);
+        f.step(&mut original).unwrap();
+        while original.progress().original_pages < saved_pages
+            && original.progress().phase != ArchiveSourceCensusPhase::OriginalChainCollected
+        {
+            f.step(&mut original).unwrap();
+        }
+        let saved = original.progress().clone();
+        let record = original.record.clone().unwrap();
+        assert!(record.surfaces.is_none());
+        let reopened = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+        let mut recovered = reopen(&reopened, &saved).unwrap();
+        verify_without_writes(&f, &reopened, &mut recovered);
+        assert_eq!(recovered.record.as_ref(), Some(&record));
+        assert_eq!(recovered.progress(), &saved);
+        let step = advance(&reopened, &mut recovered).unwrap();
+        assert!(!step.recovered);
+        assert_eq!(step.progress.run_id, saved.run_id);
+        assert_eq!(step.progress.revision, saved.revision + 1);
+        assert_eq!(
+            recovered.record.as_ref().unwrap().previous_command,
+            Some(record.command())
+        );
+        assert!(matches!(
+            publication::activation(&reopened.lock().unwrap()),
+            Err(Error::RequestClaimArchiveUnavailable)
+        ));
+    }
+}
+#[test]
+fn cold_original_range_refuses_a_missing_previously_visited_private_witness() {
+    let f = Fixture::new(2);
+    f.store
+        .commit(
+            "original.cold.range.subject",
+            0,
+            "original-cold-range-subject",
+            &json!({"retained": true}),
+            &[],
+        )
+        .unwrap();
+    let mut original = f.open();
+    f.finish(&mut original);
+    for _ in 0..40 {
+        if original.progress().phase == ArchiveSourceCensusPhase::OriginalChainCollected {
+            break;
+        }
+        f.step(&mut original).unwrap();
+    }
+    assert_eq!(
+        original.progress().phase,
+        ArchiveSourceCensusPhase::OriginalChainCollected
+    );
+    let saved = original.progress().clone();
+    f.damage(
+        "DELETE FROM commands WHERE command_id=?1",
+        &format!(
+            "execution-continuity:footprint:v1:{}",
+            hex::encode(Sha256::digest(b"original-cold-range-subject"))
+        ),
+    );
+    let reopened = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+    let mut recovered = reopen(&reopened, &saved).unwrap();
+    let before = f.counts();
+    let mut refused = false;
+    for _ in 0..100 {
+        if advance(&reopened, &mut recovered).is_err() {
+            refused = true;
+            break;
+        }
+        assert_eq!(
+            recovered.progress().phase,
+            ArchiveSourceCensusPhase::Revalidating
+        );
+    }
+    assert!(refused);
+    assert_eq!(
+        recovered.progress().phase,
+        ArchiveSourceCensusPhase::Interrupted
+    );
+    assert!(advance(&reopened, &mut recovered).is_err());
+    assert_eq!(f.counts(), before);
 }

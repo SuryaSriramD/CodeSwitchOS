@@ -580,3 +580,56 @@ fn actual_cold_driver_revalidates_original_pages_before_continuing_and_retains_i
             && entry.state == State::LostRecoveryRequired));
     assert!(!collection.observe().unwrap().missing_coverage().is_empty());
 }
+
+#[test]
+fn actual_cold_driver_rechecks_visited_original_chain_pages_before_advancing_the_same_run() {
+    let s = Setup::new();
+    let old_ledger = NativeActivity::new();
+    let mut original =
+        OriginBackfillDriver::open_source_pages(&s.backend, &old_ledger, s.project).unwrap();
+    for _ in 0..32 {
+        if original.source_progress().unwrap().original_pages > 0 {
+            break;
+        }
+        original.step_source_pages().unwrap();
+    }
+    let saved = original.source_progress().unwrap();
+    assert_eq!(saved.original_pages, 1);
+    drop(original);
+    let ledger = NativeActivity::new();
+    let mut recovered = OriginBackfillDriver::reopen_source_pages(
+        &s.backend,
+        &ledger,
+        s.project,
+        saved.epoch,
+        saved.run_id,
+    )
+    .unwrap();
+    let key = format!(
+        "ordinary.archive.v1.census-run.{}.{}",
+        saved.epoch, saved.run_id
+    );
+    let before = s.store.load_projection(&key).unwrap();
+    for _ in 0..40 {
+        if recovered.source_progress().unwrap().phase != ArchiveSourceCensusPhase::Revalidating {
+            break;
+        }
+        assert!(recovered.step_source_pages().unwrap().recovered);
+        assert_eq!(s.store.load_projection(&key).unwrap(), before);
+    }
+    assert_eq!(recovered.source_progress().unwrap(), saved);
+    recovered.step_source_pages().unwrap();
+    let next = recovered.source_progress().unwrap();
+    assert_eq!(next.run_id, saved.run_id);
+    assert_eq!(next.revision, saved.revision + 1);
+    drop(recovered);
+    assert!(ledger
+        .collect()
+        .unwrap()
+        .observe()
+        .unwrap()
+        .entries()
+        .iter()
+        .any(|entry| entry.family == Family::ArchiveBackfill
+            && entry.state == State::LostRecoveryRequired));
+}
