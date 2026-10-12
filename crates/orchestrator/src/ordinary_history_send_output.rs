@@ -5,7 +5,7 @@
 use super::*;
 #[path = "ordinary_history_output_child_source.rs"]
 mod child_source;
-pub use child_source::NativeOrdinaryOutputChildSource;
+pub use child_source::{NativeOrdinaryOutputChildSource, NativeOrdinaryOutputInspection};
 #[path = "ordinary_history_output_codec.rs"]
 mod codec;
 pub use codec::{

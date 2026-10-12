@@ -891,10 +891,14 @@ fn installed_codec_prepares_indivisible_original_child_and_crossed_frame_is_refu
     crossed.assert_held();
 }
 
-fn codec_fixture_command_count(f: &Fixture) -> u64 {
+fn codec_fixture_database(f: &Fixture) -> rusqlite::Connection {
     let c = rusqlite::Connection::open(f._dir.path().join("store.db")).unwrap();
     c.pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
         .unwrap();
+    c
+}
+fn codec_fixture_command_count(f: &Fixture) -> u64 {
+    let c = codec_fixture_database(f);
     c.query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
         .unwrap()
 }
@@ -1007,6 +1011,114 @@ fn sealed_child_publication_refuses_foreign_owner_and_cold_service_without_write
     .unwrap();
     assert!(cold
         .advance_native_ordinary_output_child_publication(&f.session, &f.owner, &mut child,)
+        .is_err());
+    assert_eq!(codec_fixture_command_count(&f), before);
+    let retained = capture(&mut f);
+    assert!(std::ptr::eq(retained.output(), batch.output()));
+    f.assert_held();
+}
+
+#[test]
+fn output_inspection_authenticates_selected_children_and_reports_missing_receipts_without_release()
+{
+    let mut f = input_with_codec(NativeOrdinaryOutputCodec::new(fixed_fixture_codec));
+    let batch = capture_with_transport_receipt(&mut f);
+    let before = codec_fixture_command_count(&f);
+    let initial = f
+        .service
+        .inspect_native_ordinary_output_batch(&f.session, &f.owner, &batch, &[])
+        .unwrap();
+    assert_eq!(initial.examined_frames, 2);
+    assert_eq!(initial.expected_children, 3);
+    assert_eq!(initial.authenticated_children, 0);
+    assert_eq!(initial.unverified_children, 3);
+    assert_eq!(initial.partial_stdout_bytes, Some(0));
+    assert_eq!(initial.unresolved_frame, None);
+    assert_eq!(codec_fixture_command_count(&f), before);
+    let mut child = f
+        .service
+        .prepare_native_ordinary_output_child(&f.session, &f.owner, &batch, 1, 0)
+        .unwrap();
+    assert!(f
+        .service
+        .inspect_native_ordinary_output_batch(&f.session, &f.owner, &batch, &[&child],)
+        .is_err());
+    for step in 0..5 {
+        assert_eq!(
+            f.service
+                .advance_native_ordinary_output_child_publication(&f.session, &f.owner, &mut child,)
+                .unwrap(),
+            step == 4
+        );
+    }
+    let before = codec_fixture_command_count(&f);
+    let report = f
+        .service
+        .inspect_native_ordinary_output_batch(&f.session, &f.owner, &batch, &[&child])
+        .unwrap();
+    assert_eq!(report.authenticated_children, 1);
+    assert_eq!(report.unverified_children, 2);
+    assert_eq!(report.expected_children, initial.expected_children);
+    assert!(f
+        .service
+        .inspect_native_ordinary_output_batch(&f.session, &f.owner, &batch, &[&child, &child],)
+        .is_err());
+    let foreign = input_sent();
+    assert!(f
+        .service
+        .inspect_native_ordinary_output_batch(&f.session, &foreign.owner, &batch, &[&child],)
+        .is_err());
+    for _ in 0..2 {
+        assert_eq!(
+            f.service
+                .inspect_native_ordinary_output_batch(&f.session, &f.owner, &batch, &[&child],)
+                .unwrap(),
+            report
+        );
+    }
+    assert_eq!(codec_fixture_command_count(&f), before);
+    let retained = capture(&mut f);
+    assert!(std::ptr::eq(retained.output(), batch.output()));
+    assert!(f
+        .service
+        .ordinary_history_startup_output(&f.session, &mut f.owner)
+        .is_err());
+    f.assert_held();
+
+    let native = f
+        .owner
+        .startup
+        .as_ref()
+        .unwrap()
+        .output_evidence
+        .as_ref()
+        .unwrap()
+        .request
+        .as_ref()
+        .unwrap()
+        .command_id;
+    let db = codec_fixture_database(&f);
+    db.pragma_update(None, "foreign_keys", false).unwrap();
+    assert_eq!(
+        db.execute(
+            "DELETE FROM commands WHERE command_id=?1",
+            [crate::chat_evidence::command_key(native)]
+        )
+        .unwrap(),
+        1
+    );
+    drop(db);
+    let before = codec_fixture_command_count(&f);
+    // Cached transport identifiers remain present in the older source accessor;
+    // inspection requires the actual protected original transport record.
+    assert!(f
+        .service
+        .ordinary_history_output_source(&f.session, &f.owner, &batch)
+        .unwrap()
+        .is_some());
+    assert!(f
+        .service
+        .inspect_native_ordinary_output_batch(&f.session, &f.owner, &batch, &[&child])
         .is_err());
     assert_eq!(codec_fixture_command_count(&f), before);
     let retained = capture(&mut f);

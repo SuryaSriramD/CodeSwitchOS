@@ -16,11 +16,12 @@ use codeswitch_storage::{
 };
 pub use send_origin::{
     NativeOrdinaryOutputBatch, NativeOrdinaryOutputChildSource, NativeOrdinaryOutputCodec,
-    NativeOrdinaryOutputEvidenceProgress, NativeOrdinarySend, NativeOrdinarySendControl,
-    NativeOrdinarySendObservation, NativeOrdinarySendStarts, OrdinaryOutputCodecBody,
-    OrdinaryOutputCodecInput, OrdinarySendBookkeeping, OrdinarySendDisposition,
-    OrdinarySendStartEntry, OrdinarySendStartStage, OrdinaryStartupCleanup, OrdinaryStartupOutput,
-    OrdinaryStartupProgress, PreparedNativeOrdinaryOutputChild, PreparedOrdinaryStartup,
+    NativeOrdinaryOutputEvidenceProgress, NativeOrdinaryOutputInspection, NativeOrdinarySend,
+    NativeOrdinarySendControl, NativeOrdinarySendObservation, NativeOrdinarySendStarts,
+    OrdinaryOutputCodecBody, OrdinaryOutputCodecInput, OrdinarySendBookkeeping,
+    OrdinarySendDisposition, OrdinarySendStartEntry, OrdinarySendStartStage,
+    OrdinaryStartupCleanup, OrdinaryStartupOutput, OrdinaryStartupProgress,
+    PreparedNativeOrdinaryOutputChild, PreparedOrdinaryStartup,
 };
 use sha2::{Digest, Sha256};
 use std::sync::Arc;

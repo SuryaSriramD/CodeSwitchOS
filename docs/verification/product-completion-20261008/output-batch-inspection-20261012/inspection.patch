@@ -1,0 +1,589 @@
+--- a/crates/orchestrator/src/ordinary_history.rs
++++ b/crates/orchestrator/src/ordinary_history.rs
+@@ -44,11 +44,11 @@
+ mod append;
+ pub use append::{
+     NativeOrdinaryOutputBatch, NativeOrdinaryOutputChildSource, NativeOrdinaryOutputCodec,
+-    NativeOrdinaryOutputEvidenceProgress, NativeOrdinaryRequest, NativeOrdinarySend,
+-    NativeOrdinarySendControl, NativeOrdinarySendObservation, NativeOrdinarySendStarts,
+-    OrdinaryOutputCodecBody, OrdinaryOutputCodecInput, OrdinarySendBookkeeping,
+-    OrdinarySendDisposition, OrdinarySendStartEntry, OrdinarySendStartStage,
+-    OrdinaryStartupCleanup, OrdinaryStartupOutput, OrdinaryStartupProgress,
++    NativeOrdinaryOutputEvidenceProgress, NativeOrdinaryOutputInspection, NativeOrdinaryRequest,
++    NativeOrdinarySend, NativeOrdinarySendControl, NativeOrdinarySendObservation,
++    NativeOrdinarySendStarts, OrdinaryOutputCodecBody, OrdinaryOutputCodecInput,
++    OrdinarySendBookkeeping, OrdinarySendDisposition, OrdinarySendStartEntry,
++    OrdinarySendStartStage, OrdinaryStartupCleanup, OrdinaryStartupOutput, OrdinaryStartupProgress,
+     PreparedNativeOrdinaryOutputChild, PreparedOrdinaryHistoryAppend, PreparedOrdinaryStartup,
+ };
+ 
+--- a/crates/orchestrator/src/ordinary_history_append.rs
++++ b/crates/orchestrator/src/ordinary_history_append.rs
+@@ -16,11 +16,12 @@
+ };
+ pub use send_origin::{
+     NativeOrdinaryOutputBatch, NativeOrdinaryOutputChildSource, NativeOrdinaryOutputCodec,
+-    NativeOrdinaryOutputEvidenceProgress, NativeOrdinarySend, NativeOrdinarySendControl,
+-    NativeOrdinarySendObservation, NativeOrdinarySendStarts, OrdinaryOutputCodecBody,
+-    OrdinaryOutputCodecInput, OrdinarySendBookkeeping, OrdinarySendDisposition,
+-    OrdinarySendStartEntry, OrdinarySendStartStage, OrdinaryStartupCleanup, OrdinaryStartupOutput,
+-    OrdinaryStartupProgress, PreparedNativeOrdinaryOutputChild, PreparedOrdinaryStartup,
++    NativeOrdinaryOutputEvidenceProgress, NativeOrdinaryOutputInspection, NativeOrdinarySend,
++    NativeOrdinarySendControl, NativeOrdinarySendObservation, NativeOrdinarySendStarts,
++    OrdinaryOutputCodecBody, OrdinaryOutputCodecInput, OrdinarySendBookkeeping,
++    OrdinarySendDisposition, OrdinarySendStartEntry, OrdinarySendStartStage,
++    OrdinaryStartupCleanup, OrdinaryStartupOutput, OrdinaryStartupProgress,
++    PreparedNativeOrdinaryOutputChild, PreparedOrdinaryStartup,
+ };
+ use sha2::{Digest, Sha256};
+ use std::sync::Arc;
+--- a/crates/orchestrator/src/ordinary_history_output_child_source.rs
++++ b/crates/orchestrator/src/ordinary_history_output_child_source.rs
+@@ -16,6 +16,16 @@
+ }
+ #[path = "ordinary_history_output_child_budget.rs"]
+ mod budget;
++#[path = "ordinary_history_output_inspection.rs"]
++mod inspection;
++pub use inspection::NativeOrdinaryOutputInspection;
++pub(super) fn inspect_batch(
++    batch: &NativeOrdinaryOutputBatch,
++    session: &str,
++    selected: &[(u64, u64, Uuid)],
++) -> Result<NativeOrdinaryOutputInspection> {
++    inspection::inspect(batch, session, selected)
++}
+ pub struct NativeOrdinaryOutputChildSource {
+     batch: NativeOrdinaryOutputBatch,
+     correlation: (u64, u64, Uuid),
+@@ -246,13 +256,34 @@
+         observation: &NativeOrdinarySendObservation,
+     ) -> Result<()> {
+         let gate = self.store.dispatch_guard().map_err(persist)?;
++        self.observe_output_child_source_with_dispatch(
++            &gate,
++            session,
++            owner,
++            source,
++            prepared,
++            request,
++            observation,
++        )
++    }
++    #[allow(clippy::too_many_arguments)]
++    pub(super) fn observe_output_child_source_with_dispatch(
++        &self,
++        gate: &codeswitch_storage::DispatchGuard<'_>,
++        session: &CoreSession,
++        owner: &NativeOrdinarySend,
++        source: &NativeOrdinaryOutputChildSource,
++        prepared: &crate::ordinary_history::PreparedOrdinaryHistoryUpdate,
++        request: &AppendChatEvidence,
++        observation: &NativeOrdinarySendObservation,
++    ) -> Result<()> {
+         ensure(
+             source.publication == prepared.publication_id()
+                 && source.input_digest == digest(request)?,
+         )?;
+         observation.completed_output_allocation(owner, &source.batch, source.observation)?;
+         self.observe_output_receipts_with_dispatch(
+-            &gate,
++            gate,
+             session,
+             owner,
+             &source.batch,
+--- a/crates/orchestrator/src/ordinary_history_output_codec.rs
++++ b/crates/orchestrator/src/ordinary_history_output_codec.rs
+@@ -293,6 +293,109 @@
+                     .is_some_and(|codec| codec.identity == child.codec),
+         )
+     }
++    /// Inspect actual held bytes and at most sixteen original sealed children.
++    /// Missing children, unsupported actions and transport facts are reported
++    /// explicitly. This report cannot advance parsing or release any owner.
++    pub fn inspect_native_ordinary_output_batch(
++        &self,
++        session: &CoreSession,
++        owner: &NativeOrdinarySend,
++        batch: &NativeOrdinaryOutputBatch,
++        children: &[&PreparedNativeOrdinaryOutputChild],
++    ) -> Result<child_source::NativeOrdinaryOutputInspection> {
++        ensure(children.len() <= 16 && batch.retained_bytes() <= 2 * 1024 * 1024)?;
++        let gate = self.store.dispatch_guard().map_err(persist)?;
++        let budget = self.store.evidence_read_budget(&gate).map_err(persist)?;
++        let (_, native_session, _) = self
++            .ordinary_output_source_with_dispatch(&gate, session, owner, batch)?
++            .ok_or_else(|| invalid("Original input is incomplete."))?;
++        self.authenticate_output_inspection_transport(owner, batch)?;
++        let mut selected = Vec::with_capacity(children.len());
++        for child in children {
++            self.validate_output_child_allocation(session, child)?;
++            let original =
++                child.observation.output_batch.as_ref().ok_or_else(|| {
++                    invalid("Original output bookkeeping binding is unavailable.")
++                })?;
++            ensure(batch.is_same_batch(original))?;
++            self.observe_output_child_source_with_dispatch(
++                &gate,
++                session,
++                owner,
++                &child.source,
++                &child.update,
++                &child.evidence,
++                &child.observation,
++            )?;
++            selected.push(child.correlation());
++        }
++        let report = child_source::inspect_batch(batch, &native_session, &selected)?;
++        budget.check().map_err(persist)?;
++        Ok(report)
++    }
++    /// Read the exact retained format-2 original; cached receipt identifiers or
++    /// an append/recovery call cannot stand in for this authentication.
++    fn authenticate_output_inspection_transport(
++        &self,
++        owner: &NativeOrdinarySend,
++        batch: &NativeOrdinaryOutputBatch,
++    ) -> Result<()> {
++        use crate::chat_evidence::{command_key, decode_batch, head_key, ChatEvidenceData};
++        let evidence = owner
++            .startup
++            .as_ref()
++            .and_then(|s| s.output_evidence.as_ref())
++            .ok_or_else(|| invalid("Original native transport evidence is unavailable."))?;
++        ensure(batch.is_same_batch(&evidence.batch))?;
++        let request = evidence
++            .request
++            .as_ref()
++            .ok_or_else(|| invalid("Original native transport request is unavailable."))?;
++        let saved = evidence
++            .receipt
++            .as_ref()
++            .ok_or_else(|| invalid("Original native transport receipt is unavailable."))?;
++        let native = crate::chat_evidence::NativeTransportObservation::capture(batch)?;
++        ensure(
++            request.observations.len() == 1
++                && matches!(
++                    &request.observations[0].data,
++                    ChatEvidenceData::NativeTransportBatch { observation } if observation == &native
++                ),
++        )?;
++        let original = self
++            .store
++            .load_command_evidence(
++                &head_key(request.identity.conversation_id),
++                &command_key(request.command_id),
++            )
++            .map_err(persist)?
++            .ok_or_else(|| invalid("Original native transport record is unavailable."))?;
++        let observed = decode_batch(
++            &self.store,
++            original,
++            request.identity.project_id,
++            request.identity.conversation_id,
++        )?;
++        let actual = &observed.receipt;
++        let digest = format!(
++            "{:x}",
++            Sha256::digest(serde_json::to_vec(request).map_err(persist)?)
++        );
++        ensure(
++            actual.project_id == saved.project_id
++                && actual.conversation_id == saved.conversation_id
++                && actual.command_id == saved.command_id
++                && actual.command_id == request.command_id
++                && actual.request_digest == saved.request_digest
++                && actual.request_digest == digest
++                && actual.revision == saved.revision
++                && actual.first_conversation_sequence == saved.first_conversation_sequence
++                && actual.last_conversation_sequence == saved.last_conversation_sequence
++                && observed.events.len() == 1
++                && matches!(&observed.events[0].data, ChatEvidenceData::NativeTransportBatch { observation } if observation == &native),
++        )
++    }
+     /// Exact allocation inspection only. There is no caller tuple or mutable
+     /// replacement; observation does not advance the parser or release raw data.
+     pub fn observe_native_ordinary_output_child(
+--- /dev/null
++++ b/crates/orchestrator/src/ordinary_history_output_inspection.rs
+@@ -0,0 +1,211 @@
++//! Read-only facts about one held batch. The report is never accepted by a
++//! publication, parser, process, ACK, or resource-release operation.
++use super::*;
++
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct NativeOrdinaryOutputInspection {
++    pub original: RequestIdentity,
++    pub batch_sequence: u64,
++    pub examined_frames: u64,
++    pub expected_children: u64,
++    pub authenticated_children: u64,
++    pub unverified_children: u64,
++    /// None means later framing was not examined after an unsupported action.
++    pub partial_stdout_bytes: Option<usize>,
++    pub stderr_bytes: usize,
++    /// Later stdout has not been examined when an unsupported action is found.
++    pub unresolved_frame: Option<u64>,
++    /// Transport observations remain independent of child receipt observations.
++    pub transport: OrdinaryStartupCleanup,
++    pub exit_code: Option<i32>,
++}
++
++pub(super) fn inspect(
++    batch: &NativeOrdinaryOutputBatch,
++    session: &str,
++    selected: &[(u64, u64, Uuid)],
++) -> Result<NativeOrdinaryOutputInspection> {
++    ensure(selected.len() <= 16 && batch.retained_bytes() <= 2 * RESERVE)?;
++    for (i, selected_child) in selected.iter().enumerate() {
++        ensure(!selected[..i].iter().any(|v| {
++            (v.0, v.1) == (selected_child.0, selected_child.1) || v.2 == selected_child.2
++        }))?;
++    }
++    let stderr_bytes = batch
++        .output()
++        .chunks
++        .iter()
++        .filter(|chunk| chunk.stream == ProcessStream::Stderr)
++        .try_fold(0usize, |n, chunk| n.checked_add(chunk.bytes.len()))
++        .ok_or_else(|| invalid(INVALID))?;
++    let mut report = NativeOrdinaryOutputInspection {
++        original: batch.original().clone(),
++        batch_sequence: batch.sequence(),
++        examined_frames: 0,
++        expected_children: 0,
++        authenticated_children: 0,
++        unverified_children: 0,
++        partial_stdout_bytes: None,
++        stderr_bytes,
++        unresolved_frame: None,
++        transport: batch.output().cleanup,
++        exit_code: batch.output().exit_status.and_then(|status| status.code()),
++    };
++    let mut decoder = JsonLineDecoder::default();
++    let mut turn = None;
++    'chunks: for chunk in &batch.output().chunks {
++        if chunk.stream != ProcessStream::Stdout {
++            continue;
++        }
++        for slice in chunk.bytes.chunks(8192) {
++            ensure(
++                decoder
++                    .retained_bytes()
++                    .checked_add(8192 * 64)
++                    .is_some_and(|n| n <= RESERVE),
++            )?;
++            let frames = decoder.push(slice).map_err(persist)?;
++            ensure(decoder.pending_bytes() <= 256 * 1024)?;
++            let held = frames
++                .capacity()
++                .checked_mul(std::mem::size_of::<Vec<u8>>())
++                .and_then(|n| n.checked_add(decoder.retained_bytes()))
++                .and_then(|n| {
++                    frames
++                        .iter()
++                        .try_fold(n, |n, f| n.checked_add(f.capacity()))
++                })
++                .ok_or_else(|| invalid(INVALID))?;
++            for bytes in &frames {
++                ensure(bytes.len() <= 256 * 1024 && report.examined_frames < 65536)?;
++                let value = budget::parse(bytes, held).map_err(|e| invalid(&e))?;
++                ensure(value.is_object())?;
++                let (count, unresolved) =
++                    inspect_frame(&value, session, &mut turn).map_err(|e| invalid(&e))?;
++                report.examined_frames += 1;
++                report.expected_children = report
++                    .expected_children
++                    .checked_add(count)
++                    .ok_or_else(|| invalid(INVALID))?;
++                for &(frame, effect, original) in selected {
++                    if frame == report.examined_frames {
++                        ensure(effect < count)?;
++                        ensure(source_uuid(batch, frame, effect, bytes)? == original)?;
++                        report.authenticated_children += 1;
++                    }
++                }
++                if unresolved {
++                    report.unresolved_frame = Some(report.examined_frames);
++                    break 'chunks;
++                }
++            }
++        }
++    }
++    // A selected child beyond a blocked/missing frame cannot be reported as
++    // inspected merely because its receipt was authenticated independently.
++    ensure(report.authenticated_children == selected.len() as u64)?;
++    report.unverified_children = report
++        .expected_children
++        .checked_sub(report.authenticated_children)
++        .ok_or_else(|| invalid(INVALID))?;
++    // On an unsupported frame the remainder is unexamined, including framing;
++    // only an exhausted scan can describe a trailing partial frame.
++    if report.unresolved_frame.is_none() {
++        report.partial_stdout_bytes = Some(decoder.pending_bytes());
++    }
++    Ok(report)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    // Parser-only fixtures. No actual process, qualification, Store, archive
++    // receipts, or release capability is created by this synthetic allocation.
++    fn batch(stdout: &[u8], stderr: &[u8]) -> NativeOrdinaryOutputBatch {
++        let original = RequestIdentity {
++            request_id: Uuid::new_v4(),
++            project_id: Uuid::new_v4(),
++            conversation_id: Uuid::new_v4(),
++            turn_id: Uuid::new_v4(),
++            descriptor_digest: "ab".repeat(32),
++        };
++        let chunks = [
++            OutputChunk {
++                stream: ProcessStream::Stdout,
++                bytes: stdout.to_vec(),
++            },
++            OutputChunk {
++                stream: ProcessStream::Stderr,
++                bytes: stderr.to_vec(),
++            },
++        ]
++        .into_iter()
++        .collect();
++        NativeOrdinaryOutputBatch {
++            retained: Arc::new(RetainedOutput {
++                control: NativeOrdinarySendControl::new(original.clone(), ArchiveProvider::Codex),
++                original,
++                core: (Uuid::new_v4(), 1),
++                sequence: 1,
++                output: OrdinaryStartupOutput {
++                    chunks,
++                    exit_status: None,
++                    cleanup: OrdinaryStartupCleanup::Pending,
++                },
++                bytes: stdout.len() + stderr.len() + 1024,
++            }),
++        }
++    }
++    const START: &[u8] = b"{\"id\":4,\"result\":{\"turn\":{\"id\":\"turn\"}}}\n";
++    #[test]
++    fn incomplete_frame_and_stderr_remain_explicit_observations() {
++        let mut bytes = START.to_vec();
++        bytes.extend_from_slice(b"{\"method\":\"unfinished");
++        let batch = batch(&bytes, b"native stderr");
++        let report = inspect(&batch, "session", &[]).unwrap();
++        assert_eq!(report.examined_frames, 1);
++        assert_eq!(report.unverified_children, 1);
++        assert_eq!(report.partial_stdout_bytes, Some(bytes.len() - START.len()));
++        assert_eq!(report.stderr_bytes, b"native stderr".len());
++        assert_eq!(report.transport, OrdinaryStartupCleanup::Pending);
++    }
++    #[test]
++    fn unsupported_action_stops_before_the_unexamined_tail() {
++        let mut bytes = START.to_vec();
++        bytes.extend_from_slice(b"{\"method\":\"item/tool/call\",\"id\":77,\"params\":{\"threadId\":\"session\",\"turnId\":\"turn\"}}\nmalformed trailing output\n");
++        let batch = batch(&bytes, b"");
++        let report = inspect(&batch, "session", &[]).unwrap();
++        assert_eq!(report.unresolved_frame, Some(2));
++        assert_eq!(report.partial_stdout_bytes, None);
++        assert_eq!(report.unverified_children, 2);
++        assert!(inspect(&batch, "session", &[(3, 0, Uuid::new_v4())]).is_err());
++    }
++    #[test]
++    fn malformed_complete_frames_and_decoder_amplification_are_refused() {
++        assert!(inspect(&batch(b"not JSON\n", b""), "session", &[]).is_err());
++        let bytes = format!("{{\"array\":[{}]}}\n", vec!["0"; 5000].join(","));
++        assert!(inspect(&batch(bytes.as_bytes(), b""), "session", &[]).is_err());
++    }
++    #[test]
++    fn selected_child_identity_cannot_be_counted_twice_or_crossed() {
++        let batch = batch(START, b"");
++        let original = source_uuid(&batch, 1, 0, &START[..START.len() - 1]).unwrap();
++        assert!(inspect(&batch, "session", &[(1, 0, original), (1, 0, original)]).is_err());
++        assert!(inspect(&batch, "session", &[(1, 1, original)]).is_err());
++        assert!(inspect(&batch, "session", &[(1, 0, Uuid::new_v4())]).is_err());
++        assert!(inspect(&batch, "session", &vec![(1, 0, original); 17]).is_err());
++    }
++    #[test]
++    fn partial_frames_use_the_same_exact_limit_as_complete_frames() {
++        let limit = 256 * 1024;
++        let exact = batch(&vec![b'a'; limit], b"");
++        assert_eq!(
++            inspect(&exact, "session", &[])
++                .unwrap()
++                .partial_stdout_bytes,
++            Some(limit)
++        );
++        let oversized = batch(&vec![b'a'; limit + 1], b"");
++        assert!(inspect(&oversized, "session", &[]).is_err());
++    }
++}
+--- a/crates/orchestrator/src/ordinary_history_send_origin.rs
++++ b/crates/orchestrator/src/ordinary_history_send_origin.rs
+@@ -25,9 +25,9 @@
+ mod startup;
+ pub use startup::{
+     NativeOrdinaryOutputBatch, NativeOrdinaryOutputChildSource, NativeOrdinaryOutputCodec,
+-    NativeOrdinaryOutputEvidenceProgress, OrdinaryOutputCodecBody, OrdinaryOutputCodecInput,
+-    OrdinaryStartupCleanup, OrdinaryStartupOutput, OrdinaryStartupProgress,
+-    PreparedNativeOrdinaryOutputChild, PreparedOrdinaryStartup,
++    NativeOrdinaryOutputEvidenceProgress, NativeOrdinaryOutputInspection, OrdinaryOutputCodecBody,
++    OrdinaryOutputCodecInput, OrdinaryStartupCleanup, OrdinaryStartupOutput,
++    OrdinaryStartupProgress, PreparedNativeOrdinaryOutputChild, PreparedOrdinaryStartup,
+ };
+ 
+ const PREFIX: &str = "ordinary.chat.send-start.v1.";
+--- a/crates/orchestrator/src/ordinary_history_send_output.rs
++++ b/crates/orchestrator/src/ordinary_history_send_output.rs
+@@ -5,7 +5,7 @@
+ use super::*;
+ #[path = "ordinary_history_output_child_source.rs"]
+ mod child_source;
+-pub use child_source::NativeOrdinaryOutputChildSource;
++pub use child_source::{NativeOrdinaryOutputChildSource, NativeOrdinaryOutputInspection};
+ #[path = "ordinary_history_output_codec.rs"]
+ mod codec;
+ pub use codec::{
+--- a/crates/orchestrator/src/ordinary_history_send_output_tests.rs
++++ b/crates/orchestrator/src/ordinary_history_send_output_tests.rs
+@@ -891,10 +891,14 @@
+     crossed.assert_held();
+ }
+ 
+-fn codec_fixture_command_count(f: &Fixture) -> u64 {
++fn codec_fixture_database(f: &Fixture) -> rusqlite::Connection {
+     let c = rusqlite::Connection::open(f._dir.path().join("store.db")).unwrap();
+     c.pragma_update(None, "key", format!("x'{}'", "8b".repeat(32)))
+         .unwrap();
++    c
++}
++fn codec_fixture_command_count(f: &Fixture) -> u64 {
++    let c = codec_fixture_database(f);
+     c.query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
+         .unwrap()
+ }
+@@ -1013,3 +1017,111 @@
+     assert!(std::ptr::eq(retained.output(), batch.output()));
+     f.assert_held();
+ }
++
++#[test]
++fn output_inspection_authenticates_selected_children_and_reports_missing_receipts_without_release()
++{
++    let mut f = input_with_codec(NativeOrdinaryOutputCodec::new(fixed_fixture_codec));
++    let batch = capture_with_transport_receipt(&mut f);
++    let before = codec_fixture_command_count(&f);
++    let initial = f
++        .service
++        .inspect_native_ordinary_output_batch(&f.session, &f.owner, &batch, &[])
++        .unwrap();
++    assert_eq!(initial.examined_frames, 2);
++    assert_eq!(initial.expected_children, 3);
++    assert_eq!(initial.authenticated_children, 0);
++    assert_eq!(initial.unverified_children, 3);
++    assert_eq!(initial.partial_stdout_bytes, Some(0));
++    assert_eq!(initial.unresolved_frame, None);
++    assert_eq!(codec_fixture_command_count(&f), before);
++    let mut child = f
++        .service
++        .prepare_native_ordinary_output_child(&f.session, &f.owner, &batch, 1, 0)
++        .unwrap();
++    assert!(f
++        .service
++        .inspect_native_ordinary_output_batch(&f.session, &f.owner, &batch, &[&child],)
++        .is_err());
++    for step in 0..5 {
++        assert_eq!(
++            f.service
++                .advance_native_ordinary_output_child_publication(&f.session, &f.owner, &mut child,)
++                .unwrap(),
++            step == 4
++        );
++    }
++    let before = codec_fixture_command_count(&f);
++    let report = f
++        .service
++        .inspect_native_ordinary_output_batch(&f.session, &f.owner, &batch, &[&child])
++        .unwrap();
++    assert_eq!(report.authenticated_children, 1);
++    assert_eq!(report.unverified_children, 2);
++    assert_eq!(report.expected_children, initial.expected_children);
++    assert!(f
++        .service
++        .inspect_native_ordinary_output_batch(&f.session, &f.owner, &batch, &[&child, &child],)
++        .is_err());
++    let foreign = input_sent();
++    assert!(f
++        .service
++        .inspect_native_ordinary_output_batch(&f.session, &foreign.owner, &batch, &[&child],)
++        .is_err());
++    for _ in 0..2 {
++        assert_eq!(
++            f.service
++                .inspect_native_ordinary_output_batch(&f.session, &f.owner, &batch, &[&child],)
++                .unwrap(),
++            report
++        );
++    }
++    assert_eq!(codec_fixture_command_count(&f), before);
++    let retained = capture(&mut f);
++    assert!(std::ptr::eq(retained.output(), batch.output()));
++    assert!(f
++        .service
++        .ordinary_history_startup_output(&f.session, &mut f.owner)
++        .is_err());
++    f.assert_held();
++
++    let native = f
++        .owner
++        .startup
++        .as_ref()
++        .unwrap()
++        .output_evidence
++        .as_ref()
++        .unwrap()
++        .request
++        .as_ref()
++        .unwrap()
++        .command_id;
++    let db = codec_fixture_database(&f);
++    db.pragma_update(None, "foreign_keys", false).unwrap();
++    assert_eq!(
++        db.execute(
++            "DELETE FROM commands WHERE command_id=?1",
++            [crate::chat_evidence::command_key(native)]
++        )
++        .unwrap(),
++        1
++    );
++    drop(db);
++    let before = codec_fixture_command_count(&f);
++    // Cached transport identifiers remain present in the older source accessor;
++    // inspection requires the actual protected original transport record.
++    assert!(f
++        .service
++        .ordinary_history_output_source(&f.session, &f.owner, &batch)
++        .unwrap()
++        .is_some());
++    assert!(f
++        .service
++        .inspect_native_ordinary_output_batch(&f.session, &f.owner, &batch, &[&child])
++        .is_err());
++    assert_eq!(codec_fixture_command_count(&f), before);
++    let retained = capture(&mut f);
++    assert!(std::ptr::eq(retained.output(), batch.output()));
++    f.assert_held();
++}
+--- a/crates/orchestrator/src/ordinary_history_send_startup.rs
++++ b/crates/orchestrator/src/ordinary_history_send_startup.rs
+@@ -20,8 +20,8 @@
+ mod output;
+ pub use output::{
+     NativeOrdinaryOutputBatch, NativeOrdinaryOutputChildSource, NativeOrdinaryOutputCodec,
+-    NativeOrdinaryOutputEvidenceProgress, OrdinaryOutputCodecBody, OrdinaryOutputCodecInput,
+-    PreparedNativeOrdinaryOutputChild,
++    NativeOrdinaryOutputEvidenceProgress, NativeOrdinaryOutputInspection, OrdinaryOutputCodecBody,
++    OrdinaryOutputCodecInput, PreparedNativeOrdinaryOutputChild,
+ };
+ 
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -293,6 +293,109 @@ impl CoordinatorService {
                     .is_some_and(|codec| codec.identity == child.codec),
         )
     }
+    /// Inspect actual held bytes and at most sixteen original sealed children.
+    /// Missing children, unsupported actions and transport facts are reported
+    /// explicitly. This report cannot advance parsing or release any owner.
+    pub fn inspect_native_ordinary_output_batch(
+        &self,
+        session: &CoreSession,
+        owner: &NativeOrdinarySend,
+        batch: &NativeOrdinaryOutputBatch,
+        children: &[&PreparedNativeOrdinaryOutputChild],
+    ) -> Result<child_source::NativeOrdinaryOutputInspection> {
+        ensure(children.len() <= 16 && batch.retained_bytes() <= 2 * 1024 * 1024)?;
+        let gate = self.store.dispatch_guard().map_err(persist)?;
+        let budget = self.store.evidence_read_budget(&gate).map_err(persist)?;
+        let (_, native_session, _) = self
+            .ordinary_output_source_with_dispatch(&gate, session, owner, batch)?
+            .ok_or_else(|| invalid("Original input is incomplete."))?;
+        self.authenticate_output_inspection_transport(owner, batch)?;
+        let mut selected = Vec::with_capacity(children.len());
+        for child in children {
+            self.validate_output_child_allocation(session, child)?;
+            let original =
+                child.observation.output_batch.as_ref().ok_or_else(|| {
+                    invalid("Original output bookkeeping binding is unavailable.")
+                })?;
+            ensure(batch.is_same_batch(original))?;
+            self.observe_output_child_source_with_dispatch(
+                &gate,
+                session,
+                owner,
+                &child.source,
+                &child.update,
+                &child.evidence,
+                &child.observation,
+            )?;
+            selected.push(child.correlation());
+        }
+        let report = child_source::inspect_batch(batch, &native_session, &selected)?;
+        budget.check().map_err(persist)?;
+        Ok(report)
+    }
+    /// Read the exact retained format-2 original; cached receipt identifiers or
+    /// an append/recovery call cannot stand in for this authentication.
+    fn authenticate_output_inspection_transport(
+        &self,
+        owner: &NativeOrdinarySend,
+        batch: &NativeOrdinaryOutputBatch,
+    ) -> Result<()> {
+        use crate::chat_evidence::{command_key, decode_batch, head_key, ChatEvidenceData};
+        let evidence = owner
+            .startup
+            .as_ref()
+            .and_then(|s| s.output_evidence.as_ref())
+            .ok_or_else(|| invalid("Original native transport evidence is unavailable."))?;
+        ensure(batch.is_same_batch(&evidence.batch))?;
+        let request = evidence
+            .request
+            .as_ref()
+            .ok_or_else(|| invalid("Original native transport request is unavailable."))?;
+        let saved = evidence
+            .receipt
+            .as_ref()
+            .ok_or_else(|| invalid("Original native transport receipt is unavailable."))?;
+        let native = crate::chat_evidence::NativeTransportObservation::capture(batch)?;
+        ensure(
+            request.observations.len() == 1
+                && matches!(
+                    &request.observations[0].data,
+                    ChatEvidenceData::NativeTransportBatch { observation } if observation == &native
+                ),
+        )?;
+        let original = self
+            .store
+            .load_command_evidence(
+                &head_key(request.identity.conversation_id),
+                &command_key(request.command_id),
+            )
+            .map_err(persist)?
+            .ok_or_else(|| invalid("Original native transport record is unavailable."))?;
+        let observed = decode_batch(
+            &self.store,
+            original,
+            request.identity.project_id,
+            request.identity.conversation_id,
+        )?;
+        let actual = &observed.receipt;
+        let digest = format!(
+            "{:x}",
+            Sha256::digest(serde_json::to_vec(request).map_err(persist)?)
+        );
+        ensure(
+            actual.project_id == saved.project_id
+                && actual.conversation_id == saved.conversation_id
+                && actual.command_id == saved.command_id
+                && actual.command_id == request.command_id
+                && actual.request_digest == saved.request_digest
+                && actual.request_digest == digest
+                && actual.revision == saved.revision
+                && actual.first_conversation_sequence == saved.first_conversation_sequence
+                && actual.last_conversation_sequence == saved.last_conversation_sequence
+                && observed.events.len() == 1
+                && matches!(&observed.events[0].data, ChatEvidenceData::NativeTransportBatch { observation } if observation == &native),
+        )
+    }
     /// Exact allocation inspection only. There is no caller tuple or mutable
     /// replacement; observation does not advance the parser or release raw data.
     pub fn observe_native_ordinary_output_child(

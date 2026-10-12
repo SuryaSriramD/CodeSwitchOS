@@ -44,11 +44,11 @@ pub use domains::{
 mod append;
 pub use append::{
     NativeOrdinaryOutputBatch, NativeOrdinaryOutputChildSource, NativeOrdinaryOutputCodec,
-    NativeOrdinaryOutputEvidenceProgress, NativeOrdinaryRequest, NativeOrdinarySend,
-    NativeOrdinarySendControl, NativeOrdinarySendObservation, NativeOrdinarySendStarts,
-    OrdinaryOutputCodecBody, OrdinaryOutputCodecInput, OrdinarySendBookkeeping,
-    OrdinarySendDisposition, OrdinarySendStartEntry, OrdinarySendStartStage,
-    OrdinaryStartupCleanup, OrdinaryStartupOutput, OrdinaryStartupProgress,
+    NativeOrdinaryOutputEvidenceProgress, NativeOrdinaryOutputInspection, NativeOrdinaryRequest,
+    NativeOrdinarySend, NativeOrdinarySendControl, NativeOrdinarySendObservation,
+    NativeOrdinarySendStarts, OrdinaryOutputCodecBody, OrdinaryOutputCodecInput,
+    OrdinarySendBookkeeping, OrdinarySendDisposition, OrdinarySendStartEntry,
+    OrdinarySendStartStage, OrdinaryStartupCleanup, OrdinaryStartupOutput, OrdinaryStartupProgress,
     PreparedNativeOrdinaryOutputChild, PreparedOrdinaryHistoryAppend, PreparedOrdinaryStartup,
 };
 

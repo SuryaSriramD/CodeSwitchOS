@@ -16,6 +16,16 @@ fn checked(value: bool) -> ParseResult<()> {
 }
 #[path = "ordinary_history_output_child_budget.rs"]
 mod budget;
+#[path = "ordinary_history_output_inspection.rs"]
+mod inspection;
+pub use inspection::NativeOrdinaryOutputInspection;
+pub(super) fn inspect_batch(
+    batch: &NativeOrdinaryOutputBatch,
+    session: &str,
+    selected: &[(u64, u64, Uuid)],
+) -> Result<NativeOrdinaryOutputInspection> {
+    inspection::inspect(batch, session, selected)
+}
 pub struct NativeOrdinaryOutputChildSource {
     batch: NativeOrdinaryOutputBatch,
     correlation: (u64, u64, Uuid),
@@ -246,13 +256,34 @@ impl CoordinatorService {
         observation: &NativeOrdinarySendObservation,
     ) -> Result<()> {
         let gate = self.store.dispatch_guard().map_err(persist)?;
+        self.observe_output_child_source_with_dispatch(
+            &gate,
+            session,
+            owner,
+            source,
+            prepared,
+            request,
+            observation,
+        )
+    }
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn observe_output_child_source_with_dispatch(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+        session: &CoreSession,
+        owner: &NativeOrdinarySend,
+        source: &NativeOrdinaryOutputChildSource,
+        prepared: &crate::ordinary_history::PreparedOrdinaryHistoryUpdate,
+        request: &AppendChatEvidence,
+        observation: &NativeOrdinarySendObservation,
+    ) -> Result<()> {
         ensure(
             source.publication == prepared.publication_id()
                 && source.input_digest == digest(request)?,
         )?;
         observation.completed_output_allocation(owner, &source.batch, source.observation)?;
         self.observe_output_receipts_with_dispatch(
-            &gate,
+            gate,
             session,
             owner,
             &source.batch,

@@ -25,9 +25,9 @@ pub use observation::{NativeOrdinarySendObservation, OrdinarySendBookkeeping};
 mod startup;
 pub use startup::{
     NativeOrdinaryOutputBatch, NativeOrdinaryOutputChildSource, NativeOrdinaryOutputCodec,
-    NativeOrdinaryOutputEvidenceProgress, OrdinaryOutputCodecBody, OrdinaryOutputCodecInput,
-    OrdinaryStartupCleanup, OrdinaryStartupOutput, OrdinaryStartupProgress,
-    PreparedNativeOrdinaryOutputChild, PreparedOrdinaryStartup,
+    NativeOrdinaryOutputEvidenceProgress, NativeOrdinaryOutputInspection, OrdinaryOutputCodecBody,
+    OrdinaryOutputCodecInput, OrdinaryStartupCleanup, OrdinaryStartupOutput,
+    OrdinaryStartupProgress, PreparedNativeOrdinaryOutputChild, PreparedOrdinaryStartup,
 };
 
 const PREFIX: &str = "ordinary.chat.send-start.v1.";

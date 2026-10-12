@@ -20,8 +20,8 @@ use std::collections::VecDeque;
 mod output;
 pub use output::{
     NativeOrdinaryOutputBatch, NativeOrdinaryOutputChildSource, NativeOrdinaryOutputCodec,
-    NativeOrdinaryOutputEvidenceProgress, OrdinaryOutputCodecBody, OrdinaryOutputCodecInput,
-    PreparedNativeOrdinaryOutputChild,
+    NativeOrdinaryOutputEvidenceProgress, NativeOrdinaryOutputInspection, OrdinaryOutputCodecBody,
+    OrdinaryOutputCodecInput, PreparedNativeOrdinaryOutputChild,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

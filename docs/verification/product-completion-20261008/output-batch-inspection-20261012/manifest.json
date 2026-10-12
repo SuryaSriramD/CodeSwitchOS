@@ -1,0 +1,13 @@
+{
+  "status": "source-only-native-not-run",
+  "base": "c276f8befdf373bb84001fa6fa26bf0f771948a3",
+  "patchSha256": "ba2717e86c49424e4de447cc324166f5db906325d82058d00b1b703236dcaff5",
+  "files": 9,
+  "tests": "1 actual local retained-output/corrupt-native-original test;5 pure parser fixtures",
+  "scope": "Read-only retained-batch/selected sealed receipt observations; no parser mutation, ACK, raw release, next process poll or writer release",
+  "checks": [
+    "rustfmt explicit scratch files",
+    "git apply --check against frozen root"
+  ],
+  "sourceReview": "Connections clear after partial-frame bound, exact protected transport reauthentication and aggregate EvidenceReadBudget corrections"
+}
