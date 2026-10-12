@@ -349,6 +349,12 @@ pub(crate) fn prepare_action(
     } else if after.is_some() {
         return Err(UNAVAILABLE.into());
     }
+    let mut workers = task.workers.try_lock().map_err(|_| UNAVAILABLE)?;
+    // A single live workflow has finite retained thread custody, independently
+    // of durable publication history. No caller can discard an old observer.
+    if workers.retained_observers.len() >= 65_536 {
+        return Err(UNAVAILABLE.into());
+    }
     let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
     task.validate(&runtime, &inner)?;
     let transport = owner.transport.as_ref().ok_or(UNAVAILABLE)?;
@@ -369,7 +375,6 @@ pub(crate) fn prepare_action(
         started: false,
         outcome: None,
     });
-    let mut workers = task.workers.try_lock().map_err(|_| UNAVAILABLE)?;
     if let Some(observer) = workers.observe.observer.take() {
         workers.retained_observers.push(observer);
     }
