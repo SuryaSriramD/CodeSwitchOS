@@ -26,11 +26,17 @@ pub enum HistoryRequest {
         project: Uuid,
         original: Uuid,
     },
+    Publication {
+        project: Uuid,
+        original: Uuid,
+    },
 }
 impl HistoryRequest {
     pub fn project(&self) -> Uuid {
         match self {
-            Self::Page { project, .. } | Self::Action { project, .. } => *project,
+            Self::Page { project, .. }
+            | Self::Action { project, .. }
+            | Self::Publication { project, .. } => *project,
         }
     }
     pub fn validate(&self) -> Result<()> {
@@ -57,7 +63,11 @@ impl HistoryRequest {
                     return Err(unavailable());
                 }
             }
-            Self::Action { original, .. } if original.is_nil() => return Err(unavailable()),
+            Self::Action { original, .. } | Self::Publication { original, .. }
+                if original.is_nil() =>
+            {
+                return Err(unavailable())
+            }
             _ => {}
         }
         Ok(())
@@ -82,8 +92,16 @@ pub struct ActionEvidence {
 #[derive(Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum HistoryValue {
-    Page { project: Uuid, page: HistoryPage },
-    Action { evidence: Box<ActionEvidence> },
+    Page {
+        project: Uuid,
+        page: HistoryPage,
+    },
+    Action {
+        evidence: Box<ActionEvidence>,
+    },
+    Publication {
+        preview: Box<super::publication::PublicationPreview>,
+    },
 }
 impl CoordinatorService {
     /// The callback may only commit the original bounded response slot. It must
@@ -147,6 +165,9 @@ impl CoordinatorService {
                     },
                 }
             }
+            HistoryRequest::Publication { original, .. } => HistoryValue::Publication {
+                preview: Box::new(super::publication::read(self, &gate, project, *original)?),
+            },
             HistoryRequest::Action { original, .. } => {
                 let record = broker_journal::read(self, &gate, project, *original)?;
                 let action_status = status(&record);

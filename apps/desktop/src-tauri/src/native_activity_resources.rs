@@ -8,6 +8,10 @@ use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scope {
+    ExternalPublication {
+        original: Uuid,
+        project: Uuid,
+    },
     ExternalHistory {
         original: Uuid,
         project: Uuid,
@@ -142,6 +146,9 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (Self::ExternalPublication { original, project }, Family::ExternalPublication) => {
+                !original.is_nil() && !project.is_nil()
+            }
             (Self::ExternalHistory { original, project }, Family::ExternalHistory) => {
                 !original.is_nil() && !project.is_nil()
             }
@@ -376,6 +383,24 @@ impl Resources {
         request: &codeswitch_orchestrator::supervisor_request::PrepareSupervisorRequest,
     ) -> Result<bool> {
         Ok(self._scope == Scope::supervisor(request)?)
+    }
+    pub(super) fn external_publication(
+        runtime: &crate::DesktopRuntime,
+        original: Uuid,
+        project: Uuid,
+    ) -> Result<Arc<Self>> {
+        if original.is_nil() || project.is_nil() {
+            return Err(UNAVAILABLE.into());
+        }
+        let mut resources = Self::startup_original(
+            &runtime.service,
+            &runtime.execution_session,
+            &runtime.blobs,
+            &runtime._application_lock,
+        )?;
+        Arc::get_mut(&mut resources).ok_or(UNAVAILABLE)?._scope =
+            Scope::ExternalPublication { original, project };
+        Ok(resources)
     }
     pub(super) fn external_history(
         runtime: &crate::DesktopRuntime,

@@ -1,3 +1,5 @@
+import type { GithubPublicationApi } from "./github-publication";
+export * from "./github-publication";
 import type { ExternalHistoryApi } from "./external-history";
 export * from "./external-history";
 import type { ExternalBrokerApi } from "./external-broker";
@@ -910,6 +912,7 @@ export interface CoordinatorApi extends Partial<CheckpointSearchApi>, FileEviden
   externalConsent: ExternalConsentApi | null;
   externalBroker: ExternalBrokerApi | null;
   externalHistory: ExternalHistoryApi | null;
+  githubPublication: GithubPublicationApi | null;
   getConnections(): Promise<ConnectionRegistry>;
   inspectCodexRuntime(request: InspectCodexRuntimeRequest): Promise<RuntimeInspectionRecord>;
   getRuntimeInspection(request: InspectCodexRuntimeRequest): Promise<RuntimeInspectionRecord | null>;

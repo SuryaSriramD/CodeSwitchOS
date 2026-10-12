@@ -17,6 +17,9 @@ mod worktree_records;
 
 #[path = "source_control_native_history.rs"]
 mod history;
+#[path = "source_control_native_publication.rs"]
+mod publication;
+pub use publication::{NativePublicationCapture, PublicationFile, PublicationSnapshot};
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct NativeGitRead;
