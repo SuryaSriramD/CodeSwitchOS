@@ -1,6 +1,7 @@
 //! Native construction-time DTO composition. The only input is a current
-//! original Send and its retained bytes. This prepares read-only receipts; it
-//! has no cursor, output ACK, process-poll, or writer-release operation.
+//! original Send and its retained bytes. Publication uses the same retained
+//! child and original receipts; it has no cursor, output ACK, process-poll,
+//! raw-data release, or writer-release operation.
 use super::*;
 use crate::chat_evidence::AppendChatEvidence;
 use crate::ordinary_history::{
@@ -50,7 +51,15 @@ pub struct OrdinaryOutputCodecBody {
 }
 /// One indivisible native allocation. No caller-supplied archive mutation,
 /// evidence, or bookkeeping can be substituted for a different parsed child.
-/// This is still preparation only and creates no settlement/release capability.
+/// Publication of this same child creates no settlement/release capability.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PublicationStep {
+    StageEvidence,
+    FlushEvidence,
+    Archive,
+    Bookkeeping,
+    Receipts,
+}
 pub struct PreparedNativeOrdinaryOutputChild {
     service: Arc<CoordinatorService>,
     codec: Uuid,
@@ -59,6 +68,7 @@ pub struct PreparedNativeOrdinaryOutputChild {
     update: PreparedOrdinaryHistoryUpdate,
     evidence: AppendChatEvidence,
     observation: NativeOrdinarySendObservation,
+    publication: PublicationStep,
     bytes: usize,
 }
 impl PreparedNativeOrdinaryOutputChild {
@@ -209,15 +219,69 @@ impl CoordinatorService {
             update,
             evidence,
             observation,
+            publication: PublicationStep::StageEvidence,
             bytes,
         })
     }
-    /// Exact allocation inspection only. There is no caller tuple or mutable
-    /// replacement; observation does not advance the parser or release raw data.
-    pub fn observe_native_ordinary_output_child(
+    /// Perform one bounded publication step for the exact retained child.
+    /// Every failure preserves the original allocations and step. Existing
+    /// publishers recover their original receipts if a write's reply was lost.
+    /// Returning true proves only these child receipts, not complete framing,
+    /// batch coverage, process settlement, or permission to release anything.
+    pub fn advance_native_ordinary_output_child_publication(
         &self,
         session: &CoreSession,
         owner: &NativeOrdinarySend,
+        child: &mut PreparedNativeOrdinaryOutputChild,
+    ) -> Result<bool> {
+        self.validate_output_child_allocation(session, child)?;
+        {
+            let gate = self.store.dispatch_guard().map_err(persist)?;
+            self.validate_send_owner(&gate, session, owner)?;
+            self.authenticate_send_journal(&gate, owner)?;
+            self.validate_ordinary_output_batch(
+                owner,
+                child.observation.output_batch.as_ref().ok_or_else(|| {
+                    invalid("Original output bookkeeping binding is unavailable.")
+                })?,
+            )?;
+        }
+        match child.publication {
+            PublicationStep::StageEvidence => {
+                self.stage_chat_evidence(session, &child.evidence)?;
+                child.publication = PublicationStep::FlushEvidence;
+            }
+            PublicationStep::FlushEvidence => {
+                self.flush_chat_evidence(session, &owner.append.blobs, child.evidence.command_id)?;
+                child.publication = PublicationStep::Archive;
+            }
+            PublicationStep::Archive => {
+                let receipt = self.publish_ordinary_history_update(
+                    session,
+                    &owner.append.blobs,
+                    &child.update,
+                )?;
+                ensure(receipt.publication_id == child.update.publication_id())?;
+                child.publication = PublicationStep::Bookkeeping;
+            }
+            PublicationStep::Bookkeeping => {
+                self.publish_ordinary_history_send_observation(
+                    session,
+                    owner,
+                    &mut child.observation,
+                )?;
+                child.publication = PublicationStep::Receipts;
+            }
+            PublicationStep::Receipts => {
+                self.observe_native_ordinary_output_child(session, owner, child)?;
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+    fn validate_output_child_allocation(
+        &self,
+        session: &CoreSession,
         child: &PreparedNativeOrdinaryOutputChild,
     ) -> Result<()> {
         ensure(
@@ -227,7 +291,17 @@ impl CoordinatorService {
                     .ordinary_output_codec
                     .as_ref()
                     .is_some_and(|codec| codec.identity == child.codec),
-        )?;
+        )
+    }
+    /// Exact allocation inspection only. There is no caller tuple or mutable
+    /// replacement; observation does not advance the parser or release raw data.
+    pub fn observe_native_ordinary_output_child(
+        &self,
+        session: &CoreSession,
+        owner: &NativeOrdinarySend,
+        child: &PreparedNativeOrdinaryOutputChild,
+    ) -> Result<()> {
+        self.validate_output_child_allocation(session, child)?;
         self.observe_ordinary_history_output_child_source(
             session,
             owner,

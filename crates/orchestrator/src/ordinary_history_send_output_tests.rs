@@ -909,3 +909,107 @@ fn capture_with_transport_receipt(f: &mut Fixture) -> NativeOrdinaryOutputBatch 
         .unwrap();
     batch
 }
+
+#[test]
+fn exact_sealed_child_publication_recovers_original_receipts_without_releasing_raw_batch() {
+    let mut f = input_with_codec(NativeOrdinaryOutputCodec::new(fixed_fixture_codec));
+    let batch = capture_with_transport_receipt(&mut f);
+    let mut child = f
+        .service
+        .prepare_native_ordinary_output_child(&f.session, &f.owner, &batch, 1, 0)
+        .unwrap();
+    // Retain the real local evidence writes while losing their outward replies.
+    // The child still starts at StageEvidence and must recover these originals.
+    f.service
+        .stage_chat_evidence(&f.session, child.evidence())
+        .unwrap();
+    f.service
+        .flush_chat_evidence(
+            &f.session,
+            &f.owner.append.blobs,
+            child.evidence().command_id,
+        )
+        .unwrap();
+    let before = codec_fixture_command_count(&f);
+    for _ in 0..2 {
+        assert!(!f
+            .service
+            .advance_native_ordinary_output_child_publication(&f.session, &f.owner, &mut child,)
+            .unwrap());
+    }
+    assert_eq!(codec_fixture_command_count(&f), before);
+    f.service
+        .publish_ordinary_history_update(&f.session, &f.owner.append.blobs, child.update())
+        .unwrap();
+    let before = codec_fixture_command_count(&f);
+    assert!(!f
+        .service
+        .advance_native_ordinary_output_child_publication(&f.session, &f.owner, &mut child,)
+        .unwrap());
+    assert_eq!(codec_fixture_command_count(&f), before);
+    // Archive receipt alone cannot satisfy pending native bookkeeping.
+    assert!(f
+        .service
+        .observe_native_ordinary_output_child(&f.session, &f.owner, &child,)
+        .is_err());
+    assert!(!f
+        .service
+        .advance_native_ordinary_output_child_publication(&f.session, &f.owner, &mut child,)
+        .unwrap());
+    assert!(f
+        .service
+        .advance_native_ordinary_output_child_publication(&f.session, &f.owner, &mut child,)
+        .unwrap());
+    let before = codec_fixture_command_count(&f);
+    // Lost final outward ACK is a read of the original tuple, not another write.
+    for _ in 0..3 {
+        assert!(f
+            .service
+            .advance_native_ordinary_output_child_publication(&f.session, &f.owner, &mut child,)
+            .unwrap());
+    }
+    assert_eq!(codec_fixture_command_count(&f), before);
+    let retained = capture(&mut f);
+    assert!(std::ptr::eq(retained.output(), batch.output()));
+    assert!(f
+        .service
+        .ordinary_history_startup_output(&f.session, &mut f.owner)
+        .is_err());
+    f.assert_held();
+}
+
+#[test]
+fn sealed_child_publication_refuses_foreign_owner_and_cold_service_without_writes() {
+    let mut f = input_with_codec(NativeOrdinaryOutputCodec::new(fixed_fixture_codec));
+    let batch = capture_with_transport_receipt(&mut f);
+    let mut child = f
+        .service
+        .prepare_native_ordinary_output_child(&f.session, &f.owner, &batch, 1, 0)
+        .unwrap();
+    let foreign = input_sent();
+    let before = codec_fixture_command_count(&f);
+    assert!(f
+        .service
+        .advance_native_ordinary_output_child_publication(&f.session, &foreign.owner, &mut child,)
+        .is_err());
+    assert!(foreign
+        .service
+        .advance_native_ordinary_output_child_publication(
+            &foreign.session,
+            &foreign.owner,
+            &mut child,
+        )
+        .is_err());
+    let cold = CoordinatorService::new(
+        codeswitch_storage::Store::open(f._dir.path().join("store.db"), &[0x8b; 32]).unwrap(),
+    )
+    .with_ordinary_output_codec(NativeOrdinaryOutputCodec::new(fixed_fixture_codec))
+    .unwrap();
+    assert!(cold
+        .advance_native_ordinary_output_child_publication(&f.session, &f.owner, &mut child,)
+        .is_err());
+    assert_eq!(codec_fixture_command_count(&f), before);
+    let retained = capture(&mut f);
+    assert!(std::ptr::eq(retained.output(), batch.output()));
+    f.assert_held();
+}
