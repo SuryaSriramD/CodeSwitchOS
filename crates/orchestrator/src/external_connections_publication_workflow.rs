@@ -338,57 +338,27 @@ impl NativePublicationWorkflow {
     pub fn stop(&self) {
         self.stop.cancel();
     }
+    fn current_binding(&self) -> CurrentBinding<'_> {
+        CurrentBinding {
+            source: &self.source,
+            preview: &self.preview,
+            capture: &self.capture,
+            binding: &self.binding,
+            stop: &self.stop,
+        }
+    }
     fn current(&self, gate: &DispatchGuard<'_>) -> Result<Vec<ProjectionGuard>> {
-        if self.stop.is_cancelled() {
-            return Err(unavailable());
-        }
-        let guards = self.source.current(gate)?;
-        publication::require_current_lifecycle(
-            &self.source.service,
-            gate,
-            self.binding.project,
-            self.binding.workflow,
-            self.binding.source.lifecycle_generation,
-        )?;
-        if self.source.binding()? != self.binding.source
-            || publication::read(
-                &self.source.service,
-                gate,
-                self.binding.project,
-                self.binding.workflow,
-            )? != self.preview
-        {
-            return Err(unavailable());
-        }
-        let exact = exact_observation_under_dispatch(
-            &self.source.service,
-            &self.binding.check,
-            self.binding.source.lifecycle_generation,
-        )?;
-        let record = integration_checks::authenticated_observation(
-            &self.source.service.store,
-            self.binding.check.batch_id,
-            0,
-        )?
-        .ok_or_else(unavailable)?;
-        if digest(&exact)? != self.binding.check_evidence_digest
-            || digest(record.record())? != self.binding.check_record_digest
-            || publication_checks::required_status(record.record()) != RequiredCheckStatus::Verified
-        {
-            return Err(unavailable());
-        }
-        self.source
-            .service
-            .verify_working_copy_process_free(&self.source.core, &self.preview.working_copy)?;
-        self.capture.revalidate().map_err(persistence)?;
-        if self.stop.is_cancelled() {
-            return Err(unavailable());
-        }
-        Ok(guards)
+        self.current_binding().current(gate)
     }
     /// One explicit confirmation of the exact reviewed content and complete
     /// native checks. Losing this commit's reply never recreates approval ACK.
     pub fn approve(&mut self, expected_digest: &str) -> Result<PublicationWorkflowView> {
+        self.prepare_approval(expected_digest)?.commit()
+    }
+    pub fn prepare_approval(
+        &mut self,
+        expected_digest: &str,
+    ) -> Result<NativePublicationApprovalSubmission<'_>> {
         if self.approval_attempted {
             return Err(unavailable());
         }
@@ -416,7 +386,18 @@ impl NativePublicationWorkflow {
             observation: None,
             stopped: false,
         };
-        self.journal.write(&self.source.service, &gate, record)
+        Ok(NativePublicationApprovalSubmission {
+            current: CurrentBinding {
+                source: &self.source,
+                preview: &self.preview,
+                capture: &self.capture,
+                binding: &self.binding,
+                stop: &self.stop,
+            },
+            gate,
+            journal: &mut self.journal,
+            record,
+        })
     }
     /// Closed until a genuine native runtime issuer supplies exact live custody.
     /// Historical consent, successful unit tests and an accepting bool cannot.
@@ -571,6 +552,81 @@ impl NativePublicationWorkflow {
             return Err(unavailable());
         }
         Ok(record.view())
+    }
+}
+
+struct CurrentBinding<'a> {
+    source: &'a PublicationSource,
+    preview: &'a PublicationPreview,
+    capture: &'a NativePublicationCapture,
+    binding: &'a Binding,
+    stop: &'a VolumeCancellation,
+}
+impl CurrentBinding<'_> {
+    fn current(&self, gate: &DispatchGuard<'_>) -> Result<Vec<ProjectionGuard>> {
+        if self.stop.is_cancelled() {
+            return Err(unavailable());
+        }
+        let guards = self.source.current(gate)?;
+        publication::require_current_lifecycle(
+            &self.source.service,
+            gate,
+            self.binding.project,
+            self.binding.workflow,
+            self.binding.source.lifecycle_generation,
+        )?;
+        if self.source.binding()? != self.binding.source
+            || publication::read(
+                &self.source.service,
+                gate,
+                self.binding.project,
+                self.binding.workflow,
+            )? != *self.preview
+        {
+            return Err(unavailable());
+        }
+        let exact = exact_observation_under_dispatch(
+            &self.source.service,
+            &self.binding.check,
+            self.binding.source.lifecycle_generation,
+        )?;
+        let record = integration_checks::authenticated_observation(
+            &self.source.service.store,
+            self.binding.check.batch_id,
+            0,
+        )?
+        .ok_or_else(unavailable)?;
+        if digest(&exact)? != self.binding.check_evidence_digest
+            || digest(record.record())? != self.binding.check_record_digest
+            || publication_checks::required_status(record.record()) != RequiredCheckStatus::Verified
+        {
+            return Err(unavailable());
+        }
+        self.source
+            .service
+            .verify_working_copy_process_free(&self.source.core, &self.preview.working_copy)?;
+        self.capture.revalidate().map_err(persistence)?;
+        if self.stop.is_cancelled() {
+            return Err(unavailable());
+        }
+        Ok(guards)
+    }
+}
+/// Held real Store guard; desktop checks its exact resource owner using the
+/// nonblocking activity ledger before the fixed commit. No generic callback.
+pub struct NativePublicationApprovalSubmission<'a> {
+    current: CurrentBinding<'a>,
+    gate: DispatchGuard<'a>,
+    journal: &'a mut OriginalJournal,
+    record: Record,
+}
+impl NativePublicationApprovalSubmission<'_> {
+    pub fn commit(self) -> Result<PublicationWorkflowView> {
+        if self.current.current(&self.gate)? != self.record.guards {
+            return Err(unavailable());
+        }
+        self.journal
+            .write(&self.current.source.service, &self.gate, self.record)
     }
 }
 
