@@ -1,9 +1,6 @@
 //! Original fixed process-free history readers. No SDK, vault or remote worker
 //! is reachable from this family. Original action history never becomes a grant.
-use super::{
-    resources::{Resources, Scope},
-    *,
-};
+use super::{resources::Resources, *};
 use crate::DesktopRuntime;
 use codeswitch_orchestrator::external_connections::history::{HistoryRequest, HistoryValue};
 use serde::Serialize;
@@ -26,8 +23,6 @@ pub(crate) struct View {
     joined: bool,
 }
 struct Slot {
-    ticket: Option<Ticket>,
-    resources: Option<Arc<Resources>>,
     handle: Option<JoinHandle<()>>,
     started: bool,
     returned: bool,
@@ -41,11 +36,14 @@ pub(crate) struct Task {
     original: Uuid,
     generation: u64,
     request: HistoryRequest,
+    resources: Arc<Resources>,
     stopped: Arc<AtomicBool>,
     waiting: AtomicBool,
     slot: Mutex<Slot>,
     #[cfg(test)]
     before_publish: Mutex<Option<Box<dyn FnOnce() + Send>>>,
+    #[cfg(test)]
+    store_started: AtomicBool,
 }
 pub(crate) fn prepare(
     activity: &Arc<NativeActivity>,
@@ -55,6 +53,8 @@ pub(crate) fn prepare(
     request.validate().map_err(|_| UNAVAILABLE)?;
     let original = Uuid::new_v4();
     let stopped = Arc::new(AtomicBool::new(false));
+    let current = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
+    let resources = Resources::external_history(&current, original, request.project())?;
     let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
     if inner.capture.is_some()
         || inner.entries.len() >= LIMIT
@@ -70,7 +70,7 @@ pub(crate) fn prepare(
             original,
             generation,
             state: State::Held,
-            attempted: false,
+            attempted: true,
         },
     );
     let task = Arc::new(Task {
@@ -79,19 +79,14 @@ pub(crate) fn prepare(
         original,
         generation,
         request,
+        resources: Arc::clone(&resources),
         stopped: Arc::clone(&stopped),
         waiting: AtomicBool::new(false),
         #[cfg(test)]
         before_publish: Mutex::new(None),
+        #[cfg(test)]
+        store_started: AtomicBool::new(false),
         slot: Mutex::new(Slot {
-            ticket: Some(Ticket {
-                owner: Arc::clone(activity),
-                family: Family::ExternalHistory,
-                original,
-                generation,
-                returned: false,
-            }),
-            resources: None,
             handle: None,
             started: false,
             returned: false,
@@ -106,9 +101,13 @@ pub(crate) fn prepare(
         .map_err(|_| UNAVAILABLE)?
         .insert(original, stopped);
     inner
+        .resources
+        .insert((Family::ExternalHistory, original), resources);
+    inner
         .external_history_tasks
         .insert(original, Arc::clone(&task));
     drop(inner);
+    drop(current);
     task.view()
 }
 fn task(activity: &Arc<NativeActivity>, original: Uuid) -> Result<Arc<Task>> {
@@ -222,7 +221,6 @@ impl Task {
             return Err(UNAVAILABLE.into());
         }
         slot.started = true;
-        let ticket = slot.ticket.take().ok_or(UNAVAILABLE)?;
         let (release, wait) = std::sync::mpsc::channel();
         let (done, completion) = oneshot::channel();
         let original = Arc::clone(self);
@@ -230,7 +228,7 @@ impl Task {
             .name(format!("codeswitch-external-history-{}", self.original))
             .spawn(move || {
                 let result = if wait.recv().is_ok() {
-                    original.perform(ticket)
+                    original.perform()
                 } else {
                     Err(UNAVAILABLE.into())
                 };
@@ -248,22 +246,12 @@ impl Task {
         release.send(()).map_err(|_| UNAVAILABLE)?;
         Ok(completion)
     }
-    fn perform(&self, mut ticket: Ticket) -> Result<()> {
+    fn perform(&self) -> Result<()> {
         if self.stopped.load(Ordering::Acquire) {
             return Err(UNAVAILABLE.into());
         }
         let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
-        let resources = ticket.bind_runtime(
-            &runtime,
-            Scope::ExternalHistory {
-                original: self.original,
-                project: self.request.project(),
-            },
-        )?;
-        ticket.begin()?;
-        self.slot.lock().map_err(|_| UNAVAILABLE)?.resources = Some(Arc::clone(&resources));
-        // The ledger now retains this exact task and native resource owner.
-        ticket.returned = true;
+        let resources = &self.resources;
         #[cfg(test)]
         if let Some(before) = self.before_publish.lock().unwrap().take() {
             before();
@@ -276,10 +264,14 @@ impl Task {
             return Err(UNAVAILABLE.into());
         }
         runtime_inspection::same_leases(resources.application_lock(), &held._application_lock)?;
+        // A normal status observation may hold this slot briefly. Wait before
+        // taking Store; polling cannot discard this original reader's result.
+        let mut slot = self.slot.lock().map_err(|_| UNAVAILABLE)?;
+        #[cfg(test)]
+        self.store_started.store(true, Ordering::Release);
         resources
             .service()
             .publish_external_history(resources.session(), &self.request, |value| {
-                let mut slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
                 let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
                 let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
                 self.exact(&inner)?;
@@ -289,7 +281,7 @@ impl Task {
                     || !inner
                         .resources
                         .get(&(Family::ExternalHistory, self.original))
-                        .is_some_and(|r| Arc::ptr_eq(r, &resources))
+                        .is_some_and(|r| Arc::ptr_eq(r, resources))
                 {
                     return Err(UNAVAILABLE.into());
                 }
@@ -312,7 +304,7 @@ impl Task {
         }
         let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
         let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
-        let mut slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
+        let slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
         if slot.started {
             return Ok(false);
         }
@@ -320,17 +312,21 @@ impl Task {
         if inner
             .entries
             .get(&(Family::ExternalHistory, self.original))
-            .is_none_or(|e| e.attempted)
-            || slot.resources.is_some()
+            .is_none_or(|e| !e.attempted)
+            || !inner
+                .resources
+                .get(&(Family::ExternalHistory, self.original))
+                .is_some_and(|r| Arc::ptr_eq(r, &self.resources))
             || slot.handle.is_some()
         {
             return Err(UNAVAILABLE.into());
         }
-        let mut ticket = slot.ticket.take().ok_or(UNAVAILABLE)?;
-        ticket.returned = true;
         next(&mut inner)?;
         inner
             .entries
+            .remove(&(Family::ExternalHistory, self.original));
+        let resources = inner
+            .resources
             .remove(&(Family::ExternalHistory, self.original));
         let task = inner.external_history_tasks.remove(&self.original);
         inner.external_history_retired.push_back(View {
@@ -351,7 +347,7 @@ impl Task {
             .lock()
             .unwrap_or_else(|p| p.into_inner())
             .remove(&self.original);
-        drop(ticket);
+        drop(resources);
         drop(task);
         Ok(true)
     }
@@ -391,7 +387,6 @@ impl Task {
         // This closed family can only perform synchronous authenticated SQL
         // reads. Its actual joined thread owns no process/SDK descendants. A
         // compact recent observation is retained; no execution grant is released.
-        let resources = slot.resources.take();
         drop(slot);
         if joined {
             let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
@@ -418,7 +413,6 @@ impl Task {
             drop(task);
             drop(ledger);
         }
-        drop(resources);
         result
     }
 }
@@ -499,10 +493,10 @@ mod tests {
         let original = task(&activity, view.original).unwrap();
         let done = original.start().unwrap();
         let deadline = Instant::now() + Duration::from_secs(2);
-        while original.slot.lock().unwrap().resources.is_none() && Instant::now() < deadline {
+        while !original.store_started.load(Ordering::Acquire) && Instant::now() < deadline {
             std::thread::sleep(Duration::from_millis(1));
         }
-        assert!(original.slot.lock().unwrap().resources.is_some());
+        assert!(original.store_started.load(Ordering::Acquire));
         let stop_activity = Arc::clone(&activity);
         let (send, receive) = std::sync::mpsc::channel();
         let stop_thread = std::thread::spawn(move || {
@@ -511,7 +505,7 @@ mod tests {
         });
         receive.recv_timeout(Duration::from_secs(2)).unwrap();
         stop_thread.join().unwrap();
-        assert!(!original.slot.lock().unwrap().returned);
+        assert!(original.slot.try_lock().is_err());
         drop(gate);
         executor().block_on(done).unwrap();
         let deadline = Instant::now() + Duration::from_secs(2);
@@ -591,6 +585,76 @@ mod tests {
         }
         assert!(!original.slot.lock().unwrap().published);
         assert!(original.finish().is_err());
+        assert!(status(&activity, view.original).unwrap().joined);
+    }
+    #[test]
+    fn replacing_the_core_after_prepare_cannot_rebind_the_original_reader() {
+        let (_sources, runtime, activity, project) = fixture();
+        let view = prepare(&activity, &runtime, request(project)).unwrap();
+        let original = task(&activity, view.original).unwrap();
+        {
+            let mut held = runtime.lock().unwrap();
+            held.execution_session = Arc::new(held.service.begin_execution_lifecycle().unwrap());
+            assert!(!Arc::ptr_eq(
+                original.resources.session(),
+                &held.execution_session
+            ));
+        }
+        assert!(executor().block_on(read(&activity, view.original)).is_err());
+        assert!(!original.slot.lock().unwrap().published);
+        assert!(!original.store_started.load(Ordering::Acquire));
+        assert!(status(&activity, view.original).unwrap().joined);
+        // Only an explicit new read may bind the new Core.
+        let fresh = prepare(&activity, &runtime, request(project)).unwrap();
+        assert_ne!(fresh.original, view.original);
+        assert!(executor().block_on(read(&activity, fresh.original)).is_ok());
+    }
+    #[test]
+    fn status_slot_contention_does_not_discard_the_original_publication() {
+        let (_sources, runtime, activity, project) = fixture();
+        let view = prepare(&activity, &runtime, request(project)).unwrap();
+        let original = task(&activity, view.original).unwrap();
+        let (reached, observed) = std::sync::mpsc::channel();
+        let (release, wait) = std::sync::mpsc::channel();
+        *original.before_publish.lock().unwrap() = Some(Box::new(move || {
+            reached.send(()).unwrap();
+            wait.recv().unwrap();
+        }));
+        let mut done = original.start().unwrap();
+        observed.recv_timeout(Duration::from_secs(2)).unwrap();
+        let polling = original.slot.lock().unwrap();
+        release.send(()).unwrap();
+        // Observe the real worker taking runtime before blocking on the same
+        // slot used by status. No Store guard is taken while that slot is busy.
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while runtime.try_lock().is_ok() && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        assert!(runtime.try_lock().is_err());
+        assert!(!original.store_started.load(Ordering::Acquire));
+        assert!(matches!(
+            done.try_recv(),
+            Err(oneshot::error::TryRecvError::Empty)
+        ));
+        drop(polling);
+        executor().block_on(done).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while !original
+            .slot
+            .lock()
+            .unwrap()
+            .handle
+            .as_ref()
+            .unwrap()
+            .is_finished()
+            && Instant::now() < deadline
+        {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        assert!(matches!(
+            original.finish().unwrap(),
+            HistoryValue::Page { .. }
+        ));
         assert!(status(&activity, view.original).unwrap().joined);
     }
     #[test]
