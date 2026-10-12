@@ -146,6 +146,17 @@ pub struct ReviewEvidence {
     pub redacted_context: String,
     pub omissions: Vec<String>,
 }
+/// Historical original reservation; restoring these bytes grants no dispatch.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ReviewAttempt {
+    pub original: Uuid,
+    pub manifest_digest: String,
+    pub settings_revision: u64,
+    pub lifecycle_generation: u64,
+    pub policy_digest: String,
+    pub reserved_at_ms: u64,
+}
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ReviewJob {
@@ -161,6 +172,8 @@ pub struct ReviewJob {
     pub evidence: ReviewEvidence,
     pub phase: ReviewPhase,
     pub attempts: u8,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attempt: Option<ReviewAttempt>,
     pub deadline_seconds: u64,
     pub execution_available: bool,
 }
@@ -397,6 +410,20 @@ fn read_job(
         || job.deadline_seconds != REVIEW_DEADLINE_SECONDS
         || journal::identity(project, &job.evidence_digest) != original
         || job.attempts > 1
+        || match &job.attempt {
+            None => job.attempts != 0,
+            Some(attempt) => {
+                job.attempts != 1
+                    || attempt.original.is_nil()
+                    || attempt.original == job.original
+                    || attempt.manifest_digest != job.evidence_digest
+                    || attempt.settings_revision == 0
+                    || attempt.lifecycle_generation != job.lifecycle_generation
+                    || attempt.policy_digest.len() != 64
+                    || !attempt.policy_digest.bytes().all(|b| b.is_ascii_hexdigit())
+                    || attempt.reserved_at_ms > MAX_REV
+            }
+        }
         || job.execution_available
         || job.evidence.redacted_context.len() > crate::learning::native::MAX_BYTES
         || hash(&job.evidence)? != job.evidence_digest
@@ -637,6 +664,7 @@ impl CoordinatorService {
             evidence,
             phase: ReviewPhase::Queued,
             attempts: 0,
+            attempt: None,
             deadline_seconds: REVIEW_DEADLINE_SECONDS,
             execution_available: false,
         };

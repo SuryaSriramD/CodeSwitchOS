@@ -66,6 +66,30 @@ pub(crate) fn fixed_original_evidence_present(
     Ok(present)
 }
 
+/// Presence of an exact command's retained public/private witnesses, excluding
+/// its mutable primary head (which may already belong to an older command).
+/// False is not an unused proof; callers also need authenticated global UUID
+/// negative membership under their current complete namespace/root cut.
+pub(crate) fn command_evidence_present(
+    c: &Connection,
+    command: &str,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<bool> {
+    charge(2048)?;
+    let receipt = receipt_command(command);
+    let footprint_command = footprint::command(command);
+    let footprint_key = footprint::key(command);
+    let content_command = content_command(command);
+    let content_key = content_key(command);
+    let present: bool = c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM commands WHERE command_id IN (?1,?2,?3,?5)) OR EXISTS(SELECT 1 FROM projections WHERE projection_key IN (?4,?6)) OR EXISTS(SELECT 1 FROM data_inventory_records WHERE (record_kind='command' AND record_id IN (?1,?2,?3,?5)) OR (record_kind='projection' AND record_id IN (?4,?6))) OR EXISTS(SELECT 1 FROM data_inventory_commits WHERE command_id IN (?1,?2,?3,?5)) OR EXISTS(SELECT 1 FROM data_inventory_references WHERE (record_kind='command' AND record_id IN (?1,?2,?3,?5)) OR (record_kind='projection' AND record_id IN (?4,?6)))",
+        params![command, receipt, footprint_command, footprint_key, content_command, content_key],
+        |r| r.get(0),
+    )?;
+    charge(0)?;
+    Ok(present)
+}
+
 #[cfg(test)]
 #[path = "execution_receipts_guarded_budget_tests.rs"]
 mod tests;

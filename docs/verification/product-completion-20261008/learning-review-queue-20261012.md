@@ -146,3 +146,26 @@ The actual queue producer now uses a fixed native Store publisher. After cutover
 Eight new storage regression sources cover first/partial cutover, missing current head, cold partial recovery, protected-control damage/header downgrade, fixed queue birth/replay/cancellation and generic bypass, empty cut, rollback after domain apply before root persistence, and unchanged ordinary leaf encoding with cross-domain collision refusal. They have not been executed in this checkout; root owns the shared native validation batch. Rustfmt and `git diff --check` pass.
 
 Scheduler bootstrap followup: the same completed native namespace census now records whether any protected scheduler write exists, independent of surviving heads. The first eligible cutover creates one application-owned empty scheduler companion and binds its exact origin in the protected namespace control. Subsequent control reads authenticate that exact companion's original P/Q/private recipe. Prior unbound scheduler evidence, including a missing current head with retained original, refuses initialization. The optional control field preserves earlier control bytes when absent. One additional regression source covers exact companion birth and both retained/missing-head refusal; native execution remains deferred to the root batch. This only establishes scheduler metadata origin; it does not reserve provider quota or dispatch.
+
+### Atomic reviewer reservation (source increment)
+
+The native storage reservation now authenticates the completed reviewer namespace,
+current root, original queue/job, enabled settings, current Core/admission,
+project quota and original global scheduler. One native random attempt UUID is
+checked against the same global tree and exact retained command witnesses. The
+transaction updates the job, project quota, global slot and shared admission
+companion together with the typed attempt leaf/root. A cold or lost-response
+lookup returns the original history only; it cannot reconstruct FreshReviewerClaim.
+The optional job attempt field is omitted from earlier job bytes.
+
+The clock comes from native SystemTime. Backward movement refuses reservation.
+Three reservations in a rolling day are the limit; unknown submissions are never
+recycled by elapsed time. An occupied global slot blocks another reviewer. A
+storage reservation is bookkeeping, not restricted runtime qualification or an
+outbound permit. The actual admission producer and genuine restricted runtime
+remain separate gates; this increment adds no provider dispatch endpoint.
+
+Focused source regressions cover atomic success/original replay after reopen,
+competing jobs, stale or disabled settings/Core, missing scheduler, altered
+admission bytes, transactional root-write failure, and rollback/unknown quota.
+They are not reported as passed until the integration lead runs native tests.
