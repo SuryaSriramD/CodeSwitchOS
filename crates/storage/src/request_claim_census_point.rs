@@ -112,6 +112,7 @@ pub(crate) fn authenticate_original(
     let leaf = prove(c, &root.commit.body.root_hash, record.identity.request_id)?
         .leaf
         .ok_or(Error::IntegrityFailed)?;
+    let leaf = leaf.ordinary()?;
     let id = &record.identity;
     if leaf.project_id != id.project_id.to_string()
         || leaf.conversation_id != id.conversation_id.to_string()

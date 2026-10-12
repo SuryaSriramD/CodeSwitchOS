@@ -76,3 +76,34 @@ On the isolated learning checkout, the following focused validation passed on
 These results qualify the source-level UI increment only. They do not close
 native compilation, installed journeys, automatic reviewer qualification,
 shared spending admission or the global reviewer request-domain activation gate.
+
+
+### Typed global identity reader preparation
+
+The global UUID tree now decodes a distinct reviewer leaf without changing the
+ordinary `leaf` serialization or hash domain. A historical `reviewQueue` UUID
+must equal the original job UUID. A `reviewAttempt` UUID must differ and binds
+that job, project, full manifest digest, selected settings/lifecycle revisions
+and policy digest. Neither type contains chat conversation or writer ownership.
+
+Positive reviewer lookup authenticates the exact original protected P/Q/private
+footprint, not a current mutable job head. Ordinary claim preparation encountering
+a reviewer leaf refuses with an identity conflict. Missing activation or membership
+is only `Unavailable` in the reviewer reader. The bounded reverse tree transcript
+records reviewer leaves explicitly; the old ordinary-only domain census refuses
+rather than omitting them. These adapters currently retain an explicit ordinary
+activation blocker for the new domain.
+
+This is a reader checkpoint, not format activation. `request_claim_archive=2`
+continues to fail Store open/restore validation. No reviewer claim issuer, quota
+reservation, inference or schema migration is enabled by this commit. Next work
+must authenticate the bounded namespace census/backfill and atomically publish
+the first typed root, format transition and durable activation fence, then reserve
+the distinct attempt with the job, quota and global scheduler in one guarded
+transaction. A saved queue receipt, census counter or missing locator cannot do so.
+
+Six source regressions cover unchanged ordinary encoding, real protected original
+joins for both domains, exact identity substitution, missing original/Q/private
+records, read budget refusal, and dormant/format2 rejection. Rustfmt and diff checks
+pass; these tests have not run in the specialist checkout (native compilation is
+owned by the integration lead).
