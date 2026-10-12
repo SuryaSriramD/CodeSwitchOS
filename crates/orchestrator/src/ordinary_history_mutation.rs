@@ -341,8 +341,21 @@ impl CoordinatorService {
         build: impl FnOnce(&OrdinaryHistoryUpdateSource) -> Result<OrdinaryHistoryUpdateContent>,
     ) -> Result<PreparedOrdinaryHistoryUpdate> {
         let gate = self.store.dispatch_guard().map_err(persist)?;
+        self.prepare_ordinary_history_update_with_dispatch(
+            &gate, session, blobs, project, request, build,
+        )
+    }
+    pub(in crate::ordinary_history) fn prepare_ordinary_history_update_with_dispatch(
+        self: &Arc<Self>,
+        gate: &DispatchGuard<'_>,
+        session: &CoreSession,
+        blobs: &Arc<BlobStore>,
+        project: Uuid,
+        request: Uuid,
+        build: impl FnOnce(&OrdinaryHistoryUpdateSource) -> Result<OrdinaryHistoryUpdateContent>,
+    ) -> Result<PreparedOrdinaryHistoryUpdate> {
         self.ordinary_history_scope(session, &[project])?;
-        let source = self.ordinary_update_source(&gate, blobs, project, request)?;
+        let source = self.ordinary_update_source(gate, blobs, project, request)?;
         let content = build(&source)?;
         validate_content(&source, &content)?;
         Ok(PreparedOrdinaryHistoryUpdate {

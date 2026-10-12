@@ -44,6 +44,15 @@ impl Fixture {
         prompt: &str,
         provider: ProviderKind,
     ) -> Self {
+        Self::with_provider_codec(exposure, fault, prompt, provider, None)
+    }
+    fn with_provider_codec(
+        exposure: ChargeExposure,
+        fault: &str,
+        prompt: &str,
+        provider: ProviderKind,
+        codec: Option<NativeOrdinaryOutputCodec>,
+    ) -> Self {
         let (archive_provider, version) = match provider {
             ProviderKind::Codex => (ArchiveProvider::Codex, "0.153.4"),
             ProviderKind::Claude => (ArchiveProvider::Claude, "2.1.283"),
@@ -58,6 +67,9 @@ impl Fixture {
             )
             .unwrap();
         source.activate_empty(); // Explicit test-only quiescence callback, no provider evidence.
+        if let Some(codec) = codec {
+            source.service = source.service.with_ordinary_output_codec(codec).unwrap();
+        }
         let service = Arc::new(source.service);
         let blobs = Arc::new(source.blobs);
         let session = source.session;

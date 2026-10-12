@@ -251,3 +251,9 @@ mod budget;
 #[cfg(test)]
 #[path = "direct_chat_archive_output_tests.rs"]
 mod tests;
+
+// Same bounded decoder used by the fixed native-installed DTO composition.
+pub(super) fn decode_native_frame(bytes: &[u8]) -> Result<Value> {
+    checked(bytes.len() <= MAX_FRAME)?;
+    budget::parse(bytes, 0)
+}

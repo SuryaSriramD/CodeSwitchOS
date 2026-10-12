@@ -19,6 +19,7 @@ struct StoredState {
 pub struct CoordinatorService {
     pub(crate) store: Store,
     pub(crate) checkpoint_evidence_codec: Option<crate::learning::NativeCheckpointEvidenceCodec>,
+    pub(crate) ordinary_output_codec: Option<crate::ordinary_history::NativeOrdinaryOutputCodec>,
     pub(crate) runtime_policy_trust: crate::runtime_policy::NativePolicyTrust,
     pub(crate) managed_workspace_root: Option<std::path::PathBuf>,
     pub(crate) install_exclusion: crate::release_update::InstallCoordinatorSlot,
@@ -39,6 +40,7 @@ impl CoordinatorService {
         Self {
             store,
             checkpoint_evidence_codec: None,
+            ordinary_output_codec: None,
             runtime_policy_trust: crate::runtime_policy::PRODUCTION_TRUST,
             managed_workspace_root: None,
             install_exclusion: Default::default(),
@@ -56,6 +58,7 @@ impl CoordinatorService {
         Self {
             store,
             checkpoint_evidence_codec: None,
+            ordinary_output_codec: None,
             runtime_policy_trust: trust,
             managed_workspace_root: None,
             install_exclusion: Default::default(),
@@ -84,6 +87,7 @@ impl CoordinatorService {
         Ok(Self {
             store,
             checkpoint_evidence_codec: None,
+            ordinary_output_codec: None,
             runtime_policy_trust: crate::runtime_policy::PRODUCTION_TRUST,
             managed_workspace_root: Some(root),
             install_exclusion: Default::default(),
