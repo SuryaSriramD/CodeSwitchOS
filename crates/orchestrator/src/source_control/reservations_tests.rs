@@ -87,7 +87,7 @@ impl Fixture {
             .unwrap();
         db
     }
-    fn reopen(self) -> Self {
+    fn reopening_refuses_original(self) -> bool {
         let Self {
             directory,
             store,
@@ -95,12 +95,20 @@ impl Fixture {
             record,
         } = self;
         drop(store);
-        let store = Store::open(directory.path().join("state.db"), &[87; 32]).unwrap();
-        Self {
-            directory,
-            store,
-            session,
-            record,
+        match Store::open(directory.path().join("state.db"), &[87; 32]) {
+            // The native open boundary may reject the damaged protected
+            // original before reservation inspection can run. This preserves
+            // the corruption refusal; unrelated I/O failures are not accepted.
+            Err(codeswitch_storage::Error::IntegrityFailed) => true,
+            Err(error) => panic!("unexpected corrupted-fixture open failure: {error}"),
+            Ok(store) => Self {
+                directory,
+                store,
+                session,
+                record,
+            }
+            .states()
+            .is_err(),
         }
     }
     fn corrupt(&self, sql: &str) {
@@ -294,9 +302,8 @@ fn original_inventory_or_commit_only_survivor_is_not_an_empty_domain() {
             f.corrupt(&format!("DELETE FROM data_inventory_records WHERE record_kind='command' AND record_id='{id}'"));
         }
         assert!(f.states().is_err(), "retained {retained} must block");
-        let reopened = f.reopen();
         assert!(
-            reopened.states().is_err(),
+            f.reopening_refuses_original(),
             "reopening must not erase the retained {retained} blocker"
         );
     }
@@ -396,7 +403,7 @@ fn changed_event_schema_is_not_reinterpreted_as_the_original_native_format() {
     // case, not a forged authenticated future-format producer or MAC bypass.
     f.corrupt("PRAGMA ignore_check_constraints=ON; UPDATE events SET schema_version=2 WHERE kind='sourceControlOperation'; PRAGMA ignore_check_constraints=OFF;");
     assert!(f.states().is_err());
-    assert!(f.reopen().states().is_err());
+    assert!(f.reopening_refuses_original());
 }
 
 #[test]
