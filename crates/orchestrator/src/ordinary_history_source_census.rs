@@ -50,7 +50,7 @@ impl CoordinatorService {
             run,
         })
     }
-    /// Revalidate one exact cold source-stage run under a new native owner.
+    /// Revalidate one exact cold source/original-chain run under a new native owner.
     /// Saved progress is not continuation authority and later census stages
     /// remain unavailable until their complete range revalidation is wired.
     pub fn reopen_ordinary_history_source_census(

@@ -1,6 +1,6 @@
-//! Cold source-stage recovery. Every saved source page is read again through
+//! Cold source/original-chain recovery. Every saved page is read again through
 //! its exact original recipe and regenerated from authenticated source bytes.
-//! Later global ranges remain unavailable until their own cuts are revalidated.
+//! Mutable global ranges remain unavailable until their own cuts are revalidated.
 use super::*;
 
 pub(super) struct Cold {
@@ -9,10 +9,9 @@ pub(super) struct Cold {
     source: Option<source::CachedSource>,
 }
 
-fn source_only(record: &Record) -> Result<()> {
+fn supported(record: &Record) -> Result<()> {
     record.validate()?;
-    if record.originals.is_some()
-        || record.surfaces.is_some()
+    if record.surfaces.is_some()
         || record.event_relations.is_some()
         || record.projection_resources.is_some()
         || record.search.is_some()
@@ -41,14 +40,15 @@ pub(super) fn at_revision(
     if record.revision != revision {
         return Err(Error::IntegrityFailed);
     }
-    source_only(&record)?;
+    supported(&record)?;
     Ok(record)
 }
 impl Store {
     /// Reopen the exact persisted census run as a read-only recovery owner.
-    /// Source-stage runs can continue only after every saved original and source
-    /// page has been revalidated on this connection. This grants no inference,
-    /// body publication, cleanup or archive activation capability. Later stages
+    /// Source/original-chain runs can continue only after every saved original
+    /// and visited source/Q range has been revalidated on this connection.
+    /// This grants no inference,
+    /// body publication, cleanup or archive activation capability. Mutable stages
     /// are explicitly unsupported rather than accepting their saved counters.
     pub fn reopen_archive_source_census(
         &self,
@@ -68,7 +68,7 @@ impl Store {
         let name = format!("ordinary.archive.v1.census-run.{epoch}.{original_run}");
         let head = proof::head(&tx, &self.key, &name, &mut b)?.ok_or(Error::IntegrityFailed)?;
         let latest = proof::record(&tx, &self.key, &name, &head.command_id, &mut b)?.record;
-        source_only(&latest)?;
+        supported(&latest)?;
         if latest.manifest.project != project
             || latest.manifest.epoch != epoch
             || latest.manifest.run != original_run
@@ -187,6 +187,12 @@ fn advance(
     }
     let selected = cold.selected.as_ref().ok_or(Error::IntegrityFailed)?;
     let mut cursor = previous.cursor.clone();
+    if cursor.next(manifest).is_none() {
+        originals::revalidate(c, key, previous, selected, b)?;
+        Recipe::new(selected.clone())?.authenticate(c, key, &mut |n| b.add(n))?;
+        cold.previous = cold.selected.take();
+        return completed(cold, target);
+    }
     let (namespace, revision) = cursor.next(manifest).ok_or(Error::IntegrityFailed)?;
     let receipt = proof::source(c, key, manifest, namespace, revision, b)?;
     if let Some(source) = &cold.source {
