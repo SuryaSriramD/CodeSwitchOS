@@ -70,6 +70,8 @@ struct ThreadState {
     original: Option<JoinHandle<()>>,
     joined: bool,
     joining: bool,
+    join_owner: Option<Arc<worker::JoinOwner>>,
+    join_observer: Option<tauri::async_runtime::JoinHandle<()>>,
     failed: bool,
 }
 #[derive(Default)]
@@ -262,7 +264,7 @@ impl RetainedIdentity {
     }
     fn inspect(&self) -> Result<Status> {
         // Completion metadata cannot substitute for the actual retained handle.
-        // Only is_finished permits join; never wait for running native work here.
+        // Status polls the retained observer; even finished workers may run TLS cleanup.
         let thread = worker::observe(&self.thread)?;
         if thread.failed {
             self.stop.cancel();

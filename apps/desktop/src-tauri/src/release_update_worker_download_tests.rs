@@ -31,6 +31,16 @@ fn finished(thread: &Mutex<ThreadState>) {
         std::thread::yield_now();
     }
 }
+fn joined_worker(thread: &Mutex<ThreadState>) {
+    let end = Instant::now() + Duration::from_secs(5);
+    loop {
+        if worker::observe(thread).unwrap().joined {
+            return;
+        }
+        assert!(Instant::now() < end);
+        std::thread::yield_now();
+    }
+}
 #[test]
 fn collection_between_download_registration_and_start_refuses_without_transfer() {
     let f = Fixture::new();
@@ -81,6 +91,7 @@ fn actual_download_handle_is_installed_before_latch_and_missing_identity_never_t
     });
     original.start().unwrap();
     finished(&slot.thread);
+    joined_worker(&slot.thread);
     let view = slot.inspect().unwrap();
     assert!(observed.load(Ordering::Acquire) && view.original_thread_joined);
     assert_eq!(view.stage, DownloadStage::RecoveryRequired);
@@ -119,6 +130,7 @@ fn download_join_releases_thread_and_outer_broker_during_actual_tls_teardown() {
     }
     let (entered, received) = mpsc::sync_channel(1);
     let (release, wait) = mpsc::sync_channel(1);
+    let (exited, exit_observed) = mpsc::sync_channel(1);
     let weak = Arc::downgrade(&broker);
     let weak_slot = Arc::downgrade(&slot);
     let reentered = Arc::new(AtomicBool::new(false));
@@ -127,15 +139,16 @@ fn download_join_releases_thread_and_outer_broker_during_actual_tls_teardown() {
         EXIT.with_borrow_mut(|exit| {
             *exit = Some(OnExit(Some(Box::new(move || {
                 let _ = entered.send(());
-                let _ = wait.recv_timeout(Duration::from_secs(5));
+                let released = wait.recv_timeout(Duration::from_secs(5)).is_ok();
                 let broker = weak.upgrade().unwrap();
                 let slot = weak_slot.upgrade().unwrap();
                 let broker_free = broker.download.try_lock().is_ok();
                 let thread_free = slot.thread.try_lock().is_ok();
                 at_exit.store(
-                    broker_free && thread_free && broker.inspect_download().is_ok(),
+                    released && broker_free && thread_free && broker.inspect_download().is_ok(),
                     Ordering::Release,
                 );
+                let _ = exited.send(());
             }))))
         });
     });
@@ -147,15 +160,28 @@ fn download_join_releases_thread_and_outer_broker_during_actual_tls_teardown() {
     received.recv_timeout(Duration::from_secs(5)).unwrap();
     finished(&slot.thread);
     let inspect = Arc::clone(&broker);
-    let joining = thread::spawn(move || inspect.inspect_download());
-    let end = Instant::now() + Duration::from_secs(5);
-    while !slot.thread.try_lock().is_ok_and(|state| state.joining) {
-        assert!(Instant::now() < end);
-        thread::yield_now();
-    }
+    let (response, received) = mpsc::sync_channel(1);
+    let observing = thread::spawn(move || {
+        let _ = response.send(inspect.inspect_download());
+    });
+    // Status must return while the actual OS thread is still inside TLS cleanup.
+    let pending = received.recv_timeout(Duration::from_secs(5));
     let broker_free = broker.download.try_lock().is_ok();
     let thread_free = slot.thread.try_lock().is_ok();
+    let held = slot.thread.lock().unwrap();
+    let custody =
+        held.joining && held.join_owner.is_some() && held.join_observer.is_some() && !held.joined;
+    drop(held);
+    let stopped = broker.stop_download(broker.download_request).unwrap();
+    assert!(!stopped.original_thread_joined && !stopped.installation_available);
     release.send(()).unwrap();
-    assert!(joining.join().unwrap().unwrap().original_thread_joined);
-    assert!(broker_free && thread_free && reentered.load(Ordering::Acquire));
+    exit_observed.recv_timeout(Duration::from_secs(5)).unwrap();
+    observing.join().unwrap();
+    let pending = pending
+        .expect("status blocked on original TLS teardown")
+        .unwrap();
+    assert!(!pending.original_thread_joined);
+    assert!(custody && broker_free && thread_free && reentered.load(Ordering::Acquire));
+    joined_worker(&slot.thread);
+    assert!(broker.inspect_download().unwrap().original_thread_joined);
 }

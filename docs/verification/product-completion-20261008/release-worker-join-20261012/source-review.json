@@ -1,0 +1,29 @@
+{
+  "status": "reviewed-source-native-tests-not-run",
+  "reviewer": "connections_completion",
+  "scope": "Retained actual OS join observer keeps release status nonblocking during native TLS teardown and preserves result through metadata contention. No installation or resource settlement permission.",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/release_update_broker.rs",
+      "sha256": "664c3f9d0f5090375b354a85a300b2a167ee1a3eb7e96cfaad0e89fdf99cb78e"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_update_worker.rs",
+      "sha256": "06cd2c154ebc3f456499584cd4720f6ac0197de552e5fc0dc039696d160e4c59"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_update_worker_download_tests.rs",
+      "sha256": "798479802d6193a6375c2880c12a58f767070a169eb3ae9a0c1559b90ee0eb9b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/release_update_worker_tests.rs",
+      "sha256": "2d21b9f649f6b5131e65af887875e0f01f642b813b421add43917de80232f969"
+    }
+  ],
+  "testsAuthored": [
+    "identity status and Stop before TLS release",
+    "download status and Stop before TLS release",
+    "actual native join result survives metadata contention with original observer retained"
+  ],
+  "nativeTests": "not run"
+}

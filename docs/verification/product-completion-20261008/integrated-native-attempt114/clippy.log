@@ -1,0 +1,121 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.98s
+Private runner staged: 78b50b7df12cdea22cfcf6b3b43f936a7a721f07c6751cf3b92877f2fc1b22e5
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+error[E0425]: cannot find function `bounded_text` in this scope
+    --> crates/storage/src/canonical_chat_evidence.rs:142:40
+     |
+ 142 |                     |r| Ok((r.get(0)?, bounded_text(r, 1, MAX_NATIVE_RECEIPT)?)),
+     |                                        ^^^^^^^^^^^^ not found in this scope
+     |
+note: these functions exist but are inaccessible
+    --> crates/storage/src/inventory.rs:897:1
+     |
+ 897 |   fn bounded_text(row: &rusqlite::Row<'_>, index: usize, limit: usize) -> rusqlite::Result<String> {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::inventory::bounded_text`: not accessible
+     |
+    ::: crates/storage/src/namespace_initialization.rs:760:1
+     |
+ 760 | / fn bounded_text(
+ 761 | |     row: &rusqlite::Row<'_>,
+ 762 | |     column: usize,
+ 763 | |     maximum: usize,
+...    |
+ 769 | |     Ok(value.to_owned())
+ 770 | | }
+     | |_^ `crate::namespace_initialization::bounded_text`: not accessible
+     |
+    ::: crates/storage/src/ordinary_archive_authority.rs:168:1
+     |
+ 168 |   fn bounded_text(row: &rusqlite::Row<'_>, column: usize, limit: usize) -> rusqlite::Result<String> {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::ordinary_archive::publication::authority::bounded_text`: not accessible
+     |
+    ::: crates/storage/src/request_claims.rs:1271:1
+     |
+1271 |   fn bounded_text(row: &rusqlite::Row<'_>, column: usize, limit: usize) -> rusqlite::Result<String> {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::request_claims::bounded_text`: not accessible
+
+error[E0425]: cannot find function `bounded_text` in this scope
+    --> crates/storage/src/canonical_chat_evidence.rs:163:21
+     |
+ 163 |                 |r| bounded_text(r, 0, 64),
+     |                     ^^^^^^^^^^^^ not found in this scope
+     |
+note: these functions exist but are inaccessible
+    --> crates/storage/src/inventory.rs:897:1
+     |
+ 897 |   fn bounded_text(row: &rusqlite::Row<'_>, index: usize, limit: usize) -> rusqlite::Result<String> {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::inventory::bounded_text`: not accessible
+     |
+    ::: crates/storage/src/namespace_initialization.rs:760:1
+     |
+ 760 | / fn bounded_text(
+ 761 | |     row: &rusqlite::Row<'_>,
+ 762 | |     column: usize,
+ 763 | |     maximum: usize,
+...    |
+ 769 | |     Ok(value.to_owned())
+ 770 | | }
+     | |_^ `crate::namespace_initialization::bounded_text`: not accessible
+     |
+    ::: crates/storage/src/ordinary_archive_authority.rs:168:1
+     |
+ 168 |   fn bounded_text(row: &rusqlite::Row<'_>, column: usize, limit: usize) -> rusqlite::Result<String> {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::ordinary_archive::publication::authority::bounded_text`: not accessible
+     |
+    ::: crates/storage/src/request_claims.rs:1271:1
+     |
+1271 |   fn bounded_text(row: &rusqlite::Row<'_>, column: usize, limit: usize) -> rusqlite::Result<String> {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `crate::request_claims::bounded_text`: not accessible
+
+error[E0599]: no method named `native_namespace_stamp` found for reference `&Store` in the current scope
+   --> crates/storage/src/canonical_chat_evidence.rs:309:27
+    |
+309 |         let before = self.native_namespace_stamp(&c)?;
+    |                           ^^^^^^^^^^^^^^^^^^^^^^ method not found in `&Store`
+
+error[E0716]: temporary value dropped while borrowed
+   --> crates/storage/src/namespace_learning_memory.rs:479:14
+    |
+479 |             &[update],
+    |              ^^^^^^^^ creates a temporary value which is freed while still in use
+...
+483 |         )?;
+    |           - temporary value is freed at the end of this statement
+484 |         b.charge(prepared.commit_bytes)?;
+    |                  --------------------- borrow later used here
+    |
+help: consider using a `let` binding to create a longer lived value
+    |
+473 ~         let binding = [update];
+474 ~         let prepared = PreparedCommit::new(
+475 |             &name,
+...
+479 |             &[],
+480 ~             &binding,
+    |
+
+Some errors have detailed explanations: E0425, E0599, E0716.
+For more information about an error, try `rustc --explain E0425`.
+error: could not compile `codeswitch-storage` (lib) due to 4 previous errors

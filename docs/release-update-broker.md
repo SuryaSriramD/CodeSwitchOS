@@ -18,8 +18,13 @@ activity and cancels its original token; the ledger keeps the slot and leases.
 
 Only one thread may start. Repeated start calls read that original state. Missing
 enqueue results, poisoned state, panic or a missing handle never remint work.
-Status joins the actual finished original thread before displaying its result;
-a terminal label is insufficient. Join is not process-descendant settlement.
+Status polls a retained asynchronous observer before displaying the result. The
+observer performs the actual OS thread join outside status, broker, Store and
+activity locks; native thread cleanup cannot block a status call. Its original
+handle remains retained before scheduling, and its actual join outcome survives
+metadata contention. Both native join completion and observer completion are
+required; a terminal label or `is_finished` is insufficient. Join is not
+process-descendant settlement.
 Stop sets an independent atomic token before trying any owner lock. It may enter
 poisoned state only to cancel the original native checks, never to regain positive
 verification or remove the activity record. Its acknowledgment is requested-only
