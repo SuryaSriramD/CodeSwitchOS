@@ -423,6 +423,7 @@ impl Task {
                         if revoked {
                             self.original_revocation_observed
                                 .store(true, Ordering::Release);
+                            self.phase.store(Phase::Revoked as u8, Ordering::Release);
                         }
                     }
                     Ok(Outcome::Revocation(preview)) => {
@@ -432,8 +433,12 @@ impl Task {
                             .store(true, Ordering::Release);
                     }
                     Err(_) => {
-                        self.phase
-                            .store(Phase::RecoveryRequired as u8, Ordering::Release);
+                        // A delayed read/approval error cannot erase an authenticated
+                        // revocation already observed from this original worker.
+                        if !self.original_revocation_observed.load(Ordering::Acquire) {
+                            self.phase
+                                .store(Phase::RecoveryRequired as u8, Ordering::Release);
+                        }
                     }
                 }
             }

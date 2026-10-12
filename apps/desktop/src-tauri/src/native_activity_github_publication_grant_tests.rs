@@ -204,3 +204,32 @@ fn negative_revocation_retains_one_original_worker_and_cannot_replay_approval() 
     assert!(!task.view().original_revocation_observed);
     assert!(task.owner.lock().unwrap().grant.is_none());
 }
+
+#[test]
+fn delayed_original_inspection_failure_keeps_observed_revocation_visible() {
+    let f = Fixture::new();
+    let activity = NativeActivity::new();
+    let runtime = f.runtime();
+    let original = setup(&activity, &runtime);
+    let task = retain(&activity, selection(original)).unwrap();
+    // Scheduling/metadata fixture only: no GrantOwner, Keychain item, persisted
+    // approval, or execution capability is constructed by this observation.
+    {
+        let mut workers = task.workers.lock().unwrap();
+        workers.inspection.original = Some(Uuid::new_v4());
+        workers.inspection.joined = true;
+        workers.inspection.pending = Some(Ok(Outcome::Inspection((true, true))));
+    }
+    task.advance(&activity);
+    assert_eq!(task.view().phase, Phase::Revoked);
+    assert!(task.view().original_revocation_observed);
+    let (wait, release) = block(&task);
+    inspect(&activity, task.original).unwrap();
+    wait.recv_timeout(Duration::from_secs(5)).unwrap();
+    release.send(()).unwrap();
+    finish(&task, &activity, Stage::Inspection);
+    let view = task.view();
+    assert_eq!(view.phase, Phase::Revoked);
+    assert!(view.original_commit_observed && view.original_revocation_observed);
+    assert!(task.owner.lock().unwrap().grant.is_none());
+}
