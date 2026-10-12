@@ -3,7 +3,10 @@
 //! outcomes retain an original identifier for recovery; they grant nothing.
 use super::StartupControl;
 use crate::application_lock::ApplicationLockLease;
-use codeswitch_storage::{DispatchGuard, ReleaseCohortEnrollment, ReleaseCohortObservation, Store};
+use codeswitch_storage::{
+    ordinary_archive::PendingFreshArchiveBootstrap, BlobStore, DispatchGuard,
+    ReleaseCohortEnrollment, ReleaseCohortObservation, Store,
+};
 use uuid::Uuid;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -23,6 +26,8 @@ pub(super) enum Stage {
 pub(super) struct Observation {
     pub(super) stage: Stage,
     pub(super) request: Option<Uuid>,
+    /// Historical identity of a prepared, unpersisted archive recipe only.
+    pub(super) archive_original: Option<Uuid>,
 }
 
 impl StartupControl {
@@ -30,36 +35,56 @@ impl StartupControl {
     /// opening boundary and before moving Store into CoordinatorService. The
     /// caller retains the same base/selected lease acquired before Store open.
     /// Unavailable enrollment does not prevent ordinary read-only app startup.
+    #[cfg(test)]
     pub(crate) fn retain_release_cohort(&self, store: &Store, locks: &ApplicationLockLease) {
+        drop(self.retain_release_cohort_original(store, locks, None));
+    }
+    /// Actual pre-publication caller. Preparation performs no archive write or
+    /// cutover. The returned owner must not be persisted by an unqualified
+    /// consumer binary: its freeze would block the legacy writer.
+    pub(crate) fn retain_release_cohort_and_prepare_archive(
+        &self,
+        store: &Store,
+        locks: &ApplicationLockLease,
+        blobs: &BlobStore,
+    ) -> Option<PendingFreshArchiveBootstrap> {
+        self.retain_release_cohort_original(store, locks, Some(blobs))
+    }
+    fn retain_release_cohort_original(
+        &self,
+        store: &Store,
+        locks: &ApplicationLockLease,
+        blobs: Option<&BlobStore>,
+    ) -> Option<PendingFreshArchiveBootstrap> {
         let Ok(mut state) = self.release_cohort.lock() else {
             // A panic/lost outcome cannot reopen this original attempt.
-            return;
+            return None;
         };
         if state.stage != Stage::Uninspected {
-            return;
+            return None;
         }
         state.stage = Stage::Inspecting; // Before guard/selection/creation use.
         if self.stop_token().is_cancelled() {
             state.stage = Stage::Unavailable;
-            return;
+            return None;
         }
         let ApplicationLockLease::Retained {
             selected: None,
-            base,
+            base: base_lease,
         } = locks
         else {
             state.stage = Stage::Unavailable;
-            return;
+            return None;
         };
         let Ok(dispatch) = store.dispatch_guard() else {
             state.stage = Stage::RecoveryRequired;
-            return;
+            return None;
         };
-        let Ok(base) = store.release_base_with_dispatch(&dispatch, base) else {
+        let Ok(base) = store.release_base_with_dispatch(&dispatch, base_lease) else {
             state.stage = Stage::Unavailable;
-            return;
+            return None;
         };
-        let creation = match store.take_fresh_creation(&dispatch) {
+        let mut creation = match store.take_fresh_creation(&dispatch) {
             Ok(creation) => creation,
             Err(_) => {
                 // This branch is read-only regardless of why creation refused.
@@ -76,20 +101,24 @@ impl StartupControl {
                     state.request = Some(observed.request_id);
                     state.stage = Stage::ExistingObserved;
                 }
-                return;
+                return None;
             }
         };
+        // The archive derivative comes from this exact live creation before
+        // enrollment consumes it. Its refusal does not block cohort enrollment.
+        let archive =
+            blobs.and_then(|blobs| creation.take_archive_bootstrap(&dispatch, blobs).ok());
         let Ok(mut original) = store.prepare_release_cohort_enrollment(&dispatch, base, creation)
         else {
             state.stage = Stage::RecoveryRequired;
-            return;
+            return None;
         };
         // The original native UUID remains in the startup owner even if the
         // first persistence call panics, fails or loses its successful reply.
         state.request = Some(original.request_id());
         state.stage = Stage::RecoveryRequired;
         if self.stop_token().is_cancelled() {
-            return;
+            return None;
         }
         match persist_original(&mut original, &dispatch) {
             Ok(observed) if exact(&state, &observed) => state.stage = Stage::Recorded,
@@ -105,6 +134,19 @@ impl StartupControl {
                 }
             }
         }
+        if !matches!(state.stage, Stage::Recorded | Stage::RecoveredOriginal)
+            || self.stop_token().is_cancelled()
+        {
+            return None;
+        }
+        let base = store
+            .release_base_with_dispatch(&dispatch, base_lease)
+            .ok()?;
+        let prepared = store
+            .prepare_fresh_archive_bootstrap(&dispatch, &base, archive?)
+            .ok()?;
+        state.archive_original = Some(prepared.original_request_id());
+        Some(prepared)
     }
 }
 
