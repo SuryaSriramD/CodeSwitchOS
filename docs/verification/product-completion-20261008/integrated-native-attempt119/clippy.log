@@ -1,0 +1,108 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.56s
+Private runner staged: f00f4aa2e713c172a485f615a76ef2a71d5c55df6bdae2d6222693950bb5f5be
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error[E0308]: arguments to this function are incorrect
+   --> crates/orchestrator/src/external_connections_publication.rs:416:5
+    |
+416 |     broker_journal::test_completed_issue(service, core, project, false)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: expected `&Arc<CoordinatorService>`, found `&CoordinatorService`
+   --> crates/orchestrator/src/external_connections_publication.rs:416:42
+    |
+416 |     broker_journal::test_completed_issue(service, core, project, false)
+    |                                          ^^^^^^^
+    = note: expected reference `&std::sync::Arc<service::CoordinatorService>`
+               found reference `&service::CoordinatorService`
+note: expected `&Arc<CoreSession>`, found `&CoreSession`
+   --> crates/orchestrator/src/external_connections_publication.rs:416:51
+    |
+416 |     broker_journal::test_completed_issue(service, core, project, false)
+    |                                                   ^^^^
+    = note: expected reference `&std::sync::Arc<execution::CoreSession>`
+               found reference `&execution::CoreSession`
+note: function defined here
+   --> crates/orchestrator/src/external_connections_broker_journal.rs:501:15
+    |
+501 | pub(super) fn test_completed_issue(
+    |               ^^^^^^^^^^^^^^^^^^^^
+502 |     service: &std::sync::Arc<CoordinatorService>,
+    |     --------------------------------------------
+503 |     core: &std::sync::Arc<crate::execution::CoreSession>,
+    |     ----------------------------------------------------
+
+error[E0061]: this method takes 6 arguments but 7 arguments were supplied
+   --> crates/orchestrator/src/learning_evaluation_publication_tests.rs:415:10
+    |
+415 |           .commit_guarded(
+    |            ^^^^^^^^^^^^^^
+...
+422 | /             &[
+423 | |                 ProjectionGuard {
+424 | |                     key: crate::execution::KEY.into(),
+425 | |                     expected_revision: core,
+426 | |                 },
+427 | |                 lifecycle.projection_guard,
+428 | |             ],
+    | |_____________- unexpected argument #7 of type `&[codeswitch_storage::ProjectionGuard; 2]`
+    |
+note: method defined here
+   --> crates/storage/src/lib.rs:509:12
+    |
+509 |     pub fn commit_guarded(
+    |            ^^^^^^^^^^^^^^
+help: remove the extra argument
+    |
+421 -             &[],
+422 -             &[
+423 -                 ProjectionGuard {
+424 -                     key: crate::execution::KEY.into(),
+425 -                     expected_revision: core,
+426 -                 },
+427 -                 lifecycle.projection_guard,
+428 -             ],
+421 +             &[],
+    |
+
+error[E0277]: `learning_evaluation::ActiveLearningSelection` doesn't implement `std::fmt::Debug`
+   --> crates/orchestrator/src/learning_memory_tests.rs:146:5
+    |
+146 |     assert_eq!(before.selected, after.selected);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `std::fmt::Debug` is not implemented for `learning_evaluation::ActiveLearningSelection`
+    |
+help: the trait `std::fmt::Debug` is conditionally implemented for `std::option::Option<T>`
+   --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/option.rs:592:15
+   ::: /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/option.rs:598:16
+    |
+    = note: unsatisfied requirement introduced here: `learning_evaluation::ActiveLearningSelection: std::fmt::Debug`
+help: consider annotating `learning_evaluation::ActiveLearningSelection` with `#[derive(Debug)]`
+   --> crates/orchestrator/src/learning_evaluation.rs:165:1
+    |
+165 + #[derive(Debug)]
+166 | pub struct ActiveLearningSelection {
+    |
+
+Some errors have detailed explanations: E0061, E0277, E0308.
+For more information about an error, try `rustc --explain E0061`.
+error: could not compile `codeswitch-orchestrator` (lib test) due to 4 previous errors

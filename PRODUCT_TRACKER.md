@@ -6,6 +6,8 @@ Updated: 12 October 2026
 
 ## Current completion baseline
 
+Native attempt **119** on unchanged exact `5ac99e5` passed formatting and desktop test compilation, then orchestrator test compilation found three fixture issues: original Arc source types, a guarded-commit argument list and equality formatting. Corrections must retain the original source objects, Core/lifecycle guards and full equality predicate. All **34** test scopes were **not run**. [Exact result](docs/verification/product-completion-20261008/integrated-native-attempt119/result.json).
+
 Native attempt **118** on unchanged exact `f793f8c` passed formatting and production desktop compilation; test compilation found one retained-worker fixture missing the optional recall field. Its correction explicitly selects `None`. All **33** test scopes were **not run**. [Exact result](docs/verification/product-completion-20261008/integrated-native-attempt118/result.json), [fixture correction](docs/verification/product-completion-20261008/integrated-native-attempt118/repair-followup.json).
 
 Native attempt **117** on unchanged exact `93d0988` passed formatting and advanced through orchestration to desktop compilation. The compiler found a publication handoff closure missing its required mutable binding; the correction changes only that binding. All **33** test scopes were **not run**. [Exact result](docs/verification/product-completion-20261008/integrated-native-attempt117/result.json), [repair](docs/verification/product-completion-20261008/integrated-native-attempt117/repair-followup.json).
