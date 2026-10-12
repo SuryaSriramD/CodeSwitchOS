@@ -233,6 +233,8 @@ pub(super) struct Record {
     pub requests: Option<requests::Stage>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub request_page: Option<requests::Page>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resume: Option<commit_engine::execution_receipts::census_range::resume::CoreCheckpoint>,
 }
 impl Record {
     pub fn command(&self) -> String {
@@ -241,12 +243,27 @@ impl Record {
     pub fn validate(&self) -> Result<()> {
         self.manifest.validate()?;
         self.cursor.validate(&self.manifest)?;
-        if self.format != 1
+        if !matches!(self.format, 1 | 2)
             || self.publication.is_nil()
             || self.revision == 0
             || (self.revision == 1) != self.previous_command.is_none()
         {
             return Err(Error::IntegrityFailed);
+        }
+        if let Some(resume) = &self.resume {
+            resume.validate()?;
+            if self.format != 2
+                || self.revision == 1
+                || self.page.is_some()
+                || self.original_page.is_some()
+                || self.surface_page.is_some()
+                || self.event_page.is_some()
+                || self.projection_page.is_some()
+                || self.search_page.is_some()
+                || self.request_page.is_some()
+            {
+                return Err(Error::IntegrityFailed);
+            }
         }
         if let Some(previous) = &self.previous_command {
             let prefix = format!("archive-census:{}:", self.manifest.run);
@@ -419,6 +436,7 @@ pub(super) struct Recipe {
     value: Value,
     updates: Vec<ProjectionUpdate>,
     inventory: CommitInventory,
+    guards: Vec<ProjectionGuard>,
 }
 impl Recipe {
     pub fn new(record: Record) -> Result<Self> {
@@ -488,6 +506,10 @@ impl Recipe {
                 .map(|u| (u.key.clone(), owner.clone()))
                 .collect(),
         };
+        let mut guards = record.manifest.source_guards.clone();
+        if let Some(resume) = &record.resume {
+            guards.push(resume.guard());
+        }
         let recipe = Self {
             key: record.manifest.key(),
             command: record.command(),
@@ -495,6 +517,7 @@ impl Recipe {
             record,
             updates,
             inventory,
+            guards,
         };
         recipe.prepared()?;
         Ok(recipe)
@@ -507,7 +530,7 @@ impl Recipe {
             &self.value,
             &[],
             &self.updates,
-            &self.record.manifest.source_guards,
+            &self.guards,
             Some(&self.inventory),
             0,
         )

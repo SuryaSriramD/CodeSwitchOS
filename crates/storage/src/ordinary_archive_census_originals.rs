@@ -192,6 +192,7 @@ pub(super) fn revalidate(
     expected.publication = selected.publication;
     expected.previous_command = Some(previous.command());
     expected.page = None;
+    expected.resume = None;
     let stage = selected.originals.as_ref().ok_or(Error::IntegrityFailed)?;
     if let Some(prior) = &previous.originals {
         if prior.complete()? {

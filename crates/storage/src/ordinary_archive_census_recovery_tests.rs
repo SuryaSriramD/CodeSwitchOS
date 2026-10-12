@@ -326,3 +326,180 @@ fn cold_original_range_refuses_a_missing_previously_visited_private_witness() {
     assert!(advance(&reopened, &mut recovered).is_err());
     assert_eq!(f.counts(), before);
 }
+
+fn native_core_fixture(
+    store: &Store,
+    command: &str,
+    instance: Uuid,
+    generation: u64,
+    revision: u64,
+) {
+    let owner = application();
+    let value = json!({"snapshot":{"revision":revision+1,"coreInstance":instance,"coreGeneration":generation},
+        "digest":hex::encode(Sha256::digest(serde_json::to_vec(&("beginCore",command,revision)).unwrap()))});
+    store
+        .commit_with_inventory(
+            "execution.authority.v1",
+            revision,
+            command,
+            &value,
+            &[NewEvent::new(
+                "application:execution",
+                "executionAuthorityChanged",
+                json!({"type":"coreStarted","coreGeneration":generation,"coreInstance":instance}),
+            )],
+            &[],
+            &[],
+            &CommitInventory {
+                primary: owner.clone(),
+                command: owner.clone(),
+                events: vec![owner],
+                companions: Default::default(),
+            },
+        )
+        .unwrap();
+}
+fn reopen_core(
+    store: &Store,
+    p: &ArchiveSourceCensusProgress,
+    core: Uuid,
+    generation: u64,
+) -> Result<ArchiveSourceCensusRun> {
+    let gate = store.dispatch_guard()?;
+    store.reopen_archive_source_census_for_core(
+        &gate,
+        p.project_id,
+        p.epoch,
+        p.run_id,
+        core,
+        generation,
+    )
+}
+#[test]
+fn v2_current_core_checkpoint_is_native_guarded_original_and_cold_recoverable() {
+    let f = Fixture::new(2);
+    let mut original = f.open();
+    f.finish(&mut original);
+    let saved = original.progress().clone();
+    assert_eq!(original.record.as_ref().unwrap().format, 2);
+    let instance = Uuid::new_v4();
+    native_core_fixture(&f.store, "census-cold-real-core", instance, 1, 0);
+    let store = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+    assert!(reopen(&store, &saved).is_err());
+    let mut recovered = reopen_core(&store, &saved, instance, 1).unwrap();
+    verify_without_writes(&f, &store, &mut recovered);
+    assert_eq!(recovered.progress(), &saved);
+    let pending = recovered.pending.as_ref().unwrap().record.clone();
+    assert!(pending.resume.is_some());
+    assert_eq!(
+        pending.previous_command,
+        Some(original.record.as_ref().unwrap().command())
+    );
+    let gate = store.dispatch_guard().unwrap();
+    assert!(store
+        .step_source_census_observed(&gate, &mut recovered, |boundary| {
+            if boundary == observation::CommitBoundary::Committed {
+                Err(Error::InvalidInput)
+            } else {
+                Ok(())
+            }
+        })
+        .is_err());
+    drop(gate);
+    let before = f.counts();
+    assert!(advance(&store, &mut recovered).unwrap().recovered);
+    assert_eq!(f.counts(), before);
+    assert_eq!(recovered.record.as_ref(), Some(&pending));
+    let nextstore = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+    let mut again = reopen_core(&nextstore, recovered.progress(), instance, 1).unwrap();
+    verify_without_writes(&f, &nextstore, &mut again);
+    assert_eq!(again.record.as_ref(), Some(&pending));
+    assert!(again.pending.is_none());
+    advance(&nextstore, &mut again).unwrap();
+    assert!(again.record.as_ref().unwrap().resume.is_none());
+    assert!(matches!(
+        publication::activation(&nextstore.lock().unwrap()),
+        Err(Error::RequestClaimArchiveUnavailable)
+    ));
+}
+#[test]
+fn v2_restart_refuses_wrong_core_unrelated_successor_and_missing_private_startup() {
+    for damage in 0..5 {
+        let f = Fixture::new(1);
+        let mut original = f.open();
+        f.finish(&mut original);
+        let saved = original.progress().clone();
+        let instance = Uuid::new_v4();
+        if damage == 2 {
+            f.store
+                .commit(
+                    "unrelated.before.core",
+                    0,
+                    "unrelated-before-core",
+                    &json!({"v":1}),
+                    &[],
+                )
+                .unwrap();
+        }
+        native_core_fixture(&f.store, "census-cold-real-core", instance, 1, 0);
+        if damage == 3 {
+            f.store
+                .commit(
+                    "unrelated.after.core",
+                    0,
+                    "unrelated-after-core",
+                    &json!({"v":1}),
+                    &[],
+                )
+                .unwrap();
+        }
+        if damage == 4 {
+            f.damage(
+                "DELETE FROM commands WHERE command_id=?1",
+                &format!(
+                    "execution-continuity:footprint:v1:{}",
+                    hex::encode(Sha256::digest(b"census-cold-real-core"))
+                ),
+            );
+        }
+        let store = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+        let before = f.counts();
+        let selected = if damage == 0 {
+            Uuid::new_v4()
+        } else {
+            instance
+        };
+        let generation = if damage == 1 { 2 } else { 1 };
+        assert!(reopen_core(&store, &saved, selected, generation).is_err());
+        assert_eq!(f.counts(), before);
+    }
+}
+#[test]
+fn legacy_v1_recipe_bytes_stay_original_and_mutable_recovery_stays_unavailable() {
+    let f = Fixture::new(1);
+    let mut original = f.open();
+    let mut old = original.pending.take().unwrap().record;
+    old.format = 1;
+    assert!(!serde_json::to_value(&old)
+        .unwrap()
+        .as_object()
+        .unwrap()
+        .contains_key("resume"));
+    original.pending = Some(Recipe::new(old).unwrap());
+    f.finish(&mut original);
+    let store = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
+    let mut recovered = reopen(&store, original.progress()).unwrap();
+    verify_without_writes(&f, &store, &mut recovered);
+    assert_eq!(recovered.record, original.record);
+    for _ in 0..40 {
+        if recovered.record.as_ref().unwrap().surfaces.is_some() {
+            break;
+        }
+        advance(&store, &mut recovered).unwrap();
+    }
+    assert!(recovered.record.as_ref().unwrap().surfaces.is_some());
+    assert!(matches!(
+        reopen(&store, recovered.progress()),
+        Err(Error::RequestClaimArchiveUnavailable)
+    ));
+}

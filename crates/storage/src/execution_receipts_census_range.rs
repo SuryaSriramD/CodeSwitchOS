@@ -447,3 +447,6 @@ pub(crate) mod projection_resources;
 
 #[path = "execution_receipts_census_controls.rs"]
 pub(crate) mod controls;
+
+#[path = "execution_receipts_census_resume.rs"]
+pub(crate) mod resume;

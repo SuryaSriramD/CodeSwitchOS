@@ -65,7 +65,14 @@ impl CoordinatorService {
         self.ordinary_history_scope(session, &[project])?;
         let run = self
             .store
-            .reopen_archive_source_census(&dispatch, project, epoch, original_run)
+            .reopen_archive_source_census_for_core(
+                &dispatch,
+                project,
+                epoch,
+                original_run,
+                session.instance(),
+                session.generation(),
+            )
             .map_err(persist)?;
         self.ordinary_history_scope(session, &[project])?;
         Ok(OrdinaryHistorySourceCensus {
