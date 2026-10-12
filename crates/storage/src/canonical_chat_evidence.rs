@@ -82,6 +82,17 @@ impl Budget {
         evidence_read_budget::charge(n).map_err(Into::into)
     }
 }
+fn bounded_text(
+    row: &rusqlite::Row<'_>,
+    column: usize,
+    maximum: usize,
+) -> rusqlite::Result<String> {
+    let value = row.get_ref(column)?.as_str()?;
+    if value.len() > maximum {
+        return Err(rusqlite::Error::InvalidQuery);
+    }
+    Ok(value.to_owned())
+}
 fn fixed_projection(
     c: &Connection,
     key: &[u8; 32],
@@ -306,7 +317,7 @@ impl Store {
             fingerprint: batch_fingerprint.clone(),
         });
         let mut c = self.lock()?;
-        let before = self.native_namespace_stamp(&c)?;
+        let before = namespace_initialization::current::stamp(&c)?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let version = verify(&tx, &self.key)?;
         let activation = Activation {
