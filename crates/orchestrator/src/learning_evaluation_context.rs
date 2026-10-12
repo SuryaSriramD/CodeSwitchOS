@@ -2,7 +2,7 @@
 //! serializable manifest is historical data; only this native preparation is
 //! accepted at the existing provider write fence.
 use super::*;
-use crate::learning::{context_source, LearningContextCandidateSource};
+use crate::learning::{context_source, memory, LearningContextCandidateSource};
 use codeswitch_storage::{CommitInventory, DispatchGuard, InventoryOwnership};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -17,6 +17,8 @@ pub struct LearningContextItem {
     pub evaluation_id: Uuid,
     pub included: bool,
     pub source: LearningContextCandidateSource,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory_control: Option<memory::LearningMemoryContextControl>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -31,6 +33,8 @@ pub struct LearningContextManifest {
     /// arms bind their immutable reviewed inputs instead of mutable arm receipts.
     pub selection_revision: Option<u64>,
     pub selection_digest: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub memory_controls_format: Option<u32>,
     pub sources: Vec<LearningContextItem>,
     pub context_digest: String,
     pub context_bytes: usize,
@@ -72,6 +76,23 @@ fn ledger(
     else {
         return Ok(None);
     };
+    if service
+        .store
+        .learning_memory_controls_activated_with_dispatch(gate)
+        .map_err(fail)?
+    {
+        let current = service
+            .store
+            .read_native_namespace_current_with_dispatch(
+                gate,
+                codeswitch_storage::NativeNamespaceSelection::LearningEvaluation { project },
+            )
+            .map_err(fail)?
+            .ok_or_else(bad)?;
+        if current != projection {
+            return Err(bad());
+        }
+    }
     let ledger: Ledger = serde_json::from_value(projection.value).map_err(fail)?;
     let unique: BTreeSet<_> = ledger.records.iter().map(|r| r.view.id).collect();
     if ledger.revision != projection.revision
@@ -88,9 +109,7 @@ fn ledger(
     Ok(Some(ledger))
 }
 fn reviewed(r: &EvaluationRecord) -> Result<()> {
-    let expected = digest(
-        &serde_json::json!({"candidate":r.view.candidate,"objective":r.view.objective,"provider":r.view.provider,"baseline":r.view.baseline_digest,"context":r.view.frozen_context_digest,"candidateContext":hash(r.view.candidate_context.as_bytes()),"checks":r.checks}),
-    )?;
+    let expected = review_digest(r)?;
     if expected != r.view.review_digest
         || hash(r.view.baseline_context.as_bytes()) != r.view.frozen_context_digest
     {
@@ -107,6 +126,8 @@ struct Lineage<'a, 's> {
     seen: BTreeSet<Uuid>,
     limits: context_source::ContextReadLimits,
     items: Vec<LearningContextItem>,
+    rendered: Vec<String>,
+    apply_memory: bool,
 }
 impl Lineage<'_, '_> {
     fn promoted(&mut self, selection: Option<&ActiveLearningSelection>) -> Result<String> {
@@ -141,10 +162,22 @@ impl Lineage<'_, '_> {
         if combined.len() > 24 * 1024 || combined != selection.context {
             return Err(bad());
         }
+        let memory_control = if self.apply_memory && source.proposed_bundle.is_none() {
+            Some(memory::context_control(self.service, self.gate, &source)?)
+        } else {
+            None
+        };
+        let included = memory_control
+            .as_ref()
+            .is_none_or(|control| control.included());
+        if included {
+            self.rendered.push(r.view.candidate_context.clone());
+        }
         self.items.push(LearningContextItem {
             evaluation_id: r.view.id,
-            included: true,
+            included,
             source,
+            memory_control,
         });
         Ok(combined)
     }
@@ -181,6 +214,11 @@ fn snapshot(
         seen: BTreeSet::new(),
         limits: Default::default(),
         items: vec![],
+        rendered: vec![],
+        apply_memory: service
+            .store
+            .learning_memory_controls_activated_with_dispatch(gate)
+            .map_err(fail)?,
     };
     let mut omissions = vec![];
     let (text, selection_revision, selection_digest, evaluation_request) = match mode {
@@ -193,12 +231,21 @@ fn snapshot(
                 None,
             )
         }
-        LearningContextMode::Active => (
-            lineage.promoted(ledger.active.as_ref())?,
-            Some(ledger.revision),
-            digest(&ledger.active)?,
-            None,
-        ),
+        LearningContextMode::Active => {
+            lineage.promoted(ledger.active.as_ref())?;
+            for item in lineage.items.iter().filter(|i| !i.included) {
+                omissions.push(format!(
+                    "Memory {} was omitted by its current control or unavailable control history.",
+                    item.source.candidate.proposal_id
+                ));
+            }
+            (
+                lineage.rendered.join("\n\n"),
+                Some(ledger.revision),
+                digest(&ledger.active)?,
+                None,
+            )
+        }
         LearningContextMode::Evaluation { run_id } => {
             if unavailable {
                 return Err(bad());
@@ -217,7 +264,20 @@ fn snapshot(
                 return Err(bad());
             }
             reviewed(r)?;
-            let prior = lineage.promoted(r.active_before.as_ref())?;
+            lineage.promoted(r.active_before.as_ref())?;
+            let controls = lineage
+                .items
+                .iter()
+                .filter_map(|i| i.memory_control.clone())
+                .collect::<Vec<_>>();
+            match (&r.memory_selection, lineage.apply_memory) {
+                (Some(expected), true) if *expected == controls => (),
+                (None, false) => (),
+                // Activating controls or changing an included restriction after
+                // preparation invalidates this old comparison's frozen input.
+                _ => return Err(bad()),
+            }
+            let prior = lineage.rendered.join("\n\n");
             if !prior.is_empty()
                 && !r
                     .view
@@ -242,6 +302,7 @@ fn snapshot(
                 evaluation_id: r.view.id,
                 included,
                 source,
+                memory_control: None, // Explicit evaluation candidate, not active memory.
             });
             let mut text = r.view.baseline_context.clone();
             if included {
@@ -274,6 +335,7 @@ fn snapshot(
             lifecycle_revision: lifecycle.projection_guard.expected_revision,
             selection_revision,
             selection_digest,
+            memory_controls_format: lineage.apply_memory.then_some(2),
             sources: lineage.items,
             context_digest: hash(text.as_bytes()),
             context_bytes: text.len(),
@@ -548,4 +610,51 @@ impl CoordinatorService {
             .prepare_evaluation_run_context(session, run_id, blobs)?
             .map(|p| p.text))
     }
+}
+
+/// Only the current protected selection can make an existing promoted item
+/// eligible for an explicit enable/restore operation. This returns identities,
+/// never a promotion or inference capability.
+pub(crate) fn authenticated_promoted_candidates(
+    service: &CoordinatorService,
+    gate: &DispatchGuard<'_>,
+    session: &CoreSession,
+    blobs: &BlobStore,
+    project: Uuid,
+) -> Result<Vec<LearningCandidateRef>> {
+    let current = service
+        .store
+        .read_native_namespace_current_with_dispatch(
+            gate,
+            codeswitch_storage::NativeNamespaceSelection::LearningEvaluation { project },
+        )
+        .map_err(fail)?
+        .ok_or_else(bad)?;
+    let observed = ledger(service, project, gate)?.ok_or_else(bad)?;
+    if observed.revision != current.revision
+        || serde_json::to_value(&observed).map_err(fail)? != current.value
+    {
+        return Err(bad());
+    }
+    let mut lineage = Lineage {
+        service,
+        gate,
+        session,
+        blobs,
+        ledger: &observed,
+        seen: BTreeSet::new(),
+        limits: Default::default(),
+        items: vec![],
+        rendered: vec![],
+        apply_memory: service
+            .store
+            .learning_memory_controls_activated_with_dispatch(gate)
+            .map_err(fail)?,
+    };
+    lineage.promoted(observed.active.as_ref())?;
+    Ok(lineage
+        .items
+        .into_iter()
+        .map(|v| v.source.candidate)
+        .collect())
 }

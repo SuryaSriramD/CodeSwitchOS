@@ -31,6 +31,8 @@ pub(crate) mod context_source;
 pub(crate) mod export;
 #[path = "learning_ledger.rs"]
 mod ledger;
+#[path = "learning_memory.rs"]
+pub mod memory;
 pub use context_source::{LearningContextCandidateSource, LearningContextEvidenceSource};
 const MAX_REV: u64 = 9_007_199_254_740_991;
 const METADATA_BYTES: usize = 256 * 1024;
