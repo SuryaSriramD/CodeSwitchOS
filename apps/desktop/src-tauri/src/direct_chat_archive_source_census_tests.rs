@@ -475,4 +475,35 @@ fn same_original_driver_collects_projection_resources_and_search_without_releasi
         complete.projection_resource_rows
     );
     assert_eq!(cold.search_relation_rows, complete.search_relation_rows);
+    // Continue through the same production adapter and application-instance
+    // owner. The empty authenticated root still requires its own durable page.
+    driver.step_source_pages().unwrap();
+    assert_eq!(
+        driver.source_progress().unwrap().phase,
+        ArchiveSourceCensusPhase::CollectingRequestRelations
+    );
+    driver.step_source_pages().unwrap();
+    let reverse = driver.source_progress().unwrap();
+    assert_eq!(
+        reverse.phase,
+        ArchiveSourceCensusPhase::RequestRelationsCollected
+    );
+    assert_eq!(reverse.run_id, original);
+    assert_eq!(reverse.request_relation_nodes, 1);
+    assert_eq!(reverse.request_relation_leaves, 0);
+    assert_eq!(reverse.request_relation_blockers, 0);
+    assert!(Arc::ptr_eq(&original_slot, &driver.native));
+    assert_eq!(
+        collection.observe().unwrap().entries().len(),
+        before.entries().len()
+    );
+    assert!(OriginBackfillDriver::open_source_pages(&s.backend, &ledger, s.project).is_err());
+    let cold = s
+        .f
+        .service
+        .inspect_ordinary_history_source_census(&s.f.session, s.project, reverse.epoch, original)
+        .unwrap();
+    assert_eq!(cold.phase, ArchiveSourceCensusPhase::Revalidating);
+    assert_eq!(cold.request_relation_nodes, 1);
+    assert_eq!(cold.request_relation_leaves, 0);
 }
