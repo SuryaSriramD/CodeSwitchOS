@@ -14,10 +14,13 @@ use codeswitch_orchestrator::{
 use codeswitch_workspace::VolumeCancellation;
 use serde::{Deserialize, Serialize};
 use std::{
+    future::Future,
+    pin::Pin,
     sync::{
         atomic::{AtomicBool, Ordering},
         Weak,
     },
+    task::{Context, Poll, Waker},
     thread::JoinHandle,
 };
 #[derive(Clone, Deserialize)]
@@ -98,7 +101,8 @@ struct Owner {
 struct Slot {
     attempted: bool,
     handle: Option<JoinHandle<Result<Outcome>>>,
-    observer: Option<JoinHandle<()>>,
+    observer: Option<tauri::async_runtime::JoinHandle<()>>,
+    native_joined: bool,
     joining: bool,
     joined: bool,
     pending: Option<Result<Outcome>>,
@@ -109,7 +113,6 @@ struct Workers {
     approve: Slot,
     activate: Slot,
     observe: Slot,
-    retained_observers: Vec<JoinHandle<()>>,
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Stage {
@@ -350,9 +353,9 @@ pub(crate) fn prepare_action(
         return Err(UNAVAILABLE.into());
     }
     let mut workers = task.workers.try_lock().map_err(|_| UNAVAILABLE)?;
-    // A single live workflow has finite retained thread custody, independently
-    // of durable publication history. No caller can discard an old observer.
-    if workers.retained_observers.len() >= 65_536 {
+    // Completed outcome publication requires the original join observer Future
+    // to have returned; no pending observer is discarded by stage replacement.
+    if workers.observe.observer.is_some() {
         return Err(UNAVAILABLE.into());
     }
     let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
@@ -375,9 +378,6 @@ pub(crate) fn prepare_action(
         started: false,
         outcome: None,
     });
-    if let Some(observer) = workers.observe.observer.take() {
-        workers.retained_observers.push(observer);
-    }
     workers.observe = Slot::default();
     drop(workers);
     drop(inner);
@@ -498,16 +498,14 @@ impl Task {
             .map_err(|_| UNAVAILABLE)?;
         slot.handle = Some(handle);
         let (observe, observe_wait) = std::sync::mpsc::sync_channel(1);
-        let original = Arc::clone(self);
-        let observer = std::thread::Builder::new()
-            .name(format!("codeswitch-publication-join-{}", self.original))
-            .spawn(move || {
-                if observe_wait.recv().is_err() {
-                    return;
+        let original = Arc::downgrade(self);
+        let observer = tauri::async_runtime::spawn_blocking(move || {
+            if observe_wait.recv().is_ok() {
+                if let Some(original) = original.upgrade() {
+                    original.join_original(stage);
                 }
-                original.join_original(stage);
-            })
-            .map_err(|_| UNAVAILABLE)?;
+            }
+        });
         // Both actual handles belong to this original before either thread is
         // released. Status never joins a thread, including this observer.
         slot.observer = Some(observer);
@@ -537,10 +535,10 @@ impl Task {
         let mut workers = self.workers.lock().unwrap_or_else(|p| p.into_inner());
         let slot = workers.slot(stage);
         slot.pending = Some(result);
-        slot.joined = true;
+        slot.native_joined = true;
         slot.joining = false;
-        // The observer handle and resource owner remain retained. This receipt
-        // describes only the original stage join, never observer retirement.
+        // Actual observer task completion is observed separately by Future
+        // polling. Its result alone cannot release the original native owner.
     }
     fn perform(&self, stage: Stage, digest: Option<String>) -> Result<Outcome> {
         #[cfg(test)]
@@ -632,6 +630,30 @@ impl Task {
         let Ok(mut workers) = self.workers.try_lock() else {
             return;
         };
+        for stage in [
+            Stage::Prepare,
+            Stage::Approve,
+            Stage::Activate,
+            Stage::Observe,
+        ] {
+            let slot = workers.slot(stage);
+            if slot
+                .observer
+                .as_ref()
+                .is_some_and(|handle| handle.inner().is_finished())
+            {
+                let mut cx = Context::from_waker(Waker::noop());
+                if let Some(observer) = slot.observer.as_mut() {
+                    if let Poll::Ready(result) = Pin::new(observer).poll(&mut cx) {
+                        slot.observer = None;
+                        slot.joined = result.is_ok() && slot.native_joined;
+                        if !slot.joined {
+                            slot.pending = Some(Err(UNAVAILABLE.into()));
+                        }
+                    }
+                }
+            }
+        }
         let Some(activity) = self.activity.upgrade() else {
             return;
         };
@@ -656,7 +678,13 @@ impl Task {
             Stage::Activate,
             Stage::Observe,
         ] {
-            if let Some(result) = workers.slot(stage).pending.take() {
+            let slot = workers.slot(stage);
+            if slot.observer.is_some()
+                || (slot.pending.as_ref().is_some_and(Result::is_ok) && !slot.joined)
+            {
+                continue;
+            }
+            if let Some(result) = slot.pending.take() {
                 match result {
                     Ok(Outcome::Review(preview)) => {
                         if !self.control.stopped() {

@@ -215,5 +215,5 @@ fn actual_tls_join_never_blocks_status_stop_or_original_slot() {
     stopped.unwrap();
     finish(&task);
     assert!(task.control.stopped());
-    assert!(task.workers.lock().unwrap().prepare.observer.is_some());
+    assert!(task.workers.lock().unwrap().prepare.observer.is_none());
 }
