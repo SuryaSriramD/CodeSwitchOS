@@ -11,10 +11,10 @@ const reference = { format: 1 as const, projectId: project, batchId: batch, comm
 const request = (): ExternalHistoryRequest => ({ kind: "publicationChecks", project, original, check: { ...reference } });
 const view = { original: read, project, started: false, stopped: false, returned: false, joined: false };
 function evidence(): PublicationCheckEvidence { return {
-  project, original, previewDigest: "b".repeat(64), commit: "c".repeat(40), tree: "d".repeat(40), candidate: batch, mergeDigest: "e".repeat(64), treeMatches: true, requiredCheckCount: 1, observedCheckCount: 1,
+  project, original, previewDigest: "b".repeat(64), commit: "c".repeat(40), tree: "d".repeat(40), candidate: batch, mergeDigest: "e".repeat(64), treeMatches: true, requiredCheckCount: 1, observedCheckCount: 1, requiredCheckStatus: "unverified",
   nativeCheck: { projectId: project, lifecycleGeneration: 0, reference: { ...reference }, recordedAt: "2026-10-12T10:00:00Z", title: "Recorded tests", purpose: "Check implementation", program: "/fixture/check", arguments: [], relativeCwd: ".", checkId: batch, definitionRevision: 1, definitionDigest: "a".repeat(64), runtimeId: batch, runtimeDigest: "a".repeat(64), syntheticRuntime: false,
     result: { index: 0, actionId: batch, dispatchId: batch, runnerInstance: batch, launchDigest: "a".repeat(64), outcome: "exitZero", reason: "processExited", exitCode: 0, signal: null, output: null, rawOutputDigest: null, outputComplete: true, discardedBytes: 0, treeUnchanged: true, currentInputs: true, descendantQuiescenceVerified: false, workspaceReconciled: false, candidateValidated: false }, omissions: ["Output bodies omitted."], executionAvailable: false },
-  blockers: ["descendantsUnverified", "workspaceUnreconciled", "candidateUnvalidated", "requiredSelectionMissing", "publicationReviewRequired", "publicationApprovalRequired", "qualifiedPublicationRuntimeRequired"],
+  blockers: ["descendantsUnverified", "workspaceUnreconciled", "candidateUnvalidated", "requiredSelectionMissing", "requiredChecksUnverified", "publicationReviewRequired", "publicationApprovalRequired", "qualifiedPublicationRuntimeRequired"],
 }; }
 const preview = { original, project, contentDigest: "b".repeat(64) } as GithubPublicationPreview;
 describe("publication check evidence", () => {
@@ -37,6 +37,20 @@ describe("publication check evidence", () => {
     ]) {
       const invoke = vi.fn().mockResolvedValue(view), api = createExternalHistoryApi(invoke); await api.prepare(request());
       const bad = evidence(); change(bad); invoke.mockResolvedValue({ kind: "publicationChecks", evidence: bad }); await expect(api.read(read)).rejects.toThrow();
+    }
+  });
+  it("retains a failed required-check set despite a successful selected check", async () => {
+    const selected = evidence(); selected.requiredCheckCount = 2; selected.observedCheckCount = 2; selected.requiredCheckStatus = "failed";
+    selected.blockers = selected.blockers.filter(reason => reason !== "requiredChecksUnverified"); selected.blockers.push("requiredCheckFailed");
+    const invoke = vi.fn().mockResolvedValue(view), api = createExternalHistoryApi(invoke); await api.prepare(request());
+    invoke.mockResolvedValue({ kind: "publicationChecks", evidence: selected });
+    await expect(api.read(read)).resolves.toEqual({ kind: "publicationChecks", evidence: selected });
+    expect(selected.nativeCheck.result.outcome).toBe("exitZero");
+    for (const invalid of ["omitted", "verified"]) {
+      const bad = structuredClone(selected), otherInvoke = vi.fn().mockResolvedValue(view), other = createExternalHistoryApi(otherInvoke); await other.prepare(request());
+      if (invalid === "omitted") bad.blockers = bad.blockers.filter(reason => reason !== "requiredCheckFailed");
+      else bad.requiredCheckStatus = "verified";
+      otherInvoke.mockResolvedValue({ kind: "publicationChecks", evidence: bad }); await expect(other.read(read)).rejects.toThrow();
     }
   });
   it("selects native search results and renders honest remaining requirements", async () => {

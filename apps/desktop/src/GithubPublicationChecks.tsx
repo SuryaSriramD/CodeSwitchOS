@@ -9,6 +9,7 @@ const labels: Record<PublicationCheckBlocker, string> = {
   staleCheckInputs: "The check did not establish current inputs.", descendantsUnverified: "Check process descendants have not been verified as stopped.",
   workspaceUnreconciled: "The check workspace has not been reconciled.", candidateUnvalidated: "The candidate has not been validated.",
   requiredSelectionMissing: "No explicit selection of required checks is recorded.", requiredChecksIncomplete: "The full required check list has not completed.",
+  requiredCheckFailed: "A required check did not confirm success.", requiredChecksUnverified: "The full required check list has not been independently verified.",
   publicationReviewRequired: "Publication review is still required.", publicationApprovalRequired: "Approval of the exact publication content is still required.",
   qualifiedPublicationRuntimeRequired: "A qualified publication runtime is still required.",
 };
@@ -36,7 +37,7 @@ export function GithubPublicationChecks({ api, browser, preview }: { api: Coordi
     <form onSubmit={event => { event.preventDefault(); void search(); }}><label>Find recorded checks<input value={query} maxLength={256} onChange={e => setQuery(e.target.value)} /></label><button className="button secondary" disabled={!available || searching}>Find checks</button></form>
     {searching && <p role="status">Finding local check evidence…</p>}{failure && <p role="alert">The selected project’s check evidence could not be read.</p>}
     <ul>{hits.map(hit => <li key={hit.reference.eventId}><span>{hit.title} · {hit.outcome}</span><button className="button secondary" disabled={!available || owner.pending} onClick={() => { void owner.select({ kind: "publicationChecks", project: preview.project, original: preview.original, check: hit.reference }); }}>Compare {hit.title}</button></li>)}</ul>
-    {evidence && <div><p>{evidence.treeMatches ? "Every committed file matches the recorded integration candidate." : "Committed files differ from the recorded integration candidate."}</p><p>Recorded check: {evidence.nativeCheck.title} · {evidence.nativeCheck.result.outcome}. {evidence.observedCheckCount} of {evidence.requiredCheckCount} selected checks observed.</p>
+    {evidence && <div><p>{evidence.treeMatches ? "Every committed file matches the recorded integration candidate." : "Committed files differ from the recorded integration candidate."}</p><p>Selected check: {evidence.nativeCheck.title} · {evidence.nativeCheck.result.outcome}. {evidence.observedCheckCount} of {evidence.requiredCheckCount} selected checks observed. Required check status: {evidence.requiredCheckStatus}.</p>
       <ul aria-label="Remaining publication requirements">{evidence.blockers.map(reason => <li key={reason}>{labels[reason]}</li>)}</ul>
       <details><summary>Check provenance</summary><pre>{JSON.stringify({ reference: evidence.nativeCheck.reference, candidate: evidence.candidate, mergeDigest: evidence.mergeDigest, commit: evidence.commit, tree: evidence.tree, runtimeDigest: evidence.nativeCheck.runtimeDigest }, null, 2)}</pre></details></div>}
   </section>;
