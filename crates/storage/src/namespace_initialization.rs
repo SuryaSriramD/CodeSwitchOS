@@ -239,7 +239,11 @@ pub(crate) fn check_reserved(
     fingerprint: &str,
     permit: Option<&Permit>,
 ) -> Result<()> {
-    let selected = key.starts_with(PREFIX) || updates.iter().any(|u| u.key.starts_with(PREFIX));
+    let selected = key.starts_with(PREFIX)
+        || key == memory_activation::KEY
+        || updates
+            .iter()
+            .any(|u| u.key.starts_with(PREFIX) || u.key == memory_activation::KEY);
     if selected != permit.is_some() || permit.is_some_and(|p| p.fingerprint != fingerprint) {
         return Err(Error::InvalidInput);
     }
@@ -463,6 +467,13 @@ impl Store {
             .apply(&tx, &self.key, observer)?;
         if result.duplicate {
             return Err(Error::IntegrityFailed);
+        }
+        if matches!(
+            run.selection,
+            NativeNamespaceSelection::LearningMemoryControl { .. }
+        ) {
+            let control = serde_json::from_value(value.clone())?;
+            memory_activation::publish(&tx, &self.key, &control, observer)?;
         }
         budget.charge(0)?;
         observer(observation::CommitBoundary::BeforeCommit)?;
@@ -766,3 +777,6 @@ pub(crate) mod current;
 
 #[path = "namespace_learning_memory.rs"]
 pub(crate) mod memory;
+
+#[path = "namespace_memory_activation.rs"]
+pub(crate) mod memory_activation;

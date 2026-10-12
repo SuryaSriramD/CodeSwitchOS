@@ -161,6 +161,7 @@ pub struct UpgradeBackupSource<'a> {
     compatibility: Option<Compatibility>,
 }
 struct Compatibility {
+    conversation_admission: Option<i64>,
     journal: i64,
     indexed: Option<i64>,
     request_claims: Option<i64>,
@@ -404,7 +405,9 @@ impl<'owner> UpgradeBackupSource<'owner> {
                 Err(Error::LegacyArchiveSourceFrozen) => true,
                 Err(error) => return Err(error.into()),
             };
+            let conversation_admission = connection.query_row("SELECT version FROM storage_format_versions WHERE format='conversation_admission'", [], |r|r.get::<_,i64>(0)).optional()?;
             self.compatibility = Some(Compatibility {
+                conversation_admission,
                 journal,
                 indexed,
                 request_claims,
@@ -503,6 +506,14 @@ impl VerifiedUpgradeBackup<'_, '_> {
             .as_ref()
             .expect("verified compatibility")
             .journal
+    }
+    /// Authenticated from the exact keyed package inspected by this live owner.
+    pub fn conversation_admission_format(&self) -> Option<i64> {
+        self.owner
+            .compatibility
+            .as_ref()
+            .expect("verified compatibility")
+            .conversation_admission
     }
     pub fn indexed_record_format(&self) -> Option<i64> {
         self.owner

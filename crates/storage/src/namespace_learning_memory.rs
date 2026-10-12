@@ -593,6 +593,9 @@ impl Store {
         if record.revision < 2 {
             return Err(Error::InvalidInput);
         }
+        if !self.learning_memory_controls_activated_with_dispatch(gate)? {
+            return Err(Error::RequestClaimArchiveUnavailable);
+        }
         self.validate_learning_memory_sources(gate, record)?;
         let selected = selection(record.project, record.proposal);
         let current = self

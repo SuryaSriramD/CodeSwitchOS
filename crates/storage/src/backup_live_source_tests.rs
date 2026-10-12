@@ -90,6 +90,7 @@ fn original_store_source_creates_and_revalidates_one_exact_borrowed_package() {
         verified.summary().schema_version,
         crate::supported_schema_version() as u64
     );
+    assert_eq!(verified.conversation_admission_format(), Some(1));
     assert_eq!(
         verified.journal_format(),
         crate::DIRECT_CHAT_JOURNAL_DEFAULT_FORMAT
