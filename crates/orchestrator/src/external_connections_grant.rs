@@ -14,7 +14,8 @@ use crate::{
     working_copy::WorkingCopyBinding,
 };
 use codeswitch_storage::{
-    CommitInventory, DispatchGuard, InventoryAttribution, InventoryOwnership, ProjectionGuard,
+    CommitInventory, DispatchGuard, InventoryAttribution, InventoryOwnership,
+    NativeNamespaceCensus, NativeNamespaceSelection, ProjectionGuard,
 };
 use codeswitch_workspace::source_control::{GitLaunchObservation, NativeGitRead};
 use serde::{Deserialize, Serialize};
@@ -165,6 +166,7 @@ impl NativeGrantAllocation {
         self.stop.clone()
     }
     pub fn preview(self, source: ConsentSource) -> Result<GrantOwner> {
+        let created = Instant::now();
         self.stop.available()?;
         if source.record.request != self.selection.setup_original {
             return Err(unavailable());
@@ -180,13 +182,66 @@ impl NativeGrantAllocation {
         })?;
         record.previous_digest = prior.as_ref().map(digest).transpose()?;
         let preview_digest = digest(&record)?;
+        // A missing public head is not absence. Retain the native source census
+        // in this original preview worker until the fixed first-grant commit.
+        let mut initialization = if prior.is_none() {
+            Some(
+                source
+                    .service
+                    .store
+                    .begin_native_namespace_census_with_dispatch(
+                        &gate,
+                        NativeNamespaceSelection::ExternalReadGrant {
+                            project: record.project,
+                            connection: record.connection,
+                        },
+                        self.original,
+                    )
+                    .map_err(persistence)?,
+            )
+        } else {
+            None
+        };
         drop(gate);
+        if let Some(run) = initialization.as_mut() {
+            loop {
+                self.stop.available()?;
+                if created.elapsed() > Duration::from_secs(300) {
+                    return Err(unavailable());
+                }
+                let progress = run.progress().map_err(persistence)?;
+                if progress.interrupted || progress.namespace_writes != 0 {
+                    return Err(unavailable());
+                }
+                if progress.complete {
+                    break;
+                }
+                let gate = source.service.store.dispatch_guard().map_err(persistence)?;
+                source.current(&gate)?;
+                source
+                    .service
+                    .store
+                    .advance_native_namespace_census_with_dispatch(&gate, run)
+                    .map_err(persistence)?;
+            }
+        }
+        // Recheck all selected copy/policy/lifecycle inputs before publishing
+        // the preview. This does not refreeze or replace a changed source cut.
+        drop(prepare_gate(
+            &source,
+            &self,
+            &record,
+            created,
+            &preview_digest,
+            &preview_digest,
+        )?);
         Ok(GrantOwner {
             source,
             original: self,
             record,
             preview_digest,
-            created: Instant::now(),
+            created,
+            initialization,
             state: GrantState::Preview,
         })
     }
@@ -197,6 +252,7 @@ pub struct GrantOwner {
     record: GrantRecord,
     preview_digest: String,
     created: Instant,
+    initialization: Option<NativeNamespaceCensus>,
     state: GrantState,
 }
 fn key(project: Uuid, connection: Uuid) -> String {
@@ -256,20 +312,46 @@ fn authenticate(
         return Err(unavailable());
     }
     record.configuration.validate()?;
-    service
-        .store
-        .observe_inventoried_commit_with_dispatch(
-            gate,
-            &key(record.project, record.connection),
-            record.revision - 1,
-            &command(record),
-            projection,
-            &[],
-            &record.guards,
-            &inventory(record.project),
-        )
-        .map_err(persistence)?;
-    Ok(())
+    let legacy = service.store.observe_inventoried_commit_with_dispatch(
+        gate,
+        &key(record.project, record.connection),
+        record.revision - 1,
+        &command(record),
+        projection,
+        &[],
+        &record.guards,
+        &inventory(record.project),
+    );
+    match legacy {
+        Ok(_) => Ok(()),
+        Err(error) => {
+            if record.revision != 1 || record.generation != 1 || record.previous_digest.is_some() {
+                return Err(persistence(error));
+            }
+            // The new fixed recipe has a protected bootstrap companion. Its
+            // exact reader cannot turn history into a completed live census.
+            let receipt = service
+                .store
+                .read_native_namespace_initialization_with_dispatch(
+                    gate,
+                    NativeNamespaceSelection::ExternalReadGrant {
+                        project: record.project,
+                        connection: record.connection,
+                    },
+                    record.original,
+                )
+                .map_err(persistence)?
+                .ok_or_else(unavailable)?;
+            if receipt.original != record.original
+                || receipt.projection.revision != record.revision
+                || receipt.projection.value != *projection
+                || receipt.result.revision != record.revision
+            {
+                return Err(unavailable());
+            }
+            Ok(())
+        }
+    }
 }
 fn latest(
     service: &CoordinatorService,
@@ -430,6 +512,7 @@ impl GrantOwner {
             record: &self.record,
             stop: &self.original.stop,
             state: &mut self.state,
+            initialization: &mut self.initialization,
             gate,
         })
     }
@@ -616,29 +699,55 @@ pub struct GrantSubmission<'a> {
     record: &'a GrantRecord,
     stop: &'a GrantStop,
     state: &'a mut GrantState,
+    initialization: &'a mut Option<NativeNamespaceCensus>,
     gate: DispatchGuard<'a>,
 }
 impl GrantSubmission<'_> {
     pub fn commit(self) -> Result<()> {
         self.stop.available()?;
         self.source.current(&self.gate)?;
-        let receipt = self
-            .source
-            .service
-            .store
-            .commit_with_inventory_with_dispatch(
-                &self.gate,
-                &key(self.record.project, self.record.connection),
-                self.record.revision - 1,
-                &command(self.record),
-                &value(self.record)?,
-                &[],
-                &[],
-                &self.record.guards,
-                &inventory(self.record.project),
-            )
-            .map_err(persistence)?;
-        if receipt.duplicate {
+        let proposed = value(self.record)?;
+        let receipt = if self.record.revision == 1 {
+            let run = self.initialization.as_mut().ok_or_else(unavailable)?;
+            let receipt = self
+                .source
+                .service
+                .store
+                .initialize_external_read_grant_with_dispatch(
+                    &self.gate,
+                    run,
+                    &proposed,
+                    &self.record.guards,
+                )
+                .map_err(persistence)?;
+            if receipt.original != self.record.original
+                || receipt.projection.revision != self.record.revision
+                || receipt.projection.value != proposed
+            {
+                return Err(unavailable());
+            }
+            receipt.result
+        } else {
+            if self.initialization.is_some() {
+                return Err(unavailable());
+            }
+            self.source
+                .service
+                .store
+                .commit_with_inventory_with_dispatch(
+                    &self.gate,
+                    &key(self.record.project, self.record.connection),
+                    self.record.revision - 1,
+                    &command(self.record),
+                    &proposed,
+                    &[],
+                    &[],
+                    &self.record.guards,
+                    &inventory(self.record.project),
+                )
+                .map_err(persistence)?
+        };
+        if receipt.duplicate || receipt.revision != self.record.revision {
             return Err(unavailable());
         }
         *self.state = GrantState::Approved;
