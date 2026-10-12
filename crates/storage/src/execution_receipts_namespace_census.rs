@@ -12,6 +12,21 @@ const TABLES: [&str; 8] = [
     "event_search",
     "data_inventory_references",
 ];
+/// Only these reserved learning domains have per-revision routing companions. Matching the
+/// full selected UUID suffix prevents another project's memory version from
+/// affecting this cut. Even malformed suffixes remain occupied, never absent.
+pub(crate) fn related_write(selected: &str, written: &str) -> bool {
+    selected
+        .strip_prefix("project.learning.memory-control.v1.")
+        .is_some_and(|suffix| {
+            written.starts_with(&format!(
+                "project.learning.memory-control-version.v1.{suffix}."
+            ))
+        })
+        || selected
+            .strip_prefix("learning-proposal:")
+            .is_some_and(|suffix| written.starts_with(&format!("learning-version:{suffix}:")))
+}
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Binding {
     pub(crate) primary: String,
@@ -128,7 +143,10 @@ impl Scan {
                         digest: write.value_digest.clone(),
                     });
                 }
-                if write.key == self.selected || write.key == self.bootstrap {
+                if write.key == self.selected
+                    || write.key == self.bootstrap
+                    || related_write(&self.selected, &write.key)
+                {
                     self.namespace_writes = self
                         .namespace_writes
                         .checked_add(1)
