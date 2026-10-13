@@ -13,7 +13,7 @@ function fixture(kind, version = 4) {
   bytes.write(kind === 'application' ? '__csapp' : '__csrun', 128); bytes.write('__DATA_CONST', 144); wide(168, 128); put(176, 256);
   bytes.write(`CSWBUILD-CAPS-V${version}`, 256); bytes[272] = kind === 'application' ? 1 : 2; bytes[274] = version;
   if (kind === 'application') { put(276, 1); put(280, 7); put(284, 2); }
-  wide(288, 1016); bytes[296] = 5; bytes.write('0.1.0', 297);
+  wide(288, 4088); bytes[296] = 5; bytes.write('0.1.0', 297);
   if (kind === 'application') { put(329, 2); put(333, 3); wide(337, 12); if (version >= 2) wide(345, 6); if (version >= 3) wide(353, 6); if (version >= 4) wide(361, 6); }
   return bytes;
 }
@@ -21,14 +21,14 @@ const parse = (bytes, kind = 'application') => parseCapabilities(bytes.length, k
 test('passive binary parser binds independent app/helper UUIDs and explicit unsupported activation', async () => {
   const app = await parse(fixture('application')), helper = await parse(fixture('helper'), 'helper');
   assert.equal(app.buildUuid, '01'.repeat(16)); assert.equal(helper.buildUuid, '02'.repeat(16));
-  assert.deepEqual(app.runnerProtocols, [3, 4, 5, 6, 7, 8, 9]); assert.equal(app.schemaMax, 7); assert.equal(app.indexedRecordFormat, 2);
+  assert.deepEqual(app.runnerProtocols, [3, 4, 5, 6, 7, 8, 9, 10, 11]); assert.equal(app.schemaMax, 7); assert.equal(app.indexedRecordFormat, 2);
   assert.equal(helper.schemaMax, 0); assert.equal(app.ordinaryActivationSupported, false); assert.equal(helper.ordinaryActivationSupported, false);
   assert.equal(app.defaultJournalFormat, 2); assert.equal(app.activatedJournalFormat, 3); assert.deepEqual(app.recognizedJournalFormats, [2, 3]);
   const retained = fixture('application'); retained.writeUInt32LE(0x10000000, 192); assert.deepEqual(await parse(retained), app);
 });
-test('v9 exact protocol set refuses an older v8-only or unknown future helper', async () => {
+test('v11 exact protocol set refuses older, incomplete and unknown future helpers', async () => {
   for (const kind of ['application', 'helper']) {
-    for (const mask of [504n, 2040n]) {
+    for (const mask of [504n, 1016n, 2040n, 8184n]) {
       const bytes = fixture(kind); bytes.writeBigUInt64LE(mask, 288);
       await assert.rejects(parse(bytes, kind));
     }

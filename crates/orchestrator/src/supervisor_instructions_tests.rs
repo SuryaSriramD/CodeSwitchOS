@@ -39,6 +39,7 @@ pub(crate) struct Prepared {
 }
 pub(crate) struct Fixture {
     pub(crate) directory: tempfile::TempDir,
+    _provider_lock: codeswitch_storage::RetainedApplicationLock,
     pub(crate) store: Store,
     pub(crate) session: CoreSession,
     pub(crate) connection: ConnectionBinding,
@@ -59,11 +60,20 @@ impl Fixture {
         capacity: u32,
         lifetime_ms: u64,
     ) -> Self {
-        let directory = tempfile::tempdir().unwrap();
-        let path = directory.path().join("admission.db");
-        let coordinator =
-            crate::runtime_policy::tests::fixture_service(Store::open(&path, &KEY).unwrap());
-        let initial_session = coordinator.begin_execution_lifecycle().unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        let directory = tempfile::Builder::new()
+            .permissions(std::fs::Permissions::from_mode(0o700))
+            .tempdir()
+            .unwrap();
+        let path = directory.path().join("projects.db");
+        let (coordinator, initial_session, provider_lock) =
+            crate::connections::current::tests::fixture_service(directory.path(), &KEY);
+        coordinator
+            .install_runtime_policy(
+                Uuid::new_v4(),
+                &crate::runtime_policy::tests::sign(crate::runtime_policy::tests::payload(1, true)),
+            )
+            .unwrap();
         crate::admission::initialization::initialize_fixture(&coordinator, &initial_session);
         let observation = ConnectionObservation {
             provider: ProviderKind::Codex,
@@ -83,7 +93,7 @@ impl Fixture {
             .update_connection(
                 &ConnectionCommand {
                     command_id: id(),
-                    expected_revision: 0,
+                    expected_revision: coordinator.connections().unwrap().revision,
                     actor: Actor::User,
                     operation: ConnectionOperation::Connect {
                         provider: observation.provider,
@@ -115,6 +125,7 @@ impl Fixture {
             .session;
         let f = Self {
             directory,
+            _provider_lock: provider_lock,
             store,
             session,
             connection,
@@ -126,6 +137,7 @@ impl Fixture {
             second_worker_profile: Uuid::new_v4(),
             supervisor_profile: Uuid::new_v4(),
         };
+        f.refresh_current();
         f.plan(PlanOperation::Register {
             project_id: f.project,
             conversation_id: f.conversation,
@@ -187,7 +199,7 @@ impl Fixture {
         f
     }
     pub(crate) fn path(&self) -> PathBuf {
-        self.directory.path().join("admission.db")
+        self.directory.path().join("projects.db")
     }
     pub(crate) fn admission(&self) -> AdmissionService<'_> {
         crate::runtime_policy::tests::fixture_admission(&self.store)
@@ -596,8 +608,31 @@ impl Fixture {
             } => state.supervisor_runs[&run_id].actions[&action_id].clone(),
         }
     }
+    pub(crate) fn refresh_current(&self) {
+        let gate = self.store.dispatch_guard().unwrap();
+        for selection in [
+            codeswitch_storage::NativeNamespaceSelection::Admission,
+            codeswitch_storage::NativeNamespaceSelection::ProviderConnections,
+        ] {
+            let mut current = self
+                .store
+                .prepare_native_namespace_current_with_dispatch(&gate, selection)
+                .unwrap()
+                .unwrap();
+            for _ in 0..1000 {
+                if current.progress().complete {
+                    break;
+                }
+                self.store
+                    .advance_native_namespace_current_with_dispatch(&gate, &mut current)
+                    .unwrap();
+            }
+            assert!(current.progress().complete);
+        }
+    }
     pub(crate) fn disconnect(&self) {
         let coordinator = CoordinatorService::new(Store::open(self.path(), &KEY).unwrap());
+        crate::connections::current::tests::warm(&coordinator, &self.session);
         coordinator
             .update_connection(
                 &ConnectionCommand {
@@ -611,6 +646,8 @@ impl Fixture {
                 None,
             )
             .unwrap();
+        drop(coordinator);
+        self.refresh_current();
     }
     pub(crate) fn assert_not_admitted(&self, prepared: &Prepared, request: &AdmitRequest) {
         assert_eq!(self.action(prepared).state, ExecutionActionState::Prepared);

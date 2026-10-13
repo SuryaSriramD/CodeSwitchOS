@@ -177,7 +177,7 @@ fn run_question(scenario: &str, expected_content: &str) {
         serde_json::to_string(&f.store.replay(&f.project.to_string(), 0, 1000).unwrap()).unwrap();
     assert!(!history.contains("fixturequestion0123456789"));
     assert_routed(&f, expected_content);
-    let reopened = Store::open(f.directory.path().join("admission.db"), &KEY).unwrap();
+    let reopened = Store::open(f.path(), &KEY).unwrap();
     let historical =
         native_dispatch::snapshot(&reopened, p.subject.run_id(), p.subject.action_id())
             .unwrap()

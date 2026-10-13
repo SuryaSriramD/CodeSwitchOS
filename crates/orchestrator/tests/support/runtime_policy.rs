@@ -58,9 +58,11 @@ pub fn install(service: &CoordinatorService, generation: u64, enabled: bool) {
         .install_runtime_policy(Uuid::new_v4(), &serde_json::to_vec(&envelope).unwrap())
         .unwrap();
 }
+pub fn uninstalled_coordinator(store: Store) -> CoordinatorService {
+    CoordinatorService::with_runtime_policy_trust(store, NativePolicyTrust::pinned(KEYS))
+}
 pub fn coordinator(store: Store) -> CoordinatorService {
-    let service =
-        CoordinatorService::with_runtime_policy_trust(store, NativePolicyTrust::pinned(KEYS));
+    let service = uninstalled_coordinator(store);
     install(&service, 1, true);
     service
 }

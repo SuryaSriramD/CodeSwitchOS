@@ -51,6 +51,7 @@ fn signed_policy_change_blocks_original_partial_transmission_and_preserves_recei
 
 struct Fixture {
     _directory: tempfile::TempDir,
+    _provider_lock: codeswitch_storage::RetainedApplicationLock,
     service: CoordinatorService,
     session: CoreSession,
     writer: DirectChatWriter,
@@ -80,16 +81,23 @@ impl Fixture {
         template
     }
     fn new(exposure: ChargeExposure, purpose: ConversationPurpose) -> Self {
-        let directory = tempfile::tempdir().unwrap();
+        let directory = tempfile::Builder::new()
+            .permissions(std::fs::Permissions::from_mode(0o700))
+            .tempdir()
+            .unwrap();
         let root = directory.path().join("project");
         std::fs::create_dir(&root).unwrap();
         let runtime = directory.path().join("fixture-runtime");
         std::fs::write(&runtime, b"#!/bin/sh\nexit 1\n").unwrap();
         std::fs::set_permissions(&runtime, std::fs::Permissions::from_mode(0o700)).unwrap();
-        let service = crate::runtime_policy::tests::fixture_service(
-            Store::open(directory.path().join("test.db"), &[17; 32]).unwrap(),
-        );
-        let session = service.begin_execution_lifecycle().unwrap();
+        let (service, session, provider_lock) =
+            crate::connections::current::tests::fixture_service(directory.path(), &[17; 32]);
+        service
+            .install_runtime_policy(
+                Uuid::new_v4(),
+                &crate::runtime_policy::tests::sign(crate::runtime_policy::tests::payload(1, true)),
+            )
+            .unwrap();
         crate::admission::initialization::initialize_fixture(&service, &session);
         let state = service
             .execute(Command {
@@ -121,7 +129,7 @@ impl Fixture {
             .update_connection(
                 &ConnectionCommand {
                     command_id: Uuid::new_v4().to_string(),
-                    expected_revision: 0,
+                    expected_revision: service.connections().unwrap().revision,
                     actor: Actor::User,
                     operation: ConnectionOperation::Connect {
                         provider: ProviderKind::Codex,
@@ -229,6 +237,7 @@ impl Fixture {
         };
         Self {
             _directory: directory,
+            _provider_lock: provider_lock,
             service,
             session,
             writer,

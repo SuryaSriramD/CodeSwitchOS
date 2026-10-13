@@ -19,6 +19,8 @@ use uuid::Uuid;
 
 #[path = "support/runtime_policy.rs"]
 mod policy_fixture;
+#[path = "support/provider_current.rs"]
+mod provider_fixture;
 
 const KEY: [u8; 32] = [97; 32];
 const ADMISSION: &str = "execution.admission.v1";
@@ -39,6 +41,7 @@ struct Prepared {
 }
 struct Fixture {
     directory: tempfile::TempDir,
+    _application_lock: codeswitch_storage::RetainedApplicationLock,
     store: Store,
     session: CoreSession,
     connection: ConnectionBinding,
@@ -58,9 +61,14 @@ impl Fixture {
         Self::with_profile_lifetime(exposure, capacity, 600_000)
     }
     fn with_profile_lifetime(exposure: ChargeExposure, capacity: u32, lifetime_ms: u64) -> Self {
-        let directory = tempfile::tempdir().unwrap();
-        let path = directory.path().join("admission.db");
-        let coordinator = policy_fixture::coordinator(Store::open(&path, &KEY).unwrap());
+        let directory = provider_fixture::directory();
+        let path = directory.path().join("projects.db");
+        let (coordinator, _initial_core, application_lock) = provider_fixture::service(
+            directory.path(),
+            &KEY,
+            policy_fixture::uninstalled_coordinator,
+        );
+        policy_fixture::install(&coordinator, 1, true);
         let observation = ConnectionObservation {
             provider: ProviderKind::Codex,
             installed: true,
@@ -79,7 +87,7 @@ impl Fixture {
             .update_connection(
                 &ConnectionCommand {
                     command_id: id(),
-                    expected_revision: 0,
+                    expected_revision: coordinator.connections().unwrap().revision,
                     actor: Actor::User,
                     operation: ConnectionOperation::Connect {
                         provider: observation.provider,
@@ -103,11 +111,16 @@ impl Fixture {
         drop(coordinator);
         let store = Store::open(&path, &KEY).unwrap();
         let session = ExecutionAuthority::new(&store)
-            .begin_core(&id(), 0)
+            .begin_core(
+                &id(),
+                ExecutionAuthority::new(&store).snapshot().unwrap().revision,
+            )
             .unwrap()
             .session;
+        provider_fixture::warm_store(&store);
         let f = Self {
             directory,
+            _application_lock: application_lock,
             store,
             session,
             connection,
@@ -180,7 +193,7 @@ impl Fixture {
         f
     }
     fn path(&self) -> PathBuf {
-        self.directory.path().join("admission.db")
+        self.directory.path().join("projects.db")
     }
     fn admission(&self) -> AdmissionService<'_> {
         policy_fixture::admission(&self.store)
@@ -573,6 +586,7 @@ impl Fixture {
     }
     fn disconnect(&self) {
         let coordinator = CoordinatorService::new(Store::open(self.path(), &KEY).unwrap());
+        provider_fixture::warm_provider(&coordinator, &self.session);
         coordinator
             .update_connection(
                 &ConnectionCommand {
@@ -586,6 +600,7 @@ impl Fixture {
                 None,
             )
             .unwrap();
+        provider_fixture::warm_store(&self.store);
     }
     fn assert_not_admitted(&self, prepared: &Prepared, request: &AdmitRequest) {
         assert_eq!(self.action(prepared).state, ExecutionActionState::Prepared);
@@ -762,12 +777,17 @@ fn supervisor_and_worker_admission_atomically_reserve_consume_and_dispatch_then_
                 |input| {
                     calls += 1;
                     assert_eq!(input, frame.bytes());
+                    let original = reopened
+                        .read_admission_original(
+                            ADMISSION,
+                            &format!("admission-claim-{}", request.dispatch_id),
+                        )
+                        .unwrap()
+                        .unwrap();
+                    let claimed: AdmissionSnapshot =
+                        serde_json::from_value(original.value).unwrap();
                     assert_eq!(
-                        policy_fixture::admission(&reopened)
-                            .snapshot()
-                            .unwrap()
-                            .attempts[&request.dispatch_id]
-                            .state,
+                        claimed.attempts[&request.dispatch_id].state,
                         AdmissionState::Claimed
                     );
                     Ok(())
@@ -1018,6 +1038,7 @@ fn concurrent_store_handles_cannot_oversubscribe_shared_account_or_project_budge
         .zip(&requests)
         .map(|(prepared, request)| {
             let store = Store::open(f.path(), &KEY).unwrap();
+            provider_fixture::warm_store(&store);
             let session = f.session.clone();
             let frame = f.frame(prepared, request);
             let request = request.clone();
@@ -1031,6 +1052,7 @@ fn concurrent_store_handles_cannot_oversubscribe_shared_account_or_project_budge
     barrier.wait();
     let results: Vec<_> = handles.into_iter().map(|h| h.join().unwrap()).collect();
     assert_eq!(results.iter().filter(|r| r.is_ok()).count(), 1);
+    provider_fixture::warm_store(&f.store);
     assert_eq!(f.admission().snapshot().unwrap().attempts.len(), 1);
     assert_eq!(
         prepared
@@ -1067,6 +1089,7 @@ fn concurrent_exact_duplicate_admissions_mint_only_one_transport_permit() {
     let handles: Vec<_> = (0..2)
         .map(|_| {
             let store = Store::open(f.path(), &KEY).unwrap();
+            provider_fixture::warm_store(&store);
             let session = f.session.clone();
             let request = request.clone();
             let frame = f.frame(&prepared, &request);
@@ -1084,6 +1107,7 @@ fn concurrent_exact_duplicate_admissions_mint_only_one_transport_permit() {
         .collect();
     assert_eq!(results.iter().filter(|r| r.permit.is_some()).count(), 1);
     assert_eq!(results.iter().filter(|r| r.duplicate).count(), 1);
+    provider_fixture::warm_store(&f.store);
     assert_eq!(f.admission().snapshot().unwrap().attempts.len(), 1);
 }
 
@@ -1546,6 +1570,7 @@ fn reconnecting_the_same_subscription_account_does_not_reset_its_usage() {
         let old_connection = f.connection.clone();
         f.disconnect();
         let coordinator = CoordinatorService::new(Store::open(f.path(), &KEY).unwrap());
+        provider_fixture::warm_provider(&coordinator, &f.session);
         let observation = ConnectionObservation {
             provider: old_connection.provider,
             installed: true,
@@ -1583,6 +1608,7 @@ fn reconnecting_the_same_subscription_account_does_not_reset_its_usage() {
             f.connection.account_fingerprint,
             old_connection.account_fingerprint
         );
+        provider_fixture::warm_store(&f.store);
         let mut profile = f.admission().snapshot().unwrap().profiles[&f.second_worker_profile]
             .profile
             .clone();

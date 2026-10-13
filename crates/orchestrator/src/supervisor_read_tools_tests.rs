@@ -291,9 +291,9 @@ fn stop_core_restart_replacement_and_policy_or_profile_changes_fence_reads() {
                 });
             }
             _ => {
-                let store =
-                    Store::open(f.directory.path().join("admission.db"), &[97; 32]).unwrap();
+                let store = Store::open(f.directory.path().join("projects.db"), &[97; 32]).unwrap();
                 let service = CoordinatorService::new(store);
+                crate::connections::current::tests::warm(&service, &f.session);
                 let registry = service.connections().unwrap();
                 service
                     .update_connection(

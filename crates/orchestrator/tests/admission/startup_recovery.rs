@@ -263,7 +263,7 @@ fn interrupt_approvals_before_context_then_recover_child_commit_without_schedule
         .unwrap();
     let committed_revision = context(&f, &p).revision;
     // Simulate loss of the owner between child acknowledgment and cursor commit.
-    let reopened = Store::open(f.directory.path().join("admission.db"), &KEY).unwrap();
+    let reopened = Store::open(f.path(), &KEY).unwrap();
     let done = finish(&StartupRecoveryService::new(&reopened), &session);
     assert_eq!(done.phase, RecoveryPhase::Complete);
     assert_eq!(done.reconciled_deliveries, 1);
@@ -367,7 +367,7 @@ fn separate_store_owners_converge_without_duplicate_historical_facts() {
     journal(&f, &p, 0);
     let session = restart(&f);
     let stores = (0..2)
-        .map(|_| Store::open(f.directory.path().join("admission.db"), &KEY).unwrap())
+        .map(|_| Store::open(f.path(), &KEY).unwrap())
         .collect::<Vec<_>>();
     std::thread::scope(|scope| {
         let threads = stores

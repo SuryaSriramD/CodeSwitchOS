@@ -1,15 +1,23 @@
-use codeswitch_orchestrator::{connections::*, service::CoordinatorService, Actor, Error};
+use codeswitch_orchestrator::{
+    connections::*, execution::CoreSession, service::CoordinatorService, Actor, Error,
+};
 use codeswitch_providers::{
     AuthenticationState, BillingSource, ConnectionAuthMode, ConnectionObservation, ProviderKind,
 };
-use codeswitch_storage::Store;
+use codeswitch_storage::{RetainedApplicationLock, Store};
+#[path = "support/provider_current.rs"]
+mod provider_fixture;
 
-fn service() -> (tempfile::TempDir, CoordinatorService) {
-    let directory = tempfile::tempdir().unwrap();
-    let service = CoordinatorService::new(
-        Store::open(directory.path().join("registry.db"), &[19; 32]).unwrap(),
-    );
-    (directory, service)
+fn service() -> (
+    tempfile::TempDir,
+    CoordinatorService,
+    CoreSession,
+    RetainedApplicationLock,
+) {
+    let directory = provider_fixture::directory();
+    let (service, core, lock) =
+        provider_fixture::service(directory.path(), &[19; 32], CoordinatorService::new);
+    (directory, service, core, lock)
 }
 
 fn observed(provider: ProviderKind, fingerprint: char) -> ConnectionObservation {
@@ -44,16 +52,17 @@ fn connect(revision: u64, observation: &ConnectionObservation) -> ConnectionComm
 
 #[test]
 fn connecting_does_not_create_project_history_or_enable_execution() {
-    let (_directory, service) = service();
+    let (_directory, service, _core, _lock) = service();
+    let initial_revision = service.connections().unwrap().revision;
     assert!(service.connections().unwrap().connections.is_empty());
     let mut observation = observed(ProviderKind::Claude, 'a');
     // A provider-returned flag cannot grant execution authority through this metadata path.
     observation.execution_eligible = true;
     observation.credential_precedence_verified = true;
     let registry = service
-        .update_connection(&connect(0, &observation), Some(&observation))
+        .update_connection(&connect(initial_revision, &observation), Some(&observation))
         .unwrap();
-    assert_eq!(registry.revision, 1);
+    assert_eq!(registry.revision, initial_revision + 1);
     assert_eq!(registry.connections[0].status, ConnectionStatus::Connected);
     assert!(!registry.connections[0].execution_eligible);
     assert_eq!(registry.connections[0].generation, 1);
@@ -63,9 +72,10 @@ fn connecting_does_not_create_project_history_or_enable_execution() {
 
 #[test]
 fn preview_identity_version_authentication_and_freshness_are_rechecked() {
-    let (_directory, service) = service();
+    let (_directory, service, _core, _lock) = service();
+    let initial_revision = service.connections().unwrap().revision;
     let baseline = observed(ProviderKind::Codex, 'b');
-    let command = connect(0, &baseline);
+    let command = connect(initial_revision, &baseline);
     for case in 0..8 {
         let mut changed = baseline.clone();
         match case {
@@ -88,21 +98,27 @@ fn preview_identity_version_authentication_and_freshness_are_rechecked() {
             service.update_connection(&command, Some(&changed)).is_err(),
             "case {case}"
         );
-        assert_eq!(service.connections().unwrap().revision, 0);
+        assert_eq!(service.connections().unwrap().revision, initial_revision);
     }
     assert!(service.update_connection(&command, None).is_err());
 }
 
 #[test]
 fn account_replacement_preserves_old_binding_evidence_and_disconnect_is_app_only() {
-    let (directory, service) = service();
+    let (directory, service, _core, _lock) = service();
     let first_observation = observed(ProviderKind::Claude, 'a');
     let first = service
-        .update_connection(&connect(0, &first_observation), Some(&first_observation))
+        .update_connection(
+            &connect(service.connections().unwrap().revision, &first_observation),
+            Some(&first_observation),
+        )
         .unwrap();
     let second_observation = observed(ProviderKind::Claude, 'b');
     let second = service
-        .update_connection(&connect(1, &second_observation), Some(&second_observation))
+        .update_connection(
+            &connect(first.revision, &second_observation),
+            Some(&second_observation),
+        )
         .unwrap();
     assert_eq!(second.connections.len(), 1);
     assert_eq!(second.connections[0].generation, 2);
@@ -111,7 +127,7 @@ fn account_replacement_preserves_old_binding_evidence_and_disconnect_is_app_only
         .update_connection(
             &ConnectionCommand {
                 command_id: uuid::Uuid::new_v4().to_string(),
-                expected_revision: 2,
+                expected_revision: second.revision,
                 actor: Actor::User,
                 operation: ConnectionOperation::Disconnect {
                     provider: ProviderKind::Claude,
@@ -127,7 +143,7 @@ fn account_replacement_preserves_old_binding_evidence_and_disconnect_is_app_only
     assert_eq!(disconnected.connections[0].id, second.connections[0].id);
     assert_eq!(disconnected.connections[0].generation, 3);
     drop(service);
-    let store = Store::open(directory.path().join("registry.db"), &[19; 32]).unwrap();
+    let store = Store::open(directory.path().join("projects.db"), &[19; 32]).unwrap();
     let history = store.replay("application:connections", 0, 100).unwrap();
     assert_eq!(history.len(), 3);
     assert_eq!(
@@ -136,14 +152,17 @@ fn account_replacement_preserves_old_binding_evidence_and_disconnect_is_app_only
     );
     assert_eq!(history[2].payload["providerLogout"], false);
     let reopened = CoordinatorService::new(store);
+    assert!(reopened.connections().is_err());
+    let core = reopened.begin_execution_lifecycle().unwrap();
+    provider_fixture::warm_provider(&reopened, &core);
     assert_eq!(reopened.connections().unwrap(), disconnected);
 }
 
 #[test]
 fn stale_nonuser_and_duplicate_requests_cannot_rebind_accounts() {
-    let (_directory, service) = service();
+    let (_directory, service, _core, _lock) = service();
     let observation = observed(ProviderKind::Claude, 'a');
-    let request = connect(0, &observation);
+    let request = connect(service.connections().unwrap().revision, &observation);
     let connected = service
         .update_connection(&request, Some(&observation))
         .unwrap();
@@ -157,7 +176,7 @@ fn stale_nonuser_and_duplicate_requests_cannot_rebind_accounts() {
         service.update_connection(&stale, Some(&observation)),
         Err(Error::StaleRevision { .. })
     ));
-    stale.expected_revision = 1;
+    stale.expected_revision = connected.revision;
     stale.actor = Actor::Supervisor {
         team_id: "untrusted".into(),
         generation: 1,
@@ -176,14 +195,20 @@ fn stale_nonuser_and_duplicate_requests_cannot_rebind_accounts() {
 
 #[test]
 fn both_provider_bindings_remain_separate() {
-    let (_directory, service) = service();
+    let (_directory, service, _core, _lock) = service();
     let a = observed(ProviderKind::Claude, 'a');
     let b = observed(ProviderKind::Codex, 'a');
     service
-        .update_connection(&connect(0, &a), Some(&a))
+        .update_connection(
+            &connect(service.connections().unwrap().revision, &a),
+            Some(&a),
+        )
         .unwrap();
     let registry = service
-        .update_connection(&connect(1, &b), Some(&b))
+        .update_connection(
+            &connect(service.connections().unwrap().revision, &b),
+            Some(&b),
+        )
         .unwrap();
     assert_eq!(registry.connections.len(), 2);
     assert!(registry.connections.iter().all(|binding| binding.status
@@ -194,14 +219,14 @@ fn both_provider_bindings_remain_separate() {
 #[test]
 fn concurrent_identical_commands_across_store_handles_return_one_receipt() {
     use std::sync::{Arc, Barrier};
-    let (directory, service) = service();
+    let (directory, service, core, _lock) = service();
     let observation = observed(ProviderKind::Claude, 'a');
-    let request = connect(0, &observation);
+    let request = connect(service.connections().unwrap().revision, &observation);
     let services: Vec<_> = (0..8)
         .map(|_| {
-            CoordinatorService::new(
-                Store::open(directory.path().join("registry.db"), &[19; 32]).unwrap(),
-            )
+            let store = Store::open(directory.path().join("projects.db"), &[19; 32]).unwrap();
+            provider_fixture::warm_store(&store);
+            CoordinatorService::new(store)
         })
         .collect();
     let barrier = Arc::new(Barrier::new(services.len()));
@@ -222,8 +247,12 @@ fn concurrent_identical_commands_across_store_handles_return_one_receipt() {
         .map(|thread| thread.join().unwrap().unwrap())
         .collect();
     assert!(results.iter().all(|result| result == &results[0]));
-    assert_eq!(service.connections().unwrap().revision, 1);
-    let store = Store::open(directory.path().join("registry.db"), &[19; 32]).unwrap();
+    provider_fixture::warm_provider(&service, &core);
+    assert_eq!(
+        service.connections().unwrap().revision,
+        request.expected_revision + 1
+    );
+    let store = Store::open(directory.path().join("projects.db"), &[19; 32]).unwrap();
     assert_eq!(
         store
             .replay("application:connections", 0, 100)
