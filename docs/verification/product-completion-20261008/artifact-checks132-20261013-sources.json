@@ -1,0 +1,67 @@
+{
+  "base": "36d4479dc4e784d945a5f1ab88cc376e46a08703",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/artifact_check_request_preparation.rs",
+      "baseSha256": null,
+      "sourceSha256": "4b5f6c9fd9c67bfec61352c61eb88546aee06cdf40163899a9a87c6f77f2c08f"
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_check_requests.rs",
+      "baseSha256": "35564c0975b2539d9cb306910e88f93aa335b4dd0f3f8962f2fcea3d5d94cb8c",
+      "sourceSha256": "4b7da81f60340c5d43aa24c30b8873e54c4d517fdd5d37724b3350caf8914aa8"
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_check_requests_tests.rs",
+      "baseSha256": "696d6213266907355dccc9d334892798361e011b60c3df9a439fa898879ea751",
+      "sourceSha256": "dffc3be999a00637420adf1ff30ee78f1b488e47644d5fed0e582b52e2384945"
+    },
+    {
+      "path": "crates/orchestrator/src/validation_workspace.rs",
+      "baseSha256": "dfa8cab6aa709a214b5304337df19f56fa54f65bbdc5d071d989d19a9d6c20ff",
+      "sourceSha256": "0818b2a13190dc6572ddc2cd52eebe0fd95389c2ba149e59166a36d2257fa813"
+    },
+    {
+      "path": "crates/orchestrator/src/validation_workspace_tests.rs",
+      "baseSha256": "a80a0b65c6f1436566b1114f4777ddb6622955ebcbdb4d59b0129034535e5552",
+      "sourceSha256": "c2f94ea1abbf09b0e2882186e44e4b13cb8ef995515cd02e13f0abd2aa9bd7a5"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "baseSha256": "3dabd046b47df00159eef85f10506cf64d26d24cf191fab9d3c358f18733998f",
+      "sourceSha256": "070d6688ce3a14b21b51b1150d99d2f50cb18c79bb09639e878f73210c6c0a62"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_artifact_checks.rs",
+      "baseSha256": null,
+      "sourceSha256": "dd60a4e0fff06bb4635ae8dfca261d5d69e781dc664d5a9397f292b1f36227d9"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+      "baseSha256": "07a2c26272875e51088b080de3e6d0811132780234b9087d5e3274688e329a4c",
+      "sourceSha256": "95bf9e6718d39fb4ab843cc503e15b2ce200bf001fae859f94486648aa865a95"
+    },
+    {
+      "path": "crates/storage/src/namespace_artifact_checks.rs",
+      "baseSha256": null,
+      "sourceSha256": "3b0fdd32ad048acad18f33e603f6d96fbd5b28b4fb6f9694905b5480da71bfb9"
+    },
+    {
+      "path": "crates/storage/src/namespace_artifact_checks_tests.rs",
+      "baseSha256": null,
+      "sourceSha256": "0147e8f2dc7cac2168cdb5698c748ad636c244bfde31017572fe8fb410507b59"
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "baseSha256": "de70a5eb369f9ee890aebf8c6391a67404b41c220d58d558d0461143fdcf4c0a",
+      "sourceSha256": "77315d4acb61a236413b4ace9d85e79c5adca7ffe5e4c20e173958b68e23556c"
+    },
+    {
+      "path": "crates/storage/src/namespace_initialization.rs",
+      "baseSha256": "74e8fc5f08f41f94d982e40b2bc08911d1dc25ed6bcd6dd7c2db1157c401aa5e",
+      "sourceSha256": "ad612a067d487339d32f2ec42256a9382f8f12c7e7eacce378a673b933e490ef"
+    }
+  ],
+  "nativeTests": "not run; parent owns Cargo",
+  "centralMerge": "seed_namespace_current_after_initialization gains fourth bool in root memory patch: supply false for artifact single-original publication"
+}

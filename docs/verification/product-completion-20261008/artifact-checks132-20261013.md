@@ -1,0 +1,27 @@
+# Artifact-check request protected originals and bounded native inspection
+
+Source-only patch against frozen root `36d4479dc4e784d945a5f1ab88cc376e46a08703`. The one actual artifact-check request publisher now owns its immutable intent, project index companion, and two existing events for the exact authenticated project. Existing command IDs, original request identity, event domains, guards, 64-request cap, and intent-before-effects ordering remain. The optional `SavedIntent.inventoryVersion: 1` is omitted for genuine legacy bytes; protected original content and fingerprints prevent deleting the marker or inventory from converting a new receipt into a legacy recipe.
+
+The fixed lower historical reader derives only exact project/request command and key pairs. It bounds public field lengths before decode, authenticates primary and historical index companion through original P/Q/private evidence, and verifies the declared exact inventory. Known retained witnesses prevent missing public command/index rows from becoming first-use authority. Historical index reads are authenticated retained snapshots, not protected latestness. Legacy originals remain read-only historical evidence without invented attribution or repaired inventory.
+
+The closed `ArtifactCheckRequests { project }` namespace covers the fixed project index and every matching original request command. A fresh first request requires a retained complete dense-original and reverse-eight-surface census; there is no empty bootstrap, SQL-absence shortcut, saved completion token, or schema/format activation. Existing indexes require completed native current proof. Both dense scans and native cache continuation authenticate matching request originals against the same fixed two-write/two-event recipe, so an orphan original cannot disappear behind an intact index. Fixed publication consumes the first census before one atomic intent/index/events transaction and advances only its exact existing current proof. Interrupted, foreign, missing, legacy-unowned, rolled-back, or uncertain sources remain unavailable.
+
+`PreparedArtifactCheckRequest` is a native Rust owner tied to the actual borrowed service, Core, request, lifecycle, negative Stop, and 120-second deadline. Each advance performs at most one bounded census/current step. The final call is the fixed publisher under the actual dispatch gate. Exact historical acknowledgment precedes fresh lifecycle/Stop checks, including after project deletion. The old `request_user` path performs no hidden full scan: exact historical recovery is available, while new work requires already completed current proof. There is no desktop mutation caller to wire in this slice.
+
+The existing `ValidationWorkspaceOwner` preserves exact historical journal recovery first, then prepares/advances only this request namespace one step per call before its unchanged mount/source/lifecycle/reservation boundary. This patch does not convert or qualify validation workspace journal writers.
+
+Resources are logical `worker.artifact.journal.v1.<artifact>` and `workspace.managed.repository.v1:<workspace>` links with `bytes: None`, derived after exact artifact-publication authentication. The existing artifact producer retains ownership of its real BlobRefs. This slice does not establish transitive physical reachability, cleanup, resource retirement, check execution, inference, qualification, or new grants. Other unowned producer families can still prevent full cold census completion; there is no scan exemption or fallback for them.
+
+Validation: all 12 Rust files pass rustfmt and the standard patch passes `git apply --check --whitespace=error` against its exact base. Storage reviewed the lower originals/census/current/fixed publication plus orphan-current hardening. Connections reviewed the upper retained owner, original-first lifecycle correction, and validation owner integration. No Cargo/native tests ran here; central execution remains required.
+
+Seven lower real encrypted-store tests cover complete first/successor publication, cold and foreign current owners, genuine legacy receipt preservation, missing public rows with protected survivors, erased marker/inventory refusal, stopped single-use cuts, and orphan original cache/cold-scan refusal. Their artifact source is deliberately synthetic metadata, with no filesystem or native authority. The upper suite uses the actual existing worker-artifact producer and new native inspection owner; added cases cover missing proof, Stop, Core drift, and original acknowledgment after deletion. Existing guard drift, loss/recovery, exact source, cap, and validation workspace assertions remain.
+
+Focused selectors:
+- storage: `namespace_initialization::artifact_checks::tests`
+- orchestrator: `project_checks::artifact_requests::tests`
+- orchestrator: `managed_workspace::validation::tests`
+
+Central merge notes:
+- Add the closed enum/match/module arms alongside independently reserved namespace additions; no generic initializer or current authority is added.
+- Root's separate memory first-activation correction adds a fourth `memory_activation_published` argument to `seed_namespace_current_after_initialization`. Supply **`false`** at the single artifact-check publication call. This artifact leaves the root36 three-argument call and does not alter the initializer/seed implementation.
+- The actual native batch notification gains only the closed related-original check before existing append authentication. Preserve root's cache preservation and ordered memory-batch fixes.
