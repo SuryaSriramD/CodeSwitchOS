@@ -1,0 +1,36 @@
+{
+  "baseRevision": "36d4479dc4e784d945a5f1ab88cc376e46a08703",
+  "patchSha256": "6744f64927e1d3eeaa209a514eb18a01447686ba3b4af2b7627bd7718cf5ab69",
+  "files": [
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "beforeSha256": "3dabd046b47df00159eef85f10506cf64d26d24cf191fab9d3c358f18733998f",
+      "afterSha256": "16050bc37b2564c4896c1587f2717d1f17601ef1c081e755bdde662f8256bccd"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+      "beforeSha256": null,
+      "afterSha256": "0b96f9a7498c6f4db1e46d88adf696702eaff3ac4c56c9eb69c84b61ec0fbec8"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_project_tests.rs",
+      "beforeSha256": null,
+      "afterSha256": "82f230cc53f1c2e54329f74cf821036b6c946154a22732f147f0cf8b1b4dd823"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "beforeSha256": "3dcbf2b7a4b08fc65f84a9795d80353409722895823ee4d27bc0ca10c34efc02",
+      "afterSha256": "ed8817295fdff2c0ab58efbf5e69f4bf62d8fa0739dee30945631c45a1847fc4"
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "beforeSha256": "de70a5eb369f9ee890aebf8c6391a67404b41c220d58d558d0461143fdcf4c0a",
+      "afterSha256": "78d46e2452c6b52e343e2df8aea319cb59bfbbcc244fa9dbffdfffe5684550c6"
+    },
+    {
+      "path": "crates/storage/src/namespace_initialization.rs",
+      "beforeSha256": "74e8fc5f08f41f94d982e40b2bc08911d1dc25ed6bcd6dd7c2db1157c401aa5e",
+      "afterSha256": "354af15eedeb357f18e6a9e1227d0e4d137b66659c6c8336c42e7d69a5b0a8a0"
+    }
+  ]
+}
