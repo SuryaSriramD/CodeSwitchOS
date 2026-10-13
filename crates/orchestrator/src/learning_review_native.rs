@@ -604,7 +604,7 @@ impl NativeLearningReview {
             }
         };
         let runner = self.runner.take().ok_or_else(unavailable)?;
-        match NativeTransport::attach_retained(*runner, NativeProtocol::Codex(protocol)) {
+        match NativeTransport::attach_retained(*runner, NativeProtocol::Codex(Box::new(protocol))) {
             Ok(transport) => self.transport = Some(transport),
             Err((_error, runner)) => {
                 self.runner = Some(runner);

@@ -1,10 +1,12 @@
 # CodeSwitchOS — product decisions and delivery tracker
 
-Updated: 12 October 2026
+Updated: 13 October 2026
 
 **This is the central record of scope, decisions, implementation progress, open questions and verification.** Update this file when work starts, scope changes or evidence arrives. The [implementation plan](IMPLEMENTATION_PLAN.md) describes the design; dated records retain detailed test evidence. Source specifications are preserved. This tracker records decisions and outcomes, not private credentials or raw model reasoning.
 
 ## Current completion baseline
+
+Native attempt **127** on unchanged exact `8c4a1abd` passed formatting and stopped at strict compilation: the new restricted reviewer producer passed an unboxed protocol session to the retained transport, which requires a boxed owner. The repair moves that same owner into the required representation; it adds no retry or authority. All **81** native test scopes were **not run**. [Exact result](docs/verification/product-completion-20261008/integrated-native-attempt127/result.json), [repair follow-up](docs/verification/product-completion-20261008/integrated-native-attempt127/repair-followup.json).
 
 Native attempt **126** completed all **50** commands on unchanged exact `c276f8be`: formatting and strict workspace/all-target Clippy passed; actual tests recorded **532 passes and three failures**, with no empty selectors or not-run scopes. Ordinary output and lost-reply custody, memory context, publication transport, current namespace originals and inventory scopes passed. Remaining failures are publication pre-start contention, issue-task status observation contention and a no-op memory-export mutation fixture. Reviewed same-original and actual-byte fixture corrections preserve every assertion and deadline; this remains a failed focused candidate, not full workspace or installed acceptance. [Exact result](docs/verification/product-completion-20261008/integrated-native-attempt126/result.json), [failure follow-up](docs/verification/product-completion-20261008/integrated-native-attempt126/repair-followup.json).
 

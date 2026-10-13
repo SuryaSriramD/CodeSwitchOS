@@ -1,0 +1,6 @@
+{
+  "status": "source-repair-not-yet-tested",
+  "failure": "NativeProtocol::Codex requires Box<CodexSession>; new reviewer producer supplied CodexSession",
+  "repair": "Move the exact same native protocol owner into Box::new before retained transport attachment. No clone, replacement, retry, authority or predicate change.",
+  "tests": "All 81 native test commands not run; fresh validation required."
+}
