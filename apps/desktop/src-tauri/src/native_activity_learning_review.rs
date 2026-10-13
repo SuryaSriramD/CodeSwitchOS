@@ -5,10 +5,13 @@ use crate::DesktopRuntime;
 use codeswitch_orchestrator::learning_review::{ReviewMetadataOperation, ReviewMetadataResult};
 use serde::{Deserialize, Serialize};
 use std::{
+    future::Future,
+    pin::Pin,
     sync::{
         atomic::{AtomicBool, Ordering},
         mpsc, Weak,
     },
+    task::{Context, Poll, Waker},
     thread::JoinHandle,
 };
 const ACTIVE: usize = 8;
@@ -34,6 +37,9 @@ pub(crate) struct View {
 struct Slot {
     started: bool,
     handle: Option<JoinHandle<()>>,
+    observer: Option<tauri::async_runtime::JoinHandle<()>>,
+    native_joined: bool,
+    joining: bool,
     returned: bool,
     joined: bool,
     normal_return: bool,
@@ -50,6 +56,10 @@ pub(crate) struct Task {
     stopped: Arc<AtomicBool>,
     resources: Mutex<Option<Arc<Resources>>>,
     slot: Mutex<Slot>,
+    #[cfg(test)]
+    cleanup: Mutex<Option<tests::TlsCleanup>>,
+    #[cfg(test)]
+    panic_payload: Mutex<Option<tests::PanicPayload>>,
 }
 pub(crate) fn submit(
     activity: &Arc<NativeActivity>,
@@ -58,7 +68,6 @@ pub(crate) fn submit(
 ) -> Result<View> {
     let task = admit(activity, runtime, request)?;
     task.spawn()?;
-    task.join()?;
     task.view()
 }
 fn admit(
@@ -100,6 +109,9 @@ fn admit(
         slot: Mutex::new(Slot {
             started: false,
             handle: None,
+            observer: None,
+            native_joined: false,
+            joining: false,
             returned: false,
             joined: false,
             normal_return: false,
@@ -108,6 +120,10 @@ fn admit(
             publication: Uuid::new_v4(),
             offered: false,
         }),
+        #[cfg(test)]
+        cleanup: Mutex::new(None),
+        #[cfg(test)]
+        panic_payload: Mutex::new(None),
     });
     inner.entries.insert(
         (Family::LearningReview, original),
@@ -146,9 +162,7 @@ fn task(activity: &Arc<NativeActivity>, original: Uuid) -> Result<Arc<Task>> {
         .ok_or_else(|| UNAVAILABLE.into())
 }
 pub(crate) fn status(activity: &Arc<NativeActivity>, original: Uuid) -> Result<View> {
-    let task = task(activity, original)?;
-    task.join()?;
-    task.view()
+    task(activity, original)?.view()
 }
 pub(crate) fn list(activity: &Arc<NativeActivity>) -> Result<Vec<View>> {
     let tasks = activity
@@ -159,13 +173,7 @@ pub(crate) fn list(activity: &Arc<NativeActivity>) -> Result<Vec<View>> {
         .values()
         .cloned()
         .collect::<Vec<_>>();
-    tasks
-        .iter()
-        .map(|task| {
-            task.join()?;
-            task.view()
-        })
-        .collect()
+    tasks.iter().map(|task| task.view()).collect()
 }
 pub(crate) fn stop(activity: &Arc<NativeActivity>, original: Uuid) -> Result<()> {
     let control = activity
@@ -223,7 +231,7 @@ pub(crate) fn acknowledge(
             }
         }
     };
-    task.join()?;
+    task.observe_join()?;
     let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
     let mut slot = task.slot.try_lock().map_err(|_| UNAVAILABLE)?;
     task.exact(&inner)?;
@@ -277,22 +285,51 @@ impl Task {
             .spawn(move || {
                 let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     wait.recv().map_err(|_| UNAVAILABLE)?;
+                    #[cfg(test)]
+                    if let Some(cleanup) = worker.cleanup.lock().unwrap().take() {
+                        tests::install_cleanup(cleanup);
+                    }
+                    #[cfg(test)]
+                    {
+                        let payload = worker.panic_payload.lock().unwrap().take();
+                        if let Some(payload) = payload {
+                            std::panic::panic_any(payload);
+                        }
+                    }
                     worker.perform()
                 }));
-                let mut slot = worker.slot.lock().unwrap_or_else(|p| p.into_inner());
-                slot.normal_return = result.is_ok();
-                if slot.result.is_none() {
-                    slot.result = Some(match result {
-                        Ok(Err(e)) => Err(e),
-                        _ => Err(UNAVAILABLE.into()),
-                    });
+                {
+                    let mut slot = worker.slot.lock().unwrap_or_else(|p| p.into_inner());
+                    slot.normal_return = result.is_ok();
+                    if slot.result.is_none() {
+                        slot.result = Some(match &result {
+                            Ok(Err(e)) => Err(e.clone()),
+                            _ => Err(UNAVAILABLE.into()),
+                        });
+                    }
+                    slot.returned = true;
                 }
-                slot.returned = true;
+                // A user panic payload may itself block or panic during Drop.
+                // Keep every reply/runtime/activity lock free while it drops.
+                drop(result);
             })
             .map_err(|_| UNAVAILABLE)?;
         // Retain the exact original handle before release. Sender drop wakes
         // the same receiver negatively, including a failed startup path.
         retained.handle = Some(handle);
+        let (observe, observe_wait) = mpsc::sync_channel(1);
+        let original = Arc::downgrade(self);
+        let observer = tauri::async_runtime::spawn_blocking(move || {
+            if observe_wait.recv().is_ok() {
+                if let Some(original) = original.upgrade() {
+                    original.join_original();
+                }
+            }
+        });
+        // Both original and observer are retained before either is released.
+        // Only this observer waits through actual worker/TLS destruction.
+        retained.observer = Some(observer);
+        observe.try_send(()).map_err(|_| UNAVAILABLE)?;
         drop(retained);
         drop(inner);
         release.send(()).map_err(|_| UNAVAILABLE)?;
@@ -370,21 +407,59 @@ impl Task {
         next(&mut inner)?;
         Ok(())
     }
-    fn join(&self) -> Result<()> {
+    fn join_original(&self) {
+        let handle = {
+            let mut slot = self.slot.lock().unwrap_or_else(|p| p.into_inner());
+            if slot.joining || slot.native_joined {
+                return;
+            }
+            let Some(handle) = slot.handle.take() else {
+                return;
+            };
+            slot.joining = true;
+            handle
+        };
+        // is_finished can precede TLS cleanup. No synchronous IPC or task,
+        // runtime, Store, or activity lock spans the actual native join.
+        let joined = handle.join();
+        {
+            let mut slot = self.slot.lock().unwrap_or_else(|p| p.into_inner());
+            slot.joining = false;
+            slot.native_joined = true;
+            if joined.is_err() {
+                slot.normal_return = false;
+                slot.result = Some(Err(UNAVAILABLE.into()));
+            }
+        }
+        // Retain the native join fact before destroying any panic payload.
+        drop(joined);
+    }
+    fn observe_join(&self) -> Result<()> {
         let mut slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
-        if slot.joined || !slot.handle.as_ref().is_some_and(JoinHandle::is_finished) {
-            return Ok(());
+        let observed = match slot.observer.as_mut() {
+            Some(observer) => {
+                let mut cx = Context::from_waker(Waker::noop());
+                match Pin::new(observer).poll(&mut cx) {
+                    Poll::Pending => None,
+                    Poll::Ready(result) => Some(result),
+                }
+            }
+            None => None,
+        };
+        if let Some(result) = &observed {
+            slot.observer = None;
+            slot.joined = result.is_ok() && slot.native_joined;
+            if !slot.joined {
+                slot.normal_return = false;
+                slot.result = Some(Err(UNAVAILABLE.into()));
+            }
         }
-        let handle = slot.handle.take().ok_or(UNAVAILABLE)?;
-        if handle.join().is_ok() {
-            slot.joined = true;
-        } else {
-            slot.normal_return = false;
-            slot.result = Some(Err(UNAVAILABLE.into()));
-        }
+        drop(slot);
+        drop(observed);
         Ok(())
     }
     fn view(&self) -> Result<View> {
+        self.observe_join()?;
         let mut slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
         if slot.joined && slot.result.is_some() {
             slot.offered = true;
