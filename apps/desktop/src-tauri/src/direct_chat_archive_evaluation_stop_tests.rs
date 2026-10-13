@@ -2,7 +2,7 @@ use super::super::evaluation_stop::before_history;
 use super::*;
 #[test]
 fn evaluation_original_signal_precedes_failed_history_core_and_source_loading() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let (key, id) = retain(&f);
     f.remove_original_body();
     f.chat.backend.service.begin_execution_lifecycle().unwrap();
@@ -31,7 +31,7 @@ fn evaluation_original_signal_precedes_failed_history_core_and_source_loading() 
 }
 #[test]
 fn evaluation_selectors_must_match_all_retained_original_fields() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let (key, id) = retain(&f);
     for field in 0..3 {
         let mut ids = [id.project_id, id.turn_id, id.request_id];
@@ -56,7 +56,7 @@ fn evaluation_selectors_must_match_all_retained_original_fields() {
 }
 #[test]
 fn restarted_negative_registry_cannot_reconstruct_control_from_grant_ids() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let (key, id) = retain(&f);
     assert!(before_history(
         &ArchiveControls::default(),
