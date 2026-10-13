@@ -63,12 +63,11 @@ impl Fixture {
     fn with_profile_lifetime(exposure: ChargeExposure, capacity: u32, lifetime_ms: u64) -> Self {
         let directory = provider_fixture::directory();
         let path = directory.path().join("projects.db");
-        let (coordinator, _initial_core, application_lock) = provider_fixture::service(
-            directory.path(),
-            &KEY,
-            policy_fixture::uninstalled_coordinator,
-        );
-        policy_fixture::install(&coordinator, 1, true);
+        let (initialized, initial_core, application_lock) =
+            provider_fixture::service(directory.path(), &KEY, CoordinatorService::new);
+        drop(initialized);
+        let coordinator = policy_fixture::coordinator(Store::open(&path, &KEY).unwrap());
+        provider_fixture::warm_provider(&coordinator, &initial_core);
         let observation = ConnectionObservation {
             provider: ProviderKind::Codex,
             installed: true,

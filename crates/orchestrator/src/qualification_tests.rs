@@ -188,7 +188,7 @@ pub(super) fn warm_readiness_inputs(store: &Store) {
         codeswitch_storage::NativeNamespaceSelection::Admission,
     ] {
         let mut owner = store
-            .prepare_native_namespace_current_with_dispatch(&gate, selection)
+            .prepare_native_namespace_current_with_dispatch(&gate, selection.clone())
             .unwrap()
             .unwrap();
         for _ in 0..4096 {

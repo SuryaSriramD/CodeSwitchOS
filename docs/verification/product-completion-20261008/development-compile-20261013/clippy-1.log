@@ -1,0 +1,38 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.44s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+    Checking codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+error[E0382]: use of moved value: `selection`
+   --> crates/orchestrator/src/qualification_tests.rs:204:65
+    |
+186 |     for selection in [
+    |         --------- move occurs because `selection` has type `codeswitch_storage::NativeNamespaceSelection`, which does not implement the `Copy` trait
+...
+191 |             .prepare_native_namespace_current_with_dispatch(&gate, selection)
+    |                                                                    --------- value moved here
+...
+204 |             .read_native_namespace_current_with_dispatch(&gate, selection)
+    |                                                                 ^^^^^^^^^ value used here after move
+    |
+help: consider cloning the value if the performance cost is acceptable
+    |
+191 |             .prepare_native_namespace_current_with_dispatch(&gate, selection.clone())
+    |                                                                             ++++++++
+
+error: function `coordinator` is never used
+  --> crates/orchestrator/tests/support/runtime_policy.rs:64:8
+   |
+64 | pub fn coordinator(store: Store) -> CoordinatorService {
+   |        ^^^^^^^^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: could not compile `codeswitch-orchestrator` (test "admission") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `codeswitch-orchestrator` (lib test) due to 1 previous error

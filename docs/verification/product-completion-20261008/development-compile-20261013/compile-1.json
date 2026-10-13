@@ -1,0 +1,29 @@
+{
+  "kind": "development-compilation-not-candidate-acceptance",
+  "sourceCommit": "c01765cc",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "exitCode": 101,
+  "productionCompilation": "progressed through desktop and provider crates",
+  "findings": [
+    "Qualification test reused a moved closed namespace selection",
+    "Admission integration no longer referenced shared installed-policy fixture constructor"
+  ],
+  "repairs": [
+    "Clone the same closed selection for preparation and retain identical exact read",
+    "Use existing installed-policy fixture only after genuine initialization; warm actual reopened service before connect and final actual Store after Core restart"
+  ],
+  "review": "Storage source-reviewed unchanged initialization ordering and exact Store/Core/lease custody. No assertions/deadlines weakened or lint suppressed.",
+  "nativeTests": "not run"
+}
