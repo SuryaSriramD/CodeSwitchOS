@@ -17,7 +17,8 @@ use crate::{
     Error, Result,
 };
 use codeswitch_storage::{
-    redact_text, CommandEvidence, NewEvent, ProjectionGuard, ProjectionUpdate, Store,
+    redact_text, CommandEvidence, CommitInventory, NewEvent, ProjectionGuard, ProjectionUpdate,
+    Store,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -441,6 +442,7 @@ impl<'a> SupervisorInstructionService<'a> {
         let mut instructions = Vec::new();
         for proposal in &command.instructions {
             if !recipients.recipients.contains(&proposal.target)
+                || proposal.target.project_id != command.supervisor.project_id
                 || proposal.target.role != InboxRole::Worker
                 || proposal.target.parent_agent_id != Some(command.supervisor.agent_id)
                 || proposal.target.parent_generation != Some(command.supervisor.generation)
@@ -575,7 +577,13 @@ impl<'a> SupervisorInstructionService<'a> {
                 value(i).expect("serializable instruction"),
             )
         }));
-        let result = self.store.commit_with_updates(
+        let mut inventory =
+            CommitInventory::project(&record.supervisor.project_id.to_string(), events.len());
+        inventory.companions = updates
+            .iter()
+            .map(|update| (update.key.clone(), inventory.primary.clone()))
+            .collect();
+        let result = self.store.commit_with_inventory(
             &decision_key(record.decision_id),
             0,
             &record.command_id,
@@ -604,6 +612,7 @@ impl<'a> SupervisorInstructionService<'a> {
                     expected_revision: source.context_revision,
                 },
             ],
+            &inventory,
         );
         current_core(self.store, session)?;
         match result {
@@ -864,7 +873,7 @@ impl<'a> SupervisorInstructionService<'a> {
             started_after: start,
         });
         let encoded = value(&head)?;
-        let result = self.store.commit_guarded(
+        let result = self.store.commit_with_inventory(
             &key,
             expected_revision,
             &command,
@@ -874,6 +883,7 @@ impl<'a> SupervisorInstructionService<'a> {
                 "supervisorDecisionPrefixAdvanced",
                 encoded.clone(),
             )],
+            &[],
             &[
                 ProjectionGuard {
                     key: execution::KEY.into(),
@@ -884,6 +894,7 @@ impl<'a> SupervisorInstructionService<'a> {
                     expected_revision: recipients.team_revision,
                 },
             ],
+            &CommitInventory::project(&recipient.project_id.to_string(), 1),
         );
         current_core(self.store, session)?;
         if let Some(original) = self.prefix_receipt(recipient, &command, expected_revision)? {

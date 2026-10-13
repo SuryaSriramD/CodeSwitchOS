@@ -486,6 +486,31 @@ impl Send {
         self.retained_bytes = next;
         Ok(())
     }
+    pub(super) fn profile_authorization(
+        &self,
+        current: &Backend,
+    ) -> Result<
+        Option<
+            codeswitch_orchestrator::admission::conversation::ConversationProfileAuthorizationView,
+        >,
+    > {
+        self.check(current)?;
+        self.backend
+            .service
+            .ordinary_history_startup_profile_authorization(&self.backend.session, &self.native)
+            .map_err(|e| e.to_string())
+    }
+    pub(super) fn authorize_profile(&mut self, current: &Backend, challenge: Uuid) -> Result<()> {
+        self.check(current)?;
+        self.backend
+            .service
+            .authorize_ordinary_history_startup_profile(
+                &self.backend.session,
+                &mut self.native,
+                challenge,
+            )
+            .map_err(|e| e.to_string())
+    }
     pub(super) fn advance_startup(
         &mut self,
         current: &Backend,

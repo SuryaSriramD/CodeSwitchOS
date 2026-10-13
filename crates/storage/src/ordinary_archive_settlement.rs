@@ -241,6 +241,7 @@ impl Store {
             .map_err(|_| Error::IntegrityFailed)?;
         let inputs_digest = intent.digest()?;
         let mut c = self.lock()?;
+        let before = crate::namespace_initialization::stamp(&c)?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
         observer(observation::CommitBoundary::TransactionOpened)?;
         if let Some((saved, receipt)) = original(&tx, intent.publication)? {
@@ -350,6 +351,10 @@ impl Store {
         index::publish(&tx, &changes, &batch.binding)?;
         observer(observation::CommitBoundary::BeforeCommit)?;
         tx.commit()?;
+        let originals: Vec<_> = std::iter::once(parent.command_id)
+            .chain(children.iter().map(|child| child.command_id))
+            .collect();
+        self.advance_namespace_cache_after_native_batch(&c, before, &originals);
         observer(observation::CommitBoundary::Committed)?;
         Ok(ArchivePublicationReceipt {
             publication_id: intent.publication,

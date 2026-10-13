@@ -685,9 +685,17 @@ impl ContextDeliveryService<'_> {
             key: EXECUTION_KEY.into(),
             expected_revision: execution_revision,
         };
-        let result =
-            self.store
-                .commit_guarded(key, expected_revision, command, &value, &[event], &[guard]);
+        let inventory = context_inventory(&record.package)?;
+        let result = self.store.commit_with_inventory(
+            key,
+            expected_revision,
+            command,
+            &value,
+            &[event],
+            &[],
+            &[guard],
+            &inventory,
+        );
         match result {
             Ok(result) => {
                 self.execution(session)?;

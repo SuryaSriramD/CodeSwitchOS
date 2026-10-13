@@ -693,6 +693,7 @@ impl Store {
         blobs.validate_application_key(&self.key)?;
         intent.census.authenticate(self)?;
         let mut c = self.lock()?;
+        let before = crate::namespace_initialization::stamp(&c)?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
         observer(observation::CommitBoundary::TransactionOpened)?;
         if let Some(old) = receipt(&tx, &self.key, &intent.origin)? {
@@ -743,6 +744,8 @@ impl Store {
         let saved = receipt(&tx, &self.key, &origin)?.ok_or(Error::IntegrityFailed)?;
         observer(observation::CommitBoundary::BeforeCommit)?;
         tx.commit()?;
+        let originals: Vec<_> = writes.iter().map(|write| write.command_id).collect();
+        self.advance_namespace_cache_after_native_batch(&c, before, &originals);
         observer(observation::CommitBoundary::Committed)?;
         Ok(result(
             &origin,

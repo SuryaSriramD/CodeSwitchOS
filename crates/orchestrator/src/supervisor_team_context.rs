@@ -430,7 +430,15 @@ impl TeamContextService<'_> {
         if let Some(selection) = &snapshot.pending_decision_selection {
             guards.push(selection.guard()?);
         }
-        let committed = self.store.commit_with_updates(
+        let mut inventory = CommitInventory::project(&team.project_id.to_string(), 1);
+        // Planning has no recipient selection; review writes only its own selection.
+        for update in &updates {
+            inventory.companions.insert(
+                update.key.clone(),
+                InventoryAttribution::project(team.project_id.to_string()),
+            );
+        }
+        let committed = self.store.commit_with_inventory(
             &supervisor_snapshot_key(command.run_id, command.action_id),
             0,
             &snapshot.command_id,
@@ -442,6 +450,7 @@ impl TeamContextService<'_> {
             )],
             &updates,
             &guards,
+            &inventory,
         );
         let saved = self.supervisor_snapshot(command.run_id, command.action_id)?;
         let winner = match saved {

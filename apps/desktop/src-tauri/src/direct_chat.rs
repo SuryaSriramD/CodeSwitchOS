@@ -199,6 +199,9 @@ pub struct Status {
     pub failover_policy: Option<continuation::FailoverPolicy>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub submission_refusal: Option<preparation::SubmissionRefusal>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub original_profile_authorization:
+        Option<archive_codec::pending::worker::profile_consent::Observation>,
 }
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -2575,9 +2578,14 @@ pub async fn reply_direct_chat_request(
     let broker = Arc::clone(broker.inner());
     tauri::async_runtime::spawn_blocking(move || {
         let backend = Backend::from_runtime(&runtime)?;
-        let mut status = archive_codec::submit_recovery::reply(&backend, &request, || {
-            broker.open(&runtime)?.reply(request.clone())
-        })?;
+        let mut status =
+            if let Some(status) = broker.reply_original_profile_consent(&backend, &request)? {
+                status
+            } else {
+                archive_codec::submit_recovery::reply(&backend, &request, || {
+                    broker.open(&runtime)?.reply(request.clone())
+                })?
+            };
         archive_codec::wire::annotate_controls(&mut status, &broker.lifecycle.archive_controls)?;
         Ok(status)
     })
@@ -2594,6 +2602,8 @@ pub async fn get_direct_chat_status(
     let broker = Arc::clone(broker.inner());
     tauri::async_runtime::spawn_blocking(move || {
         if let Some(mut status) = archive_codec::status::route(&runtime, &request)? {
+            let backend = Backend::from_runtime(&runtime)?;
+            broker.annotate_original_profile_consent(&backend, &mut status)?;
             archive_codec::wire::annotate_controls(
                 &mut status,
                 &broker.lifecycle.archive_controls,

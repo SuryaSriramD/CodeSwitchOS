@@ -35,6 +35,41 @@ pub struct ConversationProfileAuthorization {
     expires_at_ms: u64,
 }
 impl ConversationProfileAuthorization {
+    pub(crate) fn retained_bytes(&self) -> Result<usize> {
+        let bytes = serde_json::to_vec(&(
+            &self.view,
+            &self.request_digest,
+            &self.profile_digest,
+            &self.configuration_digest,
+            self.replacement_profile_id,
+            self.core_instance,
+            self.core_generation,
+            self.expires_at_ms,
+        ))
+        .map_err(persistence)?
+        .len();
+        bytes
+            .checked_add(std::mem::size_of::<Self>())
+            .ok_or_else(|| denied("Original provider consent exceeds its custody budget"))
+    }
+    fn original_identity(&self) -> Result<(String, String)> {
+        let command = format!("conversation-profile-consent:{}", self.view.id);
+        let digest = hash(
+            &serde_json::to_vec(&(
+                "conversationProfileAuthorizationV1",
+                &self.view,
+                &self.request_digest,
+                &self.profile_digest,
+                &self.configuration_digest,
+                self.replacement_profile_id,
+                self.core_instance,
+                self.core_generation,
+                self.expires_at_ms,
+            ))
+            .map_err(persistence)?,
+        );
+        Ok((command, digest))
+    }
     pub fn view(&self) -> &ConversationProfileAuthorizationView {
         &self.view
     }
@@ -47,8 +82,22 @@ impl CoordinatorService {
         owners: &ConversationOwners<'_>,
         request: &ConversationSubmission,
     ) -> Result<Option<ConversationProfileAuthorization>> {
-        let _gate = self.store.dispatch_guard().map_err(persistence)?;
-        let (project, _, binding) = self.conversation_owner(session, owners, request)?;
+        let gate = self.store.dispatch_guard().map_err(persistence)?;
+        self.prepare_conversation_profile_authorization_with_dispatch(
+            &gate, session, owners, request,
+        )
+    }
+    pub(crate) fn prepare_conversation_profile_authorization_with_dispatch(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard,
+        session: &CoreSession,
+        owners: &ConversationOwners<'_>,
+        request: &ConversationSubmission,
+    ) -> Result<Option<ConversationProfileAuthorization>> {
+        self.store
+            .validate_dispatch_guard(gate)
+            .map_err(persistence)?;
+        let (project, binding) = self.conversation_consent_owner(session, owners, request)?;
         let profile = self.load_conversation_profile(session, request.profile_id)?;
         if request.purpose != ConversationPurpose::DirectedTurn
             || !profile.purposes.contains(&request.purpose)
@@ -141,36 +190,41 @@ impl CoordinatorService {
         request: &ConversationSubmission,
         authorization: &ConversationProfileAuthorization,
     ) -> Result<Uuid> {
+        let gate = self.store.dispatch_guard().map_err(persistence)?;
+        self.authorize_conversation_profile_with_dispatch(
+            &gate,
+            session,
+            owners,
+            request,
+            authorization,
+        )
+    }
+    pub(crate) fn authorize_conversation_profile_with_dispatch(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard,
+        session: &CoreSession,
+        owners: &ConversationOwners<'_>,
+        request: &ConversationSubmission,
+        authorization: &ConversationProfileAuthorization,
+    ) -> Result<Uuid> {
+        self.store
+            .validate_dispatch_guard(gate)
+            .map_err(persistence)?;
         let request_digest = hash(&serde_json::to_vec(request).map_err(persistence)?);
         if request_digest != authorization.request_digest {
             return Err(denied(
                 "Provider authorization differs from its original native turn",
             ));
         }
-        let gate = self.store.dispatch_guard().map_err(persistence)?;
         let admission = AdmissionService::new(&self.store);
         admission.current_core(session)?;
-        let command = format!("conversation-profile-consent:{}", authorization.view.id);
-        let digest = hash(
-            &serde_json::to_vec(&(
-                "conversationProfileAuthorizationV1",
-                &authorization.view,
-                &authorization.request_digest,
-                &authorization.profile_digest,
-                &authorization.configuration_digest,
-                authorization.replacement_profile_id,
-                authorization.core_instance,
-                authorization.core_generation,
-                authorization.expires_at_ms,
-            ))
-            .map_err(persistence)?,
-        );
+        let (command, digest) = authorization.original_identity()?;
         // Exact lost-reply lookup remains historical even after revocation.
         // The returned ID cannot bypass fresh profile/connection/policy checks.
         if admission.original_snapshot(&command, &digest)?.is_some() {
             return Ok(authorization.replacement_profile_id);
         }
-        let (project, _, _) = self.conversation_owner(session, owners, request)?;
+        let (project, _) = self.conversation_consent_owner(session, owners, request)?;
         let profile = self.load_conversation_profile(session, request.profile_id)?;
         let mut snapshot = admission.snapshot()?;
         if authorization.core_instance != session.instance()
@@ -238,7 +292,7 @@ impl CoordinatorService {
             .insert(index_key.clone(), application_attribution());
         self.store
             .commit_with_inventory_with_dispatch(
-                &gate,
+                gate,
                 KEY,
                 revision,
                 &command,
@@ -271,5 +325,149 @@ impl CoordinatorService {
             )
             .map_err(persistence)?;
         Ok(authorization.replacement_profile_id)
+    }
+    /// Read only the fixed original after a lost commit reply. This never
+    /// repeats the write or treats its historical result as current authority.
+    pub(crate) fn observe_conversation_profile_authorization_with_dispatch(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard,
+        session: &CoreSession,
+        request: &ConversationSubmission,
+        authorization: &ConversationProfileAuthorization,
+    ) -> Result<Option<Uuid>> {
+        self.store
+            .validate_dispatch_guard(gate)
+            .map_err(persistence)?;
+        let admission = AdmissionService::new(&self.store);
+        admission.current_core(session)?;
+        if hash(&serde_json::to_vec(request).map_err(persistence)?) != authorization.request_digest
+        {
+            return Err(denied(
+                "Provider authorization differs from its original native turn",
+            ));
+        }
+        let (command, digest) = authorization.original_identity()?;
+        Ok(admission
+            .original_snapshot(&command, &digest)?
+            .map(|_| authorization.replacement_profile_id))
+    }
+    /// Consent may precede the process start. This deliberately does not widen
+    /// the Running-only owner check used by actual inference admission.
+    fn conversation_consent_owner(
+        &self,
+        session: &CoreSession,
+        owners: &ConversationOwners<'_>,
+        request: &ConversationSubmission,
+    ) -> Result<(Uuid, WorkingCopyBinding)> {
+        let project = self.project_activity_writer(session, owners.writer)?;
+        let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;
+        let run = self.inspect_project_run(session, owners.run)?;
+        if lifecycle.generation != request.lifecycle_generation
+            || !matches!(
+                run.phase,
+                crate::project_activity::RunPhase::Queued
+                    | crate::project_activity::RunPhase::Running
+            )
+            || run.project_id != project
+            || run.run_id != owners.writer.run_id
+            || run.conversation_id != request.conversation_id.to_string()
+            || run.working_copy != owners.writer.working_copy
+        {
+            return Err(denied("Original provider consent owner or copy changed"));
+        }
+        Ok((project, run.working_copy))
+    }
+    pub(crate) fn validate_pending_conversation_consent(
+        &self,
+        session: &CoreSession,
+        owners: &ConversationOwners<'_>,
+        request: &ConversationSubmission,
+        consent: &ConversationProfileAuthorization,
+    ) -> Result<()> {
+        let (project, _) = self.conversation_consent_owner(session, owners, request)?;
+        let profile = self.load_conversation_profile(session, request.profile_id)?;
+        let snapshot = AdmissionService::new(&self.store).snapshot()?;
+        if consent.core_instance != session.instance()
+            || consent.core_generation != session.generation()
+            || consent.expires_at_ms <= now_ms()
+            || consent.view.project_id != project
+            || consent.request_digest != hash(&serde_json::to_vec(request).map_err(persistence)?)
+            || consent.profile_digest != hash(&serde_json::to_vec(&profile).map_err(persistence)?)
+            || consent.configuration_digest
+                != configuration_hash(&snapshot, project, &profile.connection)?
+        {
+            return Err(denied("Original provider consent changed or expired"));
+        }
+        Ok(())
+    }
+    /// Rebinding a retained genuine grant is allowed only for the exact delta
+    /// committed by this consent. A historical successful receipt is insufficient.
+    pub(super) fn validate_conversation_consent_replacement(
+        &self,
+        session: &CoreSession,
+        owners: &ConversationOwners<'_>,
+        original: &ConversationSubmission,
+        consent: &ConversationProfileAuthorization,
+        evidence: &ConversationProfileEvidence,
+    ) -> Result<ConversationProfileEvidence> {
+        let (project, _) = self.conversation_consent_owner(session, owners, original)?;
+        if consent.core_instance != session.instance()
+            || consent.core_generation != session.generation()
+            || consent.expires_at_ms <= now_ms()
+            || consent.view.project_id != project
+            || consent.request_digest != hash(&serde_json::to_vec(original).map_err(persistence)?)
+        {
+            return Err(denied("Original provider consent expired or changed"));
+        }
+        let mut before = evidence.clone();
+        before.id = original.profile_id;
+        before.policy_revision = consent.view.policy_revision;
+        if consent.profile_digest != hash(&serde_json::to_vec(&before).map_err(persistence)?) {
+            return Err(denied(
+                "Retained qualification differs from original provider consent",
+            ));
+        }
+        let revision = consent
+            .view
+            .policy_revision
+            .checked_add(1)
+            .ok_or_else(|| invalid("Policy revision exhausted"))?;
+        if !((evidence.id == original.profile_id
+            && evidence.policy_revision == consent.view.policy_revision)
+            || (evidence.id == consent.replacement_profile_id
+                && evidence.policy_revision == revision))
+        {
+            return Err(denied("Retained provider consent replacement changed"));
+        }
+        let mut expected = before;
+        expected.id = consent.replacement_profile_id;
+        expected.policy_revision = revision;
+        let actual = self.load_conversation_profile(session, expected.id)?;
+        if serde_json::to_vec(&actual).map_err(persistence)?
+            != serde_json::to_vec(&expected).map_err(persistence)?
+        {
+            return Err(denied(
+                "Saved provider consent replacement differs from original live grant",
+            ));
+        }
+        let mut snapshot = AdmissionService::new(&self.store).snapshot()?;
+        let policy = snapshot
+            .policies
+            .get_mut(&project)
+            .ok_or_else(|| denied("Project policy is unavailable"))?;
+        if policy.revision != revision
+            || !policy.allowed_profiles.remove(&expected.policy_profile_id)
+        {
+            return Err(denied("Provider consent is no longer current"));
+        }
+        policy.revision = consent.view.policy_revision;
+        if configuration_hash(&snapshot, project, &expected.connection)?
+            != consent.configuration_digest
+        {
+            return Err(denied(
+                "Frozen provider consent limits or configuration changed",
+            ));
+        }
+        Ok(actual)
     }
 }

@@ -90,6 +90,29 @@ fn graph_survives_encrypted_store_reopen_and_same_command_is_idempotent() {
         .service
         .update_development_graph(&f.session, &command)
         .unwrap();
+    let original = f
+        .service
+        .store
+        .authenticated_command_projection(&key(&f.scope), &command.command_id)
+        .unwrap()
+        .unwrap();
+    let owner =
+        codeswitch_storage::InventoryOwnership::project(f.scope.expected_project_id.to_string());
+    assert_eq!(original.ownership, owner);
+    let events = f
+        .service
+        .store
+        .load_command_evidence(&key(&f.scope), &command.command_id)
+        .unwrap()
+        .unwrap()
+        .events;
+    assert!(!events.is_empty());
+    for event in events {
+        assert_eq!(
+            f.service.store.event_ownership(event.sequence).unwrap(),
+            Some(owner.clone())
+        );
+    }
     let again = f
         .service
         .update_development_graph(&f.session, &command)

@@ -156,6 +156,24 @@ fn exact_selection_and_supersession_are_ordered_only_to_supervisor_and_consumer(
         (1, 1, true)
     );
     reconcile(&f, 1).unwrap();
+    let current = inbox(&f)
+        .dependency_ingestion(&f.session, team_id(&f))
+        .unwrap()
+        .unwrap();
+    crate::team_input_inventory_tests::assert_original(
+        &f.service.store,
+        current.project_id,
+        &format!(
+            "team.inbox.dependency-ingestion.v1.{}.{}",
+            current.team_id, current.edge_id
+        ),
+        &format!(
+            "team-dependency-inbox.{}.{}",
+            current.edge_id, current.source_cursor
+        ),
+        0,
+        &[],
+    );
     let supervisor = dependency_entries(&f, None);
     let consumer = dependency_entries(&f, Some(f.requests[1].assignment_id));
     assert_eq!(supervisor.len(), 2);

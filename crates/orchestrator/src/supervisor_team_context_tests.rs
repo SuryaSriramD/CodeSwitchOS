@@ -827,6 +827,14 @@ fn initial_planning_seals_real_objective_without_assignments_writer_or_inference
         .supervisor_snapshot(turn.command.run_id, turn.command.action_id)
         .unwrap()
         .unwrap();
+    crate::team_input_inventory_tests::assert_original(
+        &f.store,
+        f.team.project_id,
+        &supervisor_snapshot_key(turn.command.run_id, turn.command.action_id),
+        &snapshot.command_id,
+        1,
+        &[],
+    );
     let envelope: serde_json::Value = serde_json::from_str(&record.package.provider_input).unwrap();
     assert!(
         snapshot.recipient.is_none() && snapshot.ingestion.is_none() && snapshot.entries.is_empty()
@@ -982,6 +990,14 @@ fn review_input_contains_worker_roster_and_routed_sources_without_supervisor_wri
         .unwrap()
         .unwrap();
     assert_eq!(snapshot.entries.len(), 2);
+    crate::team_input_inventory_tests::assert_original(
+        &f.store,
+        f.team.project_id,
+        &supervisor_snapshot_key(turn.command.run_id, turn.command.action_id),
+        &snapshot.command_id,
+        1,
+        &[selection_key(snapshot.recipient.as_ref().unwrap()).unwrap()],
+    );
     assert!(record
         .package
         .manifest

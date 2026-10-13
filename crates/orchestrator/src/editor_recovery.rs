@@ -6,7 +6,9 @@ use crate::{
     working_copy::WorkingCopyBinding,
     Error, Result,
 };
-use codeswitch_storage::ProjectionGuard;
+use codeswitch_storage::{
+    CommitInventory, InventoryAttribution, InventoryOwnership, ProjectionGuard,
+};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
@@ -122,18 +124,46 @@ fn persist(
     if serde_json::to_vec(&value).map_err(problem)?.len() > MAX_CHECKPOINT {
         return Err(problem("Unsaved editor recovery exceeds 3 MiB. Save or close some drafts; their current text is still in the editor."));
     }
+    let mut projects: Vec<_> = record
+        .view
+        .documents
+        .iter()
+        .map(|document| document.binding.project_id)
+        .collect();
+    if projects.iter().any(Uuid::is_nil) {
+        return Err(problem(
+            "Editor checkpoint project identity is unavailable.",
+        ));
+    }
+    projects.sort();
+    projects.dedup();
+    let owner = InventoryAttribution {
+        ownership: InventoryOwnership {
+            application: true,
+            projects: projects.into_iter().map(|id| id.to_string()).collect(),
+        },
+        resources: vec![],
+    };
+    let inventory = CommitInventory {
+        primary: owner.clone(),
+        command: owner,
+        companions: Default::default(),
+        events: vec![],
+    };
     service
         .store
-        .commit_guarded(
+        .commit_with_inventory(
             KEY,
             previous,
             &Uuid::new_v4().to_string(),
             &value,
             &[],
+            &[],
             &[ProjectionGuard {
                 key: crate::execution::KEY.into(),
                 expected_revision: core_revision,
             }],
+            &inventory,
         )
         .map_err(problem)?;
     Ok(record.view)
@@ -326,6 +356,18 @@ mod tests {
                 .sequence,
             1
         );
+        let retained = service
+            .store
+            .authenticated_latest_projection(KEY)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            retained.ownership,
+            InventoryOwnership {
+                application: true,
+                projects: vec![binding.project_id.to_string()]
+            }
+        );
         let old = request.clone();
         request.sequence = 2;
         request.changes = vec![EditorDraftChange::Remove {
@@ -338,6 +380,26 @@ mod tests {
             .documents
             .is_empty());
         assert!(service.checkpoint_editor_recovery(&session, &old).is_err());
+        let current = service
+            .store
+            .authenticated_latest_projection(KEY)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            current.ownership,
+            InventoryOwnership {
+                application: true,
+                projects: vec![]
+            }
+        );
+        let historical = service
+            .store
+            .authenticated_command_projection(KEY, &retained.command_id)
+            .unwrap()
+            .unwrap();
+        assert_eq!(historical.ownership, retained.ownership);
+        assert_eq!(historical.projection, retained.projection);
+
         let raw = std::fs::read(directory.path().join("state.db")).unwrap();
         let marker = b"private unsaved recovery marker";
         assert!(!raw.windows(marker.len()).any(|part| part == marker));

@@ -225,11 +225,12 @@ impl TeamInboxService<'_> {
             // for retry and recovers its original queue positions after restart.
             #[cfg(test)]
             fault("before-checkpoint").map_err(storage_error)?;
-            let result = self.store.commit_guarded(
+            let result = self.store.commit_with_inventory(
                 &checkpoint_key(team_id, edge.id),
                 checkpoint.view.revision,
                 &next.command_id,
                 &value(&next)?,
+                &[],
                 &[],
                 &[
                     ProjectionGuard {
@@ -241,6 +242,7 @@ impl TeamInboxService<'_> {
                         expected_revision: execution.revision,
                     },
                 ],
+                &CommitInventory::project(&team.project_id.to_string(), 0),
             );
             #[cfg(test)]
             let result = result.and_then(|r| fault("after-checkpoint").map(|_| r));

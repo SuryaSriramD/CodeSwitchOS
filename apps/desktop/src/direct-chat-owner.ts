@@ -1,3 +1,4 @@
+import { originalProfileAuthorization, profileConsentKey } from "./direct-chat-profile-consent";
 import { sameRecall, type RecallSelection } from "./recall";
 import type { DirectQuestionEvidenceGroup } from "./direct-async-question-api";
 import type { SkillVersionRef } from "@codeswitchos/shared";
@@ -161,6 +162,11 @@ class DirectChatOwner {
   private draftRevision = 0;
   private stagedQuestionPairs = new Set<string>();
   private questionStage: { group: DirectQuestionEvidenceGroup; context: string; invalidated: boolean } | null = null;
+  private profileSending = false;
+  private profileSource: { key: string; project: string; conversation: string; turn: string; command: string;
+    reply: DirectChatApi["reply"]; status: DirectChatApi["status"]; stop: DirectChatApi["stop"];
+    read: DirectChatApi["status"]; cancel: DirectChatApi["stop"] } | null = null;
+  private profileReply: { key: string; commandId: string; response: DirectRequestReply; send: NonNullable<DirectChatApi["reply"]> } | null = null;
   private replies = new Map<string, { commandId: string; response: DirectRequestReply }>();
   constructor(private readonly api: DirectChatApi, private readonly scope: DirectChatScope, private readonly registry: Map<string, DirectChatOwner>) {
     this.state = { historyObservation: { valid: false, generation: 0 }, value: null, draft: "", busy: false, stopPending: false, error: null, uncertain: false, pending: null, provider: "codex", parallelEnabled: false, selectedSkill: null, recall: null,
@@ -270,6 +276,28 @@ class DirectChatOwner {
       || (observedId && expected && observedId !== expected)) {
       throw new Error("The response belongs to another conversation.");
     }
+    const consent = originalProfileAuthorization(value);
+    if (consent) {
+      const selected = profileConsentKey(consent);
+      const prior = originalProfileAuthorization(this.state.value);
+      if (this.profileReply && this.profileReply.key !== selected && prior
+        && profileConsentKey(prior) === this.profileReply.key && ["applied","declined"].includes(prior.state)) this.profileReply = null;
+      if (this.profileReply?.key === selected && consent.replyCommandId !== null
+        && (consent.replyCommandId !== this.profileReply.commandId || consent.decision !== (this.profileReply.response.kind === "approval" ? this.profileReply.response.decision : null))) {
+        throw new Error("The provider authorization reply differs from its original answer.");
+      }
+      if (prior && profileConsentKey(prior) === selected && prior.replyCommandId !== null) {
+        if (consent.replyCommandId !== null && (consent.replyCommandId !== prior.replyCommandId || consent.decision !== prior.decision)) {
+          throw new Error("The provider authorization changed its original answer.");
+        }
+        if (consent.replyCommandId === null || (prior.state === "applied" && consent.state === "queued")) {
+          value = {...value,originalProfileAuthorization:prior};
+        } else value = {...value,originalProfileAuthorization:consent};
+      } else value = {...value,originalProfileAuthorization:consent};
+      if (this.profileSource?.key !== selected) this.profileSource = {key:selected,project:consent.projectId,
+        conversation:consent.conversationId,turn:consent.turnId,command:consent.originalCommandId,
+        reply:this.api.reply,status:this.api.status,stop:this.api.stop,read:this.api.status.bind(this.api),cancel:this.api.stop.bind(this.api)};
+    }
     const pending = this.state.pending;
     const receipt = pending && directChatRequestedTurn(value, pending.commandId);
     if (receipt && (receipt.prompt !== pending!.prompt || !sameChatSettings(receipt.requestedSettings, pending!.settings)
@@ -346,8 +374,14 @@ class DirectChatOwner {
     void this.refresh();
     return request.promise;
   }
+  private originalProfileSource() {
+    const source = this.profileSource, view = this.state.value?.viewState;
+    return source && view?.version === 2 && view.active.state === "held"
+      && source.project === view.projectId && source.conversation === view.conversationId
+      && source.turn === view.active.request.turnId && source.command === view.active.request.commandId ? source : null;
+  }
   async refresh() {
-    if (this.reading || this.state.busy || this.state.stopPending) return;
+    if (this.reading || (this.state.busy && !this.profileSending) || this.state.stopPending) return;
     this.reading = true;
     const generation = this.generation;
     const connectionGeneration = this.connectionReadGeneration;
@@ -355,7 +389,8 @@ class DirectChatOwner {
     const provider = this.state.provider;
     if (connectionRefresh) connectionRefresh.pending = false;
     try {
-      const value = await this.api.status({ projectId: this.scope.projectId,
+      const read = this.originalProfileSource()?.read ?? this.api.status.bind(this.api);
+      const value = await read({ projectId: this.scope.projectId,
         provider,
         conversationId: directChatConversationId(this.state.value) ?? this.scope.conversationId,
         ...(this.state.pending ? { commandId: this.state.pending.commandId } : {}) });
@@ -437,7 +472,8 @@ class DirectChatOwner {
     // lookup, or status request. This slot never clears the positive busy owner.
     this.update({ stopPending: true, error: null });
     try {
-      const reply = await this.api.stop({ projectId: this.scope.projectId, ...target });
+      const cancel = this.originalProfileSource()?.cancel ?? this.api.stop.bind(this.api);
+      const reply = await cancel({ projectId: this.scope.projectId, ...target });
       validateViewState(reply);
       const received = reply.viewState;
       const replyProvider = originalStopProvider(reply);
@@ -469,6 +505,34 @@ class DirectChatOwner {
         && originalStopProvider(current) === provider) this.accept(reply);
     } catch { this.update({ error: "The Stop reply was interrupted. Retry Stop or refresh the original operation; its ownership remains held." }); }
     finally { this.update({ stopPending: false }); }
+  }
+  async replyProfileAuthorization(response: DirectRequestReply) {
+    if (response.kind !== "approval" || this.state.busy || this.state.stopPending) return;
+    let consent;
+    try { consent = originalProfileAuthorization(this.state.value); } catch { return; }
+    if (!consent || consent.state !== "pending" || directChatStopRequested(this.state.value)) return;
+    const selected = profileConsentKey(consent), source = this.profileSource;
+    if (!source || source.key !== selected || !source.reply || source.reply !== this.api.reply || source.status !== this.api.status || source.stop !== this.api.stop) {
+      this.update({ error: "The original provider authorization source changed. Refresh this message." }); return;
+    }
+    let pending = this.profileReply;
+    if (pending && (pending.key !== selected || JSON.stringify(pending.response) !== JSON.stringify(response))) {
+      this.update({ error: "Recover the original provider decision before changing it." }); return;
+    }
+    if (!pending) {
+      pending = { key:selected, commandId:crypto.randomUUID(), response:structuredClone(response), send:source.reply.bind(this.api) };
+      this.profileReply = pending;
+    }
+    ++this.generation;
+    this.profileSending = true;
+    this.update({busy:true,error:null});
+    try {
+      const result = await pending.send({projectId:consent.projectId,conversationId:consent.conversationId,
+        turnId:consent.turnId,requestId:consent.preview.id,commandId:pending.commandId,response:pending.response});
+      const current = originalProfileAuthorization(this.state.value);
+      if (current && profileConsentKey(current) === selected && this.profileSource === source) this.accept(result);
+    } catch { this.update({error:"The provider decision reply was interrupted. Refresh or retry the same answer."}); }
+    finally { this.profileSending = false; this.update({busy:false}); }
   }
   async reply(turnId: string, requestId: string, response: DirectRequestReply) {
     const conversation = this.state.value?.conversation;

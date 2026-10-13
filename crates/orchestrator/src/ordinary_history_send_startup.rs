@@ -4,7 +4,8 @@
 use super::*;
 use crate::admission::conversation::egress::{responses::ResponsesActivation, NativeGuardedLaunch};
 use crate::admission::conversation::{
-    ConversationOwners, ConversationPurpose, ConversationSubmission, ConversationTransmission,
+    ConversationOwners, ConversationProfileAuthorization, ConversationProfileAuthorizationView,
+    ConversationPurpose, ConversationSubmission, ConversationTransmission,
     ConversationUsageApproval, RetainedConversationProfile,
 };
 use codeswitch_providers::{
@@ -27,6 +28,7 @@ pub use output::{
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OrdinaryStartupProgress {
     Prepared,
+    ProfileAuthorizationRequired,
     Metadata,
     NewSession,
     ReadyForAdmission,
@@ -65,7 +67,13 @@ pub struct PreparedOrdinaryStartup {
     codex_home: PathBuf,
     input: Option<StartupInput>,
     request: ConversationSubmission,
+    profile_consent: Option<StartupProfileConsent>,
     bytes: usize,
+}
+struct StartupProfileConsent {
+    original_request: ConversationSubmission,
+    challenge: ConversationProfileAuthorization,
+    applied: bool,
 }
 // Content selection only; provider identity and actual profile remain separately
 // checked against this original Send before durable stage5 or process creation.
@@ -123,6 +131,9 @@ pub(super) struct NativeOrdinaryStartup {
     output_batch: Option<Arc<output::RetainedOutput>>,
     output_evidence: Option<output::OutputEvidence>,
 }
+#[path = "ordinary_history_send_profile_consent.rs"]
+mod profile_consent;
+
 impl CoordinatorService {
     /// Pure preparation from the genuine live qualification. It does not grant
     /// project consent, loosen limits, run a probe or publish/claim anything.
@@ -261,7 +272,7 @@ impl CoordinatorService {
             acknowledgment_id: None,
         };
         let owners = original_owners(owner)?;
-        self.validate_retained_conversation_startup(
+        let challenge = self.prepare_retained_conversation_consent(
             &gate,
             session,
             &owners,
@@ -270,6 +281,32 @@ impl CoordinatorService {
             &spec,
             guarded.as_deref().map(NativeGuardedLaunch::factory),
         )?;
+        let profile_consent = challenge.map(|challenge| StartupProfileConsent {
+            original_request: request.clone(),
+            challenge,
+            applied: false,
+        });
+        let consent_bytes = profile_consent
+            .as_ref()
+            .map(|consent| -> Result<usize> {
+                consent
+                    .challenge
+                    .retained_bytes()?
+                    .checked_add(
+                        serde_json::to_vec(&consent.original_request)
+                            .map_err(persist)?
+                            .len(),
+                    )
+                    .ok_or_else(|| {
+                        invalid("Original provider consent exceeds its retained budget.")
+                    })
+            })
+            .transpose()?
+            .unwrap_or(0);
+        ensure(consent_bytes <= 64 * 1024)?;
+        let bytes = bytes
+            .checked_add(consent_bytes)
+            .ok_or_else(|| invalid("Original provider consent exceeds its retained budget."))?;
         owner.control.require_not_cancelled()?;
         Ok(PreparedOrdinaryStartup {
             service: Arc::clone(self),
@@ -281,6 +318,7 @@ impl CoordinatorService {
             codex_home,
             input: Some(input),
             request,
+            profile_consent,
             bytes,
         })
     }
@@ -302,9 +340,14 @@ impl CoordinatorService {
             .retained_bytes
             .checked_add(prepared.bytes)
             .ok_or_else(|| invalid("Original startup exceeds its pending budget."))?;
+        let progress = if prepared.profile_consent.is_some() {
+            OrdinaryStartupProgress::ProfileAuthorizationRequired
+        } else {
+            OrdinaryStartupProgress::Prepared
+        };
         owner.startup = Some(Box::new(NativeOrdinaryStartup {
             prepared,
-            progress: OrdinaryStartupProgress::Prepared,
+            progress,
             process: None,
             process_identity: None,
             initial_frame: None,
@@ -368,6 +411,14 @@ impl CoordinatorService {
         owner: &mut NativeOrdinarySend,
     ) -> Result<OrdinaryStartupProgress> {
         let gate = self.store.dispatch_guard().map_err(persist)?;
+        if owner
+            .startup
+            .as_ref()
+            .is_some_and(|s| s.progress == OrdinaryStartupProgress::ProfileAuthorizationRequired)
+        {
+            self.validate_startup_consent(&gate, session, owner)?;
+            return Ok(OrdinaryStartupProgress::ProfileAuthorizationRequired);
+        }
         let (profile, policy_guard) = self.validate_startup(&gate, session, owner)?;
         let prior = owner.startup.as_ref().expect("validated").progress;
         if matches!(

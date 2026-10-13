@@ -1140,6 +1140,8 @@ fn successful_review_records_only_scoped_pending_proposals_and_separate_decision
         .record_decision(&f.session, &command)
         .unwrap();
     assert!(!receipt.duplicate);
+    assert_decision_owned(&f.store, &receipt.record);
+
     assert_eq!(receipt.record.progress.decided_through, 1);
     assert_eq!(receipt.record.instructions.len(), 1);
     let instruction = &receipt.record.instructions[0];
@@ -1472,6 +1474,7 @@ fn concurrent_exact_decision_commands_commit_one_original_record() {
             let session = f.session.clone();
             std::thread::spawn(move || {
                 let store = Store::open(path, &KEY).unwrap();
+                inspect_current_decision_sources(&store);
                 barrier.wait();
                 SupervisorInstructionService::new(&store)
                     .record_decision(&session, &c)
@@ -1547,6 +1550,25 @@ fn large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions
         .instruction_service()
         .reconcile_progress(&f.session, &last.unwrap(), result.record.progress.revision)
         .unwrap();
+    let head = f
+        .store
+        .authenticated_latest_projection(&head_key(&c.supervisor).unwrap())
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        head.ownership,
+        codeswitch_storage::InventoryOwnership::project(f.project.to_string())
+    );
+    let prefix = f
+        .store
+        .load_command_evidence(&head_key(&c.supervisor).unwrap(), &head.command_id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(prefix.events.len(), 1);
+    assert_eq!(
+        f.store.event_ownership(prefix.events[0].sequence).unwrap(),
+        Some(head.ownership)
+    );
     assert_eq!(next.decided_through, 75);
     assert!(!next.has_more);
     assert_eq!(
@@ -1690,4 +1712,78 @@ fn accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_on
         .supervisor_snapshot(run, action)
         .unwrap()
         .is_none());
+}
+
+fn assert_decision_owned(store: &Store, record: &SupervisorDecisionRecord) {
+    let primary = decision_key(record.decision_id);
+    let owner =
+        codeswitch_storage::InventoryOwnership::project(record.supervisor.project_id.to_string());
+    let original = store
+        .authenticated_command_projection(&primary, &record.command_id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(original.ownership, owner);
+    assert_eq!(original.projection, value(record).unwrap());
+    let mut companions = vec![
+        head_key(&record.supervisor).unwrap(),
+        source_key(&record.source),
+    ];
+    companions.extend(
+        record
+            .evidence
+            .iter()
+            .map(|e| fact_key(&record.supervisor, e.sequence).unwrap()),
+    );
+    for instruction in &record.instructions {
+        companions.extend([
+            instruction_key(instruction.instruction_id),
+            instruction_position_key(&instruction.target, instruction.sequence).unwrap(),
+            instruction_head_key(&instruction.target).unwrap(),
+        ]);
+    }
+    let gate = store.dispatch_guard().unwrap();
+    for companion in companions {
+        let proof = store
+            .authenticated_projection_from_original_primary(
+                &gate,
+                &primary,
+                &record.command_id,
+                &companion,
+            )
+            .unwrap();
+        assert_eq!(proof.ownership(), &owner);
+        assert_eq!(proof.original().command_id, record.command_id);
+    }
+    let evidence = store
+        .load_command_evidence(&primary, &record.command_id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(evidence.events.len(), record.instructions.len() + 1);
+    for event in evidence.events {
+        assert_eq!(
+            store.event_ownership(event.sequence).unwrap(),
+            Some(owner.clone())
+        );
+    }
+}
+fn inspect_current_decision_sources(store: &Store) {
+    let gate = store.dispatch_guard().unwrap();
+    for selection in [
+        codeswitch_storage::NativeNamespaceSelection::ProviderConnections,
+        codeswitch_storage::NativeNamespaceSelection::Admission,
+    ] {
+        let mut original = store
+            .prepare_native_namespace_current_with_dispatch(&gate, selection)
+            .unwrap()
+            .unwrap();
+        for _ in 0..1000 {
+            if original.progress().complete {
+                break;
+            }
+            store
+                .advance_native_namespace_current_with_dispatch(&gate, &mut original)
+                .unwrap();
+        }
+        assert!(original.progress().complete);
+    }
 }

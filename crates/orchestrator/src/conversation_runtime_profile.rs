@@ -75,7 +75,7 @@ impl CoordinatorService {
     /// Caller holds the original Store dispatch gate through stage commit and
     /// process effect. This does not acquire/reenter the gate or spawn anything.
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn validate_retained_conversation_startup(
+    fn validate_retained_conversation_identity(
         &self,
         _gate: &codeswitch_storage::DispatchGuard,
         session: &CoreSession,
@@ -85,9 +85,14 @@ impl CoordinatorService {
         spec: &CommandSpec,
         guarded: Option<&codeswitch_providers::ordinary_runtime_owner::GuardedOrdinaryLaunch>,
     ) -> Result<(
+        ConversationProfileEvidence,
+        Uuid,
         ConversationStartupBinding,
         codeswitch_storage::ProjectionGuard,
     )> {
+        self.store
+            .validate_dispatch_guard(_gate)
+            .map_err(persistence)?;
         if !std::ptr::eq(self, retained.service.as_ref())
             || retained.core != (session.instance(), session.generation())
             || request.purpose != ConversationPurpose::DirectedTurn
@@ -150,6 +155,55 @@ impl CoordinatorService {
                 "The exact qualified native launch or account changed",
             ));
         }
+        if profile.charge_exposure == ChargeExposure::Metered {
+            return Err(denied(
+                "Metered startup cannot enter ordinary subscription admission",
+            ));
+        }
+        let (signed_policy, policy_guard) = crate::runtime_policy::storage::bind_guarded(
+            &self.store,
+            _gate,
+            self.runtime_policy_trust,
+            profile.connection.provider,
+            &profile.connection.runtime_version,
+            crate::runtime_policy::PolicyAuthMode::ProviderSubscription,
+        )?;
+        let binding = ConversationStartupBinding {
+            runtime: profile.runtime.clone(),
+            launch_digest: profile.launch_digest.clone(),
+            profile_id: profile.id,
+            template_id: profile.policy_profile_id,
+            qualification_receipt: profile.qualification_receipt,
+            credential_precedence_receipt: profile.credential_precedence_receipt,
+            project_policy_revision: profile.policy_revision,
+            signed_policy,
+            expires_at_ms: profile.expires_at_ms,
+        };
+        if serde_json::to_vec(&binding).map_err(persistence)?.len() > 32 * 1024 {
+            return Err(denied(
+                "Original startup qualification exceeds its retained metadata bound",
+            ));
+        }
+        Ok((profile, project, binding, policy_guard))
+    }
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn validate_retained_conversation_startup(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard,
+        session: &CoreSession,
+        owners: &ConversationOwners<'_>,
+        request: &ConversationSubmission,
+        retained: &RetainedConversationProfile,
+        spec: &CommandSpec,
+        guarded: Option<&codeswitch_providers::ordinary_runtime_owner::GuardedOrdinaryLaunch>,
+    ) -> Result<(
+        ConversationStartupBinding,
+        codeswitch_storage::ProjectionGuard,
+    )> {
+        let (profile, project, binding, policy_guard) = self
+            .validate_retained_conversation_identity(
+                gate, session, owners, request, retained, spec, guarded,
+            )?;
         let admission = AdmissionService::new(&self.store);
         let snapshot = admission.snapshot()?;
         let policy = eligible_policy(
@@ -190,35 +244,87 @@ impl CoordinatorService {
         } else {
             check_capacity(&snapshot, policy, &profile.connection)?;
         }
-        if profile.charge_exposure == ChargeExposure::Metered {
-            return Err(denied(
-                "Metered startup cannot enter ordinary subscription admission",
-            ));
-        }
-        let (signed_policy, policy_guard) = crate::runtime_policy::storage::bind_guarded(
-            &self.store,
-            _gate,
-            self.runtime_policy_trust,
-            profile.connection.provider,
-            &profile.connection.runtime_version,
-            crate::runtime_policy::PolicyAuthMode::ProviderSubscription,
-        )?;
-        let binding = ConversationStartupBinding {
-            runtime: profile.runtime,
-            launch_digest: profile.launch_digest,
-            profile_id: profile.id,
-            template_id: profile.policy_profile_id,
-            qualification_receipt: profile.qualification_receipt,
-            credential_precedence_receipt: profile.credential_precedence_receipt,
-            project_policy_revision: profile.policy_revision,
-            signed_policy,
-            expires_at_ms: profile.expires_at_ms,
-        };
-        if serde_json::to_vec(&binding).map_err(persistence)?.len() > 32 * 1024 {
-            return Err(denied(
-                "Original startup qualification exceeds its retained metadata bound",
-            ));
-        }
+
         Ok((binding, policy_guard))
+    }
+    /// This path can only prepare local consent before stage5. It validates the
+    /// same genuine live qualification and signed policy, but grants no template
+    /// permission and creates no inference attempt or process.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn prepare_retained_conversation_consent(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard,
+        session: &CoreSession,
+        owners: &ConversationOwners<'_>,
+        request: &ConversationSubmission,
+        retained: &RetainedConversationProfile,
+        spec: &CommandSpec,
+        guarded: Option<&codeswitch_providers::ordinary_runtime_owner::GuardedOrdinaryLaunch>,
+    ) -> Result<Option<ConversationProfileAuthorization>> {
+        let (profile, project, _, _) = self.validate_retained_conversation_identity(
+            gate, session, owners, request, retained, spec, guarded,
+        )?;
+        let snapshot = AdmissionService::new(&self.store).snapshot()?;
+        let policy = snapshot
+            .policies
+            .get(&project)
+            .ok_or_else(|| denied("Complete initial finite project setup first"))?;
+        let account = snapshot
+            .account_limits
+            .get(&profile.connection.id)
+            .ok_or_else(|| denied("Complete initial finite account setup first"))?;
+        validate_limits(policy.max_active_attempts, policy.max_total_attempts)?;
+        validate_limits(account.max_active_attempts, account.max_total_attempts)?;
+        if policy.revision != profile.policy_revision
+            || snapshot.attempts.contains_key(&request.dispatch_id)
+        {
+            return Err(denied("Original prelaunch policy or admission changed"));
+        }
+        check_capacity(&snapshot, policy, &profile.connection)?;
+        self.prepare_conversation_profile_authorization_with_dispatch(
+            gate, session, owners, request,
+        )
+    }
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn validate_retained_conversation_qualification(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard,
+        session: &CoreSession,
+        owners: &ConversationOwners<'_>,
+        request: &ConversationSubmission,
+        retained: &RetainedConversationProfile,
+        spec: &CommandSpec,
+        guarded: Option<&codeswitch_providers::ordinary_runtime_owner::GuardedOrdinaryLaunch>,
+    ) -> Result<()> {
+        self.validate_retained_conversation_identity(
+            gate, session, owners, request, retained, spec, guarded,
+        )?;
+        Ok(())
+    }
+    pub(crate) fn rebind_retained_conversation_consent(
+        &self,
+        session: &CoreSession,
+        owners: &ConversationOwners<'_>,
+        original: &ConversationSubmission,
+        consent: &ConversationProfileAuthorization,
+        retained: &mut RetainedConversationProfile,
+    ) -> Result<()> {
+        if !std::ptr::eq(self, retained.service.as_ref())
+            || retained.core != (session.instance(), session.generation())
+        {
+            return Err(denied("Original live provider qualification changed"));
+        }
+        let actual = self.validate_conversation_consent_replacement(
+            session,
+            owners,
+            original,
+            consent,
+            &retained.grant.evidence,
+        )?;
+        // Retain the actual qualification allocation; change only the exact
+        // consent replacement ID and policy revision, after current validation.
+        retained.grant.evidence.id = actual.id;
+        retained.grant.evidence.policy_revision = actual.policy_revision;
+        Ok(())
     }
 }

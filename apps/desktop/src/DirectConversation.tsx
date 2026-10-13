@@ -1,3 +1,4 @@
+import { originalProfileAuthorization, profileAuthorizationRequest } from "./direct-chat-profile-consent";
 import { RecallManifestView } from "./RecallManifestView";
 import { ConversationRecall } from "./ConversationRecall";
 import type { ChatExportApi } from "@codeswitchos/shared";
@@ -287,7 +288,8 @@ export function DirectConversation({ api, exportApi, snapshotRevision = 0, proje
   const hasLoginControls = showClaudeLogin || showCodexLogin;
   const connection = !project ? "Choose a project to begin" : !value ? `Connecting to ${providerLabel}…` : !value.runtimeAvailable ? `${providerLabel} is unavailable`
     : !value.signedIn ? provider === "claude" && api.claudeLogin ? "Sign in with Claude to start coding" : provider === "codex" && api.codexLogin ? "Sign in with Codex to start coding" : `Sign in with ${provider === "claude" ? "claude auth login" : "codex login"}, then refresh` : `Uses your ${providerLabel} account`;
-  const empty = !visibleTurns.length && !separateTurn && !pending && !conversation?.legacyHistory && !operationBlocked;
+  const profileConsent = originalProfileAuthorization(value);
+  const empty = !profileConsent && !visibleTurns.length && !separateTurn && !pending && !conversation?.legacyHistory && !operationBlocked;
   const workingCopyId=conversation?.workingCopy?.workingCopyId??(conversation?"original":pending?.workingCopyId??preferredWorkingCopyId??"original");
   const workingCopyLabel=workingCopyId==="original"?"Local":workingCopyId.startsWith("agent:")?"Isolated copy":"Linked worktree";
   return <section className="direct-conversation" aria-label="Project conversation">
@@ -313,6 +315,14 @@ export function DirectConversation({ api, exportApi, snapshotRevision = 0, proje
           {(history.page || history.error || history.busy) && <button type="button" className="dc-review" onClick={() => { followBottom.current = true; history.latest(); }}>Back to latest</button>}
         </nav>}
         {history.error && <p className="dc-error" role="alert">{history.error}</p>}
+        {profileConsent && <section aria-label="Original provider authorization">
+          {profileConsent.state === "pending" ? <RequestCard request={profileAuthorizationRequest(profileConsent)} busy={busy || stopPending || directChatStopRequested(value) || !!history.page || authBlocked}
+            onReply={reply => void owner.replyProfileAuthorization(reply)} />
+            : <p role="status">{profileConsent.state === "queued" ? "Your provider decision is being applied to this message."
+              : profileConsent.state === "applied" ? "Your provider-profile approval was saved."
+              : profileConsent.state === "declined" ? "Provider authorization was declined. The original message is stopping."
+              : "The original provider decision needs recovery. Refresh this message."}</p>}
+        </section>}
         {conversation?.legacyHistory&&<section className="dc-turn" aria-label="Imported conversation history"><article className="dc-user-message"><small>Imported objective</small><div className="dc-user-text">{conversation.legacyHistory.objective}</div></article><p className="dc-progress">Your saved objective is available as context. Send a message to continue with Codex.</p>{!!conversation.legacyHistory.historicalTasks.length&&<details className="dc-activity"><summary>Previous task references</summary><ul>{conversation.legacyHistory.historicalTasks.map(task=><li key={task.taskId}>{task.title}</li>)}</ul></details>}</section>}{visibleTurns.map(turn => <Turn key={turn.id} turn={turn} provider={providerLabel} busy={busy || authBlocked} onOpenFile={onOpenFile} onReply={(turnId, requestId, reply) => { if (provider !== "claude" || !isClaudeAuthenticationBlocked(api.claudeLogin)) void owner.reply(turnId, requestId, reply); }} onChanges={onChanges ? () => onChanges(conversation?.workingCopy?.workingCopyId ?? "original") : undefined}
         repliesDisabled={!!history.page || !directChatCanReply(value, turn.id)} savedQuestions={questionsByTurn.get(turn.id)} savedQuestionsDisabled={!!history.page || savedQuestionsDisabled} onStageQuestion={stageQuestion} />)}
         {separateTurn && !visibleTurns.some(turn => turn.id === separateTurn.id) &&
@@ -339,7 +349,7 @@ export function DirectConversation({ api, exportApi, snapshotRevision = 0, proje
       {showClaudeLogin && api.claudeLogin && <ClaudeSignIn key={`${project?.id}:${conversationId ?? "new"}:${preferredWorkingCopyId ?? "original"}`} api={api.claudeLogin} active={active} disabled={controlsDisabled} reauthenticate={reauthView === connectionView} onCompleted={() => {}} onConnectionChanged={refreshConnection} />}
       {showCodexLogin && api.codexLogin && <CodexSignIn key={`${project?.id}:${conversationId ?? "new"}:${preferredWorkingCopyId ?? "original"}`} api={api.codexLogin} active={active} disabled={controlsDisabled} onConnectionChanged={() => { void refreshConnection(); }} />}
       {tooLong ? <div className="dc-connection-error" role="alert">This message is too long. Shorten it before sending.</div>
-        : (error || value?.error) && <div className="dc-connection-error" role="alert"><p>{error || value?.error}</p>{!hasLoginControls && <button type="button" className="dc-reconnect" disabled={busy} onClick={() => void owner.refresh()}>Refresh</button>}</div>}
+        : (error || value?.error) && <div className="dc-connection-error" role="alert"><p>{error || value?.error}</p>{!hasLoginControls && <button type="button" className="dc-reconnect" disabled={busy && !profileConsent} onClick={() => void owner.refresh()}>Refresh</button>}</div>}
       {settingsUnavailable && value?.signedIn && <p className="dc-model-warning" role="status">{modelState.loading ? "Checking the selected model…" : "The saved model or effort is unavailable. Open the model picker to choose Provider default or refresh models."}</p>}
       <div className="dc-composer-shell">
       {project && <ConversationRecall key={`${project.id}:${provider}`} api={api} projectId={project.id} value={recall} disabled={executionControlsDisabled} onChange={owner.setRecall} />}
@@ -362,7 +372,7 @@ export function DirectConversation({ api, exportApi, snapshotRevision = 0, proje
         directChatOwner(api,{projectId:project.id,conversationId:next.conversation.id}).adopt(next);
         callbacks.current.onCatalog?.(next.conversations);callbacks.current.onConversationCreated(next.conversation.id);
       }}/>}
-              <button type="button" className="dc-refresh" aria-label="Refresh conversation" disabled={busy || !project} onClick={() => void owner.refresh()}><RefreshCw size={14} aria-hidden />Refresh conversation</button>
+              <button type="button" className="dc-refresh" aria-label="Refresh conversation" disabled={(busy && !profileConsent) || !project} onClick={() => void owner.refresh()}><RefreshCw size={14} aria-hidden />Refresh conversation</button>
             </div>
           </details>
           <div className="dc-composer-actions">

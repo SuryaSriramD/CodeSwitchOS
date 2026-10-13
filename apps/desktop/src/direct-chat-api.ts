@@ -1,3 +1,4 @@
+import type { OriginalProfileAuthorization } from "./direct-chat-profile-consent";
 import type { RecallSelection, RecallManifest } from "./recall";
 import type { ChatArchiveApi } from "@codeswitchos/shared";
 import type { CheckpointEvidenceRequest, CheckpointEvidenceObservation } from "./continuation-checkpoint-evidence";
@@ -80,6 +81,7 @@ export interface DirectChatConversation extends DirectChatSummary {
   checkpoint?:{commandId?:string;sourceConversationId:string;sourceProvider:ChatProvider;targetProvider:ChatProvider;digest:string;omittedTurns:number}|null;
 }
 export interface DirectChatStatus {
+  originalProfileAuthorization?: OriginalProfileAuthorization;
   /** Native operation observations remain independent of loaded transcript pages. */
   viewState?: { version: 1; projectId: string; conversationId: string; provider: ChatProvider;
     activeTurn: DirectChatTurn | null; latestTurn: DirectChatTurn | null; requestedTurn: DirectChatTurn | null } | ArchivedOperationView;

@@ -9,7 +9,7 @@ use crate::{
     },
     Error, Result,
 };
-use codeswitch_storage::{NewEvent, ProjectionGuard, Store};
+use codeswitch_storage::{CommitInventory, NewEvent, ProjectionGuard, Store};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
@@ -730,9 +730,17 @@ impl<'a> ContextDeliveryService<'a> {
             key: EXECUTION_KEY.into(),
             expected_revision: execution_revision,
         };
-        let result =
-            self.store
-                .commit_guarded(key, expected_revision, command, &value, &[event], &[guard]);
+        let inventory = context_inventory(&record.package)?;
+        let result = self.store.commit_with_inventory(
+            key,
+            expected_revision,
+            command,
+            &value,
+            &[event],
+            &[],
+            &[guard],
+            &inventory,
+        );
         match result {
             Ok(result) => {
                 self.execution(session)?;
@@ -753,6 +761,18 @@ impl<'a> ContextDeliveryService<'a> {
             }
         }
     }
+}
+
+// The compiler package already binds one exact project. This inventory records
+// its inline metadata only; it creates no content-blob ownership or authority.
+fn context_inventory(package: &ContextPackage) -> Result<CommitInventory> {
+    let project = &package.manifest.binding.project_id;
+    let parsed = Uuid::parse_str(project)
+        .map_err(|_| invalid("Context project identity is not canonical"))?;
+    if parsed.is_nil() || parsed.to_string() != *project {
+        return Err(invalid("Context project identity is not canonical"));
+    }
+    Ok(CommitInventory::project(project, 1))
 }
 
 fn validate_package(package: &ContextPackage, run: &ExecutionRun) -> Result<()> {

@@ -1797,3 +1797,58 @@ mod approval_desktop;
 #[cfg(feature = "fixture-dispatch")]
 #[path = "admission/native_dispatch_recovery.rs"]
 mod native_dispatch_recovery;
+
+#[test]
+fn native_context_metadata_closes_cold_provider_and_admission_proofs() {
+    for supervisor in [false, true] {
+        let f = Fixture::new(ChargeExposure::SubscriptionOnly, 3);
+        let prepared = if supervisor {
+            f.supervisor()
+        } else {
+            f.worker(0)
+        };
+        let key = match prepared.subject {
+            AdmissionSubject::Worker {
+                run_id, action_id, ..
+            } => format!("context.startup.v1:{run_id}:{action_id}"),
+            AdmissionSubject::Supervisor {
+                run_id, action_id, ..
+            } => format!("context.supervisor-startup.v1:{run_id}:{action_id}"),
+            _ => panic!("context fixture subject"),
+        };
+        let saved = f.store.load_projection(&key).unwrap().unwrap();
+        let command = saved.value["command_id"].as_str().unwrap();
+        let original = f
+            .store
+            .authenticated_command_projection(&key, command)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            original.ownership,
+            codeswitch_storage::InventoryOwnership::project(f.project.to_string())
+        );
+        assert_eq!(original.projection, saved.value);
+        let event = f
+            .store
+            .load_command_evidence(&key, command)
+            .unwrap()
+            .unwrap();
+        assert_eq!(event.events.len(), 1);
+        assert_eq!(event.events[0].project_id, "application:context-delivery");
+        let admission = f.admission().snapshot().unwrap();
+        let cold = Store::open(f.path(), &KEY).unwrap();
+        provider_fixture::warm_store(&cold);
+        assert_eq!(
+            cold.read_provider_connections_current().unwrap().revision,
+            2
+        );
+        assert_eq!(
+            serde_json::to_value(policy_fixture::admission(&cold).snapshot().unwrap()).unwrap(),
+            serde_json::to_value(admission).unwrap()
+        );
+        assert_eq!(
+            cold.load_command_evidence(&key, command).unwrap().unwrap(),
+            event
+        );
+    }
+}

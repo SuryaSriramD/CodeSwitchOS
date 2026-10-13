@@ -36,7 +36,7 @@ fn prepare(chat: &ChatService, project: Uuid, registry: &mut PreparedIntents) ->
         input: prepared.input,
     }
 }
-fn count(dir: &std::path::Path) -> (u64, u64) {
+pub(super) fn count(dir: &std::path::Path) -> (u64, u64) {
     let c = rusqlite::Connection::open(dir.join("projects.db")).unwrap();
     c.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
         .unwrap();
@@ -47,7 +47,7 @@ fn count(dir: &std::path::Path) -> (u64, u64) {
     )
     .unwrap()
 }
-fn retained(chat: &Arc<ChatService>, project: Uuid) -> (PendingKey, SubmitRequest) {
+pub(super) fn retained(chat: &Arc<ChatService>, project: Uuid) -> (PendingKey, SubmitRequest) {
     let mut registry = PreparedIntents::default();
     let request = prepare(chat, project, &mut registry);
     let consumed = registry

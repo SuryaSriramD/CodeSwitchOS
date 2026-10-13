@@ -384,3 +384,21 @@ pub(super) fn recovered_reply(
     checked(serde_json::to_vec(&status).map_err(|_| INVALID)?.len() <= MAX_BODY_BYTES)?;
     Ok(status)
 }
+
+/// Exact live consent selector; no historical request or provider reply right.
+pub(in crate::direct_chat) fn profile_consent_target(
+    status: &Status,
+) -> Option<(&str, &str, &str, &str)> {
+    let ConversationViewState::Archived(view) = status.view_state.as_ref()? else {
+        return None;
+    };
+    let ActiveView::Held { request } = &view.active else {
+        return None;
+    };
+    Some((
+        &view.project_id,
+        &view.conversation_id,
+        &request.command_id,
+        request.turn_id.as_deref()?,
+    ))
+}

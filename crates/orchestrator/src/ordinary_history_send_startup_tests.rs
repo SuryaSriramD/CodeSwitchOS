@@ -54,6 +54,25 @@ impl Fixture {
         provider: ProviderKind,
         codec: Option<NativeOrdinaryOutputCodec>,
     ) -> Self {
+        Self::with_provider_codec_consent(exposure, fault, prompt, provider, codec, true)
+    }
+    fn with_provider_consent(
+        exposure: ChargeExposure,
+        fault: &str,
+        prompt: &str,
+        provider: ProviderKind,
+        approved: bool,
+    ) -> Self {
+        Self::with_provider_codec_consent(exposure, fault, prompt, provider, None, approved)
+    }
+    fn with_provider_codec_consent(
+        exposure: ChargeExposure,
+        fault: &str,
+        prompt: &str,
+        provider: ProviderKind,
+        codec: Option<NativeOrdinaryOutputCodec>,
+        approved: bool,
+    ) -> Self {
         let (archive_provider, version) = match provider {
             ProviderKind::Codex => (ArchiveProvider::Codex, "0.153.4"),
             ProviderKind::Claude => (ArchiveProvider::Claude, "2.1.283"),
@@ -144,6 +163,11 @@ impl Fixture {
                 },
             )
             .unwrap();
+        // The actual expected-blob publication must preserve the already
+        // completed provider proof; this is a read, never a fixture refresh.
+        service
+            .inspect_current_provider_connections(&session)
+            .unwrap();
         let mut owner = service
             .prepare_ordinary_history_send(&session, append, &copy.binding, &copy.root)
             .unwrap();
@@ -159,6 +183,9 @@ impl Fixture {
                     .unwrap(),
                 expected
             );
+            service
+                .inspect_current_provider_connections(&session)
+                .unwrap();
         }
         let observation = ConnectionObservation {
             provider,
@@ -267,7 +294,11 @@ impl Fixture {
                 AdmissionSetting::SetProjectPolicy(ProjectAdmissionPolicy {
                     project_id: source.project,
                     revision: 1,
-                    allowed_profiles: [profile_id].into(),
+                    allowed_profiles: if approved {
+                        [profile_id].into()
+                    } else {
+                        Default::default()
+                    },
                     allow_unattended: false,
                     max_active_attempts: 1,
                     max_total_attempts: 10,
@@ -807,3 +838,6 @@ mod retained_cleanup_tests;
 
 #[path = "ordinary_history_send_output_tests.rs"]
 mod output_tests;
+
+#[path = "ordinary_history_send_profile_consent_tests.rs"]
+mod profile_consent;

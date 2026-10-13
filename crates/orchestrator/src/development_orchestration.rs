@@ -9,7 +9,7 @@ use crate::{
     source_control::ScmScope,
     Error, Provider, Result,
 };
-use codeswitch_storage::{redact_text, NewEvent, ProjectionGuard};
+use codeswitch_storage::{redact_text, CommitInventory, NewEvent, ProjectionGuard};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeSet, path::Path};
@@ -712,13 +712,15 @@ fn commit_with_guards(
         .collect();
     service
         .store
-        .commit_guarded(
+        .commit_with_inventory(
             &key(scope),
             expected,
             command_id,
             &serde_json::to_value(&record).map_err(persist)?,
             &events,
+            &[],
             guards,
+            &CommitInventory::project(&scope.expected_project_id.to_string(), events.len()),
         )
         .map_err(persist)?;
     Ok(record.graph)

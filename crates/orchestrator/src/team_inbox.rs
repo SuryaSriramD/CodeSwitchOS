@@ -10,7 +10,8 @@ use crate::{
 };
 use codeswitch_runner::RunnerScope;
 use codeswitch_storage::{
-    redact_text, CommandEvidence, NewEvent, ProjectionGuard, ProjectionUpdate, Store,
+    redact_text, CommandEvidence, CommitInventory, InventoryAttribution, NewEvent, ProjectionGuard,
+    ProjectionUpdate, Store,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -481,11 +482,12 @@ impl<'a> TeamInboxService<'a> {
             // bounded checkpoint, and each routed update has its own outbox.
             #[cfg(test)]
             fixture_fault("before-ingestion-checkpoint").map_err(storage_error)?;
-            let result = self.store.commit_guarded(
+            let result = self.store.commit_with_inventory(
                 &key,
                 previous,
                 &state.command_id,
                 &value(&state)?,
+                &[],
                 &[],
                 &[
                     ProjectionGuard {
@@ -497,6 +499,7 @@ impl<'a> TeamInboxService<'a> {
                         expected_revision: execution.revision,
                     },
                 ],
+                &CommitInventory::project(&team.project_id.to_string(), 0),
             );
             if let Err(error) = result {
                 let latest = self.ingestion(&current_team)?;
@@ -653,7 +656,16 @@ impl<'a> TeamInboxService<'a> {
         let command_id = route_command(&record.update.update_id);
         #[cfg(test)]
         fixture_fault("before-route-commit").map_err(storage_error)?;
-        let result = self.store.commit_with_updates(
+        // Inbox detail is inline. Source command/event IDs are provenance, not
+        // new ownership of the source records or their physical resources.
+        let mut inventory = CommitInventory::project(&record.update.project_id.to_string(), 1);
+        for update in &updates {
+            inventory.companions.insert(
+                update.key.clone(),
+                InventoryAttribution::project(record.update.project_id.to_string()),
+            );
+        }
+        let result = self.store.commit_with_inventory(
             &key,
             0,
             &command_id,
@@ -674,6 +686,7 @@ impl<'a> TeamInboxService<'a> {
                     expected_revision: execution.revision,
                 },
             ],
+            &inventory,
         );
         #[cfg(test)]
         let result = result.and_then(|result| fixture_fault("after-route-commit").map(|_| result));

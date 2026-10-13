@@ -349,6 +349,7 @@ impl Store {
         let id = &original.identity;
         let digest = inputs_digest(id.project_id, publication, id.request_id, changes, guards)?;
         let mut c = self.lock()?;
+        let before = crate::namespace_initialization::stamp(&c)?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
         if activation(&tx)?.epoch != epoch
             || metadata_in(&tx, &self.key, id.project_id, id.request_id)?.as_ref() != Some(original)
@@ -411,10 +412,12 @@ impl Store {
         validate(&record)?;
         let name = key(id.project_id, publication);
         let original_command = command(id.project_id, publication);
-        if let Some((prior, _)) = read_in(&tx, &self.key, &name, &original_command)? {
+        let published = if let Some((prior, _)) = read_in(&tx, &self.key, &name, &original_command)?
+        {
             if prior != record {
                 return Err(Error::IdempotencyConflict);
             }
+            false
         } else {
             let value = serde_json::to_value(&record)?;
             let events = [event(&record, &value)];
@@ -430,11 +433,15 @@ impl Store {
             if commit.apply(&tx, &self.key, &mut |_| Ok(()))?.duplicate {
                 return Err(Error::IntegrityFailed);
             }
-        }
+            true
+        };
         if read_in(&tx, &self.key, &name, &original_command)?.is_none() {
             return Err(Error::IntegrityFailed);
         }
         tx.commit()?;
+        if published {
+            self.advance_namespace_cache_after_native_commit(&c, before, &original_command);
+        }
         Ok(())
     }
 }

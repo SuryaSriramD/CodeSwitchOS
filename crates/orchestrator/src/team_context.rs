@@ -17,7 +17,9 @@ use crate::{
     },
     Error, Result,
 };
-use codeswitch_storage::{NewEvent, ProjectionGuard, ProjectionUpdate, Store};
+use codeswitch_storage::{
+    CommitInventory, InventoryAttribution, NewEvent, ProjectionGuard, ProjectionUpdate, Store,
+};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
@@ -343,7 +345,14 @@ impl<'a> TeamContextService<'a> {
             run_id: command.run_id,
             action_id: command.action_id,
         };
-        let committed = self.store.commit_with_updates(
+        // The sealed input and recipient selection contain inline context only.
+        // The execution and plan guards do not transfer ownership of those registries.
+        let mut inventory = CommitInventory::project(&snapshot.recipient.project_id.to_string(), 1);
+        inventory.companions.insert(
+            selection_key(&snapshot.recipient)?,
+            InventoryAttribution::project(snapshot.recipient.project_id.to_string()),
+        );
+        let committed = self.store.commit_with_inventory(
             &snapshot_key(command.run_id, command.action_id),
             0,
             &snapshot.command_id,
@@ -368,6 +377,7 @@ impl<'a> TeamContextService<'a> {
                     expected_revision: execution.revision,
                 },
             ],
+            &inventory,
         );
         // A concurrent exact caller or lost commit reply may already have sealed
         // a different capture time. Always queue the durable winning package.
@@ -641,7 +651,15 @@ impl<'a> TeamContextService<'a> {
             entries: changed.into_values().collect(),
             head,
         };
-        let committed = self.store.commit_with_updates(
+        let mut inventory = CommitInventory::project(&context.recipient.project_id.to_string(), 1);
+        // Only this recipient's delivery entries and head are written as companions.
+        for update in &updates {
+            inventory.companions.insert(
+                update.key.clone(),
+                InventoryAttribution::project(context.recipient.project_id.to_string()),
+            );
+        }
+        let committed = self.store.commit_with_inventory(
             &receipt_key,
             0,
             &command,
@@ -662,6 +680,7 @@ impl<'a> TeamContextService<'a> {
                     expected_revision: context.revision,
                 },
             ],
+            &inventory,
         );
         if let Err(error) = committed {
             if let Some(proof) = self

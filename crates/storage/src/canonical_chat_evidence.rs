@@ -367,7 +367,11 @@ impl Store {
         observer(observation::CommitBoundary::BeforeCommit)?;
         tx.commit()?;
         if !result.duplicate {
-            self.advance_namespace_cache_after_native_commit(&c, before, command);
+            if version == 1 {
+                self.advance_namespace_cache_after_native_batch(&c, before, &[command, ACTIVATION]);
+            } else {
+                self.advance_namespace_cache_after_native_commit(&c, before, command);
+            }
         }
         observer(observation::CommitBoundary::Committed)?;
         Ok(result)

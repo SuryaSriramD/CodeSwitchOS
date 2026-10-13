@@ -441,6 +441,14 @@ fn seals_actual_assignment_roster_sources_and_queue_has_no_delivery_effect() {
         .unwrap()
         .unwrap();
     assert_eq!(saved.entries.len(), 1);
+    crate::team_input_inventory_tests::assert_original(
+        &f.store,
+        f.team.project_id,
+        &snapshot_key(turn.command.run_id, turn.command.action_id),
+        &saved.command_id,
+        1,
+        &[selection_key(&saved.recipient).unwrap()],
+    );
     assert_eq!(saved.package.provider_input, record.package.provider_input);
     let input: serde_json::Value = serde_json::from_str(&record.package.provider_input).unwrap();
     assert_eq!(input["roster"].as_array().unwrap().len(), 3);
@@ -519,6 +527,28 @@ fn independently_acknowledged_and_accepted_receipts_advance_only_exact_prefixes(
     assert_eq!(progress.provider_accepted_through, 1);
     assert_eq!(progress.acknowledged_through, 1);
     assert_eq!(f.progress(&turn), progress);
+    let snapshot = f
+        .service()
+        .snapshot(turn.command.run_id, turn.command.action_id)
+        .unwrap()
+        .unwrap();
+    let head = load_head(&f.store, &snapshot.recipient).unwrap().unwrap();
+    let reconciliation =
+        load_reconciliation(&f.store, &head.receipt_key, &head.receipt_command).unwrap();
+    let mut companions = reconciliation
+        .entries
+        .iter()
+        .map(|entry| entry_delivery_key(&snapshot.recipient, entry.sequence).unwrap())
+        .collect::<Vec<_>>();
+    companions.push(delivery_head_key(&snapshot.recipient).unwrap());
+    crate::team_input_inventory_tests::assert_original(
+        &f.store,
+        f.team.project_id,
+        &head.receipt_key,
+        &head.receipt_command,
+        1,
+        &companions,
+    );
     f.route_observation(&turn);
     let page = f.page(&turn);
     assert_eq!(page.queued_through, 2);

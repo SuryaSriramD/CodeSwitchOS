@@ -76,6 +76,8 @@ pub mod team_context;
 pub mod team_context_preview;
 pub mod team_inbox;
 pub mod team_inbox_pump;
+#[cfg(test)]
+mod team_input_inventory_tests;
 pub mod tool_approvals;
 pub mod worker_artifact;
 pub mod worker_history;

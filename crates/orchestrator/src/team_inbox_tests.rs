@@ -259,6 +259,24 @@ fn approved_production_plan_has_one_atomic_update_per_recipient_and_no_delivery(
     let first = f.service().route(&f.session, &f.approval).unwrap();
     assert!(!first.duplicate);
     assert_eq!(first.positions.len(), 3);
+    let companions = first
+        .positions
+        .iter()
+        .flat_map(|position| {
+            [
+                head_key(&position.recipient).unwrap(),
+                entry_key(&position.recipient, position.sequence).unwrap(),
+            ]
+        })
+        .collect::<Vec<_>>();
+    crate::team_input_inventory_tests::assert_original(
+        &f.store,
+        f.team.project_id,
+        &route_key(&first.update.update_id),
+        &route_command(&first.update.update_id),
+        1,
+        &companions,
+    );
     let retry = f.service().route(&f.session, &f.approval).unwrap();
     assert!(retry.duplicate);
     assert_eq!(retry.update, first.update);
@@ -558,6 +576,15 @@ fn production_event_ingestion_retries_route_before_cursor_and_catches_native_eve
     assert!(f.service().reconcile(&f.session, &request).is_err()); // approval fanout already durable
     let retried = f.service().reconcile(&f.session, &request).unwrap();
     assert_eq!(retried.routed_updates, 1);
+    let checkpoint = f.service().ingestion(&f.team).unwrap();
+    crate::team_input_inventory_tests::assert_original(
+        &f.store,
+        f.team.project_id,
+        &ingestion_key(f.team.team_id),
+        &checkpoint.command_id,
+        0,
+        &[],
+    );
     let original = f.service().route(&f.session, &f.approval).unwrap();
     assert!(original.duplicate);
     assert!(original
@@ -715,4 +742,122 @@ fn waiting_user_input_requires_safe_complete_original_content_and_nonstopped_sou
             "accepted malformed waiting source {variant}"
         );
     }
+}
+
+#[test]
+fn legacy_route_retry_retains_unmapped_original_without_inventory_retrofit() {
+    let f = Fixture::new();
+    let execution = core(&f.store, &f.session).unwrap();
+    let update = source_update(&f.store, &execution, &f.team, &f.approval.source).unwrap();
+    let mut heads = Vec::new();
+    let mut updates = Vec::new();
+    for recipient in recipients(&f.team).unwrap() {
+        let head = Head {
+            revision: 1,
+            recipient: recipient.clone(),
+            queued_through: 1,
+            included_through: 0,
+            provider_accepted_through: 0,
+            acknowledged_through: 0,
+            last_update_id: update.update_id.clone(),
+        };
+        updates.push(ProjectionUpdate {
+            key: head_key(&recipient).unwrap(),
+            expected_revision: 0,
+            value: value(&head).unwrap(),
+        });
+        updates.push(ProjectionUpdate {
+            key: entry_key(&recipient, 1).unwrap(),
+            expected_revision: 0,
+            value: value(&RecipientInboxEntry {
+                sequence: 1,
+                recipient,
+                update: update.clone(),
+            })
+            .unwrap(),
+        });
+        heads.push(head);
+    }
+    let record = RouteRecord {
+        revision: 1,
+        update,
+        heads,
+        core_instance: f.session.instance(),
+        core_generation: f.session.generation(),
+        team_revision: f.team.revision,
+    };
+    let key = route_key(&record.update.update_id);
+    let command = route_command(&record.update.update_id);
+    f.store
+        .commit_with_updates(
+            &key,
+            0,
+            &command,
+            &value(&record).unwrap(),
+            &[NewEvent::new(
+                f.team.project_id.to_string(),
+                "teamInboxUpdateRouted",
+                value(&record).unwrap(),
+            )],
+            &updates,
+            &[
+                ProjectionGuard {
+                    key: plans::projection_key(f.team.team_id),
+                    expected_revision: f.team.revision,
+                },
+                ProjectionGuard {
+                    key: crate::execution::KEY.into(),
+                    expected_revision: execution.revision,
+                },
+            ],
+        )
+        .unwrap();
+    let before = f
+        .store
+        .project_deletion_inventory(&f.team.project_id.to_string())
+        .unwrap();
+    assert!(before.records.iter().any(|entry| entry.kind
+        == codeswitch_storage::InventoryRecordKind::Command
+        && entry.id == command
+        && entry.disposition == codeswitch_storage::InventoryDisposition::Unmapped));
+    let original = f
+        .store
+        .load_command_evidence(&key, &command)
+        .unwrap()
+        .unwrap();
+    assert!(matches!(
+        f.store.projection_revision_with_ownership(&key),
+        Err(codeswitch_storage::Error::IntegrityFailed)
+    ));
+    let heads = updates
+        .iter()
+        .map(|update| {
+            let projection = f.store.load_projection(&update.key).unwrap().unwrap();
+            (projection.revision, projection.value)
+        })
+        .collect::<Vec<_>>();
+    let retry = f.service().route(&f.session, &f.approval).unwrap();
+    for (update, original_head) in updates.iter().zip(heads) {
+        let actual = f.store.load_projection(&update.key).unwrap().unwrap();
+        assert_eq!((actual.revision, actual.value), original_head);
+    }
+    assert!(retry.duplicate);
+    assert_eq!(retry.update, record.update);
+    assert!(retry
+        .positions
+        .iter()
+        .all(|position| position.sequence == 1));
+    assert_eq!(
+        f.store
+            .load_command_evidence(&key, &command)
+            .unwrap()
+            .unwrap(),
+        original
+    );
+    assert_eq!(
+        f.store
+            .project_deletion_inventory(&f.team.project_id.to_string())
+            .unwrap(),
+        before
+    );
 }

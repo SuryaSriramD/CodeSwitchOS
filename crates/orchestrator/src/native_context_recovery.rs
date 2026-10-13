@@ -271,12 +271,14 @@ impl ContextDeliveryService<'_> {
             .as_ref()
             .expect("prepared progress");
         let event = reconciliation_event(&record, progress);
-        let result = self.store.commit_guarded(
+        let inventory = context_inventory(&record.package)?;
+        let result = self.store.commit_with_inventory(
             &context_key,
             command.expected_revision,
             &command.command_id,
             &value,
             &[event],
+            &[],
             &[
                 ProjectionGuard {
                     key: EXECUTION_KEY.into(),
@@ -291,6 +293,7 @@ impl ContextDeliveryService<'_> {
                     expected_revision: native_revision,
                 },
             ],
+            &inventory,
         );
         match result {
             Ok(result) => {

@@ -294,6 +294,7 @@ impl Store {
             return Err(Error::InvalidInput);
         }
         let mut connection = self.lock()?;
+        let before = crate::namespace_initialization::stamp(&connection)?;
         let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
         self.validate_archive_intent_in(&tx, native)?;
         request_claims::active_lifecycle(&tx, lifecycle)?;
@@ -338,10 +339,11 @@ impl Store {
         validate(&record)?;
         let name = key(record.identity.project_id, record.identity.request_id);
         let original = command(record.identity.project_id, record.identity.request_id);
-        if let Some((prior, _)) = read_in(&tx, &self.key, &name, &original)? {
+        let published = if let Some((prior, _)) = read_in(&tx, &self.key, &name, &original)? {
             if prior != record {
                 return Err(Error::IdempotencyConflict);
             }
+            false
         } else {
             let value = serde_json::to_value(&record)?;
             let events = [event(&record, &value)];
@@ -350,11 +352,15 @@ impl Store {
             if commit.apply(&tx, &self.key, &mut |_| Ok(()))?.duplicate {
                 return Err(Error::IntegrityFailed);
             }
-        }
+            true
+        };
         if read_in(&tx, &self.key, &name, &original)?.is_none() {
             return Err(Error::IntegrityFailed);
         }
         tx.commit()?;
+        if published {
+            self.advance_namespace_cache_after_native_commit(&connection, before, &original);
+        }
         Ok(())
     }
 }

@@ -8,6 +8,7 @@ use std::{
 use uuid::Uuid;
 
 const KEY: [u8; 32] = [68; 32];
+const PROJECT: &str = "ab598c64-7d8b-4b14-aeee-30e100c70a10";
 
 struct Fixture {
     _directory: tempfile::TempDir,
@@ -183,7 +184,7 @@ fn input_for(run: &ExecutionRun) -> ContextInput {
     let evidence = (1..=3)
         .map(|sequence| ContextEvidence {
             event_id: format!("event-{sequence}"),
-            project_id: "project".into(),
+            project_id: PROJECT.into(),
             conversation_id: "conversation".into(),
             actor_id: "peer".into(),
             sequence,
@@ -199,7 +200,7 @@ fn input_for(run: &ExecutionRun) -> ContextInput {
     ContextInput {
         binding: ContextBinding {
             phase: ContextPhase::Simulation,
-            project_id: "project".into(),
+            project_id: PROJECT.into(),
             conversation_id: "conversation".into(),
             team_id: supervisor.team_id.to_string(),
             recipient_id: "worker-A".into(),
@@ -274,7 +275,7 @@ fn preview_does_not_persist_and_queued_package_survives_encrypted_reopen_unchang
         serde_json::to_value(&record).unwrap()
     );
     assert!(Store::open(&fixture.database, &[1; 32]).is_err());
-    assert!(fixture.store.replay("project", 0, 100).unwrap().is_empty());
+    assert!(fixture.store.replay(PROJECT, 0, 100).unwrap().is_empty());
     assert_eq!(
         fixture
             .store
@@ -1288,4 +1289,122 @@ fn existing_worker_records_and_receipts_remain_separate_from_supervisor_context(
         fixture.store.load_projection(&key).unwrap().unwrap().value,
         stored
     );
+}
+
+#[test]
+fn legacy_context_retry_preserves_original_guarded_receipt_without_inventory_retrofit() {
+    use sha2::{Digest, Sha256};
+    let fixture = Fixture::new();
+    let request = fixture.queue_command(AcknowledgmentCapability::Unavailable);
+    let package = compile(fixture.input(), &options()).unwrap();
+    let digest = hex::encode(Sha256::digest(
+        serde_json::to_vec(&(
+            fixture.session.instance(),
+            fixture.session.generation(),
+            &request,
+            &package,
+        ))
+        .unwrap(),
+    ));
+    let record = ContextDeliveryRecord {
+        revision: 1,
+        binding: StartupContextBinding {
+            run_id: request.run_id,
+            action_id: request.action_id,
+            writer_generation: request.writer_generation,
+            core_instance: fixture.session.instance(),
+            core_generation: fixture.session.generation(),
+            execution: fixture.run.bindings.clone(),
+            physical_workspace: fixture.run.lease.scope.clone(),
+        },
+        package,
+        acknowledgment_capability: request.acknowledgment_capability,
+        state: ContextDeliveryState::Queued,
+        dispatch_id: None,
+        evidence: vec![],
+        acknowledged_event_ids: BTreeSet::new(),
+        whole_manifest_acknowledged: false,
+        recovery: None,
+        native_reconciliation: None,
+    };
+    let key = format!(
+        "context.startup.v1:{}:{}",
+        request.run_id, request.action_id
+    );
+    let value = serde_json::json!({"record":record,"command_digest":digest,"command_id":request.command_id});
+    let event = codeswitch_storage::NewEvent::new(
+        "application:context-delivery",
+        "contextDeliveryChanged",
+        serde_json::json!({"type":"queued", "runId":record.binding.run_id,"actionId":record.binding.action_id,
+        "manifestHash":record.package.manifest.content_hash,"recipientId":record.package.manifest.binding.recipient_id,
+        "simulation":record.package.manifest.binding.simulation,"state":record.state,"recovery":record.recovery,
+        "revision":record.revision,"coreGeneration":fixture.session.generation(),"sourceCoreGeneration":record.binding.core_generation,
+        "latestEvidenceId":serde_json::Value::Null}),
+    );
+    let guards = [codeswitch_storage::ProjectionGuard {
+        key: "execution.authority.v1".into(),
+        expected_revision: 3,
+    }];
+    fixture
+        .store
+        .commit_guarded(
+            &key,
+            0,
+            &request.command_id,
+            &value,
+            std::slice::from_ref(&event),
+            &guards,
+        )
+        .unwrap();
+    let original = fixture
+        .store
+        .load_command_evidence(&key, &request.command_id)
+        .unwrap()
+        .unwrap();
+    let events = fixture
+        .store
+        .replay("application:context-delivery", 0, 100)
+        .unwrap();
+    let retry = ContextDeliveryService::new(&fixture.store)
+        .compile_and_queue(&fixture.session, &request, fixture.input(), &options())
+        .unwrap();
+    assert!(retry.duplicate);
+    assert_eq!(
+        serde_json::to_value(retry.record).unwrap(),
+        serde_json::to_value(record).unwrap()
+    );
+    assert_eq!(
+        fixture
+            .store
+            .load_command_evidence(&key, &request.command_id)
+            .unwrap()
+            .unwrap(),
+        original
+    );
+    assert_eq!(
+        fixture
+            .store
+            .replay("application:context-delivery", 0, 100)
+            .unwrap(),
+        events
+    );
+    assert!(matches!(
+        fixture
+            .store
+            .authenticated_command_projection(&key, &request.command_id),
+        Err(codeswitch_storage::Error::IntegrityFailed)
+    ));
+    let gate = fixture.store.dispatch_guard().unwrap();
+    let _original_witness = fixture
+        .store
+        .observe_guarded_commit_with_dispatch(
+            &gate,
+            &key,
+            0,
+            &request.command_id,
+            &value,
+            &[event],
+            &guards,
+        )
+        .unwrap();
 }

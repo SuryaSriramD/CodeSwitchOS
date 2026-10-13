@@ -8,7 +8,7 @@ use crate::{
     Error, Result,
 };
 use codeswitch_providers::ProviderKind;
-use codeswitch_storage::{redact_text, NewEvent, ProjectionGuard};
+use codeswitch_storage::{redact_text, CommitInventory, NewEvent, ProjectionGuard};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
@@ -210,9 +210,9 @@ impl CoordinatorService {
                 registration_digest: fingerprint.clone(),
             };
             let value = serde_json::to_value(&selection).map_err(persistence)?;
-            let outcome = self.store.commit_guarded(&key, 0, &request.command_id, &value,
+            let outcome = self.store.commit_with_inventory(&key, 0, &request.command_id, &value,
                 &[NewEvent::new(request.expected_project_id.to_string(), "productionPlanSelectionReserved", serde_json::json!({ "teamId": selection.team_id, "conversationId": selection.conversation_id, "actor": "user" }))],
-                &[project_guard, execution_guard]);
+                &[], &[project_guard, execution_guard], &CommitInventory::project(&request.expected_project_id.to_string(), 1));
             // A competing identical create may reserve different candidate UUIDs. Read
             // the committed selection instead of returning any uncommitted candidate.
             match outcome {
@@ -712,6 +712,32 @@ mod tests {
     fn production_plan_desktop_end_to_end_retains_ids_exact_approval_and_demo_evidence() {
         let f = Fixture::new();
         let created = f.create();
+        let primary = selection_key(f.project);
+        let original = f
+            .service
+            .store
+            .authenticated_command_projection(&primary, &f.create_request().command_id)
+            .unwrap()
+            .unwrap();
+        let owner = codeswitch_storage::InventoryOwnership::project(f.project.to_string());
+        assert_eq!(original.ownership, owner);
+        let events = f
+            .service
+            .store
+            .load_command_evidence(&primary, &f.create_request().command_id)
+            .unwrap()
+            .unwrap()
+            .events;
+        assert_eq!(events.len(), 1);
+        assert_eq!(
+            f.service.store.event_ownership(events[0].sequence).unwrap(),
+            Some(owner)
+        );
+        let retry = f.create();
+        assert_eq!(
+            retry.selection.as_ref().unwrap().team_id,
+            created.selection.as_ref().unwrap().team_id
+        );
         let empty = created.team.as_ref().unwrap();
         assert_eq!(empty.status, TeamPlanStatus::Empty);
         assert_eq!(empty.supervisor_provider, ProviderKind::Codex);

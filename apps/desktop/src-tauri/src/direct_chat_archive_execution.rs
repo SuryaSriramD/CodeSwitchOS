@@ -60,6 +60,41 @@ impl PendingPublications {
         self.originals.retained_bytes = next;
         Ok(())
     }
+    pub(in crate::direct_chat) fn send_profile_authorization(
+        &self,
+        key: PendingKey,
+    ) -> Result<
+        Option<
+            codeswitch_orchestrator::admission::conversation::ConversationProfileAuthorizationView,
+        >,
+    > {
+        self.activity.before_existing()?;
+        let Some(Publication::Send(owner)) = self
+            .originals
+            .entries
+            .get(&key.scope())
+            .filter(|v| v.key() == key)
+        else {
+            return Err("Original provider consent owner is unavailable.".into());
+        };
+        owner.profile_authorization(&self.backend)
+    }
+    pub(in crate::direct_chat) fn authorize_send_profile(
+        &mut self,
+        key: PendingKey,
+        challenge: Uuid,
+    ) -> Result<()> {
+        self.activity.before_existing()?;
+        let Some(Publication::Send(owner)) = self
+            .originals
+            .entries
+            .get_mut(&key.scope())
+            .filter(|v| v.key() == key)
+        else {
+            return Err("Original provider consent owner is unavailable.".into());
+        };
+        owner.authorize_profile(&self.backend, challenge)
+    }
     pub(in crate::direct_chat) fn advance_send_startup(
         &mut self,
         key: PendingKey,

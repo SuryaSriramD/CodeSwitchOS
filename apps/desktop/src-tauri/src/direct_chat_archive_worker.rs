@@ -14,6 +14,9 @@ use codeswitch_orchestrator::{
 };
 use std::thread::JoinHandle;
 
+#[path = "direct_chat_archive_profile_consent.rs"]
+pub(in crate::direct_chat) mod profile_consent;
+
 const OUTPUT_RESERVE: usize = 2 * 1024 * 1024;
 const STARTUP_LIMIT: Duration = Duration::from_secs(120);
 const EVIDENCE_LIMIT: Duration = Duration::from_secs(120);
@@ -50,6 +53,7 @@ pub(super) enum Phase {
     SpawnAttempted,
     Original,
     Startup,
+    ProfileAuthorization,
     UsageApproval,
     InputHeld,
     OutputHeld,
@@ -63,6 +67,7 @@ pub(super) struct Worker {
     phase: Phase,
     join: Option<JoinHandle<()>>,
     joined: bool,
+    profile_consent: Option<profile_consent::RetainedConsent>,
     // Reading native output consumes it. Retain the exact batch before any
     // parser/publication can fail; a later adapter must acknowledge this owner.
     #[cfg(test)]
@@ -110,6 +115,7 @@ impl PendingPublications {
             }
         }
         let message = match self.workers.get(&key).map(|worker| worker.phase) {
+            Some(Phase::ProfileAuthorization) => "Review the provider profile before starting this message.",
             Some(Phase::UsageApproval) => "The original startup is waiting for its exact usage approval.",
             Some(Phase::InputHeld) => "The original startup retains input while its qualified response consumer is unavailable.",
             Some(Phase::OutputHeld) => "The original provider output is retained pending authenticated publication.",
@@ -152,6 +158,7 @@ impl PendingPublications {
                 phase: Phase::SpawnAttempted,
                 join: None,
                 joined: false,
+                profile_consent: None,
                 #[cfg(test)]
                 output: None,
                 retained_output: None,
@@ -306,6 +313,7 @@ impl ChatService {
                     control.request_stop();
                     if let Ok(mut pending) = chat.pending_publications.lock() {
                         let _ = pending.stop_send_startup(key);
+                        pending.fail_profile_consent(key);
                         let _ = pending.set_worker_phase(key, Phase::RecoveryRequired);
                     }
                 }
@@ -352,6 +360,12 @@ impl ChatService {
                 .advance_send_startup(key)?;
             match progress {
                 Startup::Prepared | Startup::Metadata | Startup::NewSession => {
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+                Startup::ProfileAuthorizationRequired => {
+                    let mut pending = self.pending_publications.lock().map_err(|_| INVALID)?;
+                    pending.advance_profile_consent(key)?;
+                    drop(pending);
                     std::thread::sleep(Duration::from_millis(10));
                 }
                 Startup::ReadyForAdmission => break,
