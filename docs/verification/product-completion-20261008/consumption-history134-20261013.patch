@@ -1,0 +1,477 @@
+diff --git a/crates/orchestrator/src/artifact_consumption.rs b/crates/orchestrator/src/artifact_consumption.rs
+--- a/crates/orchestrator/src/artifact_consumption.rs
++++ b/crates/orchestrator/src/artifact_consumption.rs
+@@ -357,6 +357,11 @@
+             (None, None) => {}
+             (Some(a), Some((b, _))) if value(a)? == value(&b)? => {}
+             _ => return Err(invalid()),
++        }
++        if let Some(journal) = &self.journal {
++            if journal.record.phase == ArtifactConsumptionPhase::Prepared {
++                require_current_repository(&self.coordinator.store, &journal.record)?;
++            }
+         }
+         let options = if preparation {
+             self.budget()?.options()?
+@@ -848,6 +853,7 @@
+     if journal.record.phase != ArtifactConsumptionPhase::Prepared {
+         return Err(invalid());
+     }
++    require_current_repository(store, &journal.record)?;
+     guards.push(ProjectionGuard {
+         key: key(workspace),
+         expected_revision: 5,
+@@ -857,6 +863,18 @@
+         expected_revision: 1,
+     });
+     Ok((journal.record, source, guards))
++}
++// Positive consumers still require the original repository to be current;
++// historical companion authentication never supplies usable execution input.
++fn require_current_repository(store: &Store, record: &ArtifactConsumptionRecord) -> Result<()> {
++    let current = store
++        .load_projection(&repository_key(record.workspace_id))
++        .map_err(persistence)?
++        .ok_or_else(invalid)?;
++    if current.revision != 1 || current.value != value(&repository_record(record)?)? {
++        return Err(invalid());
++    }
++    Ok(())
+ }
+ pub(crate) fn pin(record: &ArtifactConsumptionRecord) -> Result<ArtifactConsumptionPin> {
+     Ok(ArtifactConsumptionPin {
+@@ -955,14 +973,14 @@
+             }
+             let guards = artifact_dependencies::historical_input(store, &journal.record.input)?;
+             if journal.record.revision == 5 {
+-                let repo = store
+-                    .load_projection(&repository_key(workspace))
+-                    .map_err(persistence)?
+-                    .ok_or_else(invalid)?;
+-                if repo.revision != 1 || repo.value != value(&repository_record(&journal.record)?)?
+-                {
+-                    return Err(invalid());
+-                }
++                // Historical preparation authenticates its exact original
++                // companion, independently of today's mutable repository head.
++                store
++                    .authenticate_native_artifact_consumption_repository_original(
++                        workspace,
++                        &value(&repository_record(&journal.record)?)?,
++                    )
++                    .map_err(persistence)?;
+                 let sequence = authenticate_settlement(
+                     store,
+                     journal.record.settlement.as_ref().ok_or_else(invalid)?,
+diff --git a/crates/orchestrator/src/artifact_consumption_tests.rs b/crates/orchestrator/src/artifact_consumption_tests.rs
+--- a/crates/orchestrator/src/artifact_consumption_tests.rs
++++ b/crates/orchestrator/src/artifact_consumption_tests.rs
+@@ -1833,3 +1833,117 @@
+         assert!(result.is_err());
+     }
+ }
++
++#[test]
++fn actual_consumption_history_survives_later_repository_metadata_without_reviving_live_input() {
++    use codeswitch_storage::{
++        CommitInventory, InventoryAttribution, InventoryResource, InventoryResourceKind,
++        ProjectionGuard,
++    };
++    let f = Fixture::with_dependency(true);
++    let artifact = producer(&f, 1).remove(0);
++    let selected = select(&f, &artifact);
++    with_dependent(
++        &f,
++        &selected,
++        &VolumeOperationOptions::default(),
++        |owner, fake| {
++            let record = complete(owner);
++            let store = &f.service.store;
++            let key = format!("workspace.managed.repository.v1:{}", record.workspace_id);
++            let expected = store.load_projection(&key).unwrap().unwrap().value;
++            let original = store
++                .read_native_artifact_consumption_original(record.workspace_id, 5)
++                .unwrap()
++                .unwrap();
++            let mut later = expected.clone();
++            later["snapshot"]["revision"] = serde_json::json!(2);
++            let mut attribution = InventoryAttribution::project(
++                record.input.scope.selection.expected_project_id.to_string(),
++            );
++            attribution.resources = [
++                key.clone(),
++                format!("workspace.storage.volume.v1:{}", record.destination.volume_id),
++            ]
++            .into_iter()
++            .map(|identity| InventoryResource {
++                kind: InventoryResourceKind::ManagedResource,
++                identity,
++                bytes: None,
++            })
++            .collect();
++            let core = ExecutionAuthority::new(store).snapshot()?;
++            store
++                .commit_with_inventory(
++                    &key,
++                    1,
++                    "later-consumption-repository-observation",
++                    &later,
++                    &[codeswitch_storage::NewEvent::new(
++                        "application:managed-workspaces",
++                        "workspace.repository.observed",
++                        serde_json::json!({"workspaceRecord": key, "revision": 2, "executionEligible": false}),
++                    )],
++                    &[],
++                    &[ProjectionGuard {
++                        key: "execution.authority.v1".into(),
++                        expected_revision: core.revision,
++                    }],
++                    &CommitInventory {
++                        primary: attribution.clone(),
++                        command: attribution.clone(),
++                        events: vec![attribution],
++                        companions: Default::default(),
++                    },
++                )
++                .unwrap();
++            let c = rusqlite::Connection::open(&f.database).unwrap();
++            c.pragma_update(None, "key", format!("x'{}'", "13".repeat(32)))
++                .unwrap();
++            let commands = || {
++                c.query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
++                    .unwrap()
++            };
++            let before = commands();
++            let counts = {
++                let state = fake.state.lock().unwrap();
++                (state.creates, state.unlocks, state.held)
++            };
++            let cold = Store::open(&f.database, &KEY).unwrap();
++            assert_eq!(
++                cold.read_native_artifact_consumption_original(record.workspace_id, 5)
++                    .unwrap(),
++                Some(original),
++            );
++            cold.authenticate_native_artifact_consumption_repository_original(
++                record.workspace_id,
++                &expected,
++            )
++            .unwrap();
++            let history = f.service
++                .artifact_consumption_history(&f.session, record.workspace_id)?
++                .unwrap();
++            assert!(history.history_only && !history.execution_available);
++            assert_eq!(
++                serde_json::to_value(history.record).unwrap(),
++                serde_json::to_value(&record).unwrap(),
++            );
++            let mut wrong = expected.clone();
++            wrong["digest"] = serde_json::json!("0".repeat(64));
++            assert!(cold
++                .authenticate_native_artifact_consumption_repository_original(
++                    record.workspace_id,
++                    &wrong,
++                )
++                .is_err());
++            assert!(consumption::authenticate(store, record.workspace_id).is_err());
++            assert!(owner.execution().is_err());
++            assert_eq!(store.load_projection(&key).unwrap().unwrap().revision, 2);
++            assert_eq!(commands(), before);
++            let state = fake.state.lock().unwrap();
++            assert_eq!((state.creates, state.unlocks, state.held), counts);
++            Ok(())
++        },
++    )
++    .unwrap();
++}
+diff --git a/crates/storage/src/execution_receipts_artifact_consumption.rs b/crates/storage/src/execution_receipts_artifact_consumption.rs
+--- a/crates/storage/src/execution_receipts_artifact_consumption.rs
++++ b/crates/storage/src/execution_receipts_artifact_consumption.rs
+@@ -201,49 +201,20 @@
+     {
+         return Err(Error::IntegrityFailed);
+     }
+-    if revision == 5 {
+-        let repo_key = repository(workspace);
+-        charge(BODY_BYTES + 512)?;
+-        let row: Option<(u64, String)> = c
+-            .query_row(
+-                "SELECT revision,value_json FROM projections WHERE projection_key=?1",
+-                [&repo_key],
+-                |r| Ok((r.get(0)?, bounded(r, 1, BODY_BYTES)?)),
+-            )
+-            .optional()?;
+-        let (repo_revision, json) = row.ok_or(Error::IntegrityFailed)?;
+-        let repo: Value = serde_json::from_str(&json)?;
+-        let project = exact_uuid(value.pointer("/record/input/scope/selection/expectedProjectId"))?;
+-        let volume = exact_uuid(value.pointer("/record/destination/volumeId"))?;
+-        if repo_revision != 1
+-            || repo.as_object().is_none_or(|v| v.len() != 3)
+-            || repo.get("snapshot") != value.pointer("/record/repository")
+-            || !repo.get("digest").and_then(Value::as_str).is_some_and(hash)
+-            || repo.get("active_command") != Some(&Value::Null)
+-            || exact_uuid(repo.pointer("/snapshot/binding/workspaceId"))? != workspace
+-            || exact_uuid(repo.pointer("/snapshot/binding/projectId"))? != project
+-            || exact_uuid(repo.pointer("/snapshot/volumeId"))? != volume
+-            || !footprint.writes.iter().any(|w| {
+-                !w.primary && w.key == repo_key && w.before_revision == 0 && w.after_revision == 1
+-            })
+-        {
+-            return Err(Error::IntegrityFailed);
+-        }
+-        // The original protected digest authenticates the whole companion.
+-        // Upper typed validation also recomputes its original record digest.
+-        original_companion::authenticate(
+-            c,
+-            key,
+-            &name,
+-            &command,
+-            &repo_key,
+-            &Projection {
+-                revision: 1,
+-                value: repo,
+-            },
+-            charge,
+-        )?;
+-    }
++    if revision == 5
++        && !footprint.writes.iter().any(|w| {
++            !w.primary
++                && w.key == repository(workspace)
++                && w.before_revision == 0
++                && w.after_revision == 1
++        })
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    // The repository projection is mutable. Its protected original footprint
++    // is historical evidence even after a later native repository publication.
++    // The fixed companion reader below authenticates the exact reconstructed
++    // body; this primary-only history never supplies a current repository.
+     charge(512)?;
+     let has_inventory:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM data_inventory_commits WHERE command_id=?1) OR EXISTS(SELECT 1 FROM data_inventory_records WHERE origin_command_id=?1)",[&command],|r|r.get(0))?;
+     // The version is protected original content. Erasing all public inventory
+@@ -275,15 +246,9 @@
+             &command,
+             charge,
+         )?;
+-        if revision == 5 {
+-            inventory::census_relations::authenticate(
+-                c,
+-                InventoryRecordKind::Projection,
+-                &repository(workspace),
+-                &command,
+-                charge,
+-            )?;
+-        }
++        // Command/Event attribution authenticates the entire original inventory
++        // and original projection-binding map against its Q-bound fingerprint.
++        // Do not compare the companion's later mutable row to its old origin.
+     }
+     charge(0)?;
+     Ok(Some(CommandEvidence {
+@@ -293,6 +258,70 @@
+     }))
+ }
+ impl Store {
++    /// Authenticate only the fixed rev5 repository companion reconstructed by
++    /// the domain's typed historical reader. This validates no current state and
++    /// grants no writer, materializer, allocation or execution authority.
++    pub fn authenticate_native_artifact_consumption_repository_original(
++        &self,
++        workspace: Uuid,
++        expected: &Value,
++    ) -> Result<()> {
++        if workspace.is_nil() {
++            return Err(Error::InvalidInput);
++        }
++        struct Bound(usize);
++        impl std::io::Write for Bound {
++            fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
++                if bytes.len() > self.0 {
++                    return Err(std::io::Error::other("Original companion bound"));
++                }
++                self.0 -= bytes.len();
++                Ok(bytes.len())
++            }
++            fn flush(&mut self) -> std::io::Result<()> {
++                Ok(())
++            }
++        }
++        let mut bound = Bound(BODY_BYTES);
++        serde_json::to_writer(&mut bound, expected).map_err(|_| Error::InvalidInput)?;
++        let mut charge = budget();
++        charge(BODY_BYTES - bound.0)?;
++        let mut c = self.lock()?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let original =
++            read_in(&tx, &self.key, workspace, 5, &mut charge)?.ok_or(Error::IntegrityFailed)?;
++        let source = &original.projection;
++        if expected.as_object().is_none_or(|v| v.len() != 3)
++            || expected.get("snapshot") != source.pointer("/record/repository")
++            || expected.get("active_command") != Some(&Value::Null)
++            || !expected
++                .get("digest")
++                .and_then(Value::as_str)
++                .is_some_and(hash)
++            || exact_uuid(expected.pointer("/snapshot/binding/workspaceId"))? != workspace
++            || exact_uuid(expected.pointer("/snapshot/binding/projectId"))?
++                != exact_uuid(source.pointer("/record/input/scope/selection/expectedProjectId"))?
++            || exact_uuid(expected.pointer("/snapshot/volumeId"))?
++                != exact_uuid(source.pointer("/record/destination/volumeId"))?
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        original_companion::authenticate(
++            &tx,
++            &self.key,
++            &name(workspace),
++            &command(workspace, 5),
++            &repository(workspace),
++            &Projection {
++                revision: 1,
++                value: expected.clone(),
++            },
++            &mut charge,
++        )?;
++        charge(0)?;
++        tx.commit()?;
++        Ok(())
++    }
+     /// One fixed original; None is not permission to create a new materializer.
+     pub fn read_native_artifact_consumption_original(
+         &self,
+diff --git a/crates/storage/src/execution_receipts_artifact_consumption_tests.rs b/crates/storage/src/execution_receipts_artifact_consumption_tests.rs
+--- a/crates/storage/src/execution_receipts_artifact_consumption_tests.rs
++++ b/crates/storage/src/execution_receipts_artifact_consumption_tests.rs
+@@ -230,21 +230,125 @@
+     assert_eq!(f.count(), before);
+ }
+ #[test]
+-fn final_companion_private_binding_and_inventory_are_both_required() {
++fn historical_companion_survives_current_damage_but_private_original_is_still_required() {
+     for damage in 0..3 {
+         let f = Fixture::new();
+-        for revision in 1..=5 {
+-            f.write(revision, true);
+-        }
++        for r in 1..=5 {
++            f.write(r, true);
++        }
++        let expected = f
++            .store
++            .load_projection(&repository(f.workspace))
++            .unwrap()
++            .unwrap()
++            .value;
++        let original = f.read(5).unwrap().unwrap();
+         f.corrupt(|c|match damage {
+             0=>{assert_eq!(c.execute("UPDATE projections SET value_json='{}' WHERE projection_key=?1",[repository(f.workspace)]).unwrap(),1);}
+             1=>{assert_eq!(c.execute("DELETE FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1",[repository(f.workspace)]).unwrap(),1);}
+             _=>{assert_eq!(c.execute("DELETE FROM commands WHERE command_id=?1",[footprint::command(&command(f.workspace,5))]).unwrap(),1);}
+         });
+         let before = f.count();
+-        assert!(f.read(5).is_err());
++        if damage == 2 {
++            assert!(f.read(5).is_err());
++            assert!(f
++                .store
++                .authenticate_native_artifact_consumption_repository_original(
++                    f.workspace,
++                    &expected
++                )
++                .is_err());
++        } else {
++            assert_eq!(f.read(5).unwrap(), Some(original));
++            f.store
++                .authenticate_native_artifact_consumption_repository_original(
++                    f.workspace,
++                    &expected,
++                )
++                .unwrap();
++            let gate = f.store.dispatch_guard().unwrap();
++            assert!(f
++                .store
++                .authenticated_projection_from_original_primary(
++                    &gate,
++                    &name(f.workspace),
++                    &command(f.workspace, 5),
++                    &repository(f.workspace)
++                )
++                .is_err());
++        }
+         assert_eq!(f.count(), before);
+     }
++}
++#[test]
++fn later_inventoried_repository_write_preserves_cold_original_and_rejects_wrong_reconstruction() {
++    let f = Fixture::new();
++    for r in 1..=5 {
++        f.write(r, true);
++    }
++    let original = f.read(5).unwrap().unwrap();
++    let expected = f
++        .store
++        .load_projection(&repository(f.workspace))
++        .unwrap()
++        .unwrap()
++        .value;
++    let mut later = expected.clone();
++    later["snapshot"]["revision"] = json!(2);
++    let a = inventory(&f.value(5, true), f.workspace, 5)
++        .unwrap()
++        .companions
++        .remove(&repository(f.workspace))
++        .unwrap();
++    f.store
++        .commit_with_inventory(
++            &repository(f.workspace),
++            1,
++            "later-repository-observation",
++            &later,
++            &[NewEvent::new(
++                "application:managed-workspaces",
++                "workspace.repository.observed",
++                json!({"workspaceRecord": repository(f.workspace), "revision": 2, "executionEligible": false}),
++            )],
++            &[],
++            &[ProjectionGuard {
++                key: EXECUTION.into(),
++                expected_revision: 1,
++            }],
++            &CommitInventory {
++                primary: a.clone(),
++                command: a.clone(),
++                events: vec![a],
++                companions: Default::default(),
++            },
++        )
++        .unwrap();
++    let before = f.count();
++    let cold = Store::open(f.dir.path().join("consumption.db"), &KEY).unwrap();
++    assert_eq!(
++        cold.read_native_artifact_consumption_original(f.workspace, 5)
++            .unwrap(),
++        Some(original)
++    );
++    cold.authenticate_native_artifact_consumption_repository_original(f.workspace, &expected)
++        .unwrap();
++    let mut wrong = expected.clone();
++    wrong["digest"] = json!("b".repeat(64));
++    assert!(cold
++        .authenticate_native_artifact_consumption_repository_original(f.workspace, &wrong)
++        .is_err());
++    assert!(cold
++        .authenticate_native_artifact_consumption_repository_original(f.workspace, &later)
++        .is_err());
++    assert_eq!(f.count(), before);
++    assert_eq!(
++        cold.load_projection(&repository(f.workspace))
++            .unwrap()
++            .unwrap()
++            .revision,
++        2
++    );
+ }
+ #[test]
+ fn exact_future_original_probe_is_read_only_and_bounded_to_five_steps() {

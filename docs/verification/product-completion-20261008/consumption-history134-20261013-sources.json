@@ -1,0 +1,27 @@
+{
+  "source": "output of artifact-consumption132-20261013.patch",
+  "dependencyPatchSha256": "7a795dbb254c7dd9894771befba21059043a2a8b64a396e1ef6999ea15a2cb91",
+  "patchSha256": "c177a8df17596e6885970563e77e943a137553d584660860f104d66220d680ed",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/artifact_consumption.rs",
+      "baseSha256": "6205dec327faec0cf278e1b028470b4b7b9ae97e014d7e432fd23b782e0d3842",
+      "editedSha256": "8b4787468cfb1846e9e6ac211aa0dc5932a6648d9aca9ef8699a6280ed51ba70"
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_consumption_tests.rs",
+      "baseSha256": "55856b0c7258faac3a66e8ff1a9603b1d55467809b2e6e81c6aa815d2bba2919",
+      "editedSha256": "666564c5df788db4e86cf7c43c71ced95e4c673d63f6cb7903133990db0986ff"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_artifact_consumption.rs",
+      "baseSha256": "46e31683d6180f8b7622bfad39e9ec5165243d83e5c933639c7b19be0dbb8651",
+      "editedSha256": "bfa81f2090e3fd91eb994bceb10a8f56f2513f0a02a241a2534c58ad14c21aac"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_artifact_consumption_tests.rs",
+      "baseSha256": "3ef2e6a9143710f3f0cc3facd9cbdbe447f0ab9937e681600c8a958e4bee4df8",
+      "editedSha256": "9c81daa621978ff710e6156d2886758b370dd3ae741f8d7240be62616b3aab3c"
+    }
+  ]
+}
