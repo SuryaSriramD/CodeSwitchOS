@@ -1,0 +1,9 @@
+{
+  "base": "70ca54b364825b63d598716d40fcd63496146728",
+  "patchSha256": "4894f0701f93b361c7ec96f6dbdf0c4a9a5a8f7e1e7beb04ebe28b7b8e340cfb",
+  "review": "Connections source clear; native not run",
+  "scope": "Exact original-only recovery after current-read race. No refresh, retry, write or defaults.",
+  "tests": [
+    "connections::ownership_tests::stale_current_after_another_store_commit_recovers_only_the_same_original"
+  ]
+}

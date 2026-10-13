@@ -1,0 +1,142 @@
+--- a/crates/orchestrator/src/connections.rs
++++ b/crates/orchestrator/src/connections.rs
+@@ -103,7 +103,10 @@
+         if let Some(previous) = self.connection_receipt(command)? {
+             return Ok(Some(previous));
+         }
+-        let current = self.connections()?;
++        let current = match self.connection_current_or_original(command)? {
++            CurrentOrOriginal::Current(current) => current,
++            CurrentOrOriginal::Original(original) => return Ok(Some(original)),
++        };
+         if current.revision != command.expected_revision {
+             // An identical concurrent request may have committed after the first receipt lookup.
+             if let Some(previous) = self.connection_receipt(command)? {
+@@ -118,6 +121,11 @@
+     }
+ }
+ 
++enum CurrentOrOriginal {
++    Current(ConnectionRegistry),
++    Original(ConnectionRegistry),
++}
++
+ pub(crate) fn load_registry(store: &codeswitch_storage::Store) -> Result<ConnectionRegistry> {
+     let projection = store.read_provider_connections_current().map_err(|error| {
+         Error::Persistence(format!("Current provider connections are unavailable; preserved history requires native recovery: {error}"))
+@@ -144,7 +152,10 @@
+         if let Some(previous) = self.preflight_connection(command)? {
+             return Ok(previous);
+         }
+-        let mut registry = self.connections()?;
++        let mut registry = match self.connection_current_or_original(command)? {
++            CurrentOrOriginal::Current(current) => current,
++            CurrentOrOriginal::Original(original) => return Ok(original),
++        };
+         // A concurrent different command may have committed between the two reads.
+         if registry.revision != command.expected_revision {
+             if let Some(previous) = self.connection_receipt(command)? {
+@@ -275,6 +286,22 @@
+         Ok(registry)
+     }
+ 
++    /// Another Store may commit this exact original between preflight and the
++    /// next current read. A cold/stale proof never permits another write: only
++    /// the already authenticated original can be returned from this branch.
++    fn connection_current_or_original(
++        &self,
++        command: &ConnectionCommand,
++    ) -> Result<CurrentOrOriginal> {
++        match self.connections() {
++            Ok(current) => Ok(CurrentOrOriginal::Current(current)),
++            Err(error) => self
++                .connection_receipt(command)?
++                .map(CurrentOrOriginal::Original)
++                .ok_or(error),
++        }
++    }
++
+     fn connection_receipt(
+         &self,
+         command: &ConnectionCommand,
+--- a/crates/orchestrator/src/connections_ownership_tests.rs
++++ b/crates/orchestrator/src/connections_ownership_tests.rs
+@@ -270,3 +270,78 @@
+     assert!(f.service.update_connection(&command, None).is_err());
+     assert_eq!(f.counts(), before);
+ }
++
++#[test]
++fn stale_current_after_another_store_commit_recovers_only_the_same_original() {
++    let f = Fixture::new();
++    let (command, connected) = f.connect();
++    let competing = CoordinatorService::new(
++        Store::open(f.dir.path().join("projects.db"), &DATABASE_KEY).unwrap(),
++    );
++    let gate = competing.store.dispatch_guard().unwrap();
++    let mut inspection = competing
++        .store
++        .prepare_native_namespace_current_with_dispatch(
++            &gate,
++            NativeNamespaceSelection::ProviderConnections,
++        )
++        .unwrap()
++        .unwrap();
++    for _ in 0..1000 {
++        if inspection.progress().complete {
++            break;
++        }
++        competing
++            .store
++            .advance_native_namespace_current_with_dispatch(&gate, &mut inspection)
++            .unwrap();
++    }
++    assert!(inspection.progress().complete);
++    drop(gate);
++    let disconnect = ConnectionCommand {
++        command_id: Uuid::new_v4().to_string(),
++        expected_revision: connected.revision,
++        actor: Actor::User,
++        operation: ConnectionOperation::Disconnect {
++            provider: ProviderKind::Codex,
++        },
++    };
++    assert!(f.service.connection_receipt(&disconnect).unwrap().is_none());
++    let recorded = competing.update_connection(&disconnect, None).unwrap();
++    let before = f.counts();
++    assert!(f.service.connections().is_err());
++    // Exercise precisely the post-first-lookup branch without a scheduler race.
++    match f
++        .service
++        .connection_current_or_original(&disconnect)
++        .unwrap()
++    {
++        CurrentOrOriginal::Original(original) => assert_eq!(original, recorded),
++        CurrentOrOriginal::Current(_) => panic!("stale native proof became current"),
++    }
++    assert_eq!(
++        f.service.preflight_connection(&disconnect).unwrap(),
++        Some(recorded.clone())
++    );
++    assert_eq!(
++        f.service.update_connection(&disconnect, None).unwrap(),
++        recorded
++    );
++    assert_eq!(
++        f.service.update_connection(&command, None).unwrap(),
++        connected
++    );
++    let mut changed = disconnect.clone();
++    changed.expected_revision += 1;
++    assert!(f.service.connection_current_or_original(&changed).is_err());
++    let mut fresh = disconnect;
++    fresh.command_id = Uuid::new_v4().to_string();
++    assert!(f.service.connection_current_or_original(&fresh).is_err());
++    assert!(f.service.preflight_connection(&fresh).is_err());
++    assert!(f.service.update_connection(&fresh, None).is_err());
++    assert!(
++        f.service.connections().is_err(),
++        "readback never heals current proof"
++    );
++    assert_eq!(f.counts(), before);
++}
