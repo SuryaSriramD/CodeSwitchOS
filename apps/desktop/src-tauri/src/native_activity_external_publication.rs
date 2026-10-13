@@ -7,10 +7,13 @@ use codeswitch_orchestrator::external_connections::publication::{
 };
 use serde::Serialize;
 use std::{
+    future::Future,
+    pin::Pin,
     sync::{
         atomic::{AtomicBool, Ordering},
         Weak,
     },
+    task::{Context, Poll, Waker},
     thread::JoinHandle,
 };
 use tokio::sync::oneshot;
@@ -26,6 +29,9 @@ pub(crate) struct View {
 }
 struct Slot {
     handle: Option<JoinHandle<()>>,
+    observer: Option<tauri::async_runtime::JoinHandle<()>>,
+    native_joined: bool,
+    observer_done: bool,
     started: bool,
     returned: bool,
     joined: bool,
@@ -89,6 +95,9 @@ pub(crate) fn prepare(
         before_publish: Mutex::new(None),
         slot: Mutex::new(Slot {
             handle: None,
+            observer: None,
+            native_joined: false,
+            observer_done: false,
             started: false,
             returned: false,
             joined: false,
@@ -140,12 +149,10 @@ pub(crate) fn status(activity: &Arc<NativeActivity>, original: Uuid) -> Result<V
     if candidate.close_stopped_preparation()? {
         return candidate.view();
     }
-    let finished = {
-        let slot = candidate.slot.try_lock().map_err(|_| UNAVAILABLE)?;
-        slot.joined || slot.handle.as_ref().is_some_and(JoinHandle::is_finished)
-    };
+    candidate.observe_join()?;
+    let finished = candidate.slot.try_lock().map_err(|_| UNAVAILABLE)?.joined;
     // A dropped IPC await never loses the original handle. A subsequent status
-    // joins/discards its stale read; it cannot return cached private content.
+    // retires/discards its completed stale read; it cannot return cached content.
     if finished && !candidate.waiting.load(Ordering::Acquire) {
         let _ = candidate.finish();
     }
@@ -190,14 +197,11 @@ pub(crate) async fn capture(
     }
     let _awaiting = Awaiting(&task.waiting);
     let _ = done.await;
-    // Publication has finished before this notification. Yield only for the
-    // same original thread's final return; never block an async executor join.
+    // Notification follows the actual native join. Observe the retained
+    // observer's completion without ever joining on this executor or status.
     loop {
-        let finished = {
-            let slot = task.slot.lock().map_err(|_| UNAVAILABLE)?;
-            slot.handle.as_ref().is_some_and(JoinHandle::is_finished)
-        };
-        if finished {
+        task.observe_join()?;
+        if task.slot.try_lock().map_err(|_| UNAVAILABLE)?.observer_done {
             break;
         }
         tokio::task::yield_now().await;
@@ -255,11 +259,24 @@ impl Task {
                     slot.returned = true;
                     slot.result = Some(Err(error));
                 }
-                // All runtime/Store/activity/slot guards are gone before waking.
-                let _ = done.send(());
             })
             .map_err(|_| UNAVAILABLE)?;
         slot.handle = Some(handle);
+        let (observe, observe_wait) = std::sync::mpsc::sync_channel(1);
+        let original = Arc::downgrade(self);
+        let observer = tauri::async_runtime::spawn_blocking(move || {
+            if observe_wait.recv().is_ok() {
+                if let Some(original) = original.upgrade() {
+                    original.join_original();
+                }
+            }
+            // The original native join and every source/task/ledger lock are
+            // finished before waking this one awaiting capture.
+            let _ = done.send(());
+        });
+        slot.observer = Some(observer);
+        // Retain both exact handles before either original is released.
+        observe.try_send(()).map_err(|_| UNAVAILABLE)?;
         self.waiting.store(true, Ordering::Release);
         release.send(()).map_err(|_| UNAVAILABLE)?;
         Ok(completion)
@@ -370,25 +387,69 @@ impl Task {
         drop(task);
         Ok(true)
     }
-    fn finish(&self) -> Result<PublicationPreview> {
-        let handle = {
-            let mut slot = self.slot.lock().map_err(|_| UNAVAILABLE)?;
-            if let Some(handle) = &slot.handle {
-                if !handle.is_finished() {
-                    return Err(UNAVAILABLE.into());
-                }
-            } else if !slot.joined {
-                return Err(UNAVAILABLE.into());
+    fn join_original(&self) {
+        let handle = self
+            .slot
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .handle
+            .take();
+        let joined = handle.map(JoinHandle::join);
+        {
+            let mut slot = self.slot.lock().unwrap_or_else(|p| p.into_inner());
+            slot.native_joined = joined.as_ref().is_some_and(|result| result.is_ok());
+            if !slot.native_joined {
+                slot.result = Some(Err(UNAVAILABLE.into()));
             }
-            slot.handle.take()
-        };
-        let joined = handle.map(|handle| handle.join().is_ok());
-        let mut slot = self.slot.lock().map_err(|_| UNAVAILABLE)?;
-        if let Some(joined) = joined {
-            slot.joined = joined;
         }
-        let joined = slot.joined;
-        let result = if joined && slot.published && !self.stopped.load(Ordering::Acquire) {
+        // Record the actual outcome before a panic payload can block or panic
+        // during destruction; never destroy it under any native source lock.
+        drop(joined);
+    }
+    fn observe_join(&self) -> Result<()> {
+        let mut slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
+        let observed = match slot.observer.as_mut() {
+            Some(observer) => {
+                let mut cx = Context::from_waker(Waker::noop());
+                match Pin::new(observer).poll(&mut cx) {
+                    Poll::Pending => None,
+                    Poll::Ready(result) => Some(result),
+                }
+            }
+            None => None,
+        };
+        if let Some(result) = &observed {
+            slot.observer = None;
+            slot.observer_done = true;
+            slot.joined = result.is_ok() && slot.native_joined;
+            if !slot.joined {
+                slot.result = Some(Err(UNAVAILABLE.into()));
+            }
+        }
+        drop(slot);
+        drop(observed);
+        Ok(())
+    }
+    fn finish(&self) -> Result<PublicationPreview> {
+        self.observe_join()?;
+        let mut slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
+        if !slot.joined || !slot.observer_done || slot.observer.is_some() {
+            return Err(UNAVAILABLE.into());
+        }
+        let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
+        let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+        self.exact(&inner)?;
+        if !inner
+            .resources
+            .get(&(Family::ExternalPublication, self.original))
+            .is_some_and(|r| Arc::ptr_eq(r, &self.resources))
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        // The exact response remains retained until all retirement checks
+        // succeed. Transient activity contention cannot consume it.
+        next(&mut inner)?;
+        let result = if slot.published && !self.stopped.load(Ordering::Acquire) {
             slot.result
                 .take()
                 .unwrap_or_else(|| Err(UNAVAILABLE.into()))
@@ -401,44 +462,30 @@ impl Task {
             started: slot.started,
             stopped: self.stopped.load(Ordering::Acquire),
             returned: slot.returned,
-            joined,
+            joined: true,
         };
-        // This closed family can only read local native Git and save an inert
-        // authenticated local review record. Its actual joined thread owns no process/SDK descendants. A
-        // compact recent observation is retained; no execution grant is released.
-        drop(slot);
-        if joined {
-            let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
-            let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
-            self.exact(&inner)?;
-            if !inner
-                .resources
-                .get(&(Family::ExternalPublication, self.original))
-                .is_some_and(|r| Arc::ptr_eq(r, &self.resources))
-            {
-                return Err(UNAVAILABLE.into());
-            }
-            next(&mut inner)?;
-            inner
-                .entries
-                .remove(&(Family::ExternalPublication, self.original));
-            let ledger = inner
-                .resources
-                .remove(&(Family::ExternalPublication, self.original));
-            let task = inner.external_publication_tasks.remove(&self.original);
-            inner.external_publication_retired.push_back(view);
-            if inner.external_publication_retired.len() > 64 {
-                inner.external_publication_retired.pop_front();
-            }
-            drop(inner);
-            activity
-                .external_publication_controls
-                .lock()
-                .unwrap_or_else(|p| p.into_inner())
-                .remove(&self.original);
-            drop(task);
-            drop(ledger);
+        // This metadata-only family owns no process/SDK descendants. Only
+        // actual native and observer joins can retire these retained resources.
+        inner
+            .entries
+            .remove(&(Family::ExternalPublication, self.original));
+        let ledger = inner
+            .resources
+            .remove(&(Family::ExternalPublication, self.original));
+        let task = inner.external_publication_tasks.remove(&self.original);
+        inner.external_publication_retired.push_back(view);
+        if inner.external_publication_retired.len() > 64 {
+            inner.external_publication_retired.pop_front();
         }
+        drop(inner);
+        drop(slot);
+        activity
+            .external_publication_controls
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .remove(&self.original);
+        drop(task);
+        drop(ledger);
         result
     }
 }
@@ -543,15 +590,12 @@ mod tests {
         let done = original.start().unwrap();
         executor().block_on(done).unwrap();
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(3);
-        while !original
-            .slot
-            .lock()
-            .unwrap()
-            .handle
-            .as_ref()
-            .unwrap()
-            .is_finished()
-        {
+        loop {
+            if original.observe_join().is_ok()
+                && original.slot.try_lock().is_ok_and(|slot| slot.joined)
+            {
+                break;
+            }
             assert!(std::time::Instant::now() < deadline);
             std::thread::yield_now();
         }
@@ -576,5 +620,154 @@ mod tests {
         assert!(inner
             .entries
             .contains_key(&(Family::ExternalPublication, view.original)));
+    }
+    struct TlsCleanup {
+        entered: std::sync::mpsc::Sender<()>,
+        release: std::sync::mpsc::Receiver<()>,
+    }
+    impl Drop for TlsCleanup {
+        fn drop(&mut self) {
+            let _ = self.entered.send(());
+            let _ = self
+                .release
+                .recv_timeout(std::time::Duration::from_secs(10));
+        }
+    }
+    thread_local! {
+        static CLEANUP: std::cell::RefCell<Option<TlsCleanup>> = const { std::cell::RefCell::new(None) };
+    }
+    struct ReleaseOnDrop(Option<std::sync::mpsc::Sender<()>>);
+    impl ReleaseOnDrop {
+        fn release(&mut self) {
+            if let Some(release) = self.0.take() {
+                let _ = release.send(());
+            }
+        }
+    }
+    impl Drop for ReleaseOnDrop {
+        fn drop(&mut self) {
+            self.release();
+        }
+    }
+    fn wait_joined(original: &Task) {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(3);
+        loop {
+            if original.observe_join().is_ok()
+                && original.slot.try_lock().is_ok_and(|slot| slot.joined)
+            {
+                break;
+            }
+            assert!(std::time::Instant::now() < deadline);
+            std::thread::yield_now();
+        }
+    }
+    #[test]
+    fn original_tls_cleanup_does_not_block_status_list_or_negative_stop() {
+        let sources = Sources::new();
+        let runtime = sources.runtime();
+        let activity = NativeActivity::new();
+        let view = prepare(&activity, &runtime, request(Uuid::new_v4())).unwrap();
+        let original = task(&activity, view.original).unwrap();
+        let (entered, arrival) = std::sync::mpsc::channel();
+        let (release, wait) = std::sync::mpsc::channel();
+        let mut release = ReleaseOnDrop(Some(release));
+        *original.before_publish.lock().unwrap() = Some(Box::new(move || {
+            CLEANUP.with(|slot| {
+                *slot.borrow_mut() = Some(TlsCleanup {
+                    entered,
+                    release: wait,
+                })
+            });
+        }));
+        let done = original.start().unwrap();
+        drop(done);
+        original.waiting.store(false, Ordering::Release);
+        arrival
+            .recv_timeout(std::time::Duration::from_secs(3))
+            .unwrap();
+        let observed = Arc::clone(&activity);
+        let id = view.original;
+        let (reply, result) = std::sync::mpsc::channel();
+        let observing = std::thread::spawn(move || {
+            let end = std::time::Instant::now() + std::time::Duration::from_secs(2);
+            stop(&observed, id).unwrap();
+            loop {
+                if let (Ok(view), Ok(rows)) = (status(&observed, id), list(&observed)) {
+                    reply.send((view, rows)).unwrap();
+                    break;
+                }
+                assert!(std::time::Instant::now() < end);
+                std::thread::yield_now();
+            }
+        });
+        let (pending, rows) = result
+            .recv_timeout(std::time::Duration::from_secs(2))
+            .unwrap();
+        observing.join().unwrap();
+        assert!(pending.returned && !pending.joined && pending.stopped);
+        assert_eq!(rows.len(), 1);
+        assert!(!rows[0].joined);
+        assert!(original.slot.try_lock().is_ok());
+        assert!(runtime.try_lock().is_ok());
+        let inner = activity.inner.try_lock().unwrap();
+        assert!(inner
+            .external_publication_tasks
+            .get(&id)
+            .is_some_and(|task| Arc::ptr_eq(task, &original)));
+        assert!(inner
+            .resources
+            .get(&(Family::ExternalPublication, id))
+            .is_some_and(|r| Arc::ptr_eq(r, &original.resources)));
+        drop(inner);
+        assert!(original.finish().is_err());
+        release.release();
+        wait_joined(&original);
+        assert!(original.finish().is_err()); // Original missing issue remains a failure.
+        assert!(status(&activity, id).unwrap().joined);
+        assert!(executor().block_on(capture(&activity, id)).is_err());
+    }
+    #[test]
+    fn exact_negative_result_survives_retirement_contention_without_recapture() {
+        let sources = Sources::new();
+        let runtime = sources.runtime();
+        let activity = NativeActivity::new();
+        let view = prepare(&activity, &runtime, request(Uuid::new_v4())).unwrap();
+        let original = task(&activity, view.original).unwrap();
+        executor().block_on(original.start().unwrap()).unwrap();
+        wait_joined(&original);
+        let retained_error = original
+            .slot
+            .lock()
+            .unwrap()
+            .result
+            .as_ref()
+            .unwrap()
+            .as_ref()
+            .unwrap_err()
+            .clone();
+        let inner = activity.inner.lock().unwrap();
+        assert!(original.finish().is_err());
+        assert_eq!(
+            original
+                .slot
+                .lock()
+                .unwrap()
+                .result
+                .as_ref()
+                .unwrap()
+                .as_ref()
+                .unwrap_err(),
+            &retained_error
+        );
+        assert!(inner
+            .external_publication_tasks
+            .get(&view.original)
+            .is_some_and(|task| Arc::ptr_eq(task, &original)));
+        drop(inner);
+        assert!(original.finish().is_err());
+        assert!(status(&activity, view.original).unwrap().joined);
+        assert!(executor()
+            .block_on(capture(&activity, view.original))
+            .is_err());
     }
 }
