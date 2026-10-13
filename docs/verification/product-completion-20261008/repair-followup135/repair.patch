@@ -1,0 +1,112 @@
+diff --git a/crates/orchestrator/examples/performance_harness.rs b/crates/orchestrator/examples/performance_harness.rs
+index 8f48d760..30144df6 100644
+--- a/crates/orchestrator/examples/performance_harness.rs
++++ b/crates/orchestrator/examples/performance_harness.rs
+@@ -466,9 +466,10 @@ fn benchmark(options: &Options, run: &mut Run) -> Result<Value> {
+                 run.deadline(true)?;
+                 service.advance_simulation_command(&session, &mut owner, &stopped)?;
+             }
+-            service
++            let result = service
+                 .simulation_command_dispatch(&session, &mut owner, &stopped)?
+-                .commit()?
++                .commit()?;
++            result
+         };
+         run.committed_events = next.events.len();
+         require(
+diff --git a/crates/orchestrator/src/project_lifecycle_current.rs b/crates/orchestrator/src/project_lifecycle_current.rs
+index 085fa7e9..968f4236 100644
+--- a/crates/orchestrator/src/project_lifecycle_current.rs
++++ b/crates/orchestrator/src/project_lifecycle_current.rs
+@@ -1,6 +1,6 @@
+ //! Original bounded metadata inspection. Lifecycle evidence does not establish
+ //! project existence or permission, and cannot be reused as an effect grant.
+-use crate::{execution::CoreSession, working_copy, CoordinatorService, Error, Result};
++use crate::{execution::CoreSession, service::CoordinatorService, working_copy, Error, Result};
+ use codeswitch_storage::{
+     DispatchGuard, NativeNamespaceCurrentProgress, NativeProjectLifecycleInspection,
+     NativeProjectLifecycleRead,
+diff --git a/crates/orchestrator/src/simulation_commands.rs b/crates/orchestrator/src/simulation_commands.rs
+index 16a04474..ec645e03 100644
+--- a/crates/orchestrator/src/simulation_commands.rs
++++ b/crates/orchestrator/src/simulation_commands.rs
+@@ -103,10 +103,10 @@ impl CoreBinding {
+     }
+ }
+ enum Source {
+-    Historical(AppSnapshot),
++    Historical(Box<AppSnapshot>),
+     Current {
+         candidate: Projection,
+-        owner: NativeNamespaceCurrent,
++        owner: Box<NativeNamespaceCurrent>,
+     },
+ }
+ pub struct NativeSimulationCommand {
+@@ -223,7 +223,7 @@ impl CoordinatorService {
+         let source = if let Some(original) =
+             self.receipt(&gate, &request.command_id.to_string(), &digest)?
+         {
+-            Source::Historical(bounded(original)?)
++            Source::Historical(Box::new(bounded(original)?))
+         } else {
+             if stopped.load(Ordering::Acquire) {
+                 return Err(Error::Permission(
+@@ -257,7 +257,10 @@ impl CoordinatorService {
+                 )
+                 .map_err(persistence)?
+                 .ok_or_else(|| Error::Permission("Current project source is unavailable".into()))?;
+-            Source::Current { candidate, owner }
++            Source::Current {
++                candidate,
++                owner: Box::new(owner),
++            }
+         };
+         Ok(NativeSimulationCommand {
+             request: request.clone(),
+diff --git a/crates/orchestrator/src/simulation_commands_tests.rs b/crates/orchestrator/src/simulation_commands_tests.rs
+index 0ba6fe3d..2a061bd9 100644
+--- a/crates/orchestrator/src/simulation_commands_tests.rs
++++ b/crates/orchestrator/src/simulation_commands_tests.rs
+@@ -159,9 +159,10 @@ pub(crate) fn execute_fixture(
+         owner.complete(),
+         "original simulation inspection did not complete within 1000 pages"
+     );
+-    service
++    let result = service
+         .simulation_command_dispatch(session, &mut owner, &stopped)?
+-        .commit()
++        .commit();
++    result
+ }
+ 
+ #[test]
+diff --git a/crates/orchestrator/tests/support/simulation_command.rs b/crates/orchestrator/tests/support/simulation_command.rs
+index 52e2ce3a..12a26172 100644
+--- a/crates/orchestrator/tests/support/simulation_command.rs
++++ b/crates/orchestrator/tests/support/simulation_command.rs
+@@ -46,7 +46,8 @@ pub fn execute(
+         owner.complete(),
+         "original simulation inspection did not complete within 1000 pages"
+     );
+-    service
++    let result = service
+         .simulation_command_dispatch(session, &mut owner, &stopped)?
+-        .commit()
++        .commit();
++    result
+ }
+diff --git a/crates/storage/src/execution_receipts_artifact_checks.rs b/crates/storage/src/execution_receipts_artifact_checks.rs
+index ace1b5e8..77258f6b 100644
+--- a/crates/storage/src/execution_receipts_artifact_checks.rs
++++ b/crates/storage/src/execution_receipts_artifact_checks.rs
+@@ -354,7 +354,7 @@ impl Store {
+             .query_row(
+                 "SELECT revision,value_json FROM projections WHERE projection_key=?1",
+                 [index_key(project)],
+-                |r| Ok((r.get(0)?, bounded(r, 1, INDEX_BYTES))),
++                |r| Ok((r.get(0)?, bounded(r, 1, INDEX_BYTES)?)),
+             )
+             .optional()?;
+         let (revision, json) = p.ok_or(Error::RequestClaimArchiveUnavailable)?;

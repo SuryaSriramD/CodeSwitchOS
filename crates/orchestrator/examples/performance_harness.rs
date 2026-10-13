@@ -466,9 +466,10 @@ fn benchmark(options: &Options, run: &mut Run) -> Result<Value> {
                 run.deadline(true)?;
                 service.advance_simulation_command(&session, &mut owner, &stopped)?;
             }
-            service
+            let result = service
                 .simulation_command_dispatch(&session, &mut owner, &stopped)?
-                .commit()?
+                .commit()?;
+            result
         };
         run.committed_events = next.events.len();
         require(

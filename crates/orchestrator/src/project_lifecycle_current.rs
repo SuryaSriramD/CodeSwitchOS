@@ -1,6 +1,6 @@
 //! Original bounded metadata inspection. Lifecycle evidence does not establish
 //! project existence or permission, and cannot be reused as an effect grant.
-use crate::{execution::CoreSession, working_copy, CoordinatorService, Error, Result};
+use crate::{execution::CoreSession, service::CoordinatorService, working_copy, Error, Result};
 use codeswitch_storage::{
     DispatchGuard, NativeNamespaceCurrentProgress, NativeProjectLifecycleInspection,
     NativeProjectLifecycleRead,

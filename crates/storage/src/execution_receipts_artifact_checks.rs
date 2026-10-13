@@ -354,7 +354,7 @@ impl Store {
             .query_row(
                 "SELECT revision,value_json FROM projections WHERE projection_key=?1",
                 [index_key(project)],
-                |r| Ok((r.get(0)?, bounded(r, 1, INDEX_BYTES))),
+                |r| Ok((r.get(0)?, bounded(r, 1, INDEX_BYTES)?)),
             )
             .optional()?;
         let (revision, json) = p.ok_or(Error::RequestClaimArchiveUnavailable)?;

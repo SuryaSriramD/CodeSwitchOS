@@ -103,10 +103,10 @@ impl CoreBinding {
     }
 }
 enum Source {
-    Historical(AppSnapshot),
+    Historical(Box<AppSnapshot>),
     Current {
         candidate: Projection,
-        owner: NativeNamespaceCurrent,
+        owner: Box<NativeNamespaceCurrent>,
     },
 }
 pub struct NativeSimulationCommand {
@@ -223,7 +223,7 @@ impl CoordinatorService {
         let source = if let Some(original) =
             self.receipt(&gate, &request.command_id.to_string(), &digest)?
         {
-            Source::Historical(bounded(original)?)
+            Source::Historical(Box::new(bounded(original)?))
         } else {
             if stopped.load(Ordering::Acquire) {
                 return Err(Error::Permission(
@@ -257,7 +257,10 @@ impl CoordinatorService {
                 )
                 .map_err(persistence)?
                 .ok_or_else(|| Error::Permission("Current project source is unavailable".into()))?;
-            Source::Current { candidate, owner }
+            Source::Current {
+                candidate,
+                owner: Box::new(owner),
+            }
         };
         Ok(NativeSimulationCommand {
             request: request.clone(),

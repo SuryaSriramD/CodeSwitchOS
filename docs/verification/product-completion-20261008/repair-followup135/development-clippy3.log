@@ -1,0 +1,119 @@
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.57s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0597]: `owner` does not live long enough
+  --> crates/orchestrator/tests/support/simulation_command.rs:50:47
+   |
+38 |       let mut owner = service.prepare_simulation_command(session, &request, &stopped)?;
+   |           --------- binding `owner` declared here
+...
+49 | /     service
+50 | |         .simulation_command_dispatch(session, &mut owner, &stopped)?
+   | |_______________________________________________^^^^^^^^^^___________- a temporary with access to the borrow is created here ...
+   |                                                 |
+   |                                                 borrowed value does not live long enough
+51 |           .commit()
+52 |   }
+   |   -
+   |   |
+   |   `owner` dropped here while still borrowed
+   |   ... and the borrow might be used here, when that temporary is dropped and runs the destructor for type `std::ops::ControlFlow<std::result::Result<std::convert::Infallible, codeswitch_orchestrator::Error>, codeswitch_orchestrator::simulation_commands::NativeSimulationDispatch<'_>>`
+   |
+   = note: the temporary is part of an expression at the end of a block;
+           consider forcing this temporary to be dropped sooner, before the block's local variables are dropped
+help: for example, you could save the expression's value in a new local variable `x` and then make `x` be the expression at the end of the block
+   |
+49 ~     let x = service
+50 |         .simulation_command_dispatch(session, &mut owner, &stopped)?
+51 ~         .commit(); x
+   |
+
+error[E0597]: `stopped` does not live long enough
+  --> crates/orchestrator/tests/support/simulation_command.rs:50:59
+   |
+37 |       let stopped = AtomicBool::new(false);
+   |           ------- binding `stopped` declared here
+...
+49 | /     service
+50 | |         .simulation_command_dispatch(session, &mut owner, &stopped)?
+   | |___________________________________________________________^^^^^^^^_- a temporary with access to the borrow is created here ...
+   |                                                             |
+   |                                                             borrowed value does not live long enough
+51 |           .commit()
+52 |   }
+   |   -
+   |   |
+   |   `stopped` dropped here while still borrowed
+   |   ... and the borrow might be used here, when that temporary is dropped and runs the destructor for type `std::ops::ControlFlow<std::result::Result<std::convert::Infallible, codeswitch_orchestrator::Error>, codeswitch_orchestrator::simulation_commands::NativeSimulationDispatch<'_>>`
+   |
+   = note: the temporary is part of an expression at the end of a block;
+           consider forcing this temporary to be dropped sooner, before the block's local variables are dropped
+help: for example, you could save the expression's value in a new local variable `x` and then make `x` be the expression at the end of the block
+   |
+49 ~     let x = service
+50 |         .simulation_command_dispatch(session, &mut owner, &stopped)?
+51 ~         .commit(); x
+   |
+
+For more information about this error, try `rustc --explain E0597`.
+error: could not compile `codeswitch-orchestrator` (test "persistence") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `codeswitch-orchestrator` (test "context") due to 2 previous errors
+error: could not compile `codeswitch-orchestrator` (test "capture_archive") due to 2 previous errors
+error[E0597]: `owner` does not live long enough
+   --> crates/orchestrator/examples/performance_harness.rs:470:56
+    |
+462 |               let mut owner = service.prepare_simulation_command(&session, &request, &stopped)?;
+    |                   --------- binding `owner` declared here
+...
+469 | /             service
+470 | |                 .simulation_command_dispatch(&session, &mut owner, &stopped)?
+    | |________________________________________________________^^^^^^^^^^___________- a temporary with access to the borrow is created here ...
+    |                                                          |
+    |                                                          borrowed value does not live long enough
+471 |                   .commit()?
+472 |           };
+    |           -
+    |           |
+    |           `owner` dropped here while still borrowed
+    |           ... and the borrow might be used here, when that temporary is dropped and runs the destructor for type `std::ops::ControlFlow<std::result::Result<std::convert::Infallible, codeswitch_orchestrator::Error>, codeswitch_orchestrator::simulation_commands::NativeSimulationDispatch<'_>>`
+    |
+    = note: the temporary is part of an expression at the end of a block;
+            consider forcing this temporary to be dropped sooner, before the block's local variables are dropped
+help: for example, you could save the expression's value in a new local variable `x` and then make `x` be the expression at the end of the block
+    |
+469 ~             let x = service
+470 |                 .simulation_command_dispatch(&session, &mut owner, &stopped)?
+471 ~                 .commit()?; x
+    |
+
+error[E0597]: `stopped` does not live long enough
+   --> crates/orchestrator/examples/performance_harness.rs:470:68
+    |
+461 |               let stopped = std::sync::atomic::AtomicBool::new(false);
+    |                   ------- binding `stopped` declared here
+...
+469 | /             service
+470 | |                 .simulation_command_dispatch(&session, &mut owner, &stopped)?
+    | |____________________________________________________________________^^^^^^^^_- a temporary with access to the borrow is created here ...
+    |                                                                      |
+    |                                                                      borrowed value does not live long enough
+471 |                   .commit()?
+472 |           };
+    |           -
+    |           |
+    |           `stopped` dropped here while still borrowed
+    |           ... and the borrow might be used here, when that temporary is dropped and runs the destructor for type `std::ops::ControlFlow<std::result::Result<std::convert::Infallible, codeswitch_orchestrator::Error>, codeswitch_orchestrator::simulation_commands::NativeSimulationDispatch<'_>>`
+    |
+    = note: the temporary is part of an expression at the end of a block;
+            consider forcing this temporary to be dropped sooner, before the block's local variables are dropped
+help: for example, you could save the expression's value in a new local variable `x` and then make `x` be the expression at the end of the block
+    |
+469 ~             let x = service
+470 |                 .simulation_command_dispatch(&session, &mut owner, &stopped)?
+471 ~                 .commit()?; x
+    |
+
+error: could not compile `codeswitch-orchestrator` (example "performance_harness") due to 2 previous errors

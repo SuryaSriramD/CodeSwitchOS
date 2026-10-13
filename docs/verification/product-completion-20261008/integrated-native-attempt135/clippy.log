@@ -1,0 +1,44 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--keep-going",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+error[E0308]: `?` operator has incompatible types
+   --> crates/storage/src/execution_receipts_artifact_checks.rs:353:40
+    |
+353 |           let p: Option<(u64, String)> = tx
+    |  ________________________________________^
+354 | |             .query_row(
+355 | |                 "SELECT revision,value_json FROM projections WHERE projection_key=?1",
+356 | |                 [index_key(project)],
+...   |
+359 | |             .optional()?;
+    | |________________________^ expected `Option<(u64, String)>`, found `Option<(_, Result<String, Error>)>`
+    |
+    = note: `?` operator cannot convert from `std::option::Option<(_, std::result::Result<std::string::String, rusqlite::Error>)>` to `std::option::Option<(u64, std::string::String)>`
+    = note: expected enum `std::option::Option<(u64, std::string::String)>`
+               found enum `std::option::Option<(_, std::result::Result<std::string::String, rusqlite::Error>)>`
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `codeswitch-storage` (lib) due to 1 previous error
+   Compiling codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error: could not compile `codeswitch-storage` (lib test) due to 1 previous error

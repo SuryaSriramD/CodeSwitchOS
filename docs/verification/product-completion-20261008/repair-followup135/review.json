@@ -1,0 +1,87 @@
+{
+  "base": "d5e95879",
+  "native135": {
+    "sourceStable": true,
+    "format": "passed",
+    "clippy": "failed",
+    "laterScopesNotRun": 5
+  },
+  "repairs": [
+    "Propagate existing bounded SQL string read error.",
+    "Import CoordinatorService from its actual service module.",
+    "Drop borrowed simulation-dispatch temporaries before their original owner and Stop in three fixture/performance helpers.",
+    "Box the existing exact simulation snapshot and current owner; no clone, predicate or deadline changes."
+  ],
+  "developmentStrictClippy": {
+    "command": [
+      "node",
+      "scripts/native.mjs",
+      "cargo",
+      "clippy",
+      "--keep-going",
+      "--workspace",
+      "--all-targets",
+      "--offline",
+      "--locked",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "runs": [
+      {
+        "log": "development-clippy1.log",
+        "exitCode": 101,
+        "sha256": "13fd23dca402405563ed6966498818e9c83f6ca5efc182e74347bdb8f56a2440"
+      },
+      {
+        "log": "development-clippy2.log",
+        "exitCode": 101,
+        "sha256": "618b800cf90d93d9c4656d7fd28f0167118377ea877ea048eb895bdfcacb17e8"
+      },
+      {
+        "log": "development-clippy3.log",
+        "exitCode": 101,
+        "sha256": "5de3d81cadcf4103fe1165d9a97ef56f57c05ad351483b3e1b531adf67779fea"
+      },
+      {
+        "log": "development-clippy4.log",
+        "exitCode": 0,
+        "sha256": "6a20a06241a97983b71c3eb839c76d1d5d1991aeab1e8f0b94c548550b9edcc5"
+      }
+    ],
+    "scope": "Development compilation only; full frozen-candidate qualification follows."
+  },
+  "format": "six repaired files pass direct rustfmt --check",
+  "sourceReview": {
+    "storage": "bounded SQL propagation clear",
+    "git": "service import, original borrowed lifetime, exact owner boxing clear"
+  },
+  "files": [
+    {
+      "path": "crates/storage/src/execution_receipts_artifact_checks.rs",
+      "sha256": "5cafefb7fe292492f9b0d57b42bfe8e221242825b89e9ae22085f55905b172f7"
+    },
+    {
+      "path": "crates/orchestrator/src/project_lifecycle_current.rs",
+      "sha256": "8b4b3167c3a94c25767bf9b241ca7b8e80ffb2e6027846a35b036b82c178d85b"
+    },
+    {
+      "path": "crates/orchestrator/src/simulation_commands.rs",
+      "sha256": "6666e95ba96cf567d54d08deea616fcd66a7332238bbc0b79f65c82d143bdcaa"
+    },
+    {
+      "path": "crates/orchestrator/src/simulation_commands_tests.rs",
+      "sha256": "51c6079b2c0d1200ca888f3f77b32cadff69f2ca9438c2a4c4abb39a9b194272"
+    },
+    {
+      "path": "crates/orchestrator/tests/support/simulation_command.rs",
+      "sha256": "a6e92d04e7bcdf611310b8f13c6f8a3e9733dbce70cd99d785b04549d742476e"
+    },
+    {
+      "path": "crates/orchestrator/examples/performance_harness.rs",
+      "sha256": "b018627abcadaff0b2af7e3dc46271ee780cfcdd5ff77b7f14762e4c9c0f9898"
+    }
+  ],
+  "patchSha256": "f477085d70ce3e3dbc2be2a0cc48db4fe60c08f8626167111bf3ffb5f400a647",
+  "fullNative": "pending"
+}

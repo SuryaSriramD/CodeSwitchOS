@@ -159,9 +159,10 @@ pub(crate) fn execute_fixture(
         owner.complete(),
         "original simulation inspection did not complete within 1000 pages"
     );
-    service
+    let result = service
         .simulation_command_dispatch(session, &mut owner, &stopped)?
-        .commit()
+        .commit();
+    result
 }
 
 #[test]
