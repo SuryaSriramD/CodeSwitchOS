@@ -1,0 +1,44 @@
+{
+  "base": "70ca54b364825b63d598716d40fcd63496146728",
+  "baseMismatches": [],
+  "patchSha256": "4aa64bebea3a644add3450941c2871413fca968b3b759d9fc18868f460ac7342",
+  "files": [
+    "apps/desktop/src/Connections.tsx",
+    "apps/desktop/src/ProviderCurrentRefresh.test.tsx",
+    "apps/desktop/src/ProviderCurrentRefresh.tsx",
+    "apps/desktop/src/api.ts",
+    "apps/desktop/src/provider-current-api.ts",
+    "apps/desktop/src/provider-current-owner.ts",
+    "apps/desktop/src-tauri/src/lib.rs",
+    "apps/desktop/src-tauri/src/native_activity.rs",
+    "apps/desktop/src-tauri/src/native_activity_provider_connections.rs",
+    "apps/desktop/src-tauri/src/native_activity_provider_connections_tests.rs",
+    "apps/desktop/src-tauri/src/native_activity_resources.rs",
+    "apps/desktop/src-tauri/src/provider_connections_inspection.rs",
+    "crates/orchestrator/src/connections_current.rs",
+    "crates/orchestrator/src/connections_current_tests.rs",
+    "crates/storage/src/namespace_current.rs",
+    "packages/shared/src/index.ts",
+    "packages/shared/src/provider-current.ts"
+  ],
+  "scope": "Retained read-only Provider current inspection, same-original status/Stop/acknowledgment and bounded UI recovery. No activation, login, probe, grant or outbound refresh.",
+  "reviews": [
+    "Connections native custody/source/UI recovery clear, including queued-Stop replay",
+    "Learning exact completed Provider owner reader clear"
+  ],
+  "validation": {
+    "rustfmt": "passed on all changed Rust files",
+    "typecheck": "passed in isolated UI copy",
+    "ui": "19 passed across ProviderCurrentRefresh.test.tsx and Connections.test.tsx",
+    "native": "not run; root sole Cargo candidate pending",
+    "rootPatchCheck": "git apply --check passed against root 1a6cda84 while read-only/frozen"
+  },
+  "nativeSelectors": [
+    "native_activity::provider_connections::tests::",
+    "connections::current::tests::completed_provider_inspection_cannot_rebind_after_new_native_connection"
+  ],
+  "dependencies": [
+    "Integrated Provider current/activation and NativeQualification exact-owner reader",
+    "runtime_policy_fixture::provider_current_backend from integrated desktop genuine-provider fixture"
+  ]
+}
