@@ -647,3 +647,7 @@ impl Store {
         Ok(result)
     }
 }
+
+#[cfg(unix)]
+#[path = "namespace_provider_connections_metadata.rs"]
+pub(crate) mod metadata;

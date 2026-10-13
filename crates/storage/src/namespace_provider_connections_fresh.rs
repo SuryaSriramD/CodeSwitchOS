@@ -19,7 +19,7 @@ impl FreshProviderConnectionsBootstrap {
         self.original
     }
 }
-fn dormant(c: &Connection, b: &mut Budget) -> Result<()> {
+pub(super) fn dormant(c: &Connection, b: &mut Budget) -> Result<()> {
     const EXPECTED: [(&str, i64); 8] = [
         ("canonical_chat_evidence", 1),
         ("compact_activity_receipts", 1),

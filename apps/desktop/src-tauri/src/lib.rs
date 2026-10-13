@@ -1094,6 +1094,7 @@ fn open_service(
         execution_session,
         application_ownership,
     );
+    let existing_provider_store = provider_creation.is_none();
     unpublished.with_unpublished(|resources| {
         startup.initialize_provider_connections(
             resources.service(),
@@ -1101,6 +1102,9 @@ fn open_service(
             &application_lock,
             provider_creation,
         );
+        if existing_provider_store {
+            startup.initialize_existing_provider_metadata(&resources, &backup_parent);
+        }
         startup.initialize_admission(resources.service(), resources.session());
     });
     let capture_state = unpublished.with_unpublished(|resources| {

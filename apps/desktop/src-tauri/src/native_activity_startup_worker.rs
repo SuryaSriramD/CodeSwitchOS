@@ -15,6 +15,7 @@ use std::{
 struct TaskState {
     handle: Option<JoinHandle<()>>,
     attached: bool,
+    metadata_genesis: Option<u64>,
     joined: Option<bool>,
     joining: bool,
     returned: Option<bool>,
@@ -77,6 +78,7 @@ impl NativeActivity {
             state: Mutex::new(TaskState {
                 handle: None,
                 attached: false,
+                metadata_genesis: None,
                 joined: None,
                 joining: false,
                 returned: None,
@@ -140,7 +142,11 @@ impl HandleSlot {
         let owner = self.task.activity.upgrade().ok_or(UNAVAILABLE)?;
         let mut inner = owner.lock()?;
         self.task.exact(&inner)?;
-        next(&mut inner)?;
+        // The actual first admission -> insertion -> begin sequence is 1,2,3.
+        // Any other native mutation makes this narrow startup opportunity absent.
+        let initial = self.task.generation == 1 && inner.generation == 3;
+        let attached = next(&mut inner)?;
+        state.metadata_genesis = initial.then_some(attached);
         Ok(())
     }
 }
@@ -276,10 +282,11 @@ impl Link {
         let owner = task.activity.upgrade().ok_or(UNAVAILABLE)?;
         let mut inner = owner.lock()?;
         task.exact(&inner)?;
-        if !inner
-            .entries
-            .get(&(Family::Startup, task.original))
-            .is_some_and(|e| e.state == State::Held)
+        if inner.capture.is_some()
+            || !inner
+                .entries
+                .get(&(Family::Startup, task.original))
+                .is_some_and(|e| e.state == State::Held)
             || inner
                 .resources
                 .contains_key(&(Family::Startup, task.original))
@@ -362,3 +369,6 @@ impl StartupObservation {
 #[cfg(test)]
 #[path = "native_activity_startup_worker_tests.rs"]
 mod tests;
+
+#[path = "native_activity_startup_metadata.rs"]
+mod metadata;

@@ -82,16 +82,12 @@ impl UnpublishedStartupBorrow<'_> {
     pub(crate) fn service(&self) -> &CoordinatorService {
         self.service
     }
-    // Reserved for the guard-bound startup backup join. CaptureState restoration
-    // currently needs only service/session; do not fabricate a read to imply use.
-    #[allow(dead_code)]
     pub(crate) fn blobs(&self) -> &BlobStore {
         self.blobs
     }
     pub(crate) fn session(&self) -> &CoreSession {
         self.session
     }
-    #[allow(dead_code)] // Same future original-lock join as blobs(), never a census.
     pub(crate) fn ownership(&self) -> &ApplicationOwnership {
         self.ownership
     }

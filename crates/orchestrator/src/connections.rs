@@ -23,6 +23,9 @@ pub use history::{ConnectionHistoryPage, ConnectionHistoryRequest};
 #[path = "connections_current.rs"]
 pub(crate) mod current;
 pub use current::{ProviderConnectionInitialization, ProviderConnectionInspection};
+#[cfg(unix)]
+#[path = "connections_metadata_upgrade.rs"]
+mod metadata_upgrade;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

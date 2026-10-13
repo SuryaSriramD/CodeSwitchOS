@@ -87,6 +87,73 @@ pub(crate) fn authenticate(
     charge(0)?;
     Ok(chain)
 }
+/// Read the bounded protected original order for the closed provider metadata
+/// adapter. This is historical identity only; its caller authenticates each
+/// fixed recipe and then calls `authenticate` for reverse physical closure.
+pub(crate) fn metadata_originals(
+    c: &Connection,
+    key: &[u8; 32],
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<Vec<(String, String)>> {
+    let cut = capture(c, key, charge)?;
+    if cut.anchor_kind != ExecutionContinuityAnchorKind::FreshStore || cut.terminal.sequence > 8 {
+        return Err(Error::RequestClaimArchiveUnavailable);
+    }
+    let mut cursor = cut.initial();
+    let mut originals = Vec::with_capacity(8);
+    charge(8 * 1024)?;
+    while !cut.complete(&cursor)? {
+        let (next, _) = read_page(c, key, &cut, &cursor, 1, charge)?;
+        let q = command_at(c, next.sequence(), charge)?;
+        let (receipt, _) = receipt_charged(c, key, &q, charge)?;
+        originals.push((receipt.original.primary_key, receipt.original.command_id));
+        cursor = next;
+    }
+    Ok(originals)
+}
+pub(crate) fn metadata_original(
+    c: &Connection,
+    primary: &str,
+    command: &str,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<CommandEvidence> {
+    charge(512)?;
+    let (body, result): (usize, String) = c.query_row(
+        "SELECT length(CAST(projection_json AS BLOB)),result_json FROM commands WHERE command_id=?1",
+        [command], |r| Ok((r.get(0)?, bounded(r,1,1024)?)),
+    )?;
+    if body > 64 * 1024 {
+        return Err(Error::InvalidInput);
+    }
+    charge(body + result.len())?;
+    let result: CommitResult = serde_json::from_str(&result)?;
+    match (result.first_sequence, result.last_sequence) {
+        (None, None) => {}
+        (Some(first), Some(last)) if first == last && first > 0 => {
+            let bytes: usize = c.query_row(
+                "SELECT length(CAST(payload_json AS BLOB)) FROM events WHERE sequence=?1",
+                [first],
+                |r| r.get(0),
+            )?;
+            if bytes > 64 * 1024 {
+                return Err(Error::InvalidInput);
+            }
+            charge(bytes + 1024)?;
+        }
+        _ => return Err(Error::IntegrityFailed),
+    }
+    original_preflight(c, command, charge)?;
+    let original = original_charged(c, command, charge)?.ok_or(Error::IntegrityFailed)?;
+    if original.key != primary {
+        return Err(Error::IntegrityFailed);
+    }
+    charge(original.projection_json.len() + original.result_json.len())?;
+    Ok(CommandEvidence {
+        projection: serde_json::from_str(&original.projection_json)?,
+        result: serde_json::from_str(&original.result_json)?,
+        events: original.events.into_iter().map(|(e, _)| e).collect(),
+    })
+}
 fn inventory_origin(
     c: &Connection,
     kind: InventoryRecordKind,

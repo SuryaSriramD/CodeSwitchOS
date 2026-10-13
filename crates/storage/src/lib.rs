@@ -32,6 +32,8 @@ pub use namespace_initialization::memory::{
 };
 #[cfg(unix)]
 pub use namespace_initialization::provider_connections::fresh::FreshProviderConnectionsBootstrap;
+#[cfg(unix)]
+pub use namespace_initialization::provider_connections::metadata::ProviderMetadataBackupCut;
 pub use namespace_initialization::{
     NativeNamespaceCensus, NativeNamespaceProgress, NativeNamespaceReceipt,
     NativeNamespaceSelection,

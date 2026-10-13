@@ -169,3 +169,6 @@ thread_local! {static LOSE_REPLY:std::cell::Cell<bool>=const{std::cell::Cell::ne
 #[cfg(test)]
 #[path = "provider_connections_startup_tests.rs"]
 mod tests;
+
+#[path = "provider_connections_upgrade.rs"]
+mod upgrade;
