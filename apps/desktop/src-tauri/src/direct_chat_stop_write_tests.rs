@@ -7,7 +7,7 @@ use std::cell::RefCell;
 #[test]
 fn codex_stop_after_reply_retrieval_sends_no_positive_answer() {
     for mode in ["approval", "question"] {
-        let fixture = Fixture::new(mode);
+        let fixture = Fixture::with_provider_current(mode);
         let stop = AtomicBool::new(false);
         let queued = RefCell::new(Vec::new());
         let mut written = 0;
@@ -63,7 +63,7 @@ fn codex_stop_after_reply_retrieval_sends_no_positive_answer() {
 
 #[test]
 fn codex_stop_after_context_retrieval_sends_no_steering_frame() {
-    let fixture = Fixture::new("boundary");
+    let fixture = Fixture::with_provider_current("boundary");
     fs::write(fixture.root.join("release-boundary"), b"fixture ready").unwrap();
     let stop = AtomicBool::new(false);
     let mut retrieved = 0;

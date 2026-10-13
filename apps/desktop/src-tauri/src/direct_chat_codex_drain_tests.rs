@@ -1,7 +1,7 @@
 use super::*;
 
 fn observe_fixture(mode: &str) -> (Fixture, provider::Outcome, Vec<provider::Effect>, usize) {
-    let fixture = Fixture::held(mode);
+    let fixture = Fixture::held_with_provider_current(mode);
     let mut effects = Vec::new();
     let mut tool_calls = 0;
     let outcome = provider::run_codex_with_settings(
@@ -282,7 +282,7 @@ fn codex_final_drain_errors_and_synthetic_status_keep_original_writer_fenced() {
 
 #[test]
 fn codex_final_drain_retention_failure_cannot_publish_normalized_evidence() {
-    let fixture = Fixture::held("tail-large");
+    let fixture = Fixture::held_with_provider_current("tail-large");
     let mut normalized = false;
     let outcome = provider::run_codex_with_settings(
         &fixture.service.tools,
@@ -322,7 +322,7 @@ fn codex_final_drain_retention_failure_cannot_publish_normalized_evidence() {
 #[test]
 fn codex_stop_window_never_dispatches_a_queued_helper_request() {
     for mode in ["hold-tool-on-stop", "hold-tool-with-ack"] {
-        let fixture = Fixture::held(mode);
+        let fixture = Fixture::held_with_provider_current(mode);
         let stop = AtomicBool::new(false);
         let mut effects = Vec::new();
         let mut tool_calls = 0;
