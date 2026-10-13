@@ -1214,6 +1214,17 @@ fn complete_job_producer_native_confirmation_path_writes_exactly_one_synthetic_t
         )
         .unwrap()
         .unwrap();
+        for stage in ["intent", "ready"] {
+            assert_original_project_owned(
+                &f.service.store,
+                &format!(
+                    "native.worker.setup.v1:{}:{}",
+                    setup.run_id, setup.action_id
+                ),
+                &format!("native-worker-setup-{stage}.{}", setup.dispatch_id),
+                setup.project_id,
+            );
+        }
         let admission = AdmissionService::new(&f.service.store).snapshot().unwrap();
         let attempt = &admission.attempts[&prepared.view().dispatch_id];
         assert_eq!(
@@ -1903,4 +1914,84 @@ fn assert_worker_request_owned(store: &Store, job: Uuid, command: &str, project:
     assert_eq!(proof.original().projection, original.projection);
     assert_eq!(proof.original().result, original.result);
     assert_eq!(proof.original().ownership, original.ownership);
+}
+
+#[test]
+fn legacy_native_worker_setup_receipts_remain_history_without_inventory_adoption() {
+    use crate::native_worker::{WorkerSetupRecord, WorkerSetupStage};
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(dir.path().join("legacy-setup.db"), &[71; 32]).unwrap();
+    let mut record = WorkerSetupRecord {
+        revision: 1,
+        project_id: Uuid::new_v4(),
+        core_instance: Uuid::new_v4(),
+        core_generation: 1,
+        run_id: Uuid::new_v4(),
+        action_id: Uuid::new_v4(),
+        dispatch_id: Uuid::new_v4(),
+        request_digest: "a".repeat(64),
+        launch_digest: "b".repeat(64),
+        stage: WorkerSetupStage::Intent,
+        frame_digest: None,
+        native_session_id: None,
+    };
+    let key = format!(
+        "native.worker.setup.v1:{}:{}",
+        record.run_id, record.action_id
+    );
+    for (revision, stage, event) in [
+        (1, "intent", "nativeWorkerSetupPrepared"),
+        (2, "ready", "nativeWorkerFramePrepared"),
+    ] {
+        if revision == 2 {
+            record.revision = 2;
+            record.stage = WorkerSetupStage::Ready;
+            record.frame_digest = Some("c".repeat(64));
+            record.native_session_id = Some("historical-session".into());
+        }
+        store
+            .commit_guarded(
+                &key,
+                revision - 1,
+                &format!("native-worker-setup-{stage}.{}", record.dispatch_id),
+                &value(&record).unwrap(),
+                &[codeswitch_storage::NewEvent::new(
+                    record.project_id.to_string(),
+                    event,
+                    value(&record).unwrap(),
+                )],
+                &[],
+            )
+            .unwrap();
+    }
+    let before: Vec<_> = ["intent", "ready"]
+        .into_iter()
+        .map(|stage| {
+            store
+                .load_command_evidence(
+                    &key,
+                    &format!("native-worker-setup-{stage}.{}", record.dispatch_id),
+                )
+                .unwrap()
+                .unwrap()
+        })
+        .collect();
+    let observed = crate::native_worker::setup_snapshot(&store, record.run_id, record.action_id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(value(&observed).unwrap(), value(&record).unwrap());
+    for (stage, original) in ["intent", "ready"].into_iter().zip(before) {
+        let command = format!("native-worker-setup-{stage}.{}", record.dispatch_id);
+        assert_eq!(
+            store
+                .load_command_evidence(&key, &command)
+                .unwrap()
+                .unwrap(),
+            original
+        );
+        assert!(matches!(
+            store.authenticated_command_projection(&key, &command),
+            Err(codeswitch_storage::Error::IntegrityFailed)
+        ));
+    }
 }

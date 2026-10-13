@@ -23,7 +23,10 @@ use crate::{
     },
     Actor, Error, Result,
 };
-use codeswitch_storage::{BlobStore, NewEvent, ProjectionGuard, ProjectionUpdate};
+use codeswitch_storage::{
+    BlobStore, CommitInventory, InventoryAttribution, InventoryOwnership, InventoryResource,
+    InventoryResourceKind, NewEvent, ProjectionGuard, ProjectionUpdate,
+};
 use codeswitch_workspace::{VolumeOperationOptions, VolumeReconciliation, VolumeStatus};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -374,8 +377,9 @@ impl AssignmentWorkspaceJobs<'_> {
         let guards = crate::worker_repository_input::unique_guards(guards)?;
         let record_value = value(&record)?;
         let events = [event(&record, "workspacePreparationCreated")];
+        let inventory = creation_inventory(&record, &index, &updates)?;
         let result = match dispatch {
-            Some(gate) => self.coordinator.store.commit_with_updates_with_dispatch(
+            Some(gate) => self.coordinator.store.commit_with_inventory_with_dispatch(
                 gate,
                 &key(job_id),
                 0,
@@ -384,8 +388,9 @@ impl AssignmentWorkspaceJobs<'_> {
                 &events,
                 &updates,
                 &guards,
+                &inventory,
             ),
-            None => self.coordinator.store.commit_with_updates(
+            None => self.coordinator.store.commit_with_inventory(
                 &key(job_id),
                 0,
                 &request.command_id,
@@ -393,6 +398,7 @@ impl AssignmentWorkspaceJobs<'_> {
                 &events,
                 &updates,
                 &guards,
+                &inventory,
             ),
         };
         #[cfg(test)]
@@ -967,13 +973,16 @@ impl AssignmentWorkspaceJobs<'_> {
         next_record.view.revision = next(expected)?;
         let command = format!("workspace-job-{}-{suffix}", record.view.job_id);
         let expected_value = value(&next_record)?;
-        let result = self.coordinator.store.commit_guarded(
+        let inventory = job_inventory(&next_record)?;
+        let result = self.coordinator.store.commit_with_inventory(
             &key(record.view.job_id),
             expected,
             &command,
             &expected_value,
             &[event(&next_record, "workspacePreparationAdvanced")],
+            &[],
             guards,
+            &inventory,
         );
         if let Err(error) = result {
             let receipt = self
@@ -1170,6 +1179,122 @@ impl AssignmentWorkspaceJobs<'_> {
             Ok(())
         }
     }
+}
+
+// Logical native-record references retain lineage but do not assert physical
+// blob ownership or turn the global job catalogue into project-owned content.
+fn native_reference(identity: String) -> InventoryResource {
+    InventoryResource {
+        kind: InventoryResourceKind::ManagedResource,
+        identity,
+        bytes: None,
+    }
+}
+fn job_inventory(record: &JobRecord) -> Result<CommitInventory> {
+    let view = &record.view;
+    if view.project_id.is_nil()
+        || view.workspace_id.is_nil()
+        || view.volume_id.is_nil()
+        || view.capture_id.is_nil()
+        || view.project_id != view.request.selection.expected_project_id
+    {
+        return Err(integrity());
+    }
+    let mut resources = vec![
+        native_reference(format!(
+            "workspace.managed.repository.v1:{}",
+            view.workspace_id
+        )),
+        native_reference(format!("workspace.storage.volume.v1:{}", view.volume_id)),
+        native_reference(format!("workspace.capture.v1.{}", view.capture_id)),
+    ];
+    if let Some(input) = &record.dependency {
+        if input.artifact_source.workspace_id.is_nil()
+            || input.artifact_source.baseline.capture_id.is_nil()
+        {
+            return Err(integrity());
+        }
+        for identity in [
+            format!(
+                "workspace.managed.repository.v1:{}",
+                input.artifact_source.workspace_id
+            ),
+            format!(
+                "workspace.capture.v1.{}",
+                input.artifact_source.baseline.capture_id
+            ),
+        ] {
+            if !resources.iter().any(|r| r.identity == identity) {
+                resources.push(native_reference(identity));
+            }
+        }
+    }
+    let mut inventory = CommitInventory::project(&view.project_id.to_string(), 1);
+    inventory.primary.resources = resources.clone();
+    inventory.command.resources = resources.clone();
+    inventory.events[0].resources = resources;
+    Ok(inventory)
+}
+fn creation_inventory(
+    record: &JobRecord,
+    index: &JobIndex,
+    updates: &[ProjectionUpdate],
+) -> Result<CommitInventory> {
+    if index.jobs.len() > MAX_JOBS {
+        return Err(integrity());
+    }
+    let mut inventory = job_inventory(record)?;
+    for update in updates {
+        let attribution = if update.key == INDEX {
+            InventoryAttribution {
+                ownership: InventoryOwnership {
+                    application: true,
+                    projects: vec![],
+                },
+                resources: index
+                    .jobs
+                    .iter()
+                    .map(|id| native_reference(key(*id)))
+                    .collect(),
+            }
+        } else if update.key == input_key(record.view.workspace_id) {
+            let input = record.dependency.as_ref().ok_or_else(integrity)?;
+            let mut attribution = InventoryAttribution::project(record.view.project_id.to_string());
+            for identity in [
+                format!(
+                    "workspace.managed.repository.v1:{}",
+                    record.view.workspace_id
+                ),
+                format!(
+                    "workspace.managed.repository.v1:{}",
+                    input.artifact_source.workspace_id
+                ),
+                format!(
+                    "workspace.capture.v1.{}",
+                    input.artifact_source.baseline.capture_id
+                ),
+            ] {
+                if !attribution.resources.iter().any(|r| r.identity == identity) {
+                    attribution.resources.push(native_reference(identity));
+                }
+            }
+            attribution
+        } else if update.key
+            == team_baseline_key(record.view.team_id, &record.view.request.approved_plan_hash)
+        {
+            InventoryAttribution {
+                ownership: InventoryOwnership::project(record.view.project_id.to_string()),
+                resources: vec![native_reference(format!(
+                    "workspace.capture.v1.{}",
+                    record.view.capture_id
+                ))],
+            }
+        } else {
+            return Err(integrity());
+        };
+        inventory.companions.insert(update.key.clone(), attribution);
+    }
+    Ok(inventory)
 }
 
 struct JobEffectGuard<'a, 'service> {

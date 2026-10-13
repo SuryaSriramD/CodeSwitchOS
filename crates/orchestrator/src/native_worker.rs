@@ -23,7 +23,7 @@ use codeswitch_runner::{
     RunnerBinding, RunnerClient, RunnerCommand, RunnerLaunch, RunnerPolicy, RunnerScope,
     PROTOCOL_VERSION,
 };
-use codeswitch_storage::{NewEvent, Store};
+use codeswitch_storage::{CommitInventory, NewEvent, Store};
 use codeswitch_workspace::VolumeOperationOptions;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -376,7 +376,7 @@ impl<'store, 'workspace, 'session> PreparedNativeWorkerTurn<'store, 'workspace, 
                 return Err(denied("This action already has a native setup owner; reconcile instead of relaunching"));
             }
             let committed = store
-                .commit_guarded_with_dispatch(
+                .commit_with_inventory_with_dispatch(
                     &guard,
                     &setup_key(run_id, action_id),
                     0,
@@ -388,6 +388,8 @@ impl<'store, 'workspace, 'session> PreparedNativeWorkerTurn<'store, 'workspace, 
                         serde_json::to_value(&record).map_err(persistence)?,
                     )],
                     &[],
+                    &[],
+                    &CommitInventory::project(&record.project_id.to_string(), 1),
                 )
                 .map_err(persistence)?;
             if committed.duplicate {
@@ -484,7 +486,7 @@ impl<'store, 'workspace, 'session> PreparedNativeWorkerTurn<'store, 'workspace, 
                 admission.prepared_control_guard(session, &request, transport.launch_spec())?;
             check_stop(&cancellation)?;
             store
-                .commit_guarded_with_dispatch(
+                .commit_with_inventory_with_dispatch(
                     &guard,
                     &setup_key(run_id, action_id),
                     1,
@@ -496,6 +498,8 @@ impl<'store, 'workspace, 'session> PreparedNativeWorkerTurn<'store, 'workspace, 
                         serde_json::to_value(&record).map_err(persistence)?,
                     )],
                     &[],
+                    &[],
+                    &CommitInventory::project(&record.project_id.to_string(), 1),
                 )
                 .map_err(persistence)?;
         }

@@ -1,0 +1,7 @@
+{
+  "status": "failed",
+  "source": "ee1a8d4a",
+  "finding": "New legacy context fixture uses hex::encode without an orchestrator hex dependency.",
+  "repair": "Use existing SHA-256 lower-hex formatting; identical digest bytes and inputs, no dependency or predicate change.",
+  "fullWorkspaceTests": "not-run"
+}

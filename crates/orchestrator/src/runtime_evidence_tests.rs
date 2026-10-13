@@ -348,3 +348,166 @@ fn host_prerequisites_follow_original_inspection_receipt_without_enabling_execut
         .refusal_message()
         .contains("No message was prepared or submitted"));
 }
+
+#[test]
+fn actual_inspection_originals_and_catalogue_companions_are_application_owned() {
+    let (_dir, store, session) = fixture();
+    let service = RuntimeEvidenceService::new(&store);
+    let req = request();
+    let completion = ticket(&service, &session, &req)
+        .finish(Some(report()))
+        .unwrap();
+    let first = service.commit(&session, &completion).unwrap();
+    let owner = InventoryOwnership {
+        application: true,
+        projects: vec![],
+    };
+    for revision in [1, 2] {
+        let original = command(req.command_id, revision);
+        let proof = store
+            .authenticated_command_projection(&key(req.command_id), &original)
+            .unwrap()
+            .unwrap();
+        assert_eq!(proof.ownership, owner);
+        assert_eq!(proof.result.revision, revision);
+        let evidence = store
+            .load_command_evidence(&key(req.command_id), &original)
+            .unwrap()
+            .unwrap();
+        assert_eq!(evidence.events.len(), 1);
+        assert_eq!(
+            store.event_ownership(evidence.events[0].sequence).unwrap(),
+            Some(owner.clone())
+        );
+    }
+    let gate = store.dispatch_guard().unwrap();
+    for companion in [HEAD.to_owned(), slot(first.sequence)] {
+        let proof = store
+            .authenticated_projection_from_original_primary(
+                &gate,
+                &key(req.command_id),
+                &command(req.command_id, 1),
+                &companion,
+            )
+            .unwrap();
+        assert_eq!(proof.ownership(), &owner);
+        let original = store
+            .authenticated_command_projection(&key(req.command_id), &command(req.command_id, 1))
+            .unwrap()
+            .unwrap();
+        assert_eq!(proof.original().projection, original.projection);
+        assert_eq!(proof.original().result, original.result);
+        assert_eq!(proof.original().ownership, original.ownership);
+    }
+    drop(gate);
+    let before = store
+        .load_command_evidence(&key(req.command_id), &command(req.command_id, 2))
+        .unwrap();
+    assert_eq!(
+        value(&service.commit(&session, &completion).unwrap()).unwrap(),
+        value(&first).unwrap()
+    );
+    assert_eq!(
+        store
+            .load_command_evidence(&key(req.command_id), &command(req.command_id, 2))
+            .unwrap(),
+        before
+    );
+}
+
+#[test]
+fn legacy_inspection_originals_remain_unowned_during_exact_result_recovery() {
+    let (_dir, store, session) = fixture();
+    let service = RuntimeEvidenceService::new(&store);
+    let req = request();
+    let record = RuntimeInspectionRecord {
+        command_id: req.command_id,
+        sequence: 1,
+        revision: 1,
+        core_instance: session.instance(),
+        core_generation: session.generation(),
+        started_at: chrono::Utc::now().to_rfc3339(),
+        completed_at: None,
+        state: InspectionState::Pending,
+        report: None,
+        issue: None,
+        sources: vec![],
+        execution_eligible: false,
+    };
+    let index = value(&Head {
+        sequence: 1,
+        command_id: req.command_id,
+    })
+    .unwrap();
+    store
+        .commit_with_updates(
+            &key(req.command_id),
+            0,
+            &command(req.command_id, 1),
+            &value(&record).unwrap(),
+            &[event(&record).unwrap()],
+            &[
+                ProjectionUpdate {
+                    key: HEAD.into(),
+                    expected_revision: 0,
+                    value: index.clone(),
+                },
+                ProjectionUpdate {
+                    key: slot(1),
+                    expected_revision: 0,
+                    value: index,
+                },
+            ],
+            &[service.current(&session).unwrap()],
+        )
+        .unwrap();
+    let completion = InspectionTicket { record }.finish(Some(report())).unwrap();
+    store
+        .commit_guarded(
+            &key(req.command_id),
+            1,
+            &command(req.command_id, 2),
+            &value(&completion.record).unwrap(),
+            &[event(&completion.record).unwrap()],
+            &[service.current(&session).unwrap()],
+        )
+        .unwrap();
+    let originals: Vec<_> = [1, 2]
+        .into_iter()
+        .map(|revision| {
+            store
+                .load_command_evidence(&key(req.command_id), &command(req.command_id, revision))
+                .unwrap()
+                .unwrap()
+        })
+        .collect();
+    assert!(matches!(
+        service.prepare(&session, &req).unwrap(),
+        InspectionPreparation::Existing(_)
+    ));
+    let recovered = service.commit(&session, &completion).unwrap();
+    assert_eq!(recovered.state, InspectionState::Completed);
+    assert!(!recovered.execution_eligible);
+    assert_eq!(recovered.sources.len(), 2);
+    for (revision, original) in [1, 2].into_iter().zip(originals) {
+        assert_eq!(
+            store
+                .load_command_evidence(&key(req.command_id), &command(req.command_id, revision))
+                .unwrap()
+                .unwrap(),
+            original
+        );
+        assert!(matches!(
+            store.authenticated_command_projection(
+                &key(req.command_id),
+                &command(req.command_id, revision)
+            ),
+            Err(codeswitch_storage::Error::IntegrityFailed)
+        ));
+    }
+    assert!(matches!(
+        store.projection_revision_with_ownership(HEAD),
+        Err(codeswitch_storage::Error::IntegrityFailed)
+    ));
+    assert_eq!(service.head().unwrap(), 1);
+}

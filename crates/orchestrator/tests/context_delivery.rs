@@ -1297,15 +1297,18 @@ fn legacy_context_retry_preserves_original_guarded_receipt_without_inventory_ret
     let fixture = Fixture::new();
     let request = fixture.queue_command(AcknowledgmentCapability::Unavailable);
     let package = compile(fixture.input(), &options()).unwrap();
-    let digest = hex::encode(Sha256::digest(
-        serde_json::to_vec(&(
-            fixture.session.instance(),
-            fixture.session.generation(),
-            &request,
-            &package,
-        ))
-        .unwrap(),
-    ));
+    let digest = format!(
+        "{:x}",
+        Sha256::digest(
+            serde_json::to_vec(&(
+                fixture.session.instance(),
+                fixture.session.generation(),
+                &request,
+                &package,
+            ))
+            .unwrap(),
+        )
+    );
     let record = ContextDeliveryRecord {
         revision: 1,
         binding: StartupContextBinding {

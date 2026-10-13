@@ -12,7 +12,10 @@ use codeswitch_providers::{
     },
     ConnectionObservation, ProviderKind,
 };
-use codeswitch_storage::{NewEvent, ProjectionGuard, ProjectionUpdate, Store};
+use codeswitch_storage::{
+    CommitInventory, InventoryAttribution, InventoryOwnership, NewEvent, ProjectionGuard,
+    ProjectionUpdate, Store,
+};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::path::PathBuf;
@@ -193,7 +196,7 @@ impl<'a> RuntimeEvidenceService<'a> {
         })?;
         let result = self
             .store
-            .commit_with_updates_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 &gate,
                 &key(request.command_id),
                 0,
@@ -213,6 +216,7 @@ impl<'a> RuntimeEvidenceService<'a> {
                     },
                 ],
                 &[guard],
+                &inspection_inventory(&record),
             )
             .map_err(persistence)?;
         if result.duplicate {
@@ -253,14 +257,16 @@ impl<'a> RuntimeEvidenceService<'a> {
             return Err(invalid());
         }
         self.store
-            .commit_guarded_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 &gate,
                 &key(record.command_id),
                 1,
                 &command(record.command_id, 2),
                 &value(record)?,
                 &[event(record)?],
+                &[],
                 &[guard],
+                &inspection_inventory(record),
             )
             .map_err(persistence)?;
         Ok(view(
@@ -475,6 +481,32 @@ fn validate_record(r: &RuntimeInspectionRecord) -> Result<()> {
         }
     }
     Ok(())
+}
+// Installation observations are shared application metadata. Runtime paths in
+// the inline report are observations, not ownership of the executable or disk.
+fn inspection_inventory(record: &RuntimeInspectionRecord) -> CommitInventory {
+    let attribution = InventoryAttribution {
+        ownership: InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        resources: vec![],
+    };
+    let mut inventory = CommitInventory {
+        primary: attribution.clone(),
+        command: attribution.clone(),
+        events: vec![attribution.clone()],
+        companions: Default::default(),
+    };
+    if record.revision == 1 {
+        inventory
+            .companions
+            .insert(HEAD.into(), attribution.clone());
+        inventory
+            .companions
+            .insert(slot(record.sequence), attribution);
+    }
+    inventory
 }
 fn event(record: &RuntimeInspectionRecord) -> Result<NewEvent> {
     Ok(NewEvent::new(

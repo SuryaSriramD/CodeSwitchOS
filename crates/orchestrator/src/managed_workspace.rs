@@ -2,7 +2,10 @@
 //! Readiness records are observations, never writer leases or permission to run a provider.
 
 use crate::{service::CoordinatorService, workspace_storage::*, Actor, Error, Result};
-use codeswitch_storage::{NewEvent, ProjectionGuard, Store};
+use codeswitch_storage::{
+    CommitInventory, InventoryAttribution, InventoryOwnership, InventoryResource,
+    InventoryResourceKind, NewEvent, ProjectionGuard, Store,
+};
 use codeswitch_workspace::{
     materialize, reopen_baseline, ManagedRepository, MountedVolume, Snapshot,
     VolumeOperationOptions, WorkspaceVolume,
@@ -1299,6 +1302,7 @@ struct Record<T> {
 trait Revision {
     fn revision(&self) -> u64;
     fn set_revision(&mut self, revision: u64);
+    fn attribution(&self) -> Result<InventoryAttribution>;
 }
 impl Revision for MountSnapshot {
     fn revision(&self) -> u64 {
@@ -1307,6 +1311,9 @@ impl Revision for MountSnapshot {
     fn set_revision(&mut self, revision: u64) {
         self.revision = revision;
     }
+    fn attribution(&self) -> Result<InventoryAttribution> {
+        volume_attribution(self.volume_id)
+    }
 }
 impl Revision for ManagedWorkspaceSnapshot {
     fn revision(&self) -> u64 {
@@ -1314,6 +1321,53 @@ impl Revision for ManagedWorkspaceSnapshot {
     }
     fn set_revision(&mut self, revision: u64) {
         self.revision = revision;
+    }
+    fn attribution(&self) -> Result<InventoryAttribution> {
+        let project = Uuid::parse_str(&self.binding.project_id).map_err(persistence)?;
+        if project.is_nil()
+            || project.to_string() != self.binding.project_id
+            || self.binding.workspace_id.is_nil()
+        {
+            return Err(Error::InvalidInput(
+                "Managed workspace ownership is invalid".into(),
+            ));
+        }
+        let mut attribution = volume_attribution(self.volume_id)?;
+        attribution.ownership = InventoryOwnership::project(project.to_string());
+        attribution.resources.push(InventoryResource {
+            kind: InventoryResourceKind::ManagedResource,
+            identity: repository_key(self.binding.workspace_id),
+            bytes: None,
+        });
+        Ok(attribution)
+    }
+}
+// These are logical native-record links, not physical reachability or deletion
+// evidence. Mounts and volumes are shared application custody.
+fn volume_attribution(volume: Uuid) -> Result<InventoryAttribution> {
+    if volume.is_nil() {
+        return Err(Error::InvalidInput(
+            "Managed volume ownership is invalid".into(),
+        ));
+    }
+    Ok(InventoryAttribution {
+        ownership: InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        resources: vec![InventoryResource {
+            kind: InventoryResourceKind::ManagedResource,
+            identity: format!("workspace.storage.volume.v1:{volume}"),
+            bytes: None,
+        }],
+    })
+}
+fn record_inventory(attribution: InventoryAttribution) -> CommitInventory {
+    CommitInventory {
+        primary: attribution.clone(),
+        command: attribution.clone(),
+        events: vec![attribution],
+        companions: Default::default(),
     }
 }
 fn load<T: serde::de::DeserializeOwned + Revision>(
@@ -1359,6 +1413,7 @@ fn commit<T: Serialize + Revision>(
     state: &mut Record<T>,
     guards: &[ProjectionGuard],
 ) -> Result<()> {
+    let inventory = record_inventory(state.snapshot.attribution()?);
     let expected = state.snapshot.revision();
     state.snapshot.set_revision(
         expected
@@ -1371,7 +1426,16 @@ fn commit<T: Serialize + Revision>(
         kind,
         serde_json::json!({"workspaceRecord":key,"revision":state.snapshot.revision(),"executionEligible":false}),
     );
-    if let Err(error) = store.commit_guarded(key, expected, command_id, &value, &[event], guards) {
+    if let Err(error) = store.commit_with_inventory(
+        key,
+        expected,
+        command_id,
+        &value,
+        &[event],
+        &[],
+        guards,
+        &inventory,
+    ) {
         state.snapshot.set_revision(expected);
         return Err(match error {
             codeswitch_storage::Error::RevisionConflict { expected, actual } => {

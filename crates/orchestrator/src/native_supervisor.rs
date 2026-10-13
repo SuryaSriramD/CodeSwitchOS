@@ -23,7 +23,7 @@ use codeswitch_providers::session::{
     CodexSession, OutboundFrame, OutboundOperation, SessionEvent, TurnIntent,
 };
 use codeswitch_runner::{RunnerBinding, RunnerClient, RunnerLaunch, RunnerScope, PROTOCOL_VERSION};
-use codeswitch_storage::{DispatchGuard, NewEvent};
+use codeswitch_storage::{CommitInventory, DispatchGuard, NewEvent};
 use serde_json::{json, Value};
 use std::{
     collections::VecDeque,
@@ -124,24 +124,14 @@ impl<'store, 'core> PreparedNativeSupervisorTurn<'store, 'core> {
             let guard = admission.prepared_control_guard(session, &request, &launch)?;
             check_stop(&stop)?;
             let intent = json!({"requestId":prepared.record.view.request_id,"coreInstance":session.instance(),"coreGeneration":session.generation(),"launchDigest":supervisor_request::digest(&launch)?,"stage":"setupIntent","spawnObserved":false});
-            let receipt = store
-                .commit_guarded_with_dispatch(
-                    &guard,
-                    &format!(
-                        "supervisor.native.setup.v1.{}",
-                        prepared.record.view.request_id
-                    ),
-                    0,
-                    &child(prepared.record.view.request_id, "setup"),
-                    &intent,
-                    &[NewEvent::new(
-                        prepared.record.view.project_id.to_string(),
-                        "supervisorSetupIntent",
-                        intent.clone(),
-                    )],
-                    &[],
-                )
-                .map_err(persist)?;
+            let receipt = persist_setup_intent(
+                store,
+                &guard,
+                prepared.record.view.project_id,
+                prepared.record.view.request_id,
+                &intent,
+            )
+            .map_err(persist)?;
             if receipt.duplicate {
                 return Err(denied(
                     "Saved setup cannot recreate its original native owner",
@@ -721,16 +711,12 @@ impl<'store, 'core> PreparedNativeSupervisorTurn<'store, 'core> {
             "supervisor.native.evidence.v1.{}",
             self.record.view.request_id
         );
-        let result = self.admission.store().commit(
-            &key,
+        let result = persist_observation(
+            self.admission.store(),
+            self.record.view.project_id,
+            self.record.view.request_id,
             self.ordinal,
-            &command,
             note,
-            &[NewEvent::new(
-                self.record.view.project_id.to_string(),
-                "supervisorNativeObserved",
-                note.clone(),
-            )],
         );
         if let Err(error) = result {
             if self
@@ -989,6 +975,53 @@ fn runner_summary(
         }
         Err(error) => json!({"kind":"runnerFault","category":error.to_string()}),
     }
+}
+// Fixed metadata publishers only. Neither original receipt reconstructs the
+// native supervisor, dispatches input, or settles its retained effects.
+fn persist_setup_intent(
+    store: &codeswitch_storage::Store,
+    gate: &DispatchGuard<'_>,
+    project: Uuid,
+    request: Uuid,
+    intent: &Value,
+) -> codeswitch_storage::Result<codeswitch_storage::CommitResult> {
+    store.commit_with_inventory_with_dispatch(
+        gate,
+        &format!("supervisor.native.setup.v1.{request}"),
+        0,
+        &child(request, "setup"),
+        intent,
+        &[NewEvent::new(
+            project.to_string(),
+            "supervisorSetupIntent",
+            intent.clone(),
+        )],
+        &[],
+        &[],
+        &CommitInventory::project(&project.to_string(), 1),
+    )
+}
+fn persist_observation(
+    store: &codeswitch_storage::Store,
+    project: Uuid,
+    request: Uuid,
+    ordinal: u64,
+    note: &Value,
+) -> codeswitch_storage::Result<codeswitch_storage::CommitResult> {
+    store.commit_with_inventory(
+        &format!("supervisor.native.evidence.v1.{request}"),
+        ordinal,
+        &child(request, &format!("observation{}", ordinal + 1)),
+        note,
+        &[NewEvent::new(
+            project.to_string(),
+            "supervisorNativeObserved",
+            note.clone(),
+        )],
+        &[],
+        &[],
+        &CommitInventory::project(&project.to_string(), 1),
+    )
 }
 fn transport_error(_: TransportError) -> Error {
     denied("Supervisor native transport is unavailable")

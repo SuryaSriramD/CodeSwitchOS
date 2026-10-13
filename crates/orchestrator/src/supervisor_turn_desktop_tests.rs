@@ -135,3 +135,59 @@ fn unresolved_registry_entries_are_not_evicted() {
         .is_err());
     assert_eq!(registry.views().unwrap().len(), 64);
 }
+
+#[test]
+fn fixed_review_and_confirmation_originals_keep_exact_project_ownership() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = codeswitch_storage::Store::open(dir.path().join("metadata.db"), &[61; 32]).unwrap();
+    let view = view();
+    let request = view.request.request_id;
+    // These are fixed metadata writers. No registry owner, acknowledgment or
+    // provider submission is constructed by retaining these records.
+    let confirmation_value = serde_json::to_value(confirmation(&view)).unwrap();
+    assert!(!persist_review(&store, &view).unwrap().duplicate);
+    assert!(persist_review(&store, &view).unwrap().duplicate);
+    assert!(
+        !persist_confirmation(
+            &store,
+            request,
+            view.request.project_id,
+            &confirmation_value
+        )
+        .unwrap()
+        .duplicate
+    );
+    assert!(
+        persist_confirmation(
+            &store,
+            request,
+            view.request.project_id,
+            &confirmation_value
+        )
+        .unwrap()
+        .duplicate
+    );
+    let owner =
+        codeswitch_storage::InventoryOwnership::project(view.request.project_id.to_string());
+    for stage in ["review", "confirmation"] {
+        let key = format!("supervisor.native.{stage}.v1.{request}");
+        let command = child(request, stage);
+        let proof = store
+            .authenticated_command_projection(&key, &command)
+            .unwrap()
+            .unwrap();
+        assert_eq!(proof.ownership, owner);
+        let original = store
+            .load_command_evidence(&key, &command)
+            .unwrap()
+            .unwrap();
+        assert_eq!(original.events.len(), 1);
+        assert_eq!(
+            store.event_ownership(original.events[0].sequence).unwrap(),
+            Some(owner.clone())
+        );
+    }
+    assert!(SupervisorTurnRegistry::default()
+        .confirm(confirmation(&view))
+        .is_err());
+}

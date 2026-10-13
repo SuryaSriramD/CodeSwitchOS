@@ -300,6 +300,46 @@ fn live_binding_preserves_volume_lease_metadata_and_borrowed_directory_descripto
     let volume = f.mounted();
     let binding = f.binding();
     let prepared = f.prepare(&volume, &binding);
+    let mount = assert_managed_original(
+        &f.store,
+        &mount_key(f.volume),
+        InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+    );
+    let repository = assert_managed_original(
+        &f.store,
+        &repository_key(binding.workspace_id),
+        InventoryOwnership::project(&binding.project_id),
+    );
+    assert_ne!(mount, repository);
+    let inventory = f
+        .store
+        .project_deletion_inventory(&binding.project_id)
+        .unwrap();
+    for (identity, shared) in [
+        (repository_key(binding.workspace_id), false),
+        (format!("workspace.storage.volume.v1:{}", f.volume), true),
+    ] {
+        let resource = inventory
+            .resources
+            .iter()
+            .find(|r| r.resource.identity == identity)
+            .unwrap();
+        assert_eq!(
+            resource.resource.kind,
+            InventoryResourceKind::ManagedResource
+        );
+        assert_eq!(resource.resource.bytes, None);
+        assert!(resource
+            .referenced_by_projects
+            .contains(&binding.project_id));
+        if shared {
+            assert!(resource.referenced_by_application);
+        }
+        assert!(!resource.physical_state_verified);
+    }
     {
         let execution = prepared.execution_binding(&binding, &options()).unwrap();
         execution.verify(&options()).unwrap();
@@ -988,4 +1028,67 @@ fn source_control_catalog_uses_registered_managed_allocation_and_keeps_original_
         .unwrap();
     assert!(!agent.writable);
     assert_eq!(Path::new(&agent.git.root_path), prepared.root());
+}
+
+fn assert_managed_original(store: &Store, key: &str, owner: InventoryOwnership) -> String {
+    let current = store.authenticated_latest_projection(key).unwrap().unwrap();
+    assert_eq!(current.ownership, owner);
+    let original = store
+        .load_command_evidence(key, &current.command_id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(original.projection, current.projection);
+    assert_eq!(original.events.len(), 1);
+    assert_eq!(
+        store.event_ownership(original.events[0].sequence).unwrap(),
+        Some(owner)
+    );
+    current.command_id
+}
+
+#[test]
+fn legacy_mount_original_is_not_rewritten_or_adopted_by_receipt_read() {
+    let f = Fixture::new();
+    let volume = f.mounted();
+    let legacy = Store::open(f._directory.path().join("legacy.db"), &[13; 32]).unwrap();
+    let command = "legacy-mount-receipt";
+    let mut snapshot = volume.snapshot.clone();
+    snapshot.revision = 1;
+    let state = Record {
+        snapshot,
+        digest: "a".repeat(64),
+        active_command: None,
+    };
+    let key = mount_key(f.volume);
+    legacy.commit_guarded(&key, 0, command, &serde_json::to_value(&state).unwrap(),
+        &[NewEvent::new("application:managed-workspaces", "workspace.mount.observed",
+            serde_json::json!({"workspaceRecord":key,"revision":state.snapshot.revision,"executionEligible":false}))], &[]).unwrap();
+    let before = legacy
+        .load_command_evidence(&key, command)
+        .unwrap()
+        .unwrap();
+    let inventory = legacy
+        .project_deletion_inventory(&Uuid::new_v4().to_string())
+        .unwrap();
+    let receipt = load_receipt::<MountSnapshot>(&legacy, &key, command, &state.digest)
+        .unwrap()
+        .unwrap();
+    assert_eq!(receipt.snapshot, state.snapshot);
+    assert_eq!(
+        legacy
+            .load_command_evidence(&key, command)
+            .unwrap()
+            .unwrap(),
+        before
+    );
+    assert_eq!(
+        legacy
+            .project_deletion_inventory(&inventory.project_id)
+            .unwrap(),
+        inventory
+    );
+    assert!(matches!(
+        legacy.authenticated_command_projection(&key, command),
+        Err(codeswitch_storage::Error::IntegrityFailed)
+    ));
 }

@@ -246,6 +246,36 @@ fn consuming_detach_journals_before_io_preserves_dirty_files_and_returns_read_on
         .unwrap();
     assert!(receipt.lifecycle_settled);
     assert_eq!(receipt.record.phase, ManagedDetachPhase::ObservedDetached);
+    let application = InventoryOwnership {
+        application: true,
+        projects: vec![],
+    };
+    for (original, revision) in [
+        (detach_intent_id(&command.command_id), 1),
+        (command.command_id.clone(), 2),
+    ] {
+        let primary = f
+            .store
+            .authenticated_command_projection(&detach_key(&command.command_id), &original)
+            .unwrap()
+            .unwrap();
+        assert_eq!(primary.ownership, application);
+        assert_eq!(primary.result.revision, revision);
+        let gate = f.store.dispatch_guard().unwrap();
+        let companion = f
+            .store
+            .authenticated_projection_from_original_primary(
+                &gate,
+                &detach_key(&command.command_id),
+                &original,
+                &mount_key(command.volume_id),
+            )
+            .unwrap();
+        assert_eq!(companion.ownership(), &application);
+        assert_eq!(companion.original().projection, primary.projection);
+        assert_eq!(companion.original().result, primary.result);
+        assert_eq!(companion.original().ownership, primary.ownership);
+    }
     assert_eq!(f.calls.load(Ordering::Acquire), 1);
     assert_eq!(
         fs::read(path).unwrap(),

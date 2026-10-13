@@ -10,7 +10,7 @@ use crate::{
     Actor, Result,
 };
 use codeswitch_providers::ChargeExposure;
-use codeswitch_storage::NewEvent;
+use codeswitch_storage::{CommitInventory, NewEvent};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
@@ -315,19 +315,7 @@ impl CoordinatorService {
             view.review_digest = digest(&view)?;
             let review = value(&view)?;
             pending_review = Some(review.clone());
-            self.store
-                .commit(
-                    &format!("supervisor.native.review.v1.{id}"),
-                    0,
-                    &child(id, "review"),
-                    &review,
-                    &[NewEvent::new(
-                        view.request.project_id.to_string(),
-                        "supervisorTurnReviewPrepared",
-                        review.clone(),
-                    )],
-                )
-                .map_err(persist)?;
+            persist_review(&self.store, &view)?;
             registry.publish(view.clone(), owner.stop_control())?;
             pending_review = None;
             let deadline = Instant::now() + remaining;
@@ -365,17 +353,9 @@ impl CoordinatorService {
                 .expect("original confirmation retained");
             let key = format!("supervisor.native.confirmation.v1.{id}");
             let command = child(id, "confirmation");
-            if let Err(error) = self.store.commit(
-                &key,
-                0,
-                &command,
-                &pending.value,
-                &[NewEvent::new(
-                    view.request.project_id.to_string(),
-                    "supervisorTurnConfirmed",
-                    pending.value.clone(),
-                )],
-            ) {
+            if let Err(error) =
+                persist_confirmation(&self.store, id, view.request.project_id, &pending.value)
+            {
                 let receipt = self
                     .store
                     .load_command_evidence(&key, &command)
@@ -448,6 +428,52 @@ impl CoordinatorService {
         owner.poll_stopped();
         Ok(())
     }
+}
+// These fixed writers preserve only original review/confirmation metadata.
+// The live owner and separate admission still authorize any provider input.
+fn persist_review(
+    store: &codeswitch_storage::Store,
+    view: &SupervisorTurnView,
+) -> Result<codeswitch_storage::CommitResult> {
+    let id = view.request.request_id;
+    let review = value(view)?;
+    store
+        .commit_with_inventory(
+            &format!("supervisor.native.review.v1.{id}"),
+            0,
+            &child(id, "review"),
+            &review,
+            &[NewEvent::new(
+                view.request.project_id.to_string(),
+                "supervisorTurnReviewPrepared",
+                review.clone(),
+            )],
+            &[],
+            &[],
+            &CommitInventory::project(&view.request.project_id.to_string(), 1),
+        )
+        .map_err(persist)
+}
+fn persist_confirmation(
+    store: &codeswitch_storage::Store,
+    request: Uuid,
+    project: Uuid,
+    confirmation: &serde_json::Value,
+) -> codeswitch_storage::Result<codeswitch_storage::CommitResult> {
+    store.commit_with_inventory(
+        &format!("supervisor.native.confirmation.v1.{request}"),
+        0,
+        &child(request, "confirmation"),
+        confirmation,
+        &[NewEvent::new(
+            project.to_string(),
+            "supervisorTurnConfirmed",
+            confirmation.clone(),
+        )],
+        &[],
+        &[],
+        &CommitInventory::project(&project.to_string(), 1),
+    )
 }
 struct PendingConfirmation {
     value: serde_json::Value,

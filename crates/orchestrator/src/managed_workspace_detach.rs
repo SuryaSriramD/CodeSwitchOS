@@ -206,7 +206,7 @@ impl<'a, M: DetachableWorkspaceMount> ManagedVolume<'a, M> {
                 let gate = store.dispatch_guard().map_err(persistence)?;
                 self.verify_current(options)?;
                 store
-                    .commit_with_updates_with_dispatch(
+                    .commit_with_inventory_with_dispatch(
                         &gate,
                         &detach_key(&command.command_id),
                         0,
@@ -219,6 +219,7 @@ impl<'a, M: DetachableWorkspaceMount> ManagedVolume<'a, M> {
                             value: detach_value(&mount_state)?,
                         }],
                         &guards,
+                        &detach_inventory(command.volume_id)?,
                     )
                     .map_err(persistence)?;
             }
@@ -257,7 +258,7 @@ impl<'a, M: DetachableWorkspaceMount> ManagedVolume<'a, M> {
                 observed_mount: Some(observed),
                 ..record
             };
-            let result = store.commit_with_updates(
+            let result = store.commit_with_inventory(
                 &detach_key(&command.command_id),
                 1,
                 &command.command_id,
@@ -269,6 +270,7 @@ impl<'a, M: DetachableWorkspaceMount> ManagedVolume<'a, M> {
                     value: detach_value(&state)?,
                 }],
                 &final_guards,
+                &detach_inventory(command.volume_id)?,
             );
             if let Err(error) = result {
                 // Lost final acknowledgment can return only the exact immutable result.
@@ -289,6 +291,12 @@ impl<'a, M: DetachableWorkspaceMount> ManagedVolume<'a, M> {
             duplicate: false,
         })
     }
+}
+fn detach_inventory(volume: Uuid) -> Result<CommitInventory> {
+    let attribution = volume_attribution(volume)?;
+    let mut inventory = record_inventory(attribution.clone());
+    inventory.companions.insert(mount_key(volume), attribution);
+    Ok(inventory)
 }
 /// Historical status only. Calling this never detaches, settles an outer fence or reopens a mount.
 pub fn managed_detach_receipt(

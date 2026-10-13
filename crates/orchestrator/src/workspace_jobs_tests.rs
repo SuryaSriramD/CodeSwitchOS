@@ -348,7 +348,9 @@ impl Drop for Mount {
 fn journals_exact_assignment_and_team_capture_before_any_effect() {
     let f = Fixture::new();
     let first = f.create(0);
+    assert_job_original(&f.service.store, &first, &f.requests[0].command_id, true);
     let second = f.create(1);
+    assert_job_original(&f.service.store, &second, &f.requests[1].command_id, true);
     assert_eq!(first.capture_id, second.capture_id);
     assert_ne!(first.volume_id, second.volume_id);
     assert_ne!(first.workspace_id, second.workspace_id);
@@ -426,6 +428,17 @@ fn scoped_preparation_authenticates_capture_and_holds_workspace_without_granting
         )
         .unwrap();
     assert!(result.exists());
+    let completed = f
+        .service
+        .assignment_workspaces()
+        .get(&f.session, job.job_id)
+        .unwrap();
+    assert_job_original(
+        &f.service.store,
+        &completed,
+        &format!("workspace-job-{}-owner-ended", job.job_id),
+        false,
+    );
     let state = fake.state.lock().unwrap();
     assert_eq!((state.creates, state.unlocks, state.held), (1, 1, 0));
     drop(state);
@@ -787,3 +800,82 @@ fn inconsistent_child_command_or_lifecycle_identity_is_rejected_before_effects()
 
 #[path = "workspace_jobs_creation_tests.rs"]
 mod original_creation;
+
+fn assert_job_original(
+    store: &Store,
+    view: &WorkspacePreparationView,
+    command: &str,
+    creation: bool,
+) {
+    let name = key(view.job_id);
+    let owner = InventoryOwnership::project(view.project_id.to_string());
+    let original = store
+        .authenticated_command_projection(&name, command)
+        .unwrap()
+        .unwrap();
+    assert_eq!(original.ownership, owner);
+    assert_eq!(original.result.revision, view.revision);
+    let evidence = store
+        .load_command_evidence(&name, command)
+        .unwrap()
+        .unwrap();
+    assert_eq!(evidence.events.len(), 1);
+    assert_eq!(
+        store.event_ownership(evidence.events[0].sequence).unwrap(),
+        Some(owner.clone())
+    );
+    if creation {
+        let gate = store.dispatch_guard().unwrap();
+        let index = store
+            .authenticated_projection_from_original_primary(&gate, &name, command, INDEX)
+            .unwrap();
+        assert_eq!(
+            index.ownership(),
+            &InventoryOwnership {
+                application: true,
+                projects: vec![]
+            }
+        );
+        let baseline_key = team_baseline_key(view.team_id, &view.request.approved_plan_hash);
+        let baseline_original = store.latest_command_id(&baseline_key).unwrap();
+        // Companion-only primary has no independent command locator; first job
+        // creates it and subsequent jobs retain the same exact baseline.
+        assert!(baseline_original.is_none());
+        let index_body: JobIndex =
+            serde_json::from_value(index.projection().value.clone()).unwrap();
+        if index_body.jobs.len() == 1 {
+            let baseline = store
+                .authenticated_projection_from_original_primary(
+                    &gate,
+                    &name,
+                    command,
+                    &baseline_key,
+                )
+                .unwrap();
+            assert_eq!(baseline.ownership(), &owner);
+        }
+    }
+    let inventory = store
+        .project_deletion_inventory(&view.project_id.to_string())
+        .unwrap();
+    for identity in [
+        format!("workspace.managed.repository.v1:{}", view.workspace_id),
+        format!("workspace.storage.volume.v1:{}", view.volume_id),
+        format!("workspace.capture.v1.{}", view.capture_id),
+    ] {
+        let resource = inventory
+            .resources
+            .iter()
+            .find(|r| r.resource.identity == identity)
+            .unwrap();
+        assert_eq!(
+            resource.resource.kind,
+            InventoryResourceKind::ManagedResource
+        );
+        assert_eq!(resource.resource.bytes, None);
+        assert!(resource
+            .referenced_by_projects
+            .contains(&view.project_id.to_string()));
+        assert!(!resource.physical_state_verified);
+    }
+}
