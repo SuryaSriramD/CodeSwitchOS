@@ -110,9 +110,12 @@ fn warm(store: &Store, gate: &DispatchGuard<'_>) {
         if run.progress().complete {
             return;
         }
+        let before = run.progress();
         store
             .advance_native_namespace_current_with_dispatch(gate, &mut run)
-            .unwrap();
+            .unwrap_or_else(|error| {
+                panic!("native provider census refused after {before:?}: {error:?}")
+            });
     }
     panic!("native provider current proof did not complete")
 }
@@ -276,6 +279,24 @@ fn owned_existing_registry_requires_complete_current_proof_and_keeps_history_ori
             .unwrap()
             .revision,
         2
+    );
+    let before = counts(&f.store);
+    drop(gate);
+    let reopened = Store::open(f.root.path().join("projects.db"), &SECRET).unwrap();
+    let gate = reopened.dispatch_guard().unwrap();
+    assert!(reopened.read_provider_connections_current().is_err());
+    warm(&reopened, &gate);
+    let current = reopened.read_provider_connections_current().unwrap();
+    assert_eq!(current.revision, 2);
+    assert_eq!(current.value, value(2));
+    assert_eq!(counts(&reopened), before);
+    assert_eq!(
+        reopened
+            .authenticated_command_projection(SELECTED, "provider-original-one")
+            .unwrap()
+            .unwrap()
+            .projection,
+        old
     );
 }
 #[test]
