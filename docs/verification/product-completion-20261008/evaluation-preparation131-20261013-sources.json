@@ -1,0 +1,56 @@
+{
+  "base": "36d4479d plus reviewer foreground131 for native_activity_learning_reviewer.rs",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_connection_tests.rs",
+      "baseSha256": "5efd4e15b24e9137f595fa7ad9bb8fc386331af4b7012ae8e5dda66d15a793fa",
+      "sourceSha256": "febad676418fd0a79494e34bba42e210638b8e8b4e3bab6612705e92cd14bc4e"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_tests.rs",
+      "baseSha256": "388ea0e2db4d391d6a7ea8c9250b9aaad2b97ad9951fb07860df73646a46dba6",
+      "sourceSha256": "b2f93371c6c783e412b074818581e801bfd7e56ae16405955fa5c0247bc91884"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity.rs",
+      "baseSha256": "c76db42419c9f06f952b0e8a6f465bfd50b54e1d09e66a2c863a6b0b50058a32",
+      "sourceSha256": "656ab3324165c20de39f1b529f57107b68dd4c83ce925f602b1e631139b8310a"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare.rs",
+      "baseSha256": null,
+      "sourceSha256": "39d1eac78ddec1220fd4810aa7c471d5c36bd52b958c5b64080c89f3d83e91b5"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare_tests.rs",
+      "baseSha256": null,
+      "sourceSha256": "c07a34d2c2267bbc9651e4e0fe130ecdde2e8d194e880ec633a07b1540fd63ae"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_reviewer.rs",
+      "baseSha256": "11f2970c60b7510e5a8e7d87e331d16efa5e69dd3d109a324cb0abd54309314d",
+      "sourceSha256": "73b81ac8b89e4b56a5c0be293aef2b7dc7f793796e7f6909e17da50b61300120"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_resources.rs",
+      "baseSha256": "ac58ba9e7e36292a0492d26bf9d7d94296e97d8fc202686ecc90893a8e636c5e",
+      "sourceSha256": "958d5c8a612ce311b09d850c86d9cca3249ab05bbffa462898dc94d3639eab12"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_evaluation.rs",
+      "baseSha256": "8c2ba88fd48e93a1f10c6e6f542bac5c8a78ec6a02f7395d896c6941882aae0a",
+      "sourceSha256": "63d0058d7bcf4c78e0f0ffd4bdaaba5cd639fd90cedbffeee482134b70f3c89b"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_evaluation_preparation.rs",
+      "baseSha256": null,
+      "sourceSha256": "662a3abc4ed66a5e6473d3389221dfab9fe47fc845a9e8ef1ab400b112ee4375"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_evaluation_tests.rs",
+      "baseSha256": "1a85faec330da5c1531171a0a20f1f9a321a7b0f787228a07b3bd555d1617e9c",
+      "sourceSha256": "2898c30a7f1ce8fc6b211beb8bf8e20cf16381456a606a60de3d626969cc9268"
+    }
+  ],
+  "nativeTests": "not run; parent owns Cargo"
+}
