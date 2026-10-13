@@ -17,7 +17,10 @@ fn local_client() -> reqwest::Client {
         .build()
         .unwrap()
 }
-fn server(response: Vec<u8>) -> (SocketAddr, JoinHandle<()>, Arc<AtomicUsize>) {
+fn server(
+    response: Vec<u8>,
+    allow_peer_reset: bool,
+) -> (SocketAddr, JoinHandle<()>, Arc<AtomicUsize>) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let address = listener.local_addr().unwrap();
     listener.set_nonblocking(true).unwrap();
@@ -29,21 +32,99 @@ fn server(response: Vec<u8>) -> (SocketAddr, JoinHandle<()>, Arc<AtomicUsize>) {
             match listener.accept() {
                 Ok((mut stream, _)) => {
                     observed.fetch_add(1, Ordering::SeqCst);
+                    let remaining = || {
+                        deadline
+                            .checked_duration_since(Instant::now())
+                            .filter(|d| !d.is_zero())
+                            .expect("original local HTTP fixture deadline elapsed")
+                    };
                     stream
-                        .set_read_timeout(Some(Duration::from_secs(2)))
+                        .set_read_timeout(Some(remaining().min(Duration::from_secs(2))))
                         .unwrap();
                     stream
-                        .set_write_timeout(Some(Duration::from_secs(2)))
+                        .set_write_timeout(Some(remaining().min(Duration::from_secs(2))))
                         .unwrap();
                     let mut request = Vec::new();
                     let mut byte = [0; 1];
                     while !request.ends_with(b"\r\n\r\n") && request.len() < 16384 {
-                        if stream.read(&mut byte).unwrap_or(0) == 0 {
-                            break;
-                        }
+                        stream
+                            .set_read_timeout(Some(remaining().min(Duration::from_secs(2))))
+                            .unwrap();
+                        stream
+                            .read_exact(&mut byte)
+                            .expect("original request headers incomplete");
                         request.push(byte[0]);
                     }
-                    let _ = stream.write_all(&response);
+                    assert!(
+                        request.ends_with(b"\r\n\r\n"),
+                        "original request header bound exceeded"
+                    );
+                    let headers = std::str::from_utf8(&request).unwrap();
+                    let mut content_length = None;
+                    for line in headers
+                        .split("\r\n")
+                        .skip(1)
+                        .filter(|line| !line.is_empty())
+                    {
+                        let (name, value) = line
+                            .split_once(':')
+                            .expect("invalid original request header");
+                        assert!(
+                            !name.eq_ignore_ascii_case("transfer-encoding"),
+                            "unsupported fixture transfer coding"
+                        );
+                        if name.eq_ignore_ascii_case("content-length") {
+                            assert!(content_length.is_none(), "duplicate fixture content length");
+                            let length = value
+                                .trim()
+                                .parse::<usize>()
+                                .expect("invalid fixture content length");
+                            assert!(length <= 16384, "fixture request body bound exceeded");
+                            content_length = Some(length);
+                        }
+                    }
+                    let mut body = vec![0; content_length.unwrap_or(0)];
+                    let mut read = 0;
+                    while read < body.len() {
+                        stream
+                            .set_read_timeout(Some(remaining().min(Duration::from_secs(2))))
+                            .unwrap();
+                        let received = stream
+                            .read(&mut body[read..])
+                            .expect("original request body read failed");
+                        assert!(received > 0, "original request body incomplete");
+                        read += received;
+                    }
+                    let mut written = 0;
+                    while written < response.len() {
+                        stream
+                            .set_write_timeout(Some(remaining().min(Duration::from_secs(2))))
+                            .unwrap();
+                        let sent = stream
+                            .write(&response[written..])
+                            .expect("original fixture response write failed");
+                        assert!(sent > 0, "original fixture response incomplete");
+                        written += sent;
+                    }
+                    // Close only the response direction. Dropping the full socket
+                    // while the client is finishing its request can reset a valid
+                    // response. Retain this same socket until the client closes;
+                    // no second connection or deadline is created.
+                    stream.shutdown(std::net::Shutdown::Write).unwrap();
+                    stream
+                        .set_read_timeout(Some(remaining().min(Duration::from_secs(2))))
+                        .unwrap();
+                    match stream.read(&mut byte) {
+                        Ok(0) => {}
+                        Err(error)
+                            if allow_peer_reset
+                                && error.kind() == std::io::ErrorKind::ConnectionReset => {}
+                        Ok(_) => panic!("unexpected bytes after complete original request"),
+                        Err(error) => panic!(
+                            "original client closure was not observed: {:?}",
+                            error.kind()
+                        ),
+                    }
                     // This fixture owns exactly one connection. The client must
                     // not retry redirects, truncation or an uncertain response.
                     break;
@@ -140,12 +221,12 @@ fn bounded_complete_original_http_body_and_peer_are_required() {
         (b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nLink: <https://other.invalid>; rel=next\r\nContent-Length: 2\r\nConnection: close\r\n\r\n[]".to_vec(),false),
         (format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",MAX_RESPONSE+1).into_bytes(),false),
     ] {
-        let (address,thread,count)=server(response);let client=local_client();
+        let (address,thread,count)=server(response, !success);let client=local_client();
         let request=client.get(format!("http://{address}/original")).build().unwrap();
         let result=runtime.block_on(exchange(client,request,address));
         thread.join().unwrap();assert_eq!(count.load(Ordering::SeqCst),1);assert_eq!(result.is_ok(),success);
     }
-    let (address,thread,_)=server(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}".to_vec());
+    let (address,thread,_)=server(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}".to_vec(), true);
     let client = local_client();
     let request = client
         .get(format!("http://{address}/original"))
@@ -158,7 +239,7 @@ fn bounded_complete_original_http_body_and_peer_are_required() {
 }
 #[test]
 fn lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected() {
-    let (address,thread,count)=server(b"HTTP/1.1 201 Created\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}".to_vec());
+    let (address,thread,count)=server(b"HTTP/1.1 201 Created\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}".to_vec(), false);
     let runtime = runtime();
     let original = Uuid::new_v4();
     let approval = Uuid::new_v4();
