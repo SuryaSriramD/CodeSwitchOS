@@ -1,0 +1,11 @@
+{
+  "source": "cfbb0bdcb620c56dbf5819e82ed45a13e32fe126",
+  "patchSha256": "e2f7d69e423119aacafe560a212163852c707f71b5e1fe27ad0881cf7618a854",
+  "files": [
+    {
+      "path": "crates/orchestrator/tests/workspace_storage.rs",
+      "baseSha256": "291738b8fe167a8b35fd4e189800b1a4781a7f527b1a9da46967bbff365036a7",
+      "editedSha256": "ff9e04f640bf0413b5840a3dcd097fcc71036d75b9a6c0de47912fe284600a95"
+    }
+  ]
+}
