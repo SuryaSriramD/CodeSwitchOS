@@ -27,6 +27,36 @@ pub(crate) fn related_write(selected: &str, written: &str) -> bool {
             .strip_prefix("learning-proposal:")
             .is_some_and(|suffix| written.starts_with(&format!("learning-version:{suffix}:")))
 }
+/// Closed selected artifact domain only. Its namespace includes every original
+/// request even when a mutable index locator disappeared. A prefix-shaped
+/// original without the fixed two-write recipe cannot preserve currentness.
+pub(crate) fn authenticate_related_original(
+    c: &Connection,
+    key: &[u8; 32],
+    selected: &str,
+    command: &str,
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<()> {
+    if let Some(project) = selected.strip_prefix("artifact.check.index.v1.") {
+        let prefix = format!("artifact-check:{project}:");
+        if let Some(id) = command.strip_prefix(&prefix) {
+            let project_id = Uuid::parse_str(project).map_err(|_| Error::IntegrityFailed)?;
+            let request_id = Uuid::parse_str(id).map_err(|_| Error::IntegrityFailed)?;
+            if project_id.is_nil()
+                || project_id.to_string() != project
+                || request_id.is_nil()
+                || request_id.to_string() != id
+                || super::super::artifact_checks::read_original_in(
+                    c, key, project_id, request_id, charge,
+                )?
+                .is_none()
+            {
+                return Err(Error::IntegrityFailed);
+            }
+        }
+    }
+    Ok(())
+}
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Binding {
     pub(crate) primary: String,
@@ -129,6 +159,13 @@ impl Scan {
                 charge,
             )?;
             let footprint = footprint::read(c, &receipt)?.ok_or(Error::IntegrityFailed)?;
+            authenticate_related_original(
+                c,
+                key,
+                &self.selected,
+                &receipt.original.command_id,
+                charge,
+            )?;
             let mut selected = vec![];
             for write in footprint.writes {
                 if write.key == self.selected {
@@ -146,6 +183,15 @@ impl Scan {
                 if write.key == self.selected
                     || write.key == self.bootstrap
                     || related_write(&self.selected, &write.key)
+                    || self
+                        .selected
+                        .strip_prefix("artifact.check.index.v1.")
+                        .is_some_and(|project| {
+                            receipt
+                                .original
+                                .command_id
+                                .starts_with(&format!("artifact-check:{project}:"))
+                        })
                 {
                     self.namespace_writes = self
                         .namespace_writes

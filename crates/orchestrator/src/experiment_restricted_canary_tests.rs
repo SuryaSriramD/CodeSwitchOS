@@ -1002,3 +1002,296 @@ fn terminal_mirror_truncation_is_preserved_separately_from_full_stream_coverage(
     assert_eq!(observed.terminal_capture_complete, Some(false));
     assert!(observed.parser_supplied_stream_truncated && !observed.restricted_matrix_reported);
 }
+
+#[test]
+fn actual_restricted_claim_inventory_stopped_cold_history_and_index_remain_metadata_only() {
+    let f = fixture("good");
+    let (p, mut state) = claimed(&f);
+    let id = f.command.experiment_id;
+    let first = state.record().unwrap().clone();
+    let original = f
+        .service
+        .store
+        .read_native_experiment_restricted_canary_original(id, 1)
+        .unwrap()
+        .unwrap();
+    assert_eq!(original.projection, value(&first.record).unwrap());
+    let primary = f
+        .service
+        .store
+        .authenticated_command_projection(&key(id), &first.command_id)
+        .unwrap()
+        .unwrap();
+    let application = codeswitch_storage::InventoryOwnership {
+        application: true,
+        projects: vec![],
+    };
+    assert_eq!(primary.ownership, application);
+    assert_eq!(
+        f.service
+            .store
+            .event_ownership(first.event_sequence)
+            .unwrap(),
+        Some(application.clone())
+    );
+    {
+        let gate = f.service.store.dispatch_guard().unwrap();
+        let index = f
+            .service
+            .store
+            .authenticated_projection_from_original_primary(
+                &gate,
+                &key(id),
+                &first.command_id,
+                &index_key(id),
+            )
+            .unwrap();
+        assert_eq!(index.ownership(), &application);
+        assert_eq!(
+            index.projection().value,
+            value(&first.record.binding).unwrap()
+        );
+        assert_eq!(index.original().projection, primary.projection);
+    }
+    let native = native_counts(&p.0.backend.platform);
+    let before_native = native();
+    p.0.request_stop();
+    drive(&p, &mut state);
+    let stopped = state.record().unwrap().clone();
+    assert_eq!(
+        stopped.record.phase,
+        ExperimentRestrictedCanaryPhase::StoppedBeforeLaunch
+    );
+    assert_eq!(stopped.record.spawn_attempted, Some(false));
+    assert!(
+        !stopped.record.execution_available
+            && !stopped.record.qualification_advanced
+            && !stopped.record.resources_released
+    );
+    assert_eq!(launches(&f), 0);
+    assert!(!f.dir.path().join("received-input").exists());
+    assert_eq!(native(), before_native);
+    let cold = Store::open(f.dir.path().join("state.db"), &[197; 32]).unwrap();
+    assert_eq!(
+        cold.read_native_experiment_restricted_canary_original(id, 1)
+            .unwrap(),
+        Some(original)
+    );
+    assert_eq!(
+        cold.read_native_experiment_restricted_canary_original(id, 2)
+            .unwrap()
+            .unwrap()
+            .projection,
+        value(&stopped.record).unwrap()
+    );
+    let inventory = f
+        .service
+        .store
+        .project_deletion_inventory(&Uuid::new_v4().to_string())
+        .unwrap();
+    let resource = inventory
+        .resources
+        .iter()
+        .find(|r| r.resource.identity == positive_control::key(id))
+        .unwrap();
+    assert_eq!(
+        resource.resource.kind,
+        InventoryResourceKind::ManagedResource
+    );
+    assert_eq!(resource.resource.bytes, None);
+    assert!(resource.referenced_by_application && resource.referenced_by_projects.is_empty());
+    assert!(!resource.physical_state_verified);
+}
+
+#[test]
+fn actual_restricted_pending_owner_recovers_legacy_claim_before_stop_without_repeating_effects() {
+    let f = fixture("good");
+    let p = prepared(&f);
+    let request = request(&p.2, &p.3);
+    let mut state = RestrictedCanaryState::new(&request, &p.0.stop).unwrap();
+    FAULT.set(1);
+    assert!(matches!(
+        state.request(&p.0, &p.1, &p.2, &p.3, &request),
+        Err(Error::Persistence(_))
+    ));
+    let record = state.pending.as_ref().unwrap().clone();
+    let id = f.command.experiment_id;
+    let guards = [
+        current(&f.service.store, &f.session).unwrap(),
+        ProjectionGuard {
+            key: execution_intent::key(id),
+            expected_revision: 1,
+        },
+        ProjectionGuard {
+            key: positive_control::key(id),
+            expected_revision: 2,
+        },
+        ProjectionGuard {
+            key: super::super::super::key(id),
+            expected_revision: p.0.record().unwrap().record.revision,
+        },
+        ProjectionGuard {
+            key: configuration::configuration_key(id),
+            expected_revision: p.1.record().unwrap().record.revision,
+        },
+    ];
+    f.service
+        .store
+        .commit_with_updates(
+            &key(id),
+            0,
+            &command(id, 1),
+            &value(&record).unwrap(),
+            &[event(&record).unwrap()],
+            &[ProjectionUpdate {
+                key: index_key(id),
+                expected_revision: 0,
+                value: value(&record.binding).unwrap(),
+            }],
+            &guards,
+        )
+        .unwrap();
+    let original = f
+        .service
+        .store
+        .load_command_evidence(&key(id), &command(id, 1))
+        .unwrap()
+        .unwrap();
+    let project = Uuid::new_v4().to_string();
+    let inventory = f
+        .service
+        .store
+        .project_deletion_inventory(&project)
+        .unwrap();
+    let native = native_counts(&p.0.backend.platform);
+    let before_native = native();
+    fs::write(
+        f.dir.path().join("runtime"),
+        b"changed after original restricted claim",
+    )
+    .unwrap();
+    p.0.request_stop();
+    assert_eq!(
+        state
+            .request(&p.0, &p.1, &p.2, &p.3, &request)
+            .unwrap()
+            .record,
+        record
+    );
+    assert!(state.pending.is_none());
+    assert_eq!(
+        f.service
+            .store
+            .read_native_experiment_restricted_canary_original(id, 1)
+            .unwrap(),
+        Some(original)
+    );
+    assert_eq!(
+        f.service
+            .store
+            .project_deletion_inventory(&project)
+            .unwrap(),
+        inventory
+    );
+    assert!(matches!(
+        f.service
+            .store
+            .authenticated_command_projection(&key(id), &command(id, 1)),
+        Err(codeswitch_storage::Error::IntegrityFailed)
+    ));
+    drive(&p, &mut state);
+    assert_eq!(
+        state.record().unwrap().record.phase,
+        ExperimentRestrictedCanaryPhase::StoppedBeforeLaunch
+    );
+    assert_eq!(launches(&f), 0);
+    assert!(!f.dir.path().join("received-input").exists());
+    assert_eq!(native(), before_native);
+}
+
+#[test]
+fn erased_restricted_inventory_or_public_locators_cannot_spawn_or_replace_original() {
+    for erase_public in [false, true] {
+        let f = fixture("good");
+        let (p, mut state) = claimed(&f);
+        let id = f.command.experiment_id;
+        let saved = state.record().unwrap().clone();
+        let native = native_counts(&p.0.backend.platform);
+        let before_native = native();
+        let c = rusqlite::Connection::open(f.dir.path().join("state.db")).unwrap();
+        c.pragma_update(None, "key", format!("x'{}'", "c5".repeat(32)))
+            .unwrap();
+        c.pragma_update(None, "foreign_keys", false).unwrap();
+        c.execute("DELETE FROM data_inventory_references WHERE (record_kind,record_id) IN (SELECT record_kind,record_id FROM data_inventory_records WHERE origin_command_id=?1)",[&saved.command_id]).unwrap();
+        c.execute(
+            "DELETE FROM data_inventory_records WHERE origin_command_id=?1",
+            [&saved.command_id],
+        )
+        .unwrap();
+        assert_eq!(
+            c.execute(
+                "DELETE FROM data_inventory_commits WHERE command_id=?1",
+                [&saved.command_id]
+            )
+            .unwrap(),
+            1
+        );
+        if erase_public {
+            c.execute(
+                "DELETE FROM outbox WHERE event_sequence=?1",
+                [saved.event_sequence],
+            )
+            .unwrap();
+            c.execute(
+                "DELETE FROM event_search WHERE rowid=?1",
+                [saved.event_sequence],
+            )
+            .unwrap();
+            assert_eq!(
+                c.execute(
+                    "DELETE FROM events WHERE sequence=?1",
+                    [saved.event_sequence]
+                )
+                .unwrap(),
+                1
+            );
+            assert_eq!(
+                c.execute(
+                    "DELETE FROM commands WHERE command_id=?1",
+                    [&saved.command_id]
+                )
+                .unwrap(),
+                1
+            );
+            assert_eq!(
+                c.execute(
+                    "DELETE FROM projections WHERE projection_key IN (?1,?2)",
+                    [key(id), index_key(id)]
+                )
+                .unwrap(),
+                2
+            );
+        }
+        let count = || {
+            c.query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
+                .unwrap()
+        };
+        let before = count();
+        assert!(f
+            .service
+            .store
+            .read_native_experiment_restricted_canary_original(id, 1)
+            .is_err());
+        assert!(snapshot(&f).is_err());
+        assert!(state.advance(&p.0, &p.1, &p.2, &p.3).is_err());
+        assert_eq!(state.record(), Some(&saved));
+        let next = request(&p.2, &p.3);
+        let mut competing = RestrictedCanaryState::new(&next, &p.0.stop).unwrap();
+        assert!(competing.request(&p.0, &p.1, &p.2, &p.3, &next).is_err());
+        assert!(competing.source.is_none() && competing.record().is_none());
+        assert_eq!(count(), before);
+        assert_eq!(launches(&f), 0);
+        assert!(!f.dir.path().join("received-input").exists());
+        assert_eq!(native(), before_native);
+    }
+}

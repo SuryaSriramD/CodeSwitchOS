@@ -83,6 +83,103 @@ fn completed(task: &Task) -> View {
         std::thread::sleep(Duration::from_millis(1));
     }
 }
+fn saw_contention(task: &Task) {
+    let until = Instant::now() + Duration::from_secs(2);
+    while task.source_contentions.load(Ordering::Acquire) == 0 {
+        assert!(
+            Instant::now() < until,
+            "retained worker did not observe contention"
+        );
+        std::thread::yield_now();
+    }
+}
+#[test]
+fn original_worker_waits_for_each_source_lock_without_retrying_effects() {
+    let f = Fixture::new();
+    let task = f.task();
+    let before = f.count();
+    macro_rules! contended {
+        ($lock:expr) => {{
+            task.source_contentions.store(0, Ordering::Release);
+            let held = $lock.lock().unwrap();
+            std::thread::scope(|scope| {
+                let worker = scope.spawn(|| task.worker_current(&f.runtime, true).map(drop));
+                saw_contention(&task);
+                assert!(!worker.is_finished());
+                drop(held);
+                worker.join().unwrap().unwrap();
+            });
+        }};
+    }
+    contended!(f.runtime);
+    contended!(f.activity.inner);
+    contended!(f.activity.learning_evaluation_prepare_controls);
+    assert_eq!(f.count(), before);
+    assert!(!task.slot.lock().unwrap().started);
+}
+#[test]
+fn stopped_source_wait_exits_without_waiting_for_the_activity_lock() {
+    let f = Fixture::new();
+    let task = f.task();
+    let before = f.count();
+    let held = f.activity.inner.lock().unwrap();
+    std::thread::scope(|scope| {
+        let worker = scope.spawn(|| task.worker_current(&f.runtime, true).map(drop));
+        saw_contention(&task);
+        stop(&f.activity, f.request.id).unwrap();
+        assert!(worker.join().unwrap().is_err());
+        drop(held);
+    });
+    assert_eq!(f.count(), before);
+    assert!(!task.slot.lock().unwrap().started);
+}
+#[test]
+fn source_wait_revalidates_exact_resources_after_contention() {
+    let f = Fixture::new();
+    let task = f.task();
+    let replacement = Resources::learning_evaluation_prepare(
+        &f.runtime.lock().unwrap(),
+        f.request.candidate.project_id,
+        f.request.id,
+    )
+    .unwrap();
+    let before = f.count();
+    let mut held = f.activity.inner.lock().unwrap();
+    std::thread::scope(|scope| {
+        let worker = scope.spawn(|| task.worker_current(&f.runtime, true).map(drop));
+        saw_contention(&task);
+        held.resources.insert(
+            (Family::LearningEvaluationPrepare, f.request.id),
+            replacement,
+        );
+        drop(held);
+        assert!(worker.join().unwrap().is_err());
+    });
+    assert_eq!(f.count(), before);
+    assert!(!task.slot.lock().unwrap().started);
+}
+#[test]
+fn poisoned_source_lock_is_not_retried_as_contention() {
+    let f = Fixture::new();
+    let task = f.task();
+    let before = f.count();
+    std::thread::scope(|scope| {
+        assert!(scope
+            .spawn(|| {
+                let _held = f
+                    .activity
+                    .learning_evaluation_prepare_controls
+                    .lock()
+                    .unwrap();
+                panic!("fixture source lock poison");
+            })
+            .join()
+            .is_err());
+    });
+    assert!(task.worker_current(&f.runtime, true).is_err());
+    assert_eq!(task.source_contentions.load(Ordering::Acquire), 0);
+    assert_eq!(f.count(), before);
+}
 pub(super) struct Cleanup {
     entered: mpsc::Sender<()>,
     release: mpsc::Receiver<()>,

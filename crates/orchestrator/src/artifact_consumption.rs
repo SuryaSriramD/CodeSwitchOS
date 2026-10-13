@@ -71,6 +71,8 @@ pub struct ArtifactConsumptionRecord {
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Journal {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    inventory_version: Option<u32>,
     nonce: Uuid,
     record: ArtifactConsumptionRecord,
 }
@@ -332,7 +334,11 @@ impl<'store, 'volume, M: HeldWorkspaceMount> DependencyWorkspaceOwner<'store, 'v
             self.job.workspace_id,
         )?
         .ok_or_else(invalid)?;
-        if job.job_id != self.job.job_id || value(&original)? != value(&self.input)? {
+        if job.job_id != self.job.job_id
+            || job.project_id != self.input.scope.selection.expected_project_id
+            || job.project_id != self.job.project_id
+            || value(&original)? != value(&self.input)?
+        {
             return Err(invalid());
         }
         let (current, more) = artifact_dependencies::current_selection(
@@ -351,6 +357,11 @@ impl<'store, 'volume, M: HeldWorkspaceMount> DependencyWorkspaceOwner<'store, 'v
             (None, None) => {}
             (Some(a), Some((b, _))) if value(a)? == value(&b)? => {}
             _ => return Err(invalid()),
+        }
+        if let Some(journal) = &self.journal {
+            if journal.record.phase == ArtifactConsumptionPhase::Prepared {
+                require_current_repository(&self.coordinator.store, &journal.record)?;
+            }
         }
         let options = if preparation {
             self.budget()?.options()?
@@ -424,6 +435,7 @@ impl<'store, 'volume, M: HeldWorkspaceMount> DependencyWorkspaceOwner<'store, 'v
         };
         self.pending = Some(Pending {
             journal: Journal {
+                inventory_version: Some(1),
                 nonce: self.nonce,
                 record,
             },
@@ -633,6 +645,7 @@ impl<'store, 'volume, M: HeldWorkspaceMount> DependencyWorkspaceOwner<'store, 'v
             .map_err(persistence)?;
         let guards = self.current(true)?;
         let mut journal = self.journal.clone().ok_or_else(invalid)?;
+        journal.inventory_version = Some(1);
         journal.record.revision = journal.record.revision.checked_add(1).ok_or_else(invalid)?;
         journal.record.phase = phase;
         if observation.is_some() {
@@ -658,7 +671,10 @@ impl<'store, 'volume, M: HeldWorkspaceMount> DependencyWorkspaceOwner<'store, 'v
         );
         let expected = value(&pending.journal)?;
         if let Some(saved) = store
-            .load_command_evidence(&key(self.job.workspace_id), &command)
+            .read_native_artifact_consumption_original(
+                self.job.workspace_id,
+                pending.journal.record.revision,
+            )
             .map_err(persistence)?
         {
             let (head, _) = read(store, self.job.workspace_id)?.ok_or_else(invalid)?;
@@ -680,7 +696,7 @@ impl<'store, 'volume, M: HeldWorkspaceMount> DependencyWorkspaceOwner<'store, 'v
             vec![]
         };
         store
-            .commit_with_updates_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 &gate,
                 &key(self.job.workspace_id),
                 pending.journal.record.revision - 1,
@@ -693,6 +709,7 @@ impl<'store, 'volume, M: HeldWorkspaceMount> DependencyWorkspaceOwner<'store, 'v
                 )],
                 &updates,
                 &pending.guards,
+                &consumption_inventory(&pending.journal.record)?,
             )
             .map_err(persistence)?;
         #[cfg(test)]
@@ -750,6 +767,63 @@ impl<'store, 'volume, M: HeldWorkspaceMount> DependencyWorkspaceOwner<'store, 'v
         Ok(())
     }
 }
+// Exact logical provenance from the native job/input already checked by current().
+// These refs are not BlobRefs, physical reachability or cleanup authority.
+fn consumption_inventory(record: &ArtifactConsumptionRecord) -> Result<CommitInventory> {
+    let project = record.input.scope.selection.expected_project_id;
+    let source = record.input.artifact_source.workspace_id;
+    let artifact = record.input.selected.artifact.artifact_id;
+    let volume = record.destination.volume_id;
+    if [project, source, artifact, volume, record.workspace_id]
+        .iter()
+        .any(Uuid::is_nil)
+    {
+        return Err(invalid());
+    }
+    let mut attribution = InventoryAttribution::project(project.to_string());
+    attribution.resources = [
+        format!("worker.artifact.journal.v1.{artifact}"),
+        repository_key(source),
+        repository_key(record.workspace_id),
+        format!("workspace.storage.volume.v1:{volume}"),
+    ]
+    .into_iter()
+    .collect::<std::collections::BTreeSet<_>>()
+    .into_iter()
+    .map(|identity| InventoryResource {
+        kind: InventoryResourceKind::ManagedResource,
+        identity,
+        bytes: None,
+    })
+    .collect();
+    Ok(CommitInventory {
+        primary: attribution.clone(),
+        command: attribution.clone(),
+        events: vec![attribution.clone()],
+        companions: if record.revision == 5 {
+            [(
+                repository_key(record.workspace_id),
+                InventoryAttribution {
+                    ownership: attribution.ownership,
+                    resources: [
+                        repository_key(record.workspace_id),
+                        format!("workspace.storage.volume.v1:{volume}"),
+                    ]
+                    .into_iter()
+                    .map(|identity| InventoryResource {
+                        kind: InventoryResourceKind::ManagedResource,
+                        identity,
+                        bytes: None,
+                    })
+                    .collect(),
+                },
+            )]
+            .into()
+        } else {
+            Default::default()
+        },
+    })
+}
 fn repository_record(
     record: &ArtifactConsumptionRecord,
 ) -> Result<Record<ManagedWorkspaceSnapshot>> {
@@ -779,6 +853,7 @@ pub(crate) fn authenticate(
     if journal.record.phase != ArtifactConsumptionPhase::Prepared {
         return Err(invalid());
     }
+    require_current_repository(store, &journal.record)?;
     guards.push(ProjectionGuard {
         key: key(workspace),
         expected_revision: 5,
@@ -788,6 +863,18 @@ pub(crate) fn authenticate(
         expected_revision: 1,
     });
     Ok((journal.record, source, guards))
+}
+// Positive consumers still require the original repository to be current;
+// historical companion authentication never supplies usable execution input.
+fn require_current_repository(store: &Store, record: &ArtifactConsumptionRecord) -> Result<()> {
+    let current = store
+        .load_projection(&repository_key(record.workspace_id))
+        .map_err(persistence)?
+        .ok_or_else(invalid)?;
+    if current.revision != 1 || current.value != value(&repository_record(record)?)? {
+        return Err(invalid());
+    }
+    Ok(())
 }
 pub(crate) fn pin(record: &ArtifactConsumptionRecord) -> Result<ArtifactConsumptionPin> {
     Ok(ArtifactConsumptionPin {
@@ -806,11 +893,14 @@ fn read_with_guards(
     workspace: Uuid,
 ) -> Result<Option<(Journal, CheckSource, Vec<ProjectionGuard>)>> {
     let projection = artifact_dependencies::projection(store, &key(workspace))?;
+    // A single bounded read authenticates all five possible originals, including
+    // protected witnesses whose public receipt/head has been removed.
+    let originals = store
+        .read_native_artifact_consumption_originals(workspace)
+        .map_err(persistence)?;
     let mut latest = None;
-    for revision in 1..=5 {
-        let receipt = store
-            .load_command_evidence(&key(workspace), &command(workspace, revision))
-            .map_err(persistence)?;
+    for (offset, receipt) in originals.into_iter().enumerate() {
+        let revision = offset as u64 + 1;
         #[cfg(test)]
         let receipt = if hooks::MISSING_RECEIPT.get() == Some((workspace, revision)) {
             None
@@ -883,14 +973,14 @@ fn read_with_guards(
             }
             let guards = artifact_dependencies::historical_input(store, &journal.record.input)?;
             if journal.record.revision == 5 {
-                let repo = store
-                    .load_projection(&repository_key(workspace))
-                    .map_err(persistence)?
-                    .ok_or_else(invalid)?;
-                if repo.revision != 1 || repo.value != value(&repository_record(&journal.record)?)?
-                {
-                    return Err(invalid());
-                }
+                // Historical preparation authenticates its exact original
+                // companion, independently of today's mutable repository head.
+                store
+                    .authenticate_native_artifact_consumption_repository_original(
+                        workspace,
+                        &value(&repository_record(&journal.record)?)?,
+                    )
+                    .map_err(persistence)?;
                 let sequence = authenticate_settlement(
                     store,
                     journal.record.settlement.as_ref().ok_or_else(invalid)?,
@@ -924,7 +1014,8 @@ fn validate(journal: &Journal) -> Result<()> {
         5 => ArtifactConsumptionPhase::Prepared,
         _ => return Err(invalid()),
     };
-    if journal.nonce.is_nil()
+    if !matches!(journal.inventory_version, None | Some(1))
+        || journal.nonce.is_nil()
         || r.job_id.is_nil()
         || r.workspace_id.is_nil()
         || r.core_instance.is_nil()
@@ -973,6 +1064,8 @@ fn validate(journal: &Journal) -> Result<()> {
             || repo.snapshot_id != o.snapshot_id
             || repo.capture_digest != o.capture_digest
             || repo.binding.workspace_id != r.workspace_id
+            || repo.binding.project_id != r.input.scope.selection.expected_project_id.to_string()
+            || repo.volume_id != r.destination.volume_id
             || repo.root != o.repository.root
             || repo.root
                 != r.destination

@@ -1,0 +1,69 @@
+{
+  "name": "orchestrator-workers",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "worker_artifact::tests::artifact_consumption::",
+    "worker_artifact::tests::inventory::reopened_store_reads_exact_artifact_mapping_without_republication",
+    "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_first_catalog_selection_and_fences_switched_owner",
+    "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_reselected_migrated_legacy_and_keeps_original_history",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_first_catalog_selection_and_fence_switch_without_rewriting_receipt",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_reselected_migrated_legacy_and_preserve_original_receipt",
+    "worker_request::tests::",
+    "worker_tool_scope::tests::"
+  ],
+  "startedAt": "2026-10-13T15:32:46.387Z",
+  "finishedAt": "2026-10-13T15:39:08.007Z",
+  "durationMs": 381618,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "95fc51686c34754b60d861d7c3e8e6241465a30adb8ff4c93fdce98719d90494",
+  "filterCoverage": [
+    {
+      "filter": "worker_artifact::tests::artifact_consumption::",
+      "selected": 62
+    },
+    {
+      "filter": "worker_artifact::tests::inventory::reopened_store_reads_exact_artifact_mapping_without_republication",
+      "selected": 1
+    },
+    {
+      "filter": "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_first_catalog_selection_and_fences_switched_owner",
+      "selected": 1
+    },
+    {
+      "filter": "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_reselected_migrated_legacy_and_keeps_original_history",
+      "selected": 1
+    },
+    {
+      "filter": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_first_catalog_selection_and_fence_switch_without_rewriting_receipt",
+      "selected": 1
+    },
+    {
+      "filter": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_reselected_migrated_legacy_and_preserve_original_receipt",
+      "selected": 1
+    },
+    {
+      "filter": "worker_request::tests::",
+      "selected": 12
+    },
+    {
+      "filter": "worker_tool_scope::tests::",
+      "selected": 15
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

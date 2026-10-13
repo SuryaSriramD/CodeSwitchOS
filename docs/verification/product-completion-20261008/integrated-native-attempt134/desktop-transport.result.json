@@ -1,0 +1,44 @@
+{
+  "name": "desktop-transport",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "direct_chat::provider::claude::tests::",
+    "direct_chat::tests::",
+    "direct_chat::continuation::tests::draft_denial_profile_cannot_launch_with_only_catalogue_filtering"
+  ],
+  "startedAt": "2026-10-13T15:11:34.064Z",
+  "finishedAt": "2026-10-13T15:20:16.429Z",
+  "durationMs": 522364,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "c0916fa8c6846aae7e89d833904fa67706955112621f863a1566786412060c58",
+  "filterCoverage": [
+    {
+      "filter": "direct_chat::provider::claude::tests::",
+      "selected": 23
+    },
+    {
+      "filter": "direct_chat::tests::",
+      "selected": 72
+    },
+    {
+      "filter": "direct_chat::continuation::tests::draft_denial_profile_cannot_launch_with_only_catalogue_filtering",
+      "selected": 1
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

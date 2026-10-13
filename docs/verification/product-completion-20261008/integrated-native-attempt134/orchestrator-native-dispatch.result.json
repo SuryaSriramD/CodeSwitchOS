@@ -1,0 +1,39 @@
+{
+  "name": "orchestrator-native-dispatch",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "native_dispatch::input::tests::",
+    "native_dispatch::inventory_tests::"
+  ],
+  "startedAt": "2026-10-13T15:27:52.733Z",
+  "finishedAt": "2026-10-13T15:29:17.371Z",
+  "durationMs": 84637,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "7f32a7ad28b4f438c495369d3bd97feed7c2abe90529ae97ef6da5ecd8ea5bd5",
+  "filterCoverage": [
+    {
+      "filter": "native_dispatch::input::tests::",
+      "selected": 8
+    },
+    {
+      "filter": "native_dispatch::inventory_tests::",
+      "selected": 16
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

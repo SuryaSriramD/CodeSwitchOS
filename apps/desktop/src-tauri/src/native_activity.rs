@@ -92,6 +92,9 @@ pub(crate) mod learning_reviewer;
 #[path = "native_activity_github_issue_task.rs"]
 pub(crate) mod github_issue_task;
 
+#[path = "native_activity_simulation_command.rs"]
+pub(crate) mod simulation_command;
+
 #[path = "native_activity_provider_connections.rs"]
 pub(crate) mod provider_connections;
 
@@ -101,6 +104,7 @@ type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Family {
+    SimulationCommand,
     LearningEvaluationPrepare,
     ProviderConnections,
     LearningReview,
@@ -166,6 +170,7 @@ pub(crate) struct Entry {
 }
 
 struct Inner {
+    simulation_tasks: BTreeMap<Uuid, Arc<simulation_command::Task>>,
     learning_evaluation_preparations: BTreeMap<Uuid, Arc<learning_evaluation_prepare::Task>>,
     provider_connection_tasks: BTreeMap<Uuid, Arc<provider_connections::Task>>,
     learning_review_tasks: BTreeMap<Uuid, Arc<learning_review::Task>>,
@@ -212,6 +217,7 @@ struct Inner {
 /// Created once by native app setup, before startup and independent auth brokers.
 /// This is not a global path map and has no serialized or restart constructor.
 pub(crate) struct NativeActivity {
+    simulation_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     learning_evaluation_prepare_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     provider_connection_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     learning_review_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
@@ -269,6 +275,7 @@ pub(crate) struct Observation {
 impl NativeActivity {
     pub(crate) fn new() -> Arc<Self> {
         Arc::new(Self {
+            simulation_controls: Mutex::new(BTreeMap::new()),
             provider_connection_controls: Mutex::new(BTreeMap::new()),
             learning_review_controls: Mutex::new(BTreeMap::new()),
             learning_reviewer_controls: Mutex::new(BTreeMap::new()),
@@ -284,6 +291,7 @@ impl NativeActivity {
             external_credential_controls: Mutex::new(BTreeMap::new()),
             github_publication_credential_controls: Mutex::new(BTreeMap::new()),
             inner: Mutex::new(Inner {
+                simulation_tasks: BTreeMap::new(),
                 provider_connection_tasks: BTreeMap::new(),
                 learning_review_tasks: BTreeMap::new(),
                 learning_reviewer_tasks: BTreeMap::new(),
@@ -337,7 +345,10 @@ impl NativeActivity {
         let mut inner = self.lock()?;
         if matches!(
             family,
-            Family::ScmRead | Family::LearningReviewer | Family::LearningEvaluationPrepare
+            Family::ScmRead
+                | Family::LearningReviewer
+                | Family::LearningEvaluationPrepare
+                | Family::SimulationCommand
         ) || original.is_nil()
             || inner.capture.is_some()
             || inner.entries.len() >= LIMIT

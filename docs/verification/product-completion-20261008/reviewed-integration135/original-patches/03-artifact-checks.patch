@@ -1,0 +1,2364 @@
+--- /dev/null
++++ b/crates/orchestrator/src/artifact_check_request_preparation.rs
+@@ -0,0 +1,229 @@
++//! A retained Rust-only user request inspection. One bounded source page per
++//! advance, no renderer token, hidden scan, saved completion or effect callback.
++use super::*;
++#[derive(Clone, Debug, Serialize)]
++#[serde(rename_all = "camelCase")]
++pub struct ArtifactCheckRequestProgress {
++    pub complete: bool,
++    pub interrupted: bool,
++    pub original_records: u64,
++    pub physical_rows: u64,
++}
++enum Source {
++    Historical,
++    First(NativeNamespaceCensus),
++    Current(NativeNamespaceCurrent),
++}
++pub struct PreparedArtifactCheckRequest<'a> {
++    coordinator: &'a CoordinatorService,
++    session: CoreSession,
++    request: ArtifactCheckRequest,
++    core_revision: u64,
++    lifecycle: Option<crate::project_lifecycle::ActiveProjectFence>,
++    source: Source,
++    stop: Arc<AtomicBool>,
++    deadline: Instant,
++    interrupted: bool,
++    consumed: bool,
++}
++impl<'service> ArtifactCheckRequests<'service> {
++    pub fn prepare_user(
++        &self,
++        session: &CoreSession,
++        request: &ArtifactCheckRequest,
++        stop: Arc<AtomicBool>,
++    ) -> Result<PreparedArtifactCheckRequest<'service>> {
++        validate_request(request)?;
++        let store = &self.coordinator.store;
++        let gate = store.dispatch_guard().map_err(persist)?;
++        let project = request.selection.expected_project_id;
++        let registered = registered(self.coordinator, session, project)?;
++        let core_revision = registered.first().ok_or_else(integrity)?.expected_revision;
++        let deadline = Instant::now() + Duration::from_secs(120);
++        let (source, lifecycle) = if original_receipt(store, request)?.is_some() {
++            (Source::Historical, None)
++        } else {
++            live(&stop, deadline)?;
++            let lifecycle = crate::project_lifecycle::active_project_fence(store, project)?;
++            let selection = NativeNamespaceSelection::ArtifactCheckRequests { project };
++            let source = match store
++                .prepare_native_namespace_current_with_dispatch(&gate, selection.clone())
++                .map_err(persist)?
++            {
++                Some(owner) => Source::Current(owner),
++                None => Source::First(
++                    store
++                        .begin_native_namespace_census_with_dispatch(
++                            &gate,
++                            selection,
++                            request.command_id,
++                        )
++                        .map_err(persist)?,
++                ),
++            };
++            (source, Some(lifecycle))
++        };
++        Ok(PreparedArtifactCheckRequest {
++            coordinator: self.coordinator,
++            session: session.clone(),
++            request: request.clone(),
++            core_revision,
++            lifecycle,
++            source,
++            stop,
++            deadline,
++            interrupted: false,
++            consumed: false,
++        })
++    }
++}
++fn live(stop: &AtomicBool, deadline: Instant) -> Result<()> {
++    if stop.load(Ordering::Acquire) || Instant::now() >= deadline {
++        return Err(Error::InvalidState(
++            "Original artifact-check inspection stopped or expired".into(),
++        ));
++    }
++    Ok(())
++}
++impl PreparedArtifactCheckRequest<'_> {
++    pub fn progress(&self) -> ArtifactCheckRequestProgress {
++        let (complete, interrupted, original_records, physical_rows) = match &self.source {
++            Source::Historical => (true, false, 0, 0),
++            Source::First(owner) => match owner.progress() {
++                Ok(p) => (
++                    p.complete && p.namespace_writes == 0,
++                    p.interrupted,
++                    p.original_records,
++                    p.physical_rows,
++                ),
++                Err(_) => (false, true, 0, 0),
++            },
++            Source::Current(owner) => {
++                let p = owner.progress();
++                (
++                    p.complete,
++                    p.interrupted,
++                    p.original_records,
++                    p.physical_rows,
++                )
++            }
++        };
++        ArtifactCheckRequestProgress {
++            complete: complete && !self.interrupted && !self.consumed,
++            interrupted: interrupted || self.interrupted || self.consumed,
++            original_records,
++            physical_rows,
++        }
++    }
++    fn source_current(&self) -> Result<()> {
++        live(&self.stop, self.deadline)?;
++        let core = registered(
++            self.coordinator,
++            &self.session,
++            self.request.selection.expected_project_id,
++        )?;
++        let lifecycle = crate::project_lifecycle::active_project_fence(
++            &self.coordinator.store,
++            self.request.selection.expected_project_id,
++        )?;
++        let expected_lifecycle = self.lifecycle.as_ref().ok_or_else(integrity)?;
++        if core.len() != 1
++            || core[0].expected_revision != self.core_revision
++            || lifecycle.generation != expected_lifecycle.generation
++            || lifecycle.projection_guard != expected_lifecycle.projection_guard
++        {
++            return Err(integrity());
++        }
++        Ok(())
++    }
++    pub fn advance(&mut self) -> Result<ArtifactCheckRequestProgress> {
++        if self.interrupted || self.consumed {
++            return Err(integrity());
++        }
++        if matches!(self.source, Source::Historical) {
++            return Ok(self.progress());
++        }
++        let result = (|| {
++            let store = &self.coordinator.store;
++            let gate = store.dispatch_guard().map_err(persist)?;
++            self.source_current()?;
++            match &mut self.source {
++                Source::Historical => {}
++                Source::First(owner) => {
++                    let p = owner.progress().map_err(persist)?;
++                    if !p.complete {
++                        store
++                            .advance_native_namespace_census_with_dispatch(&gate, owner)
++                            .map_err(persist)?;
++                    }
++                    let p = owner.progress().map_err(persist)?;
++                    if p.complete && p.namespace_writes != 0 {
++                        return Err(integrity());
++                    }
++                }
++                Source::Current(owner) => {
++                    if !owner.progress().complete {
++                        store
++                            .advance_native_namespace_current_with_dispatch(&gate, owner)
++                            .map_err(persist)?;
++                    }
++                }
++            }
++            self.source_current()?;
++            Ok(())
++        })();
++        if let Err(e) = result {
++            self.interrupted = true;
++            return Err(e);
++        }
++        Ok(self.progress())
++    }
++    /// One fixed original metadata publication. A lost response can only recover
++    /// that same authenticated receipt; it cannot repeat inspection/publication.
++    pub fn submit(&mut self) -> Result<ArtifactCheckReceipt> {
++        let store = &self.coordinator.store;
++        let gate = store.dispatch_guard().map_err(persist)?;
++        registered(
++            self.coordinator,
++            &self.session,
++            self.request.selection.expected_project_id,
++        )?;
++        if let Some(receipt) = original_receipt(store, &self.request)? {
++            return Ok(receipt);
++        }
++        if self.interrupted || self.consumed || !self.progress().complete {
++            return Err(integrity());
++        }
++        self.consumed = true;
++        let result = (|| {
++            self.source_current()?;
++            if let Source::Current(owner) = &self.source {
++                store
++                    .read_native_artifact_check_current_owner_with_dispatch(&gate, owner)
++                    .map_err(persist)?;
++            }
++            let first = match &mut self.source {
++                Source::First(owner) => Some(owner),
++                Source::Current(_) => None,
++                Source::Historical => return Err(integrity()),
++            };
++            self.coordinator.artifact_check_requests().request_user_in(
++                &gate,
++                &self.session,
++                &self.request,
++                first,
++                &self.stop,
++                self.deadline,
++            )
++        })();
++        if result.is_err() {
++            self.interrupted = true;
++        }
++        result
++    }
++}
++impl Drop for PreparedArtifactCheckRequest<'_> {
++    fn drop(&mut self) {
++        self.stop.store(true, Ordering::Release);
++    }
++}
+--- a/crates/orchestrator/src/artifact_check_requests.rs
++++ b/crates/orchestrator/src/artifact_check_requests.rs
+@@ -7,9 +7,17 @@
+     plans::{self, ApprovedAssignment, PlanRegistry, TeamPlanSnapshot, TeamPlanStatus},
+     worker_artifact::{authenticated_check_input, ArtifactCheckInput, WorkerArtifactRecord},
+ };
+-use codeswitch_storage::CommandEvidence;
+-#[cfg(test)]
+-use codeswitch_storage::DispatchGuard;
++use codeswitch_storage::{
++    CommandEvidence, DispatchGuard, NativeNamespaceCensus, NativeNamespaceCurrent,
++    NativeNamespaceSelection,
++};
++use std::{
++    sync::{
++        atomic::{AtomicBool, Ordering},
++        Arc,
++    },
++    time::{Duration, Instant},
++};
+ 
+ pub const MAX_REQUESTS_PER_PROJECT: usize = 64;
+ const MAX_INTENT_BYTES: usize = 32_768;
+@@ -147,6 +155,8 @@
+ #[derive(Clone, Serialize, Deserialize)]
+ #[serde(rename_all = "camelCase", deny_unknown_fields)]
+ struct SavedIntent {
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    inventory_version: Option<u32>,
+     record: ArtifactCheckRecord,
+     request_digest: String,
+ }
+@@ -173,23 +183,40 @@
+         session: &CoreSession,
+         request: &ArtifactCheckRequest,
+     ) -> Result<ArtifactCheckReceipt> {
++        let gate = self.coordinator.store.dispatch_guard().map_err(persist)?;
++        let stop = AtomicBool::new(false);
++        self.request_user_in(
++            &gate,
++            session,
++            request,
++            None,
++            &stop,
++            Instant::now() + Duration::from_secs(120),
++        )
++    }
++    #[allow(clippy::too_many_arguments)]
++    fn request_user_in(
++        &self,
++        gate: &DispatchGuard<'_>,
++        session: &CoreSession,
++        request: &ArtifactCheckRequest,
++        first: Option<&mut NativeNamespaceCensus>,
++        stop: &AtomicBool,
++        deadline: Instant,
++    ) -> Result<ArtifactCheckReceipt> {
+         validate_request(request)?;
+         let store = &self.coordinator.store;
+-        let gate = store.dispatch_guard().map_err(persist)?;
+         let project = request.selection.expected_project_id;
+         registered(self.coordinator, session, project)?;
+-        let mut index = read_index(store, project)?;
++        if let Some(receipt) = original_receipt(store, request)? {
++            return Ok(receipt);
++        }
++        let index = if first.is_some() {
++            RequestIndex::default()
++        } else {
++            read_current_index(store, project)?
++        };
+         let request_digest = digest(request)?;
+-        if let Some((saved, source)) = read_intent(store, request.command_id)? {
+-            if saved.request_digest != request_digest
+-                || !index.requests.contains(&request.command_id)
+-            {
+-                return Err(integrity());
+-            }
+-            // Historical acknowledgment only: no renewed eligibility and no
+-            // second intent even if current approval or selection has changed.
+-            return Ok(receipt(saved, source, true));
+-        }
+         if index.requests.len() == MAX_REQUESTS_PER_PROJECT {
+             return Err(capacity());
+         }
+@@ -230,42 +257,29 @@
+             execution_available: false,
+         };
+         let saved = SavedIntent {
++            inventory_version: Some(1),
+             record,
+             request_digest,
+         };
+         validate_saved(&saved)?;
+-        let prior_revision = index.revision;
+-        index.revision += 1;
+-        index.requests.push(request.command_id);
+         let value = json(&saved)?;
+-        let events = [
+-            NewEvent::new(
+-                request_domain(request.command_id),
+-                "artifactCheckRequested",
+-                value.clone(),
+-            ),
+-            NewEvent::new(
+-                index_domain(project),
+-                "artifactCheckIndexChanged",
+-                json(&index)?,
+-            ),
+-        ];
++        let mut guards = current.guards;
++        guards
++            .push(crate::project_lifecycle::active_project_fence(store, project)?.projection_guard);
++        let guards = crate::worker_repository_input::unique_guards(guards)?;
+         #[cfg(test)]
+-        hooks::before_commit(store, &gate, &current.guards)?;
++        hooks::before_commit(store, gate, &guards)?;
+         store
+-            .commit_with_updates_with_dispatch(
+-                &gate,
+-                &request_key(request.command_id),
+-                0,
+-                &intent_command(project, request.command_id),
++            .publish_native_artifact_check_with_dispatch(
++                gate,
++                project,
++                request.command_id,
+                 &value,
+-                &events,
+-                &[ProjectionUpdate {
+-                    key: index_key(project),
+-                    expected_revision: prior_revision,
+-                    value: json(&index)?,
+-                }],
+-                &current.guards,
++                index.revision,
++                &guards,
++                first,
++                stop,
++                deadline,
+             )
+             .map_err(persist)?;
+         #[cfg(test)]
+@@ -287,11 +301,12 @@
+         let store = &self.coordinator.store;
+         let _gate = store.dispatch_guard().map_err(persist)?;
+         registered(self.coordinator, session, project_id)?;
+-        let index = read_index(store, project_id)?;
+-        let saved = read_intent(store, command_id)?;
++        let saved = read_intent_for(store, project_id, command_id)?;
+         if let Some((saved, source)) = saved {
+             if saved.record.request.selection.expected_project_id != project_id
+-                || !index.requests.contains(&command_id)
++                || !read_index(store, project_id)?
++                    .requests
++                    .contains(&command_id)
+             {
+                 return Err(integrity());
+             }
+@@ -343,7 +358,7 @@
+         let (saved, source) = read_intent(store, request_id)?.ok_or_else(integrity)?;
+         let project = saved.record.request.selection.expected_project_id;
+         registered(self.coordinator, session, project)?;
+-        let index = read_index(store, project)?;
++        let index = read_current_index(store, project)?;
+         if !index.requests.contains(&request_id)
+             || saved.record.requested_by.core_instance != session.instance()
+             || saved.record.requested_by.core_generation != session.generation()
+@@ -517,10 +532,6 @@
+     request_id: Uuid,
+ ) -> Result<(ArtifactCheckRecord, CheckSource)> {
+     let (saved, source) = read_intent(store, request_id)?.ok_or_else(integrity)?;
+-    let index = read_index(store, saved.record.request.selection.expected_project_id)?;
+-    if !index.requests.contains(&request_id) {
+-        return Err(integrity());
+-    }
+     Ok((saved.record, source))
+ }
+ 
+@@ -586,6 +597,7 @@
+     let r = &s.record;
+     let input = &r.request;
+     if json_bytes(s)? > MAX_INTENT_BYTES
++        || s.inventory_version.is_some_and(|version| version != 1)
+         || r.revision != 1
+         || r.request_id != input.command_id
+         || r.execution_available
+@@ -660,33 +672,73 @@
+     store.load_projection(key).map_err(persist)
+ }
+ 
++fn original_receipt(
++    store: &Store,
++    request: &ArtifactCheckRequest,
++) -> Result<Option<ArtifactCheckReceipt>> {
++    let Some((saved, source)) = read_intent_for(
++        store,
++        request.selection.expected_project_id,
++        request.command_id,
++    )?
++    else {
++        return Ok(None);
++    };
++    if saved.request_digest != digest(request)?
++        || json(&saved.record.request)? != json(request)?
++        || !read_index(store, request.selection.expected_project_id)?
++            .requests
++            .contains(&request.command_id)
++    {
++        return Err(integrity());
++    }
++    Ok(Some(receipt(saved, source, true)))
++}
+ fn read_intent(store: &Store, id: Uuid) -> Result<Option<(SavedIntent, CheckSource)>> {
+     if id.is_nil() {
+         return Err(integrity());
+     }
+-    let p = projection(store, &request_key(id))?;
+-    let events = store.replay(&request_domain(id), 0, 2).map_err(persist)?;
+-    let Some(p) = p else {
+-        if !events.is_empty() {
++    // A public locator chooses only the exact historical project. Absence here
++    // is never used by the fresh writer; that path knows project+original and
++    // probes its exact protected witnesses independently.
++    let Some(p) = projection(store, &request_key(id))? else {
++        return Err(integrity());
++    };
++    if json_bytes(&p.value)? > MAX_INTENT_BYTES {
++        return Err(integrity());
++    }
++    let saved: SavedIntent = serde_json::from_value(p.value).map_err(|_| integrity())?;
++    validate_saved(&saved)?;
++    read_intent_for(
++        store,
++        saved.record.request.selection.expected_project_id,
++        id,
++    )
++}
++fn read_intent_for(
++    store: &Store,
++    project: Uuid,
++    id: Uuid,
++) -> Result<Option<(SavedIntent, CheckSource)>> {
++    let evidence = store
++        .read_native_artifact_check_original(project, id)
++        .map_err(persist)?;
++    let Some(evidence) = evidence else {
++        if projection(store, &request_key(id))?.is_some() {
+             return Err(integrity());
+         }
+         return Ok(None);
+     };
+-    if json_bytes(&p.value)? > MAX_INTENT_BYTES {
+-        return Err(integrity());
+-    }
+-    let saved: SavedIntent = serde_json::from_value(p.value.clone()).map_err(|_| integrity())?;
++    let p = projection(store, &request_key(id))?.ok_or_else(integrity)?;
++    let saved: SavedIntent =
++        serde_json::from_value(evidence.projection.clone()).map_err(|_| integrity())?;
+     validate_saved(&saved)?;
+-    if p.revision != 1 || saved.record.request_id != id || events.len() != 1 {
+-        return Err(integrity());
+-    }
+-    let project = saved.record.request.selection.expected_project_id;
+-    let evidence = store
+-        .load_command_evidence(&request_key(id), &intent_command(project, id))
+-        .map_err(persist)?
+-        .ok_or_else(integrity)?;
+     validate_evidence(&saved, &evidence)?;
+-    if evidence.projection != p.value || events[0] != evidence.events[0] {
++    if p.revision != 1
++        || p.value != evidence.projection
++        || saved.record.request_id != id
++        || saved.record.request.selection.expected_project_id != project
++    {
+         return Err(integrity());
+     }
+     let event = &evidence.events[0];
+@@ -717,57 +769,23 @@
+     Ok(())
+ }
+ fn read_index(store: &Store, project: Uuid) -> Result<RequestIndex> {
+-    let projection = projection(store, &index_key(project))?;
+-    let commands = store
+-        .command_ids_with_prefix(&intent_prefix(project), MAX_REQUESTS_PER_PROJECT + 1)
++    let authenticated = store
++        .read_native_artifact_check_index(project)
+         .map_err(persist)?;
+-    let events = store
+-        .replay(&index_domain(project), 0, MAX_REQUESTS_PER_PROJECT + 1)
+-        .map_err(persist)?;
+-    let Some(p) = projection else {
+-        if !commands.is_empty() || !events.is_empty() {
+-            return Err(integrity());
+-        }
+-        return Ok(RequestIndex::default());
+-    };
+-    if json_bytes(&p.value)? > 8192 {
+-        return Err(integrity());
+-    }
+-    let index: RequestIndex = serde_json::from_value(p.value.clone()).map_err(|_| integrity())?;
+-    if index.requests.is_empty()
+-        || index.requests.len() > MAX_REQUESTS_PER_PROJECT
+-        || index.revision != index.requests.len() as u64
+-        || p.revision != index.revision
+-        || events.len() != index.requests.len()
+-        || index.requests.iter().any(Uuid::is_nil)
+-        || index.requests.iter().collect::<BTreeSet<_>>().len() != index.requests.len()
+-    {
+-        return Err(integrity());
+-    }
+-    let expected_commands = index
+-        .requests
+-        .iter()
+-        .map(|id| intent_command(project, *id))
+-        .collect::<BTreeSet<_>>();
+-    if commands.into_iter().collect::<BTreeSet<_>>() != expected_commands {
+-        return Err(integrity());
+-    }
+-    for (i, id) in index.requests.iter().enumerate() {
+-        let (saved, _) = read_intent(store, *id)?.ok_or_else(integrity)?;
+-        if saved.record.request.selection.expected_project_id != project {
+-            return Err(integrity());
+-        }
+-        let e = store
+-            .load_command_evidence(&request_key(*id), &intent_command(project, *id))
+-            .map_err(persist)?
+-            .ok_or_else(integrity)?;
+-        let expected = RequestIndex {
+-            revision: (i + 1) as u64,
+-            requests: index.requests[..=i].to_vec(),
+-        };
+-        if e.events[1] != events[i] || e.events[1].payload != json(&expected)? {
+-            return Err(integrity());
+-        }
++    let observed = projection(store, &index_key(project))?.ok_or_else(integrity)?;
++    if observed.revision != authenticated.revision || observed.value != authenticated.value {
++        return Err(integrity());
++    }
++    serde_json::from_value(authenticated.value).map_err(|_| integrity())
++}
++fn read_current_index(store: &Store, project: Uuid) -> Result<RequestIndex> {
++    let current = store
++        .read_native_namespace_current(NativeNamespaceSelection::ArtifactCheckRequests { project })
++        .map_err(persist)?
++        .ok_or_else(integrity)?;
++    let index = read_index(store, project)?;
++    if current.revision != index.revision || current.value != json(&index)? {
++        return Err(integrity());
+     }
+     Ok(index)
+ }
+@@ -820,6 +838,10 @@
+ fn capacity() -> Error {
+     Error::InvalidState("Project artifact check request limit reached".into())
+ }
++
++#[path = "artifact_check_request_preparation.rs"]
++mod preparation;
++pub use preparation::{ArtifactCheckRequestProgress, PreparedArtifactCheckRequest};
+ 
+ #[cfg(test)]
+ pub(crate) mod hooks {
+--- a/crates/orchestrator/src/artifact_check_requests_tests.rs
++++ b/crates/orchestrator/src/artifact_check_requests_tests.rs
+@@ -4,6 +4,38 @@
+ use crate::plans::{PlanActor, PlanCommand, PlanOperation, PlanRegistry};
+ use crate::project_checks::{artifact_requests::*, *};
+ use serde_json::json;
++
++// Every fresh request uses the actual retained bounded namespace producer.
++// This helper never supplies a proof or changes the original request/timeout.
++pub(super) trait InspectedArtifactCheckRequest {
++    fn request_inspected(
++        &self,
++        session: &CoreSession,
++        request: &ArtifactCheckRequest,
++    ) -> crate::Result<ArtifactCheckReceipt>;
++}
++impl InspectedArtifactCheckRequest for ArtifactCheckRequests<'_> {
++    fn request_inspected(
++        &self,
++        session: &CoreSession,
++        request: &ArtifactCheckRequest,
++    ) -> crate::Result<ArtifactCheckReceipt> {
++        let mut original = self.prepare_user(
++            session,
++            request,
++            Arc::new(std::sync::atomic::AtomicBool::new(false)),
++        )?;
++        for _ in 0..16_384 {
++            if original.progress().complete {
++                return original.submit();
++            }
++            original.advance()?;
++        }
++        Err(crate::Error::InvalidState(
++            "Bounded artifact-check fixture inspection did not complete".into(),
++        ))
++    }
++}
+ 
+ pub(super) fn publish(f: &Fixture) -> WorkerArtifactRecord {
+     let mut artifact = None;
+@@ -173,7 +205,7 @@
+     )
+     .unwrap();
+     let service = f.service.artifact_check_requests();
+-    let saved = service.request_user(&f.session, &r).unwrap();
++    let saved = service.request_inspected(&f.session, &r).unwrap();
+     assert_eq!(saved.record.state, ArtifactCheckState::PendingPrerequisites);
+     assert_eq!(
+         saved.record.workspace_requirement,
+@@ -235,7 +267,7 @@
+     let r = request(&f, &a);
+     let service = f.service.artifact_check_requests();
+     hooks::LOST_ACK.replace(true);
+-    assert!(service.request_user(&f.session, &r).is_err());
++    assert!(service.request_inspected(&f.session, &r).is_err());
+     let original = service
+         .receipt(&f.session, r.selection.expected_project_id, r.command_id)
+         .unwrap()
+@@ -246,7 +278,7 @@
+         .replay(&format!("artifact-check-request:{}", r.command_id), 0, 10)
+         .unwrap();
+     stop(&f, &r);
+-    let retried = service.request_user(&f.session, &r).unwrap();
++    let retried = service.request_inspected(&f.session, &r).unwrap();
+     assert!(retried.duplicate);
+     assert_eq!(json!(original.record), json!(retried.record));
+     assert_eq!(
+@@ -263,7 +295,7 @@
+         .contains(&ArtifactCheckBlocker::PlanOrAssignmentChanged));
+     let mut altered = r.clone();
+     altered.check.definition_hash = "1".repeat(64);
+-    assert!(service.request_user(&f.session, &altered).is_err());
++    assert!(service.request_inspected(&f.session, &altered).is_err());
+ }
+ #[test]
+ fn fresh_core_can_only_read_original_history_and_reports_origin_change() {
+@@ -273,7 +305,7 @@
+     let before = f
+         .service
+         .artifact_check_requests()
+-        .request_user(&f.session, &r)
++        .request_inspected(&f.session, &r)
+         .unwrap();
+     let store = Store::open(&f.database, &KEY).unwrap();
+     let service = CoordinatorService::new(store);
+@@ -300,7 +332,7 @@
+         let a = publish(&f);
+         let r = request(&f, &a);
+         let service = f.service.artifact_check_requests();
+-        service.request_user(&f.session, &r).unwrap();
++        service.request_inspected(&f.session, &r).unwrap();
+         let operation = if transition == "propose" {
+             ProjectCheckOperation::Propose {
+                 check_id: r.check.check_id,
+@@ -341,7 +373,7 @@
+         );
+         let mut fresh = r.clone();
+         fresh.command_id = Uuid::new_v4();
+-        assert!(service.request_user(&f.session, &fresh).is_err());
++        assert!(service.request_inspected(&f.session, &fresh).is_err());
+     }
+ }
+ #[test]
+@@ -366,7 +398,7 @@
+     assert!(f
+         .service
+         .artifact_check_requests()
+-        .request_user(&f.session, &r)
++        .request_inspected(&f.session, &r)
+         .is_err());
+     let approved = change(
+         &f,
+@@ -381,13 +413,13 @@
+     assert!(f
+         .service
+         .artifact_check_requests()
+-        .request_user(&f.session, &r)
++        .request_inspected(&f.session, &r)
+         .is_err());
+     r.check.check_id = Uuid::new_v4();
+     assert!(f
+         .service
+         .artifact_check_requests()
+-        .request_user(&f.session, &r)
++        .request_inspected(&f.session, &r)
+         .is_err());
+     assert!(f
+         .service
+@@ -439,7 +471,7 @@
+         assert!(f
+             .service
+             .artifact_check_requests()
+-            .request_user(&f.session, &wrong)
++            .request_inspected(&f.session, &wrong)
+             .is_err());
+     }
+     assert!(f
+@@ -530,7 +562,7 @@
+     let err = f
+         .service
+         .artifact_check_requests()
+-        .request_user(&f.session, &r)
++        .request_inspected(&f.session, &r)
+         .unwrap_err();
+     assert!(err.to_string().contains(
+         "Check request requires authenticated settled output for the exact current assignment"
+@@ -558,7 +590,7 @@
+         let first = finish(&mut owner).record;
+         let r = request(&f, &first);
+         let checks = f.service.artifact_check_requests();
+-        checks.request_user(&f.session, &r)?;
++        checks.request_inspected(&f.session, &r)?;
+         fs::write(
+             workspace.root().join("app.txt"),
+             b"optional second output\n",
+@@ -600,7 +632,7 @@
+         assert!(f
+             .service
+             .artifact_check_requests()
+-            .request_user(&f.session, &r)
++            .request_inspected(&f.session, &r)
+             .is_err());
+         finish(&mut owner);
+         let head_key = head_key(workspace.binding().workspace_id);
+@@ -608,7 +640,7 @@
+         assert!(f
+             .service
+             .artifact_check_requests()
+-            .request_user(&f.session, &r)
++            .request_inspected(&f.session, &r)
+             .is_err());
+         Ok(())
+     });
+@@ -658,7 +690,7 @@
+         assert!(
+             f.service
+                 .artifact_check_requests()
+-                .request_user(&f.session, &r)
++                .request_inspected(&f.session, &r)
+                 .is_err(),
+             "{kind}"
+         );
+@@ -696,11 +728,11 @@
+     let a = publish(&f);
+     let r = request(&f, &a);
+     let checks = f.service.artifact_check_requests();
+-    checks.request_user(&f.session, &r).unwrap();
++    checks.request_inspected(&f.session, &r).unwrap();
+     let original_index = f.service.store.load_projection(&index_key(&r)).unwrap();
+     let mut second = r.clone();
+     second.command_id = Uuid::new_v4();
+-    checks.request_user(&f.session, &second).unwrap();
++    checks.request_inspected(&f.session, &second).unwrap();
+     for (key, value) in [
+         (index_key(&r), original_index),
+         (index_key(&r), None),
+@@ -710,7 +742,7 @@
+         assert!(checks
+             .receipt(&f.session, r.selection.expected_project_id, r.command_id)
+             .is_err());
+-        assert!(checks.request_user(&f.session, &r).is_err());
++        assert!(checks.request_inspected(&f.session, &r).is_err());
+     }
+     let mut projection = f
+         .service
+@@ -730,15 +762,20 @@
+     let checks = f.service.artifact_check_requests();
+     let first = r.clone();
+     for _ in 0..MAX_REQUESTS_PER_PROJECT {
+-        checks.request_user(&f.session, &r).unwrap();
++        checks.request_inspected(&f.session, &r).unwrap();
+         r.command_id = Uuid::new_v4();
+     }
+     assert!(checks
+-        .request_user(&f.session, &r)
++        .request_inspected(&f.session, &r)
+         .unwrap_err()
+         .to_string()
+         .contains("limit"));
+-    assert!(checks.request_user(&f.session, &first).unwrap().duplicate);
++    assert!(
++        checks
++            .request_inspected(&f.session, &first)
++            .unwrap()
++            .duplicate
++    );
+     assert!(f
+         .service
+         .store
+@@ -763,13 +800,13 @@
+     let checks = f.service.artifact_check_requests();
+     let mut bad = r.clone();
+     bad.artifact.capture_digest = "a".repeat(40_000);
+-    assert!(checks.request_user(&f.session, &bad).is_err());
++    assert!(checks.request_inspected(&f.session, &bad).is_err());
+     let mut bad = r.clone();
+     bad.command_id = Uuid::nil();
+-    assert!(checks.request_user(&f.session, &bad).is_err());
++    assert!(checks.request_inspected(&f.session, &bad).is_err());
+     let mut bad = r.clone();
+     bad.expected_team_revision = 0;
+-    assert!(checks.request_user(&f.session, &bad).is_err());
++    assert!(checks.request_inspected(&f.session, &bad).is_err());
+     let mut value = json!(&r);
+     value["program"] = json!("arbitrary shell");
+     assert!(serde_json::from_value::<ArtifactCheckRequest>(value).is_err());
+@@ -785,7 +822,7 @@
+     let a = publish(&f);
+     let r = request(&f, &a);
+     let checks = f.service.artifact_check_requests();
+-    let original = checks.request_user(&f.session, &r).unwrap();
++    let original = checks.request_inspected(&f.session, &r).unwrap();
+     let root = f._temp.path().join("different-project");
+     fs::create_dir(&root).unwrap();
+     let catalog = f.service.project_catalog(&f.session).unwrap();
+@@ -816,5 +853,109 @@
+         .contains(&ArtifactCheckBlocker::ProjectOrSelectionChanged));
+     let mut new = r.clone();
+     new.command_id = Uuid::new_v4();
+-    assert!(checks.request_user(&f.session, &new).is_err());
+-}
++    assert!(checks.request_inspected(&f.session, &new).is_err());
++}
++
++fn command_count(f: &Fixture) -> i64 {
++    let c = rusqlite::Connection::open(&f.database).unwrap();
++    c.pragma_update(
++        None,
++        "key",
++        format!(
++            "x'{}'",
++            KEY.iter().map(|b| format!("{b:02x}")).collect::<String>()
++        ),
++    )
++    .unwrap();
++    c.query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
++        .unwrap()
++}
++#[test]
++fn native_request_inspection_is_required_and_stopped_original_cannot_publish() {
++    let f = Fixture::new();
++    let a = publish(&f);
++    let r = request(&f, &a);
++    let checks = f.service.artifact_check_requests();
++    let before = command_count(&f);
++    assert!(checks.request_user(&f.session, &r).is_err());
++    assert_eq!(command_count(&f), before);
++    let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
++    let mut original = checks.prepare_user(&f.session, &r, stop.clone()).unwrap();
++    assert!(!original.progress().complete);
++    original.advance().unwrap();
++    stop.store(true, std::sync::atomic::Ordering::Release);
++    assert!(original.advance().is_err());
++    assert!(original.submit().is_err());
++    assert!(original.progress().interrupted);
++    assert_eq!(command_count(&f), before);
++    assert!(f
++        .service
++        .store
++        .load_projection(&intent_key(&r))
++        .unwrap()
++        .is_none());
++}
++#[test]
++fn original_ack_precedes_stop_and_project_deletion_fences_without_new_work() {
++    for state in ["deleting", "deleted"] {
++        let f = Fixture::new();
++        let a = publish(&f);
++        let r = request(&f, &a);
++        let checks = f.service.artifact_check_requests();
++        let original = checks.request_inspected(&f.session, &r).unwrap();
++        let project = r.selection.expected_project_id;
++        f.service
++            .store
++            .commit_with_inventory(
++                &crate::project_lifecycle::project_lifecycle_key(project),
++                0,
++                &Uuid::new_v4().to_string(),
++                &json!({"schema_version":1,"project_id":project,"generation":1,"state":state}),
++                &[],
++                &[],
++                &[],
++                &codeswitch_storage::CommitInventory::project(&project.to_string(), 0),
++            )
++            .unwrap();
++        assert!(crate::project_lifecycle::active_project_fence(&f.service.store, project).is_err());
++        let before = command_count(&f);
++        let stopped = Arc::new(std::sync::atomic::AtomicBool::new(true));
++        let mut historical = checks
++            .prepare_user(&f.session, &r, stopped.clone())
++            .unwrap();
++        assert!(historical.progress().complete);
++        let recovered = historical.submit().unwrap();
++        assert!(recovered.duplicate);
++        assert_eq!(json!(recovered.record), json!(original.record));
++        let mut fresh = r.clone();
++        fresh.command_id = Uuid::new_v4();
++        assert!(checks.prepare_user(&f.session, &fresh, stopped).is_err());
++        assert_eq!(command_count(&f), before);
++    }
++}
++#[test]
++fn native_request_inspection_rejects_core_drift_without_mutating_the_intent() {
++    let f = Fixture::new();
++    let a = publish(&f);
++    let r = request(&f, &a);
++    let checks = f.service.artifact_check_requests();
++    let mut original = checks
++        .prepare_user(
++            &f.session,
++            &r,
++            Arc::new(std::sync::atomic::AtomicBool::new(false)),
++        )
++        .unwrap();
++    original.advance().unwrap();
++    f.service.begin_execution_lifecycle().unwrap();
++    let before = command_count(&f);
++    assert!(original.advance().is_err());
++    assert!(original.submit().is_err());
++    assert_eq!(command_count(&f), before);
++    assert!(f
++        .service
++        .store
++        .load_projection(&intent_key(&r))
++        .unwrap()
++        .is_none());
++}
+--- a/crates/orchestrator/src/validation_workspace.rs
++++ b/crates/orchestrator/src/validation_workspace.rs
+@@ -159,6 +159,7 @@
+     materializer: Option<RetainedSnapshotMaterializer>,
+     effect_attempted: bool,
+     project_lifecycle: Option<crate::project_lifecycle::ActiveProjectFence>,
++    request_current: Option<codeswitch_storage::NativeNamespaceCurrent>,
+ }
+ impl CoordinatorService {
+     /// Trusted Rust preparation boundary. The destination is an original held
+@@ -194,6 +195,7 @@
+             materializer: None,
+             effect_attempted: false,
+             project_lifecycle: None,
++            request_current: None,
+         })
+     }
+     /// Original bounded history only, including after core restart. Reading does
+@@ -345,6 +347,45 @@
+         if read_journal(store, self.workspace_id)?.is_some() {
+             return Err(integrity());
+         }
++        // Original journal/ACK recovery above is independent of positive
++        // currentness. Fresh preparation inspects at most one bounded page on
++        // each original advance; no hidden full scan or filesystem work here.
++        if self.request_current.is_none() {
++            let (record, _) =
++                authenticated_preparation_source(store, self.command.check_request_id)?;
++            self.request_current = Some(
++                store
++                    .prepare_native_namespace_current_with_dispatch(
++                        &_gate,
++                        codeswitch_storage::NativeNamespaceSelection::ArtifactCheckRequests {
++                            project: record.request.selection.expected_project_id,
++                        },
++                    )
++                    .map_err(persistence)?
++                    .ok_or_else(integrity)?,
++            );
++            self.budget.check()?;
++            if !self
++                .request_current
++                .as_ref()
++                .ok_or_else(integrity)?
++                .progress()
++                .complete
++            {
++                return Ok(());
++            }
++        }
++        let request_current = self.request_current.as_mut().ok_or_else(integrity)?;
++        if !request_current.progress().complete {
++            store
++                .advance_native_namespace_current_with_dispatch(&_gate, request_current)
++                .map_err(persistence)?;
++            self.budget.check()?;
++            return Ok(());
++        }
++        store
++            .read_native_artifact_check_current_owner_with_dispatch(&_gate, request_current)
++            .map_err(persistence)?;
+         // Mount/path identity checks are local and bounded. No native helper,
+         // archive decode or repository write occurs under this dispatch gate.
+         self.volume.verify_current(&self.budget.options()?)?;
+--- a/crates/orchestrator/src/validation_workspace_tests.rs
++++ b/crates/orchestrator/src/validation_workspace_tests.rs
+@@ -1,6 +1,8 @@
+ //! Actual immutable artifact/catalog receipts with synthetic encrypted-volume
+ //! backends. No APFS, Keychain, provider, shell or native helper is invoked.
+-use super::artifact_check_requests::{change, publish, request, stop};
++use super::artifact_check_requests::{
++    change, publish, request, stop, InspectedArtifactCheckRequest,
++};
+ use super::*;
+ use crate::managed_workspace::validation::hooks as validation_hooks;
+ use crate::managed_workspace::{
+@@ -17,7 +19,7 @@
+     let input = request(f, &artifact);
+     f.service
+         .artifact_check_requests()
+-        .request_user(&f.session, &input)
++        .request_inspected(&f.session, &input)
+         .unwrap();
+     input
+ }
+--- a/crates/storage/src/execution_receipts.rs
++++ b/crates/storage/src/execution_receipts.rs
+@@ -1166,3 +1166,6 @@
+ #[path = "execution_receipts_qualification.rs"]
+ mod qualification;
+ pub use qualification::NativeQualificationOriginal;
++
++#[path = "execution_receipts_artifact_checks.rs"]
++pub(crate) mod artifact_checks;
+--- /dev/null
++++ b/crates/storage/src/execution_receipts_artifact_checks.rs
+@@ -0,0 +1,449 @@
++//! Fixed artifact-check originals. History authenticates retained bytes only;
++//! neither absence of one command nor an old index is current/unused authority.
++use super::*;
++pub(crate) const INTENT_BYTES: usize = 32 * 1024;
++pub(crate) const INDEX_BYTES: usize = 8192;
++pub(crate) const MAX_REQUESTS: usize = 64;
++pub(crate) fn intent_key(id: Uuid) -> String {
++    format!("artifact.check.request.v1.{id}")
++}
++pub(crate) fn index_key(project: Uuid) -> String {
++    format!("artifact.check.index.v1.{project}")
++}
++pub(crate) fn command(project: Uuid, id: Uuid) -> String {
++    format!("artifact-check:{project}:{id}")
++}
++pub(crate) fn request_domain(id: Uuid) -> String {
++    format!("artifact-check-request:{id}")
++}
++pub(crate) fn index_domain(project: Uuid) -> String {
++    format!("artifact-check-index:{project}")
++}
++fn uuid(value: Option<&Value>) -> Result<Uuid> {
++    let text = value
++        .and_then(Value::as_str)
++        .ok_or(Error::IntegrityFailed)?;
++    let id = Uuid::parse_str(text).map_err(|_| Error::IntegrityFailed)?;
++    if id.is_nil() || id.to_string() != text {
++        return Err(Error::IntegrityFailed);
++    }
++    Ok(id)
++}
++pub(crate) fn index_ids(value: &Value, revision: u64) -> Result<Vec<Uuid>> {
++    let object = value.as_object().ok_or(Error::IntegrityFailed)?;
++    let ids = value
++        .get("requests")
++        .and_then(Value::as_array)
++        .ok_or(Error::IntegrityFailed)?;
++    if object.len() != 2
++        || ids.is_empty()
++        || ids.len() > MAX_REQUESTS
++        || revision != ids.len() as u64
++        || value.get("revision").and_then(Value::as_u64) != Some(revision)
++        || serde_json::to_vec(value)?.len() > INDEX_BYTES
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let ids = ids
++        .iter()
++        .map(|v| uuid(Some(v)))
++        .collect::<Result<Vec<_>>>()?;
++    if ids.iter().collect::<BTreeSet<_>>().len() != ids.len() {
++        return Err(Error::IntegrityFailed);
++    }
++    Ok(ids)
++}
++pub(crate) fn inventory(project: Uuid, value: &Value) -> Result<CommitInventory> {
++    let artifact = uuid(value.pointer("/record/request/artifact/artifactId"))?;
++    let workspace = uuid(value.pointer("/record/sourceWorkspaceId"))?;
++    let mut selected = InventoryAttribution::project(project.to_string());
++    // Logical source links only. The authenticated artifact publisher owns its
++    // actual BlobRefs; these digest-only pins invent no chunk sizes/reachability.
++    selected.resources = [
++        format!("worker.artifact.journal.v1.{artifact}"),
++        format!("workspace.managed.repository.v1:{workspace}"),
++    ]
++    .into_iter()
++    .map(|identity| InventoryResource {
++        kind: InventoryResourceKind::ManagedResource,
++        identity,
++        bytes: None,
++    })
++    .collect();
++    Ok(CommitInventory {
++        primary: selected.clone(),
++        command: selected.clone(),
++        events: vec![selected, InventoryAttribution::project(project.to_string())],
++        companions: [(
++            index_key(project),
++            InventoryAttribution::project(project.to_string()),
++        )]
++        .into(),
++    })
++}
++pub(crate) fn validate_value(project: Uuid, id: Uuid, value: &Value) -> Result<bool> {
++    if project.is_nil()
++        || id.is_nil()
++        || serde_json::to_vec(value)?.len() > INTENT_BYTES
++        || uuid(value.pointer("/record/requestId"))? != id
++        || uuid(value.pointer("/record/request/commandId"))? != id
++        || uuid(value.pointer("/record/request/selection/expectedProjectId"))? != project
++        || value.pointer("/record/revision").and_then(Value::as_u64) != Some(1)
++        || value
++            .pointer("/record/executionAvailable")
++            .and_then(Value::as_bool)
++            != Some(false)
++        || value.pointer("/record/state").and_then(Value::as_str) != Some("pendingPrerequisites")
++        || value
++            .pointer("/record/workspaceRequirement")
++            .and_then(Value::as_str)
++            != Some("separateValidationAllocation")
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let request = value
++        .pointer("/record/request")
++        .ok_or(Error::IntegrityFailed)?;
++    if value.get("requestDigest").and_then(Value::as_str)
++        != Some(hex::encode(Sha256::digest(serde_json::to_vec(request)?)).as_str())
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    match value.get("inventoryVersion") {
++        None => Ok(false),
++        Some(Value::Number(n)) if n.as_u64() == Some(1) => Ok(true),
++        _ => Err(Error::IntegrityFailed),
++    }
++}
++fn precharge(
++    c: &Connection,
++    command: &str,
++    max: usize,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<bool> {
++    charge(512)?;
++    let sizes:Option<(usize,usize,usize,usize,usize)>=c.query_row("SELECT length(CAST(projection_key AS BLOB)),length(CAST(request_hash AS BLOB)),length(CAST(result_json AS BLOB)),length(CAST(projection_json AS BLOB)),length(CAST(recorded_at AS BLOB)) FROM commands WHERE command_id=?1",[command],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?))).optional()?;
++    let Some(s) = sizes else {
++        if command_evidence_present(c, command, charge)? {
++            return Err(Error::IntegrityFailed);
++        }
++        return Ok(false);
++    };
++    if s.0 > 256 || s.1 > 64 || s.2 > 1024 || s.3 > max || s.4 > 128 {
++        return Err(Error::InvalidInput);
++    }
++    charge(s.0 + s.1 + s.2 + s.3 + s.4 + command.len())?;
++    let result: CommitResult = serde_json::from_str(&c.query_row(
++        "SELECT result_json FROM commands WHERE command_id=?1",
++        [command],
++        |r| bounded(r, 0, 1024),
++    )?)?;
++    let first = result.first_sequence.ok_or(Error::IntegrityFailed)?;
++    let last = result.last_sequence.ok_or(Error::IntegrityFailed)?;
++    if first == 0 || last != first.checked_add(1).ok_or(Error::InvalidInput)? {
++        return Err(Error::IntegrityFailed);
++    }
++    for sequence in first..=last {
++        charge(512)?;
++        let size: usize = c.query_row(
++            "SELECT length(CAST(payload_json AS BLOB)) FROM events WHERE sequence=?1",
++            [sequence],
++            |r| r.get(0),
++        )?;
++        if size > max {
++            return Err(Error::InvalidInput);
++        }
++        charge(size + 1024)?;
++    }
++    Ok(true)
++}
++pub(crate) fn read_original_in(
++    c: &Connection,
++    key: &[u8; 32],
++    project: Uuid,
++    id: Uuid,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<Option<CommandEvidence>> {
++    if project.is_nil() || id.is_nil() {
++        return Err(Error::InvalidInput);
++    }
++    let name = intent_key(id);
++    let command = command(project, id);
++    if !precharge(c, &command, INTENT_BYTES, charge)? {
++        return Ok(None);
++    }
++    let original = original_charged(c, &command, charge)?.ok_or(Error::IntegrityFailed)?;
++    let result: CommitResult = serde_json::from_str(&original.result_json)?;
++    let value: Value = serde_json::from_str(&original.projection_json)?;
++    let owned = validate_value(project, id, &value)?;
++    if original.key != name
++        || result.revision != 1
++        || result.duplicate
++        || original.events.len() != 2
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let first = &original.events[0].0;
++    let second = &original.events[1].0;
++    if first.project_id != request_domain(id)
++        || first.kind != "artifactCheckRequested"
++        || first.payload != value
++        || second.project_id != index_domain(project)
++        || second.kind != "artifactCheckIndexChanged"
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let revision = second
++        .payload
++        .get("revision")
++        .and_then(Value::as_u64)
++        .ok_or(Error::IntegrityFailed)?;
++    let ids = index_ids(&second.payload, revision)?;
++    if ids.last() != Some(&id) {
++        return Err(Error::IntegrityFailed);
++    }
++    original_companion::authenticate_primary(
++        c,
++        key,
++        &name,
++        &command,
++        &Projection {
++            revision: 1,
++            value: value.clone(),
++        },
++        charge,
++    )?;
++    original_companion::authenticate(
++        c,
++        key,
++        &name,
++        &command,
++        &index_key(project),
++        &Projection {
++            revision,
++            value: second.payload.clone(),
++        },
++        charge,
++    )?;
++    let receipt_name = receipt_command(&command);
++    archive_exclusion::charge_private(c, HEAD, &receipt_name, false, charge)?;
++    let receipt = original_receipt(c, key, &receipt_name)?.ok_or(Error::IntegrityFailed)?;
++    archive_exclusion::charge_private(
++        c,
++        &receipt.footprint.key,
++        &receipt.footprint.command,
++        true,
++        charge,
++    )?;
++    let footprint = footprint::read(c, &receipt)?.ok_or(Error::IntegrityFailed)?;
++    if footprint.writes.len() != 2
++        || !footprint
++            .writes
++            .iter()
++            .any(|w| w.primary && w.key == name && w.before_revision == 0 && w.after_revision == 1)
++        || !footprint.writes.iter().any(|w| {
++            !w.primary
++                && w.key == index_key(project)
++                && w.before_revision == revision - 1
++                && w.after_revision == revision
++        })
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    charge(512)?;
++    let has_inventory:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM data_inventory_commits WHERE command_id=?1) OR EXISTS(SELECT 1 FROM data_inventory_records WHERE origin_command_id=?1)",[&command],|r|r.get(0))?;
++    // The marker is in the authenticated original content/fingerprint. Deleting
++    // it from public JSON fails P/Q/private auth; deleting inventory cannot turn
++    // that same original into a pre-inventory recipe.
++    if has_inventory != owned {
++        return Err(Error::IntegrityFailed);
++    }
++    if owned {
++        charge(8192)?;
++        let actual: CommitInventory = serde_json::from_str(&c.query_row(
++            "SELECT inventory_json FROM data_inventory_commits WHERE command_id=?1",
++            [&command],
++            |r| bounded(r, 0, 8192),
++        )?)?;
++        if actual != inventory(project, &value)? {
++            return Err(Error::IntegrityFailed);
++        }
++        for (kind, id) in [
++            (InventoryRecordKind::Command, command.clone()),
++            (InventoryRecordKind::Event, first.sequence.to_string()),
++            (InventoryRecordKind::Event, second.sequence.to_string()),
++        ] {
++            inventory::census_relations::authenticate(c, kind, &id, &command, charge)?;
++        }
++        // The immutable primary must still belong to this original. The index
++        // may have a later origin; its historical companion is proven above.
++        inventory::census_relations::authenticate(
++            c,
++            InventoryRecordKind::Projection,
++            &name,
++            &command,
++            charge,
++        )?;
++    }
++    charge(0)?;
++    Ok(Some(CommandEvidence {
++        projection: value,
++        result,
++        events: original.events.into_iter().map(|(e, _)| e).collect(),
++    }))
++}
++pub(crate) fn authenticate_index_in(
++    c: &Connection,
++    key: &[u8; 32],
++    project: Uuid,
++    projection: &Projection,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<()> {
++    let ids = index_ids(&projection.value, projection.revision)?;
++    for (offset, id) in ids.iter().enumerate() {
++        let original =
++            read_original_in(c, key, project, *id, charge)?.ok_or(Error::IntegrityFailed)?;
++        if original.events[1].payload
++            != serde_json::json!({"revision":offset+1,"requests":&ids[..=offset]})
++        {
++            return Err(Error::IntegrityFailed);
++        }
++    }
++    charge(0)
++}
++impl Store {
++    pub fn read_native_artifact_check_original(
++        &self,
++        project: Uuid,
++        id: Uuid,
++    ) -> Result<Option<CommandEvidence>> {
++        let mut c = self.lock()?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let at = std::time::Instant::now();
++        let mut bytes = 0usize;
++        let result = read_original_in(&tx, &self.key, project, id, &mut |n| {
++            bytes = bytes.checked_add(n).ok_or(Error::InvalidInput)?;
++            if bytes > 32 * 1024 * 1024 || at.elapsed() > Duration::from_secs(5) {
++                return Err(Error::InvalidInput);
++            }
++            evidence_read_budget::charge(n).map_err(Into::into)
++        })?;
++        tx.commit()?;
++        Ok(result)
++    }
++    /// Authenticated retained index snapshot, not protected latestness. Missing
++    /// public head is unavailable, including on a truly new project; only a
++    /// completed native census can authorize its first fixed publication.
++    pub fn read_native_artifact_check_index(&self, project: Uuid) -> Result<Projection> {
++        if project.is_nil() {
++            return Err(Error::InvalidInput);
++        }
++        let mut c = self.lock()?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let at = std::time::Instant::now();
++        let mut bytes = 0usize;
++        let mut charge = |n| {
++            bytes = bytes.checked_add(n).ok_or(Error::InvalidInput)?;
++            if bytes > 32 * 1024 * 1024 || at.elapsed() > Duration::from_secs(5) {
++                return Err(Error::InvalidInput);
++            }
++            evidence_read_budget::charge(n).map_err(Into::into)
++        };
++        charge(INDEX_BYTES + 512)?;
++        let p: Option<(u64, String)> = tx
++            .query_row(
++                "SELECT revision,value_json FROM projections WHERE projection_key=?1",
++                [index_key(project)],
++                |r| Ok((r.get(0)?, bounded(r, 1, INDEX_BYTES))),
++            )
++            .optional()?;
++        let (revision, json) = p.ok_or(Error::RequestClaimArchiveUnavailable)?;
++        let projection = Projection {
++            revision,
++            value: serde_json::from_str(&json)?,
++        };
++        authenticate_index_in(&tx, &self.key, project, &projection, &mut charge)?;
++        tx.commit()?;
++        Ok(projection)
++    }
++}
++/// Authenticate the fixed worker-artifact publication before deriving logical
++/// resource links. This reader does not reconstruct its retained filesystem owner.
++pub(crate) fn authenticate_artifact_source_in(
++    c: &Connection,
++    key: &[u8; 32],
++    project: Uuid,
++    saved: &Value,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<()> {
++    let artifact = uuid(saved.pointer("/record/request/artifact/artifactId"))?;
++    let workspace = uuid(saved.pointer("/record/sourceWorkspaceId"))?;
++    let job = uuid(saved.pointer("/record/sourceJobId"))?;
++    let name = format!("worker.artifact.journal.v1.{artifact}");
++    let command = format!("artifact:{artifact}:4");
++    if !precharge(c, &command, 64 * 1024, charge)? {
++        return Err(Error::IntegrityFailed);
++    }
++    let source = original_charged(c, &command, charge)?.ok_or(Error::IntegrityFailed)?;
++    let body: Value = serde_json::from_str(&source.projection_json)?;
++    let result: CommitResult = serde_json::from_str(&source.result_json)?;
++    if source.key != name
++        || result.revision != 4
++        || result.duplicate
++        || source.events.len() != 2
++        || body.get("revision").and_then(Value::as_u64) != Some(4)
++        || body.get("phase").and_then(Value::as_str) != Some("committed")
++        || uuid(body.get("artifactId"))? != artifact
++        || uuid(body.pointer("/artifact/artifactId"))? != artifact
++        || uuid(body.pointer("/source/job/projectId"))? != project
++        || uuid(body.pointer("/source/job/workspaceId"))? != workspace
++        || uuid(body.pointer("/source/job/jobId"))? != job
++        || body.get("source") != body.pointer("/artifact/source")
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let pin = saved
++        .pointer("/record/request/artifact")
++        .ok_or(Error::IntegrityFailed)?;
++    for (from, to) in [
++        ("revision", "/artifact/revision"),
++        ("snapshotId", "/artifact/archive/snapshotId"),
++        ("captureDigest", "/artifact/archive/captureDigest"),
++        ("archiveDigest", "/artifact/archive/archiveDigest"),
++        ("workingTreeDigest", "/artifact/workingTreeDigest"),
++    ] {
++        if pin.get(from).is_none() || pin.get(from) != body.pointer(to) {
++            return Err(Error::IntegrityFailed);
++        }
++    }
++    let event = &source.events[0].0;
++    if event.project_id != format!("worker-artifact:{artifact}")
++        || event.kind != "workerArtifactProgress"
++        || event.payload != body
++        || saved.pointer("/record/artifactPublication/commandId")
++            != Some(&Value::from(command.clone()))
++        || saved.pointer("/record/artifactPublication/eventId")
++            != Some(&Value::from(event.id.clone()))
++        || saved
++            .pointer("/record/artifactPublication/eventSequence")
++            .and_then(Value::as_u64)
++            != Some(event.sequence)
++        || saved
++            .pointer("/record/artifactPublication/revision")
++            .and_then(Value::as_u64)
++            != Some(4)
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    original_companion::authenticate_primary(
++        c,
++        key,
++        &name,
++        &command,
++        &Projection {
++            revision: 4,
++            value: body,
++        },
++        charge,
++    )
++}
+--- a/crates/storage/src/execution_receipts_namespace_census.rs
++++ b/crates/storage/src/execution_receipts_namespace_census.rs
+@@ -27,6 +27,36 @@
+             .strip_prefix("learning-proposal:")
+             .is_some_and(|suffix| written.starts_with(&format!("learning-version:{suffix}:")))
+ }
++/// Closed selected artifact domain only. Its namespace includes every original
++/// request even when a mutable index locator disappeared. A prefix-shaped
++/// original without the fixed two-write recipe cannot preserve currentness.
++pub(crate) fn authenticate_related_original(
++    c: &Connection,
++    key: &[u8; 32],
++    selected: &str,
++    command: &str,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<()> {
++    if let Some(project) = selected.strip_prefix("artifact.check.index.v1.") {
++        let prefix = format!("artifact-check:{project}:");
++        if let Some(id) = command.strip_prefix(&prefix) {
++            let project_id = Uuid::parse_str(project).map_err(|_| Error::IntegrityFailed)?;
++            let request_id = Uuid::parse_str(id).map_err(|_| Error::IntegrityFailed)?;
++            if project_id.is_nil()
++                || project_id.to_string() != project
++                || request_id.is_nil()
++                || request_id.to_string() != id
++                || super::super::artifact_checks::read_original_in(
++                    c, key, project_id, request_id, charge,
++                )?
++                .is_none()
++            {
++                return Err(Error::IntegrityFailed);
++            }
++        }
++    }
++    Ok(())
++}
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub(crate) struct Binding {
+     pub(crate) primary: String,
+@@ -129,6 +159,13 @@
+                 charge,
+             )?;
+             let footprint = footprint::read(c, &receipt)?.ok_or(Error::IntegrityFailed)?;
++            authenticate_related_original(
++                c,
++                key,
++                &self.selected,
++                &receipt.original.command_id,
++                charge,
++            )?;
+             let mut selected = vec![];
+             for write in footprint.writes {
+                 if write.key == self.selected {
+@@ -146,6 +183,15 @@
+                 if write.key == self.selected
+                     || write.key == self.bootstrap
+                     || related_write(&self.selected, &write.key)
++                    || self
++                        .selected
++                        .strip_prefix("artifact.check.index.v1.")
++                        .is_some_and(|project| {
++                            receipt
++                                .original
++                                .command_id
++                                .starts_with(&format!("artifact-check:{project}:"))
++                        })
+                 {
+                     self.namespace_writes = self
+                         .namespace_writes
+--- /dev/null
++++ b/crates/storage/src/namespace_artifact_checks.rs
+@@ -0,0 +1,142 @@
++//! The first artifact-check index is published only with the original intent,
++//! after a retained complete namespace cut. There is no empty bootstrap record.
++use super::*;
++use crate::commit_engine::execution_receipts::artifact_checks as checks;
++impl Store {
++    /// Closed metadata publication. A complete first-write census or positive
++    /// protected-current index is required inside the same actual transaction.
++    /// This creates no workspace, approval, native check, or execution permit.
++    #[allow(clippy::too_many_arguments)]
++    pub fn publish_native_artifact_check_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        project: Uuid,
++        original: Uuid,
++        value: &Value,
++        expected_index_revision: u64,
++        guards: &[ProjectionGuard],
++        mut first: Option<&mut NativeNamespaceCensus>,
++        stop: &std::sync::atomic::AtomicBool,
++        deadline: Instant,
++    ) -> Result<CommitResult> {
++        self.validate_dispatch_guard(gate)?;
++        if deadline.saturating_duration_since(Instant::now()) > Duration::from_secs(120) {
++            return Err(Error::InvalidInput);
++        }
++        if !checks::validate_value(project, original, value)?
++            || guards.is_empty()
++            || guards.len() > 64
++            || guards.windows(2).any(|w| w[0].key >= w[1].key)
++            || !guards
++                .iter()
++                .any(|g| g.key == CORE && g.expected_revision > 0)
++            || !guards
++                .iter()
++                .any(|g| g.key == format!("project.lifecycle.v1.{project}"))
++        {
++            return Err(Error::InvalidInput);
++        }
++        let selection = NativeNamespaceSelection::ArtifactCheckRequests { project };
++        let mut c = self.lock()?;
++        let before = stamp(&c)?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
++        let mut budget = Budget::new();
++        if checks::read_original_in(&tx, &self.key, project, original, &mut |n| budget.charge(n))?
++            .is_some()
++        {
++            return Err(Error::IdempotencyConflict);
++        }
++        let mut ids = if let Some(run) = first.as_deref_mut() {
++            if run.selection != selection
++                || run.original != original
++                || run.instance != self.archive_instance
++                || run.interrupted
++                || run.consumed
++            {
++                return Err(Error::InvalidInput);
++            }
++            // Consume before checking final shape/source. Lost acknowledgment or
++            // any failure cannot turn this native owner into a second attempt.
++            run.consumed = true;
++            if expected_index_revision != 0
++                || !run.scan.complete()?
++                || run.scan.namespace_writes() != 0
++                || run.stamp != before
++                || stamp(&tx)? != before
++            {
++                return Err(Error::IntegrityFailed);
++            }
++            Vec::new()
++        } else {
++            let current = self
++                .require_native_namespace_current_in(&tx, selection, &mut |n| budget.charge(n))?;
++            if current.revision != expected_index_revision {
++                return Err(Error::RevisionConflict {
++                    expected: expected_index_revision,
++                    actual: current.revision,
++                });
++            }
++            checks::index_ids(&current.value, current.revision)?
++        };
++        if ids.len() >= checks::MAX_REQUESTS || ids.contains(&original) {
++            return Err(Error::InvalidInput);
++        }
++        checks::authenticate_artifact_source_in(&tx, &self.key, project, value, &mut |n| {
++            budget.charge(n)
++        })?;
++        ids.push(original);
++        let index = serde_json::json!({"revision":ids.len(),"requests":ids});
++        let events = [
++            NewEvent::new(
++                checks::request_domain(original),
++                "artifactCheckRequested",
++                value.clone(),
++            ),
++            NewEvent::new(
++                checks::index_domain(project),
++                "artifactCheckIndexChanged",
++                index.clone(),
++            ),
++        ];
++        let updates = [ProjectionUpdate {
++            key: checks::index_key(project),
++            expected_revision: expected_index_revision,
++            value: index,
++        }];
++        let name = checks::intent_key(original);
++        let command = checks::command(project, original);
++        let inventory = checks::inventory(project, value)?;
++        let prepared = PreparedCommit::new(
++            &name,
++            0,
++            &command,
++            value,
++            &events,
++            &updates,
++            guards,
++            Some(&inventory),
++            0,
++        )?;
++        budget.charge(prepared.commit_bytes)?;
++        if stop.load(std::sync::atomic::Ordering::Acquire) || Instant::now() >= deadline {
++            return Err(Error::InvalidInput);
++        }
++        let result = prepared.apply(&tx, &self.key, &mut |_| Ok(()))?;
++        if result.duplicate {
++            return Err(Error::IntegrityFailed);
++        }
++        budget.charge(0)?;
++        tx.commit()?;
++        if let Some(run) = first {
++            self.seed_namespace_current_after_initialization(&c, run, &command);
++        } else {
++            self.advance_namespace_cache_after_native_commit(&c, before, &command);
++        }
++        self.validate_dispatch_guard(gate)?;
++        Ok(result)
++    }
++}
++
++#[cfg(test)]
++#[path = "namespace_artifact_checks_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/crates/storage/src/namespace_artifact_checks_tests.rs
+@@ -0,0 +1,463 @@
++//! Real encrypted metadata originals/cuts only. These records grant no worker,
++//! filesystem, check execution, or source cleanup authority.
++use super::*;
++use serde_json::json;
++use std::sync::atomic::AtomicBool;
++const KEY: [u8; 32] = [213; 32];
++struct Fixture {
++    dir: tempfile::TempDir,
++    store: Store,
++    project: Uuid,
++    artifact: Uuid,
++    workspace: Uuid,
++    job: Uuid,
++}
++impl Fixture {
++    fn new() -> Self {
++        let dir = tempfile::tempdir().unwrap();
++        let store = Store::open(dir.path().join("state.db"), &KEY).unwrap();
++        let app = app();
++        store
++            .commit_with_inventory(
++                CORE,
++                0,
++                "artifact-check-core",
++                &json!({"revision":1}),
++                &[],
++                &[],
++                &[],
++                &CommitInventory {
++                    primary: app.clone(),
++                    command: app,
++                    events: vec![],
++                    companions: Default::default(),
++                },
++            )
++            .unwrap();
++        let f = Self {
++            dir,
++            store,
++            project: Uuid::new_v4(),
++            artifact: Uuid::new_v4(),
++            workspace: Uuid::new_v4(),
++            job: Uuid::new_v4(),
++        };
++        let source = json!({"job":{"projectId":f.project,"workspaceId":f.workspace,"jobId":f.job}});
++        let artifact = json!({"artifactId":f.artifact,"revision":1,"source":source,"workingTreeDigest":"4".repeat(64),"archive":{"snapshotId":"1".repeat(64),"captureDigest":"2".repeat(64),"archiveDigest":"3".repeat(64)}});
++        for revision in 1..=4 {
++            let body = json!({"revision":revision,"artifactId":f.artifact,"phase":if revision==4{"committed"}else{"reserved"},"source":source,"artifact":artifact});
++            let mut events = vec![NewEvent::new(
++                format!("worker-artifact:{}", f.artifact),
++                "workerArtifactProgress",
++                body.clone(),
++            )];
++            if revision == 4 {
++                events.push(NewEvent::new(
++                    format!("worker-artifact-head:{}", f.workspace),
++                    "workerArtifactHeadChanged",
++                    json!({"revision":1,"artifacts":[f.artifact],"source":[f.artifact,4]}),
++                ));
++            }
++            f.store
++                .commit_with_inventory(
++                    &format!("worker.artifact.journal.v1.{}", f.artifact),
++                    revision - 1,
++                    &format!("artifact:{}:{revision}", f.artifact),
++                    &body,
++                    &events,
++                    &[],
++                    &[],
++                    &CommitInventory::project(&f.project.to_string(), events.len()),
++                )
++                .unwrap();
++        }
++        f
++    }
++    fn selection(&self) -> NativeNamespaceSelection {
++        NativeNamespaceSelection::ArtifactCheckRequests {
++            project: self.project,
++        }
++    }
++    fn value(&self, id: Uuid, owned: bool) -> Value {
++        let source = self
++            .store
++            .load_command_evidence(
++                &format!("worker.artifact.journal.v1.{}", self.artifact),
++                &format!("artifact:{}:4", self.artifact),
++            )
++            .unwrap()
++            .unwrap();
++        let request = json!({"commandId":id,"selection":{"expectedProjectId":self.project},"artifact":{"artifactId":self.artifact,"revision":1,"snapshotId":"1".repeat(64),"captureDigest":"2".repeat(64),"archiveDigest":"3".repeat(64),"workingTreeDigest":"4".repeat(64)}});
++        let mut value = json!({"record":{"revision":1,"requestId":id,"request":request,"sourceWorkspaceId":self.workspace,"sourceJobId":self.job,"state":"pendingPrerequisites","workspaceRequirement":"separateValidationAllocation","executionAvailable":false,"artifactPublication":{"commandId":format!("artifact:{}:4",self.artifact),"revision":4,"eventId":source.events[0].id,"eventSequence":source.events[0].sequence}},"requestDigest":hex::encode(Sha256::digest(serde_json::to_vec(&request).unwrap()))});
++        if owned {
++            value["inventoryVersion"] = json!(1);
++        }
++        value
++    }
++    fn guards(&self) -> Vec<ProjectionGuard> {
++        vec![
++            ProjectionGuard {
++                key: CORE.into(),
++                expected_revision: 1,
++            },
++            ProjectionGuard {
++                key: format!("project.lifecycle.v1.{}", self.project),
++                expected_revision: 0,
++            },
++        ]
++    }
++    fn census(&self, id: Uuid) -> NativeNamespaceCensus {
++        let gate = self.store.dispatch_guard().unwrap();
++        let mut run = self
++            .store
++            .begin_native_namespace_census_with_dispatch(&gate, self.selection(), id)
++            .unwrap();
++        for _ in 0..4096 {
++            if run.progress().unwrap().complete {
++                return run;
++            }
++            self.store
++                .advance_native_namespace_census_with_dispatch(&gate, &mut run)
++                .unwrap();
++        }
++        panic!("bounded artifact-check census");
++    }
++    fn publish(
++        &self,
++        id: Uuid,
++        revision: u64,
++        first: Option<&mut NativeNamespaceCensus>,
++    ) -> Result<CommitResult> {
++        let gate = self.store.dispatch_guard()?;
++        self.store.publish_native_artifact_check_with_dispatch(
++            &gate,
++            self.project,
++            id,
++            &self.value(id, true),
++            revision,
++            &self.guards(),
++            first,
++            &AtomicBool::new(false),
++            Instant::now() + Duration::from_secs(120),
++        )
++    }
++    fn count(&self) -> u64 {
++        self.store
++            .lock()
++            .unwrap()
++            .query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
++            .unwrap()
++    }
++    fn corrupt(&self, f: impl FnOnce(&Connection)) {
++        let c = Connection::open(self.dir.path().join("state.db")).unwrap();
++        c.pragma_update(None, "key", format!("x'{}'", hex::encode(KEY)))
++            .unwrap();
++        c.pragma_update(None, "foreign_keys", false).unwrap();
++        f(&c);
++    }
++}
++#[test]
++fn actual_complete_cut_publishes_original_and_index_atomically_then_continues_current() {
++    let f = Fixture::new();
++    let first = Uuid::new_v4();
++    let before = f.count();
++    assert!(f.publish(first, 0, None).is_err());
++    assert_eq!(f.count(), before);
++    let mut cut = f.census(first);
++    assert_eq!(cut.progress().unwrap().namespace_writes, 0);
++    f.publish(first, 0, Some(&mut cut)).unwrap();
++    let original = f
++        .store
++        .read_native_artifact_check_original(f.project, first)
++        .unwrap()
++        .unwrap();
++    assert_eq!(original.events.len(), 2);
++    assert_eq!(original.projection["inventoryVersion"], json!(1));
++    assert_eq!(
++        f.store
++            .read_native_namespace_current(f.selection())
++            .unwrap()
++            .unwrap()
++            .revision,
++        1
++    );
++    let after = f.count();
++    assert!(f.publish(first, 0, Some(&mut cut)).is_err());
++    assert_eq!(f.count(), after);
++    let second = Uuid::new_v4();
++    f.publish(second, 1, None).unwrap();
++    assert_eq!(
++        f.store
++            .read_native_namespace_current(f.selection())
++            .unwrap()
++            .unwrap()
++            .revision,
++        2
++    );
++    assert_eq!(
++        f.store
++            .read_native_artifact_check_original(f.project, first)
++            .unwrap()
++            .unwrap(),
++        original
++    );
++    let inventory = f
++        .store
++        .authenticated_command_projection(
++            &checks::intent_key(first),
++            &checks::command(f.project, first),
++        )
++        .unwrap()
++        .unwrap();
++    assert_eq!(
++        inventory.ownership,
++        InventoryOwnership::project(f.project.to_string())
++    );
++    let index = f.store.read_native_artifact_check_index(f.project).unwrap();
++    assert_eq!(index.value["requests"], json!([first, second]));
++}
++#[test]
++fn cold_current_requires_real_inspection_and_completed_owner_cannot_cross_store() {
++    let f = Fixture::new();
++    let id = Uuid::new_v4();
++    let mut cut = f.census(id);
++    f.publish(id, 0, Some(&mut cut)).unwrap();
++    let cold = Store::open(f.dir.path().join("state.db"), &KEY).unwrap();
++    assert!(cold.read_native_namespace_current(f.selection()).is_err());
++    let gate = cold.dispatch_guard().unwrap();
++    let mut owner = cold
++        .prepare_native_namespace_current_with_dispatch(&gate, f.selection())
++        .unwrap()
++        .unwrap();
++    for _ in 0..4096 {
++        if owner.progress().complete {
++            break;
++        }
++        cold.advance_native_namespace_current_with_dispatch(&gate, &mut owner)
++            .unwrap();
++    }
++    assert!(owner.progress().complete);
++    assert_eq!(
++        cold.read_native_artifact_check_current_owner_with_dispatch(&gate, &owner)
++            .unwrap()
++            .revision,
++        1
++    );
++    drop(gate);
++    let gate = f.store.dispatch_guard().unwrap();
++    assert!(f
++        .store
++        .read_native_artifact_check_current_owner_with_dispatch(&gate, &owner)
++        .is_err());
++}
++#[test]
++fn exact_legacy_original_is_historical_only_and_remains_byte_identical() {
++    let f = Fixture::new();
++    let id = Uuid::new_v4();
++    let value = f.value(id, false);
++    let index = json!({"revision":1,"requests":[id]});
++    let events = [
++        NewEvent::new(
++            checks::request_domain(id),
++            "artifactCheckRequested",
++            value.clone(),
++        ),
++        NewEvent::new(
++            checks::index_domain(f.project),
++            "artifactCheckIndexChanged",
++            index.clone(),
++        ),
++    ];
++    f.store
++        .commit_with_updates(
++            &checks::intent_key(id),
++            0,
++            &checks::command(f.project, id),
++            &value,
++            &events,
++            &[ProjectionUpdate {
++                key: checks::index_key(f.project),
++                expected_revision: 0,
++                value: index,
++            }],
++            &f.guards(),
++        )
++        .unwrap();
++    let expected = f
++        .store
++        .load_command_evidence(&checks::intent_key(id), &checks::command(f.project, id))
++        .unwrap()
++        .unwrap();
++    let before = f.count();
++    assert_eq!(
++        f.store
++            .read_native_artifact_check_original(f.project, id)
++            .unwrap(),
++        Some(expected)
++    );
++    assert!(f
++        .store
++        .read_native_namespace_current(f.selection())
++        .is_err());
++    assert!(f.publish(Uuid::new_v4(), 1, None).is_err());
++    assert_eq!(f.count(), before);
++    assert!(f
++        .store
++        .read_native_artifact_check_index(f.project)
++        .unwrap()
++        .value
++        .get("inventoryVersion")
++        .is_none());
++}
++#[test]
++fn missing_public_index_and_original_with_protected_survivors_is_not_first_use() {
++    let f = Fixture::new();
++    let id = Uuid::new_v4();
++    let mut cut = f.census(id);
++    f.publish(id, 0, Some(&mut cut)).unwrap();
++    let command = checks::command(f.project, id);
++    f.corrupt(|c| {
++        assert_eq!(
++            c.execute(
++                "DELETE FROM projections WHERE projection_key=?1",
++                [checks::index_key(f.project)]
++            )
++            .unwrap(),
++            1
++        );
++        assert_eq!(
++            c.execute("DELETE FROM commands WHERE command_id=?1", [&command])
++                .unwrap(),
++            1
++        );
++    });
++    let before = f.count();
++    assert!(f
++        .store
++        .read_native_artifact_check_original(f.project, id)
++        .is_err());
++    let gate = f.store.dispatch_guard().unwrap();
++    let attempted =
++        f.store
++            .begin_native_namespace_census_with_dispatch(&gate, f.selection(), Uuid::new_v4());
++    if let Ok(mut cut) = attempted {
++        let mut denied = false;
++        for _ in 0..4096 {
++            match f
++                .store
++                .advance_native_namespace_census_with_dispatch(&gate, &mut cut)
++            {
++                Err(_) => {
++                    denied = true;
++                    break;
++                }
++                Ok(p) if p.complete => {
++                    assert!(p.namespace_writes > 0);
++                    denied = true;
++                    break;
++                }
++                Ok(_) => {}
++            }
++        }
++        assert!(denied);
++    }
++    assert_eq!(f.count(), before);
++}
++#[test]
++fn removing_declared_inventory_or_marker_does_not_downgrade_new_original() {
++    for remove_marker in [false, true] {
++        let f = Fixture::new();
++        let id = Uuid::new_v4();
++        let mut cut = f.census(id);
++        f.publish(id, 0, Some(&mut cut)).unwrap();
++        let command = checks::command(f.project, id);
++        f.corrupt(|c|{c.execute("DELETE FROM data_inventory_references WHERE (record_kind,record_id) IN (SELECT record_kind,record_id FROM data_inventory_records WHERE origin_command_id=?1)",[&command]).unwrap();c.execute("DELETE FROM data_inventory_records WHERE origin_command_id=?1",[&command]).unwrap();assert_eq!(c.execute("DELETE FROM data_inventory_commits WHERE command_id=?1",[&command]).unwrap(),1);
++            if remove_marker{let value=f.value(id,false);assert_eq!(c.execute("UPDATE commands SET projection_json=?1 WHERE command_id=?2",params![value.to_string(),command]).unwrap(),1);c.execute("UPDATE events SET payload_json=?1 WHERE project_id=?2",params![value.to_string(),checks::request_domain(id)]).unwrap();}
++        });
++        let before = f.count();
++        assert!(f
++            .store
++            .read_native_artifact_check_original(f.project, id)
++            .is_err());
++        assert_eq!(f.count(), before);
++    }
++}
++#[test]
++fn stopped_original_census_is_spent_without_publication_or_replacement() {
++    let f = Fixture::new();
++    let id = Uuid::new_v4();
++    let mut cut = f.census(id);
++    let before = f.count();
++    let gate = f.store.dispatch_guard().unwrap();
++    let result = f.store.publish_native_artifact_check_with_dispatch(
++        &gate,
++        f.project,
++        id,
++        &f.value(id, true),
++        0,
++        &f.guards(),
++        Some(&mut cut),
++        &AtomicBool::new(true),
++        Instant::now() + Duration::from_secs(120),
++    );
++    assert!(result.is_err());
++    assert_eq!(f.count(), before);
++    drop(gate);
++    assert!(f.publish(id, 0, Some(&mut cut)).is_err());
++    assert_eq!(f.count(), before);
++}
++
++#[test]
++fn orphan_native_reserved_request_cannot_preserve_current_cache_or_complete_cold_proof() {
++    let f = Fixture::new();
++    let first = Uuid::new_v4();
++    let mut cut = f.census(first);
++    f.publish(first, 0, Some(&mut cut)).unwrap();
++    assert!(f
++        .store
++        .read_native_namespace_current(f.selection())
++        .unwrap()
++        .is_some());
++    let orphan = Uuid::new_v4();
++    let value = f.value(orphan, true);
++    // Deliberate generic original lacks the required index write and event.
++    // It is not an actual check request or a manufactured absence proof.
++    f.store
++        .commit_with_inventory(
++            &checks::intent_key(orphan),
++            0,
++            &checks::command(f.project, orphan),
++            &value,
++            &[],
++            &[],
++            &f.guards(),
++            &CommitInventory::project(&f.project.to_string(), 0),
++        )
++        .unwrap();
++    let before = f.count();
++    assert!(f
++        .store
++        .read_native_namespace_current(f.selection())
++        .is_err());
++    let gate = f.store.dispatch_guard().unwrap();
++    let mut owner = f
++        .store
++        .prepare_native_namespace_current_with_dispatch(&gate, f.selection())
++        .unwrap()
++        .unwrap();
++    let mut failed = false;
++    for _ in 0..4096 {
++        match f
++            .store
++            .advance_native_namespace_current_with_dispatch(&gate, &mut owner)
++        {
++            Err(_) => {
++                failed = true;
++                break;
++            }
++            Ok(p) => assert!(!p.complete),
++        }
++    }
++    assert!(failed && owner.progress().interrupted);
++    assert_eq!(f.count(), before);
++}
+--- a/crates/storage/src/namespace_current.rs
++++ b/crates/storage/src/namespace_current.rs
+@@ -78,6 +78,25 @@
+         namespace::authenticate_selected(c, key, selected, &projection, &original, charge)?;
+     authenticate_version_companion(c, key, selected, &projection, &original, charge)?;
+     authenticate_reviewer_selection(c, selection, selected, &projection, charge)?;
++    if let NativeNamespaceSelection::ArtifactCheckRequests { project } = selection {
++        let ids =
++            execution_receipts::artifact_checks::index_ids(&projection.value, projection.revision)?;
++        let last = *ids.last().ok_or(Error::IntegrityFailed)?;
++        if original != execution_receipts::artifact_checks::command(*project, last)
++            || binding.primary != execution_receipts::artifact_checks::intent_key(last)
++            || inventory::projection_revision_with_ownership_in(c, selected)?
++                != Some((projection.revision, selection.attribution().ownership))
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        execution_receipts::artifact_checks::authenticate_index_in(
++            c,
++            key,
++            *project,
++            &projection,
++            charge,
++        )?;
++    }
+     if matches!(selection, NativeNamespaceSelection::ProviderConnections) {
+         charge(1024)?;
+         if binding.primary != selected
+@@ -602,6 +621,51 @@
+         self.validate_dispatch_guard(gate)?;
+         Ok(projection)
+     }
++    /// Exact completed artifact-check index inspection.
++    /// A newer selected native write cannot silently rebind the completed owner.
++    pub fn read_native_artifact_check_current_owner_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        owner: &NativeNamespaceCurrent,
++    ) -> Result<Projection> {
++        self.validate_dispatch_guard(gate)?;
++        if owner.instance != self.archive_instance
++            || !owner.complete
++            || owner.interrupted
++            || !matches!(
++                owner.selection,
++                NativeNamespaceSelection::ArtifactCheckRequests { .. }
++            )
++        {
++            return Err(Error::InvalidInput);
++        }
++        let selected = owner.selection.selected()?;
++        let mut c = self.lock()?;
++        let before = stamp(&c)?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let mut budget = Budget::new();
++        let (projection, binding) =
++            candidate(&tx, &self.key, &owner.selection, &mut |n| budget.charge(n))?
++                .ok_or(Error::IntegrityFailed)?;
++        if binding != owner.candidate {
++            return Err(Error::IntegrityFailed);
++        }
++        let cache = self
++            .namespace_current
++            .lock()
++            .map_err(|_| Error::LockPoisoned)?;
++        if cache.stamp != Some(before) || cache.entries.get(&selected) != Some(&binding) {
++            return Err(Error::RequestClaimArchiveUnavailable);
++        }
++        drop(cache);
++        budget.charge(0)?;
++        tx.commit()?;
++        if stamp(&c)? != before {
++            return Err(Error::IntegrityFailed);
++        }
++        self.validate_dispatch_guard(gate)?;
++        Ok(projection)
++    }
+     /// Notification belongs only to the complete Store-owned native transaction.
+     /// It cannot seed a proof, interpret a public row as current, or recover an
+     /// interrupted proof. Failure invalidates the cache; the commit stays real.
+@@ -631,6 +695,17 @@
+             }
+             let mut b = Budget::new();
+             let previous = cache.cut.as_ref().ok_or(Error::IntegrityFailed)?;
++            for selected in cache.entries.keys() {
++                for command in commands {
++                    namespace::authenticate_related_original(
++                        c,
++                        &self.key,
++                        selected,
++                        command,
++                        &mut |n| b.charge(n),
++                    )?;
++                }
++            }
+             let appended =
+                 namespace::append_batch(c, &self.key, previous, commands, &mut |n| b.charge(n))?;
+             for write in appended.writes {
+--- a/crates/storage/src/namespace_initialization.rs
++++ b/crates/storage/src/namespace_initialization.rs
+@@ -13,6 +13,10 @@
+ #[serde(tag = "domain", rename_all = "kebab-case")]
+ pub enum NativeNamespaceSelection {
+     Admission,
++    /// Fixed project index and all original request publications; no empty bootstrap.
++    ArtifactCheckRequests {
++        project: Uuid,
++    },
+     /// Application provider bindings; empty state requires the closed native initializer.
+     ProviderConnections,
+     /// Current protected qualification only; no default or initializer.
+@@ -63,6 +67,7 @@
+     fn domain(&self) -> &'static str {
+         match self {
+             Self::Admission => "admission",
++            Self::ArtifactCheckRequests { .. } => "artifact-check-requests",
+             Self::ProviderConnections => "provider-connections",
+             Self::NativeQualification { .. } => "native-qualification-current",
+             Self::ExternalReadGrant { .. } => "external-read-grant",
+@@ -80,6 +85,12 @@
+     fn selected(&self) -> Result<String> {
+         match self {
+             Self::Admission => Ok("execution.admission.v1".into()),
++            Self::ArtifactCheckRequests { project } => {
++                if project.is_nil() {
++                    return Err(Error::InvalidInput);
++                }
++                Ok(format!("artifact.check.index.v1.{project}"))
++            }
+             Self::ProviderConnections => Ok("providers.connections.v1".into()),
+             Self::NativeQualification {
+                 project,
+@@ -177,7 +188,8 @@
+             Self::GitHubPublicationGrant { .. } => {
+                 format!("github-publication-grant:v1:{original}:record:1")
+             }
+-            Self::CanonicalChatEvidence { .. }
++            Self::ArtifactCheckRequests { .. }
++            | Self::CanonicalChatEvidence { .. }
+             | Self::LearningEvaluation { .. }
+             | Self::LearningProposal { .. }
+             | Self::NativeQualification { .. }
+@@ -190,7 +202,8 @@
+     fn attribution(&self) -> InventoryAttribution {
+         match self {
+             Self::Admission | Self::ProviderConnections | Self::LearningReviewScheduler => app(),
+-            Self::ExternalReadGrant { project, .. }
++            Self::ArtifactCheckRequests { project }
++            | Self::ExternalReadGrant { project, .. }
+             | Self::GitHubPublicationGrant { project, .. }
+             | Self::LearningMemoryControl { project, .. }
+             | Self::CanonicalChatEvidence { project, .. }
+@@ -629,6 +642,7 @@
+             &["draftPullRequest", "newBranch"]
+         }
+         NativeNamespaceSelection::Admission
++        | NativeNamespaceSelection::ArtifactCheckRequests { .. }
+         | NativeNamespaceSelection::ProviderConnections
+         | NativeNamespaceSelection::LearningMemoryControl { .. }
+         | NativeNamespaceSelection::CanonicalChatEvidence { .. }
+@@ -682,6 +696,7 @@
+         if matches!(
+             selection,
+             NativeNamespaceSelection::LearningMemoryControl { .. }
++                | NativeNamespaceSelection::ArtifactCheckRequests { .. }
+                 | NativeNamespaceSelection::CanonicalChatEvidence { .. }
+                 | NativeNamespaceSelection::LearningEvaluation { .. }
+                 | NativeNamespaceSelection::LearningProposal { .. }
+@@ -893,3 +908,6 @@
+ 
+ #[path = "namespace_provider_connections.rs"]
+ pub(crate) mod provider_connections;
++
++#[path = "namespace_artifact_checks.rs"]
++mod artifact_checks;

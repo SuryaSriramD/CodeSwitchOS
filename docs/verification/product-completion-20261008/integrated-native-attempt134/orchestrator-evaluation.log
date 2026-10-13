@@ -1,0 +1,63 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "learning_evaluation::tests::context_delivery::versioned_memory_restrictions_change_actual_context_and_stop_prepared_outbound",
+    "learning_evaluation::tests::lifecycle::",
+    "learning_evaluation::tests::output_publication::",
+    "recall::tests::"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 20 tests
+test learning_evaluation::tests::context_delivery::versioned_memory_restrictions_change_actual_context_and_stop_prepared_outbound ... ok
+test learning_evaluation::tests::lifecycle::evaluation_output_generation_binding_still_refuses_changed_active_generation ... ok
+test learning_evaluation::tests::lifecycle::every_evaluation_ledger_write_obeys_deleting_and_deleted_fences ... ok
+test learning_evaluation::tests::lifecycle::future_context_refuses_core_replacement_but_an_unchanged_active_read_succeeds ... ok
+test learning_evaluation::tests::lifecycle::future_context_refuses_deletion_before_read_and_any_lifecycle_change_during_read ... ok
+test learning_evaluation::tests::output_publication::changed_grant_identity_cannot_publish_or_claim_output_bytes ... ok
+test learning_evaluation::tests::output_publication::deletion_or_new_generation_after_publication_cannot_attach_output_to_legacy_ledger ... ok
+test learning_evaluation::tests::output_publication::fresh_output_and_ledger_records_are_attributed_and_shared_resources_stay_conservative ... ok
+test learning_evaluation::tests::output_publication::historical_outputs_survive_comparison_promotion_rollback_and_core_restart_as_reads_only ... ok
+test learning_evaluation::tests::output_publication::immutable_record_overwrite_and_foreign_ledger_output_are_refused ... ok
+test learning_evaluation::tests::output_publication::legacy_outputs_remain_unmapped_and_existing_ack_does_not_invent_publication_records ... ok
+test learning_evaluation::tests::output_publication::publication_crash_boundaries_retain_truthful_bytes_and_never_recapture_pending_work ... ok
+test learning_evaluation::tests::output_publication::published_bytes_missing_or_changed_are_observations_not_recovery_authority ... ok
+test recall::tests::changed_selection_cannot_replace_original_manifest_and_no_recall_flow_stays_ordinary ... ok
+test recall::tests::cross_project_source_and_replaced_core_are_rejected ... ok
+test recall::tests::exclusions_win_across_duplicate_pins_and_required_input_owns_budget ... ok
+test recall::tests::full_selection_of_one_large_original_includes_it_once_with_all_duplicate_dispositions ... ok
+test recall::tests::missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstructed_binding ... 
+thread 'recall::tests::missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstructed_binding' (7693602) panicked at crates/orchestrator/src/recall_tests.rs:127:14:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test recall::tests::outbound_reauthenticates_original_source_and_manifest_before_the_write ... ok
+test recall::tests::request_budget_deduplicates_sources_preserves_provenance_and_never_truncates_pins ... ok
+
+failures:
+
+failures:
+    recall::tests::missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstructed_binding
+
+test result: FAILED. 19 passed; 1 failed; 0 ignored; 0 measured; 2389 filtered out; finished in 207.41s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

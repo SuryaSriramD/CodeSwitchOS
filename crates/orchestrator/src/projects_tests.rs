@@ -50,8 +50,10 @@ impl Fixture {
         request
     }
     fn simulate(&self, objective: &str) -> AppSnapshot {
-        self.service
-            .execute(Command {
+        crate::simulation_commands::tests::execute_fixture(
+            &self.service,
+            &self.session,
+            Command {
                 command_id: Uuid::new_v4().to_string(),
                 expected_revision: self.service.snapshot().unwrap().revision,
                 actor: Actor::User,
@@ -60,8 +62,9 @@ impl Fixture {
                     supervisor_provider: Provider::Claude,
                     worker_providers: [Provider::Codex; 2],
                 },
-            })
-            .unwrap()
+            },
+        )
+        .unwrap()
     }
 }
 

@@ -1,0 +1,59 @@
+{
+  "name": "orchestrator-admission",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "admission::policy_tests::",
+    "admission::supervisor_read_tools::tests::",
+    "execution::continuity::inference::tests::",
+    "supervisor_request::tests::",
+    "supervisor_review_selection::tests::",
+    "supervisor_triggers::tests::"
+  ],
+  "startedAt": "2026-10-13T15:21:17.122Z",
+  "finishedAt": "2026-10-13T15:27:52.674Z",
+  "durationMs": 395552,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "ab0bb073f9ae0048f062b856fb4193efeb7708e87783d4fecc95386a42cd33a1",
+  "filterCoverage": [
+    {
+      "filter": "admission::policy_tests::",
+      "selected": 2
+    },
+    {
+      "filter": "admission::supervisor_read_tools::tests::",
+      "selected": 14
+    },
+    {
+      "filter": "execution::continuity::inference::tests::",
+      "selected": 15
+    },
+    {
+      "filter": "supervisor_request::tests::",
+      "selected": 11
+    },
+    {
+      "filter": "supervisor_review_selection::tests::",
+      "selected": 19
+    },
+    {
+      "filter": "supervisor_triggers::tests::",
+      "selected": 22
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

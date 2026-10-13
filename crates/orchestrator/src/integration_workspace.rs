@@ -15,7 +15,10 @@ use crate::{
         WorkspaceLifecycleService,
     },
 };
-use codeswitch_storage::{BlobStore, ProjectionUpdate, WorkspaceLifecycleGuard};
+use codeswitch_storage::{
+    BlobStore, CommitInventory, InventoryAttribution, InventoryResource, InventoryResourceKind,
+    ProjectionUpdate, WorkspaceLifecycleGuard,
+};
 use codeswitch_workspace::{
     MergedCheckPhase, MergedSnapshotMaterializationObservation, RetainedMergedSnapshotMaterializer,
     SnapshotMaterializationPolicy, SnapshotMaterializationRetention,
@@ -120,6 +123,8 @@ impl HeldIntegrationRepository<'_> {
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Journal {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    inventory_version: Option<u32>,
     owner_nonce: Uuid,
     immutable_digest: String,
     record: IntegrationWorkspaceRecord,
@@ -442,6 +447,7 @@ impl<M: HeldWorkspaceMount> IntegrationWorkspaceOwner<'_, '_, M> {
             execution_available: false,
         };
         let journal = Journal {
+            inventory_version: Some(1),
             owner_nonce: self.nonce,
             immutable_digest: immutable_digest(&record)?,
             record,
@@ -745,6 +751,7 @@ impl<M: HeldWorkspaceMount> IntegrationWorkspaceOwner<'_, '_, M> {
             .map_err(persistence)?;
         let guards = self.current_binding(&_gate)?;
         let mut next = self.journal.as_ref().ok_or_else(integrity)?.clone();
+        next.inventory_version = Some(1);
         next.record.revision = next.record.revision.checked_add(1).ok_or_else(integrity)?;
         next.record.phase = phase;
         if observation.is_some() {
@@ -772,7 +779,7 @@ impl<M: HeldWorkspaceMount> IntegrationWorkspaceOwner<'_, '_, M> {
         let revision = pending.journal.record.revision;
         let command = journal_command(id, revision);
         if let Some(e) = store
-            .load_command_evidence(&journal_key(id), &command)
+            .read_native_integration_workspace_original(id, revision)
             .map_err(persistence)?
         {
             let binding = read_binding(
@@ -819,7 +826,7 @@ impl<M: HeldWorkspaceMount> IntegrationWorkspaceOwner<'_, '_, M> {
             #[cfg(test)]
             hooks::before_commit(revision)?;
             store
-                .commit_with_updates_with_dispatch(
+                .commit_with_inventory_with_dispatch(
                     &_gate,
                     &journal_key(id),
                     revision - 1,
@@ -828,6 +835,7 @@ impl<M: HeldWorkspaceMount> IntegrationWorkspaceOwner<'_, '_, M> {
                     &events,
                     &updates,
                     &pending.guards,
+                    &journal_inventory(&pending.journal)?,
                 )
                 .map_err(persistence)?;
             #[cfg(test)]

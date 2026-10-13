@@ -13,6 +13,12 @@ const MAX_VALUE: usize = 64 * 1024;
 #[serde(tag = "domain", rename_all = "kebab-case")]
 pub enum NativeNamespaceSelection {
     Admission,
+    /// Current simulation metadata only; no initializer or execution grant.
+    DesktopActiveProject,
+    /// Fixed project index and all original request publications; no empty bootstrap.
+    ArtifactCheckRequests {
+        project: Uuid,
+    },
     /// Application provider bindings; empty state requires the closed native initializer.
     ProviderConnections,
     /// Current protected qualification only; no default or initializer.
@@ -63,6 +69,8 @@ impl NativeNamespaceSelection {
     fn domain(&self) -> &'static str {
         match self {
             Self::Admission => "admission",
+            Self::DesktopActiveProject => "desktop-active-project-current",
+            Self::ArtifactCheckRequests { .. } => "artifact-check-requests",
             Self::ProviderConnections => "provider-connections",
             Self::NativeQualification { .. } => "native-qualification-current",
             Self::ExternalReadGrant { .. } => "external-read-grant",
@@ -80,6 +88,13 @@ impl NativeNamespaceSelection {
     fn selected(&self) -> Result<String> {
         match self {
             Self::Admission => Ok("execution.admission.v1".into()),
+            Self::DesktopActiveProject => Ok("desktop.active-project.v1".into()),
+            Self::ArtifactCheckRequests { project } => {
+                if project.is_nil() {
+                    return Err(Error::InvalidInput);
+                }
+                Ok(format!("artifact.check.index.v1.{project}"))
+            }
             Self::ProviderConnections => Ok("providers.connections.v1".into()),
             Self::NativeQualification {
                 project,
@@ -177,7 +192,9 @@ impl NativeNamespaceSelection {
             Self::GitHubPublicationGrant { .. } => {
                 format!("github-publication-grant:v1:{original}:record:1")
             }
-            Self::CanonicalChatEvidence { .. }
+            Self::DesktopActiveProject
+            | Self::ArtifactCheckRequests { .. }
+            | Self::CanonicalChatEvidence { .. }
             | Self::LearningEvaluation { .. }
             | Self::LearningProposal { .. }
             | Self::NativeQualification { .. }
@@ -189,8 +206,14 @@ impl NativeNamespaceSelection {
     }
     fn attribution(&self) -> InventoryAttribution {
         match self {
-            Self::Admission | Self::ProviderConnections | Self::LearningReviewScheduler => app(),
-            Self::ExternalReadGrant { project, .. }
+            // Desktop currentness has no initializer; its actual attribution
+            // is authenticated from the selected original in the closed reader.
+            Self::Admission
+            | Self::ProviderConnections
+            | Self::DesktopActiveProject
+            | Self::LearningReviewScheduler => app(),
+            Self::ArtifactCheckRequests { project }
+            | Self::ExternalReadGrant { project, .. }
             | Self::GitHubPublicationGrant { project, .. }
             | Self::LearningMemoryControl { project, .. }
             | Self::CanonicalChatEvidence { project, .. }
@@ -330,7 +353,8 @@ impl Store {
         }
         if matches!(
             selection,
-            NativeNamespaceSelection::CanonicalChatEvidence { .. }
+            NativeNamespaceSelection::DesktopActiveProject
+                | NativeNamespaceSelection::CanonicalChatEvidence { .. }
                 | NativeNamespaceSelection::LearningEvaluation { .. }
                 | NativeNamespaceSelection::LearningProposal { .. }
                 | NativeNamespaceSelection::NativeQualification { .. }
@@ -636,6 +660,8 @@ fn valid_rights(selection: &NativeNamespaceSelection, value: Option<&Value>) -> 
             &["draftPullRequest", "newBranch"]
         }
         NativeNamespaceSelection::Admission
+        | NativeNamespaceSelection::DesktopActiveProject
+        | NativeNamespaceSelection::ArtifactCheckRequests { .. }
         | NativeNamespaceSelection::ProviderConnections
         | NativeNamespaceSelection::LearningMemoryControl { .. }
         | NativeNamespaceSelection::CanonicalChatEvidence { .. }
@@ -688,7 +714,9 @@ impl Store {
         self.validate_dispatch_guard(gate)?;
         if matches!(
             selection,
-            NativeNamespaceSelection::LearningMemoryControl { .. }
+            NativeNamespaceSelection::DesktopActiveProject
+                | NativeNamespaceSelection::LearningMemoryControl { .. }
+                | NativeNamespaceSelection::ArtifactCheckRequests { .. }
                 | NativeNamespaceSelection::CanonicalChatEvidence { .. }
                 | NativeNamespaceSelection::LearningEvaluation { .. }
                 | NativeNamespaceSelection::LearningProposal { .. }
@@ -900,3 +928,6 @@ pub(crate) mod memory_activation;
 
 #[path = "namespace_provider_connections.rs"]
 pub(crate) mod provider_connections;
+
+#[path = "namespace_artifact_checks.rs"]
+mod artifact_checks;

@@ -1,3 +1,5 @@
+import { createSimulationCommandsApi } from "./simulation-command-api";
+import { simulationOwner } from "./simulation-command-owner";
 import { createProviderCurrentApi } from "./provider-current-api";
 import { createGithubIssueTaskApi } from "./github-issue-task-api";
 import { createGithubPublicationWorkflowApi } from "./github-publication-workflow-api";
@@ -93,7 +95,8 @@ export function createCoordinatorApi(): CoordinatorApi {
       expectedRevision,
       commandId: crypto.randomUUID(),
     });
-  return {
+  const api: CoordinatorApi = {
+    simulationCommands: createSimulationCommandsApi(invoke),
     transport: "native",
     externalCredentials: createExternalCredentialSetupApi(invoke),
     githubPublicationCredentials: createGithubPublicationCredentialApi(invoke),
@@ -186,11 +189,11 @@ export function createCoordinatorApi(): CoordinatorApi {
     createProject: (input, revision) =>
       mutation("create_project", revision, input),
     proposeDemoPlan: (input, revision) =>
-      mutation("propose_demo_plan", revision, input),
-    confirmPlan: (revision) => mutation("confirm_plan", revision),
-    advanceSimulation: (revision) => mutation("advance_simulation", revision),
-    stopTeam: (revision) => mutation("stop_team", revision),
-    restartSupervisor: (revision) => mutation("restart_supervisor", revision),
+      simulationOwner(api).run({ type: "proposeDemoPlan", ...input }, revision),
+    confirmPlan: (revision) => simulationOwner(api).run({ type: "confirmPlan" }, revision),
+    advanceSimulation: (revision) => simulationOwner(api).run({ type: "advanceSimulation" }, revision),
+    stopTeam: (revision) => simulationOwner(api).run({ type: "stopTeam" }, revision),
+    restartSupervisor: (revision) => simulationOwner(api).run({ type: "restartSupervisor" }, revision),
     searchEvidence: (query) =>
       invoke<EvidenceEvent[]>("search_evidence", { query }),
     previewContext: (request) =>
@@ -211,4 +214,5 @@ export function createCoordinatorApi(): CoordinatorApi {
         provider,
       }),
   };
+  return api;
 }

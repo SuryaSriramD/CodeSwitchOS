@@ -1,0 +1,39 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "worker_artifact::tests::artifact_consumption::",
+    "worker_artifact::tests::inventory::reopened_store_reads_exact_artifact_mapping_without_republication",
+    "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_first_catalog_selection_and_fences_switched_owner",
+    "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_reselected_migrated_legacy_and_keeps_original_history",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_first_catalog_selection_and_fence_switch_without_rewriting_receipt",
+    "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_reselected_migrated_legacy_and_preserve_original_receipt",
+    "worker_request::tests::",
+    "worker_tool_scope::tests::"
+  ],
+  "startedAt": "2026-10-13T15:32:46.387Z",
+  "host": {
+    "loadAverage": [
+      3.1005859375,
+      3.39794921875,
+      3.4228515625
+    ],
+    "freeMemoryBytes": 111149056
+  },
+  "diagnosticEnvironment": {
+    "CODESWITCH_INTEGRATION_AUTH_TIMING": null,
+    "CODESWITCH_REQUEST_CLAIM_CRASH_TRIALS": null,
+    "CODESWITCH_REQUEST_CLAIM_CRASH_SEED": null
+  },
+  "launch": "caffeinate -i; temporary idle sleep inhibition only"
+}

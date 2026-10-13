@@ -1,0 +1,54 @@
+{
+  "name": "orchestrator-originals",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "external_connections::publication_workflow::http::tests::",
+    "ordinary_history::append::send_origin::startup::tests::profile_consent::",
+    "ordinary_history::append::send_origin::startup::tests::output_tests::",
+    "workspace_lifecycle::",
+    "managed_workspace::detach::tests::"
+  ],
+  "startedAt": "2026-10-13T15:39:08.027Z",
+  "finishedAt": "2026-10-13T15:42:45.916Z",
+  "durationMs": 217888,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "fe690fd8562c786840f88292b578fe46eeb30f567be231947dd329e336760f60",
+  "filterCoverage": [
+    {
+      "filter": "external_connections::publication_workflow::http::tests::",
+      "selected": 6
+    },
+    {
+      "filter": "ordinary_history::append::send_origin::startup::tests::profile_consent::",
+      "selected": 3
+    },
+    {
+      "filter": "ordinary_history::append::send_origin::startup::tests::output_tests::",
+      "selected": 13
+    },
+    {
+      "filter": "workspace_lifecycle::",
+      "selected": 28
+    },
+    {
+      "filter": "managed_workspace::detach::tests::",
+      "selected": 7
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

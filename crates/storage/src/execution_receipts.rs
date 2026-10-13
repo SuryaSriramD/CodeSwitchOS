@@ -8,6 +8,8 @@ use std::collections::{BTreeMap, BTreeSet};
 mod archive_exclusion;
 #[path = "execution_receipts_baseline.rs"]
 mod baseline;
+#[path = "execution_receipts_desktop_project.rs"]
+pub(crate) mod desktop_project;
 #[path = "execution_receipts_footprint.rs"]
 mod footprint;
 #[path = "execution_receipts_original_companion.rs"]
@@ -1173,3 +1175,13 @@ mod tool_approval;
 #[path = "execution_receipts_lifecycle.rs"]
 mod lifecycle;
 pub use lifecycle::WorkspaceLifecycleOriginal;
+
+#[path = "execution_receipts_experiment.rs"]
+mod experiment;
+
+#[path = "execution_receipts_artifact_checks.rs"]
+pub(crate) mod artifact_checks;
+#[path = "execution_receipts_artifact_consumption.rs"]
+mod artifact_consumption;
+#[path = "execution_receipts_integration_workspace.rs"]
+mod integration_workspace;

@@ -159,6 +159,7 @@ pub struct ValidationWorkspaceOwner<'store, 'volume, M: HeldWorkspaceMount> {
     materializer: Option<RetainedSnapshotMaterializer>,
     effect_attempted: bool,
     project_lifecycle: Option<crate::project_lifecycle::ActiveProjectFence>,
+    request_current: Option<codeswitch_storage::NativeNamespaceCurrent>,
 }
 impl CoordinatorService {
     /// Trusted Rust preparation boundary. The destination is an original held
@@ -194,6 +195,7 @@ impl CoordinatorService {
             materializer: None,
             effect_attempted: false,
             project_lifecycle: None,
+            request_current: None,
         })
     }
     /// Original bounded history only, including after core restart. Reading does
@@ -345,6 +347,45 @@ impl<M: HeldWorkspaceMount> ValidationWorkspaceOwner<'_, '_, M> {
         if read_journal(store, self.workspace_id)?.is_some() {
             return Err(integrity());
         }
+        // Original journal/ACK recovery above is independent of positive
+        // currentness. Fresh preparation inspects at most one bounded page on
+        // each original advance; no hidden full scan or filesystem work here.
+        if self.request_current.is_none() {
+            let (record, _) =
+                authenticated_preparation_source(store, self.command.check_request_id)?;
+            self.request_current = Some(
+                store
+                    .prepare_native_namespace_current_with_dispatch(
+                        &_gate,
+                        codeswitch_storage::NativeNamespaceSelection::ArtifactCheckRequests {
+                            project: record.request.selection.expected_project_id,
+                        },
+                    )
+                    .map_err(persistence)?
+                    .ok_or_else(integrity)?,
+            );
+            self.budget.check()?;
+            if !self
+                .request_current
+                .as_ref()
+                .ok_or_else(integrity)?
+                .progress()
+                .complete
+            {
+                return Ok(());
+            }
+        }
+        let request_current = self.request_current.as_mut().ok_or_else(integrity)?;
+        if !request_current.progress().complete {
+            store
+                .advance_native_namespace_current_with_dispatch(&_gate, request_current)
+                .map_err(persistence)?;
+            self.budget.check()?;
+            return Ok(());
+        }
+        store
+            .read_native_artifact_check_current_owner_with_dispatch(&_gate, request_current)
+            .map_err(persistence)?;
         // Mount/path identity checks are local and bounded. No native helper,
         // archive decode or repository write occurs under this dispatch gate.
         self.volume.verify_current(&self.budget.options()?)?;

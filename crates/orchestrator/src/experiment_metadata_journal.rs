@@ -190,6 +190,15 @@ pub(super) fn read_history(
         if index.is_some() || !commands.is_empty() || !events.is_empty() {
             return Err(invalid());
         }
+        for revision in 1..=MAX_REVISION {
+            if store
+                .read_native_experiment_metadata_original(id, revision)
+                .map_err(storage)?
+                .is_some()
+            {
+                return Err(invalid());
+            }
+        }
         return Ok(None);
     };
     let record: ExperimentMetadataRecord =
@@ -214,7 +223,7 @@ pub(super) fn read_history(
     let mut sequence = source.event_sequence;
     for revision in 1..=record.revision {
         let evidence = store
-            .load_command_evidence(&key(id), &command(id, revision))
+            .read_native_experiment_metadata_original(id, revision)
             .map_err(storage)?
             .ok_or_else(invalid)?;
         let item: ExperimentMetadataRecord =
@@ -241,6 +250,15 @@ pub(super) fn read_history(
             event_id: evidence.events[0].id.clone(),
             event_sequence: sequence,
         });
+    }
+    for revision in record.revision + 1..=MAX_REVISION {
+        if store
+            .read_native_experiment_metadata_original(id, revision)
+            .map_err(storage)?
+            .is_some()
+        {
+            return Err(invalid());
+        }
     }
     if previous.as_ref() != Some(&record) {
         return Err(invalid());
@@ -537,7 +555,7 @@ pub(super) fn persist(
         });
     }
     store
-        .commit_with_updates_with_dispatch(
+        .commit_with_inventory_with_dispatch(
             gate,
             &key(id),
             record.revision - 1,
@@ -546,9 +564,36 @@ pub(super) fn persist(
             &[event(record)?],
             &updates,
             &guards,
+            &record_inventory(record),
         )
         .map_err(storage)?;
     Ok(())
+}
+// Exact identity/configuration journal links only. The full binding index
+// retains the same references, without physical storage or release authority.
+fn record_inventory(record: &ExperimentMetadataRecord) -> CommitInventory {
+    let identity = &record.binding.identity;
+    let id = identity.experiment_id;
+    let mut inventory = super::super::super::identity_inventory(identity);
+    for attribution in [&mut inventory.primary, &mut inventory.command]
+        .into_iter()
+        .chain(inventory.events.iter_mut())
+    {
+        attribution.resources.push(InventoryResource {
+            kind: InventoryResourceKind::ManagedResource,
+            identity: configuration::configuration_key(id),
+            bytes: None,
+        });
+        attribution
+            .resources
+            .sort_by(|a, b| a.identity.cmp(&b.identity));
+    }
+    if record.revision == 1 {
+        inventory
+            .companions
+            .insert(index_key(id), inventory.primary.clone());
+    }
+    inventory
 }
 pub(super) fn key(id: Uuid) -> String {
     format!("qualification.experiment.metadata.v1.{id}")

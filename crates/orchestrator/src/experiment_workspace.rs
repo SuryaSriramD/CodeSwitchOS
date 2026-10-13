@@ -11,7 +11,10 @@ use crate::{
     },
     Error, Result,
 };
-use codeswitch_storage::{DispatchGuard, NewEvent, ProjectionGuard, Store};
+use codeswitch_storage::{
+    CommitInventory, DispatchGuard, InventoryAttribution, InventoryOwnership, InventoryResource,
+    InventoryResourceKind, NewEvent, ProjectionGuard, Store,
+};
 use codeswitch_workspace::VolumeCancellation;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -398,14 +401,16 @@ impl<'a, B: ExperimentWorkspaceBackend> ExperimentWorkspaceOwner<'a, B> {
         }
         fault_before_commit()?;
         self.store
-            .commit_guarded_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 &_gate,
                 &key,
                 record.revision - 1,
                 &command,
                 &value(&record)?,
                 &[event(&record)?],
+                &[],
                 &[execution],
+                &record_inventory(&record),
             )
             .map_err(storage)?;
         fault_after_commit()?;
@@ -421,6 +426,38 @@ impl<'a, B: ExperimentWorkspaceBackend> ExperimentWorkspaceOwner<'a, B> {
 impl<B: ExperimentWorkspaceBackend> Drop for ExperimentWorkspaceOwner<'_, B> {
     fn drop(&mut self) {
         self.stop.cancel();
+    }
+}
+
+// These are logical links to the existing native identities only. They do not
+// prove a volume/copy exists, physical reachability, or permission to clean it.
+fn record_inventory(record: &ExperimentWorkspaceRecord) -> CommitInventory {
+    identity_inventory(&record.identity)
+}
+fn identity_inventory(identity: &ExperimentEffectIdentity) -> CommitInventory {
+    let attribution = InventoryAttribution {
+        ownership: InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        resources: [
+            format!("qualification.experiment.v1.{}", identity.experiment_id),
+            format!("workspace.managed.repository.v1:{}", identity.workspace_id),
+            format!("workspace.storage.volume.v1:{}", identity.volume_id),
+        ]
+        .into_iter()
+        .map(|identity| InventoryResource {
+            kind: InventoryResourceKind::ManagedResource,
+            identity,
+            bytes: None,
+        })
+        .collect(),
+    };
+    CommitInventory {
+        primary: attribution.clone(),
+        command: attribution.clone(),
+        events: vec![attribution],
+        companions: Default::default(),
     }
 }
 
@@ -449,7 +486,7 @@ fn read_history(
         // a replacement owner or a repeated effect.
         for revision in 1..=MAX_REVISION {
             if store
-                .load_command_evidence(&key(id), &command(id, revision))
+                .read_native_experiment_workspace_original(id, revision)
                 .map_err(storage)?
                 .is_some()
             {
@@ -470,7 +507,7 @@ fn read_history(
     let mut last = None;
     for revision in 1..=record.revision {
         let evidence = store
-            .load_command_evidence(&key(id), &command(id, revision))
+            .read_native_experiment_workspace_original(id, revision)
             .map_err(storage)?
             .ok_or_else(integrity)?;
         let item: ExperimentWorkspaceRecord =
@@ -501,7 +538,7 @@ fn read_history(
     }
     for revision in (record.revision + 1)..=MAX_REVISION {
         if store
-            .load_command_evidence(&key(id), &command(id, revision))
+            .read_native_experiment_workspace_original(id, revision)
             .map_err(storage)?
             .is_some()
         {

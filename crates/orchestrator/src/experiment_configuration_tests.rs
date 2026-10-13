@@ -427,3 +427,216 @@ fn caught_panic_after_files_preserves_observation_and_descriptors_for_reconcilia
         .is_file());
     assert_eq!(state.advance(&mut owner).unwrap(), &record);
 }
+
+#[test]
+fn actual_configuration_inventory_and_historical_guards_survive_workspace_stop() {
+    let f = Fixture::new();
+    let mut owner = prepared_for_configuration(&f, true);
+    let mut state = ConfigurationState::new(&owner).unwrap();
+    for revision in 1..=3 {
+        let saved = state.advance(&mut owner).unwrap().clone();
+        assert_eq!(saved.record.revision, revision);
+        let original = f
+            .service
+            .store
+            .read_native_experiment_configuration_original(f.command.experiment_id, revision)
+            .unwrap()
+            .unwrap();
+        assert_eq!(original.projection, value(&saved.record).unwrap());
+        let proof = f
+            .service
+            .store
+            .authenticated_command_projection(
+                &configuration_key(f.command.experiment_id),
+                &saved.command_id,
+            )
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            proof.ownership,
+            InventoryOwnership {
+                application: true,
+                projects: vec![]
+            }
+        );
+        assert_eq!(
+            f.service
+                .store
+                .event_ownership(saved.event_sequence)
+                .unwrap(),
+            Some(proof.ownership)
+        );
+    }
+    let first = f
+        .service
+        .store
+        .read_native_experiment_configuration_original(f.command.experiment_id, 1)
+        .unwrap()
+        .unwrap();
+    owner.request_stop();
+    owner.advance().unwrap();
+    assert!(owner.record().unwrap().record.revision > state.prepared.record.revision);
+    let stopped = state.advance(&mut owner).unwrap().clone();
+    assert_eq!(stopped.record.revision, 4);
+    assert!(stopped.record.stop_requested);
+    assert!(!stopped.record.execution_available);
+    assert_eq!(
+        f.service
+            .store
+            .read_native_experiment_configuration_original(f.command.experiment_id, 1)
+            .unwrap()
+            .unwrap(),
+        first
+    );
+    let reopened = Store::open(f.dir.path().join("state.db"), &[197; 32]).unwrap();
+    assert_eq!(
+        reopened
+            .read_native_experiment_configuration_original(f.command.experiment_id, 1)
+            .unwrap()
+            .unwrap(),
+        first
+    );
+    assert_eq!(
+        reopened
+            .read_native_experiment_configuration_original(f.command.experiment_id, 4)
+            .unwrap()
+            .unwrap()
+            .projection,
+        value(&stopped.record).unwrap()
+    );
+    let inventory = f
+        .service
+        .store
+        .project_deletion_inventory(&Uuid::new_v4().to_string())
+        .unwrap();
+    let resource = inventory
+        .resources
+        .iter()
+        .find(|r| r.resource.identity == super::super::super::key(f.command.experiment_id))
+        .unwrap();
+    assert_eq!(
+        resource.resource.kind,
+        InventoryResourceKind::ManagedResource
+    );
+    assert_eq!(resource.resource.bytes, None);
+    assert!(resource.referenced_by_application);
+    assert!(resource.referenced_by_projects.is_empty());
+    assert!(!resource.physical_state_verified);
+}
+
+#[test]
+fn actual_configuration_owner_recovers_legacy_original_before_staging_or_new_inventory() {
+    let f = Fixture::new();
+    let mut owner = prepared_for_configuration(&f, true);
+    let native = native_counts(&owner.backend.platform);
+    let before_native = native();
+    let mut state = ConfigurationState::new(&owner).unwrap();
+    let record = state.pending.as_ref().unwrap().clone();
+    let root = state.rendered.binding.paths.configuration_root.clone();
+    let original = configuration_command(f.command.experiment_id, 1);
+    let execution = current(&f.service.store, &f.session).unwrap();
+    let workspace = ProjectionGuard {
+        key: super::super::super::key(f.command.experiment_id),
+        expected_revision: owner.record().unwrap().record.revision,
+    };
+    f.service
+        .store
+        .commit_guarded(
+            &configuration_key(f.command.experiment_id),
+            0,
+            &original,
+            &value(&record).unwrap(),
+            &[configuration_event(&record).unwrap()],
+            &[execution, workspace],
+        )
+        .unwrap();
+    let saved = f
+        .service
+        .store
+        .load_command_evidence(&configuration_key(f.command.experiment_id), &original)
+        .unwrap()
+        .unwrap();
+    let project = Uuid::new_v4().to_string();
+    let inventory = f
+        .service
+        .store
+        .project_deletion_inventory(&project)
+        .unwrap();
+    assert_eq!(state.advance(&mut owner).unwrap().record, record);
+    assert!(!state.called);
+    assert!(state.stager.is_none());
+    assert!(!root.exists());
+    assert_eq!(native(), before_native);
+    assert_eq!(
+        f.service
+            .store
+            .read_native_experiment_configuration_original(f.command.experiment_id, 1)
+            .unwrap()
+            .unwrap(),
+        saved
+    );
+    assert_eq!(
+        f.service
+            .store
+            .project_deletion_inventory(&project)
+            .unwrap(),
+        inventory
+    );
+    assert!(matches!(
+        f.service.store.authenticated_command_projection(
+            &configuration_key(f.command.experiment_id),
+            &original
+        ),
+        Err(codeswitch_storage::Error::IntegrityFailed)
+    ));
+    assert_eq!(
+        state.advance(&mut owner).unwrap().record.phase,
+        ExperimentConfigurationPhase::StagingStarted
+    );
+    assert!(!root.exists());
+    assert_eq!(native(), before_native);
+}
+
+#[test]
+fn erased_configuration_inventory_blocks_actual_staging_without_resource_reconstruction() {
+    let f = Fixture::new();
+    let mut owner = prepared_for_configuration(&f, true);
+    let native = native_counts(&owner.backend.platform);
+    let before_native = native();
+    let mut state = ConfigurationState::new(&owner).unwrap();
+    let saved = state.advance(&mut owner).unwrap().clone();
+    let root = state.rendered.binding.paths.configuration_root.clone();
+    let original = &saved.command_id;
+    let c = rusqlite::Connection::open(f.dir.path().join("state.db")).unwrap();
+    c.pragma_update(None, "key", format!("x'{}'", "c5".repeat(32)))
+        .unwrap();
+    c.pragma_update(None, "foreign_keys", false).unwrap();
+    c.execute("DELETE FROM data_inventory_references WHERE (record_kind,record_id) IN (SELECT record_kind,record_id FROM data_inventory_records WHERE origin_command_id=?1)",[original]).unwrap();
+    c.execute(
+        "DELETE FROM data_inventory_records WHERE origin_command_id=?1",
+        [original],
+    )
+    .unwrap();
+    assert_eq!(
+        c.execute(
+            "DELETE FROM data_inventory_commits WHERE command_id=?1",
+            [original]
+        )
+        .unwrap(),
+        1
+    );
+    let count = || {
+        c.query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
+            .unwrap()
+    };
+    let before = count();
+    assert!(state.advance(&mut owner).is_err());
+    assert_eq!(state.committed.as_ref(), Some(&saved));
+    assert!(!state.called);
+    assert!(state.stager.is_none());
+    assert!(!root.exists());
+    assert_eq!(native(), before_native);
+    assert_eq!(count(), before);
+    assert!(snapshot(&f).is_err());
+    assert_eq!(count(), before);
+}

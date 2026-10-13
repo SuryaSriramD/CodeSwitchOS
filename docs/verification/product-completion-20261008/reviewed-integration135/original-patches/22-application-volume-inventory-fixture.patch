@@ -1,0 +1,46 @@
+diff --git a/crates/orchestrator/tests/workspace_storage.rs b/crates/orchestrator/tests/workspace_storage.rs
+--- a/crates/orchestrator/tests/workspace_storage.rs
++++ b/crates/orchestrator/tests/workspace_storage.rs
+@@ -751,13 +751,35 @@
+     }
+     let project = Uuid::new_v4().to_string();
+     let before = store.project_deletion_inventory(&project).unwrap();
+-    let volume = before
+-        .resources
+-        .iter()
+-        .find(|r| {
+-            r.resource.kind == InventoryResourceKind::ManagedResource && r.resource.identity == key
+-        })
+-        .unwrap();
++    // A project deletion view excludes application-only resources which this
++    // unrelated project does not reference. The bounded native scan includes
++    // those application groups without attributing the volume to this project.
++    assert!(!before.resources.iter().any(|r| {
++        r.resource.kind == InventoryResourceKind::ManagedResource && r.resource.identity == key
++    }));
++    let mut scan = store.begin_deletion_inventory(&project).unwrap();
++    let mut complete = false;
++    let mut volume = None;
++    for _ in 0..1000 {
++        let page = scan.next_page(128).unwrap();
++        for resource in page.resources {
++            if resource.resource.kind == InventoryResourceKind::ManagedResource
++                && resource.resource.identity == key
++            {
++                assert!(volume.replace(resource).is_none());
++            }
++        }
++        if page.complete {
++            complete = true;
++            break;
++        }
++    }
++    assert!(
++        complete,
++        "application volume inventory scan did not complete"
++    );
++    drop(scan);
++    let volume = volume.unwrap();
+     assert!(volume.referenced_by_application);
+     assert!(volume.referenced_by_projects.is_empty());
+     assert_eq!(volume.resource.bytes, None);

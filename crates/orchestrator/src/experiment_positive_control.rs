@@ -867,7 +867,7 @@ impl PositiveControlState {
         fault(1)?;
         owner
             .store
-            .commit_with_updates_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 &gate,
                 &key(id),
                 record.revision - 1,
@@ -876,6 +876,7 @@ impl PositiveControlState {
                 &[event(&record)?],
                 &updates,
                 &guards,
+                &record_inventory(&record),
             )
             .map_err(storage)?;
         fault(2)?;
@@ -892,7 +893,7 @@ impl PositiveControlState {
 /// Any evidence in this namespace fences the earlier before-launch mutation,
 /// including partial/corrupt evidence. This is not an authority constructor.
 pub(super) fn fence_exists(store: &Store, id: Uuid) -> Result<bool> {
-    Ok(store.load_projection(&key(id)).map_err(storage)?.is_some()
+    let public = store.load_projection(&key(id)).map_err(storage)?.is_some()
         || store
             .load_projection(&index_key(id))
             .map_err(storage)?
@@ -901,7 +902,20 @@ pub(super) fn fence_exists(store: &Store, id: Uuid) -> Result<bool> {
             .command_ids_with_prefix(&format!("experiment-positive-control:{id}:"), 1)
             .map_err(storage)?
             .is_empty()
-        || !store.replay(&domain(id), 0, 1).map_err(storage)?.is_empty())
+        || !store.replay(&domain(id), 0, 1).map_err(storage)?.is_empty();
+    if public {
+        return Ok(true);
+    }
+    for revision in 1..=MAX_REVISION {
+        if store
+            .read_native_experiment_positive_control_original(id, revision)
+            .map_err(storage)?
+            .is_some()
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 fn authenticate_source(
     store: &Store,
@@ -939,6 +953,15 @@ pub(super) fn read_history(
         if index.is_some() || !commands.is_empty() || !events.is_empty() {
             return Err(invalid());
         }
+        for revision in 1..=MAX_REVISION {
+            if store
+                .read_native_experiment_positive_control_original(id, revision)
+                .map_err(storage)?
+                .is_some()
+            {
+                return Err(invalid());
+            }
+        }
         return Ok(None);
     };
     let record: ExperimentPositiveControlRecord =
@@ -965,7 +988,7 @@ pub(super) fn read_history(
     let mut sequence = source.event_sequence;
     for revision in 1..=record.revision {
         let evidence = store
-            .load_command_evidence(&key(id), &command(id, revision))
+            .read_native_experiment_positive_control_original(id, revision)
             .map_err(storage)?
             .ok_or_else(invalid)?;
         let item: ExperimentPositiveControlRecord =
@@ -996,10 +1019,45 @@ pub(super) fn read_history(
             event_sequence: sequence,
         });
     }
+    for revision in record.revision + 1..=MAX_REVISION {
+        if store
+            .read_native_experiment_positive_control_original(id, revision)
+            .map_err(storage)?
+            .is_some()
+        {
+            return Err(invalid());
+        }
+    }
     if previous.as_ref() != Some(&record) {
         return Err(invalid());
     }
     Ok(history)
+}
+// The full first index binding contains the same identity/intent source.
+// These are logical journal links, not physical reachability or release proof.
+fn record_inventory(record: &ExperimentPositiveControlRecord) -> CommitInventory {
+    let identity = &record.binding.identity;
+    let id = identity.experiment_id;
+    let mut inventory = super::super::identity_inventory(identity);
+    for attribution in [&mut inventory.primary, &mut inventory.command]
+        .into_iter()
+        .chain(inventory.events.iter_mut())
+    {
+        attribution.resources.push(InventoryResource {
+            kind: InventoryResourceKind::ManagedResource,
+            identity: execution_intent::key(id),
+            bytes: None,
+        });
+        attribution
+            .resources
+            .sort_by(|a, b| a.identity.cmp(&b.identity));
+    }
+    if record.revision == 1 {
+        inventory
+            .companions
+            .insert(index_key(id), inventory.primary.clone());
+    }
+    inventory
 }
 fn validate_record(
     record: &ExperimentPositiveControlRecord,

@@ -427,7 +427,7 @@ fn reviewer_priority_excludes_actual_queued_pre_core_send_and_stopped_original()
 }
 #[test]
 fn reviewer_priority_holds_exact_idle_metadata_container_without_claiming_it_settled() {
-    let f = store_fixture::Fixture::new();
+    let f = store_fixture::Fixture::with_provider_current();
     let activity = NativeActivity::new();
     let (pending, _owner) = tracked(&f, &activity);
     let key = pending.lock().unwrap().retain(update(&f)).unwrap();
@@ -441,7 +441,7 @@ fn reviewer_priority_holds_exact_idle_metadata_container_without_claiming_it_set
 }
 #[test]
 fn reviewer_priority_refuses_pending_contention_original_link_replacement_and_lost_owner() {
-    let f = store_fixture::Fixture::new();
+    let f = store_fixture::Fixture::with_provider_current();
     let activity = NativeActivity::new();
     let (pending, owner) = tracked(&f, &activity);
     let (_other, other) = tracked(&f, &activity);
@@ -468,7 +468,7 @@ fn reviewer_priority_refuses_pending_contention_original_link_replacement_and_lo
 }
 #[test]
 fn reviewer_priority_refuses_unfinished_native_startup_and_missing_original_container() {
-    let f = store_fixture::Fixture::new();
+    let f = store_fixture::Fixture::with_provider_current();
     let activity = NativeActivity::new();
     let (_pending, owner) =
         PendingPublications::tracked(&f.chat.backend, &activity, Uuid::new_v4()).unwrap();

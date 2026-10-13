@@ -1,0 +1,32 @@
+--- a/crates/orchestrator/tests/admission/tool_approvals.rs
++++ b/crates/orchestrator/tests/admission/tool_approvals.rs
+@@ -1685,6 +1685,29 @@
+     {
+         return old;
+     }
++    // This newly opened service has no current Provider/Admission proof. Read
++    // genuine bounded originals before the first positive scope context only;
++    // historical receipt recovery and later revocation/drift stay unchanged.
++    assert!(service.connections().is_err());
++    provider_fixture::warm_provider(&service, &f.session);
++    let mut admission = service
++        .prepare_admission_current_inspection(&f.session)
++        .unwrap()
++        .unwrap();
++    let mut complete = admission.progress().complete;
++    for _ in 0..1000 {
++        if complete {
++            break;
++        }
++        complete = service
++            .advance_admission_current_inspection(&f.session, &mut admission)
++            .unwrap()
++            .complete;
++    }
++    assert!(
++        complete,
++        "original scope admission inspection did not complete"
++    );
+     let context = service
+         .worker_tool_scope()
+         .context(

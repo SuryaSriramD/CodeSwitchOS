@@ -1,0 +1,806 @@
+diff --git a/crates/orchestrator/src/experiment_workspace.rs b/crates/orchestrator/src/experiment_workspace.rs
+--- a/crates/orchestrator/src/experiment_workspace.rs
++++ b/crates/orchestrator/src/experiment_workspace.rs
+@@ -11,7 +11,10 @@
+     },
+     Error, Result,
+ };
+-use codeswitch_storage::{DispatchGuard, NewEvent, ProjectionGuard, Store};
++use codeswitch_storage::{
++    CommitInventory, DispatchGuard, InventoryAttribution, InventoryOwnership, InventoryResource,
++    InventoryResourceKind, NewEvent, ProjectionGuard, Store,
++};
+ use codeswitch_workspace::VolumeCancellation;
+ use serde::{Deserialize, Serialize};
+ use uuid::Uuid;
+@@ -398,14 +401,16 @@
+         }
+         fault_before_commit()?;
+         self.store
+-            .commit_guarded_with_dispatch(
++            .commit_with_inventory_with_dispatch(
+                 &_gate,
+                 &key,
+                 record.revision - 1,
+                 &command,
+                 &value(&record)?,
+                 &[event(&record)?],
++                &[],
+                 &[execution],
++                &record_inventory(&record),
+             )
+             .map_err(storage)?;
+         fault_after_commit()?;
+@@ -421,6 +426,36 @@
+ impl<B: ExperimentWorkspaceBackend> Drop for ExperimentWorkspaceOwner<'_, B> {
+     fn drop(&mut self) {
+         self.stop.cancel();
++    }
++}
++
++// These are logical links to the existing native identities only. They do not
++// prove a volume/copy exists, physical reachability, or permission to clean it.
++fn record_inventory(record: &ExperimentWorkspaceRecord) -> CommitInventory {
++    let identity = &record.identity;
++    let attribution = InventoryAttribution {
++        ownership: InventoryOwnership {
++            application: true,
++            projects: vec![],
++        },
++        resources: [
++            format!("qualification.experiment.v1.{}", identity.experiment_id),
++            format!("workspace.managed.repository.v1:{}", identity.workspace_id),
++            format!("workspace.storage.volume.v1:{}", identity.volume_id),
++        ]
++        .into_iter()
++        .map(|identity| InventoryResource {
++            kind: InventoryResourceKind::ManagedResource,
++            identity,
++            bytes: None,
++        })
++        .collect(),
++    };
++    CommitInventory {
++        primary: attribution.clone(),
++        command: attribution.clone(),
++        events: vec![attribution],
++        companions: Default::default(),
+     }
+ }
+ 
+@@ -449,7 +484,7 @@
+         // a replacement owner or a repeated effect.
+         for revision in 1..=MAX_REVISION {
+             if store
+-                .load_command_evidence(&key(id), &command(id, revision))
++                .read_native_experiment_workspace_original(id, revision)
+                 .map_err(storage)?
+                 .is_some()
+             {
+@@ -470,7 +505,7 @@
+     let mut last = None;
+     for revision in 1..=record.revision {
+         let evidence = store
+-            .load_command_evidence(&key(id), &command(id, revision))
++            .read_native_experiment_workspace_original(id, revision)
+             .map_err(storage)?
+             .ok_or_else(integrity)?;
+         let item: ExperimentWorkspaceRecord =
+@@ -501,7 +536,7 @@
+     }
+     for revision in (record.revision + 1)..=MAX_REVISION {
+         if store
+-            .load_command_evidence(&key(id), &command(id, revision))
++            .read_native_experiment_workspace_original(id, revision)
+             .map_err(storage)?
+             .is_some()
+         {
+diff --git a/crates/orchestrator/src/experiment_workspace_tests.rs b/crates/orchestrator/src/experiment_workspace_tests.rs
+--- a/crates/orchestrator/src/experiment_workspace_tests.rs
++++ b/crates/orchestrator/src/experiment_workspace_tests.rs
+@@ -602,3 +602,204 @@
+         Some(original)
+     );
+ }
++
++#[test]
++fn actual_workspace_journal_originals_are_application_owned_logical_references_only() {
++    let f = Fixture::new();
++    let backend = Backend::new();
++    let counts = backend.counts.clone();
++    let mut owner = f.owner(backend);
++    for revision in 1..=5 {
++        let saved = owner.advance().unwrap().clone();
++        assert_eq!(saved.record.revision, revision);
++        let original = f
++            .service
++            .store
++            .read_native_experiment_workspace_original(f.command.experiment_id, revision)
++            .unwrap()
++            .unwrap();
++        assert_eq!(original.projection, value(&saved.record).unwrap());
++        let proof = f
++            .service
++            .store
++            .authenticated_command_projection(&key(f.command.experiment_id), &saved.command_id)
++            .unwrap()
++            .unwrap();
++        assert_eq!(
++            proof.ownership,
++            InventoryOwnership {
++                application: true,
++                projects: vec![]
++            }
++        );
++        assert_eq!(
++            f.service
++                .store
++                .event_ownership(saved.event_sequence)
++                .unwrap(),
++            Some(proof.ownership)
++        );
++    }
++    let before = f
++        .service
++        .store
++        .project_deletion_inventory(&Uuid::new_v4().to_string())
++        .unwrap();
++    let ids = [
++        format!("qualification.experiment.v1.{}", f.command.experiment_id),
++        format!("workspace.managed.repository.v1:{}", f.command.workspace_id),
++        format!("workspace.storage.volume.v1:{}", f.command.volume_id),
++    ];
++    for id in ids {
++        let resource = before
++            .resources
++            .iter()
++            .find(|r| r.resource.identity == id)
++            .unwrap();
++        assert_eq!(
++            resource.resource.kind,
++            InventoryResourceKind::ManagedResource
++        );
++        assert_eq!(resource.resource.bytes, None);
++        assert!(resource.referenced_by_application);
++        assert!(resource.referenced_by_projects.is_empty());
++        assert!(!resource.physical_state_verified);
++    }
++    let saved = owner.record().unwrap().clone();
++    assert_eq!(owner.advance().unwrap(), &saved);
++    assert_eq!(calls(&counts), (1, 1));
++    assert!(!saved.record.execution_available);
++}
++
++#[test]
++fn retained_owner_recovers_exact_legacy_workspace_ack_before_any_fresh_effect() {
++    let f = Fixture::new();
++    let backend = Backend::new();
++    let counts = backend.counts.clone();
++    let mut owner = f.owner(backend);
++    let record = owner.pending.as_ref().unwrap().clone();
++    let original = command(f.command.experiment_id, 1);
++    let guard = current(&f.service.store, &f.session).unwrap();
++    // The old guarded recipe is published while the original live owner remains
++    // retained. Reading history never creates a replacement permit or backend.
++    f.service
++        .store
++        .commit_guarded(
++            &key(f.command.experiment_id),
++            0,
++            &original,
++            &value(&record).unwrap(),
++            &[event(&record).unwrap()],
++            &[guard],
++        )
++        .unwrap();
++    let before = f
++        .service
++        .store
++        .load_command_evidence(&key(f.command.experiment_id), &original)
++        .unwrap()
++        .unwrap();
++    let events = f.service.store.replay(EVENTS, 0, 20).unwrap();
++    let project = Uuid::new_v4().to_string();
++    let inventory = f
++        .service
++        .store
++        .project_deletion_inventory(&project)
++        .unwrap();
++    assert_eq!(owner.advance().unwrap().record, record);
++    assert_eq!(calls(&counts), (0, 0));
++    assert_eq!(
++        f.service
++            .store
++            .load_command_evidence(&key(f.command.experiment_id), &original)
++            .unwrap()
++            .unwrap(),
++        before
++    );
++    assert_eq!(f.service.store.replay(EVENTS, 0, 20).unwrap(), events);
++    assert_eq!(
++        f.service
++            .store
++            .project_deletion_inventory(&project)
++            .unwrap(),
++        inventory
++    );
++    assert!(matches!(
++        f.service
++            .store
++            .authenticated_command_projection(&key(f.command.experiment_id), &original),
++        Err(codeswitch_storage::Error::IntegrityFailed)
++    ));
++    assert_eq!(
++        owner.advance().unwrap().record.phase,
++        ExperimentWorkspacePhase::AllocationStarted
++    );
++    assert_eq!(calls(&counts), (0, 0));
++    assert!(
++        f.service
++            .store
++            .authenticated_command_projection(
++                &key(f.command.experiment_id),
++                &command(f.command.experiment_id, 2)
++            )
++            .unwrap()
++            .unwrap()
++            .ownership
++            .application
++    );
++    assert_eq!(
++        f.service
++            .store
++            .read_native_experiment_workspace_original(f.command.experiment_id, 1)
++            .unwrap()
++            .unwrap(),
++        before
++    );
++}
++
++#[test]
++fn erased_declared_workspace_inventory_blocks_the_retained_owner_before_effects() {
++    let f = Fixture::new();
++    let backend = Backend::new();
++    let counts = backend.counts.clone();
++    let mut owner = f.owner(backend);
++    let saved = owner.advance().unwrap().clone();
++    let original = &saved.command_id;
++    let c = rusqlite::Connection::open(f.dir.path().join("state.db")).unwrap();
++    c.pragma_update(None, "key", format!("x'{}'", "c5".repeat(32)))
++        .unwrap();
++    c.pragma_update(None, "foreign_keys", false).unwrap();
++    c.execute("DELETE FROM data_inventory_references WHERE (record_kind,record_id) IN (SELECT record_kind,record_id FROM data_inventory_records WHERE origin_command_id=?1)",[original]).unwrap();
++    c.execute(
++        "DELETE FROM data_inventory_records WHERE origin_command_id=?1",
++        [original],
++    )
++    .unwrap();
++    assert_eq!(
++        c.execute(
++            "DELETE FROM data_inventory_commits WHERE command_id=?1",
++            [original]
++        )
++        .unwrap(),
++        1
++    );
++    let count = || {
++        c.query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
++            .unwrap()
++    };
++    let before = count();
++    assert!(f
++        .service
++        .store
++        .load_command_evidence(&key(f.command.experiment_id), original)
++        .unwrap()
++        .is_some());
++    assert!(owner.advance().is_err());
++    assert_eq!(owner.record(), Some(&saved));
++    assert_eq!(calls(&counts), (0, 0));
++    assert_eq!(count(), before);
++    assert!(ExperimentWorkspaceService::new(&f.service.store)
++        .snapshot(&f.session, f.command.experiment_id)
++        .is_err());
++    assert_eq!(count(), before);
++}
+diff --git a/crates/storage/src/execution_receipts.rs b/crates/storage/src/execution_receipts.rs
+--- a/crates/storage/src/execution_receipts.rs
++++ b/crates/storage/src/execution_receipts.rs
+@@ -1166,3 +1166,6 @@
+ #[path = "execution_receipts_qualification.rs"]
+ mod qualification;
+ pub use qualification::NativeQualificationOriginal;
++
++#[path = "execution_receipts_experiment.rs"]
++mod experiment;
+diff --git a/crates/storage/src/execution_receipts_experiment.rs b/crates/storage/src/execution_receipts_experiment.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/storage/src/execution_receipts_experiment.rs
+@@ -0,0 +1,242 @@
++//! Closed experiment workspace originals. These reads authenticate historical
++//! provenance and never supply a current namespace, native owner or effect right.
++use super::*;
++const WORKSPACE_EVENTS: &str = "application:qualification-experiment-workspace";
++const WORKSPACE_BYTES: usize = 64 * 1024;
++
++impl Store {
++    /// One exact bounded original; no arbitrary key/command, dispatch lock or
++    /// caller predicate. None is only absence of this fixed receipt's witnesses,
++    /// never proof that an experiment/identity may be recreated.
++    pub fn read_native_experiment_workspace_original(
++        &self,
++        experiment: Uuid,
++        revision: u64,
++    ) -> Result<Option<CommandEvidence>> {
++        if experiment.is_nil() || !(1..=8).contains(&revision) {
++            return Err(Error::InvalidInput);
++        }
++        let name = format!("qualification.experiment.workspace.v1.{experiment}");
++        let command = format!("experiment-workspace:{experiment}:{revision}");
++        let at = std::time::Instant::now();
++        let mut spent = 0usize;
++        let mut charge = |n: usize| {
++            spent = spent.checked_add(n).ok_or(Error::InvalidInput)?;
++            if spent > 16 * 1024 * 1024 || at.elapsed() > Duration::from_secs(5) {
++                return Err(Error::InvalidInput);
++            }
++            evidence_read_budget::charge(n).map_err(Into::into)
++        };
++        let mut c = self.lock()?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        charge(512)?;
++        let lengths: Option<(usize, usize, usize, usize, usize)> = tx.query_row(
++            "SELECT length(CAST(projection_key AS BLOB)),length(CAST(request_hash AS BLOB)),length(CAST(result_json AS BLOB)),length(CAST(projection_json AS BLOB)),length(CAST(recorded_at AS BLOB)) FROM commands WHERE command_id=?1",
++            [&command], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?)),
++        ).optional()?;
++        let Some(lengths) = lengths else {
++            if command_evidence_present(&tx, &command, &mut charge)? {
++                return Err(Error::IntegrityFailed);
++            }
++            tx.commit()?;
++            return Ok(None);
++        };
++        if lengths.0 > 256
++            || lengths.1 > 64
++            || lengths.2 > 1024
++            || lengths.3 > WORKSPACE_BYTES
++            || lengths.4 > 128
++        {
++            return Err(Error::InvalidInput);
++        }
++        // Historical legacy originals have no inventory. Account before decode
++        // without interpreting that absence as ownership or initialization.
++        charge(lengths.0 + lengths.1 + lengths.2 + lengths.3 + lengths.4 + command.len())?;
++        let result: CommitResult = serde_json::from_str(&tx.query_row(
++            "SELECT result_json FROM commands WHERE command_id=?1",
++            [&command],
++            |r| bounded(r, 0, 1024),
++        )?)?;
++        let sequence = result.first_sequence.ok_or(Error::IntegrityFailed)?;
++        if result.revision != revision
++            || result.duplicate
++            || sequence == 0
++            || result.last_sequence != Some(sequence)
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        charge(512)?;
++        let event_bytes: usize = tx.query_row(
++            "SELECT length(CAST(payload_json AS BLOB)) FROM events WHERE sequence=?1",
++            [sequence],
++            |r| r.get(0),
++        )?;
++        if event_bytes > WORKSPACE_BYTES {
++            return Err(Error::InvalidInput);
++        }
++        charge(event_bytes + 1024)?;
++        let original =
++            original_charged(&tx, &command, &mut charge)?.ok_or(Error::IntegrityFailed)?;
++        if original.key != name || original.events.len() != 1 {
++            return Err(Error::IntegrityFailed);
++        }
++        let projection = Projection {
++            revision,
++            value: serde_json::from_str(&original.projection_json)?,
++        };
++        let value = &projection.value;
++        if value.get("revision").and_then(Value::as_u64) != Some(revision)
++            || value.get("executionAvailable").and_then(Value::as_bool) != Some(false)
++            || exact_uuid(value.pointer("/identity/experimentId"))? != experiment
++            || exact_uuid(value.pointer("/identity/coreInstance"))?.is_nil()
++            || value
++                .pointer("/identity/coreGeneration")
++                .and_then(Value::as_u64)
++                .is_none_or(|n| n == 0)
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        let workspace = exact_uuid(value.pointer("/identity/workspaceId"))?;
++        let volume = exact_uuid(value.pointer("/identity/volumeId"))?;
++        let event = &original.events[0].0;
++        if event.project_id != WORKSPACE_EVENTS
++            || event.kind != "experimentWorkspaceObserved"
++            || event.payload != *value
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        original_companion::authenticate_primary(
++            &tx,
++            &self.key,
++            &name,
++            &command,
++            &projection,
++            &mut charge,
++        )?;
++
++        // Workspace's only original dependency was the exact execution head.
++        // Derive its revision from the authenticated original Q, never today's
++        // head and never a caller-supplied revision; use it solely as recipe data.
++        let receipt_command = receipt_command(&command);
++        archive_exclusion::charge_private(&tx, HEAD, &receipt_command, false, &mut charge)?;
++        let receipt =
++            original_receipt(&tx, &self.key, &receipt_command)?.ok_or(Error::IntegrityFailed)?;
++        if receipt.original.command_id != command
++            || receipt.before.revision == 0
++            || receipt.before != receipt.after
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        let guards = [ProjectionGuard {
++            key: EXECUTION.into(),
++            expected_revision: receipt.before.revision,
++        }];
++        let expected = workspace_inventory(experiment, workspace, volume);
++        charge(512)?;
++        let inventoried: bool = tx.query_row(
++            "SELECT EXISTS(SELECT 1 FROM data_inventory_commits WHERE command_id=?1) OR EXISTS(SELECT 1 FROM data_inventory_records WHERE origin_command_id=?1)",
++            [&command], |r|r.get(0),
++        )?;
++        let events = [NewEvent::new(
++            WORKSPACE_EVENTS,
++            "experimentWorkspaceObserved",
++            value.clone(),
++        )];
++        charge(
++            original
++                .projection_json
++                .len()
++                .checked_mul(4)
++                .ok_or(Error::InvalidInput)?,
++        )?;
++        let prepared = PreparedCommit::new(
++            &name,
++            revision - 1,
++            &command,
++            value,
++            &events,
++            &[],
++            &guards,
++            inventoried.then_some(&expected),
++            0,
++        )?;
++        if prepared.namespace_fingerprint() != original.fingerprint {
++            return Err(Error::IntegrityFailed);
++        }
++        // Both recipes are fixed. Erasing every new inventory row does not turn
++        // the new fingerprint into the different unchanged legacy fingerprint.
++        if inventoried {
++            charge(8192)?;
++            let saved: CommitInventory = serde_json::from_str(&tx.query_row(
++                "SELECT inventory_json FROM data_inventory_commits WHERE command_id=?1",
++                [&command],
++                |r| bounded(r, 0, 8192),
++            )?)?;
++            if saved != expected {
++                return Err(Error::IntegrityFailed);
++            }
++            inventory::census_relations::authenticate(
++                &tx,
++                InventoryRecordKind::Command,
++                &command,
++                &command,
++                &mut charge,
++            )?;
++            inventory::census_relations::authenticate(
++                &tx,
++                InventoryRecordKind::Event,
++                &sequence.to_string(),
++                &command,
++                &mut charge,
++            )?;
++        }
++        charge(0)?;
++        let evidence = CommandEvidence {
++            projection: projection.value,
++            result,
++            events: original
++                .events
++                .into_iter()
++                .map(|(event, _)| event)
++                .collect(),
++        };
++        tx.commit()?;
++        Ok(Some(evidence))
++    }
++}
++fn exact_uuid(value: Option<&Value>) -> Result<Uuid> {
++    let text = value
++        .and_then(Value::as_str)
++        .ok_or(Error::IntegrityFailed)?;
++    let id = Uuid::parse_str(text).map_err(|_| Error::IntegrityFailed)?;
++    if id.is_nil() || id.to_string() != text {
++        return Err(Error::IntegrityFailed);
++    }
++    Ok(id)
++}
++fn workspace_inventory(experiment: Uuid, workspace: Uuid, volume: Uuid) -> CommitInventory {
++    let attribution = InventoryAttribution {
++        ownership: application(),
++        resources: [
++            format!("qualification.experiment.v1.{experiment}"),
++            format!("workspace.managed.repository.v1:{workspace}"),
++            format!("workspace.storage.volume.v1:{volume}"),
++        ]
++        .into_iter()
++        .map(|identity| InventoryResource {
++            kind: InventoryResourceKind::ManagedResource,
++            identity,
++            bytes: None,
++        })
++        .collect(),
++    };
++    CommitInventory {
++        primary: attribution.clone(),
++        command: attribution.clone(),
++        events: vec![attribution],
++        companions: Default::default(),
++    }
++}
++#[cfg(test)]
++#[path = "execution_receipts_experiment_tests.rs"]
++mod tests;
+diff --git a/crates/storage/src/execution_receipts_experiment_tests.rs b/crates/storage/src/execution_receipts_experiment_tests.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/storage/src/execution_receipts_experiment_tests.rs
+@@ -0,0 +1,239 @@
++//! Actual encrypted original recipes only; these fixtures create no native owner.
++use super::*;
++use serde_json::json;
++const KEY: [u8; 32] = [203; 32];
++struct Fixture {
++    dir: tempfile::TempDir,
++    store: Store,
++    experiment: Uuid,
++    workspace: Uuid,
++    volume: Uuid,
++    core: Uuid,
++}
++impl Fixture {
++    fn new() -> Self {
++        let dir = tempfile::tempdir().unwrap();
++        let store = Store::open(dir.path().join("experiment.db"), &KEY).unwrap();
++        let core = Uuid::new_v4();
++        store
++            .commit(
++                EXECUTION,
++                0,
++                "experiment-test-core",
++                &json!({"coreInstance":core,"coreGeneration":1}),
++                &[],
++            )
++            .unwrap();
++        Self {
++            dir,
++            store,
++            experiment: Uuid::new_v4(),
++            workspace: Uuid::new_v4(),
++            volume: Uuid::new_v4(),
++            core,
++        }
++    }
++    fn name(&self) -> String {
++        format!("qualification.experiment.workspace.v1.{}", self.experiment)
++    }
++    fn command(&self, revision: u64) -> String {
++        format!("experiment-workspace:{}:{revision}", self.experiment)
++    }
++    fn write(&self, revision: u64, owned: bool) -> CommandEvidence {
++        let value = json!({"revision":revision,"identity":{"experimentId":self.experiment,"volumeId":self.volume,"workspaceId":self.workspace,"coreInstance":self.core,"coreGeneration":1},"executionAvailable":false});
++        let events = [NewEvent::new(
++            WORKSPACE_EVENTS,
++            "experimentWorkspaceObserved",
++            value.clone(),
++        )];
++        let guards = [ProjectionGuard {
++            key: EXECUTION.into(),
++            expected_revision: 1,
++        }];
++        if owned {
++            self.store
++                .commit_with_inventory(
++                    &self.name(),
++                    revision - 1,
++                    &self.command(revision),
++                    &value,
++                    &events,
++                    &[],
++                    &guards,
++                    &workspace_inventory(self.experiment, self.workspace, self.volume),
++                )
++                .unwrap();
++        } else {
++            self.store
++                .commit_guarded(
++                    &self.name(),
++                    revision - 1,
++                    &self.command(revision),
++                    &value,
++                    &events,
++                    &guards,
++                )
++                .unwrap();
++        }
++        self.store
++            .load_command_evidence(&self.name(), &self.command(revision))
++            .unwrap()
++            .unwrap()
++    }
++    fn read(&self, revision: u64) -> Result<Option<CommandEvidence>> {
++        self.store
++            .read_native_experiment_workspace_original(self.experiment, revision)
++    }
++    fn count(&self) -> u64 {
++        self.store
++            .lock()
++            .unwrap()
++            .query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
++            .unwrap()
++    }
++    fn corrupt(&self, f: impl FnOnce(&Connection)) {
++        let c = Connection::open(self.dir.path().join("experiment.db")).unwrap();
++        c.pragma_update(None, "key", format!("x'{}'", hex::encode(KEY)))
++            .unwrap();
++        c.pragma_update(None, "foreign_keys", false).unwrap();
++        f(&c);
++    }
++}
++#[test]
++fn legacy_and_owned_workspace_originals_survive_later_heads_and_execution_revisions() {
++    let f = Fixture::new();
++    let legacy = f.write(1, false);
++    let owned = f.write(2, true);
++    f.store
++        .commit(
++            EXECUTION,
++            1,
++            "experiment-later-core",
++            &json!({"coreInstance":Uuid::new_v4(),"coreGeneration":2}),
++            &[],
++        )
++        .unwrap();
++    let before = f.count();
++    assert_eq!(f.read(1).unwrap(), Some(legacy.clone()));
++    assert_eq!(f.read(2).unwrap(), Some(owned.clone()));
++    assert_eq!(f.count(), before);
++    assert!(matches!(
++        f.store
++            .authenticated_command_projection(&f.name(), &f.command(1)),
++        Err(Error::IntegrityFailed)
++    ));
++    assert_eq!(
++        f.store
++            .authenticated_command_projection(&f.name(), &f.command(2))
++            .unwrap()
++            .unwrap()
++            .ownership,
++        application()
++    );
++    let reopened = Store::open(f.dir.path().join("experiment.db"), &KEY).unwrap();
++    assert_eq!(
++        reopened
++            .read_native_experiment_workspace_original(f.experiment, 1)
++            .unwrap(),
++        Some(legacy)
++    );
++    assert_eq!(
++        reopened
++            .read_native_experiment_workspace_original(f.experiment, 2)
++            .unwrap(),
++        Some(owned)
++    );
++    assert_eq!(f.count(), before);
++}
++#[test]
++fn erased_or_corrupt_new_inventory_never_becomes_legacy() {
++    for all in [false, true] {
++        let f = Fixture::new();
++        f.write(1, true);
++        let command = f.command(1);
++        f.corrupt(|c| {
++            if all {
++                c.execute("DELETE FROM data_inventory_references WHERE (record_kind,record_id) IN (SELECT record_kind,record_id FROM data_inventory_records WHERE origin_command_id=?1)",[&command]).unwrap();
++                c.execute("DELETE FROM data_inventory_records WHERE origin_command_id=?1",[&command]).unwrap();
++                assert_eq!(c.execute("DELETE FROM data_inventory_commits WHERE command_id=?1",[&command]).unwrap(),1);
++            } else {
++                assert_eq!(c.execute("UPDATE data_inventory_records SET ownership_json='{}' WHERE record_kind='command' AND record_id=?1",[&command]).unwrap(),1);
++            }
++        });
++        assert!(f
++            .store
++            .load_command_evidence(&f.name(), &command)
++            .unwrap()
++            .is_some());
++        let before = f.count();
++        assert!(f.read(1).is_err());
++        assert_eq!(f.count(), before);
++    }
++}
++#[test]
++fn missing_exact_public_original_q_or_private_witness_refuses_without_repair() {
++    for which in 0..3 {
++        let f = Fixture::new();
++        f.write(1, true);
++        let command = f.command(1);
++        let target = match which {
++            0 => command.clone(),
++            1 => receipt_command(&command),
++            _ => footprint::command(&command),
++        };
++        f.corrupt(|c| {
++            assert_eq!(
++                c.execute("DELETE FROM commands WHERE command_id=?1", [target])
++                    .unwrap(),
++                1
++            )
++        });
++        let before = f.count();
++        assert!(f.read(1).is_err());
++        assert_eq!(f.count(), before);
++    }
++}
++#[test]
++fn fixed_command_probes_do_not_confuse_later_unused_revision_with_mutable_head() {
++    let f = Fixture::new();
++    f.write(1, true);
++    let before = f.count();
++    assert!(f.read(2).unwrap().is_none());
++    assert!(matches!(f.read(0), Err(Error::InvalidInput)));
++    assert!(matches!(f.read(9), Err(Error::InvalidInput)));
++    assert!(matches!(
++        f.store
++            .read_native_experiment_workspace_original(Uuid::nil(), 1),
++        Err(Error::InvalidInput)
++    ));
++    assert_eq!(f.count(), before);
++}
++#[test]
++fn changed_original_body_and_matching_event_cannot_replace_protected_identity() {
++    let f = Fixture::new();
++    let evidence = f.write(1, true);
++    let command = f.command(1);
++    let mut changed = evidence.projection;
++    changed["identity"]["workspaceId"] = json!(Uuid::new_v4());
++    f.corrupt(|c| {
++        assert_eq!(
++            c.execute(
++                "UPDATE commands SET projection_json=?1 WHERE command_id=?2",
++                params![changed.to_string(), command]
++            )
++            .unwrap(),
++            1
++        );
++        assert_eq!(
++            c.execute(
++                "UPDATE events SET payload_json=?1 WHERE sequence=?2",
++                params![changed.to_string(), evidence.events[0].sequence]
++            )
++            .unwrap(),
++            1
++        );
++    });
++    let before = f.count();
++    assert!(f.read(1).is_err());
++    assert_eq!(f.count(), before);
++}

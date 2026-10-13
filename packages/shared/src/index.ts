@@ -1,3 +1,5 @@
+import type { SimulationCommandsApi } from "./simulation-commands";
+export type { SimulationCommandsApi, SimulationCommandView, SimulationOperation, SimulationRequest } from "./simulation-commands";
 import type { ProviderCurrentApi } from "./provider-current";
 export * from "./provider-current";
 export * from "./learning-memory";
@@ -846,6 +848,7 @@ export interface ApprovalHistoryPage {
 
 /** No execution fallback: a native command failure must remain visible. */
 export interface CoordinatorApi extends Partial<CheckpointSearchApi>, FileEvidenceApi, NativeCheckEvidenceApi, NativeProcessEvidenceApi, ChatExportApi, ChatArchiveApi, SourceControlApi, Partial<OfflineBackupApi>, WorkerInputApi, ProjectConversationsApi, SupervisorDispatchApi, IntegrationCandidatesApi, DependencyInputsApi, NativeExperimentApi, ProjectHistoryApi, ProjectHistorySaveApi, SkillsHubApi {
+  simulationCommands?: SimulationCommandsApi;
   getProjectCheckCatalog(request: ProjectCheckCatalogRequest): Promise<ProjectCheckCatalogView>;
   changeProjectCheckCatalog(request: ProjectCheckMutationRequest): Promise<ProjectCheckReceipt>;
   getProjectCheckReceipt(request: ProjectCheckReceiptRequest): Promise<ProjectCheckReceipt | null>;

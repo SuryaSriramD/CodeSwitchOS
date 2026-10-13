@@ -1,0 +1,188 @@
+{
+  "scope": "Focused native repair run; no full-workspace or installed acceptance",
+  "revision": "cfbb0bdcb620c56dbf5819e82ed45a13e32fe126",
+  "sourceStable": true,
+  "status": "failed",
+  "totalExecutions": {
+    "passed": 615,
+    "failed": 30,
+    "ignored": 10
+  },
+  "notRun": [],
+  "scopes": [
+    {
+      "name": "format",
+      "status": "passed",
+      "sourceStable": true,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "observedPanicNamesIncludingExpected": []
+    },
+    {
+      "name": "clippy",
+      "status": "passed",
+      "sourceStable": true,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "observedPanicNamesIncludingExpected": []
+    },
+    {
+      "name": "minimum-rust",
+      "status": "passed",
+      "sourceStable": true,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "observedPanicNamesIncludingExpected": []
+    },
+    {
+      "name": "storage-recovery",
+      "status": "passed",
+      "sourceStable": true,
+      "passed": 77,
+      "failed": 0,
+      "ignored": 0,
+      "observedPanicNamesIncludingExpected": []
+    },
+    {
+      "name": "desktop-transport",
+      "status": "failed",
+      "sourceStable": true,
+      "passed": 86,
+      "failed": 1,
+      "ignored": 9,
+      "observedPanicNamesIncludingExpected": [
+        "direct_chat::tests::connection_tests::saved_disconnect_blocks_both_native_evaluation_arms_before_claiming_their_grants"
+      ]
+    },
+    {
+      "name": "desktop-recovery",
+      "status": "failed",
+      "sourceStable": true,
+      "passed": 73,
+      "failed": 3,
+      "ignored": 0,
+      "observedPanicNamesIncludingExpected": [
+        "<unnamed>",
+        "codeswitch-storage-startup",
+        "codeswitch-workspace-owner",
+        "direct_chat::archive_codec::pending::activity::tests::locked_or_poisoned_actual_container_never_becomes_absent",
+        "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_holds_exact_idle_metadata_container_without_claiming_it_settled",
+        "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_pending_contention_original_link_replacement_and_lost_owner",
+        "direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_unfinished_native_startup_and_missing_original_container",
+        "native_activity::startup_worker::tests::task_poison_and_foreign_collection_refuse_instead_of_reporting_absence"
+      ]
+    },
+    {
+      "name": "orchestrator-admission",
+      "status": "failed",
+      "sourceStable": true,
+      "passed": 82,
+      "failed": 1,
+      "ignored": 0,
+      "observedPanicNamesIncludingExpected": [
+        "supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history"
+      ]
+    },
+    {
+      "name": "orchestrator-native-dispatch",
+      "status": "passed",
+      "sourceStable": true,
+      "passed": 24,
+      "failed": 0,
+      "ignored": 0,
+      "observedPanicNamesIncludingExpected": []
+    },
+    {
+      "name": "orchestrator-evaluation",
+      "status": "failed",
+      "sourceStable": true,
+      "passed": 19,
+      "failed": 1,
+      "ignored": 0,
+      "observedPanicNamesIncludingExpected": [
+        "recall::tests::missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstructed_binding"
+      ]
+    },
+    {
+      "name": "orchestrator-workers",
+      "status": "failed",
+      "sourceStable": true,
+      "passed": 93,
+      "failed": 1,
+      "ignored": 0,
+      "observedPanicNamesIncludingExpected": [
+        "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease"
+      ]
+    },
+    {
+      "name": "orchestrator-originals",
+      "status": "failed",
+      "sourceStable": true,
+      "passed": 55,
+      "failed": 2,
+      "ignored": 0,
+      "observedPanicNamesIncludingExpected": [
+        "<unnamed>",
+        "external_connections::publication_workflow::http::tests::bounded_complete_original_http_body_and_peer_are_required",
+        "external_connections::publication_workflow::http::tests::lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected"
+      ]
+    },
+    {
+      "name": "integration-admission",
+      "status": "failed",
+      "sourceStable": true,
+      "passed": 82,
+      "failed": 20,
+      "ignored": 0,
+      "observedPanicNamesIncludingExpected": [
+        "native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects",
+        "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+        "tool_approvals::capability_enrollment_requires_complete_containment_and_monotonic_explicit_prior_scope",
+        "tool_approvals::capability_limits_scope_evidence_expiry_and_replacement_block_positive_decision_or_reply",
+        "tool_approvals::concurrent_conflicting_user_decisions_commit_at_most_one_outbox_intent",
+        "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+        "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+        "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+        "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+        "tool_approvals::newly_proposed_file_changes_require_exact_user_approval_and_reject_unsafe_forms",
+        "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+        "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+        "tool_approvals::qualified_policy_revocation_after_queue_blocks_actual_reply_write_and_preserves_uncertainty",
+        "tool_approvals::qualified_workspace_commands_cover_new_text_with_one_exact_user_decision_and_no_prefix_parser",
+        "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+        "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+        "tool_approvals::user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_outbox_receipt",
+        "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply",
+        "tool_approvals::user_scope_revocation_blocks_actual_write_and_preserves_unknown_reply",
+        "worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request"
+      ]
+    },
+    {
+      "name": "integration-managed-workspaces",
+      "status": "passed",
+      "sourceStable": true,
+      "passed": 10,
+      "failed": 0,
+      "ignored": 1,
+      "observedPanicNamesIncludingExpected": []
+    },
+    {
+      "name": "integration-storage-volumes",
+      "status": "failed",
+      "sourceStable": true,
+      "passed": 14,
+      "failed": 1,
+      "ignored": 0,
+      "observedPanicNamesIncludingExpected": [
+        "all_volume_originals_are_application_owned_without_claiming_physical_cleanup",
+        "create_intent_without_an_observed_effect_is_never_redispatched",
+        "interrupted_create_with_a_completed_effect_reconciles_without_another_create",
+        "interrupted_key_enrollment_reuses_the_same_app_key_after_store_reopen",
+        "uncertain_outcomes_have_stable_receipts_and_recovery_supersedes_old_commands"
+      ]
+    }
+  ]
+}

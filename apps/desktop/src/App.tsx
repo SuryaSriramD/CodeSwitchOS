@@ -1,3 +1,4 @@
+import { SimulationRecovery } from "./SimulationRecovery";
 import { ExtensionsPanel } from "./features/extensions/ExtensionsPanel";
 import { WorkspaceTools } from "./WorkspaceTools";
 import { OfflineBackup } from "./OfflineBackup";
@@ -594,6 +595,7 @@ export function App({ api, initialView = "conversation", startupMode: requestedS
   return (
     <div className={`app-shell workspace-ui codex-shell ${api.transport === "native" && /Mac/.test(navigator.platform) ? "native-macos" : ""} ${view === "conversation" ? "chat-active" : ""} ${layout.sidebarOpen ? "sidebar-open" : "sidebar-closed"} ${layout.selected && view === "conversation" ? "tool-open" : ""}`}
       style={{ "--sidebar-width": `${layout.sidebarWidth}px`, "--review-width": `${layout.reviewWidth}px` } as CSSProperties} data-view={view}>
+      <SimulationRecovery api={api} onSnapshot={acceptSnapshot} />
       <UnsavedEditorGuard syncRef={editorLifecycle} dirty={ideWorkspace.dirty} onPreserveDrafts={()=>ideWorkspace.flushRecovery()} />
       {snapshotChoice&&<div className="iw-close-backdrop"><section className="iw-close-dialog" role="alertdialog" aria-modal="true" aria-labelledby="snapshot-files-heading">
         <h2 id="snapshot-files-heading">{snapshotChoice.handoff?"Save changes before switching providers":"Include your unsaved edits?"}</h2>

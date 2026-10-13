@@ -207,9 +207,9 @@ fn authenticate_source(
     {
         let c = &source.record.binding.context.configuration_source;
         let saved = store
-            .load_command_evidence(
-                &configuration::configuration_key(record.binding.identity.experiment_id),
-                &c.command_id,
+            .read_native_experiment_configuration_original(
+                record.binding.identity.experiment_id,
+                c.revision,
             )
             .map_err(storage)?
             .ok_or_else(invalid)?;
@@ -244,6 +244,15 @@ pub(super) fn read_history(
         if index.is_some() || !commands.is_empty() || !events.is_empty() {
             return Err(invalid());
         }
+        for revision in 1..=MAX_REVISION {
+            if store
+                .read_native_experiment_restricted_canary_original(id, revision)
+                .map_err(storage)?
+                .is_some()
+            {
+                return Err(invalid());
+            }
+        }
         return Ok(None);
     };
     let record: ExperimentRestrictedCanaryRecord =
@@ -270,7 +279,7 @@ pub(super) fn read_history(
     let mut sequence = record.binding.positive_source.event_sequence;
     for revision in 1..=record.revision {
         let evidence = store
-            .load_command_evidence(&key(id), &command(id, revision))
+            .read_native_experiment_restricted_canary_original(id, revision)
             .map_err(storage)?
             .ok_or_else(invalid)?;
         let item: ExperimentRestrictedCanaryRecord =
@@ -301,10 +310,51 @@ pub(super) fn read_history(
             event_sequence: sequence,
         });
     }
+    for revision in record.revision + 1..=MAX_REVISION {
+        if store
+            .read_native_experiment_restricted_canary_original(id, revision)
+            .map_err(storage)?
+            .is_some()
+        {
+            return Err(invalid());
+        }
+    }
     if previous.as_ref() != Some(&record) {
         return Err(invalid());
     }
     Ok(history)
+}
+// Full journal and first index binding retain these exact logical source
+// identities. No physical reachability or execution/cleanup permission follows.
+fn record_inventory(record: &ExperimentRestrictedCanaryRecord) -> CommitInventory {
+    let identity = &record.binding.identity;
+    let id = identity.experiment_id;
+    let mut inventory = super::super::identity_inventory(identity);
+    for attribution in [&mut inventory.primary, &mut inventory.command]
+        .into_iter()
+        .chain(inventory.events.iter_mut())
+    {
+        attribution
+            .resources
+            .extend(
+                [execution_intent::key(id), positive_control::key(id)].map(|identity| {
+                    InventoryResource {
+                        kind: InventoryResourceKind::ManagedResource,
+                        identity,
+                        bytes: None,
+                    }
+                }),
+            );
+        attribution
+            .resources
+            .sort_by(|a, b| a.identity.cmp(&b.identity));
+    }
+    if record.revision == 1 {
+        inventory
+            .companions
+            .insert(index_key(id), inventory.primary.clone());
+    }
+    inventory
 }
 fn receipt(source: &ExperimentExecutionIntentHistory) -> Result<ExperimentExecutionReceiptSource> {
     Ok(ExperimentExecutionReceiptSource {

@@ -1,0 +1,42 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "managed_workspace",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.40s
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.33s
+     Running tests/managed_workspace.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/managed_workspace-7115888b81612791)
+
+running 11 tests
+test changed_enrollment_revision_fences_existing_handles_before_repository_effects ... ok
+test competing_store_handles_admit_only_one_mount_command ... ok
+test completed_receipts_reopen_actual_baseline_without_repeating_effects_or_replacing_identity ... ok
+test interrupted_materialization_observes_baseline_or_absence_without_replay_or_early_unfencing ... ok
+test mount_rejects_missing_or_changed_enrolled_key_and_untrusted_authority_before_unlock ... ok
+test mounted_handle_creates_independent_repositories_from_one_captured_baseline ... ok
+test native_managed_apfs_repositories_roundtrip ... ignored, Creates and mounts one app-owned 256 MiB encrypted APFS image with a synthetic in-memory key; never accesses Keychain
+test occupied_paths_wrong_snapshot_and_directory_replacement_never_overwrite_output ... ok
+test old_mount_receipt_cannot_bypass_missing_key_or_changed_volume_identity ... ok
+test read_only_baseline_reopen_rejects_git_redirects_hardlinks_index_and_extra_files ... ok
+test uncertain_mount_recovery_observes_once_but_absence_cannot_prove_helper_quiescence ... ok
+
+test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.04s
+

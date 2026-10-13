@@ -1,0 +1,12 @@
+--- a/crates/orchestrator/src/supervisor_review_selection_tests.rs
++++ b/crates/orchestrator/src/supervisor_review_selection_tests.rs
+@@ -853,6 +853,9 @@
+     assert_eq!(selected.selection_revision, 2);
+     assert_eq!(selected.team_id, old.team_id);
+     f.request.selection.expected_selection_revision = selected.selection_revision;
++    // Reselection committed through the second Store. Refresh the original
++    // native admission sources before generating the next real observation.
++    f.fixture.refresh_current();
+     assert_supervisor_reader_conversation(&mut f, 2);
+     assert_eq!(
+         f.service

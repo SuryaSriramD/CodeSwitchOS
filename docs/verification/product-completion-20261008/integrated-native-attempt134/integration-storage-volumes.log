@@ -1,0 +1,68 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "workspace_storage",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.24s
+     Running tests/workspace_storage.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/workspace_storage-5cf7748a4522568a)
+
+running 15 tests
+test all_volume_originals_are_application_owned_without_claiming_physical_cleanup ... 
+thread 'all_volume_originals_are_application_owned_without_claiming_physical_cleanup' (7722995) panicked at crates/orchestrator/tests/workspace_storage.rs:760:10:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test an_existing_image_without_enrollment_does_not_trigger_any_key_lookup ... ok
+test conflicting_ids_cross_volume_reuse_and_stale_revisions_do_not_repeat_effects ... ok
+test create_intent_without_an_observed_effect_is_never_redispatched ... 
+thread 'create_intent_without_an_observed_effect_is_never_redispatched' (7722998) panicked at crates/orchestrator/tests/workspace_storage.rs:143:9:
+synthetic stop before volume effect
+ok
+test dedicated_key_and_create_intents_are_durable_before_effects_and_receipts_are_exact ... ok
+test exact_legacy_volume_receipt_recovers_without_inventory_retrofit_or_repeating_effects ... ok
+test interrupted_create_with_a_completed_effect_reconciles_without_another_create ... 
+thread 'interrupted_create_with_a_completed_effect_reconciles_without_another_create' (7723001) panicked at crates/orchestrator/tests/workspace_storage.rs:153:9:
+synthetic stop after volume effect
+ok
+test interrupted_key_enrollment_reuses_the_same_app_key_after_store_reopen ... 
+thread 'interrupted_key_enrollment_reuses_the_same_app_key_after_store_reopen' (7723003) panicked at crates/orchestrator/tests/workspace_storage.rs:105:9:
+synthetic stop after durable Keychain effect
+ok
+test invalid_authority_and_key_namespaces_fail_before_external_access ... ok
+test invalid_or_cancelled_helper_options_do_not_enroll_a_key ... ok
+test missing_or_changed_keys_after_creation_are_never_regenerated ... ok
+test observation_recovery_never_creates_a_key_or_volume_after_key_unavailability ... ok
+test production_volume_backend_inspects_only_valid_app_owned_roots_without_creating_images ... ok
+test separate_store_handles_share_exact_receipts_and_cas_exclusion ... ok
+test uncertain_outcomes_have_stable_receipts_and_recovery_supersedes_old_commands ... 
+thread 'uncertain_outcomes_have_stable_receipts_and_recovery_supersedes_old_commands' (7723016) panicked at crates/orchestrator/tests/workspace_storage.rs:153:9:
+synthetic stop after volume effect
+ok
+
+failures:
+
+failures:
+    all_volume_originals_are_application_owned_without_claiming_physical_cleanup
+
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.63s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --test workspace_storage`

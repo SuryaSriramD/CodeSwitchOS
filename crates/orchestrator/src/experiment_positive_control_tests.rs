@@ -750,3 +750,338 @@ fn corrupted_index_and_head_do_not_relabel_authentic_claims() {
         assert_eq!(launch_count(&f), 0);
     }
 }
+
+#[test]
+fn actual_positive_claim_inventory_and_stopped_history_keep_original_source_and_no_release() {
+    let f = fixture("good");
+    let (owner, config, intent, mut state) = claimed(&f);
+    let id = f.command.experiment_id;
+    let first = state.record().unwrap().clone();
+    let original = f
+        .service
+        .store
+        .read_native_experiment_positive_control_original(id, 1)
+        .unwrap()
+        .unwrap();
+    assert_eq!(original.projection, value(&first.record).unwrap());
+    let primary = f
+        .service
+        .store
+        .authenticated_command_projection(&key(id), &first.command_id)
+        .unwrap()
+        .unwrap();
+    let application = codeswitch_storage::InventoryOwnership {
+        application: true,
+        projects: vec![],
+    };
+    assert_eq!(primary.ownership, application);
+    assert_eq!(
+        f.service
+            .store
+            .event_ownership(first.event_sequence)
+            .unwrap(),
+        Some(application.clone())
+    );
+    {
+        let gate = f.service.store.dispatch_guard().unwrap();
+        let index = f
+            .service
+            .store
+            .authenticated_projection_from_original_primary(
+                &gate,
+                &key(id),
+                &first.command_id,
+                &index_key(id),
+            )
+            .unwrap();
+        assert_eq!(index.ownership(), &application);
+        assert_eq!(index.projection().revision, 1);
+        assert_eq!(
+            index.projection().value,
+            value(&first.record.binding).unwrap()
+        );
+        assert_eq!(index.original().projection, primary.projection);
+    }
+    let native = native_counts(&owner.backend.platform);
+    let before_native = native();
+    owner.request_stop();
+    drive(&mut state, &owner, &config, &intent);
+    let stopped = state.record().unwrap().clone();
+    assert_eq!(
+        stopped.record.phase,
+        ExperimentPositiveControlPhase::StoppedBeforeLaunch
+    );
+    assert_eq!(stopped.record.spawn_attempted, Some(false));
+    assert!(
+        !stopped.record.execution_available
+            && !stopped.record.qualification_advanced
+            && !stopped.record.resources_released
+    );
+    assert_eq!(launch_count(&f), 0);
+    assert_eq!(native(), before_native);
+    assert_eq!(
+        f.service
+            .store
+            .read_native_experiment_positive_control_original(id, 1)
+            .unwrap(),
+        Some(original.clone())
+    );
+    let reopened = Store::open(f.dir.path().join("state.db"), &[197; 32]).unwrap();
+    assert_eq!(
+        reopened
+            .read_native_experiment_positive_control_original(id, 1)
+            .unwrap(),
+        Some(original)
+    );
+    assert_eq!(
+        reopened
+            .read_native_experiment_positive_control_original(id, 2)
+            .unwrap()
+            .unwrap()
+            .projection,
+        value(&stopped.record).unwrap()
+    );
+    let inventory = f
+        .service
+        .store
+        .project_deletion_inventory(&Uuid::new_v4().to_string())
+        .unwrap();
+    let resource = inventory
+        .resources
+        .iter()
+        .find(|r| r.resource.identity == execution_intent::key(id))
+        .unwrap();
+    assert_eq!(
+        resource.resource.kind,
+        InventoryResourceKind::ManagedResource
+    );
+    assert_eq!(resource.resource.bytes, None);
+    assert!(resource.referenced_by_application);
+    assert!(resource.referenced_by_projects.is_empty());
+    assert!(!resource.physical_state_verified);
+}
+
+#[test]
+fn actual_positive_pending_owner_recovers_legacy_claim_before_stop_and_physical_drift() {
+    let f = fixture("good");
+    let (owner, config, intent) = prepared(&f);
+    let request = request(&intent);
+    let mut state = PositiveControlState::new(&request, &owner.stop).unwrap();
+    FAULT.set(1);
+    assert!(matches!(
+        state.request(&owner, &config, &intent, &request),
+        Err(Error::Persistence(_))
+    ));
+    let record = state.pending.as_ref().unwrap().clone();
+    let id = f.command.experiment_id;
+    let guards = [
+        current(&f.service.store, &f.session).unwrap(),
+        ProjectionGuard {
+            key: execution_intent::key(id),
+            expected_revision: 1,
+        },
+        ProjectionGuard {
+            key: super::super::super::key(id),
+            expected_revision: owner.record().unwrap().record.revision,
+        },
+        ProjectionGuard {
+            key: configuration::configuration_key(id),
+            expected_revision: config.record().unwrap().record.revision,
+        },
+    ];
+    f.service
+        .store
+        .commit_with_updates(
+            &key(id),
+            0,
+            &command(id, 1),
+            &value(&record).unwrap(),
+            &[event(&record).unwrap()],
+            &[ProjectionUpdate {
+                key: index_key(id),
+                expected_revision: 0,
+                value: value(&record.binding).unwrap(),
+            }],
+            &guards,
+        )
+        .unwrap();
+    let original = f
+        .service
+        .store
+        .load_command_evidence(&key(id), &command(id, 1))
+        .unwrap()
+        .unwrap();
+    let project = Uuid::new_v4().to_string();
+    let inventory = f
+        .service
+        .store
+        .project_deletion_inventory(&project)
+        .unwrap();
+    let native = native_counts(&owner.backend.platform);
+    let before_native = native();
+    fs::write(f.dir.path().join("helper"), b"changed after original claim").unwrap();
+    owner.request_stop();
+    assert_eq!(
+        state
+            .request(&owner, &config, &intent, &request)
+            .unwrap()
+            .record,
+        record
+    );
+    assert!(state.pending.is_none());
+    assert_eq!(
+        f.service
+            .store
+            .read_native_experiment_positive_control_original(id, 1)
+            .unwrap(),
+        Some(original)
+    );
+    assert_eq!(
+        f.service
+            .store
+            .project_deletion_inventory(&project)
+            .unwrap(),
+        inventory
+    );
+    assert!(matches!(
+        f.service
+            .store
+            .authenticated_command_projection(&key(id), &command(id, 1)),
+        Err(codeswitch_storage::Error::IntegrityFailed)
+    ));
+    drive(&mut state, &owner, &config, &intent);
+    assert_eq!(
+        state.record().unwrap().record.phase,
+        ExperimentPositiveControlPhase::StoppedBeforeLaunch
+    );
+    assert_eq!(launch_count(&f), 0);
+    assert_eq!(native(), before_native);
+}
+
+#[test]
+fn actual_positive_owner_refuses_erased_inventory_before_spawn_or_new_receipt() {
+    let f = fixture("good");
+    let (owner, config, intent, mut state) = claimed(&f);
+    let id = f.command.experiment_id;
+    let saved = state.record().unwrap().clone();
+    let native = native_counts(&owner.backend.platform);
+    let before_native = native();
+    let c = rusqlite::Connection::open(f.dir.path().join("state.db")).unwrap();
+    c.pragma_update(None, "key", format!("x'{}'", "c5".repeat(32)))
+        .unwrap();
+    c.pragma_update(None, "foreign_keys", false).unwrap();
+    c.execute("DELETE FROM data_inventory_references WHERE (record_kind,record_id) IN (SELECT record_kind,record_id FROM data_inventory_records WHERE origin_command_id=?1)", [&saved.command_id]).unwrap();
+    c.execute(
+        "DELETE FROM data_inventory_records WHERE origin_command_id=?1",
+        [&saved.command_id],
+    )
+    .unwrap();
+    assert_eq!(
+        c.execute(
+            "DELETE FROM data_inventory_commits WHERE command_id=?1",
+            [&saved.command_id]
+        )
+        .unwrap(),
+        1
+    );
+    let count = || {
+        c.query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
+            .unwrap()
+    };
+    let before = count();
+    assert!(f
+        .service
+        .store
+        .read_native_experiment_positive_control_original(id, 1)
+        .is_err());
+    assert!(snapshot(&f).is_err());
+    assert!(state.advance(&owner, &config, &intent).is_err());
+    assert_eq!(state.record(), Some(&saved));
+    assert_eq!(count(), before);
+    assert_eq!(launch_count(&f), 0);
+    assert_eq!(native(), before_native);
+}
+
+#[test]
+fn hidden_positive_claim_still_fences_earlier_intent_and_cannot_create_new_owner() {
+    let f = fixture("good");
+    let (mut owner, config, mut intent, state) = claimed(&f);
+    let id = f.command.experiment_id;
+    let saved = state.record().unwrap().clone();
+    let native = native_counts(&owner.backend.platform);
+    let before_native = native();
+    let c = rusqlite::Connection::open(f.dir.path().join("state.db")).unwrap();
+    c.pragma_update(None, "key", format!("x'{}'", "c5".repeat(32)))
+        .unwrap();
+    c.pragma_update(None, "foreign_keys", false).unwrap();
+    c.execute(
+        "DELETE FROM outbox WHERE event_sequence=?1",
+        [saved.event_sequence],
+    )
+    .unwrap();
+    c.execute(
+        "DELETE FROM event_search WHERE rowid=?1",
+        [saved.event_sequence],
+    )
+    .unwrap();
+    assert_eq!(
+        c.execute(
+            "DELETE FROM events WHERE sequence=?1",
+            [saved.event_sequence]
+        )
+        .unwrap(),
+        1
+    );
+    c.execute("DELETE FROM data_inventory_references WHERE (record_kind,record_id) IN (SELECT record_kind,record_id FROM data_inventory_records WHERE origin_command_id=?1)", [&saved.command_id]).unwrap();
+    c.execute(
+        "DELETE FROM data_inventory_records WHERE origin_command_id=?1",
+        [&saved.command_id],
+    )
+    .unwrap();
+    c.execute(
+        "DELETE FROM data_inventory_commits WHERE command_id=?1",
+        [&saved.command_id],
+    )
+    .unwrap();
+    assert_eq!(
+        c.execute(
+            "DELETE FROM commands WHERE command_id=?1",
+            [&saved.command_id]
+        )
+        .unwrap(),
+        1
+    );
+    assert_eq!(
+        c.execute(
+            "DELETE FROM projections WHERE projection_key IN (?1,?2)",
+            [key(id), index_key(id)]
+        )
+        .unwrap(),
+        2
+    );
+    let count = || {
+        c.query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
+            .unwrap()
+    };
+    let before = count();
+    assert!(fence_exists(&f.service.store, id).is_err());
+    assert!(snapshot(&f).is_err());
+    let prior_request = intent
+        .record()
+        .unwrap()
+        .record
+        .binding
+        .context
+        .request
+        .clone();
+    owner.request_stop();
+    assert!(intent.advance(&mut owner, &config, &prior_request).is_err());
+    let next = request(&intent);
+    let mut competing = PositiveControlState::new(&next, &owner.stop).unwrap();
+    assert!(competing.request(&owner, &config, &intent, &next).is_err());
+    assert!(competing.source.is_none());
+    assert!(competing.record().is_none());
+    assert_eq!(count(), before);
+    assert_eq!(launch_count(&f), 0);
+    assert_eq!(native(), before_native);
+}

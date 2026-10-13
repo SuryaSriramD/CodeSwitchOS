@@ -67,6 +67,8 @@ pub(crate) struct Task {
     #[cfg(test)]
     before_original: AtomicBool,
     #[cfg(test)]
+    source_contentions: std::sync::atomic::AtomicUsize,
+    #[cfg(test)]
     cleanup: Mutex<Option<tests::Cleanup>>,
 }
 fn same_request(a: &PrepareLearningEvaluation, b: &PrepareLearningEvaluation) -> bool {
@@ -188,6 +190,8 @@ fn admit(
         #[cfg(test)]
         before_original: AtomicBool::new(false),
         #[cfg(test)]
+        source_contentions: std::sync::atomic::AtomicUsize::new(0),
+        #[cfg(test)]
         cleanup: Mutex::new(None),
     });
     inner.entries.insert(
@@ -254,6 +258,16 @@ pub(crate) fn stop_all(activity: &Arc<NativeActivity>) {
         signal.store(true, Ordering::Release);
     }
 }
+enum SourceCheckError {
+    Contended,
+    Invalid(String),
+}
+fn source_lock<T>(value: &Mutex<T>) -> std::result::Result<MutexGuard<'_, T>, SourceCheckError> {
+    value.try_lock().map_err(|error| match error {
+        std::sync::TryLockError::WouldBlock => SourceCheckError::Contended,
+        std::sync::TryLockError::Poisoned(_) => SourceCheckError::Invalid(UNAVAILABLE.into()),
+    })
+}
 impl Task {
     fn exact(&self, inner: &Inner) -> Result<()> {
         let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
@@ -261,6 +275,13 @@ impl Task {
             .learning_evaluation_prepare_controls
             .try_lock()
             .map_err(|_| UNAVAILABLE)?;
+        self.exact_with_controls(inner, &controls)
+    }
+    fn exact_with_controls(
+        &self,
+        inner: &Inner,
+        controls: &BTreeMap<Uuid, Arc<AtomicBool>>,
+    ) -> Result<()> {
         let key = (Family::LearningEvaluationPrepare, self.request.id);
         if !inner
             .learning_evaluation_preparations
@@ -291,25 +312,66 @@ impl Task {
         &self,
         runtime: &'a Mutex<DesktopRuntime>,
     ) -> Result<MutexGuard<'a, DesktopRuntime>> {
-        let current = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
+        self.try_current(runtime).map_err(|error| match error {
+            SourceCheckError::Contended => UNAVAILABLE.into(),
+            SourceCheckError::Invalid(error) => error,
+        })
+    }
+    fn try_current<'a>(
+        &self,
+        runtime: &'a Mutex<DesktopRuntime>,
+    ) -> std::result::Result<MutexGuard<'a, DesktopRuntime>, SourceCheckError> {
+        let current = source_lock(runtime)?;
         if !Arc::ptr_eq(self.resources.service(), &current.service)
             || !Arc::ptr_eq(self.resources.session(), &current.execution_session)
             || !Arc::ptr_eq(self.resources.blobs(), &current.blobs)
             || self.root != current.workspace_root
         {
-            return Err(UNAVAILABLE.into());
+            return Err(SourceCheckError::Invalid(UNAVAILABLE.into()));
         }
         runtime_inspection::same_leases(
             self.resources.application_lock(),
             &current._application_lock,
-        )?;
-        let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
-        let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
-        self.exact(&inner)?;
+        )
+        .map_err(SourceCheckError::Invalid)?;
+        let activity = self
+            .activity
+            .upgrade()
+            .ok_or_else(|| SourceCheckError::Invalid(UNAVAILABLE.into()))?;
+        let inner = source_lock(&activity.inner)?;
+        let controls = source_lock(&activity.learning_evaluation_prepare_controls)?;
+        self.exact_with_controls(&inner, &controls)
+            .map_err(SourceCheckError::Invalid)?;
         if inner.capture.is_some() {
-            return Err(UNAVAILABLE.into());
+            return Err(SourceCheckError::Invalid(UNAVAILABLE.into()));
         }
         Ok(current)
+    }
+    // Only the retained worker waits for known mutex contention. Each failed
+    // attempt drops every source guard; no effect or submission is retried.
+    // IPC/start/status retain their nonblocking behavior.
+    fn worker_current<'a>(
+        &self,
+        runtime: &'a Mutex<DesktopRuntime>,
+        fresh: bool,
+    ) -> Result<MutexGuard<'a, DesktopRuntime>> {
+        loop {
+            if fresh {
+                self.live()?;
+            }
+            match self.try_current(runtime) {
+                Ok(current) => return Ok(current),
+                Err(SourceCheckError::Invalid(error)) => return Err(error),
+                Err(SourceCheckError::Contended) => {
+                    #[cfg(test)]
+                    self.source_contentions.fetch_add(1, Ordering::Release);
+                    if Instant::now() >= self.deadline {
+                        return Err(UNAVAILABLE.into());
+                    }
+                    std::thread::sleep(Duration::from_millis(1));
+                }
+            }
+        }
     }
     fn live(&self) -> Result<()> {
         if self.stopped.load(Ordering::Acquire) || Instant::now() >= self.deadline {
@@ -320,7 +382,7 @@ impl Task {
     fn check(&self) -> Result<()> {
         self.live()?;
         let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
-        let _current = self.current(&runtime)?;
+        let _current = self.worker_current(&runtime, true)?;
         self.live()
     }
     fn start(self: &Arc<Self>) -> Result<()> {
@@ -389,7 +451,7 @@ impl Task {
         // recreates a task, writer, copy, grant, or inference attempt.
         {
             let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
-            let _current = self.current(&runtime)?;
+            let _current = self.worker_current(&runtime, false)?;
             #[cfg(test)]
             self.before_original.store(true, Ordering::Release);
             if let Some(original) = self
@@ -480,7 +542,7 @@ impl Task {
         let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
         // Source replacement cannot cross this fixed call. No activity/reply
         // lock spans Store or filesystem work; independent Stop stays atomic.
-        let _current = self.current(&runtime)?;
+        let _current = self.worker_current(&runtime, true)?;
         self.live()?;
         let outcome = self
             .resources

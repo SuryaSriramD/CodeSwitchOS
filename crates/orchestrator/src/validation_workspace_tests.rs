@@ -1,6 +1,8 @@
 //! Actual immutable artifact/catalog receipts with synthetic encrypted-volume
 //! backends. No APFS, Keychain, provider, shell or native helper is invoked.
-use super::artifact_check_requests::{change, publish, request, stop};
+use super::artifact_check_requests::{
+    change, publish, request, stop, InspectedArtifactCheckRequest,
+};
 use super::*;
 use crate::managed_workspace::validation::hooks as validation_hooks;
 use crate::managed_workspace::{
@@ -17,7 +19,7 @@ fn input(f: &Fixture) -> ArtifactCheckRequest {
     let input = request(f, &artifact);
     f.service
         .artifact_check_requests()
-        .request_user(&f.session, &input)
+        .request_inspected(&f.session, &input)
         .unwrap();
     input
 }

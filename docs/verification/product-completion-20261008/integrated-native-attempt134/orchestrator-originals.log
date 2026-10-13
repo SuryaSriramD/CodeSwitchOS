@@ -1,0 +1,111 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "external_connections::publication_workflow::http::tests::",
+    "ordinary_history::append::send_origin::startup::tests::profile_consent::",
+    "ordinary_history::append::send_origin::startup::tests::output_tests::",
+    "workspace_lifecycle::",
+    "managed_workspace::detach::tests::"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 57 tests
+test external_connections::publication_workflow::http::tests::bounded_complete_original_http_body_and_peer_are_required ... 
+thread '<unnamed>' (7702329) panicked at crates/orchestrator/src/external_connections_publication_http_tests.rs:123:39:
+original client closure was not observed: WouldBlock
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'external_connections::publication_workflow::http::tests::bounded_complete_original_http_body_and_peer_are_required' (7702328) panicked at crates/orchestrator/src/external_connections_publication_http_tests.rs:234:18:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+FAILED
+test external_connections::publication_workflow::http::tests::exact_native_rest_routes_do_not_admit_foreign_urls_or_broad_ref_queries ... ok
+test external_connections::publication_workflow::http::tests::lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected ... 
+thread '<unnamed>' (7702351) panicked at crates/orchestrator/src/external_connections_publication_http_tests.rs:123:39:
+original client closure was not observed: WouldBlock
+
+thread 'external_connections::publication_workflow::http::tests::lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected' (7702350) panicked at crates/orchestrator/src/external_connections_publication_http_tests.rs:309:14:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+FAILED
+test external_connections::publication_workflow::http::tests::original_startup_check_does_not_hold_negative_stop_behind_actual_store ... ok
+test external_connections::publication_workflow::http::tests::production_client_rejects_unqualified_endpoint_before_any_request ... ok
+test external_connections::publication_workflow::http::tests::stop_before_dequeue_refuses_first_poll_and_wakes_same_unreleased_thread ... ok
+test managed_workspace::detach::tests::committed_detach_with_failed_outer_settlement_is_historical_and_still_fenced ... ok
+test managed_workspace::detach::tests::consuming_detach_journals_before_io_preserves_dirty_files_and_returns_read_only_history ... ok
+test managed_workspace::detach::tests::core_change_during_native_completion_leaves_exact_uncertainty ... ok
+test managed_workspace::detach::tests::edited_cached_outcomes_cannot_replace_original_detach_or_settlement_receipts ... ok
+test managed_workspace::detach::tests::prepared_and_restarted_writers_block_detach_without_native_io ... ok
+test managed_workspace::detach::tests::stale_revisions_changed_request_and_replaced_mount_fail_before_io ... ok
+test managed_workspace::detach::tests::uncertain_detach_never_replays_or_releases_its_lifecycle_fence ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::absent_original_evidence_never_initializes_from_consumed_output ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::actual_consumed_batch_survives_lost_ack_and_raw_reader_cannot_poll_past_it ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::exact_sealed_child_publication_recovers_original_receipts_without_releasing_raw_batch ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::genuine_output_parser_source_binds_original_written_frame_and_exact_working_copy ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::installed_codec_prepares_indivisible_original_child_and_crossed_frame_is_refused_without_writes ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::output_inspection_authenticates_selected_children_and_reports_missing_receipts_without_release ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::read_only_receipt_observations_require_original_archive_delivery_and_native_completion ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::sealed_child_publication_refuses_foreign_owner_and_cold_service_without_writes ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::selected_head_change_does_not_rebase_retained_native_original ... ok
+test ordinary_history::append::send_origin::startup::tests::output_tests::stopped_input_held_output_cannot_create_a_provider_turn_binding ... ok
+test ordinary_history::append::send_origin::startup::tests::profile_consent::consent_is_retained_before_startup_and_preserves_limits_and_separate_usage ... ok
+test ordinary_history::append::send_origin::startup::tests::profile_consent::lost_consent_commit_reply_recovers_same_original_but_disconnect_never_rebinds ... ok
+test ordinary_history::append::send_origin::startup::tests::profile_consent::stopped_original_and_changed_finite_policy_refuse_consent_without_startup ... ok
+test workspace_lifecycle::recovery::tests::competing_store_cancellations_commit_one_receipt_and_do_not_replay_effects ... ok
+test workspace_lifecycle::recovery::tests::current_target_changes_block_cancellation_even_if_original_intent_never_started ... ok
+test workspace_lifecycle::recovery::tests::exact_unstarted_cancellation_is_durable_and_does_not_mutate_execution ... ok
+test workspace_lifecycle::recovery::tests::fresh_core_can_cancel_original_intent_but_old_core_cannot ... ok
+test workspace_lifecycle::recovery::tests::started_mutation_and_recovered_intent_never_use_no_effect_cancellation ... ok
+test workspace_lifecycle::tests::a_legacy_state_hint_cannot_rewrite_a_known_read_only_origin_as_mutating ... ok
+test workspace_lifecycle::tests::boot_change_between_intent_and_dispatch_prevents_callback ... ok
+test workspace_lifecycle::tests::callback_error_remains_fenced_and_observation_does_not_replay_effect ... ok
+test workspace_lifecycle::tests::caller_forged_boot_or_removed_origin_fails_the_immutable_receipt_check ... ok
+test workspace_lifecycle::tests::durable_intent_blocks_new_reservation_and_drop_never_releases_the_fence ... ok
+test workspace_lifecycle::tests::every_actual_serialized_origin_kind_authenticates_its_first_inventory ... ok
+test workspace_lifecycle::tests::every_unadmitted_writer_blocks_unknown_scope_and_restart_does_not_release_it ... ok
+test workspace_lifecycle::tests::failed_observation_can_retry_without_inventing_a_mutating_helper ... ok
+test workspace_lifecycle::tests::first_owned_operation_keeps_original_project_after_repository_changes ... ok
+test workspace_lifecycle::tests::immutable_origin_is_durable_before_callback_and_survives_recovery_and_store_reopen ... ok
+test workspace_lifecycle::tests::known_target_projection_and_allocation_facts_are_pinned_at_first_intent ... ok
+test workspace_lifecycle::tests::known_wrapper_target_is_preserved_when_uuid_becomes_known_on_exact_retry ... ok
+test workspace_lifecycle::tests::legacy_uncertainty_is_explicitly_quarantined_without_inventing_original_boot ... ok
+test workspace_lifecycle::tests::live_old_helper_excludes_recovery_and_later_observation_cannot_claim_quiescence ... ok
+test workspace_lifecycle::tests::observation_cannot_adopt_mutation_or_survive_core_replacement_as_authority ... ok
+test workspace_lifecycle::tests::preparation_records_known_held_volume_before_allocation_and_rejects_changed_uuid ... ok
+test workspace_lifecycle::tests::retained_observation_guards_fence_writer_and_settle_only_exact_committed_evidence ... ok
+test workspace_lifecycle::tests::same_boot_and_stale_boot_observations_fail_and_different_boot_never_releases ... ok
+test workspace_lifecycle::tests::separate_store_race_commits_exactly_one_writer_or_lifecycle_intent ... ok
+test workspace_lifecycle::tests::shared_allocation_registry_keeps_sixty_five_projects_without_project_cap ... ok
+test workspace_lifecycle::tests::stable_service_retry_keeps_original_id_and_only_reobserves_settled_effect ... ok
+test workspace_lifecycle::tests::stable_uncertain_retry_and_explicit_recovery_preserve_mutation_fence_and_origin ... ok
+test workspace_lifecycle::tests::successful_effect_commits_before_writer_and_completed_command_cannot_replay ... ok
+
+failures:
+
+failures:
+    external_connections::publication_workflow::http::tests::bounded_complete_original_http_body_and_peer_are_required
+    external_connections::publication_workflow::http::tests::lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected
+
+test result: FAILED. 55 passed; 2 failed; 0 ignored; 0 measured; 2352 filtered out; finished in 216.47s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

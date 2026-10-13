@@ -1,0 +1,606 @@
+{
+  "scope": "Focused integrated repair regressions; not full workspace or installed acceptance",
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-13T15:06:36.199Z",
+      "finishedAt": "2026-10-13T15:07:05.368Z",
+      "durationMs": 29168,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--keep-going",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-13T15:07:05.387Z",
+      "finishedAt": "2026-10-13T15:07:59.594Z",
+      "durationMs": 54207,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "507bd45f9bef24c4cbbc68546f123f5b56112dc8b9409c702028fe4e26017c76",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "minimum-rust",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ],
+      "startedAt": "2026-10-13T15:07:59.610Z",
+      "finishedAt": "2026-10-13T15:10:18.903Z",
+      "durationMs": 139293,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "88ff44f7ad45093ccb74879c6ff093ce5a6f8ff25a62b23f637c16e2cd4ad380",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "storage-recovery",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-storage",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "namespace_initialization::current::tests::",
+        "namespace_initialization::memory::tests::",
+        "canonical_chat_evidence::tests::",
+        "execution_receipts::tests::",
+        "execution_receipts::tool_approval::tests::",
+        "execution_receipts::lifecycle::tests::"
+      ],
+      "startedAt": "2026-10-13T15:10:18.940Z",
+      "finishedAt": "2026-10-13T15:11:34.041Z",
+      "durationMs": 75101,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "6573dcbdfbbab83a497d93d352e4d9b0c7fc47771b6379a1653f32f26e4c2b2d",
+      "filterCoverage": [
+        {
+          "filter": "namespace_initialization::current::tests::",
+          "selected": 7
+        },
+        {
+          "filter": "namespace_initialization::memory::tests::",
+          "selected": 11
+        },
+        {
+          "filter": "canonical_chat_evidence::tests::",
+          "selected": 6
+        },
+        {
+          "filter": "execution_receipts::tests::",
+          "selected": 45
+        },
+        {
+          "filter": "execution_receipts::tool_approval::tests::",
+          "selected": 4
+        },
+        {
+          "filter": "execution_receipts::lifecycle::tests::",
+          "selected": 4
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "desktop-transport",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "direct_chat::provider::claude::tests::",
+        "direct_chat::tests::",
+        "direct_chat::continuation::tests::draft_denial_profile_cannot_launch_with_only_catalogue_filtering"
+      ],
+      "startedAt": "2026-10-13T15:11:34.064Z",
+      "finishedAt": "2026-10-13T15:20:16.429Z",
+      "durationMs": 522364,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "c0916fa8c6846aae7e89d833904fa67706955112621f863a1566786412060c58",
+      "filterCoverage": [
+        {
+          "filter": "direct_chat::provider::claude::tests::",
+          "selected": 23
+        },
+        {
+          "filter": "direct_chat::tests::",
+          "selected": 72
+        },
+        {
+          "filter": "direct_chat::continuation::tests::draft_denial_profile_cannot_launch_with_only_catalogue_filtering",
+          "selected": 1
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "desktop-recovery",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-desktop",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "direct_chat::archive_codec::pending::activity::tests::",
+        "direct_chat::archive_codec::pending::worker::tests::",
+        "native_activity::scm_task::tests::",
+        "native_activity::workspace_task::tests::",
+        "native_activity::startup_worker::tests::",
+        "native_activity::learning_reviewer::tests::",
+        "native_activity::learning_evaluation_prepare::tests::",
+        "native_activity::github_publication_workflow::tests::"
+      ],
+      "startedAt": "2026-10-13T15:20:16.561Z",
+      "finishedAt": "2026-10-13T15:21:17.102Z",
+      "durationMs": 60540,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "b6397462abb63159fdf9a0c310a1f0bf597f5ab4ca04be011ae3a3c9c49114b8",
+      "filterCoverage": [
+        {
+          "filter": "direct_chat::archive_codec::pending::activity::tests::",
+          "selected": 17
+        },
+        {
+          "filter": "direct_chat::archive_codec::pending::worker::tests::",
+          "selected": 7
+        },
+        {
+          "filter": "native_activity::scm_task::tests::",
+          "selected": 13
+        },
+        {
+          "filter": "native_activity::workspace_task::tests::",
+          "selected": 12
+        },
+        {
+          "filter": "native_activity::startup_worker::tests::",
+          "selected": 14
+        },
+        {
+          "filter": "native_activity::learning_reviewer::tests::",
+          "selected": 5
+        },
+        {
+          "filter": "native_activity::learning_evaluation_prepare::tests::",
+          "selected": 4
+        },
+        {
+          "filter": "native_activity::github_publication_workflow::tests::",
+          "selected": 4
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "orchestrator-admission",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "admission::policy_tests::",
+        "admission::supervisor_read_tools::tests::",
+        "execution::continuity::inference::tests::",
+        "supervisor_request::tests::",
+        "supervisor_review_selection::tests::",
+        "supervisor_triggers::tests::"
+      ],
+      "startedAt": "2026-10-13T15:21:17.122Z",
+      "finishedAt": "2026-10-13T15:27:52.674Z",
+      "durationMs": 395552,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "ab0bb073f9ae0048f062b856fb4193efeb7708e87783d4fecc95386a42cd33a1",
+      "filterCoverage": [
+        {
+          "filter": "admission::policy_tests::",
+          "selected": 2
+        },
+        {
+          "filter": "admission::supervisor_read_tools::tests::",
+          "selected": 14
+        },
+        {
+          "filter": "execution::continuity::inference::tests::",
+          "selected": 15
+        },
+        {
+          "filter": "supervisor_request::tests::",
+          "selected": 11
+        },
+        {
+          "filter": "supervisor_review_selection::tests::",
+          "selected": 19
+        },
+        {
+          "filter": "supervisor_triggers::tests::",
+          "selected": 22
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "orchestrator-native-dispatch",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "native_dispatch::input::tests::",
+        "native_dispatch::inventory_tests::"
+      ],
+      "startedAt": "2026-10-13T15:27:52.733Z",
+      "finishedAt": "2026-10-13T15:29:17.371Z",
+      "durationMs": 84637,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "7f32a7ad28b4f438c495369d3bd97feed7c2abe90529ae97ef6da5ecd8ea5bd5",
+      "filterCoverage": [
+        {
+          "filter": "native_dispatch::input::tests::",
+          "selected": 8
+        },
+        {
+          "filter": "native_dispatch::inventory_tests::",
+          "selected": 16
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "orchestrator-evaluation",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "learning_evaluation::tests::context_delivery::versioned_memory_restrictions_change_actual_context_and_stop_prepared_outbound",
+        "learning_evaluation::tests::lifecycle::",
+        "learning_evaluation::tests::output_publication::",
+        "recall::tests::"
+      ],
+      "startedAt": "2026-10-13T15:29:17.376Z",
+      "finishedAt": "2026-10-13T15:32:46.329Z",
+      "durationMs": 208952,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "74a482c60a4ef8c5baa44a21ac8be447c2fceb748e47be3c37249aec408e33be",
+      "filterCoverage": [
+        {
+          "filter": "learning_evaluation::tests::context_delivery::versioned_memory_restrictions_change_actual_context_and_stop_prepared_outbound",
+          "selected": 1
+        },
+        {
+          "filter": "learning_evaluation::tests::lifecycle::",
+          "selected": 4
+        },
+        {
+          "filter": "learning_evaluation::tests::output_publication::",
+          "selected": 8
+        },
+        {
+          "filter": "recall::tests::",
+          "selected": 7
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "orchestrator-workers",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "worker_artifact::tests::artifact_consumption::",
+        "worker_artifact::tests::inventory::reopened_store_reads_exact_artifact_mapping_without_republication",
+        "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_first_catalog_selection_and_fences_switched_owner",
+        "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_reselected_migrated_legacy_and_keeps_original_history",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_first_catalog_selection_and_fence_switch_without_rewriting_receipt",
+        "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_reselected_migrated_legacy_and_preserve_original_receipt",
+        "worker_request::tests::",
+        "worker_tool_scope::tests::"
+      ],
+      "startedAt": "2026-10-13T15:32:46.387Z",
+      "finishedAt": "2026-10-13T15:39:08.007Z",
+      "durationMs": 381618,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "95fc51686c34754b60d861d7c3e8e6241465a30adb8ff4c93fdce98719d90494",
+      "filterCoverage": [
+        {
+          "filter": "worker_artifact::tests::artifact_consumption::",
+          "selected": 62
+        },
+        {
+          "filter": "worker_artifact::tests::inventory::reopened_store_reads_exact_artifact_mapping_without_republication",
+          "selected": 1
+        },
+        {
+          "filter": "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_first_catalog_selection_and_fences_switched_owner",
+          "selected": 1
+        },
+        {
+          "filter": "worker_artifact::tests::integration_candidate::inventory_tests::candidate_inventory_accepts_reselected_migrated_legacy_and_keeps_original_history",
+          "selected": 1
+        },
+        {
+          "filter": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_first_catalog_selection_and_fence_switch_without_rewriting_receipt",
+          "selected": 1
+        },
+        {
+          "filter": "worker_artifact::tests::integration_candidate::integration_workspace::checks::selection::required_checks_accept_reselected_migrated_legacy_and_preserve_original_receipt",
+          "selected": 1
+        },
+        {
+          "filter": "worker_request::tests::",
+          "selected": 12
+        },
+        {
+          "filter": "worker_tool_scope::tests::",
+          "selected": 15
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "orchestrator-originals",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture",
+        "external_connections::publication_workflow::http::tests::",
+        "ordinary_history::append::send_origin::startup::tests::profile_consent::",
+        "ordinary_history::append::send_origin::startup::tests::output_tests::",
+        "workspace_lifecycle::",
+        "managed_workspace::detach::tests::"
+      ],
+      "startedAt": "2026-10-13T15:39:08.027Z",
+      "finishedAt": "2026-10-13T15:42:45.916Z",
+      "durationMs": 217888,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "fe690fd8562c786840f88292b578fe46eeb30f567be231947dd329e336760f60",
+      "filterCoverage": [
+        {
+          "filter": "external_connections::publication_workflow::http::tests::",
+          "selected": 6
+        },
+        {
+          "filter": "ordinary_history::append::send_origin::startup::tests::profile_consent::",
+          "selected": 3
+        },
+        {
+          "filter": "ordinary_history::append::send_origin::startup::tests::output_tests::",
+          "selected": 13
+        },
+        {
+          "filter": "workspace_lifecycle::",
+          "selected": 28
+        },
+        {
+          "filter": "managed_workspace::detach::tests::",
+          "selected": 7
+        }
+      ],
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "integration-admission",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--test",
+        "admission",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-13T15:42:46.512Z",
+      "finishedAt": "2026-10-13T15:54:32.180Z",
+      "durationMs": 705665,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "071644317c4ff0200654fad355e16b5b28f4420d352c2e439e9776145bbf42a0",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "integration-managed-workspaces",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--test",
+        "managed_workspace",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-13T15:54:32.183Z",
+      "finishedAt": "2026-10-13T15:54:41.355Z",
+      "durationMs": 9172,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "f7ab06a1fe22d3faea8debf91946424d25f9d12aad724a48416454f7e1483368",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "integration-storage-volumes",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "-p",
+        "codeswitch-orchestrator",
+        "--test",
+        "workspace_storage",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-13T15:54:41.359Z",
+      "finishedAt": "2026-10-13T15:54:45.339Z",
+      "durationMs": 3980,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "3eed1313f677782db968be1a74afbd788e64e4bc93301a102e99608a1e06f9ac",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": []
+}

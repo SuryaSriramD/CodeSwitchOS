@@ -84,6 +84,7 @@ mod provider_history;
 #[cfg(test)]
 mod runtime_policy_fixture;
 mod signing_setup;
+mod simulation_commands;
 mod skills_hub;
 mod source_control;
 mod startup;
@@ -579,7 +580,7 @@ fn create_project(
 }
 
 #[tauri::command]
-fn propose_demo_plan(
+async fn propose_demo_plan(
     state: State<'_, DesktopState>,
     objective: String,
     supervisor_provider: Provider,
@@ -587,67 +588,73 @@ fn propose_demo_plan(
     expected_revision: u64,
     command_id: String,
 ) -> Result<AppSnapshot, String> {
-    mutate(
+    simulation_commands::legacy(
         &state,
-        expected_revision,
         command_id,
-        Operation::ProposeDemoPlan {
+        expected_revision,
+        codeswitch_orchestrator::simulation_commands::SimulationOperation::ProposeDemoPlan {
             objective,
             supervisor_provider,
             worker_providers,
         },
     )
+    .await
 }
-
 #[tauri::command]
-fn confirm_plan(
+async fn confirm_plan(
     state: State<'_, DesktopState>,
     expected_revision: u64,
     command_id: String,
 ) -> Result<AppSnapshot, String> {
-    mutate(
+    simulation_commands::legacy(
         &state,
-        expected_revision,
         command_id,
-        Operation::ConfirmPlan,
+        expected_revision,
+        codeswitch_orchestrator::simulation_commands::SimulationOperation::ConfirmPlan,
     )
+    .await
 }
-
 #[tauri::command]
-fn advance_simulation(
+async fn advance_simulation(
     state: State<'_, DesktopState>,
     expected_revision: u64,
     command_id: String,
 ) -> Result<AppSnapshot, String> {
-    mutate(
+    simulation_commands::legacy(
         &state,
-        expected_revision,
         command_id,
-        Operation::AdvanceSimulation,
+        expected_revision,
+        codeswitch_orchestrator::simulation_commands::SimulationOperation::AdvanceSimulation,
     )
+    .await
 }
-
 #[tauri::command]
-fn stop_team(
+async fn stop_team(
     state: State<'_, DesktopState>,
     expected_revision: u64,
     command_id: String,
 ) -> Result<AppSnapshot, String> {
-    mutate(&state, expected_revision, command_id, Operation::StopTeam)
-}
-
-#[tauri::command]
-fn restart_supervisor(
-    state: State<'_, DesktopState>,
-    expected_revision: u64,
-    command_id: String,
-) -> Result<AppSnapshot, String> {
-    mutate(
+    simulation_commands::legacy(
         &state,
-        expected_revision,
         command_id,
-        Operation::RestartSupervisor,
+        expected_revision,
+        codeswitch_orchestrator::simulation_commands::SimulationOperation::StopTeam,
     )
+    .await
+}
+#[tauri::command]
+async fn restart_supervisor(
+    state: State<'_, DesktopState>,
+    expected_revision: u64,
+    command_id: String,
+) -> Result<AppSnapshot, String> {
+    simulation_commands::legacy(
+        &state,
+        command_id,
+        expected_revision,
+        codeswitch_orchestrator::simulation_commands::SimulationOperation::RestartSupervisor,
+    )
+    .await
 }
 
 #[tauri::command]
@@ -1424,6 +1431,11 @@ pub fn run() {
             skills_hub::preview_skill_bundle,
             skills_hub::directory::choose_skill_directory,
             skills_hub::directory::preview_skill_directory,
+            simulation_commands::submit_simulation_command,
+            simulation_commands::simulation_command_status,
+            simulation_commands::simulation_command_tasks,
+            simulation_commands::stop_simulation_command,
+            simulation_commands::acknowledge_simulation_command,
             provider_connections_inspection::submit_provider_connection_inspection,
             provider_connections_inspection::provider_connection_inspection_status,
             provider_connections_inspection::provider_connection_inspection_tasks,
@@ -1625,6 +1637,7 @@ pub fn run() {
                 app.state::<Arc<direct_chat::CodexLoginBroker>>().shutdown();
                 learning_evaluation::stop_all_learning_checks();
                 native_activity::learning_evaluation_prepare::stop_all(&app.state::<DesktopState>().native_activity);
+                native_activity::simulation_command::stop_all(&app.state::<DesktopState>().native_activity);
                 native_activity::provider_connections::stop_all(&app.state::<DesktopState>().native_activity);
                 native_activity::learning_memory::stop_all(&app.state::<DesktopState>().native_activity);
                 native_activity::learning_review::stop_all(&app.state::<DesktopState>().native_activity);

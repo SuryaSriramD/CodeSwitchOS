@@ -817,10 +817,11 @@ mod tests {
         );
         assert_eq!(f.service.snapshot().unwrap().events.len(), 1);
         assert_eq!(f.service.search("login").unwrap().len(), 0);
-        let demo = f
-            .service
-            .execute(Command {
-                command_id: "demo".into(),
+        let demo = crate::simulation_commands::tests::execute_fixture(
+            &f.service,
+            &f.session,
+            Command {
+                command_id: Uuid::new_v4().to_string(),
                 expected_revision: 1,
                 actor: Actor::User,
                 operation: Operation::ProposeDemoPlan {
@@ -828,8 +829,9 @@ mod tests {
                     supervisor_provider: Provider::Claude,
                     worker_providers: [Provider::Codex, Provider::Claude],
                 },
-            })
-            .unwrap();
+            },
+        )
+        .unwrap();
         assert!(demo.team.is_some());
         assert_ne!(
             demo.team.unwrap().id,

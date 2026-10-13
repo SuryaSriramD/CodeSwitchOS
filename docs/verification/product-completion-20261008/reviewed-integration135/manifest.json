@@ -1,0 +1,712 @@
+{
+  "rootSource": "cfbb0bdcb620c56dbf5819e82ed45a13e32fe126",
+  "patches": [
+    {
+      "name": "experiment-workspace",
+      "path": "original-patches/01-experiment-workspace.patch",
+      "sha256": "cb504695d771df9933a1db008cf29b048a78184e7ee4ce09653721fc322183fd",
+      "files": [
+        "crates/orchestrator/src/experiment_workspace.rs",
+        "crates/orchestrator/src/experiment_workspace_tests.rs",
+        "crates/storage/src/execution_receipts.rs",
+        "crates/storage/src/execution_receipts_experiment.rs",
+        "crates/storage/src/execution_receipts_experiment_tests.rs"
+      ],
+      "applyCheckExit": 1,
+      "diagnostics": "error: patch failed: crates/storage/src/execution_receipts.rs:1166\nerror: crates/storage/src/execution_receipts.rs: patch does not apply\n",
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-experiment-workspace132-20261013/changes.patch"
+    },
+    {
+      "name": "experiment-configuration",
+      "path": "original-patches/02-experiment-configuration.patch",
+      "sha256": "acad21d39238efc7f7835b634115994929aa11733f863f250a3905606b1e6986",
+      "files": [
+        "crates/orchestrator/src/experiment_configuration.rs",
+        "crates/orchestrator/src/experiment_configuration_tests.rs",
+        "crates/orchestrator/src/experiment_workspace.rs",
+        "crates/storage/src/execution_receipts_experiment.rs",
+        "crates/storage/src/execution_receipts_experiment_configuration_tests.rs"
+      ],
+      "applyCheckExit": 0,
+      "diagnostics": "",
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-experiment-configuration132-20261013/changes.patch"
+    },
+    {
+      "name": "artifact-checks",
+      "path": "original-patches/03-artifact-checks.patch",
+      "sha256": "9fb8054aef4132a7ce24a7ec725e5ffb2fb61b457b5183c1cff1a3d46491abd7",
+      "files": [
+        "crates/orchestrator/src/artifact_check_request_preparation.rs",
+        "crates/orchestrator/src/artifact_check_requests.rs",
+        "crates/orchestrator/src/artifact_check_requests_tests.rs",
+        "crates/orchestrator/src/validation_workspace.rs",
+        "crates/orchestrator/src/validation_workspace_tests.rs",
+        "crates/storage/src/execution_receipts.rs",
+        "crates/storage/src/execution_receipts_artifact_checks.rs",
+        "crates/storage/src/execution_receipts_namespace_census.rs",
+        "crates/storage/src/namespace_artifact_checks.rs",
+        "crates/storage/src/namespace_artifact_checks_tests.rs",
+        "crates/storage/src/namespace_current.rs",
+        "crates/storage/src/namespace_initialization.rs"
+      ],
+      "applyCheckExit": 1,
+      "diagnostics": "error: patch failed: crates/storage/src/execution_receipts.rs:1166\nerror: crates/storage/src/execution_receipts.rs: patch does not apply\n",
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-artifact-checks132-20261013/artifact-checks132-20261013.patch"
+    },
+    {
+      "name": "experiment-intent",
+      "path": "original-patches/04-experiment-intent.patch",
+      "sha256": "b5abba7aab264031a3bb52f5d6d6ffda5dc7955690c6e37cb3be8255cf42acf2",
+      "files": [
+        "crates/orchestrator/src/experiment_execution_intent.rs",
+        "crates/orchestrator/src/experiment_execution_intent_tests.rs",
+        "crates/storage/src/execution_receipts_experiment.rs",
+        "crates/storage/src/execution_receipts_experiment_intent.rs",
+        "crates/storage/src/execution_receipts_experiment_intent_tests.rs"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-experiment-intent132-20261013/changes.patch"
+    },
+    {
+      "name": "artifact-consumption",
+      "path": "original-patches/05-artifact-consumption.patch",
+      "sha256": "7a795dbb254c7dd9894771befba21059043a2a8b64a396e1ef6999ea15a2cb91",
+      "files": [
+        "crates/orchestrator/src/artifact_consumption.rs",
+        "crates/orchestrator/src/artifact_consumption_tests.rs",
+        "crates/storage/src/execution_receipts.rs",
+        "crates/storage/src/execution_receipts_artifact_consumption.rs",
+        "crates/storage/src/execution_receipts_artifact_consumption_tests.rs"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-artifact-consumption132-20261013/artifact-consumption132-20261013.patch"
+    },
+    {
+      "name": "coordinator-simulation",
+      "path": "original-patches/06-coordinator-simulation.patch",
+      "sha256": "54e7a2172af86778d483e589d95d8222e4756aef64f294ad74e3efcae06132a1",
+      "files": [
+        "apps/desktop/src/App.tsx",
+        "apps/desktop/src/SimulationRecovery.test.tsx",
+        "apps/desktop/src/SimulationRecovery.tsx",
+        "apps/desktop/src/api.ts",
+        "apps/desktop/src/simulation-command-api.ts",
+        "apps/desktop/src/simulation-command-owner.ts",
+        "apps/desktop/src-tauri/src/lib.rs",
+        "apps/desktop/src-tauri/src/native_activity.rs",
+        "apps/desktop/src-tauri/src/native_activity_consent_join.rs",
+        "apps/desktop/src-tauri/src/native_activity_resources.rs",
+        "apps/desktop/src-tauri/src/native_activity_simulation_command.rs",
+        "apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs",
+        "apps/desktop/src-tauri/src/simulation_commands.rs",
+        "crates/orchestrator/src/lib.rs",
+        "crates/orchestrator/src/projects_tests.rs",
+        "crates/orchestrator/src/service.rs",
+        "crates/orchestrator/src/simulation_commands.rs",
+        "crates/orchestrator/src/simulation_commands_tests.rs",
+        "crates/orchestrator/src/workspace_recovery_desktop_tests.rs",
+        "crates/orchestrator/tests/capture_archive/inventory.rs",
+        "crates/orchestrator/tests/capture_archive.rs",
+        "crates/orchestrator/tests/context.rs",
+        "crates/orchestrator/tests/persistence.rs",
+        "crates/orchestrator/tests/support/simulation_command.rs",
+        "crates/storage/src/execution_receipts.rs",
+        "crates/storage/src/execution_receipts_desktop_project.rs",
+        "crates/storage/src/execution_receipts_desktop_project_tests.rs",
+        "crates/storage/src/lib.rs",
+        "crates/storage/src/namespace_current.rs",
+        "crates/storage/src/namespace_initialization.rs",
+        "packages/shared/src/index.ts",
+        "packages/shared/src/simulation-commands.ts"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-simulation-owner132-root89-20261013/changes.patch"
+    },
+    {
+      "name": "experiment-positive-control",
+      "path": "original-patches/07-experiment-positive-control.patch",
+      "sha256": "586a317056ff7288076f772396891ded4db7fa49f9c6131f975906cf9e201643",
+      "files": [
+        "crates/orchestrator/src/experiment_positive_control.rs",
+        "crates/orchestrator/src/experiment_positive_control_tests.rs",
+        "crates/storage/src/execution_receipts_experiment.rs",
+        "crates/storage/src/execution_receipts_experiment_intent.rs",
+        "crates/storage/src/execution_receipts_experiment_positive.rs",
+        "crates/storage/src/execution_receipts_experiment_positive_tests.rs"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-experiment-positive132-20261013/changes.patch"
+    },
+    {
+      "name": "experiment-restricted-owner",
+      "path": "original-patches/08-experiment-restricted-owner.patch",
+      "sha256": "796d06406bcbdbb8685e58f6fdf34b9ff25ba646dc3ecb87c814f8cd062c5246",
+      "files": [
+        "crates/orchestrator/src/experiment_restricted_canary.rs",
+        "crates/orchestrator/src/experiment_restricted_canary_tests.rs",
+        "crates/orchestrator/src/experiment_restricted_owner.rs",
+        "crates/storage/src/execution_receipts_experiment.rs",
+        "crates/storage/src/execution_receipts_experiment_positive.rs",
+        "crates/storage/src/execution_receipts_experiment_restricted.rs",
+        "crates/storage/src/execution_receipts_experiment_restricted_tests.rs"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-experiment-restricted132-20261013/changes.patch"
+    },
+    {
+      "name": "simulation-original-callers",
+      "path": "original-patches/09-simulation-original-callers.patch",
+      "sha256": "a92aacca5ff280175f2093553c905a1819807acb8fa2c68178bc819b2382961b",
+      "files": [
+        "crates/orchestrator/src/plan_desktop.rs",
+        "crates/orchestrator/src/projects.rs",
+        "crates/orchestrator/examples/performance_harness.rs"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-simulation-callers134-20261013/changes.patch"
+    },
+    {
+      "name": "evaluation-preparation-contention",
+      "path": "original-patches/10-evaluation-preparation-contention.patch",
+      "sha256": "087b73fe708fb198b17f57d5d4e5edae2fb1d66a7b073adcbea770872ba8049e",
+      "files": [
+        "apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare.rs",
+        "apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare_tests.rs"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-evaluation-contention134-20261013/changes.patch"
+    },
+    {
+      "name": "experiment-metadata",
+      "path": "original-patches/11-experiment-metadata.patch",
+      "sha256": "0f97ed356ed44378c7f3a366bbf0ec051317d170ce868be7112b878a02be7a45",
+      "files": [
+        "crates/orchestrator/src/experiment_metadata_journal.rs",
+        "crates/orchestrator/src/experiment_metadata_tests.rs",
+        "crates/storage/src/execution_receipts_experiment.rs",
+        "crates/storage/src/execution_receipts_experiment_metadata.rs",
+        "crates/storage/src/execution_receipts_experiment_metadata_tests.rs"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-experiment-metadata132-20261013/changes.patch"
+    },
+    {
+      "name": "foreground-priority-fixtures",
+      "path": "original-patches/12-foreground-priority-fixtures.patch",
+      "sha256": "4256da897225018beadf5e8edec025e219a509cb4bb9198f8c205b532fbd39db",
+      "files": [
+        "apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-foreground-fixture134-20261013/changes.patch"
+    },
+    {
+      "name": "integration-workspace",
+      "path": "original-patches/13-integration-workspace.patch",
+      "sha256": "8f45b323c21303b48e35820e6a8a50466667651057bd9136cddcae6a18076b54",
+      "files": [
+        "crates/orchestrator/src/integration_workspace.rs",
+        "crates/orchestrator/src/integration_workspace_ledger.rs",
+        "crates/orchestrator/src/integration_workspace_tests.rs",
+        "crates/storage/src/execution_receipts.rs",
+        "crates/storage/src/execution_receipts_integration_workspace.rs",
+        "crates/storage/src/execution_receipts_integration_workspace_tests.rs"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-integration-workspace134-20261013/integration-workspace134-20261013.patch"
+    },
+    {
+      "name": "supervisor-selection-fixture",
+      "path": "original-patches/14-supervisor-selection-fixture.patch",
+      "sha256": "d383175bbfc85860df7b19f28f155f47d423cf837284ee2f70db24d3bf75c0dd",
+      "files": [
+        "crates/orchestrator/src/supervisor_review_selection_tests.rs"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-supervisor-selection134-20261013/changes.patch"
+    },
+    {
+      "name": "support-export-recovery",
+      "path": "original-patches/15-support-export-recovery.patch",
+      "sha256": "18a41207eaf056f27bf40731c5537e4ece6271354f8683294ff838a7bfda2ed5",
+      "files": [
+        "apps/desktop/src/SupportPanel.test.tsx",
+        "apps/desktop/src/SupportPanel.tsx",
+        "apps/desktop/src/support-owner.ts",
+        "apps/desktop/src-tauri/src/native_export_save.rs",
+        "apps/desktop/src-tauri/src/support_bundle.rs",
+        "apps/desktop/src-tauri/src/support_bundle_save.rs",
+        "apps/desktop/src-tauri/src/support_bundle_save_tests.rs",
+        "apps/desktop/src-tauri/src/support_bundle_tests.rs",
+        "docs/support-reports.md"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-support-recovery134-20261013/changes.patch"
+    },
+    {
+      "name": "recall-corruption-fixture",
+      "path": "original-patches/16-recall-corruption-fixture.patch",
+      "sha256": "1d774c406ca7e0b68db8f54bd596faa71be4d996728b8dd4e7c11bd35a15e341",
+      "files": [
+        "crates/orchestrator/src/recall_tests.rs"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-recall-fixture134-20261013/changes.patch"
+    },
+    {
+      "name": "worker-initialization-fixture",
+      "path": "original-patches/17-worker-initialization-fixture.patch",
+      "sha256": "a7ab5715fb61e07bc456845ec93f429e52fe8cbfd133958ac0cdef4919387ab9",
+      "files": [
+        "crates/orchestrator/src/artifact_consumption_tests.rs"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-consumption-fixture134-20261013/consumption-fixture134-20261013.patch"
+    },
+    {
+      "name": "publication-http-fixture",
+      "path": "original-patches/18-publication-http-fixture.patch",
+      "sha256": "af6502cdec5c6552ff51671a3465447e9be3bb76c1967dc60880666fbcacbbca",
+      "files": [
+        "crates/orchestrator/src/external_connections_publication_http_tests.rs"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-publication-http134-20261013/changes.patch"
+    },
+    {
+      "name": "consumption-historical-companion",
+      "path": "original-patches/19-consumption-historical-companion.patch",
+      "sha256": "c177a8df17596e6885970563e77e943a137553d584660860f104d66220d680ed",
+      "files": [
+        "crates/orchestrator/src/artifact_consumption.rs",
+        "crates/orchestrator/src/artifact_consumption_tests.rs",
+        "crates/storage/src/execution_receipts_artifact_consumption.rs",
+        "crates/storage/src/execution_receipts_artifact_consumption_tests.rs"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-consumption-history134-20261013/consumption-history134-20261013.patch"
+    },
+    {
+      "name": "simulation-source-contention",
+      "path": "original-patches/20-simulation-source-contention.patch",
+      "sha256": "3343460e04c34c1e3eb0e0f5f99beaec0ffddebc2d061f40c1fe0cb94f948b8a",
+      "files": [
+        "apps/desktop/src-tauri/src/native_activity_simulation_command.rs",
+        "apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs",
+        "crates/orchestrator/src/simulation_commands.rs"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-simulation-contention134-20261013/changes.patch"
+    },
+    {
+      "name": "tool-scope-fixture",
+      "path": "original-patches/21-tool-scope-fixture.patch",
+      "sha256": "1d41a04dbd9c66293a1b45a6a9e280bd7b3cbff95092569d030b61b2e355dc99",
+      "files": [
+        "crates/orchestrator/tests/admission/tool_approvals.rs"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-tool-scope-fixture134-20261013/changes.patch"
+    },
+    {
+      "name": "application-volume-inventory-fixture",
+      "path": "original-patches/22-application-volume-inventory-fixture.patch",
+      "sha256": "e2f7d69e423119aacafe560a212163852c707f71b5e1fe27ad0881cf7618a854",
+      "files": [
+        "crates/orchestrator/tests/workspace_storage.rs"
+      ],
+      "applied": "Integrated after source review; automated qualification pending",
+      "originalPath": "/private/tmp/codeswitch-volume-fixture134-20261013/volume-fixture134-20261013.patch"
+    }
+  ],
+  "files": {
+    "crates/orchestrator/src/experiment_workspace.rs": {
+      "before": "63e658ccbf9a1c5baa7c4bf5864116097e5150e3737fbf3dfe76df2aca97304b",
+      "after": "e863f65d3bb8a6b222d8014453b75121f78975a80f248875d231fd84ced764c3"
+    },
+    "crates/orchestrator/src/experiment_workspace_tests.rs": {
+      "before": "4135dc43f1771e2fc3289cc3d3752f8d15f9d107414d9080d11a9db0d84c85f8",
+      "after": "6abcc5162a18562a3e259093b55f53cfaa4a6bd6b0730b9429d557b64f296d25"
+    },
+    "crates/storage/src/execution_receipts.rs": {
+      "before": "5f705ffa3727ab77c72e00407379d73c0af80ef4d9c1abb280b40c1840696fe4",
+      "after": "d6763fec73d7e6de4d2e9b01b737cc4a040d3ce4cf0df12a81994e2906e27bfd"
+    },
+    "crates/storage/src/execution_receipts_experiment.rs": {
+      "before": null,
+      "after": "a06f3c26c25c8972a498529124bbc4c7cd8b126d3ce6096efafdaba396525772"
+    },
+    "crates/storage/src/execution_receipts_experiment_tests.rs": {
+      "before": null,
+      "after": "2bf4634862d90b6528aaa76c7e8a5275eeca5986397b7fccfb0349e445fd0446"
+    },
+    "crates/orchestrator/src/experiment_configuration.rs": {
+      "before": "147ab6bcd37aecc278252fbfced61bb4935ff0d4fc70b447617bc7e918361aec",
+      "after": "e102ae03c843d93367427d7e8e30df3d8f913950542ed1947b7eabc6c48de178"
+    },
+    "crates/orchestrator/src/experiment_configuration_tests.rs": {
+      "before": "c7e365cdf70fb3be47690acfb5909764e18e7f2bd61b951f66f13bb705d9f46a",
+      "after": "efe9f958f574d715a4df048221ad199f7544883c4cf4339f6c724ff205698797"
+    },
+    "crates/storage/src/execution_receipts_experiment_configuration_tests.rs": {
+      "before": null,
+      "after": "221d0d08b0e286eaa65a9d83fda879b041f89e4a9edeaa1db22be34057940c55"
+    },
+    "crates/orchestrator/src/artifact_check_request_preparation.rs": {
+      "before": null,
+      "after": "4b5f6c9fd9c67bfec61352c61eb88546aee06cdf40163899a9a87c6f77f2c08f"
+    },
+    "crates/orchestrator/src/artifact_check_requests.rs": {
+      "before": "35564c0975b2539d9cb306910e88f93aa335b4dd0f3f8962f2fcea3d5d94cb8c",
+      "after": "4b7da81f60340c5d43aa24c30b8873e54c4d517fdd5d37724b3350caf8914aa8"
+    },
+    "crates/orchestrator/src/artifact_check_requests_tests.rs": {
+      "before": "696d6213266907355dccc9d334892798361e011b60c3df9a439fa898879ea751",
+      "after": "dffc3be999a00637420adf1ff30ee78f1b488e47644d5fed0e582b52e2384945"
+    },
+    "crates/orchestrator/src/validation_workspace.rs": {
+      "before": "dfa8cab6aa709a214b5304337df19f56fa54f65bbdc5d071d989d19a9d6c20ff",
+      "after": "0818b2a13190dc6572ddc2cd52eebe0fd95389c2ba149e59166a36d2257fa813"
+    },
+    "crates/orchestrator/src/validation_workspace_tests.rs": {
+      "before": "a80a0b65c6f1436566b1114f4777ddb6622955ebcbdb4d59b0129034535e5552",
+      "after": "c2f94ea1abbf09b0e2882186e44e4b13cb8ef995515cd02e13f0abd2aa9bd7a5"
+    },
+    "crates/storage/src/execution_receipts_artifact_checks.rs": {
+      "before": null,
+      "after": "dd60a4e0fff06bb4635ae8dfca261d5d69e781dc664d5a9397f292b1f36227d9"
+    },
+    "crates/storage/src/execution_receipts_namespace_census.rs": {
+      "before": "996f6176a2d74b4b326129218a6b6e603755f60a86d3f0105e8ca596858d47ee",
+      "after": "fec1e696788609dd4988380c82d980cd301fa35c8cff82c9a8c6d606e76cd0a4"
+    },
+    "crates/storage/src/namespace_artifact_checks.rs": {
+      "before": null,
+      "after": "2a1df43f234b3822ca47d13691ec4a88498a14f8009afe308c0c4de064c91670"
+    },
+    "crates/storage/src/namespace_artifact_checks_tests.rs": {
+      "before": null,
+      "after": "0147e8f2dc7cac2168cdb5698c748ad636c244bfde31017572fe8fb410507b59"
+    },
+    "crates/storage/src/namespace_current.rs": {
+      "before": "4e9896e709ad57ed33d8ee1a01af39c1882292811e221f898f4043b159db5689",
+      "after": "5ae21bf6919135752edc8d203b7c50977668e0040cbe1f8ac3af2faf7a73c9ce"
+    },
+    "crates/storage/src/namespace_initialization.rs": {
+      "before": "62ca171e4e558f54427cb7db40a7d1e361aa8b7f40233ccbf56dad717ab1f0d0",
+      "after": "46f42eec0b6ad9c6b3e804e434d747e283ab1b58f50f43907aceb23d4bf4af8d"
+    },
+    "crates/orchestrator/src/experiment_execution_intent.rs": {
+      "before": "1cd9ceddcb1b1009da019e907df05ac9c6e15aa35b7b80122d60480105474f0e",
+      "after": "2ddd0f943db98cd44cf6ab3793fb5b1c2b2fd9815957c5aae9ee05c826c112d5"
+    },
+    "crates/orchestrator/src/experiment_execution_intent_tests.rs": {
+      "before": "60fe63a8098bb33ca77cbe557adde870526e303b98871feeb135205179f74dcc",
+      "after": "8b3379b942d73df1b595ddb318c711577fa1173e8702ed221b260173da3b39ff"
+    },
+    "crates/storage/src/execution_receipts_experiment_intent.rs": {
+      "before": null,
+      "after": "3f4a01316bca0cb1eca5d31021404a1d6b924eab29103ac07055e7d0ce7e7817"
+    },
+    "crates/storage/src/execution_receipts_experiment_intent_tests.rs": {
+      "before": null,
+      "after": "0334bcd1c0f839435ed39c07fd54cb67ddc46919334cab5e8390e3b115e63738"
+    },
+    "crates/orchestrator/src/artifact_consumption.rs": {
+      "before": "24897d0858adc390ca09d9746a4d3f607a2f48858172e591a9a0d9ade56ad240",
+      "after": "8b4787468cfb1846e9e6ac211aa0dc5932a6648d9aca9ef8699a6280ed51ba70"
+    },
+    "crates/orchestrator/src/artifact_consumption_tests.rs": {
+      "before": "548b6416ba0727f4c45d89bb1fed7ac74a9acc98c7fa9054c4256d3bc0915698",
+      "after": "dbabf1670e6dbc9252e3203eb1a8328ca31530a625fead78793a7174cd99835a"
+    },
+    "crates/storage/src/execution_receipts_artifact_consumption.rs": {
+      "before": null,
+      "after": "bfa81f2090e3fd91eb994bceb10a8f56f2513f0a02a241a2534c58ad14c21aac"
+    },
+    "crates/storage/src/execution_receipts_artifact_consumption_tests.rs": {
+      "before": null,
+      "after": "9c81daa621978ff710e6156d2886758b370dd3ae741f8d7240be62616b3aab3c"
+    },
+    "apps/desktop/src/App.tsx": {
+      "before": "df6d6da01e3aa3ca4c3c27ec6a256d8b2dc61c6bc0a7aa1ed37d3d85421b6eb5",
+      "after": "35019ee882e54420aeb83424142b00e53d3d473e370dbce53e543164f027da1a"
+    },
+    "apps/desktop/src/SimulationRecovery.test.tsx": {
+      "before": null,
+      "after": "18f79966f44c29165c5f970461acff78e74e00622f69dcbdf03d94205696f428"
+    },
+    "apps/desktop/src/SimulationRecovery.tsx": {
+      "before": null,
+      "after": "0dc57a465d69a4ba50192691307059eaf8ce3c879ea21f8360be5e90429e0d7a"
+    },
+    "apps/desktop/src/api.ts": {
+      "before": "101957160aad468012f0aef6872d661e88438a4b5c14df944cc4b5c81e5662a8",
+      "after": "c255f87177ceb476ba85aa8632b198f9a83b645936512bf3b0176e43c2b58b63"
+    },
+    "apps/desktop/src/simulation-command-api.ts": {
+      "before": null,
+      "after": "33e663a3cbab7a04c6fe6a78d96f4d94e5acc490aa1c9a72ed599b99181f7450"
+    },
+    "apps/desktop/src/simulation-command-owner.ts": {
+      "before": null,
+      "after": "ec8dd842aabecf65a991fa8ecda17944ae532fd6b0bf69450a48c4649ea61b07"
+    },
+    "apps/desktop/src-tauri/src/lib.rs": {
+      "before": "c00ed8a5a0324be2555af242f2936b6f1fd34cec57725859449f43c5237bf55c",
+      "after": "ad5b39eef895afd35d5ac2782e1ee75b7f3f3b3ffd4e90b314bd4a5812e011ff"
+    },
+    "apps/desktop/src-tauri/src/native_activity.rs": {
+      "before": "656ab3324165c20de39f1b529f57107b68dd4c83ce925f602b1e631139b8310a",
+      "after": "e66ad9ed56f880641cbe27eaeb6f5ca36fd4dbf099e13f0c3e228cfabf313299"
+    },
+    "apps/desktop/src-tauri/src/native_activity_consent_join.rs": {
+      "before": "3dc02a199be4c3ddad65cd3c00b0f7413f01d109858e4056ec06dcc8bc252048",
+      "after": "f23417f108567a56fe33452bb44b4a52720c584a2235bb3e599dccbffa137026"
+    },
+    "apps/desktop/src-tauri/src/native_activity_resources.rs": {
+      "before": "958d5c8a612ce311b09d850c86d9cca3249ab05bbffa462898dc94d3639eab12",
+      "after": "075106cb2fcdf2a058660e8d37975b08698dcb63924be1dec0dc2d96178c7379"
+    },
+    "apps/desktop/src-tauri/src/native_activity_simulation_command.rs": {
+      "before": null,
+      "after": "2a227af09cb16d288898f23b30bcd0e0eaf2f26767ff6baa09c505baf46648c0"
+    },
+    "apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs": {
+      "before": null,
+      "after": "04e7913487fc05cb2b9abe5b2cf0b59e8eb6973df76c7b9a6e693303596c532a"
+    },
+    "apps/desktop/src-tauri/src/simulation_commands.rs": {
+      "before": null,
+      "after": "648778b8ac4acac046decc4a44366227917bf40c2be79629a4f255c6184d0648"
+    },
+    "crates/orchestrator/src/lib.rs": {
+      "before": "54c5a0539d8a9ef25461ab3d60592de9be7c6131346d88e59ce9d8a95e77197c",
+      "after": "5001b4910660df0da15405865d812878fb1693a746f841f639e1a8f7a9c4d053"
+    },
+    "crates/orchestrator/src/projects_tests.rs": {
+      "before": "ef40c94e76139a57b0d2939163c4200b42b9c5d26ab615a5c1ab597e780d5240",
+      "after": "b5dfac5baed579ffeb41e8e5edf6f564b0ab0f6482c40dd2c2950d1207d86eb0"
+    },
+    "crates/orchestrator/src/service.rs": {
+      "before": "0a3268c2b6c631f82f59a6fa70fb2d19e0b0474709752a7cbf911e5a0cfff6ca",
+      "after": "ee9f8a59625b36868aa4f69bf2e044190b1c93a0eff72ce3ca583bcb933b4c25"
+    },
+    "crates/orchestrator/src/simulation_commands.rs": {
+      "before": null,
+      "after": "7b1fa89393acd8576bf649017cb7f3e4fc048004e614fc3bf1e0589bd98bb974"
+    },
+    "crates/orchestrator/src/simulation_commands_tests.rs": {
+      "before": null,
+      "after": "b699965f148c43e7b467ac4abb50d962aecf0ebda60b34669c6d5f95fad4706b"
+    },
+    "crates/orchestrator/src/workspace_recovery_desktop_tests.rs": {
+      "before": "228e2777135334657de6c8580c38ecde67d31dd1460aad59639e1d8b61079155",
+      "after": "001f6842da2ae35621264bec65dcf877d38e23b5e55b4f677b7e08900fea65d6"
+    },
+    "crates/orchestrator/tests/capture_archive/inventory.rs": {
+      "before": "318e6e74f9eeb388d655b632b2c71fba28af1bfec3c82f7b70102dfff8e31efb",
+      "after": "ed09b2fade5034bc450393f4dcc6b7c7845fe81a91e69c6e152c8d66c1f98d86"
+    },
+    "crates/orchestrator/tests/capture_archive.rs": {
+      "before": "fe47b50679804c4570426d368ded6d2a368778865dd15621f882687e2657f15a",
+      "after": "676ff7095e3b6eafe64eeee69ea34f7d043b806aeaba114e5a3a7c157202d1f6"
+    },
+    "crates/orchestrator/tests/context.rs": {
+      "before": "98410842d6a549178173de6f6ad894f25e3a77fff90b2b7f4612533b5a98c10f",
+      "after": "86b53e3532a80a79c944dd885b9183a7ea99e8b95aaeb99b8a7e68c5b0dcb0aa"
+    },
+    "crates/orchestrator/tests/persistence.rs": {
+      "before": "f1e49c7ce0a730c84722e0fa188e267ce0496d42f8f6c81608d82710084e034e",
+      "after": "044eb2bbe36c7112d2efe78c000978e41ef569a50355853ce35dcf605cd51b71"
+    },
+    "crates/orchestrator/tests/support/simulation_command.rs": {
+      "before": null,
+      "after": "62746a9f5c64645ec5d033872142d606411c5c1ecf0e509cfa3badfb53aa4ff3"
+    },
+    "crates/storage/src/execution_receipts_desktop_project.rs": {
+      "before": null,
+      "after": "2ab737cbfc91b2159862658857d67a95e434647cab9821ddb80e6f919121c804"
+    },
+    "crates/storage/src/execution_receipts_desktop_project_tests.rs": {
+      "before": null,
+      "after": "0a1db45457b6654e5bb142499aefc5406f0604a2664c73542c65872eb25347db"
+    },
+    "crates/storage/src/lib.rs": {
+      "before": "96bb7b727c504c4aa74f7e3aea3dd8519f60f69f977e5d4c8816e003f4300673",
+      "after": "f5ca209428460f6a492fdc510fd06caf61fe25d8b882c5abeb6e82b8e2bb3294"
+    },
+    "packages/shared/src/index.ts": {
+      "before": "727d59a4074eb42f0b9a7c54fc799b9fd4da6ca3e1daae21ec80b86e2a702ce2",
+      "after": "64dcf7a3d366cf82886bbe21342276dcc4039866a09344ba143f72d242392482"
+    },
+    "packages/shared/src/simulation-commands.ts": {
+      "before": null,
+      "after": "b5e3e557aff18e8e9f1f5407adfa60b9a6d5d05197ac91055ff8daaf0c33a697"
+    },
+    "crates/orchestrator/src/experiment_positive_control.rs": {
+      "before": "315d7007e2dbd94fe393673f62aee1018b0ef5518cce9fdb77dd0c79123402df",
+      "after": "50da18af02be3a8a9d67641ced7576863958dfc56dce90e5579ca9f373487e35"
+    },
+    "crates/orchestrator/src/experiment_positive_control_tests.rs": {
+      "before": "00a6a3e91bbf2f308e6fccd000cd3d3acba880d74513b26392548b37910b06a5",
+      "after": "8974160d395c8894c152a94ecc132b2555b94717cd27b849d0f3fea813435e2c"
+    },
+    "crates/storage/src/execution_receipts_experiment_positive.rs": {
+      "before": null,
+      "after": "502c25675787743bdf191869cbcb29f06f6ad7c9e69e566534db1c80f27207fc"
+    },
+    "crates/storage/src/execution_receipts_experiment_positive_tests.rs": {
+      "before": null,
+      "after": "cbfd837d913b4b85de6db8d47f9a26a0ab0e748c81485f3b4237236d426d56ab"
+    },
+    "crates/orchestrator/src/experiment_restricted_canary.rs": {
+      "before": "96fdbaf285f4ea95a0a9c671923dd018e4779a41edea29da7ea4bfd0ca946963",
+      "after": "18600cf514cffb759138d5cc333d1e672de0249c2ada1248c247c7345881b82b"
+    },
+    "crates/orchestrator/src/experiment_restricted_canary_tests.rs": {
+      "before": "ce97c1a50d1a82852626df998766e8a30cb8018ad637dd4f0abca97571fc7bf9",
+      "after": "ea8261ce1449d67a3574e5aa8b50f486ed8a67ff42581a395f494e9c65de805b"
+    },
+    "crates/orchestrator/src/experiment_restricted_owner.rs": {
+      "before": "2a19491bdf355cddcb11da376502558201adc05586adcce8d4e18c8e4de53685",
+      "after": "956f14f813b6e400fb531cbd23924d995933c7da273c2bb2802ca7a8f2d6d78e"
+    },
+    "crates/storage/src/execution_receipts_experiment_restricted.rs": {
+      "before": null,
+      "after": "51c1689993ba69b2430ffa52d65d75d126b0371844eafd9c2d709d83aa439765"
+    },
+    "crates/storage/src/execution_receipts_experiment_restricted_tests.rs": {
+      "before": null,
+      "after": "ff96c849b347c500c8b0e7dea17d71fd0eb712c0ed881a4381364b597819f971"
+    },
+    "crates/orchestrator/src/plan_desktop.rs": {
+      "before": "cccc4f7c1a8b8990bb0b5e316fcfb248daed8443daf34de5719f812ea1cb82fc",
+      "after": "23f324fcc3ebe953876107af30f3a4f65eb12bf6669b181135e490f68d4b40d9"
+    },
+    "crates/orchestrator/src/projects.rs": {
+      "before": "692491c3f97923f828710f46505359930eaef49c6744909700b8680b15de93a7",
+      "after": "8e6603eeabd3c5bc413a02f4222e65a6a24a34a9243e46e6f621803b467f0b45"
+    },
+    "crates/orchestrator/examples/performance_harness.rs": {
+      "before": "3dafaa1745064578fb187834e0d9169ae6a686575e77470de98222cefd148729",
+      "after": "f1c23e41f2738a851ed3865f9611b50b924f1ec72cd1a68335e96c3b8db7b220"
+    },
+    "apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare.rs": {
+      "before": "39d1eac78ddec1220fd4810aa7c471d5c36bd52b958c5b64080c89f3d83e91b5",
+      "after": "c8debde4d6f406e350cb5352a1f6c4a9905a467015d7d91a8d42181f69a6ed3c"
+    },
+    "apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare_tests.rs": {
+      "before": "c07a34d2c2267bbc9651e4e0fe130ecdde2e8d194e880ec633a07b1540fd63ae",
+      "after": "e3fbda774426fcd9e683ab692d1de40b4e64142d8d27cd65cd561c831a177a9f"
+    },
+    "crates/orchestrator/src/experiment_metadata_journal.rs": {
+      "before": "1002fdb328ef37c0e7e04b1ea9e5694efaede18fb22f939734bb4b2e60b731eb",
+      "after": "622e979d283e60488aa4bb1dbc12a83df6e91db0612efdb8dad081621c272d8c"
+    },
+    "crates/orchestrator/src/experiment_metadata_tests.rs": {
+      "before": "076eb0ea97c1d62ac128c14745872a71029e93f8c635a48c2dc3a82f71ae8439",
+      "after": "bb4d1f1b2c6df6079eaa391842c60cd4920192b9b88b0a8112652549cb97456d"
+    },
+    "crates/storage/src/execution_receipts_experiment_metadata.rs": {
+      "before": null,
+      "after": "afee3f67f7a88b0f53dcd28cf155d5bf856c397741014fe7a2377840ba1b75f0"
+    },
+    "crates/storage/src/execution_receipts_experiment_metadata_tests.rs": {
+      "before": null,
+      "after": "a6d71dc486667fb8defecc0ad979bb329946382d48bfaeb95ddc18ff77c0610f"
+    },
+    "apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs": {
+      "before": "b30dc913beab89288557ca1391c05da71dd238c42faffb863c94eff823c95203",
+      "after": "a21b2247e93812f1a44bd73a1418a656bdc09598b195a54dfd8c09283375a675"
+    },
+    "crates/orchestrator/src/integration_workspace.rs": {
+      "before": "8aa22e6ad9d76cceb393f991c18bee19b30f61eef85fac40d84a79cdd512fd59",
+      "after": "534e78e7c5d7f503a4e30ddd76ce178b7348a6c4f35cb7391fb12503709abe51"
+    },
+    "crates/orchestrator/src/integration_workspace_ledger.rs": {
+      "before": "b6f9e5e94459f6df15646c1d98ebe096cb467567e39fe820b1076fd4006b6e8c",
+      "after": "1c3b2b85a15a407844b5aef6b8864cfc6f75e680e38d60a50fd746db0babc725"
+    },
+    "crates/orchestrator/src/integration_workspace_tests.rs": {
+      "before": "91c71a0bc9dbe5a21313e418f752767664ae4ced2bcbaf8fbcaac72e119eeeee",
+      "after": "bf4132c87b4145488b0092363e005ca8b48af00f4ffdce0de06aad319ea05c60"
+    },
+    "crates/storage/src/execution_receipts_integration_workspace.rs": {
+      "before": null,
+      "after": "f524bacaefe9ecbad8bef079a227fb6ab91354ba508b1fada5be71c4f3eaa397"
+    },
+    "crates/storage/src/execution_receipts_integration_workspace_tests.rs": {
+      "before": null,
+      "after": "30b5ae5e6582de3f6ec332097ca709699ce3fdf219906aeab34a71610cda3533"
+    },
+    "crates/orchestrator/src/supervisor_review_selection_tests.rs": {
+      "before": "a4eaed7e021893b63dd3c829acdd0066f5b408b52f6fe070d4cffc5ee18cadc8",
+      "after": "e2f60540332f97d8b56a75525a99522da4cbbbb2eab749730ef9cf9410996792"
+    },
+    "apps/desktop/src/SupportPanel.test.tsx": {
+      "before": "8c67c09ec2cc536b8fc687916f0b66b446d7b219b0ec7a8b4c3513a0e63f02bb",
+      "after": "c7407e7c680e5386de46fde96e21985c86b3159ed869b215c1d21f0611f5cdba"
+    },
+    "apps/desktop/src/SupportPanel.tsx": {
+      "before": "ed4edf9b6737758ddee0781613408ed0b2575de05a78dcc06e5e0efbb0dffa86",
+      "after": "2d6e3f973f62f3472f198d675510144cfef765e179f72a57d7baf5950d0652c5"
+    },
+    "apps/desktop/src/support-owner.ts": {
+      "before": null,
+      "after": "b5d62d79d2cca8544659fccaecd796b3be6b66b8d7e66505acc453454d41deef"
+    },
+    "apps/desktop/src-tauri/src/native_export_save.rs": {
+      "before": "7fb8ac8c530f431f9e348d098d9a262fd46f64220db8d37abe00e466750866f0",
+      "after": "d4eda2162a83f530f96ba6ed9793b3f2df067dbe08a04c09d3ff6bbba0355f53"
+    },
+    "apps/desktop/src-tauri/src/support_bundle.rs": {
+      "before": "fa03b44d9b5ff533ed3d666e16696d0b2ecb66501249895c58089a2c7f239092",
+      "after": "c92611a01a0ace5b4e79fe9638a51898f2512c24f5edee7db3c4f8d2c0bd349a"
+    },
+    "apps/desktop/src-tauri/src/support_bundle_save.rs": {
+      "before": null,
+      "after": "c493270bf6f2b70f02906e93bece8823eb6c8b1a79c713963123b74d295b7931"
+    },
+    "apps/desktop/src-tauri/src/support_bundle_save_tests.rs": {
+      "before": null,
+      "after": "1903603c568e5ba3e640d1053817fb4bc0e42232b4f59ce24ab338e3f00dc25d"
+    },
+    "apps/desktop/src-tauri/src/support_bundle_tests.rs": {
+      "before": null,
+      "after": "a517afff1f9fbfc68a103db57ec0ae674a7bf15f7e9cbda116a98b930af522e1"
+    },
+    "docs/support-reports.md": {
+      "before": "a5b08faf256460cac4af3b7a3f89aa6d116db7d127557f0be425423e17f8d455",
+      "after": "661f9aa3e359c7388a15c3c08ab381ead11c6963773898befac18ee6272b64da"
+    },
+    "crates/orchestrator/src/recall_tests.rs": {
+      "before": "f421131c745f7f602c2eed435864b13d745ca61a8238ed52f093075e99a554ae",
+      "after": "1551224e110aeff8adccffa53ef77f7675f8d53a0dd46831a3b8ba0111aac07f"
+    },
+    "crates/orchestrator/src/external_connections_publication_http_tests.rs": {
+      "before": "6986824f4ca4479facecc9f6d3b01e78ab622a8ed6231a50aaa503f7ba07ef68",
+      "after": "acdf44c4d66555e02298745935fc35eef2e42ff12139825b98c3188eae866e5e"
+    },
+    "crates/orchestrator/tests/admission/tool_approvals.rs": {
+      "before": "e0d14c20c9c8cc71da510d78fed21fb614e3afbfdb2e2161d73541bee8f4a509",
+      "after": "34e1a9f156d8189bc02bbcecf2fc31737f4c464886233cb0d5c9aba631dac8c3"
+    },
+    "crates/orchestrator/tests/workspace_storage.rs": {
+      "before": "291738b8fe167a8b35fd4e189800b1a4781a7f527b1a9da46967bbff365036a7",
+      "after": "ff9e04f640bf0413b5840a3dcd097fcc71036d75b9a6c0de47912fe284600a95"
+    }
+  },
+  "centralJoins": [
+    "Add experiment module while preserving all root tool/lifecycle declarations",
+    "Add pub(crate) artifact_checks module with original visibility",
+    "ArtifactCheckRequests initializes one original: pass false to private exact memory-activation batch argument; only MemoryControl may pass true",
+    "Add artifact_consumption module preserving experiment/tool/lifecycle/artifact_checks declarations",
+    "Preserve both closed namespace selections and exact owner readers; no initializer added for either",
+    "Peer review corrected DesktopActiveProject placement: dedicated domain, rejected initializer command; preserve canonical domain"
+  ],
+  "validation": "Ten packages source-reviewed; central joins source-reviewed; combined native validation pending, root unchanged"
+}

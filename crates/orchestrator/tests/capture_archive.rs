@@ -1,4 +1,6 @@
 //! Actual Git/SQLCipher/encrypted-blob fixtures. No Keychain, mounts, native agents or inference.
+#[path = "support/simulation_command.rs"]
+mod simulation_command;
 use codeswitch_orchestrator::{
     capture_archive::*, execution::CoreSession, service::CoordinatorService, Actor, Command,
     Operation,
@@ -714,9 +716,11 @@ fn commit_retry_uses_same_publication_and_restarted_core_must_prepare_again() {
         .unwrap();
     // Simulate an uncertain commit acknowledgment followed by an unrelated project mutation.
     // The retained publication must still recover its exact receipt, without reading source again.
-    f.service
-        .execute(Command {
-            command_id: "after-uncertain-ack".into(),
+    simulation_command::execute(
+        &f.service,
+        &f.session,
+        Command {
+            command_id: Uuid::new_v4().to_string(),
             expected_revision: f.service.snapshot().unwrap().revision,
             actor: Actor::User,
             operation: Operation::ProposeDemoPlan {
@@ -724,8 +728,9 @@ fn commit_retry_uses_same_publication_and_restarted_core_must_prepare_again() {
                 supervisor_provider: codeswitch_orchestrator::Provider::Codex,
                 worker_providers: [codeswitch_orchestrator::Provider::Codex; 2],
             },
-        })
-        .unwrap();
+        },
+    )
+    .unwrap();
     fs::remove_dir_all(&f.root).unwrap();
     let duplicate = f
         .service
@@ -886,9 +891,11 @@ fn project_revision_and_core_changes_after_publication_leave_no_metadata_event_o
         let request = f.request("fenced", 0);
         let published = f.publish(&request);
         if change_project {
-            f.service
-                .execute(Command {
-                    command_id: "change-project-revision".into(),
+            simulation_command::execute(
+                &f.service,
+                &f.session,
+                Command {
+                    command_id: Uuid::new_v4().to_string(),
                     expected_revision: f.service.snapshot().unwrap().revision,
                     actor: Actor::User,
                     operation: Operation::ProposeDemoPlan {
@@ -897,8 +904,9 @@ fn project_revision_and_core_changes_after_publication_leave_no_metadata_event_o
                         supervisor_provider: codeswitch_orchestrator::Provider::Codex,
                         worker_providers: [codeswitch_orchestrator::Provider::Codex; 2],
                     },
-                })
-                .unwrap();
+                },
+            )
+            .unwrap();
         } else {
             f.service.begin_execution_lifecycle().unwrap();
         }

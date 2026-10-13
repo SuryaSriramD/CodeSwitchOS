@@ -1,0 +1,69 @@
+{
+  "name": "desktop-recovery",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "direct_chat::archive_codec::pending::activity::tests::",
+    "direct_chat::archive_codec::pending::worker::tests::",
+    "native_activity::scm_task::tests::",
+    "native_activity::workspace_task::tests::",
+    "native_activity::startup_worker::tests::",
+    "native_activity::learning_reviewer::tests::",
+    "native_activity::learning_evaluation_prepare::tests::",
+    "native_activity::github_publication_workflow::tests::"
+  ],
+  "startedAt": "2026-10-13T15:20:16.561Z",
+  "finishedAt": "2026-10-13T15:21:17.102Z",
+  "durationMs": 60540,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "b6397462abb63159fdf9a0c310a1f0bf597f5ab4ca04be011ae3a3c9c49114b8",
+  "filterCoverage": [
+    {
+      "filter": "direct_chat::archive_codec::pending::activity::tests::",
+      "selected": 17
+    },
+    {
+      "filter": "direct_chat::archive_codec::pending::worker::tests::",
+      "selected": 7
+    },
+    {
+      "filter": "native_activity::scm_task::tests::",
+      "selected": 13
+    },
+    {
+      "filter": "native_activity::workspace_task::tests::",
+      "selected": 12
+    },
+    {
+      "filter": "native_activity::startup_worker::tests::",
+      "selected": 14
+    },
+    {
+      "filter": "native_activity::learning_reviewer::tests::",
+      "selected": 5
+    },
+    {
+      "filter": "native_activity::learning_evaluation_prepare::tests::",
+      "selected": 4
+    },
+    {
+      "filter": "native_activity::github_publication_workflow::tests::",
+      "selected": 4
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

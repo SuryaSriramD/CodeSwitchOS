@@ -952,9 +952,11 @@ mod inventory_authentication_tests {
             )
         }
         fn primary(&self) {
-            self.service
-                .execute(Command {
-                    command_id: "later-primary".into(),
+            crate::simulation_commands::tests::execute_fixture(
+                &self.service,
+                &self.session,
+                Command {
+                    command_id: "738b8421-4cb4-4ff8-a284-97fa341bf2bf".into(),
                     expected_revision: self.service.snapshot().unwrap().revision,
                     actor: Actor::User,
                     operation: Operation::ProposeDemoPlan {
@@ -962,8 +964,9 @@ mod inventory_authentication_tests {
                         supervisor_provider: Provider::Codex,
                         worker_providers: [Provider::Codex; 2],
                     },
-                })
-                .unwrap();
+                },
+            )
+            .unwrap();
         }
         fn navigation(&self) {
             let view = self.service.project_catalog(&self.session).unwrap();
@@ -1041,7 +1044,7 @@ mod inventory_authentication_tests {
         let f = Fixture::new(false);
         let old = f.heads();
         f.primary();
-        f.reject(old, PROJECTION_KEY, "later-primary");
+        f.reject(old, PROJECTION_KEY, "738b8421-4cb4-4ff8-a284-97fa341bf2bf");
     }
     #[test]
     fn newer_navigation_receipt_rejects_older_exact_active_and_catalog_heads() {

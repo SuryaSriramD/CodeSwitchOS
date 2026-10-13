@@ -1,0 +1,158 @@
+{
+  "manifestSha256": "065aad18245aae30f311be6d465aefb872ac3585bff949ed9f051f0304aeb71e",
+  "sourceFiles": 92,
+  "mismatches": [],
+  "method": "read-only declared module/file mapping; actual native execution still required",
+  "selectors": [
+    {
+      "selector": "execution_receipts::experiment::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/storage/src/execution_receipts_experiment_tests.rs",
+      "declaredTests": 5,
+      "example": "legacy_and_owned_workspace_originals_survive_later_heads_and_execution_revisions"
+    },
+    {
+      "selector": "execution_receipts::experiment::configuration_tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/storage/src/execution_receipts_experiment_configuration_tests.rs",
+      "declaredTests": 4,
+      "example": "exact_legacy_and_new_configuration_guards_survive_later_workspace_core_and_head"
+    },
+    {
+      "selector": "execution_receipts::experiment::intent::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/storage/src/execution_receipts_experiment_intent_tests.rs",
+      "declaredTests": 4,
+      "example": "legacy_first_index_and_owned_stop_are_original_history_after_source_and_core_advance"
+    },
+    {
+      "selector": "execution_receipts::experiment::positive::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/storage/src/execution_receipts_experiment_positive_tests.rs",
+      "declaredTests": 4,
+      "example": "legacy_claim_and_owned_stopped_original_index_survive_later_core_and_cold_read"
+    },
+    {
+      "selector": "execution_receipts::experiment::restricted::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/storage/src/execution_receipts_experiment_restricted_tests.rs",
+      "declaredTests": 5,
+      "example": "legacy_claim_and_owned_stopped_original_index_survive_later_core_and_cold_read"
+    },
+    {
+      "selector": "execution_receipts::experiment::metadata::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/storage/src/execution_receipts_experiment_metadata_tests.rs",
+      "declaredTests": 4,
+      "example": "all_originals_legacy_index_and_later_workspace_guard_survive_core_and_cold_read"
+    },
+    {
+      "selector": "execution_receipts::artifact_consumption::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/storage/src/execution_receipts_artifact_consumption_tests.rs",
+      "declaredTests": 7,
+      "example": "all_five_owned_originals_and_exact_final_companion_survive_later_core_and_cold_open"
+    },
+    {
+      "selector": "execution_receipts::integration_workspace::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/storage/src/execution_receipts_integration_workspace_tests.rs",
+      "declaredTests": 6,
+      "example": "all_five_owned_originals_and_first_binding_survive_later_head_core_and_cold_reads"
+    },
+    {
+      "selector": "execution_receipts::desktop_project::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/storage/src/execution_receipts_desktop_project_tests.rs",
+      "declaredTests": 8,
+      "example": "actual_primary_inspection_fixed_transition_and_historical_retry_keep_exact_inventory"
+    },
+    {
+      "selector": "namespace_initialization::artifact_checks::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/storage/src/namespace_artifact_checks_tests.rs",
+      "declaredTests": 7,
+      "example": "actual_complete_cut_publishes_original_and_index_atomically_then_continues_current"
+    },
+    {
+      "selector": "native_activity::simulation_command::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs",
+      "declaredTests": 5,
+      "example": "actual_transition_and_lost_reply_recover_one_original_without_second_write"
+    },
+    {
+      "selector": "native_activity::learning_evaluation_prepare::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare_tests.rs",
+      "declaredTests": 8,
+      "example": "original_worker_waits_for_each_source_lock_without_retrying_effects"
+    },
+    {
+      "selector": "support_bundle::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/apps/desktop/src-tauri/src/support_bundle_tests.rs",
+      "declaredTests": 8,
+      "example": "exact_preview_bytes_are_bounded_and_manifested"
+    },
+    {
+      "selector": "support_bundle::save::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/apps/desktop/src-tauri/src/support_bundle_save_tests.rs",
+      "declaredTests": 3,
+      "example": "lost_reply_retains_exact_native_worker_and_original_file_without_second_write"
+    },
+    {
+      "selector": "experiment_workspace::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/orchestrator/src/experiment_workspace_tests.rs",
+      "declaredTests": 15,
+      "example": "exact_intent_and_started_records_precede_each_single_effect_without_production_authority"
+    },
+    {
+      "selector": "experiment_workspace::native::configuration::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/orchestrator/src/experiment_configuration_tests.rs",
+      "declaredTests": 17,
+      "example": "staging_has_separate_receipts_and_never_changes_original_workspace_bytes_or_native_calls"
+    },
+    {
+      "selector": "experiment_workspace::native::execution_intent::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/orchestrator/src/experiment_execution_intent_tests.rs",
+      "declaredTests": 24,
+      "example": "exact_original_owner_intent_keeps_prior_receipts_capacity_and_effect_counters_unchanged"
+    },
+    {
+      "selector": "experiment_workspace::native::positive_control::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/orchestrator/src/experiment_positive_control_tests.rs",
+      "declaredTests": 26,
+      "example": "fixed_real_runner_control_has_exact_full_native_stream_and_no_input_or_authority_changes"
+    },
+    {
+      "selector": "experiment_workspace::native::restricted_canary::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/orchestrator/src/experiment_restricted_canary_tests.rs",
+      "declaredTests": 29,
+      "example": "original_owner_fixed_sequence_has_actual_pipe_receipts_eof_and_outer_terminal_only"
+    },
+    {
+      "selector": "experiment_workspace::native::metadata::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/orchestrator/src/experiment_metadata_tests.rs",
+      "declaredTests": 10,
+      "example": "claim_has_no_staging_launch_or_grant_and_history_cannot_create_an_owner"
+    },
+    {
+      "selector": "simulation_commands::tests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/orchestrator/src/simulation_commands_tests.rs",
+      "declaredTests": 3,
+      "example": "actual_prepared_transition_recovers_exact_request_and_records_project_inventory"
+    },
+    {
+      "selector": "worker_artifact::tests::artifact_check_requests::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/orchestrator/src/artifact_check_requests_tests.rs",
+      "declaredTests": 17,
+      "example": "check_intent_binds_real_published_bytes_and_exact_original_user_approval_without_execution"
+    },
+    {
+      "selector": "worker_artifact::tests::validation_workspace::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/orchestrator/src/validation_workspace_tests.rs",
+      "declaredTests": 21,
+      "example": "materializes_exact_published_bytes_on_distinct_original_volume_without_allocation_or_execution"
+    },
+    {
+      "selector": "worker_artifact::tests::artifact_consumption::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/orchestrator/src/artifact_consumption_tests.rs",
+      "declaredTests": 38,
+      "example": "encrypted_first_use_preserves_common_capture_and_actual_independent_input"
+    },
+    {
+      "selector": "worker_artifact::tests::integration_candidate::integration_workspace::",
+      "source": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/orchestrator/src/integration_workspace_tests.rs",
+      "declaredTests": 34,
+      "example": "complete_original_journey_writes_exact_merge_without_execution_or_baseline_change"
+    }
+  ]
+}

@@ -5,6 +5,38 @@ use crate::plans::{PlanActor, PlanCommand, PlanOperation, PlanRegistry};
 use crate::project_checks::{artifact_requests::*, *};
 use serde_json::json;
 
+// Every fresh request uses the actual retained bounded namespace producer.
+// This helper never supplies a proof or changes the original request/timeout.
+pub(super) trait InspectedArtifactCheckRequest {
+    fn request_inspected(
+        &self,
+        session: &CoreSession,
+        request: &ArtifactCheckRequest,
+    ) -> crate::Result<ArtifactCheckReceipt>;
+}
+impl InspectedArtifactCheckRequest for ArtifactCheckRequests<'_> {
+    fn request_inspected(
+        &self,
+        session: &CoreSession,
+        request: &ArtifactCheckRequest,
+    ) -> crate::Result<ArtifactCheckReceipt> {
+        let mut original = self.prepare_user(
+            session,
+            request,
+            Arc::new(std::sync::atomic::AtomicBool::new(false)),
+        )?;
+        for _ in 0..16_384 {
+            if original.progress().complete {
+                return original.submit();
+            }
+            original.advance()?;
+        }
+        Err(crate::Error::InvalidState(
+            "Bounded artifact-check fixture inspection did not complete".into(),
+        ))
+    }
+}
+
 pub(super) fn publish(f: &Fixture) -> WorkerArtifactRecord {
     let mut artifact = None;
     f.prepared(|workspace, job| {
@@ -173,7 +205,7 @@ fn check_intent_binds_real_published_bytes_and_exact_original_user_approval_with
     )
     .unwrap();
     let service = f.service.artifact_check_requests();
-    let saved = service.request_user(&f.session, &r).unwrap();
+    let saved = service.request_inspected(&f.session, &r).unwrap();
     assert_eq!(saved.record.state, ArtifactCheckState::PendingPrerequisites);
     assert_eq!(
         saved.record.workspace_requirement,
@@ -235,7 +267,7 @@ fn lost_ack_and_exact_retry_return_one_immutable_intent_even_after_stop() {
     let r = request(&f, &a);
     let service = f.service.artifact_check_requests();
     hooks::LOST_ACK.replace(true);
-    assert!(service.request_user(&f.session, &r).is_err());
+    assert!(service.request_inspected(&f.session, &r).is_err());
     let original = service
         .receipt(&f.session, r.selection.expected_project_id, r.command_id)
         .unwrap()
@@ -246,7 +278,7 @@ fn lost_ack_and_exact_retry_return_one_immutable_intent_even_after_stop() {
         .replay(&format!("artifact-check-request:{}", r.command_id), 0, 10)
         .unwrap();
     stop(&f, &r);
-    let retried = service.request_user(&f.session, &r).unwrap();
+    let retried = service.request_inspected(&f.session, &r).unwrap();
     assert!(retried.duplicate);
     assert_eq!(json!(original.record), json!(retried.record));
     assert_eq!(
@@ -263,7 +295,7 @@ fn lost_ack_and_exact_retry_return_one_immutable_intent_even_after_stop() {
         .contains(&ArtifactCheckBlocker::PlanOrAssignmentChanged));
     let mut altered = r.clone();
     altered.check.definition_hash = "1".repeat(64);
-    assert!(service.request_user(&f.session, &altered).is_err());
+    assert!(service.request_inspected(&f.session, &altered).is_err());
 }
 #[test]
 fn fresh_core_can_only_read_original_history_and_reports_origin_change() {
@@ -273,7 +305,7 @@ fn fresh_core_can_only_read_original_history_and_reports_origin_change() {
     let before = f
         .service
         .artifact_check_requests()
-        .request_user(&f.session, &r)
+        .request_inspected(&f.session, &r)
         .unwrap();
     let store = Store::open(&f.database, &KEY).unwrap();
     let service = CoordinatorService::new(store);
@@ -300,7 +332,7 @@ fn disabled_revoked_reapproved_and_new_definition_never_restore_old_request_elig
         let a = publish(&f);
         let r = request(&f, &a);
         let service = f.service.artifact_check_requests();
-        service.request_user(&f.session, &r).unwrap();
+        service.request_inspected(&f.session, &r).unwrap();
         let operation = if transition == "propose" {
             ProjectCheckOperation::Propose {
                 check_id: r.check.check_id,
@@ -341,7 +373,7 @@ fn disabled_revoked_reapproved_and_new_definition_never_restore_old_request_elig
         );
         let mut fresh = r.clone();
         fresh.command_id = Uuid::new_v4();
-        assert!(service.request_user(&f.session, &fresh).is_err());
+        assert!(service.request_inspected(&f.session, &fresh).is_err());
     }
 }
 #[test]
@@ -366,7 +398,7 @@ fn unapproved_integration_target_or_arbitrary_check_identity_cannot_create_inten
     assert!(f
         .service
         .artifact_check_requests()
-        .request_user(&f.session, &r)
+        .request_inspected(&f.session, &r)
         .is_err());
     let approved = change(
         &f,
@@ -381,13 +413,13 @@ fn unapproved_integration_target_or_arbitrary_check_identity_cannot_create_inten
     assert!(f
         .service
         .artifact_check_requests()
-        .request_user(&f.session, &r)
+        .request_inspected(&f.session, &r)
         .is_err());
     r.check.check_id = Uuid::new_v4();
     assert!(f
         .service
         .artifact_check_requests()
-        .request_user(&f.session, &r)
+        .request_inspected(&f.session, &r)
         .is_err());
     assert!(f
         .service
@@ -439,7 +471,7 @@ fn exact_current_assignment_plan_selection_and_artifact_pins_are_all_required() 
         assert!(f
             .service
             .artifact_check_requests()
-            .request_user(&f.session, &wrong)
+            .request_inspected(&f.session, &wrong)
             .is_err());
     }
     assert!(f
@@ -530,7 +562,7 @@ fn newly_required_dependency_cannot_reuse_pre_dependency_artifact_as_consumed_ou
     let err = f
         .service
         .artifact_check_requests()
-        .request_user(&f.session, &r)
+        .request_inspected(&f.session, &r)
         .unwrap_err();
     assert!(err.to_string().contains(
         "Check request requires authenticated settled output for the exact current assignment"
@@ -558,7 +590,7 @@ fn optional_new_artifact_version_does_not_replace_or_invalidate_pinned_old_versi
         let first = finish(&mut owner).record;
         let r = request(&f, &first);
         let checks = f.service.artifact_check_requests();
-        checks.request_user(&f.session, &r)?;
+        checks.request_inspected(&f.session, &r)?;
         fs::write(
             workspace.root().join("app.txt"),
             b"optional second output\n",
@@ -600,7 +632,7 @@ fn committed_but_unsettled_artifact_and_rolled_back_publication_heads_are_reject
         assert!(f
             .service
             .artifact_check_requests()
-            .request_user(&f.session, &r)
+            .request_inspected(&f.session, &r)
             .is_err());
         finish(&mut owner);
         let head_key = head_key(workspace.binding().workspace_id);
@@ -608,7 +640,7 @@ fn committed_but_unsettled_artifact_and_rolled_back_publication_heads_are_reject
         assert!(f
             .service
             .artifact_check_requests()
-            .request_user(&f.session, &r)
+            .request_inspected(&f.session, &r)
             .is_err());
         Ok(())
     });
@@ -658,7 +690,7 @@ fn atomic_guards_reject_changes_between_authenticated_read_and_intent_commit() {
         assert!(
             f.service
                 .artifact_check_requests()
-                .request_user(&f.session, &r)
+                .request_inspected(&f.session, &r)
                 .is_err(),
             "{kind}"
         );
@@ -696,11 +728,11 @@ fn authenticated_receipts_reject_missing_changed_or_rolled_back_request_indexes(
     let a = publish(&f);
     let r = request(&f, &a);
     let checks = f.service.artifact_check_requests();
-    checks.request_user(&f.session, &r).unwrap();
+    checks.request_inspected(&f.session, &r).unwrap();
     let original_index = f.service.store.load_projection(&index_key(&r)).unwrap();
     let mut second = r.clone();
     second.command_id = Uuid::new_v4();
-    checks.request_user(&f.session, &second).unwrap();
+    checks.request_inspected(&f.session, &second).unwrap();
     for (key, value) in [
         (index_key(&r), original_index),
         (index_key(&r), None),
@@ -710,7 +742,7 @@ fn authenticated_receipts_reject_missing_changed_or_rolled_back_request_indexes(
         assert!(checks
             .receipt(&f.session, r.selection.expected_project_id, r.command_id)
             .is_err());
-        assert!(checks.request_user(&f.session, &r).is_err());
+        assert!(checks.request_inspected(&f.session, &r).is_err());
     }
     let mut projection = f
         .service
@@ -730,15 +762,20 @@ fn request_limit_is_bounded_and_full_catalog_still_recovers_original_receipts() 
     let checks = f.service.artifact_check_requests();
     let first = r.clone();
     for _ in 0..MAX_REQUESTS_PER_PROJECT {
-        checks.request_user(&f.session, &r).unwrap();
+        checks.request_inspected(&f.session, &r).unwrap();
         r.command_id = Uuid::new_v4();
     }
     assert!(checks
-        .request_user(&f.session, &r)
+        .request_inspected(&f.session, &r)
         .unwrap_err()
         .to_string()
         .contains("limit"));
-    assert!(checks.request_user(&f.session, &first).unwrap().duplicate);
+    assert!(
+        checks
+            .request_inspected(&f.session, &first)
+            .unwrap()
+            .duplicate
+    );
     assert!(f
         .service
         .store
@@ -763,13 +800,13 @@ fn oversized_unknown_or_zero_identity_is_rejected_before_durable_intent() {
     let checks = f.service.artifact_check_requests();
     let mut bad = r.clone();
     bad.artifact.capture_digest = "a".repeat(40_000);
-    assert!(checks.request_user(&f.session, &bad).is_err());
+    assert!(checks.request_inspected(&f.session, &bad).is_err());
     let mut bad = r.clone();
     bad.command_id = Uuid::nil();
-    assert!(checks.request_user(&f.session, &bad).is_err());
+    assert!(checks.request_inspected(&f.session, &bad).is_err());
     let mut bad = r.clone();
     bad.expected_team_revision = 0;
-    assert!(checks.request_user(&f.session, &bad).is_err());
+    assert!(checks.request_inspected(&f.session, &bad).is_err());
     let mut value = json!(&r);
     value["program"] = json!("arbitrary shell");
     assert!(serde_json::from_value::<ArtifactCheckRequest>(value).is_err());
@@ -785,7 +822,7 @@ fn explicit_project_switch_preserves_original_receipt_without_current_eligibilit
     let a = publish(&f);
     let r = request(&f, &a);
     let checks = f.service.artifact_check_requests();
-    let original = checks.request_user(&f.session, &r).unwrap();
+    let original = checks.request_inspected(&f.session, &r).unwrap();
     let root = f._temp.path().join("different-project");
     fs::create_dir(&root).unwrap();
     let catalog = f.service.project_catalog(&f.session).unwrap();
@@ -816,5 +853,109 @@ fn explicit_project_switch_preserves_original_receipt_without_current_eligibilit
         .contains(&ArtifactCheckBlocker::ProjectOrSelectionChanged));
     let mut new = r.clone();
     new.command_id = Uuid::new_v4();
-    assert!(checks.request_user(&f.session, &new).is_err());
+    assert!(checks.request_inspected(&f.session, &new).is_err());
+}
+
+fn command_count(f: &Fixture) -> i64 {
+    let c = rusqlite::Connection::open(&f.database).unwrap();
+    c.pragma_update(
+        None,
+        "key",
+        format!(
+            "x'{}'",
+            KEY.iter().map(|b| format!("{b:02x}")).collect::<String>()
+        ),
+    )
+    .unwrap();
+    c.query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
+        .unwrap()
+}
+#[test]
+fn native_request_inspection_is_required_and_stopped_original_cannot_publish() {
+    let f = Fixture::new();
+    let a = publish(&f);
+    let r = request(&f, &a);
+    let checks = f.service.artifact_check_requests();
+    let before = command_count(&f);
+    assert!(checks.request_user(&f.session, &r).is_err());
+    assert_eq!(command_count(&f), before);
+    let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let mut original = checks.prepare_user(&f.session, &r, stop.clone()).unwrap();
+    assert!(!original.progress().complete);
+    original.advance().unwrap();
+    stop.store(true, std::sync::atomic::Ordering::Release);
+    assert!(original.advance().is_err());
+    assert!(original.submit().is_err());
+    assert!(original.progress().interrupted);
+    assert_eq!(command_count(&f), before);
+    assert!(f
+        .service
+        .store
+        .load_projection(&intent_key(&r))
+        .unwrap()
+        .is_none());
+}
+#[test]
+fn original_ack_precedes_stop_and_project_deletion_fences_without_new_work() {
+    for state in ["deleting", "deleted"] {
+        let f = Fixture::new();
+        let a = publish(&f);
+        let r = request(&f, &a);
+        let checks = f.service.artifact_check_requests();
+        let original = checks.request_inspected(&f.session, &r).unwrap();
+        let project = r.selection.expected_project_id;
+        f.service
+            .store
+            .commit_with_inventory(
+                &crate::project_lifecycle::project_lifecycle_key(project),
+                0,
+                &Uuid::new_v4().to_string(),
+                &json!({"schema_version":1,"project_id":project,"generation":1,"state":state}),
+                &[],
+                &[],
+                &[],
+                &codeswitch_storage::CommitInventory::project(&project.to_string(), 0),
+            )
+            .unwrap();
+        assert!(crate::project_lifecycle::active_project_fence(&f.service.store, project).is_err());
+        let before = command_count(&f);
+        let stopped = Arc::new(std::sync::atomic::AtomicBool::new(true));
+        let mut historical = checks
+            .prepare_user(&f.session, &r, stopped.clone())
+            .unwrap();
+        assert!(historical.progress().complete);
+        let recovered = historical.submit().unwrap();
+        assert!(recovered.duplicate);
+        assert_eq!(json!(recovered.record), json!(original.record));
+        let mut fresh = r.clone();
+        fresh.command_id = Uuid::new_v4();
+        assert!(checks.prepare_user(&f.session, &fresh, stopped).is_err());
+        assert_eq!(command_count(&f), before);
+    }
+}
+#[test]
+fn native_request_inspection_rejects_core_drift_without_mutating_the_intent() {
+    let f = Fixture::new();
+    let a = publish(&f);
+    let r = request(&f, &a);
+    let checks = f.service.artifact_check_requests();
+    let mut original = checks
+        .prepare_user(
+            &f.session,
+            &r,
+            Arc::new(std::sync::atomic::AtomicBool::new(false)),
+        )
+        .unwrap();
+    original.advance().unwrap();
+    f.service.begin_execution_lifecycle().unwrap();
+    let before = command_count(&f);
+    assert!(original.advance().is_err());
+    assert!(original.submit().is_err());
+    assert_eq!(command_count(&f), before);
+    assert!(f
+        .service
+        .store
+        .load_projection(&intent_key(&r))
+        .unwrap()
+        .is_none());
 }

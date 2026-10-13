@@ -62,6 +62,7 @@ pub use backup::{
 };
 pub use blobs::{BlobRef, BlobStore};
 pub use command_ids::{CommandIdEntry, CommandIdPage};
+pub use commit_engine::execution_receipts::desktop_project::NativeDesktopProjectTransition;
 pub use commit_engine::execution_receipts::{
     ExecutionContinuityAnchorKind, ExecutionContinuityClassification,
     ExecutionContinuityObservation, ExecutionContinuityOriginal,

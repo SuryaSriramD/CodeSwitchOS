@@ -70,9 +70,11 @@ fn overwrite_companion(s: &Store, key: &str, value: Value, command: &str) {
     .unwrap();
 }
 fn advance_project(f: &Fixture) {
-    f.service
-        .execute(Command {
-            command_id: "project-change".into(),
+    simulation_command::execute(
+        &f.service,
+        &f.session,
+        Command {
+            command_id: Uuid::new_v4().to_string(),
             expected_revision: f.service.snapshot().unwrap().revision,
             actor: Actor::User,
             operation: Operation::ProposeDemoPlan {
@@ -80,8 +82,9 @@ fn advance_project(f: &Fixture) {
                 supervisor_provider: codeswitch_orchestrator::Provider::Codex,
                 worker_providers: [codeswitch_orchestrator::Provider::Codex; 2],
             },
-        })
-        .unwrap();
+        },
+    )
+    .unwrap();
 }
 
 #[test]

@@ -66,6 +66,7 @@ pub mod runtime_evidence;
 pub mod runtime_policy;
 pub mod runtime_probe;
 pub mod service;
+pub mod simulation_commands;
 pub mod skills;
 pub mod startup_recovery;
 pub mod supervisor_instructions;

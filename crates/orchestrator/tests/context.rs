@@ -1,3 +1,5 @@
+#[path = "support/simulation_command.rs"]
+mod simulation_command;
 use codeswitch_orchestrator::{
     context::*, context_preview::ContextPreviewRequest, service::CoordinatorService, Actor,
     Command, EvidenceKind, Operation, Provider,
@@ -194,15 +196,19 @@ fn preview_uses_committed_snapshot_and_does_not_change_evidence_or_receipts() {
     let directory = tempfile::tempdir().unwrap();
     let store = Store::open(directory.path().join("context.db"), &[23; 32]).unwrap();
     let service = CoordinatorService::new(store);
+    let session = service.begin_execution_lifecycle().unwrap();
     let execute = |revision, operation| {
-        service
-            .execute(Command {
-                command_id: uuid::Uuid::new_v4().to_string(),
-                expected_revision: revision,
-                actor: Actor::User,
-                operation,
-            })
-            .unwrap()
+        let command = Command {
+            command_id: uuid::Uuid::new_v4().to_string(),
+            expected_revision: revision,
+            actor: Actor::User,
+            operation,
+        };
+        if matches!(command.operation, Operation::CreateProject { .. }) {
+            service.execute(command).unwrap()
+        } else {
+            simulation_command::execute(&service, &session, command).unwrap()
+        }
     };
     execute(
         0,
@@ -271,15 +277,19 @@ fn a_new_team_does_not_relabel_previous_conversation_evidence() {
     let directory = tempfile::tempdir().unwrap();
     let service =
         CoordinatorService::new(Store::open(directory.path().join("scope.db"), &[24; 32]).unwrap());
+    let session = service.begin_execution_lifecycle().unwrap();
     let execute = |revision, operation| {
-        service
-            .execute(Command {
-                command_id: uuid::Uuid::new_v4().to_string(),
-                expected_revision: revision,
-                actor: Actor::User,
-                operation,
-            })
-            .unwrap()
+        let command = Command {
+            command_id: uuid::Uuid::new_v4().to_string(),
+            expected_revision: revision,
+            actor: Actor::User,
+            operation,
+        };
+        if matches!(command.operation, Operation::CreateProject { .. }) {
+            service.execute(command).unwrap()
+        } else {
+            simulation_command::execute(&service, &session, command).unwrap()
+        }
     };
     execute(
         0,

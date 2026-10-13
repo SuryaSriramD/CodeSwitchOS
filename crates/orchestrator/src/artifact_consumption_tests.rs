@@ -1403,6 +1403,36 @@ fn interrupted_setup(case: SetupInterruption) {
             )?
             .unwrap();
             assert_eq!(setup.stage, crate::native_worker::WorkerSetupStage::Intent);
+            if matches!(case, SetupInterruption::ObservationInvalidation) {
+                // The real independent Store mutation invalidated this Store's
+                // private current proof. Inspect only after the outbound refusal
+                // and original one-write/no-turn/Intent assertions above.
+                let store = &f.service.store;
+                assert!(matches!(
+                    store.read_native_namespace_current(
+                        codeswitch_storage::NativeNamespaceSelection::Admission,
+                    ),
+                    Err(codeswitch_storage::Error::RequestClaimArchiveUnavailable),
+                ));
+                let gate = store.dispatch_guard().unwrap();
+                let mut inspection = store
+                    .prepare_native_namespace_current_with_dispatch(
+                        &gate,
+                        codeswitch_storage::NativeNamespaceSelection::Admission,
+                    )
+                    .unwrap()
+                    .unwrap();
+                for _ in 0..4096 {
+                    if inspection.progress().complete {
+                        break;
+                    }
+                    store
+                        .advance_native_namespace_current_with_dispatch(&gate, &mut inspection)
+                        .unwrap();
+                }
+                assert!(inspection.progress().complete);
+                assert!(!inspection.progress().interrupted);
+            }
             assert!(
                 crate::runtime_policy::tests::fixture_admission(&f.service.store)
                     .snapshot()?
@@ -1642,5 +1672,308 @@ fn stopped_original_retention_does_not_rearm_execution_or_recreate_history_owner
         assert_eq!(fake.state.lock().unwrap().held, 1);
         Ok(())
     })
+    .unwrap();
+}
+
+#[test]
+fn actual_consumption_originals_own_exact_project_and_final_repository_without_physical_claim() {
+    use codeswitch_storage::{InventoryDisposition, InventoryRecordKind, InventoryResourceKind};
+    let f = Fixture::with_dependency(true);
+    let a = producer(&f, 1).remove(0);
+    let selected = select(&f, &a);
+    let record = with_dependent(
+        &f,
+        &selected,
+        &VolumeOperationOptions::default(),
+        |owner, fake| {
+            let record = complete(owner);
+            let c = rusqlite::Connection::open(&f.database).unwrap();
+            c.pragma_update(None, "key", format!("x'{}'", "13".repeat(32)))
+                .unwrap();
+            let count = || {
+                c.query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
+                    .unwrap()
+            };
+            let before = count();
+            owner.advance()?;
+            assert_eq!(count(), before);
+            assert_eq!(fake.state.lock().unwrap().creates, 1);
+            assert_eq!(fake.state.lock().unwrap().unlocks, 1);
+            Ok(record)
+        },
+    )
+    .unwrap();
+    let project = f.requests[1].selection.expected_project_id.to_string();
+    let store = &f.service.store;
+    let chain = store
+        .read_native_artifact_consumption_originals(record.workspace_id)
+        .unwrap();
+    let inventory = store.project_deletion_inventory(&project).unwrap();
+    for (offset, original) in chain.iter().enumerate() {
+        let original = original.as_ref().unwrap();
+        let revision = offset as u64 + 1;
+        assert_eq!(
+            original.projection["inventoryVersion"],
+            serde_json::json!(1)
+        );
+        let command = format!("artifact-consumption:{}:{revision}", record.workspace_id);
+        let proof = store
+            .authenticated_command_projection(&consumption::key(record.workspace_id), &command)
+            .unwrap()
+            .unwrap();
+        assert_eq!(proof.projection, original.projection);
+        assert_eq!(
+            proof.ownership,
+            codeswitch_storage::InventoryOwnership::project(project.clone())
+        );
+        for (kind, id) in [
+            (InventoryRecordKind::Command, command),
+            (
+                InventoryRecordKind::Event,
+                original.events[0].sequence.to_string(),
+            ),
+        ] {
+            let row = inventory
+                .records
+                .iter()
+                .find(|r| r.kind == kind && r.id == id)
+                .unwrap();
+            assert_eq!(row.disposition, InventoryDisposition::ProjectExclusive);
+            assert_eq!(
+                row.ownership.as_ref(),
+                Some(&codeswitch_storage::InventoryOwnership::project(
+                    project.clone()
+                ))
+            );
+        }
+    }
+    let repo = format!("workspace.managed.repository.v1:{}", record.workspace_id);
+    let final_command = format!("artifact-consumption:{}:5", record.workspace_id);
+    let gate = store.dispatch_guard().unwrap();
+    let companion = store
+        .authenticated_projection_from_original_primary(
+            &gate,
+            &consumption::key(record.workspace_id),
+            &final_command,
+            &repo,
+        )
+        .unwrap();
+    assert_eq!(
+        companion.projection().value["snapshot"],
+        serde_json::to_value(record.repository.as_ref().unwrap()).unwrap()
+    );
+    drop(gate);
+    for identity in [
+        format!("worker.artifact.journal.v1.{}", a.artifact_id),
+        format!(
+            "workspace.managed.repository.v1:{}",
+            a.source.job.workspace_id
+        ),
+        repo,
+        format!(
+            "workspace.storage.volume.v1:{}",
+            record.destination.volume_id
+        ),
+    ] {
+        let resource = inventory
+            .resources
+            .iter()
+            .find(|r| r.resource.identity == identity)
+            .unwrap();
+        assert_eq!(
+            resource.resource.kind,
+            InventoryResourceKind::ManagedResource
+        );
+        assert_eq!(resource.resource.bytes, None);
+        assert!(resource.referenced_by_projects.contains(&project));
+        assert!(!resource.physical_state_verified);
+    }
+    let cold = Store::open(&f.database, &KEY).unwrap();
+    assert_eq!(
+        cold.read_native_artifact_consumption_originals(record.workspace_id)
+            .unwrap(),
+        chain
+    );
+    assert!(!inventory.confirmation_available);
+}
+
+#[test]
+fn original_consumption_ack_cannot_cross_missing_public_or_declared_inventory() {
+    for remove_public in [false, true] {
+        let f = Fixture::with_dependency(true);
+        let a = producer(&f, 1).remove(0);
+        let selected = select(&f, &a);
+        let result = with_dependent(
+            &f,
+            &selected,
+            &VolumeOperationOptions::default(),
+            |owner, fake| {
+                consumption::hooks::LOST_ACK.set(1);
+                assert!(matches!(owner.advance(), Err(Error::Persistence(_))));
+                assert!(owner.progress().persistence_pending);
+                let c = rusqlite::Connection::open(&f.database).unwrap();
+                c.pragma_update(None, "key", format!("x'{}'", "13".repeat(32)))
+                    .unwrap();
+                c.pragma_update(None, "foreign_keys", false).unwrap();
+                let command:String=c.query_row("SELECT command_id FROM commands WHERE command_id LIKE 'artifact-consumption:%:1'",[],|r|r.get(0)).unwrap();
+                if remove_public {
+                    assert_eq!(
+                        c.execute("DELETE FROM commands WHERE command_id=?1", [&command])
+                            .unwrap(),
+                        1
+                    );
+                } else {
+                    c.execute("DELETE FROM data_inventory_references WHERE (record_kind,record_id) IN (SELECT record_kind,record_id FROM data_inventory_records WHERE origin_command_id=?1)",[&command]).unwrap();
+                    c.execute(
+                        "DELETE FROM data_inventory_records WHERE origin_command_id=?1",
+                        [&command],
+                    )
+                    .unwrap();
+                    assert_eq!(
+                        c.execute(
+                            "DELETE FROM data_inventory_commits WHERE command_id=?1",
+                            [&command]
+                        )
+                        .unwrap(),
+                        1
+                    );
+                }
+                let before = c
+                    .query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
+                    .unwrap();
+                let counts = {
+                    let state = fake.state.lock().unwrap();
+                    (state.creates, state.unlocks, state.held)
+                };
+                assert!(owner.advance().is_err());
+                assert!(owner.progress().persistence_pending);
+                assert!(owner.execution().is_err());
+                assert_eq!(
+                    c.query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
+                        .unwrap(),
+                    before
+                );
+                let state = fake.state.lock().unwrap();
+                assert_eq!((state.creates, state.unlocks, state.held), counts);
+                Err::<(), _>(Error::InvalidState(
+                    "original consumption remains fenced".into(),
+                ))
+            },
+        );
+        assert!(result.is_err());
+    }
+}
+
+#[test]
+fn actual_consumption_history_survives_later_repository_metadata_without_reviving_live_input() {
+    use codeswitch_storage::{
+        CommitInventory, InventoryAttribution, InventoryResource, InventoryResourceKind,
+        ProjectionGuard,
+    };
+    let f = Fixture::with_dependency(true);
+    let artifact = producer(&f, 1).remove(0);
+    let selected = select(&f, &artifact);
+    with_dependent(
+        &f,
+        &selected,
+        &VolumeOperationOptions::default(),
+        |owner, fake| {
+            let record = complete(owner);
+            let store = &f.service.store;
+            let key = format!("workspace.managed.repository.v1:{}", record.workspace_id);
+            let expected = store.load_projection(&key).unwrap().unwrap().value;
+            let original = store
+                .read_native_artifact_consumption_original(record.workspace_id, 5)
+                .unwrap()
+                .unwrap();
+            let mut later = expected.clone();
+            later["snapshot"]["revision"] = serde_json::json!(2);
+            let mut attribution = InventoryAttribution::project(
+                record.input.scope.selection.expected_project_id.to_string(),
+            );
+            attribution.resources = [
+                key.clone(),
+                format!("workspace.storage.volume.v1:{}", record.destination.volume_id),
+            ]
+            .into_iter()
+            .map(|identity| InventoryResource {
+                kind: InventoryResourceKind::ManagedResource,
+                identity,
+                bytes: None,
+            })
+            .collect();
+            let core = ExecutionAuthority::new(store).snapshot()?;
+            store
+                .commit_with_inventory(
+                    &key,
+                    1,
+                    "later-consumption-repository-observation",
+                    &later,
+                    &[codeswitch_storage::NewEvent::new(
+                        "application:managed-workspaces",
+                        "workspace.repository.observed",
+                        serde_json::json!({"workspaceRecord": key, "revision": 2, "executionEligible": false}),
+                    )],
+                    &[],
+                    &[ProjectionGuard {
+                        key: "execution.authority.v1".into(),
+                        expected_revision: core.revision,
+                    }],
+                    &CommitInventory {
+                        primary: attribution.clone(),
+                        command: attribution.clone(),
+                        events: vec![attribution],
+                        companions: Default::default(),
+                    },
+                )
+                .unwrap();
+            let c = rusqlite::Connection::open(&f.database).unwrap();
+            c.pragma_update(None, "key", format!("x'{}'", "13".repeat(32)))
+                .unwrap();
+            let commands = || {
+                c.query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
+                    .unwrap()
+            };
+            let before = commands();
+            let counts = {
+                let state = fake.state.lock().unwrap();
+                (state.creates, state.unlocks, state.held)
+            };
+            let cold = Store::open(&f.database, &KEY).unwrap();
+            assert_eq!(
+                cold.read_native_artifact_consumption_original(record.workspace_id, 5)
+                    .unwrap(),
+                Some(original),
+            );
+            cold.authenticate_native_artifact_consumption_repository_original(
+                record.workspace_id,
+                &expected,
+            )
+            .unwrap();
+            let history = f.service
+                .artifact_consumption_history(&f.session, record.workspace_id)?
+                .unwrap();
+            assert!(history.history_only && !history.execution_available);
+            assert_eq!(
+                serde_json::to_value(history.record).unwrap(),
+                serde_json::to_value(&record).unwrap(),
+            );
+            let mut wrong = expected.clone();
+            wrong["digest"] = serde_json::json!("0".repeat(64));
+            assert!(cold
+                .authenticate_native_artifact_consumption_repository_original(
+                    record.workspace_id,
+                    &wrong,
+                )
+                .is_err());
+            assert!(consumption::authenticate(store, record.workspace_id).is_err());
+            assert!(owner.execution().is_err());
+            assert_eq!(store.load_projection(&key).unwrap().unwrap().revision, 2);
+            assert_eq!(commands(), before);
+            let state = fake.state.lock().unwrap();
+            assert_eq!((state.creates, state.unlocks, state.held), counts);
+            Ok(())
+        },
+    )
     .unwrap();
 }

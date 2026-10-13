@@ -143,7 +143,26 @@ impl CoordinatorService {
         }
     }
 
-    pub fn execute(&self, mut command: Command) -> Result<AppSnapshot> {
+    pub fn execute(&self, command: Command) -> Result<AppSnapshot> {
+        let gate = self.store.dispatch_guard().map_err(persistence)?;
+        self.execute_with_dispatch(
+            &gate,
+            command,
+            &std::sync::atomic::AtomicBool::new(false),
+            None,
+        )
+    }
+
+    pub(crate) fn execute_with_dispatch(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+        mut command: Command,
+        stopped: &std::sync::atomic::AtomicBool,
+        core: Option<&codeswitch_storage::ProjectionGuard>,
+    ) -> Result<AppSnapshot> {
+        self.store
+            .validate_dispatch_guard(gate)
+            .map_err(persistence)?;
         // Bind the original request, even when two different secrets redact to the same text.
         let digest = format!(
             "{:x}",
@@ -155,19 +174,42 @@ impl CoordinatorService {
             Operation::ProposeDemoPlan { objective, .. } => *objective = redact_text(objective),
             _ => {}
         }
-        if let Some(previous) = self.receipt(&command.command_id, &digest)? {
+        if let Some(previous) = self.receipt(gate, &command.command_id, &digest)? {
             return Ok(previous);
         }
-        let current = self.snapshot()?;
+        let selected = if matches!(command.operation, Operation::CreateProject { .. }) {
+            None
+        } else {
+            Some(
+                self.store
+                    .read_native_desktop_project_current_with_dispatch(gate)
+                    .map_err(persistence)?,
+            )
+        };
+        let current = match &selected {
+            Some(selected) => self.hydrate_bounded(
+                gate,
+                serde_json::from_value(selected.value.clone()).map_err(persistence)?,
+            )?,
+            None => self.snapshot()?,
+        };
         let next = match coordinator::transition(&current, &command) {
             Ok(next) => next,
             Err(error) => {
-                if let Some(previous) = self.receipt(&command.command_id, &digest)? {
+                if let Some(previous) = self.receipt(gate, &command.command_id, &digest)? {
                     return Ok(previous);
                 }
                 return Err(error);
             }
         };
+        if selected.is_some()
+            && serde_json::to_vec(&next).map_err(persistence)?.len()
+                > crate::simulation_commands::MAX_RESULT
+        {
+            return Err(Error::InvalidState(
+                "Simulation result exceeds the retained display limit".into(),
+            ));
+        }
         let project = next
             .project
             .as_ref()
@@ -222,7 +264,8 @@ impl CoordinatorService {
                     .collect(),
                 events: vec![attribution; events.len()],
             };
-            self.store.commit_with_inventory(
+            self.store.commit_with_inventory_with_dispatch(
+                gate,
                 PROJECTION_KEY,
                 current.revision,
                 &command.command_id,
@@ -233,17 +276,32 @@ impl CoordinatorService {
                 &inventory,
             )
         } else {
-            self.store.commit(
-                PROJECTION_KEY,
-                current.revision,
-                &command.command_id,
-                &projection,
-                &events,
-            )
+            let selected = selected
+                .as_ref()
+                .ok_or_else(|| Error::InvalidState("Selected project is unavailable".into()))?;
+            let project = next
+                .project
+                .as_ref()
+                .ok_or_else(|| Error::InvalidState("Selected project is unavailable".into()))?;
+            let id = uuid::Uuid::parse_str(&project.id).map_err(persistence)?;
+            let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, id)?;
+            self.store
+                .commit_native_desktop_project_transition_with_dispatch(
+                    gate,
+                    codeswitch_storage::NativeDesktopProjectTransition {
+                        expected: selected,
+                        command: &command.command_id,
+                        value: &projection,
+                        events: &events,
+                        lifecycle: &lifecycle.projection_guard,
+                        core,
+                        stopped,
+                    },
+                )
         };
         if let Err(error) = committed {
             // Another caller may have committed the identical request between lookup and CAS.
-            if let Some(previous) = self.receipt(&command.command_id, &digest)? {
+            if let Some(previous) = self.receipt(gate, &command.command_id, &digest)? {
                 return Ok(previous);
             }
             return Err(persistence(error));
@@ -252,21 +310,88 @@ impl CoordinatorService {
         Ok(next)
     }
 
-    fn receipt(&self, command_id: &str, digest: &str) -> Result<Option<AppSnapshot>> {
+    pub(crate) fn receipt(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+        command_id: &str,
+        digest: &str,
+    ) -> Result<Option<AppSnapshot>> {
         let Some(value) = self
             .store
-            .load_command_projection(PROJECTION_KEY, command_id)
+            .read_native_desktop_project_original(command_id)
             .map_err(persistence)?
         else {
             return Ok(None);
         };
-        let previous: StoredState = serde_json::from_value(value).map_err(persistence)?;
+        let previous: StoredState =
+            serde_json::from_value(value.projection).map_err(persistence)?;
         if previous.last_command_digest != digest {
             return Err(Error::InvalidInput(
                 "Command identity was already used for a different request".into(),
             ));
         }
-        self.hydrate(previous).map(Some)
+        self.hydrate_bounded(gate, previous).map(Some)
+    }
+
+    fn hydrate_bounded(
+        &self,
+        gate: &codeswitch_storage::DispatchGuard<'_>,
+        state: StoredState,
+    ) -> Result<AppSnapshot> {
+        self.store
+            .validate_dispatch_guard(gate)
+            .map_err(persistence)?;
+        let mut snapshot = state.snapshot;
+        let bytes = serde_json::to_vec(&snapshot)
+            .map_err(persistence)?
+            .len()
+            .checked_mul(32)
+            .ok_or_else(|| Error::InvalidState("Simulation result is too large".into()))?;
+        let mut remaining = crate::simulation_commands::MAX_RESULT
+            .checked_sub(bytes)
+            .ok_or_else(|| Error::InvalidState("Simulation result is too large".into()))?;
+        let Some(project) = snapshot.project.as_ref().map(|p| p.id.clone()) else {
+            return Ok(snapshot);
+        };
+        let budget = self.store.evidence_read_budget(gate).map_err(persistence)?;
+        let mut cursor = 0;
+        let mut expected = 1u64;
+        while expected <= state.event_watermark {
+            let batch = self
+                .store
+                .replay_native_desktop_project_evidence_with_dispatch(
+                    gate,
+                    &project,
+                    cursor,
+                    state.event_watermark,
+                    &mut remaining,
+                )
+                .map_err(persistence)?;
+            if batch.is_empty() {
+                return Err(Error::Persistence(
+                    "Original simulation evidence is incomplete".into(),
+                ));
+            }
+            for record in batch {
+                cursor = record.sequence;
+                let event: EvidenceEvent =
+                    serde_json::from_value(record.payload).map_err(persistence)?;
+                if event.sequence > state.event_watermark {
+                    break;
+                }
+                if event.sequence != expected {
+                    return Err(Error::Persistence(
+                        "Original simulation evidence sequence changed".into(),
+                    ));
+                }
+                expected = expected.checked_add(1).ok_or_else(|| {
+                    Error::InvalidState("Simulation evidence sequence overflow".into())
+                })?;
+                snapshot.events.push(event);
+            }
+        }
+        budget.check().map_err(persistence)?;
+        Ok(snapshot)
     }
 
     fn hydrate(&self, state: StoredState) -> Result<AppSnapshot> {

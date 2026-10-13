@@ -323,9 +323,11 @@ fn original_intent_cancel_receipt_and_reopen_are_read_only_and_exact() {
         .workspace_recovery_receipt(&f.session, &altered)
         .is_err());
     let snapshot = f.service.snapshot().unwrap();
-    f.service
-        .execute(Command {
-            command_id: "scope-after-commit".into(),
+    crate::simulation_commands::tests::execute_fixture(
+        &f.service,
+        &f.session,
+        Command {
+            command_id: Uuid::new_v4().to_string(),
             expected_revision: snapshot.revision,
             actor: Actor::User,
             operation: Operation::ProposeDemoPlan {
@@ -333,8 +335,9 @@ fn original_intent_cancel_receipt_and_reopen_are_read_only_and_exact() {
                 supervisor_provider: crate::Provider::Codex,
                 worker_providers: [crate::Provider::Codex, crate::Provider::Claude],
             },
-        })
-        .unwrap();
+        },
+    )
+    .unwrap();
     assert!(f
         .service
         .cancel_unstarted_workspace(&f.session, &request)
@@ -453,9 +456,11 @@ fn old_scope_cannot_use_historical_fast_path_and_fresh_core_can_inspect() {
     assert!(page.items[0].cancellation.is_some());
     assert!(!page.items[0].cancel_available);
     let snapshot = f.service.snapshot().unwrap();
-    f.service
-        .execute(Command {
-            command_id: "new-project-revision".into(),
+    crate::simulation_commands::tests::execute_fixture(
+        &f.service,
+        &f.session,
+        Command {
+            command_id: Uuid::new_v4().to_string(),
             expected_revision: snapshot.revision,
             actor: Actor::User,
             operation: Operation::ProposeDemoPlan {
@@ -463,8 +468,9 @@ fn old_scope_cannot_use_historical_fast_path_and_fresh_core_can_inspect() {
                 supervisor_provider: crate::Provider::Codex,
                 worker_providers: [crate::Provider::Claude, crate::Provider::Codex],
             },
-        })
-        .unwrap();
+        },
+    )
+    .unwrap();
     assert!(f
         .service
         .workspace_recovery(
@@ -544,9 +550,11 @@ fn commit_guards_reject_scope_changes_even_after_preflight() {
     let jobs = f.service.assignment_workspaces();
     let (_, _, guards) = jobs.recovery_request(&f.session, &request).unwrap();
     let snapshot = f.service.snapshot().unwrap();
-    f.service
-        .execute(Command {
-            command_id: "scope-advance".into(),
+    crate::simulation_commands::tests::execute_fixture(
+        &f.service,
+        &f.session,
+        Command {
+            command_id: Uuid::new_v4().to_string(),
             expected_revision: snapshot.revision,
             actor: Actor::User,
             operation: Operation::ProposeDemoPlan {
@@ -554,8 +562,9 @@ fn commit_guards_reject_scope_changes_even_after_preflight() {
                 supervisor_provider: crate::Provider::Codex,
                 worker_providers: [crate::Provider::Claude, crate::Provider::Codex],
             },
-        })
-        .unwrap();
+        },
+    )
+    .unwrap();
     let result = WorkspaceLifecycleService::new(&f.service.store).cancel_unstarted_with_guards(
         &f.session,
         &CancelUnstartedLifecycleCommand {

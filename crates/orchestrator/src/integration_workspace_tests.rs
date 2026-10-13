@@ -1231,3 +1231,201 @@ fn newer_optional_artifact_does_not_replace_the_exact_older_candidate_pin() {
 
 #[path = "integration_checks_tests.rs"]
 mod checks;
+
+#[test]
+fn actual_integration_originals_own_project_blob_and_first_binding_without_transitive_claim() {
+    use codeswitch_storage::{
+        InventoryOwnership, InventoryRecordKind, InventoryResource, InventoryResourceKind,
+    };
+    let f = Fixture::new();
+    let input = input(&f);
+    let c = command(&input);
+    let (v, fake) = destination(&f);
+    let mut original = owner(&f, &c, &v, VolumeOperationOptions::default());
+    let r = finish_integration(&mut original);
+    let store = &f.service.store;
+    let originals = store
+        .read_native_integration_workspace_originals(r.workspace_id)
+        .unwrap();
+    let project = c.selection.expected_project_id.to_string();
+    let expected_owner = InventoryOwnership::project(project.clone());
+    let inventory = store.project_deletion_inventory(&project).unwrap();
+    for (i, receipt) in originals.iter().enumerate() {
+        let receipt = receipt.as_ref().unwrap();
+        let revision = i as u64 + 1;
+        let command = format!("integration-workspace:{}:{revision}", r.workspace_id);
+        assert_eq!(receipt.projection["inventoryVersion"], json!(1));
+        let proof = store
+            .authenticated_command_projection(
+                &format!("integration.workspace.v1.{}", r.workspace_id),
+                &command,
+            )
+            .unwrap()
+            .unwrap();
+        assert_eq!(proof.projection, receipt.projection);
+        assert_eq!(proof.ownership, expected_owner);
+        for e in &receipt.events {
+            assert_eq!(
+                store.event_ownership(e.sequence).unwrap(),
+                Some(expected_owner.clone())
+            );
+        }
+        assert!(inventory
+            .records
+            .iter()
+            .any(|row| row.kind == InventoryRecordKind::Command
+                && row.id == command
+                && row.ownership.as_ref() == Some(&expected_owner)));
+    }
+    let first = format!("integration-workspace:{}:1", r.workspace_id);
+    let gate = store.dispatch_guard().unwrap();
+    let bound = store
+        .authenticated_projection_from_original_primary(
+            &gate,
+            &format!("integration.workspace.v1.{}", r.workspace_id),
+            &first,
+            &format!(
+                "integration.workspace.candidate.v1.{}.{}",
+                c.selection.expected_project_id, c.candidate_id
+            ),
+        )
+        .unwrap();
+    assert_eq!(bound.ownership(), &expected_owner);
+    assert_eq!(
+        bound.projection().value["workspaceId"],
+        json!(r.workspace_id)
+    );
+    assert_eq!(
+        bound.original().projection,
+        originals[0].as_ref().unwrap().projection
+    );
+    drop(gate);
+    let blob = inventory
+        .resources
+        .iter()
+        .find(|resource| resource.resource.identity == input.record.frozen_record.hash)
+        .unwrap();
+    assert_eq!(
+        blob.resource,
+        InventoryResource::blob(&input.record.frozen_record)
+    );
+    assert!(!blob.physical_state_verified);
+    assert!(blob.referenced_by_projects.contains(&project));
+    for identity in [
+        format!("integration.workspace.v1.{}", r.workspace_id),
+        format!(
+            "integration.candidate.v1.{}.{}",
+            c.selection.expected_project_id, c.candidate_id
+        ),
+        format!(
+            "workspace.storage.volume.v1:{}",
+            r.destination_volume.volume_id
+        ),
+        format!(
+            "workspace.managed.repository.v1:{}",
+            input.record.inputs.artifacts[0].workspace_id
+        ),
+        format!(
+            "workspace.managed.repository.v1:{}",
+            input.record.inputs.artifacts[1].workspace_id
+        ),
+    ] {
+        let resource = inventory
+            .resources
+            .iter()
+            .find(|resource| resource.resource.identity == identity)
+            .unwrap();
+        assert_eq!(
+            resource.resource.kind,
+            InventoryResourceKind::ManagedResource
+        );
+        assert_eq!(resource.resource.bytes, None);
+        assert!(!resource.physical_state_verified);
+    }
+    let sql = rusqlite::Connection::open(&f.database).unwrap();
+    sql.pragma_update(None, "key", format!("x'{}'", "13".repeat(32)))
+        .unwrap();
+    let count = || {
+        sql.query_row("SELECT count(*) FROM commands", [], |row| {
+            row.get::<_, u64>(0)
+        })
+        .unwrap()
+    };
+    let before = count();
+    let effects = {
+        let s = fake.state.lock().unwrap();
+        (s.creates, s.unlocks)
+    };
+    original.advance().unwrap();
+    assert_eq!(count(), before);
+    assert_eq!(history(&f, &c).record.revision, 5);
+    let s = fake.state.lock().unwrap();
+    assert_eq!((s.creates, s.unlocks), effects);
+    drop(s);
+    let cold = Store::open(&f.database, &KEY).unwrap();
+    assert_eq!(
+        cold.read_native_integration_workspace_originals(r.workspace_id)
+            .unwrap(),
+        originals
+    );
+    assert!(!inventory.confirmation_available);
+}
+
+#[test]
+fn original_integration_ack_refuses_missing_public_or_declared_inventory_before_materialization() {
+    for erase_public in [false, true] {
+        let f = Fixture::new();
+        let c = command(&input(&f));
+        let (v, fake) = destination(&f);
+        let mut original = owner(&f, &c, &v, VolumeOperationOptions::default());
+        preparation_hooks::LOST_ACK.set(1);
+        assert!(original.advance().is_err());
+        assert!(original.progress().persistence_pending);
+        let saved = history(&f, &c).record;
+        let command = format!("integration-workspace:{}:1", saved.workspace_id);
+        let sql = rusqlite::Connection::open(&f.database).unwrap();
+        sql.pragma_update(None, "key", format!("x'{}'", "13".repeat(32)))
+            .unwrap();
+        sql.pragma_update(None, "foreign_keys", false).unwrap();
+        if erase_public {
+            assert_eq!(
+                sql.execute("DELETE FROM commands WHERE command_id=?1", [&command])
+                    .unwrap(),
+                1
+            );
+        } else {
+            sql.execute("DELETE FROM data_inventory_references WHERE (record_kind,record_id) IN (SELECT record_kind,record_id FROM data_inventory_records WHERE origin_command_id=?1)",[&command]).unwrap();
+            sql.execute(
+                "DELETE FROM data_inventory_records WHERE origin_command_id=?1",
+                [&command],
+            )
+            .unwrap();
+            assert_eq!(
+                sql.execute(
+                    "DELETE FROM data_inventory_commits WHERE command_id=?1",
+                    [&command]
+                )
+                .unwrap(),
+                1
+            );
+        }
+        let count = || {
+            sql.query_row("SELECT count(*) FROM commands", [], |row| {
+                row.get::<_, u64>(0)
+            })
+            .unwrap()
+        };
+        let before = count();
+        let effects = {
+            let s = fake.state.lock().unwrap();
+            (s.creates, s.unlocks)
+        };
+        assert!(original.advance().is_err());
+        assert!(original.progress().persistence_pending);
+        assert!(original.prepared().is_err());
+        assert!(!child(&saved).exists());
+        assert_eq!(count(), before);
+        let s = fake.state.lock().unwrap();
+        assert_eq!((s.creates, s.unlocks), effects);
+    }
+}

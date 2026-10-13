@@ -1,0 +1,49 @@
+{
+  "name": "orchestrator-evaluation",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "learning_evaluation::tests::context_delivery::versioned_memory_restrictions_change_actual_context_and_stop_prepared_outbound",
+    "learning_evaluation::tests::lifecycle::",
+    "learning_evaluation::tests::output_publication::",
+    "recall::tests::"
+  ],
+  "startedAt": "2026-10-13T15:29:17.376Z",
+  "finishedAt": "2026-10-13T15:32:46.329Z",
+  "durationMs": 208952,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "74a482c60a4ef8c5baa44a21ac8be447c2fceb748e47be3c37249aec408e33be",
+  "filterCoverage": [
+    {
+      "filter": "learning_evaluation::tests::context_delivery::versioned_memory_restrictions_change_actual_context_and_stop_prepared_outbound",
+      "selected": 1
+    },
+    {
+      "filter": "learning_evaluation::tests::lifecycle::",
+      "selected": 4
+    },
+    {
+      "filter": "learning_evaluation::tests::output_publication::",
+      "selected": 8
+    },
+    {
+      "filter": "recall::tests::",
+      "selected": 7
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

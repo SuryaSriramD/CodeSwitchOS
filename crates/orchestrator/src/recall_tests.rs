@@ -105,6 +105,9 @@ impl Fixture {
             .unwrap()
     }
     fn binding(&self, request: Uuid) -> ProviderSubmissionBinding {
+        self.try_binding(request).unwrap()
+    }
+    fn try_binding(&self, request: Uuid) -> Result<ProviderSubmissionBinding> {
         use std::os::unix::fs::PermissionsExt;
         let path = self.dir.path().join("runtime");
         if !path.exists() {
@@ -115,16 +118,14 @@ impl Fixture {
             &path.canonicalize().unwrap(),
         )
         .unwrap();
-        self.service
-            .prepare_provider_submission(
-                &self.session,
-                codeswitch_providers::ProviderKind::Codex,
-                request,
-                self.project,
-                "fixture-runtime",
-                &measured,
-            )
-            .unwrap()
+        self.service.prepare_provider_submission(
+            &self.session,
+            codeswitch_providers::ProviderKind::Codex,
+            request,
+            self.project,
+            "fixture-runtime",
+            &measured,
+        )
     }
     fn db(&self) -> rusqlite::Connection {
         let db = rusqlite::Connection::open(self.dir.path().join("projects.db")).unwrap();
@@ -381,6 +382,9 @@ fn missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstruct
     let f = Fixture::new();
     let request = Uuid::new_v4();
     let original = f.binding(request);
+    // This is a separately prepared native binding, with its own empty context
+    // presence. Retain it while the actual provider source is still current.
+    let reconstructed = f.binding(request);
     let learning = f
         .service
         .prepare_active_learning_context(&f.session, f.project, &f.blobs)
@@ -446,7 +450,10 @@ fn missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstruct
         0,
         "cloning the native original must retain exact presence"
     );
-    let reconstructed = f.binding(request);
+    assert!(
+        f.try_binding(request).is_err(),
+        "corrupted source cannot prepare a new native binding"
+    );
     assert!(
         f.service
             .bind_provider_learning_context(&f.session, &reconstructed, &learning, &f.blobs)

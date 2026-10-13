@@ -67,22 +67,31 @@ impl<T> OriginalJoin<T> {
         drop(panic);
     }
 }
+/// Retain the actual observer before releasing a newly created native worker.
+/// The existing observation path also uses this fixed custody transfer.
+pub(super) fn retain_observer<T: Send + 'static>(slot: &mut Slot<T>) -> Result<()> {
+    let original = slot.original.filter(|id| !id.is_nil()).ok_or(UNAVAILABLE)?;
+    if !slot.attempted
+        || slot.joined
+        || slot.join.is_some()
+        || slot.observer.is_some()
+        || slot.observer_complete
+    {
+        return Err(UNAVAILABLE.into());
+    }
+    let owner = Arc::new(OriginalJoin {
+        original,
+        handle: Mutex::new(Some(slot.handle.take().ok_or(UNAVAILABLE)?)),
+        native_joined: AtomicBool::new(false),
+        result: Mutex::new(None),
+    });
+    slot.join = Some(Arc::clone(&owner));
+    slot.observer = Some(tauri::async_runtime::spawn_blocking(move || owner.join()));
+    Ok(())
+}
 pub(super) fn observe<T: Send + 'static>(slot: &mut Slot<T>) -> Result<()> {
     if slot.join.is_none() && slot.handle.as_ref().is_some_and(JoinHandle::is_finished) {
-        let original = slot.original.filter(|id| !id.is_nil()).ok_or(UNAVAILABLE)?;
-        if !slot.attempted || slot.joined || slot.observer.is_some() || slot.observer_complete {
-            return Err(UNAVAILABLE.into());
-        }
-        let owner = Arc::new(OriginalJoin {
-            original,
-            handle: Mutex::new(Some(slot.handle.take().ok_or(UNAVAILABLE)?)),
-            native_joined: AtomicBool::new(false),
-            result: Mutex::new(None),
-        });
-        // Custody is retained before the observer may execute; an interrupted
-        // scheduling/publication path never creates another observer or worker.
-        slot.join = Some(Arc::clone(&owner));
-        slot.observer = Some(tauri::async_runtime::spawn_blocking(move || owner.join()));
+        retain_observer(slot)?;
     }
     if let Some(observer) = slot.observer.as_mut() {
         let mut context = Context::from_waker(Waker::noop());

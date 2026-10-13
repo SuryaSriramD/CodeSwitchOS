@@ -1,0 +1,130 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "admission::policy_tests::",
+    "admission::supervisor_read_tools::tests::",
+    "execution::continuity::inference::tests::",
+    "supervisor_request::tests::",
+    "supervisor_review_selection::tests::",
+    "supervisor_triggers::tests::"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 45s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 83 tests
+test admission::policy_tests::empty_profile_policy_denies_even_a_prepared_current_run_and_replays_exactly ... ok
+test admission::policy_tests::empty_profile_policy_keeps_identity_generation_user_and_finite_limit_checks ... ok
+test admission::supervisor_read_tools::tests::a_foreign_action_frame_cannot_claim_the_original_supervisor_permit ... ok
+test admission::supervisor_read_tools::tests::another_routed_but_unsealed_handle_and_forged_update_are_unavailable ... ok
+test admission::supervisor_read_tools::tests::delivery_gate_rechecks_original_owner_after_successful_read_and_user_stop ... ok
+test admission::supervisor_read_tools::tests::exact_review_reads_preserve_source_and_redaction_without_state_movement ... ok
+test admission::supervisor_read_tools::tests::failed_submission_returns_no_owner_and_cannot_mint_one_from_duplicate_admission ... ok
+test admission::supervisor_read_tools::tests::latest_team_source_must_be_authentic_even_when_mutable_snapshot_shape_matches ... ok
+test admission::supervisor_read_tools::tests::model_arguments_cannot_choose_authority_paths_or_other_tools ... ok
+test admission::supervisor_read_tools::tests::overwritten_seal_is_not_replaced_by_current_projection_data ... ok
+test admission::supervisor_read_tools::tests::planning_owner_has_metadata_only_and_no_approved_evidence_authority ... ok
+test admission::supervisor_read_tools::tests::previous_action_owner_cannot_read_after_result_or_authorize_a_new_action ... ok
+test admission::supervisor_read_tools::tests::source_detail_is_bounded_without_claiming_complete_or_trusted_content ... ok
+test admission::supervisor_read_tools::tests::stop_core_restart_replacement_and_policy_or_profile_changes_fence_reads ... ok
+test admission::supervisor_read_tools::tests::stop_or_restart_between_read_and_reply_discards_the_response ... ok
+test admission::supervisor_read_tools::tests::worker_admission_cannot_issue_a_supervisor_read_owner_or_call_transport ... ok
+test execution::continuity::inference::tests::admission_primary_cannot_hide_an_extra_request_companion ... ok
+test execution::continuity::inference::tests::changed_scope_generation_or_core_in_reconciliation_never_closes_history ... ok
+test execution::continuity::inference::tests::foreign_primary_removed_inference_companion_remains_a_recovery_blocker ... ok
+test execution::continuity::inference::tests::fresh_empty_fixed_domain_requires_actual_original_core_and_both_captures ... ok
+test execution::continuity::inference::tests::generic_authenticated_terminal_under_fence_event_is_not_native_release ... ok
+test execution::continuity::inference::tests::inventory_only_foreign_head_cannot_balance_a_missing_expected_head ... ok
+test execution::continuity::inference::tests::native_admission_claim_remains_a_blocker_after_recorded_runner_close_until_reconciled ... ok
+test execution::continuity::inference::tests::original_supervisor_stays_held_until_exact_native_reconciliation_record ... ok
+test execution::continuity::inference::tests::prepared_action_cannot_gain_success_or_change_runner_from_historical_result ... ok
+test execution::continuity::inference::tests::projection_only_preparation_survivor_cannot_disappear_into_empty_execution ... ok
+test execution::continuity::inference::tests::reopen_new_core_preserves_original_unsettled_owner_and_old_core_refuses ... ok
+test execution::continuity::inference::tests::reviewer_active_capacity_never_becomes_global_inference_idle ... ok
+test execution::continuity::inference::tests::unknown_or_prepared_action_prevents_even_exact_terminal_reconciliation ... ok
+test execution::continuity::inference::tests::worker_dispatch_cannot_skip_preparation_or_clear_original_unknown_action ... ok
+test execution::continuity::inference::tests::worker_release_is_exact_original_scope_and_evidence_not_terminal_display ... ok
+test supervisor_request::tests::actual_planning_producer_seals_context_without_writer_or_model_dispatch ... ok
+test supervisor_request::tests::context_declares_reads_only_for_explicit_profile_and_preserves_legacy_input_bytes ... ok
+test supervisor_request::tests::deterministic_children_bind_parent_and_distinct_purpose ... ok
+test supervisor_request::tests::exact_prepared_retry_keeps_original_ids_and_changed_duplicate_cannot_rebind ... ok
+test supervisor_request::tests::exact_qualification_reference_is_pinned_even_when_launch_and_profile_are_identical ... ok
+test supervisor_request::tests::real_preparer_rejects_file_measurement_before_any_request_or_active_run ... ok
+test supervisor_request::tests::renderer_cannot_supply_actor_profile_or_run ... ok
+test supervisor_request::tests::review_recipient_fence_rejects_prior_approved_plan_before_any_run_registration ... ok
+test supervisor_request::tests::review_recipient_fence_rejects_prior_generation_even_for_same_supervisor_id ... ok
+test supervisor_request::tests::saved_request_cannot_cross_a_core_restart_or_start_a_second_team_run ... ok
+test supervisor_request::tests::stopped_request_is_permanent_and_creates_no_intent ... ok
+test supervisor_review_selection::tests::altered_trigger_projection_cannot_replace_immutable_source_evidence ... ok
+test supervisor_review_selection::tests::changed_decision_revision_invalidates_previous_trigger_cursor ... ok
+test supervisor_review_selection::tests::cursor_rejects_changed_core_selection_team_trigger_decision_and_position_pins ... ok
+test supervisor_review_selection::tests::different_supervisor_identity_remains_outside_original_desktop_selection ... ok
+test supervisor_review_selection::tests::empty_current_selection_returns_no_default_trigger ... ok
+test supervisor_review_selection::tests::fresh_trigger_scan_invalidates_an_existing_page_cursor ... ok
+test supervisor_review_selection::tests::navigation_and_same_core_plan_stop_reject_old_selection ... ok
+test supervisor_review_selection::tests::original_project_proof_is_checked_before_trigger_discovery ... ok
+test supervisor_review_selection::tests::output_size_limit_counts_escaped_bytes_without_payload_buffer ... ok
+test supervisor_review_selection::tests::prior_attempt_reference_is_authenticated_history_without_a_new_turn ... ok
+test supervisor_review_selection::tests::restarted_core_rejects_old_session_and_old_cursor_with_new_session ... ok
+test supervisor_review_selection::tests::same_supervisor_identity_new_generation_requires_fresh_recipient_and_cursor ... ok
+test supervisor_review_selection::tests::selected_trigger_discovery_is_read_only_even_with_real_encrypted_evidence ... ok
+test supervisor_review_selection::tests::supervisor_reader_accepts_first_catalog_selection_and_rejects_switched_page ... ok
+test supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history ... 
+thread 'supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history' (7662742) panicked at crates/orchestrator/src/supervisor_instructions_tests.rs:563:37:
+called `Result::unwrap()` on an `Err` value: Persistence("ordinary-request archive has not completed its authenticated cutover")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test supervisor_review_selection::tests::trigger_paging_preserves_exact_current_bindings_and_all_rows ... ok
+test supervisor_review_selection::tests::unknown_authority_fields_and_out_of_domain_limits_are_rejected ... ok
+test supervisor_review_selection::tests::well_shaped_original_selection_requires_exact_reserved_source_event ... ok
+test supervisor_review_selection::tests::well_shaped_team_head_still_requires_its_latest_immutable_event ... ok
+test supervisor_triggers::tests::admission_and_trigger_companions_commit_atomically_and_lost_reply_never_remints_permit ... ok
+test supervisor_triggers::tests::authenticated_decision_prefix_revision_change_fences_unsent_transport ... ok
+test supervisor_triggers::tests::authenticated_scan_rejects_malformed_backfill_shape_bounds_and_false_completion ... ok
+test supervisor_triggers::tests::bounded_batches_and_concurrent_duplicate_pollers_have_one_membership_per_source ... ok
+test supervisor_triggers::tests::coalescing_uses_structured_sources_only_and_never_consumes_decisions_or_admission ... ok
+test supervisor_triggers::tests::companion_collision_rolls_back_admission_execution_and_head ... ok
+test supervisor_triggers::tests::competing_trigger_selections_cannot_create_two_active_team_reviews ... ok
+test supervisor_triggers::tests::current_core_change_at_atomic_commit_blocks_both_reservations ... ok
+test supervisor_triggers::tests::dependency_coverage_head_and_original_ack_keep_omitted_check_marker ... ok
+test supervisor_triggers::tests::encrypted_reopen_preserves_attempt_history_without_resending_or_restoring_selection ... ok
+test supervisor_triggers::tests::failed_accepted_attempt_retains_evidence_and_retry_requires_new_run_and_directed_ack ... ok
+test supervisor_triggers::tests::legacy_native_trigger_and_original_scan_receipt_survive_dependency_classifier_upgrade ... ok
+test supervisor_triggers::tests::malformed_input_coverage_marker_is_not_legacy_absence ... ok
+test supervisor_triggers::tests::manual_admission_keeps_legacy_serialization_and_does_not_claim_a_trigger ... ok
+test supervisor_triggers::tests::omitted_or_foreign_subset_cannot_become_a_trigger_selection ... ok
+test supervisor_triggers::tests::original_check_coverage_ack_preserves_absent_input_marker_after_new_scan ... ok
+test supervisor_triggers::tests::partial_decision_leaves_other_members_pending_for_explicit_fresh_attempt ... ok
+test supervisor_triggers::tests::plan_account_policy_profile_core_and_store_changes_block_admission_without_trigger_claim ... ok
+test supervisor_triggers::tests::present_malformed_check_coverage_cannot_be_read_as_an_omitted_legacy_marker ... ok
+test supervisor_triggers::tests::scan_bound_advances_past_ineligible_events_without_inference ... ok
+test supervisor_triggers::tests::tampered_trigger_companion_or_removed_binding_cannot_claim_transport ... ok
+test supervisor_triggers::tests::waiting_user_input_creates_one_scoped_review_trigger_without_answer_or_decision ... ok
+
+failures:
+
+failures:
+    supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history
+
+test result: FAILED. 82 passed; 1 failed; 0 ignored; 0 measured; 2326 filtered out; finished in 286.01s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

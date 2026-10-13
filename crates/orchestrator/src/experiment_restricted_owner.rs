@@ -943,7 +943,7 @@ impl RestrictedCanaryState {
         fault(1)?;
         owner
             .store
-            .commit_with_updates_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 &gate,
                 &key(id),
                 record.revision - 1,
@@ -952,6 +952,7 @@ impl RestrictedCanaryState {
                 &[event(&record)?],
                 &updates,
                 &guards,
+                &record_inventory(&record),
             )
             .map_err(storage)?;
         fault(2)?;

@@ -7,6 +7,7 @@ use codeswitch_orchestrator::{
     context_preview::ContextPreviewRequest,
     execution::ExecutionAuthority,
     service::{projects::ProjectEvidenceRequest, CoordinatorService},
+    simulation_commands::{SimulationOperation, SimulationRequest},
     Actor, AppSnapshot, Command, Operation, Provider,
 };
 use codeswitch_storage::Store;
@@ -429,12 +430,46 @@ fn benchmark(options: &Options, run: &mut Run) -> Result<Value> {
             2 => Operation::ConfirmPlan,
             _ => Operation::RestartSupervisor,
         };
-        let next = service.execute(Command {
-            command_id: Uuid::new_v4().to_string(),
-            expected_revision: snapshot.revision,
-            actor: Actor::User,
-            operation,
-        })?;
+        let command_id = Uuid::new_v4();
+        let next = if let Operation::CreateProject { .. } = operation {
+            service.execute(Command {
+                command_id: command_id.to_string(),
+                expected_revision: snapshot.revision,
+                actor: Actor::User,
+                operation,
+            })?
+        } else {
+            let operation = match operation {
+                Operation::ProposeDemoPlan {
+                    objective,
+                    supervisor_provider,
+                    worker_providers,
+                } => SimulationOperation::ProposeDemoPlan {
+                    objective,
+                    supervisor_provider,
+                    worker_providers,
+                },
+                Operation::ConfirmPlan => SimulationOperation::ConfirmPlan,
+                Operation::RestartSupervisor => SimulationOperation::RestartSupervisor,
+                _ => return Err("unexpected benchmark operation".into()),
+            };
+            let request = SimulationRequest {
+                command_id,
+                expected_revision: snapshot.revision,
+                operation,
+            };
+            let stopped = std::sync::atomic::AtomicBool::new(false);
+            let mut owner = service.prepare_simulation_command(&session, &request, &stopped)?;
+            // Count all actual source inspection and dispatch costs in setup,
+            // under the unchanged benchmark and original-owner deadlines.
+            while !owner.complete() {
+                run.deadline(true)?;
+                service.advance_simulation_command(&session, &mut owner, &stopped)?;
+            }
+            service
+                .simulation_command_dispatch(&session, &mut owner, &stopped)?
+                .commit()?
+        };
         run.committed_events = next.events.len();
         require(
             next.events.len() == index + 1 && next.revision == (index + 1) as u64,

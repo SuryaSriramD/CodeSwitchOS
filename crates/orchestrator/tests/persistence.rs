@@ -1,3 +1,5 @@
+#[path = "support/simulation_command.rs"]
+mod simulation_command;
 use codeswitch_orchestrator::{service::CoordinatorService, *};
 use codeswitch_storage::Store;
 
@@ -31,13 +33,20 @@ fn acknowledged_state_survives_reopen_and_duplicate_command_has_no_new_effects()
             worker_providers: [Provider::Claude, Provider::Codex],
         },
     );
-    let proposed = service.execute(proposal.clone()).unwrap();
-    let approved = service
-        .execute(command(proposed.revision, Operation::ConfirmPlan))
-        .unwrap();
-    let advanced = service
-        .execute(command(approved.revision, Operation::AdvanceSimulation))
-        .unwrap();
+    let session = service.begin_execution_lifecycle().unwrap();
+    let proposed = simulation_command::execute(&service, &session, proposal.clone()).unwrap();
+    let approved = simulation_command::execute(
+        &service,
+        &session,
+        command(proposed.revision, Operation::ConfirmPlan),
+    )
+    .unwrap();
+    let advanced = simulation_command::execute(
+        &service,
+        &session,
+        command(approved.revision, Operation::AdvanceSimulation),
+    )
+    .unwrap();
     let old_response = service.execute(proposal.clone()).unwrap();
     assert_eq!(
         serde_json::to_value(&proposed).unwrap(),
@@ -105,16 +114,20 @@ fn known_secrets_are_redacted_before_durable_state() {
             },
         ))
         .unwrap();
-    let state = service
-        .execute(command(
+    let session = service.begin_execution_lifecycle().unwrap();
+    let state = simulation_command::execute(
+        &service,
+        &session,
+        command(
             1,
             Operation::ProposeDemoPlan {
                 objective: "Use sk-proj-abcdefghijklmnopqrstuv0123456789".into(),
                 supervisor_provider: Provider::Codex,
                 worker_providers: [Provider::Claude; 2],
             },
-        ))
-        .unwrap();
+        ),
+    )
+    .unwrap();
     assert_eq!(state.team.unwrap().objective, "Use [REDACTED]");
     assert!(!serde_json::to_string(&service.snapshot().unwrap())
         .unwrap()

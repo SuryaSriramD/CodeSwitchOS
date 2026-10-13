@@ -602,3 +602,204 @@ fn fresh_core_after_uncommitted_response_keeps_original_handles_and_cannot_publi
         Some(original)
     );
 }
+
+#[test]
+fn actual_workspace_journal_originals_are_application_owned_logical_references_only() {
+    let f = Fixture::new();
+    let backend = Backend::new();
+    let counts = backend.counts.clone();
+    let mut owner = f.owner(backend);
+    for revision in 1..=5 {
+        let saved = owner.advance().unwrap().clone();
+        assert_eq!(saved.record.revision, revision);
+        let original = f
+            .service
+            .store
+            .read_native_experiment_workspace_original(f.command.experiment_id, revision)
+            .unwrap()
+            .unwrap();
+        assert_eq!(original.projection, value(&saved.record).unwrap());
+        let proof = f
+            .service
+            .store
+            .authenticated_command_projection(&key(f.command.experiment_id), &saved.command_id)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            proof.ownership,
+            InventoryOwnership {
+                application: true,
+                projects: vec![]
+            }
+        );
+        assert_eq!(
+            f.service
+                .store
+                .event_ownership(saved.event_sequence)
+                .unwrap(),
+            Some(proof.ownership)
+        );
+    }
+    let before = f
+        .service
+        .store
+        .project_deletion_inventory(&Uuid::new_v4().to_string())
+        .unwrap();
+    let ids = [
+        format!("qualification.experiment.v1.{}", f.command.experiment_id),
+        format!("workspace.managed.repository.v1:{}", f.command.workspace_id),
+        format!("workspace.storage.volume.v1:{}", f.command.volume_id),
+    ];
+    for id in ids {
+        let resource = before
+            .resources
+            .iter()
+            .find(|r| r.resource.identity == id)
+            .unwrap();
+        assert_eq!(
+            resource.resource.kind,
+            InventoryResourceKind::ManagedResource
+        );
+        assert_eq!(resource.resource.bytes, None);
+        assert!(resource.referenced_by_application);
+        assert!(resource.referenced_by_projects.is_empty());
+        assert!(!resource.physical_state_verified);
+    }
+    let saved = owner.record().unwrap().clone();
+    assert_eq!(owner.advance().unwrap(), &saved);
+    assert_eq!(calls(&counts), (1, 1));
+    assert!(!saved.record.execution_available);
+}
+
+#[test]
+fn retained_owner_recovers_exact_legacy_workspace_ack_before_any_fresh_effect() {
+    let f = Fixture::new();
+    let backend = Backend::new();
+    let counts = backend.counts.clone();
+    let mut owner = f.owner(backend);
+    let record = owner.pending.as_ref().unwrap().clone();
+    let original = command(f.command.experiment_id, 1);
+    let guard = current(&f.service.store, &f.session).unwrap();
+    // The old guarded recipe is published while the original live owner remains
+    // retained. Reading history never creates a replacement permit or backend.
+    f.service
+        .store
+        .commit_guarded(
+            &key(f.command.experiment_id),
+            0,
+            &original,
+            &value(&record).unwrap(),
+            &[event(&record).unwrap()],
+            &[guard],
+        )
+        .unwrap();
+    let before = f
+        .service
+        .store
+        .load_command_evidence(&key(f.command.experiment_id), &original)
+        .unwrap()
+        .unwrap();
+    let events = f.service.store.replay(EVENTS, 0, 20).unwrap();
+    let project = Uuid::new_v4().to_string();
+    let inventory = f
+        .service
+        .store
+        .project_deletion_inventory(&project)
+        .unwrap();
+    assert_eq!(owner.advance().unwrap().record, record);
+    assert_eq!(calls(&counts), (0, 0));
+    assert_eq!(
+        f.service
+            .store
+            .load_command_evidence(&key(f.command.experiment_id), &original)
+            .unwrap()
+            .unwrap(),
+        before
+    );
+    assert_eq!(f.service.store.replay(EVENTS, 0, 20).unwrap(), events);
+    assert_eq!(
+        f.service
+            .store
+            .project_deletion_inventory(&project)
+            .unwrap(),
+        inventory
+    );
+    assert!(matches!(
+        f.service
+            .store
+            .authenticated_command_projection(&key(f.command.experiment_id), &original),
+        Err(codeswitch_storage::Error::IntegrityFailed)
+    ));
+    assert_eq!(
+        owner.advance().unwrap().record.phase,
+        ExperimentWorkspacePhase::AllocationStarted
+    );
+    assert_eq!(calls(&counts), (0, 0));
+    assert!(
+        f.service
+            .store
+            .authenticated_command_projection(
+                &key(f.command.experiment_id),
+                &command(f.command.experiment_id, 2)
+            )
+            .unwrap()
+            .unwrap()
+            .ownership
+            .application
+    );
+    assert_eq!(
+        f.service
+            .store
+            .read_native_experiment_workspace_original(f.command.experiment_id, 1)
+            .unwrap()
+            .unwrap(),
+        before
+    );
+}
+
+#[test]
+fn erased_declared_workspace_inventory_blocks_the_retained_owner_before_effects() {
+    let f = Fixture::new();
+    let backend = Backend::new();
+    let counts = backend.counts.clone();
+    let mut owner = f.owner(backend);
+    let saved = owner.advance().unwrap().clone();
+    let original = &saved.command_id;
+    let c = rusqlite::Connection::open(f.dir.path().join("state.db")).unwrap();
+    c.pragma_update(None, "key", format!("x'{}'", "c5".repeat(32)))
+        .unwrap();
+    c.pragma_update(None, "foreign_keys", false).unwrap();
+    c.execute("DELETE FROM data_inventory_references WHERE (record_kind,record_id) IN (SELECT record_kind,record_id FROM data_inventory_records WHERE origin_command_id=?1)",[original]).unwrap();
+    c.execute(
+        "DELETE FROM data_inventory_records WHERE origin_command_id=?1",
+        [original],
+    )
+    .unwrap();
+    assert_eq!(
+        c.execute(
+            "DELETE FROM data_inventory_commits WHERE command_id=?1",
+            [original]
+        )
+        .unwrap(),
+        1
+    );
+    let count = || {
+        c.query_row("SELECT count(*) FROM commands", [], |r| r.get::<_, u64>(0))
+            .unwrap()
+    };
+    let before = count();
+    assert!(f
+        .service
+        .store
+        .load_command_evidence(&key(f.command.experiment_id), original)
+        .unwrap()
+        .is_some());
+    assert!(owner.advance().is_err());
+    assert_eq!(owner.record(), Some(&saved));
+    assert_eq!(calls(&counts), (0, 0));
+    assert_eq!(count(), before);
+    assert!(ExperimentWorkspaceService::new(&f.service.store)
+        .snapshot(&f.session, f.command.experiment_id)
+        .is_err());
+    assert_eq!(count(), before);
+}

@@ -1,0 +1,131 @@
+--- a/crates/orchestrator/src/plan_desktop.rs
++++ b/crates/orchestrator/src/plan_desktop.rs
+@@ -817,10 +817,11 @@
+         );
+         assert_eq!(f.service.snapshot().unwrap().events.len(), 1);
+         assert_eq!(f.service.search("login").unwrap().len(), 0);
+-        let demo = f
+-            .service
+-            .execute(Command {
+-                command_id: "demo".into(),
++        let demo = crate::simulation_commands::tests::execute_fixture(
++            &f.service,
++            &f.session,
++            Command {
++                command_id: Uuid::new_v4().to_string(),
+                 expected_revision: 1,
+                 actor: Actor::User,
+                 operation: Operation::ProposeDemoPlan {
+@@ -828,8 +829,9 @@
+                     supervisor_provider: Provider::Claude,
+                     worker_providers: [Provider::Codex, Provider::Claude],
+                 },
+-            })
+-            .unwrap();
++            },
++        )
++        .unwrap();
+         assert!(demo.team.is_some());
+         assert_ne!(
+             demo.team.unwrap().id,
+--- a/crates/orchestrator/src/projects.rs
++++ b/crates/orchestrator/src/projects.rs
+@@ -952,9 +952,11 @@
+             )
+         }
+         fn primary(&self) {
+-            self.service
+-                .execute(Command {
+-                    command_id: "later-primary".into(),
++            crate::simulation_commands::tests::execute_fixture(
++                &self.service,
++                &self.session,
++                Command {
++                    command_id: "738b8421-4cb4-4ff8-a284-97fa341bf2bf".into(),
+                     expected_revision: self.service.snapshot().unwrap().revision,
+                     actor: Actor::User,
+                     operation: Operation::ProposeDemoPlan {
+@@ -962,8 +964,9 @@
+                         supervisor_provider: Provider::Codex,
+                         worker_providers: [Provider::Codex; 2],
+                     },
+-                })
+-                .unwrap();
++                },
++            )
++            .unwrap();
+         }
+         fn navigation(&self) {
+             let view = self.service.project_catalog(&self.session).unwrap();
+@@ -1041,7 +1044,7 @@
+         let f = Fixture::new(false);
+         let old = f.heads();
+         f.primary();
+-        f.reject(old, PROJECTION_KEY, "later-primary");
++        f.reject(old, PROJECTION_KEY, "738b8421-4cb4-4ff8-a284-97fa341bf2bf");
+     }
+     #[test]
+     fn newer_navigation_receipt_rejects_older_exact_active_and_catalog_heads() {
+--- a/crates/orchestrator/examples/performance_harness.rs
++++ b/crates/orchestrator/examples/performance_harness.rs
+@@ -7,6 +7,7 @@
+     context_preview::ContextPreviewRequest,
+     execution::ExecutionAuthority,
+     service::{projects::ProjectEvidenceRequest, CoordinatorService},
++    simulation_commands::{SimulationOperation, SimulationRequest},
+     Actor, AppSnapshot, Command, Operation, Provider,
+ };
+ use codeswitch_storage::Store;
+@@ -429,12 +430,46 @@
+             2 => Operation::ConfirmPlan,
+             _ => Operation::RestartSupervisor,
+         };
+-        let next = service.execute(Command {
+-            command_id: Uuid::new_v4().to_string(),
+-            expected_revision: snapshot.revision,
+-            actor: Actor::User,
+-            operation,
+-        })?;
++        let command_id = Uuid::new_v4();
++        let next = if let Operation::CreateProject { .. } = operation {
++            service.execute(Command {
++                command_id: command_id.to_string(),
++                expected_revision: snapshot.revision,
++                actor: Actor::User,
++                operation,
++            })?
++        } else {
++            let operation = match operation {
++                Operation::ProposeDemoPlan {
++                    objective,
++                    supervisor_provider,
++                    worker_providers,
++                } => SimulationOperation::ProposeDemoPlan {
++                    objective,
++                    supervisor_provider,
++                    worker_providers,
++                },
++                Operation::ConfirmPlan => SimulationOperation::ConfirmPlan,
++                Operation::RestartSupervisor => SimulationOperation::RestartSupervisor,
++                _ => return Err("unexpected benchmark operation".into()),
++            };
++            let request = SimulationRequest {
++                command_id,
++                expected_revision: snapshot.revision,
++                operation,
++            };
++            let stopped = std::sync::atomic::AtomicBool::new(false);
++            let mut owner = service.prepare_simulation_command(&session, &request, &stopped)?;
++            // Count all actual source inspection and dispatch costs in setup,
++            // under the unchanged benchmark and original-owner deadlines.
++            while !owner.complete() {
++                run.deadline(true)?;
++                service.advance_simulation_command(&session, &mut owner, &stopped)?;
++            }
++            service
++                .simulation_command_dispatch(&session, &mut owner, &stopped)?
++                .commit()?
++        };
+         run.committed_events = next.events.len();
+         require(
+             next.events.len() == index + 1 && next.revision == (index + 1) as u64,

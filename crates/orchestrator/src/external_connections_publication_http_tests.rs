@@ -31,6 +31,18 @@ fn server(
         loop {
             match listener.accept() {
                 Ok((mut stream, _)) => {
+                    // Darwin accepts the listener's O_NONBLOCK property. The
+                    // fixture's timed reads need an explicitly blocking socket;
+                    // otherwise a not-yet-ready EOF reports WouldBlock at once.
+                    stream.set_nonblocking(false).unwrap();
+                    #[cfg(unix)]
+                    {
+                        use std::os::fd::AsRawFd;
+                        // SAFETY: query the flags of this live owned descriptor.
+                        let flags = unsafe { libc::fcntl(stream.as_raw_fd(), libc::F_GETFL) };
+                        assert!(flags >= 0, "original socket flags unavailable");
+                        assert_eq!(flags & libc::O_NONBLOCK, 0);
+                    }
                     observed.fetch_add(1, Ordering::SeqCst);
                     let remaining = || {
                         deadline

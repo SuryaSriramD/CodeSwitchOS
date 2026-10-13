@@ -439,13 +439,14 @@ impl ConfigurationState {
         fault(1)?;
         owner
             .store
-            .commit_guarded_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 &gate,
                 &configuration_key(record.identity.experiment_id),
                 record.revision - 1,
                 &configuration_command(record.identity.experiment_id, record.revision),
                 &value(&record)?,
                 &[configuration_event(&record)?],
+                &[],
                 &[
                     execution,
                     ProjectionGuard {
@@ -453,6 +454,7 @@ impl ConfigurationState {
                         expected_revision: workspace.record.revision,
                     },
                 ],
+                &configuration_inventory(&record),
             )
             .map_err(storage)?;
         fault(2)?;
@@ -503,7 +505,7 @@ fn authenticate_preparation(
         return Err(invalid_configuration());
     }
     let evidence = store
-        .load_command_evidence(&super::super::key(id), &source.command_id)
+        .read_native_experiment_workspace_original(id, source.revision)
         .map_err(storage)?
         .ok_or_else(invalid_configuration)?;
     let record: ExperimentWorkspaceRecord =
@@ -561,7 +563,7 @@ pub(super) fn read_configuration_history(
     let Some(projection) = projection else {
         for revision in 1..=CONFIGURATION_MAX_REVISION {
             if store
-                .load_command_evidence(&key, &configuration_command(id, revision))
+                .read_native_experiment_configuration_original(id, revision)
                 .map_err(storage)?
                 .is_some()
             {
@@ -591,7 +593,7 @@ pub(super) fn read_configuration_history(
     let mut sequence = record.preparation_source.event_sequence;
     for revision in 1..=record.revision {
         let evidence = store
-            .load_command_evidence(&key, &configuration_command(id, revision))
+            .read_native_experiment_configuration_original(id, revision)
             .map_err(storage)?
             .ok_or_else(invalid_configuration)?;
         let item: ExperimentConfigurationRecord =
@@ -625,7 +627,7 @@ pub(super) fn read_configuration_history(
     }
     for revision in record.revision + 1..=CONFIGURATION_MAX_REVISION {
         if store
-            .load_command_evidence(&key, &configuration_command(id, revision))
+            .read_native_experiment_configuration_original(id, revision)
             .map_err(storage)?
             .is_some()
         {
@@ -761,6 +763,26 @@ fn configuration_budget() -> Duration {
 #[cfg(test)]
 fn configuration_budget() -> Duration {
     tests::budget_override().unwrap_or(CONFIGURATION_BUDGET)
+}
+fn configuration_inventory(record: &ExperimentConfigurationRecord) -> CommitInventory {
+    let mut inventory = super::super::identity_inventory(&record.identity);
+    // Exact retained workspace-source journal, a logical metadata dependency
+    // only. Configuration digests/paths do not become BlobRef ownership.
+    let source = InventoryResource {
+        kind: InventoryResourceKind::ManagedResource,
+        identity: super::super::key(record.identity.experiment_id),
+        bytes: None,
+    };
+    for attribution in [&mut inventory.primary, &mut inventory.command]
+        .into_iter()
+        .chain(inventory.events.iter_mut())
+    {
+        attribution.resources.push(source.clone());
+        attribution
+            .resources
+            .sort_by(|a, b| a.identity.cmp(&b.identity));
+    }
+    inventory
 }
 pub(super) fn configuration_key(id: Uuid) -> String {
     format!("qualification.experiment.configuration.v1.{id}")

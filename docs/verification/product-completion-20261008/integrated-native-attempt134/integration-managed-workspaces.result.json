@@ -1,0 +1,28 @@
+{
+  "name": "integration-managed-workspaces",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "managed_workspace",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T15:54:32.183Z",
+  "finishedAt": "2026-10-13T15:54:41.355Z",
+  "durationMs": 9172,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "f7ab06a1fe22d3faea8debf91946424d25f9d12aad724a48416454f7e1483368",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

@@ -1,0 +1,39 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "direct_chat::archive_codec::pending::activity::tests::",
+    "direct_chat::archive_codec::pending::worker::tests::",
+    "native_activity::scm_task::tests::",
+    "native_activity::workspace_task::tests::",
+    "native_activity::startup_worker::tests::",
+    "native_activity::learning_reviewer::tests::",
+    "native_activity::learning_evaluation_prepare::tests::",
+    "native_activity::github_publication_workflow::tests::"
+  ],
+  "startedAt": "2026-10-13T15:20:16.561Z",
+  "host": {
+    "loadAverage": [
+      3.91552734375,
+      3.66064453125,
+      3.61962890625
+    ],
+    "freeMemoryBytes": 127549440
+  },
+  "diagnosticEnvironment": {
+    "CODESWITCH_INTEGRATION_AUTH_TIMING": null,
+    "CODESWITCH_REQUEST_CLAIM_CRASH_TRIALS": null,
+    "CODESWITCH_REQUEST_CLAIM_CRASH_SEED": null
+  },
+  "launch": "caffeinate -i; temporary idle sleep inhibition only"
+}

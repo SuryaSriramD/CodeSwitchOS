@@ -49,7 +49,10 @@ pub(super) fn validate_journal(j: &Journal) -> Result<()> {
         IntegrationPreparationPhase::PreparedEvidence,
         IntegrationPreparationPhase::Prepared,
     ];
-    if r.revision == 0 || r.revision > MAX_JOURNAL_REVISION {
+    if r.revision == 0
+        || r.revision > MAX_JOURNAL_REVISION
+        || j.inventory_version.is_some_and(|v| v != 1)
+    {
         return Err(integrity());
     }
     if phases[(r.revision - 1) as usize] != r.phase
@@ -152,6 +155,9 @@ pub(super) fn read_journal(store: &Store, id: Uuid) -> Result<Option<(Journal, C
     if id.is_nil() {
         return Err(integrity());
     }
+    let originals = store
+        .read_native_integration_workspace_originals(id)
+        .map_err(persistence)?;
     let p = load_projection(store, &journal_key(id))?;
     let commands = store
         .command_ids_with_prefix(&journal_prefix(id), 6)
@@ -160,7 +166,7 @@ pub(super) fn read_journal(store: &Store, id: Uuid) -> Result<Option<(Journal, C
         .replay(&journal_domain(id), 0, 6)
         .map_err(persistence)?;
     let Some(p) = p else {
-        if !commands.is_empty() || !events.is_empty() {
+        if !commands.is_empty() || !events.is_empty() || originals.iter().any(Option::is_some) {
             return Err(integrity());
         }
         return Ok(None);
@@ -173,6 +179,7 @@ pub(super) fn read_journal(store: &Store, id: Uuid) -> Result<Option<(Journal, C
                 .map(|r| journal_command(id, r))
                 .collect::<Vec<_>>()
         || events.len() != p.revision as usize
+        || originals[p.revision as usize..].iter().any(Option::is_some)
     {
         return Err(integrity());
     }
@@ -180,9 +187,8 @@ pub(super) fn read_journal(store: &Store, id: Uuid) -> Result<Option<(Journal, C
     let mut observation = None;
     let mut last = None;
     for revision in 1..=p.revision {
-        let e = store
-            .load_command_evidence(&journal_key(id), &journal_command(id, revision))
-            .map_err(persistence)?
+        let e = originals[(revision - 1) as usize]
+            .as_ref()
             .ok_or_else(integrity)?;
         bounded(&e.projection)?;
         let j: Journal = serde_json::from_value(e.projection.clone()).map_err(persistence)?;
@@ -327,10 +333,7 @@ fn read_binding_history(
     let history = read_journal(store, b.workspace_id)?.ok_or_else(integrity)?;
     let j = &history.0;
     let e = store
-        .load_command_evidence(
-            &journal_key(b.workspace_id),
-            &journal_command(b.workspace_id, 1),
-        )
+        .read_native_integration_workspace_original(b.workspace_id, 1)
         .map_err(persistence)?
         .ok_or_else(integrity)?;
     if j.record.command.candidate_id != candidate
@@ -420,4 +423,69 @@ pub(super) fn integrity() -> Error {
 }
 pub(super) fn unavailable(message: &str) -> Error {
     Error::InvalidState(message.into())
+}
+
+// Called only after current_binding has reauthenticated the original candidate.
+// Direct frozen-record bytes are owned; logical dependencies imply no transitive
+// archive reachability, physical verification, or release permission.
+pub(super) fn journal_inventory(j: &Journal) -> Result<CommitInventory> {
+    let r = &j.record;
+    let project = r.command.selection.expected_project_id;
+    let candidate = r.command.candidate_id;
+    if r.source_candidate.request.selection.expected_project_id != project
+        || r.source_candidate.candidate_id != candidate
+    {
+        return Err(integrity());
+    }
+    let candidate_key = format!("integration.candidate.v1.{project}.{candidate}");
+    let mut logical = std::collections::BTreeSet::from([
+        candidate_key.clone(),
+        journal_key(r.workspace_id),
+        format!(
+            "workspace.storage.volume.v1:{}",
+            r.destination_volume.volume_id
+        ),
+    ]);
+    for input in &r.source_candidate.inputs.artifacts {
+        logical.insert(format!(
+            "workspace.managed.repository.v1:{}",
+            input.workspace_id
+        ));
+    }
+    let mut owner = InventoryAttribution::project(project.to_string());
+    owner
+        .resources
+        .push(InventoryResource::blob(&r.source_candidate.frozen_record));
+    owner
+        .resources
+        .extend(logical.into_iter().map(|identity| InventoryResource {
+            kind: InventoryResourceKind::ManagedResource,
+            identity,
+            bytes: None,
+        }));
+    let bound = InventoryAttribution {
+        ownership: owner.ownership.clone(),
+        resources: std::collections::BTreeSet::from([candidate_key, journal_key(r.workspace_id)])
+            .into_iter()
+            .map(|identity| InventoryResource {
+                kind: InventoryResourceKind::ManagedResource,
+                identity,
+                bytes: None,
+            })
+            .collect(),
+    };
+    Ok(CommitInventory {
+        primary: owner.clone(),
+        command: owner.clone(),
+        events: if r.revision == 1 {
+            vec![owner, bound.clone()]
+        } else {
+            vec![owner]
+        },
+        companions: if r.revision == 1 {
+            [(binding_key(project, candidate), bound)].into()
+        } else {
+            Default::default()
+        },
+    })
 }

@@ -1,0 +1,158 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "direct_chat::archive_codec::pending::activity::tests::",
+    "direct_chat::archive_codec::pending::worker::tests::",
+    "native_activity::scm_task::tests::",
+    "native_activity::workspace_task::tests::",
+    "native_activity::startup_worker::tests::",
+    "native_activity::learning_reviewer::tests::",
+    "native_activity::learning_evaluation_prepare::tests::",
+    "native_activity::github_publication_workflow::tests::"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `codeswitch-desktop` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.44s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 76 tests
+test direct_chat::archive_codec::pending::activity::tests::actual_failed_startup_keeps_original_admission_and_cannot_retry_under_same_broker_id ... ok
+test direct_chat::archive_codec::pending::activity::tests::actual_service_startup_binds_before_recovery_and_marks_ready_only_after_return ... ok
+test direct_chat::archive_codec::pending::activity::tests::closed_collection_prevents_container_admission_before_native_resource_cloning ... ok
+test direct_chat::archive_codec::pending::activity::tests::every_registered_container_participates_and_foreign_collection_cannot_validate_it ... ok
+test direct_chat::archive_codec::pending::activity::tests::failed_existing_attempt_invalidates_observation_without_removing_original ... ok
+test direct_chat::archive_codec::pending::activity::tests::foreign_original_cannot_install_an_existing_pending_container ... ok
+test direct_chat::archive_codec::pending::activity::tests::genuine_pending_update_is_observed_and_closed_collection_refuses_new_originals ... ok
+test direct_chat::archive_codec::pending::activity::tests::ledger_retains_actual_send_writer_and_negative_control_after_service_owner_loss ... ok
+test direct_chat::archive_codec::pending::activity::tests::locked_or_poisoned_actual_container_never_becomes_absent ... 
+thread 'direct_chat::archive_codec::pending::activity::tests::locked_or_poisoned_actual_container_never_becomes_absent' (7653862) panicked at apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs:173:9:
+simulate original container owner failure
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test direct_chat::archive_codec::pending::activity::tests::lost_actual_commit_ack_retains_exact_recipe_then_recovers_without_second_transition ... ok
+test direct_chat::archive_codec::pending::activity::tests::lost_container_retains_both_exact_locks_without_an_activity_reference_cycle ... ok
+test direct_chat::archive_codec::pending::activity::tests::missing_original_container_is_unknown_even_with_bound_native_resources ... ok
+test direct_chat::archive_codec::pending::activity::tests::reviewer_priority_excludes_actual_queued_pre_core_send_and_stopped_original ... ok
+test direct_chat::archive_codec::pending::activity::tests::reviewer_priority_holds_exact_idle_metadata_container_without_claiming_it_settled ... 
+thread 'direct_chat::archive_codec::pending::activity::tests::reviewer_priority_holds_exact_idle_metadata_container_without_claiming_it_settled' (7653983) panicked at apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs:435:5:
+assertion failed: priority(&f, &activity).is_ok()
+FAILED
+test direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_pending_contention_original_link_replacement_and_lost_owner ... 
+thread 'direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_pending_contention_original_link_replacement_and_lost_owner' (7653990) panicked at apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs:463:5:
+assertion failed: priority(&f, &activity).is_ok()
+FAILED
+test direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_unfinished_native_startup_and_missing_original_container ... 
+thread 'direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_unfinished_native_startup_and_missing_original_container' (7654012) panicked at apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs:477:5:
+assertion failed: priority(&f, &activity).is_ok()
+FAILED
+test direct_chat::archive_codec::pending::activity::tests::startup_not_returned_and_failed_original_cannot_be_reported_empty_or_reminted ... ok
+test direct_chat::archive_codec::pending::worker::tests::actual_original_join_does_not_wait_for_pending_publication_ledger ... ok
+test direct_chat::archive_codec::pending::worker::tests::actual_submit_lost_ack_returns_exact_retained_original_without_a_second_worker ... ok
+test direct_chat::archive_codec::pending::worker::tests::actual_submit_refuses_unqualified_preparation_without_consuming_it_or_writing ... ok
+test direct_chat::archive_codec::pending::worker::tests::actual_tls_teardown_keeps_original_status_and_stop_responsive_without_second_worker ... ok
+test direct_chat::archive_codec::pending::worker::tests::original_stop_before_spawn_keeps_native_join_and_never_advances_send ... ok
+test direct_chat::archive_codec::pending::worker::tests::retained_spawn_attempt_and_output_cannot_be_replaced_or_settle_writer ... ok
+test direct_chat::archive_codec::pending::worker::tests::reviewer_priority_retains_stopped_worker_and_rejects_missing_original_send ... ok
+test native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits ... ok
+test native_activity::github_publication_workflow::tests::actual_tls_join_never_blocks_status_stop_or_original_slot ... ok
+test native_activity::github_publication_workflow::tests::original_preparation_retry_and_stop_cannot_manufacture_qualification ... ok
+test native_activity::github_publication_workflow::tests::replaced_original_resource_entry_never_publishes_or_retires_another_owner ... ok
+test native_activity::learning_evaluation_prepare::tests::actual_tls_join_hides_result_and_keeps_status_stop_and_original_resources ... ok
+test native_activity::learning_evaluation_prepare::tests::replaced_original_resources_or_control_never_publish_result_or_create_another_task ... ok
+test native_activity::learning_evaluation_prepare::tests::stopped_original_retains_one_worker_and_cannot_be_replaced_or_write ... ok
+test native_activity::learning_evaluation_prepare::tests::store_blocked_original_keeps_status_and_stop_independent_with_no_fresh_work ... ok
+test native_activity::learning_reviewer::tests::disabled_or_absent_genuine_qualification_keeps_zero_reservations_and_one_original ... ok
+test native_activity::learning_reviewer::tests::exact_resource_replacement_and_foreground_admission_refuse_original_start_without_a_worker ... ok
+test native_activity::learning_reviewer::tests::original_tls_teardown_never_blocks_status_or_stop_and_does_not_retire_unknown_resources ... ok
+test native_activity::learning_reviewer::tests::partial_original_maps_and_replaced_negative_control_cannot_admit_replacement ... ok
+test native_activity::learning_reviewer::tests::stop_replies_while_actual_original_is_waiting_for_store_and_prevents_reservation ... ok
+test native_activity::scm_task::tests::actual_join_result_survives_task_lock_contention_without_a_second_join ... ok
+test native_activity::scm_task::tests::actual_mutation_retains_handle_work_completion_and_receipt_after_reply_drop ... ok
+test native_activity::scm_task::tests::collection_closes_actual_scheduler_before_any_thread_or_prepare ... ok
+test native_activity::scm_task::tests::core_revocation_after_real_prepare_retains_original_work_and_never_mutates_index ... ok
+test native_activity::scm_task::tests::failed_actual_persistence_keeps_same_completion_and_retry_never_restages ... ok
+test native_activity::scm_task::tests::failed_completion_bookkeeping_never_discards_original_registry_or_resources ... 
+thread '<unnamed>' (7655961) panicked at apps/desktop/src-tauri/src/native_activity_scm_task_tests.rs:566:17:
+fixture ledger poison
+ok
+test native_activity::scm_task::tests::joined_original_thread_does_not_authorize_removing_unknown_git_activity ... ok
+test native_activity::scm_task::tests::original_allocation_survives_caller_drop_but_no_replacement_can_take_it ... ok
+test native_activity::scm_task::tests::original_os_join_releases_task_and_activity_locks_during_actual_tls_teardown ... ok
+test native_activity::scm_task::tests::original_task_ledger_backlink_is_weak_and_does_not_cycle_through_registry ... ok
+test native_activity::scm_task::tests::poisoned_work_slot_refuses_before_native_prepare_without_losing_task ... 
+thread '<unnamed>' (7656361) panicked at apps/desktop/src-tauri/src/native_activity_scm_task_tests.rs:209:9:
+fixture original slot poison
+ok
+test native_activity::scm_task::tests::replacing_and_dropping_actual_reply_wakers_can_reenter_without_custody_locks ... ok
+test native_activity::scm_task::tests::scheduling_failure_keeps_spent_original_and_cannot_prepare_again ... ok
+test native_activity::startup_worker::tests::actual_join_result_survives_task_lock_contention_before_ledger_publication ... ok
+test native_activity::startup_worker::tests::collection_closes_new_startup_before_any_initializer_or_handle ... ok
+test native_activity::startup_worker::tests::failed_or_panicked_initializer_never_becomes_published_from_phase_or_thread_exit ... 
+thread 'codeswitch-storage-startup' (7656561) panicked at apps/desktop/src-tauri/src/native_activity_startup_worker_tests.rs:135:21:
+disposable startup failure
+ok
+test native_activity::startup_worker::tests::failure_after_publication_retains_sources_without_joined_publication_success ... ok
+test native_activity::startup_worker::tests::lost_original_ticket_retains_actual_thread_and_never_counts_as_empty ... ok
+test native_activity::startup_worker::tests::missing_original_handle_is_unknown_even_after_successful_native_publication ... ok
+test native_activity::startup_worker::tests::original_handle_is_retained_before_initializer_and_joined_with_actual_published_sources ... ok
+test native_activity::startup_worker::tests::original_negative_control_does_not_wait_for_held_task_or_collection ... ok
+test native_activity::startup_worker::tests::original_published_resources_cannot_be_rebound_to_foreign_objects ... ok
+test native_activity::startup_worker::tests::published_owner_survives_lost_runtime_reply_without_activity_cycle ... ok
+test native_activity::startup_worker::tests::raw_startup_ticket_or_missing_task_cannot_prove_complete_registered_worker_coverage ... ok
+test native_activity::startup_worker::tests::ready_without_original_published_sources_is_still_recovery_only ... ok
+test native_activity::startup_worker::tests::startup_thread_teardown_does_not_hold_task_or_ledger_mutex ... ok
+test native_activity::startup_worker::tests::task_poison_and_foreign_collection_refuse_instead_of_reporting_absence ... 
+thread 'native_activity::startup_worker::tests::task_poison_and_foreign_collection_refuse_instead_of_reporting_absence' (7656590) panicked at apps/desktop/src-tauri/src/native_activity_startup_worker_tests.rs:294:9:
+disposable task poison
+ok
+test native_activity::workspace_task::tests::actual_join_result_survives_task_lock_contention_without_a_second_join ... ok
+test native_activity::workspace_task::tests::actual_thread_resources_controls_and_executor_are_retained_before_work ... ok
+test native_activity::workspace_task::tests::closed_collection_refuses_scheduling_and_new_queue_mutation ... ok
+test native_activity::workspace_task::tests::ledger_can_drop_while_actual_thread_keeps_original_resources_without_cycle ... ok
+test native_activity::workspace_task::tests::lost_handoff_preserves_original_resources_and_cannot_remint ... ok
+test native_activity::workspace_task::tests::metadata_only_original_and_foreign_collection_never_prove_complete_membership ... ok
+test native_activity::workspace_task::tests::missing_finished_handle_and_poison_never_become_joined_or_empty ... 
+thread '<unnamed>' (7656615) panicked at apps/desktop/src-tauri/src/native_activity_workspace_task_tests.rs:249:17:
+poison
+ok
+test native_activity::workspace_task::tests::negative_controls_do_not_wait_on_retained_task_or_collection ... ok
+test native_activity::workspace_task::tests::queued_worker_backlink_is_weak_and_lost_queue_keeps_resource_obligation ... ok
+test native_activity::workspace_task::tests::returned_or_panicked_thread_never_settles_a_writer ... 
+thread 'codeswitch-workspace-owner' (7656621) panicked at apps/desktop/src-tauri/src/native_activity_workspace_task_tests.rs:156:17:
+synthetic callback panic
+ok
+test native_activity::workspace_task::tests::thread_teardown_join_releases_task_and_ledger_mutexes ... ok
+test native_activity::workspace_task::tests::wrong_resources_request_core_or_ledger_executor_cannot_be_attached ... ok
+
+failures:
+
+failures:
+    direct_chat::archive_codec::pending::activity::tests::reviewer_priority_holds_exact_idle_metadata_container_without_claiming_it_settled
+    direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_pending_contention_original_link_replacement_and_lost_owner
+    direct_chat::archive_codec::pending::activity::tests::reviewer_priority_refuses_unfinished_native_startup_and_missing_original_container
+
+test result: FAILED. 73 passed; 3 failed; 0 ignored; 0 measured; 1398 filtered out; finished in 59.03s
+
+error: test failed, to rerun pass `-p codeswitch-desktop --lib`

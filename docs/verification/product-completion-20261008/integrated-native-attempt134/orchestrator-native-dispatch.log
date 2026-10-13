@@ -1,0 +1,55 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "native_dispatch::input::tests::",
+    "native_dispatch::inventory_tests::"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.42s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 24 tests
+test native_dispatch::input::tests::answer_shape_rejects_sensitive_or_incomplete_inputs_without_rewriting_valid_bytes ... ok
+test native_dispatch::input::tests::changed_answer_after_claim_cannot_replace_exact_original_user_intent ... ok
+test native_dispatch::input::tests::copied_claim_without_original_user_intent_is_rejected_by_authenticated_reader ... ok
+test native_dispatch::input::tests::exact_answer_history_survives_reopen_without_registry_or_live_owner ... ok
+test native_dispatch::input::tests::native_identity_wire_uses_exact_tagged_decimal_and_camel_case_binding ... ok
+test native_dispatch::input::tests::native_resolution_remains_distinct_from_an_exact_written_fact ... ok
+test native_dispatch::input::tests::original_native_identity_cannot_be_relabelled_in_a_valid_input_record ... ok
+test native_dispatch::input::tests::original_request_and_answer_are_owned_by_original_project_and_recover_exact_ack ... ok
+test native_dispatch::inventory_tests::admission_projection_or_event_tamper_is_rejected_from_encrypted_source ... ok
+test native_dispatch::inventory_tests::before_call_failure_leaves_all_native_rows_absent_and_exact_retry_succeeds ... ok
+test native_dispatch::inventory_tests::changed_duplicate_payload_and_superseded_ack_keep_original_receipts ... ok
+test native_dispatch::inventory_tests::changed_origin_identity_is_rejected_without_native_rows ... ok
+test native_dispatch::inventory_tests::initial_and_successive_observations_attribute_actual_original_admission ... ok
+test native_dispatch::inventory_tests::later_observation_keeps_original_project_after_navigation_and_plan_stop ... ok
+test native_dispatch::inventory_tests::legacy_exact_ack_omits_inventory_and_fresh_successor_maps_only_new_rows ... ok
+test native_dispatch::inventory_tests::lost_ack_and_reopen_preserve_exact_receipt_and_inventory_without_replay ... ok
+test native_dispatch::inventory_tests::malformed_inventory_is_rejected_without_projection_event_or_command ... ok
+test native_dispatch::inventory_tests::missing_original_admission_blocks_fresh_commit_but_not_exact_saved_ack ... ok
+test native_dispatch::inventory_tests::mutable_later_admission_does_not_replace_original_provenance ... ok
+test native_dispatch::inventory_tests::native_head_replacement_and_wrong_predecessor_digest_prevent_fresh_write ... ok
+test native_dispatch::inventory_tests::new_core_still_rejects_old_observer_even_for_saved_ack ... ok
+test native_dispatch::inventory_tests::prior_native_event_or_digest_mismatch_is_rejected_without_extending_history ... ok
+test native_dispatch::inventory_tests::restored_old_native_payload_cannot_hide_later_immutable_receipts ... ok
+test native_dispatch::inventory_tests::stale_execution_guard_refuses_inventoried_transaction_atomically ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 2385 filtered out; finished in 83.38s
+

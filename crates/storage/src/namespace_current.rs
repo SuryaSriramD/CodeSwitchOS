@@ -78,6 +78,34 @@ fn candidate(
         namespace::authenticate_selected(c, key, selected, &projection, &original, charge)?;
     authenticate_version_companion(c, key, selected, &projection, &original, charge)?;
     authenticate_reviewer_selection(c, selection, selected, &projection, charge)?;
+    if let NativeNamespaceSelection::ArtifactCheckRequests { project } = selection {
+        let ids =
+            execution_receipts::artifact_checks::index_ids(&projection.value, projection.revision)?;
+        let last = *ids.last().ok_or(Error::IntegrityFailed)?;
+        if original != execution_receipts::artifact_checks::command(*project, last)
+            || binding.primary != execution_receipts::artifact_checks::intent_key(last)
+            || inventory::projection_revision_with_ownership_in(c, selected)?
+                != Some((projection.revision, selection.attribution().ownership))
+        {
+            return Err(Error::IntegrityFailed);
+        }
+        execution_receipts::artifact_checks::authenticate_index_in(
+            c,
+            key,
+            *project,
+            &projection,
+            charge,
+        )?;
+    }
+    if matches!(selection, NativeNamespaceSelection::DesktopActiveProject) {
+        execution_receipts::desktop_project::authenticate_selected(
+            c,
+            key,
+            &projection,
+            &original,
+            charge,
+        )?;
+    }
     if matches!(selection, NativeNamespaceSelection::ProviderConnections) {
         charge(1024)?;
         if binding.primary != selected
@@ -602,6 +630,96 @@ impl Store {
         self.validate_dispatch_guard(gate)?;
         Ok(projection)
     }
+    /// Exact original selected project inspection.
+    /// A newer selected native write cannot silently rebind the completed owner.
+    pub fn read_native_desktop_project_current_owner_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        owner: &NativeNamespaceCurrent,
+    ) -> Result<Projection> {
+        self.validate_dispatch_guard(gate)?;
+        if owner.instance != self.archive_instance
+            || !owner.complete
+            || owner.interrupted
+            || !matches!(
+                owner.selection,
+                NativeNamespaceSelection::DesktopActiveProject
+            )
+        {
+            return Err(Error::InvalidInput);
+        }
+        let selected = owner.selection.selected()?;
+        let mut c = self.lock()?;
+        let before = stamp(&c)?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let mut budget = Budget::new();
+        let (projection, binding) =
+            candidate(&tx, &self.key, &owner.selection, &mut |n| budget.charge(n))?
+                .ok_or(Error::IntegrityFailed)?;
+        if binding != owner.candidate {
+            return Err(Error::IntegrityFailed);
+        }
+        let cache = self
+            .namespace_current
+            .lock()
+            .map_err(|_| Error::LockPoisoned)?;
+        if cache.stamp != Some(before) || cache.entries.get(&selected) != Some(&binding) {
+            return Err(Error::RequestClaimArchiveUnavailable);
+        }
+        drop(cache);
+        budget.charge(0)?;
+        tx.commit()?;
+        if stamp(&c)? != before {
+            return Err(Error::IntegrityFailed);
+        }
+        self.validate_dispatch_guard(gate)?;
+        Ok(projection)
+    }
+    /// Exact completed artifact-check index inspection.
+    /// A newer selected native write cannot silently rebind the completed owner.
+    pub fn read_native_artifact_check_current_owner_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        owner: &NativeNamespaceCurrent,
+    ) -> Result<Projection> {
+        self.validate_dispatch_guard(gate)?;
+        if owner.instance != self.archive_instance
+            || !owner.complete
+            || owner.interrupted
+            || !matches!(
+                owner.selection,
+                NativeNamespaceSelection::ArtifactCheckRequests { .. }
+            )
+        {
+            return Err(Error::InvalidInput);
+        }
+        let selected = owner.selection.selected()?;
+        let mut c = self.lock()?;
+        let before = stamp(&c)?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let mut budget = Budget::new();
+        let (projection, binding) =
+            candidate(&tx, &self.key, &owner.selection, &mut |n| budget.charge(n))?
+                .ok_or(Error::IntegrityFailed)?;
+        if binding != owner.candidate {
+            return Err(Error::IntegrityFailed);
+        }
+        let cache = self
+            .namespace_current
+            .lock()
+            .map_err(|_| Error::LockPoisoned)?;
+        if cache.stamp != Some(before) || cache.entries.get(&selected) != Some(&binding) {
+            return Err(Error::RequestClaimArchiveUnavailable);
+        }
+        drop(cache);
+        budget.charge(0)?;
+        tx.commit()?;
+        if stamp(&c)? != before {
+            return Err(Error::IntegrityFailed);
+        }
+        self.validate_dispatch_guard(gate)?;
+        Ok(projection)
+    }
     /// Notification belongs only to the complete Store-owned native transaction.
     /// It cannot seed a proof, interpret a public row as current, or recover an
     /// interrupted proof. Failure invalidates the cache; the commit stays real.
@@ -631,6 +749,17 @@ impl Store {
             }
             let mut b = Budget::new();
             let previous = cache.cut.as_ref().ok_or(Error::IntegrityFailed)?;
+            for selected in cache.entries.keys() {
+                for command in commands {
+                    namespace::authenticate_related_original(
+                        c,
+                        &self.key,
+                        selected,
+                        command,
+                        &mut |n| b.charge(n),
+                    )?;
+                }
+            }
             let appended =
                 namespace::append_batch(c, &self.key, previous, commands, &mut |n| b.charge(n))?;
             for write in appended.writes {

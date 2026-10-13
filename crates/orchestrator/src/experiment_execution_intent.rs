@@ -490,7 +490,7 @@ impl ExecutionIntentState {
         fault(1)?;
         owner
             .store
-            .commit_with_updates_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 &gate,
                 &key(id),
                 record.revision - 1,
@@ -499,6 +499,7 @@ impl ExecutionIntentState {
                 &[event(&record)?],
                 &updates,
                 &guards,
+                &record_inventory(&record),
             )
             .map_err(storage)?;
         fault(2)?;
@@ -554,7 +555,7 @@ fn authenticate_sources(
         return Err(invalid_intent());
     }
     let evidence = store
-        .load_command_evidence(&configuration::configuration_key(id), &source.command_id)
+        .read_native_experiment_configuration_original(id, source.revision)
         .map_err(storage)?
         .ok_or_else(invalid_intent)?;
     let original: ExperimentConfigurationRecord =
@@ -608,6 +609,15 @@ pub(super) fn read_history(
         if index.is_some() || !commands.is_empty() || !events.is_empty() {
             return Err(invalid_intent());
         }
+        for revision in 1..=MAX_REVISION {
+            if store
+                .read_native_experiment_execution_intent_original(id, revision)
+                .map_err(storage)?
+                .is_some()
+            {
+                return Err(invalid_intent());
+            }
+        }
         return Ok(None);
     };
     let record: ExperimentExecutionIntentRecord =
@@ -631,7 +641,7 @@ pub(super) fn read_history(
     let mut sequence = record.binding.context.configuration_source.event_sequence;
     for revision in 1..=record.revision {
         let evidence = store
-            .load_command_evidence(&key(id), &command(id, revision))
+            .read_native_experiment_execution_intent_original(id, revision)
             .map_err(storage)?
             .ok_or_else(invalid_intent)?;
         let item: ExperimentExecutionIntentRecord =
@@ -662,10 +672,54 @@ pub(super) fn read_history(
             event_sequence: sequence,
         });
     }
+    for revision in record.revision + 1..=MAX_REVISION {
+        if store
+            .read_native_experiment_execution_intent_original(id, revision)
+            .map_err(storage)?
+            .is_some()
+        {
+            return Err(invalid_intent());
+        }
+    }
     if previous.as_ref() != Some(&record) {
         return Err(invalid_intent());
     }
     Ok(history)
+}
+// Application-owned logical provenance only. The immutable index retains
+// requested UUIDs/digest and does not itself contain workspace/volume resources.
+fn record_inventory(record: &ExperimentExecutionIntentRecord) -> CommitInventory {
+    let identity = &record.binding.context.identity;
+    let id = identity.experiment_id;
+    let mut inventory = super::super::identity_inventory(identity);
+    for attribution in [&mut inventory.primary, &mut inventory.command]
+        .into_iter()
+        .chain(inventory.events.iter_mut())
+    {
+        for identity in [super::super::key(id), configuration::configuration_key(id)] {
+            attribution.resources.push(InventoryResource {
+                kind: InventoryResourceKind::ManagedResource,
+                identity,
+                bytes: None,
+            });
+        }
+        attribution
+            .resources
+            .sort_by(|a, b| a.identity.cmp(&b.identity));
+    }
+    if record.revision == 1 {
+        inventory.companions.insert(
+            index_key(id),
+            InventoryAttribution {
+                ownership: InventoryOwnership {
+                    application: true,
+                    projects: vec![],
+                },
+                resources: vec![],
+            },
+        );
+    }
+    inventory
 }
 fn validate_record(
     record: &ExperimentExecutionIntentRecord,

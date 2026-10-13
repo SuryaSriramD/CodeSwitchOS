@@ -301,3 +301,33 @@ pub(crate) fn choose_skill_destination(
 ) -> Result<Option<std::path::PathBuf>, String> {
     Err("Native save is unavailable on this platform.".into())
 }
+
+/// The fixed support worker retains its native handle before this one chooser.
+#[cfg(target_os = "macos")]
+pub(crate) fn choose_support_destination(
+    app: tauri::AppHandle,
+    report_id: uuid::Uuid,
+) -> Result<Option<std::path::PathBuf>, String> {
+    if report_id.is_nil() {
+        return Err("Original support report is unavailable.".into());
+    }
+    let (sender, receiver) = std::sync::mpsc::sync_channel(1);
+    app.run_on_main_thread(move || {
+        let _ = sender.send(choose_destination(
+            "Save support report",
+            &format!("codeswitch-support-{report_id}.json"),
+        ));
+    })
+    .map_err(|_| "The original support dialog could not be opened.")?;
+    drop(app);
+    receiver
+        .recv()
+        .unwrap_or_else(|_| Err("The original support dialog was interrupted.".into()))
+}
+#[cfg(not(target_os = "macos"))]
+pub(crate) fn choose_support_destination(
+    _app: tauri::AppHandle,
+    _report_id: uuid::Uuid,
+) -> Result<Option<std::path::PathBuf>, String> {
+    Err("Native support saving currently requires macOS.".into())
+}

@@ -1,0 +1,59 @@
+{
+  "name": "storage-recovery",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture",
+    "namespace_initialization::current::tests::",
+    "namespace_initialization::memory::tests::",
+    "canonical_chat_evidence::tests::",
+    "execution_receipts::tests::",
+    "execution_receipts::tool_approval::tests::",
+    "execution_receipts::lifecycle::tests::"
+  ],
+  "startedAt": "2026-10-13T15:10:18.940Z",
+  "finishedAt": "2026-10-13T15:11:34.041Z",
+  "durationMs": 75101,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "6573dcbdfbbab83a497d93d352e4d9b0c7fc47771b6379a1653f32f26e4c2b2d",
+  "filterCoverage": [
+    {
+      "filter": "namespace_initialization::current::tests::",
+      "selected": 7
+    },
+    {
+      "filter": "namespace_initialization::memory::tests::",
+      "selected": 11
+    },
+    {
+      "filter": "canonical_chat_evidence::tests::",
+      "selected": 6
+    },
+    {
+      "filter": "execution_receipts::tests::",
+      "selected": 45
+    },
+    {
+      "filter": "execution_receipts::tool_approval::tests::",
+      "selected": 4
+    },
+    {
+      "filter": "execution_receipts::lifecycle::tests::",
+      "selected": 4
+    }
+  ],
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

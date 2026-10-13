@@ -7,9 +7,17 @@ use crate::{
     plans::{self, ApprovedAssignment, PlanRegistry, TeamPlanSnapshot, TeamPlanStatus},
     worker_artifact::{authenticated_check_input, ArtifactCheckInput, WorkerArtifactRecord},
 };
-use codeswitch_storage::CommandEvidence;
-#[cfg(test)]
-use codeswitch_storage::DispatchGuard;
+use codeswitch_storage::{
+    CommandEvidence, DispatchGuard, NativeNamespaceCensus, NativeNamespaceCurrent,
+    NativeNamespaceSelection,
+};
+use std::{
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc,
+    },
+    time::{Duration, Instant},
+};
 
 pub const MAX_REQUESTS_PER_PROJECT: usize = 64;
 const MAX_INTENT_BYTES: usize = 32_768;
@@ -147,6 +155,8 @@ pub struct ArtifactCheckView {
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct SavedIntent {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    inventory_version: Option<u32>,
     record: ArtifactCheckRecord,
     request_digest: String,
 }
@@ -173,23 +183,40 @@ impl ArtifactCheckRequests<'_> {
         session: &CoreSession,
         request: &ArtifactCheckRequest,
     ) -> Result<ArtifactCheckReceipt> {
+        let gate = self.coordinator.store.dispatch_guard().map_err(persist)?;
+        let stop = AtomicBool::new(false);
+        self.request_user_in(
+            &gate,
+            session,
+            request,
+            None,
+            &stop,
+            Instant::now() + Duration::from_secs(120),
+        )
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn request_user_in(
+        &self,
+        gate: &DispatchGuard<'_>,
+        session: &CoreSession,
+        request: &ArtifactCheckRequest,
+        first: Option<&mut NativeNamespaceCensus>,
+        stop: &AtomicBool,
+        deadline: Instant,
+    ) -> Result<ArtifactCheckReceipt> {
         validate_request(request)?;
         let store = &self.coordinator.store;
-        let gate = store.dispatch_guard().map_err(persist)?;
         let project = request.selection.expected_project_id;
         registered(self.coordinator, session, project)?;
-        let mut index = read_index(store, project)?;
-        let request_digest = digest(request)?;
-        if let Some((saved, source)) = read_intent(store, request.command_id)? {
-            if saved.request_digest != request_digest
-                || !index.requests.contains(&request.command_id)
-            {
-                return Err(integrity());
-            }
-            // Historical acknowledgment only: no renewed eligibility and no
-            // second intent even if current approval or selection has changed.
-            return Ok(receipt(saved, source, true));
+        if let Some(receipt) = original_receipt(store, request)? {
+            return Ok(receipt);
         }
+        let index = if first.is_some() {
+            RequestIndex::default()
+        } else {
+            read_current_index(store, project)?
+        };
+        let request_digest = digest(request)?;
         if index.requests.len() == MAX_REQUESTS_PER_PROJECT {
             return Err(capacity());
         }
@@ -230,42 +257,29 @@ impl ArtifactCheckRequests<'_> {
             execution_available: false,
         };
         let saved = SavedIntent {
+            inventory_version: Some(1),
             record,
             request_digest,
         };
         validate_saved(&saved)?;
-        let prior_revision = index.revision;
-        index.revision += 1;
-        index.requests.push(request.command_id);
         let value = json(&saved)?;
-        let events = [
-            NewEvent::new(
-                request_domain(request.command_id),
-                "artifactCheckRequested",
-                value.clone(),
-            ),
-            NewEvent::new(
-                index_domain(project),
-                "artifactCheckIndexChanged",
-                json(&index)?,
-            ),
-        ];
+        let mut guards = current.guards;
+        guards
+            .push(crate::project_lifecycle::active_project_fence(store, project)?.projection_guard);
+        let guards = crate::worker_repository_input::unique_guards(guards)?;
         #[cfg(test)]
-        hooks::before_commit(store, &gate, &current.guards)?;
+        hooks::before_commit(store, gate, &guards)?;
         store
-            .commit_with_updates_with_dispatch(
-                &gate,
-                &request_key(request.command_id),
-                0,
-                &intent_command(project, request.command_id),
+            .publish_native_artifact_check_with_dispatch(
+                gate,
+                project,
+                request.command_id,
                 &value,
-                &events,
-                &[ProjectionUpdate {
-                    key: index_key(project),
-                    expected_revision: prior_revision,
-                    value: json(&index)?,
-                }],
-                &current.guards,
+                index.revision,
+                &guards,
+                first,
+                stop,
+                deadline,
             )
             .map_err(persist)?;
         #[cfg(test)]
@@ -287,11 +301,12 @@ impl ArtifactCheckRequests<'_> {
         let store = &self.coordinator.store;
         let _gate = store.dispatch_guard().map_err(persist)?;
         registered(self.coordinator, session, project_id)?;
-        let index = read_index(store, project_id)?;
-        let saved = read_intent(store, command_id)?;
+        let saved = read_intent_for(store, project_id, command_id)?;
         if let Some((saved, source)) = saved {
             if saved.record.request.selection.expected_project_id != project_id
-                || !index.requests.contains(&command_id)
+                || !read_index(store, project_id)?
+                    .requests
+                    .contains(&command_id)
             {
                 return Err(integrity());
             }
@@ -343,7 +358,7 @@ impl ArtifactCheckRequests<'_> {
         let (saved, source) = read_intent(store, request_id)?.ok_or_else(integrity)?;
         let project = saved.record.request.selection.expected_project_id;
         registered(self.coordinator, session, project)?;
-        let index = read_index(store, project)?;
+        let index = read_current_index(store, project)?;
         if !index.requests.contains(&request_id)
             || saved.record.requested_by.core_instance != session.instance()
             || saved.record.requested_by.core_generation != session.generation()
@@ -517,10 +532,6 @@ pub(crate) fn authenticated_preparation_source(
     request_id: Uuid,
 ) -> Result<(ArtifactCheckRecord, CheckSource)> {
     let (saved, source) = read_intent(store, request_id)?.ok_or_else(integrity)?;
-    let index = read_index(store, saved.record.request.selection.expected_project_id)?;
-    if !index.requests.contains(&request_id) {
-        return Err(integrity());
-    }
     Ok((saved.record, source))
 }
 
@@ -586,6 +597,7 @@ fn validate_saved(s: &SavedIntent) -> Result<()> {
     let r = &s.record;
     let input = &r.request;
     if json_bytes(s)? > MAX_INTENT_BYTES
+        || s.inventory_version.is_some_and(|version| version != 1)
         || r.revision != 1
         || r.request_id != input.command_id
         || r.execution_available
@@ -660,33 +672,73 @@ fn projection(store: &Store, key: &str) -> Result<Option<codeswitch_storage::Pro
     store.load_projection(key).map_err(persist)
 }
 
+fn original_receipt(
+    store: &Store,
+    request: &ArtifactCheckRequest,
+) -> Result<Option<ArtifactCheckReceipt>> {
+    let Some((saved, source)) = read_intent_for(
+        store,
+        request.selection.expected_project_id,
+        request.command_id,
+    )?
+    else {
+        return Ok(None);
+    };
+    if saved.request_digest != digest(request)?
+        || json(&saved.record.request)? != json(request)?
+        || !read_index(store, request.selection.expected_project_id)?
+            .requests
+            .contains(&request.command_id)
+    {
+        return Err(integrity());
+    }
+    Ok(Some(receipt(saved, source, true)))
+}
 fn read_intent(store: &Store, id: Uuid) -> Result<Option<(SavedIntent, CheckSource)>> {
     if id.is_nil() {
         return Err(integrity());
     }
-    let p = projection(store, &request_key(id))?;
-    let events = store.replay(&request_domain(id), 0, 2).map_err(persist)?;
-    let Some(p) = p else {
-        if !events.is_empty() {
-            return Err(integrity());
-        }
-        return Ok(None);
+    // A public locator chooses only the exact historical project. Absence here
+    // is never used by the fresh writer; that path knows project+original and
+    // probes its exact protected witnesses independently.
+    let Some(p) = projection(store, &request_key(id))? else {
+        return Err(integrity());
     };
     if json_bytes(&p.value)? > MAX_INTENT_BYTES {
         return Err(integrity());
     }
-    let saved: SavedIntent = serde_json::from_value(p.value.clone()).map_err(|_| integrity())?;
+    let saved: SavedIntent = serde_json::from_value(p.value).map_err(|_| integrity())?;
     validate_saved(&saved)?;
-    if p.revision != 1 || saved.record.request_id != id || events.len() != 1 {
-        return Err(integrity());
-    }
-    let project = saved.record.request.selection.expected_project_id;
+    read_intent_for(
+        store,
+        saved.record.request.selection.expected_project_id,
+        id,
+    )
+}
+fn read_intent_for(
+    store: &Store,
+    project: Uuid,
+    id: Uuid,
+) -> Result<Option<(SavedIntent, CheckSource)>> {
     let evidence = store
-        .load_command_evidence(&request_key(id), &intent_command(project, id))
-        .map_err(persist)?
-        .ok_or_else(integrity)?;
+        .read_native_artifact_check_original(project, id)
+        .map_err(persist)?;
+    let Some(evidence) = evidence else {
+        if projection(store, &request_key(id))?.is_some() {
+            return Err(integrity());
+        }
+        return Ok(None);
+    };
+    let p = projection(store, &request_key(id))?.ok_or_else(integrity)?;
+    let saved: SavedIntent =
+        serde_json::from_value(evidence.projection.clone()).map_err(|_| integrity())?;
+    validate_saved(&saved)?;
     validate_evidence(&saved, &evidence)?;
-    if evidence.projection != p.value || events[0] != evidence.events[0] {
+    if p.revision != 1
+        || p.value != evidence.projection
+        || saved.record.request_id != id
+        || saved.record.request.selection.expected_project_id != project
+    {
         return Err(integrity());
     }
     let event = &evidence.events[0];
@@ -717,57 +769,23 @@ fn validate_evidence(saved: &SavedIntent, e: &CommandEvidence) -> Result<()> {
     Ok(())
 }
 fn read_index(store: &Store, project: Uuid) -> Result<RequestIndex> {
-    let projection = projection(store, &index_key(project))?;
-    let commands = store
-        .command_ids_with_prefix(&intent_prefix(project), MAX_REQUESTS_PER_PROJECT + 1)
+    let authenticated = store
+        .read_native_artifact_check_index(project)
         .map_err(persist)?;
-    let events = store
-        .replay(&index_domain(project), 0, MAX_REQUESTS_PER_PROJECT + 1)
-        .map_err(persist)?;
-    let Some(p) = projection else {
-        if !commands.is_empty() || !events.is_empty() {
-            return Err(integrity());
-        }
-        return Ok(RequestIndex::default());
-    };
-    if json_bytes(&p.value)? > 8192 {
+    let observed = projection(store, &index_key(project))?.ok_or_else(integrity)?;
+    if observed.revision != authenticated.revision || observed.value != authenticated.value {
         return Err(integrity());
     }
-    let index: RequestIndex = serde_json::from_value(p.value.clone()).map_err(|_| integrity())?;
-    if index.requests.is_empty()
-        || index.requests.len() > MAX_REQUESTS_PER_PROJECT
-        || index.revision != index.requests.len() as u64
-        || p.revision != index.revision
-        || events.len() != index.requests.len()
-        || index.requests.iter().any(Uuid::is_nil)
-        || index.requests.iter().collect::<BTreeSet<_>>().len() != index.requests.len()
-    {
+    serde_json::from_value(authenticated.value).map_err(|_| integrity())
+}
+fn read_current_index(store: &Store, project: Uuid) -> Result<RequestIndex> {
+    let current = store
+        .read_native_namespace_current(NativeNamespaceSelection::ArtifactCheckRequests { project })
+        .map_err(persist)?
+        .ok_or_else(integrity)?;
+    let index = read_index(store, project)?;
+    if current.revision != index.revision || current.value != json(&index)? {
         return Err(integrity());
-    }
-    let expected_commands = index
-        .requests
-        .iter()
-        .map(|id| intent_command(project, *id))
-        .collect::<BTreeSet<_>>();
-    if commands.into_iter().collect::<BTreeSet<_>>() != expected_commands {
-        return Err(integrity());
-    }
-    for (i, id) in index.requests.iter().enumerate() {
-        let (saved, _) = read_intent(store, *id)?.ok_or_else(integrity)?;
-        if saved.record.request.selection.expected_project_id != project {
-            return Err(integrity());
-        }
-        let e = store
-            .load_command_evidence(&request_key(*id), &intent_command(project, *id))
-            .map_err(persist)?
-            .ok_or_else(integrity)?;
-        let expected = RequestIndex {
-            revision: (i + 1) as u64,
-            requests: index.requests[..=i].to_vec(),
-        };
-        if e.events[1] != events[i] || e.events[1].payload != json(&expected)? {
-            return Err(integrity());
-        }
     }
     Ok(index)
 }
@@ -820,6 +838,10 @@ fn integrity() -> Error {
 fn capacity() -> Error {
     Error::InvalidState("Project artifact check request limit reached".into())
 }
+
+#[path = "artifact_check_request_preparation.rs"]
+mod preparation;
+pub use preparation::{ArtifactCheckRequestProgress, PreparedArtifactCheckRequest};
 
 #[cfg(test)]
 pub(crate) mod hooks {
