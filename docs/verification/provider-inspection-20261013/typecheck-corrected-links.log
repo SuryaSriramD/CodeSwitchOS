@@ -1,0 +1,7 @@
+src/ProviderCurrentRefresh.test.tsx(11,52): error TS2540: Cannot assign to 'transport' because it is a read-only property.
+src/ProviderCurrentRefresh.test.tsx(39,3): error TS2322: Type 'Mock<() => Promise<unknown>>' is not assignable to type '(requestId: string) => Promise<ProviderCurrentInspectionView>'.
+  Type 'Promise<unknown>' is not assignable to type 'Promise<ProviderCurrentInspectionView>'.
+    Type 'unknown' is not assignable to type 'ProviderCurrentInspectionView'.
+src/ProviderCurrentRefresh.test.tsx(58,3): error TS2322: Type 'Mock<() => Promise<unknown>>' is not assignable to type '(requestId: string) => Promise<ProviderCurrentInspectionView>'.
+  Type 'Promise<unknown>' is not assignable to type 'Promise<ProviderCurrentInspectionView>'.
+    Type 'unknown' is not assignable to type 'ProviderCurrentInspectionView'.

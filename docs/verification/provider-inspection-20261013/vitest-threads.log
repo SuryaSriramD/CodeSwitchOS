@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /private/tmp/codeswitch-provider-inspection-ui-20261013/apps/desktop
+
+
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Start at  15:46:45
+   Duration  57.98s (transform 597ms, setup 11.72s, import 1.54s, tests 1.18s, environment 41.88s)
+

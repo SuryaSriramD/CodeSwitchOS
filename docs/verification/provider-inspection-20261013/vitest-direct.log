@@ -1,0 +1,41 @@
+
+ RUN  v4.1.11 /private/tmp/codeswitch-provider-inspection-ui-20261013/apps/desktop
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 2 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: [vitest-pool]: Failed to start forks worker for test files /private/tmp/codeswitch-provider-inspection-ui-20261013/apps/desktop/src/Connections.test.tsx.
+ ❯ ../../../../../Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3532:94
+ ❯ runNextTicks node:internal/process/task_queues:65:5
+ ❯ listOnTimeout node:internal/timers:567:9
+ ❯ processTimers node:internal/timers:541:7
+ ❯ Pool.schedule ../../../../../Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3532:5
+
+Caused by: Error: [vitest-pool-runner]: Timeout waiting for worker to respond
+ ❯ Timeout.<anonymous> ../../../../../Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3108:58
+ ❯ listOnTimeout node:internal/timers:605:17
+ ❯ processTimers node:internal/timers:541:7
+
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: [vitest-pool]: Failed to start forks worker for test files /private/tmp/codeswitch-provider-inspection-ui-20261013/apps/desktop/src/ProviderCurrentRefresh.test.tsx.
+ ❯ ../../../../../Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3532:94
+ ❯ Pool.schedule ../../../../../Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3532:5
+
+Caused by: Error: [vitest-pool-runner]: Timeout waiting for worker to respond
+ ❯ Timeout.<anonymous> ../../../../../Volumes/HD-B1/HD-Projects/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:3108:58
+ ❯ listOnTimeout node:internal/timers:605:17
+ ❯ processTimers node:internal/timers:541:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  no tests
+      Tests  no tests
+     Errors  2 errors
+   Start at  15:39:59
+   Duration  60.01s (transform 0ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+

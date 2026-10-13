@@ -1,0 +1,1294 @@
+--- a/apps/desktop/src/Connections.tsx
++++ b/apps/desktop/src/Connections.tsx
+@@ -1,3 +1,4 @@
++import { ProviderCurrentRefresh } from "./ProviderCurrentRefresh";
+ import { GithubPublicationCredential } from "./GithubPublicationCredential";
+ import { ExternalHistory } from "./ExternalHistory";
+ import { ExternalCredentialSetup } from "./ExternalCredentialSetup";
+@@ -234,6 +235,7 @@
+           <a className="button secondary" href="#runtime-diagnostics"><ArrowDown size={14} aria-hidden />Runtime diagnostics</a>
+         </div>
+       </header>
++      {!browser && <ProviderCurrentRefresh api={api} onReady={refreshRegistry} />}
+       {(failure || error) && (
+         <div className="error-banner" role="alert">
+           <TriangleAlert size={18} />
+--- /dev/null
++++ b/apps/desktop/src/ProviderCurrentRefresh.test.tsx
+@@ -0,0 +1,113 @@
++import { render, screen, waitFor } from "@testing-library/react";
++import userEvent from "@testing-library/user-event";
++import { expect, it, vi } from "vitest";
++import type { CoordinatorApi, ProviderCurrentApi, ProviderCurrentInspectionView } from "@codeswitchos/shared";
++import { createDemoApi } from "./demo";
++import { ProviderCurrentRefresh } from "./ProviderCurrentRefresh";
++import { ProviderInspectionOwner } from "./provider-current-owner";
++const pending = (requestId: string): ProviderCurrentInspectionView => ({ requestId, returned: false, joined: false, stopped: false, revision: null, error: null, publication: null });
++const joined = (requestId: string): ProviderCurrentInspectionView => ({ ...pending(requestId), returned: true, joined: true, revision: 7, publication: "native-publication" });
++function fixture() {
++  const api: ProviderCurrentApi = { submit: vi.fn(async id => pending(id)), status: vi.fn(async id => joined(id)), list: vi.fn(async () => []), stop: vi.fn(async () => {}), acknowledge: vi.fn(async () => {}) };
++  const coordinator: CoordinatorApi = { ...createDemoApi(), transport: "native", providerCurrent: api };
++  return { api, coordinator, ready: vi.fn(async () => {}) };
++}
++it("runs only explicit metadata inspection and refreshes current bindings after the real join reply", async () => {
++  const { api, coordinator, ready } = fixture(); const user = userEvent.setup();
++  render(<ProviderCurrentRefresh api={coordinator} onReady={ready} />);
++  await waitFor(() => expect(api.list).toHaveBeenCalledOnce()); expect(api.submit).not.toHaveBeenCalled();
++  await user.click(screen.getByRole("button", { name: "Inspect current provider state" }));
++  await waitFor(() => expect(ready).toHaveBeenCalledOnce());
++  const id = vi.mocked(api.submit).mock.calls[0][0];
++  expect(api.status).toHaveBeenCalledWith(id);
++  await user.click(screen.getByRole("button", { name: "Dismiss completed inspection" }));
++  expect(api.acknowledge).toHaveBeenCalledWith(id, "native-publication"); expect(api.submit).toHaveBeenCalledOnce();
++});
++it("keeps the original UUID after a lost submit reply and supports independent Stop", async () => {
++  const { api, coordinator, ready } = fixture(); const user = userEvent.setup();
++  api.submit = vi.fn(async () => { throw new Error("lost reply"); });
++  api.status = vi.fn(async id => pending(id));
++  render(<ProviderCurrentRefresh api={coordinator} onReady={ready} />);
++  await user.click(screen.getByRole("button", { name: "Inspect current provider state" }));
++  const id = vi.mocked(api.submit).mock.calls[0][0];
++  await user.click(screen.getByRole("button", { name: "Stop metadata inspection" }));
++  expect(api.stop).toHaveBeenCalledWith(id);
++  await waitFor(() => expect(api.status).toHaveBeenCalledWith(id));
++  expect(api.submit).toHaveBeenCalledOnce(); expect(ready).not.toHaveBeenCalled();
++});
++it("retains original recovery ports through replacement and capability removal while submit never resolves", async () => {
++  const first = fixture(); const second = fixture(); const user = userEvent.setup();
++  first.api.submit = vi.fn(() => new Promise<ProviderCurrentInspectionView>(() => {}));
++  first.api.status = vi.fn(async id => pending(id));
++  const rendered = render(<ProviderCurrentRefresh api={first.coordinator} onReady={first.ready} />);
++  await user.click(screen.getByRole("button", { name: "Inspect current provider state" }));
++  const id = vi.mocked(first.api.submit).mock.calls[0][0];
++  await waitFor(() => expect(first.api.status).toHaveBeenCalledWith(id));
++  rendered.rerender(<ProviderCurrentRefresh api={second.coordinator} onReady={second.ready} />);
++  await user.click(screen.getByRole("button", { name: "Stop metadata inspection" }));
++  expect(first.api.stop).toHaveBeenCalledWith(id); expect(second.api.stop).not.toHaveBeenCalled();
++  second.coordinator.providerCurrent = undefined;
++  rendered.rerender(<ProviderCurrentRefresh api={second.coordinator} onReady={second.ready} />);
++  rendered.unmount();
++  render(<ProviderCurrentRefresh api={second.coordinator} onReady={second.ready} />);
++  await user.click(screen.getByRole("button", { name: "Stop metadata inspection" }));
++  expect(first.api.stop).toHaveBeenCalledTimes(2); expect(second.api.submit).not.toHaveBeenCalled();
++  expect(first.ready).not.toHaveBeenCalled(); expect(second.ready).not.toHaveBeenCalled();
++});
++it("independent status completes an original even if its submit promise never resolves", async () => {
++  const { api, coordinator, ready } = fixture(); const user = userEvent.setup();
++  api.submit = vi.fn(() => new Promise<ProviderCurrentInspectionView>(() => {}));
++  render(<ProviderCurrentRefresh api={coordinator} onReady={ready} />);
++  await user.click(screen.getByRole("button", { name: "Inspect current provider state" }));
++  await waitFor(() => expect(ready).toHaveBeenCalledOnce());
++  const id = vi.mocked(api.submit).mock.calls[0][0];
++  await user.click(screen.getByRole("button", { name: "Dismiss completed inspection" }));
++  expect(api.acknowledge).toHaveBeenCalledWith(id, "native-publication"); expect(api.submit).toHaveBeenCalledOnce();
++});
++it("rejects crossed original replies without accepting current readiness", async () => {
++  const { api, coordinator, ready } = fixture(); const user = userEvent.setup();
++  api.submit = vi.fn(async () => joined("another-original")); api.status = vi.fn(async () => joined("another-original"));
++  render(<ProviderCurrentRefresh api={coordinator} onReady={ready} />);
++  await user.click(screen.getByRole("button", { name: "Inspect current provider state" }));
++  await screen.findByText("Native inspection reply does not match its original request."); expect(ready).not.toHaveBeenCalled();
++});
++it("retains a completed original across lost acknowledgment and never reruns it", async () => {
++  const { api, coordinator, ready } = fixture(); const user = userEvent.setup();
++  api.list = vi.fn(async () => [joined("retained-original")]);
++  api.acknowledge = vi.fn().mockRejectedValueOnce(new Error("lost acknowledgment")).mockResolvedValue(undefined);
++  render(<ProviderCurrentRefresh api={coordinator} onReady={ready} />);
++  await user.click(await screen.findByRole("button", { name: "Inspect retained request retained-original" }));
++  await user.click(await screen.findByRole("button", { name: "Dismiss completed inspection" }));
++  await screen.findByText("lost acknowledgment");
++  await user.click(screen.getByRole("button", { name: "Dismiss completed inspection" }));
++  expect(api.acknowledge).toHaveBeenNthCalledWith(1, "retained-original", "native-publication");
++  expect(api.acknowledge).toHaveBeenNthCalledWith(2, "retained-original", "native-publication");
++  expect(api.submit).not.toHaveBeenCalled();
++});
++
++it.each(["submit", "status"] as const)("replays an early requested Stop only for the same original after %s proves admission", async proof => {
++  const { api, coordinator } = fixture();
++  let submitReply!: (value: ProviderCurrentInspectionView) => void;
++  let statusReply!: (value: ProviderCurrentInspectionView) => void;
++  api.submit = vi.fn(() => new Promise<ProviderCurrentInspectionView>(resolve => { submitReply = resolve; }));
++  api.status = vi.fn(() => new Promise<ProviderCurrentInspectionView>(resolve => { statusReply = resolve; }));
++  api.stop = vi.fn().mockRejectedValueOnce(new Error("original not yet admitted")).mockResolvedValue(undefined);
++  const owner = new ProviderInspectionOwner(coordinator);
++  owner.start(coordinator);
++  const id = owner.task!.id;
++  // start retains the UUID synchronously; submit has not reached native yet.
++  const stopped = owner.stop();
++  expect(api.submit).not.toHaveBeenCalled();
++  await stopped;
++  expect(api.stop).toHaveBeenCalledTimes(1);
++  (proof === "submit" ? submitReply : statusReply)(pending(id));
++  await waitFor(() => expect(api.stop).toHaveBeenCalledTimes(2));
++  expect(api.stop).toHaveBeenNthCalledWith(1, id);
++  expect(api.stop).toHaveBeenNthCalledWith(2, id);
++  expect(api.submit).toHaveBeenCalledOnce();
++  expect(owner.task!.view?.stopped).toBe(true);
++  submitReply(joined(id)); statusReply(joined(id));
++  await waitFor(() => expect(owner.task!.view?.joined).toBe(true));
++  expect(api.stop).toHaveBeenCalledTimes(2);
++  expect(owner.task!.view?.stopped).toBe(true);
++});
+--- /dev/null
++++ b/apps/desktop/src/ProviderCurrentRefresh.tsx
+@@ -0,0 +1,33 @@
++import { useEffect, useRef, useSyncExternalStore } from "react";
++import type { CoordinatorApi } from "@codeswitchos/shared";
++import { providerInspectionOwner, type ProviderInspectionOwner } from "./provider-current-owner";
++export function ProviderCurrentRefresh({ api, onReady }: { api: CoordinatorApi; onReady: () => Promise<void> }) {
++  const previous = useRef<ProviderInspectionOwner | undefined>(undefined);
++  const owner = providerInspectionOwner(api, previous.current); previous.current = owner;
++  useSyncExternalStore(owner.subscribe, owner.snapshot);
++  const task = owner.task, notified = useRef<object | null>(null), ready = useRef(onReady); ready.current = onReady;
++  useEffect(() => { void owner.refresh(); }, [owner]);
++  useEffect(() => {
++    if (task && task !== notified.current && task.view?.joined && task.view.revision != null && !task.view.error && !task.view.stopped && !task.stopRequested && owner.current(api)) {
++      notified.current = task; void ready.current();
++    }
++  }, [owner, api, task, task?.view]);
++  if (!api.providerCurrent && !owner.retained && owner.rows.length === 0) return null;
++  return <section className="card" aria-label="Current provider metadata inspection">
++    <h3>Refresh current provider state</h3>
++    <p>Recheck saved provider records after recovery. This does not sign in, run a provider, or upgrade stored data.</p>
++    {!owner.current(api) && owner.retained && <p role="status">The native source changed. Original status, Stop and acknowledgment remain available.</p>}
++    <button className="button secondary" disabled={!owner.canStart(api)} onClick={() => owner.start(api)}>Inspect current provider state</button>
++    <button className="button secondary" disabled={owner.refreshing || owner.retained} onClick={() => void owner.refresh()}>List retained inspections</button>
++    {task && !task.acknowledged && <>
++      <p role="status">{task.view?.joined ? task.view.error || task.view.stopped || !owner.current(api) ? "Inspection finished without current readiness." : `Current metadata revision ${task.view.revision} was inspected.` : "Inspecting the original saved records…"}</p>
++      <button className="button secondary" disabled={task.polling} onClick={() => void owner.inspect()}>Inspect original metadata status</button>
++      {!task.view?.joined && <button className="button secondary" disabled={task.stopping} onClick={() => void owner.stop()}>Stop metadata inspection</button>}
++      {task.view?.joined && task.view.publication && <button className="button secondary" disabled={task.acknowledging} onClick={() => void owner.acknowledge()}>Dismiss completed inspection</button>}
++    </>}
++    {!owner.retained && owner.rows.length > 0 && <ul>{owner.rows.map(original => <li key={original.requestId}>
++      <button className="button secondary" disabled={!owner.canRecover} onClick={() => owner.recover(original.requestId)}>Inspect retained request {original.requestId}</button>
++    </li>)}</ul>}
++    {(task?.error || owner.error) && <p role="alert">{task?.error || owner.error}</p>}
++  </section>;
++}
+--- a/apps/desktop/src/api.ts
++++ b/apps/desktop/src/api.ts
+@@ -1,3 +1,4 @@
++import { createProviderCurrentApi } from "./provider-current-api";
+ import { createGithubIssueTaskApi } from "./github-issue-task-api";
+ import { createGithubPublicationWorkflowApi } from "./github-publication-workflow-api";
+ import { createGithubPublicationConsentApi } from "./github-publication-consent-api";
+@@ -195,6 +196,7 @@
+     previewContext: (request) =>
+       invoke<ContextPackage>("preview_context", { request }),
+     providerReadiness: () => invoke<ProviderReadiness[]>("provider_readiness"),
++    providerCurrent: createProviderCurrentApi(invoke),
+     getConnections: () => invoke<ConnectionRegistry>("get_connections"),
+     getConnectionHistory: (request) => invoke<ConnectionHistoryPage>("get_connection_history", { request }),
+     inspectCodexRuntime: (request) => invoke<RuntimeInspectionRecord>("inspect_codex_runtime", { request }),
+--- /dev/null
++++ b/apps/desktop/src/provider-current-api.ts
+@@ -0,0 +1,11 @@
++import type { ProviderCurrentApi } from "@codeswitchos/shared";
++type Invoke = <T>(command: string, args?: Record<string, unknown>) => Promise<T>;
++export function createProviderCurrentApi(invoke: Invoke): ProviderCurrentApi {
++  return {
++    submit: requestId => invoke("submit_provider_connection_inspection", { requestId }),
++    status: requestId => invoke("provider_connection_inspection_status", { requestId }),
++    list: () => invoke("provider_connection_inspection_tasks"),
++    stop: requestId => invoke("stop_provider_connection_inspection", { requestId }),
++    acknowledge: (requestId, publication) => invoke("acknowledge_provider_connection_inspection", { requestId, publication }),
++  };
++}
+--- /dev/null
++++ b/apps/desktop/src/provider-current-owner.ts
+@@ -0,0 +1,127 @@
++import type { CoordinatorApi, ProviderCurrentApi, ProviderCurrentInspectionView } from "@codeswitchos/shared";
++const message = (cause: unknown) => cause instanceof Error ? cause.message : typeof cause === "string" ? cause : "Original provider inspection is unavailable.";
++const signature = (api: CoordinatorApi) => { const p = api.providerCurrent; return [api.transport, p, p?.submit, p?.status, p?.list, p?.stop, p?.acknowledge]; };
++const ports = (api: CoordinatorApi): ProviderCurrentApi => {
++  const p = api.providerCurrent; if (api.transport !== "native" || !p) throw Error("Native provider inspection is unavailable.");
++  return { submit: p.submit.bind(p), status: p.status.bind(p), list: p.list.bind(p), stop: p.stop.bind(p), acknowledge: p.acknowledge.bind(p) };
++};
++function valid(value: ProviderCurrentInspectionView, id: string) {
++  if (value.requestId !== id || (value.publication != null && !value.joined)
++    || (value.revision != null && (!value.joined || !Number.isSafeInteger(value.revision) || value.revision < 1))) throw Error("Native inspection reply does not match its original request.");
++  return structuredClone(value);
++}
++export interface ProviderInspectionTask {
++  id: string; port: ProviderCurrentApi; source: unknown[]; view: ProviderCurrentInspectionView | null;
++  error: string | null; submitting: boolean; polling: boolean; stopping: boolean; acknowledging: boolean; acknowledged: boolean; stopRequested: boolean; exists: boolean; stopConfirmed: boolean; stopReplayAttempted: boolean;
++}
++const owners = new WeakMap<CoordinatorApi, ProviderInspectionOwner>();
++/** The same UI owner remains reachable on remount and after capability changes. */
++export function providerInspectionOwner(api: CoordinatorApi, previous?: ProviderInspectionOwner) {
++  if (previous?.retained) { owners.set(api, previous); return previous; }
++  let owner = owners.get(api);
++  if (!owner || (!owner.retained && owner.api !== api)) { owner = new ProviderInspectionOwner(api); owners.set(api, owner); }
++  return owner;
++}
++export class ProviderInspectionOwner {
++  private revision = 0;
++  private listeners = new Set<() => void>();
++  private observing: ProviderInspectionTask | null = null;
++  task: ProviderInspectionTask | null = null;
++  rows: ProviderCurrentInspectionView[] = [];
++  private rowsPort: ProviderCurrentApi | null = null;
++  private rowsSource: unknown[] = [];
++  error: string | null = null;
++  refreshing = false;
++  constructor(readonly api: CoordinatorApi) {}
++  subscribe = (notify: () => void) => { this.listeners.add(notify); return () => { this.listeners.delete(notify); }; };
++  snapshot = () => this.revision;
++  private changed() { this.revision++; this.listeners.forEach(notify => notify()); }
++  get retained() { const t = this.task; return !!t && (!t.acknowledged || t.submitting || t.polling || t.stopping || t.acknowledging); }
++  current(api: CoordinatorApi) { return api === this.api && api.transport === "native" && !!api.providerCurrent && (!this.retained || this.task!.source.every((v,i) => v === signature(api)[i])); }
++  canStart(api: CoordinatorApi) { return this.current(api) && !this.retained && this.rows.length === 0; }
++  async refresh() {
++    if (this.refreshing || this.retained || this.api.transport !== "native" || !this.api.providerCurrent) return;
++    const selected = signature(this.api), port = ports(this.api); this.refreshing = true; this.changed();
++    try {
++      const rows = await port.list();
++      if (selected.some((v,i) => v !== signature(this.api)[i]) || this.retained) return;
++      if (rows.length > 4 || new Set(rows.map(r => r.requestId)).size !== rows.length) throw Error("Retained inspection page is invalid.");
++      this.rows = rows.map(row => valid(row, row.requestId)); this.rowsPort = port; this.rowsSource = selected; this.error = null;
++    } catch (cause) { this.error = message(cause); }
++    finally { this.refreshing = false; this.changed(); }
++  }
++  private create(id: string): ProviderInspectionTask {
++    return { id, port: ports(this.api), source: signature(this.api), view: null, error: null, submitting: false, polling: false, stopping: false, acknowledging: false, acknowledged: false, stopRequested: false, exists: false, stopConfirmed: false, stopReplayAttempted: false };
++  }
++  start(api: CoordinatorApi) {
++    if (!this.canStart(api)) return;
++    const task = this.create(crypto.randomUUID()); this.task = task; task.submitting = true; this.changed();
++    // Status is independent of this promise. An unresolved submit never causes
++    // a replacement request and cannot prevent original Stop/status/ACK.
++    void Promise.resolve().then(() => task.port.submit(task.id)).then(value => this.accept(task, value)).catch(cause => { if (!task.view?.joined) task.error = message(cause); }).finally(() => { task.submitting = false; this.changed(); });
++    this.observe(task);
++  }
++  get canRecover() { return !this.retained && this.rowsPort !== null; }
++  recover(id: string) {
++    if (!this.canRecover || !this.rowsPort || !this.rows.some(row => row.requestId === id)) return;
++    const task: ProviderInspectionTask = { id, port: this.rowsPort, source: [...this.rowsSource], view: null, error: null, submitting: false, polling: false, stopping: false, acknowledging: false, acknowledged: false, stopRequested: false, exists: false, stopConfirmed: false, stopReplayAttempted: false };
++    this.task = task; this.changed(); this.observe(task);
++  }
++  private accept(task: ProviderInspectionTask, value: ProviderCurrentInspectionView) {
++    if (this.task !== task || task.acknowledged) return;
++    const next = valid(value, task.id), old = task.view;
++    task.exists = true;
++    task.stopConfirmed ||= next.stopped;
++    if (old?.joined && !next.joined) return;
++    if (old?.joined && (old.revision !== next.revision || old.error !== next.error || old.publication !== next.publication)) throw Error("Original inspection result changed.");
++    task.view = { ...next, stopped: next.stopped || old?.stopped === true || task.stopRequested };
++    task.error = next.error; this.changed();
++    this.replayStop(task);
++  }
++  async inspect(task = this.task) {
++    if (!task || task.polling || task.acknowledged) return;
++    task.polling = true; this.changed();
++    try { this.accept(task, await task.port.status(task.id)); }
++    catch (cause) { if (!task.view?.joined) task.error = message(cause); }
++    finally { task.polling = false; this.changed(); }
++  }
++  private observe(task: ProviderInspectionTask) {
++    if (this.observing === task) return;
++    this.observing = task;
++    void (async () => {
++      const end = Date.now() + 10000;
++      try {
++        for (let reads = 0; reads < 40 && Date.now() < end && this.task === task && !task.view?.joined && !task.acknowledged; reads++) {
++          await this.inspect(task);
++          if (!task.view?.joined) await new Promise(resolve => setTimeout(resolve, 250));
++        }
++      } finally { if (this.observing === task) this.observing = null; this.changed(); }
++    })();
++  }
++  private replayStop(task: ProviderInspectionTask) {
++    if (this.task !== task || !task.exists || !task.stopRequested || task.stopConfirmed || task.stopReplayAttempted || task.stopping || task.acknowledged) return;
++    // A successful original reply proves that an early Stop can now address
++    // its native owner. Replay that negative request once, never submit again.
++    task.stopReplayAttempted = true;
++    void this.stopOriginal(task);
++  }
++  private async stopOriginal(task: ProviderInspectionTask) {
++    task.stopping = true; this.changed();
++    try { await task.port.stop(task.id); task.stopConfirmed = true; }
++    catch (cause) { task.error = message(cause); }
++    finally { task.stopping = false; this.changed(); this.replayStop(task); }
++  }
++  async stop() {
++    const task = this.task; if (!task || task.stopping || task.acknowledged) return;
++    task.stopRequested = true;
++    await this.stopOriginal(task);
++  }
++  async acknowledge() {
++    const task = this.task, view = task?.view;
++    if (!task || task.acknowledged || task.acknowledging || !view?.joined || !view.publication) return;
++    task.acknowledging = true; this.changed();
++    try { await task.port.acknowledge(task.id, view.publication); task.acknowledged = true; task.error = null; this.rows = this.rows.filter(row => row.requestId !== task.id); }
++    catch (cause) { task.error = message(cause); }
++    finally { task.acknowledging = false; this.changed(); }
++  }
++}
+--- a/apps/desktop/src-tauri/src/lib.rs
++++ b/apps/desktop/src-tauri/src/lib.rs
+@@ -79,6 +79,7 @@
+ mod project_history;
+ mod projects;
+ mod projects_folder;
++mod provider_connections_inspection;
+ mod provider_history;
+ #[cfg(test)]
+ mod runtime_policy_fixture;
+@@ -1415,6 +1416,11 @@
+             skills_hub::preview_skill_bundle,
+             skills_hub::directory::choose_skill_directory,
+             skills_hub::directory::preview_skill_directory,
++            provider_connections_inspection::submit_provider_connection_inspection,
++            provider_connections_inspection::provider_connection_inspection_status,
++            provider_connections_inspection::provider_connection_inspection_tasks,
++            provider_connections_inspection::stop_provider_connection_inspection,
++            provider_connections_inspection::acknowledge_provider_connection_inspection,
+             learning_memory::submit_learning_memory_metadata,
+             learning_memory::learning_memory_metadata_status,
+             learning_memory::learning_memory_metadata_tasks,
+@@ -1610,6 +1616,7 @@
+                 app.state::<Arc<direct_chat::ClaudeLoginBroker>>().shutdown();
+                 app.state::<Arc<direct_chat::CodexLoginBroker>>().shutdown();
+                 learning_evaluation::stop_all_learning_checks();
++                native_activity::provider_connections::stop_all(&app.state::<DesktopState>().native_activity);
+                 native_activity::learning_memory::stop_all(&app.state::<DesktopState>().native_activity);
+                 native_activity::learning_review::stop_all(&app.state::<DesktopState>().native_activity);
+                 peer_integration::stop_all_checks();
+--- a/apps/desktop/src-tauri/src/native_activity.rs
++++ b/apps/desktop/src-tauri/src/native_activity.rs
+@@ -85,12 +85,16 @@
+ #[path = "native_activity_github_issue_task.rs"]
+ pub(crate) mod github_issue_task;
+ 
++#[path = "native_activity_provider_connections.rs"]
++pub(crate) mod provider_connections;
++
+ const LIMIT: usize = 4096;
+ const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
+ type Result<T> = std::result::Result<T, String>;
+ 
+ #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+ pub(crate) enum Family {
++    ProviderConnections,
+     LearningReview,
+     GithubIssueTask,
+     ExternalPublication,
+@@ -153,6 +157,7 @@
+ }
+ 
+ struct Inner {
++    provider_connection_tasks: BTreeMap<Uuid, Arc<provider_connections::Task>>,
+     learning_review_tasks: BTreeMap<Uuid, Arc<learning_review::Task>>,
+     github_issue_tasks: BTreeMap<Uuid, Arc<github_issue_task::Task>>,
+     external_publication_tasks: BTreeMap<Uuid, Arc<external_publication::Task>>,
+@@ -196,6 +201,7 @@
+ /// Created once by native app setup, before startup and independent auth brokers.
+ /// This is not a global path map and has no serialized or restart constructor.
+ pub(crate) struct NativeActivity {
++    provider_connection_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+     learning_review_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+     github_issue_controls: Mutex<BTreeMap<Uuid, codeswitch_workspace::VolumeCancellation>>,
+     external_publication_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+@@ -250,6 +256,7 @@
+ impl NativeActivity {
+     pub(crate) fn new() -> Arc<Self> {
+         Arc::new(Self {
++            provider_connection_controls: Mutex::new(BTreeMap::new()),
+             learning_review_controls: Mutex::new(BTreeMap::new()),
+             github_issue_controls: Mutex::new(BTreeMap::new()),
+             external_publication_controls: Mutex::new(BTreeMap::new()),
+@@ -262,6 +269,7 @@
+             external_credential_controls: Mutex::new(BTreeMap::new()),
+             github_publication_credential_controls: Mutex::new(BTreeMap::new()),
+             inner: Mutex::new(Inner {
++                provider_connection_tasks: BTreeMap::new(),
+                 learning_review_tasks: BTreeMap::new(),
+                 github_issue_tasks: BTreeMap::new(),
+                 external_publication_tasks: BTreeMap::new(),
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/native_activity_provider_connections.rs
+@@ -0,0 +1,357 @@
++//! Retained read-only inspection of current provider metadata. This owner never
++//! activates a store, probes a CLI, writes a registry, or supplies a grant.
++use super::{consent_join, resources::Resources, *};
++use crate::DesktopRuntime;
++use serde::Serialize;
++use std::sync::{
++    atomic::{AtomicBool, Ordering},
++    mpsc, Weak,
++};
++use std::time::{Duration, Instant};
++const ACTIVE: usize = 4;
++#[derive(Clone, Debug, Serialize)]
++#[serde(rename_all = "camelCase")]
++pub(crate) struct View {
++    pub request_id: Uuid,
++    pub returned: bool,
++    pub joined: bool,
++    pub stopped: bool,
++    pub revision: Option<u64>,
++    pub error: Option<String>,
++    pub publication: Option<Uuid>,
++}
++struct Reply {
++    join: consent_join::Slot<u64>,
++    publication: Uuid,
++    offered: bool,
++}
++pub(crate) struct Task {
++    owner: Weak<NativeActivity>,
++    runtime: Weak<Mutex<DesktopRuntime>>,
++    original: Uuid,
++    generation: u64,
++    resources: Arc<Resources>,
++    stopped: Arc<AtomicBool>,
++    returned: AtomicBool,
++    reply: Mutex<Reply>,
++    #[cfg(test)]
++    cleanup: Mutex<Option<tests::TlsCleanup>>,
++}
++pub(crate) fn submit(
++    activity: &Arc<NativeActivity>,
++    runtime: &Arc<Mutex<DesktopRuntime>>,
++    original: Uuid,
++) -> Result<View> {
++    let task = admit(activity, runtime, original)?;
++    task.spawn()?;
++    task.view()
++}
++fn admit(
++    activity: &Arc<NativeActivity>,
++    runtime: &Arc<Mutex<DesktopRuntime>>,
++    original: Uuid,
++) -> Result<Arc<Task>> {
++    if original.is_nil() {
++        return Err(UNAVAILABLE.into());
++    }
++    let current = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
++    let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++    let mut controls = activity
++        .provider_connection_controls
++        .lock()
++        .map_err(|_| UNAVAILABLE)?;
++    if let Some(task) = inner.provider_connection_tasks.get(&original) {
++        if !task.runtime.ptr_eq(&Arc::downgrade(runtime)) {
++            return Err(UNAVAILABLE.into());
++        }
++        task.current(&current)?;
++        task.exact(&inner)?;
++        if !controls
++            .get(&original)
++            .is_some_and(|held| Arc::ptr_eq(held, &task.stopped))
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        return Ok(Arc::clone(task));
++    }
++    if inner
++        .entries
++        .contains_key(&(Family::ProviderConnections, original))
++        || inner
++            .resources
++            .contains_key(&(Family::ProviderConnections, original))
++        || controls.contains_key(&original)
++    {
++        return Err(UNAVAILABLE.into());
++    }
++    if inner.capture.is_some()
++        || inner.entries.len() >= LIMIT
++        || inner.provider_connection_tasks.len() >= ACTIVE
++    {
++        return Err(UNAVAILABLE.into());
++    }
++    let resources = Resources::provider_connections(&current, original)?;
++    let generation = next(&mut inner)?;
++    let task = Arc::new(Task {
++        owner: Arc::downgrade(activity),
++        runtime: Arc::downgrade(runtime),
++        original,
++        generation,
++        resources: Arc::clone(&resources),
++        stopped: Arc::new(AtomicBool::new(false)),
++        returned: AtomicBool::new(false),
++        reply: Mutex::new(Reply {
++            join: consent_join::Slot::default(),
++            publication: Uuid::new_v4(),
++            offered: false,
++        }),
++        #[cfg(test)]
++        cleanup: Mutex::new(None),
++    });
++    // Every map was checked before publication; partial originals cannot be replaced.
++    controls.insert(original, Arc::clone(&task.stopped));
++    inner.entries.insert(
++        (Family::ProviderConnections, original),
++        Entry {
++            family: Family::ProviderConnections,
++            original,
++            generation,
++            state: State::Held,
++            attempted: true,
++        },
++    );
++    inner
++        .resources
++        .insert((Family::ProviderConnections, original), resources);
++    inner
++        .provider_connection_tasks
++        .insert(original, Arc::clone(&task));
++    Ok(task)
++}
++fn task(activity: &Arc<NativeActivity>, original: Uuid) -> Result<Arc<Task>> {
++    activity
++        .inner
++        .try_lock()
++        .map_err(|_| UNAVAILABLE)?
++        .provider_connection_tasks
++        .get(&original)
++        .cloned()
++        .ok_or_else(|| UNAVAILABLE.into())
++}
++pub(crate) fn status(activity: &Arc<NativeActivity>, original: Uuid) -> Result<View> {
++    task(activity, original)?.view()
++}
++pub(crate) fn list(activity: &Arc<NativeActivity>) -> Result<Vec<View>> {
++    let tasks: Vec<_> = activity
++        .inner
++        .try_lock()
++        .map_err(|_| UNAVAILABLE)?
++        .provider_connection_tasks
++        .values()
++        .cloned()
++        .collect();
++    tasks.iter().map(|task| task.view()).collect()
++}
++pub(crate) fn stop(activity: &Arc<NativeActivity>, original: Uuid) -> Result<()> {
++    let stopped = activity
++        .provider_connection_controls
++        .lock()
++        .unwrap_or_else(|p| p.into_inner())
++        .get(&original)
++        .cloned()
++        .ok_or(UNAVAILABLE)?;
++    stopped.store(true, Ordering::Release);
++    Ok(())
++}
++pub(crate) fn stop_all(activity: &Arc<NativeActivity>) {
++    for stopped in activity
++        .provider_connection_controls
++        .lock()
++        .unwrap_or_else(|p| p.into_inner())
++        .values()
++    {
++        stopped.store(true, Ordering::Release);
++    }
++}
++pub(crate) fn acknowledge(
++    activity: &Arc<NativeActivity>,
++    original: Uuid,
++    publication: Uuid,
++) -> Result<()> {
++    if original.is_nil() || publication.is_nil() {
++        return Err(UNAVAILABLE.into());
++    }
++    let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++    let mut controls = activity
++        .provider_connection_controls
++        .try_lock()
++        .map_err(|_| UNAVAILABLE)?;
++    let Some(task) = inner.provider_connection_tasks.get(&original).cloned() else {
++        if inner
++            .entries
++            .contains_key(&(Family::ProviderConnections, original))
++            || inner
++                .resources
++                .contains_key(&(Family::ProviderConnections, original))
++            || controls.contains_key(&original)
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        return Ok(());
++    };
++    task.exact(&inner)?;
++    let reply = task.reply.try_lock().map_err(|_| UNAVAILABLE)?;
++    if !reply.join.joined
++        || reply.join.pending.is_none()
++        || !reply.offered
++        || reply.publication != publication
++    {
++        return Err(UNAVAILABLE.into());
++    }
++    next(&mut inner)?;
++    inner
++        .entries
++        .remove(&(Family::ProviderConnections, original));
++    inner
++        .resources
++        .remove(&(Family::ProviderConnections, original));
++    inner.provider_connection_tasks.remove(&original);
++    controls.remove(&original);
++    Ok(())
++}
++impl Task {
++    fn exact(&self, inner: &Inner) -> Result<()> {
++        if !inner
++            .provider_connection_tasks
++            .get(&self.original)
++            .is_some_and(|owner| std::ptr::eq(owner.as_ref(), self))
++            || !inner
++                .entries
++                .get(&(Family::ProviderConnections, self.original))
++                .is_some_and(|entry| entry.generation == self.generation && entry.attempted)
++            || !inner
++                .resources
++                .get(&(Family::ProviderConnections, self.original))
++                .is_some_and(|held| Arc::ptr_eq(held, &self.resources))
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        Ok(())
++    }
++    fn current(&self, current: &DesktopRuntime) -> Result<()> {
++        if !Arc::ptr_eq(self.resources.service(), &current.service)
++            || !Arc::ptr_eq(self.resources.session(), &current.execution_session)
++            || !Arc::ptr_eq(self.resources.blobs(), &current.blobs)
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        runtime_inspection::same_leases(
++            self.resources.application_lock(),
++            &current._application_lock,
++        )
++    }
++    fn live(&self, deadline: Instant) -> Result<()> {
++        if self.stopped.load(Ordering::Acquire) || Instant::now() >= deadline {
++            return Err(
++                "Original provider metadata inspection stopped or reached its bounded deadline."
++                    .into(),
++            );
++        }
++        Ok(())
++    }
++    fn spawn(self: &Arc<Self>) -> Result<()> {
++        let activity = self.owner.upgrade().ok_or(UNAVAILABLE)?;
++        let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++        self.exact(&inner)?;
++        let mut reply = self.reply.try_lock().map_err(|_| UNAVAILABLE)?;
++        if reply.join.attempted {
++            return Ok(());
++        }
++        reply.join.attempted = true;
++        reply.join.original = Some(self.original);
++        let (release, wait) = mpsc::sync_channel(1);
++        let owner = Arc::clone(self);
++        reply.join.handle = Some(
++            std::thread::Builder::new()
++                .name(format!("provider-current-{}", self.original))
++                .spawn(move || {
++                    wait.recv().map_err(|_| UNAVAILABLE)?;
++                    #[cfg(test)]
++                    if let Some(cleanup) = owner.cleanup.lock().map_err(|_| UNAVAILABLE)?.take() {
++                        tests::install_cleanup(cleanup);
++                    }
++                    let result = owner.perform();
++                    owner.returned.store(true, Ordering::Release);
++                    result
++                })
++                .map_err(|_| UNAVAILABLE)?,
++        );
++        // Original handle custody exists before any work is released. Status
++        // delegates real join/TLS waiting to the existing asynchronous observer.
++        release.try_send(()).map_err(|_| UNAVAILABLE)?;
++        Ok(())
++    }
++    fn perform(&self) -> Result<u64> {
++        let deadline = Instant::now() + Duration::from_secs(120);
++        self.live(deadline)?;
++        let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
++        {
++            let current = runtime.lock().map_err(|_| UNAVAILABLE)?;
++            self.current(&current)?;
++        }
++        let service = self.resources.service();
++        let session = self.resources.session();
++        let mut original = service
++            .prepare_provider_connection_inspection(session)
++            .map_err(|e| e.to_string())?
++            .ok_or(
++                "Current provider registry is unavailable; preserved history remains read-only.",
++            )?;
++        while !original.progress().complete {
++            self.live(deadline)?;
++            service
++                .advance_provider_connection_inspection(session, &mut original)
++                .map_err(|e| e.to_string())?;
++        }
++        self.live(deadline)?;
++        let current = runtime.lock().map_err(|_| UNAVAILABLE)?;
++        self.current(&current)?;
++        // This exact owner read checks original Core, selected head, activation
++        // and native pre/post Store stamps. It does not adopt a later head.
++        let result = service
++            .inspect_original_provider_connections(session, &original)
++            .map_err(|e| e.to_string())?;
++        let activity = self.owner.upgrade().ok_or(UNAVAILABLE)?;
++        let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++        self.exact(&inner)?;
++        if inner.capture.is_some() {
++            return Err(UNAVAILABLE.into());
++        }
++        self.live(deadline)?;
++        Ok(result.revision)
++    }
++    fn view(&self) -> Result<View> {
++        let mut reply = self.reply.try_lock().map_err(|_| UNAVAILABLE)?;
++        consent_join::observe(&mut reply.join)?;
++        if reply.join.joined && reply.join.pending.is_some() {
++            reply.offered = true;
++        }
++        let result = reply
++            .join
++            .joined
++            .then_some(reply.join.pending.as_ref())
++            .flatten();
++        Ok(View {
++            request_id: self.original,
++            returned: self.returned.load(Ordering::Acquire),
++            joined: reply.join.joined,
++            stopped: self.stopped.load(Ordering::Acquire),
++            revision: result.and_then(|r| r.as_ref().ok()).copied(),
++            error: result.and_then(|r| r.as_ref().err()).cloned(),
++            publication: reply.offered.then_some(reply.publication),
++        })
++    }
++}
++#[cfg(test)]
++#[path = "native_activity_provider_connections_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/native_activity_provider_connections_tests.rs
+@@ -0,0 +1,237 @@
++use super::*;
++use codeswitch_storage::{CommitInventory, InventoryAttribution, InventoryOwnership, Store};
++struct Fixture {
++    _dir: tempfile::TempDir,
++    runtime: Arc<Mutex<DesktopRuntime>>,
++    activity: Arc<NativeActivity>,
++}
++impl Fixture {
++    fn new() -> Self {
++        use std::os::unix::fs::PermissionsExt;
++        let dir = tempfile::Builder::new()
++            .permissions(std::fs::Permissions::from_mode(0o700))
++            .tempdir()
++            .unwrap();
++        let native =
++            crate::runtime_policy_fixture::provider_current_backend(dir.path(), &[214; 32]);
++        let runtime = Arc::new(Mutex::new(DesktopRuntime {
++            service: native.service,
++            execution_session: native.session,
++            blobs: native.blobs,
++            capture_busy: Arc::new(AtomicBool::new(false)),
++            capture_state: Arc::new(Mutex::new(crate::project_capture::CaptureState::default())),
++            recovery: crate::recovery::RecoveryJob::new(),
++            _inbox_owner: None,
++            application_directory: dir.path().canonicalize().unwrap(),
++            workspace_root: native.workspace_root,
++            _application_ownership: None,
++            _application_lock: native._application_lock,
++        }));
++        Self {
++            _dir: dir,
++            runtime,
++            activity: NativeActivity::new(),
++        }
++    }
++    fn counts(&self) -> (u64, u64, u64) {
++        let db = rusqlite::Connection::open(self._dir.path().join("projects.db")).unwrap();
++        db.pragma_update(None, "key", format!("x'{}'", "d6".repeat(32)))
++            .unwrap();
++        db.query_row("SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM events),(SELECT count(*) FROM projections)", [], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).unwrap()
++    }
++    fn invalidate_with_owned_write(&self) {
++        let store = Store::open(self._dir.path().join("projects.db"), &[214; 32]).unwrap();
++        let app = InventoryAttribution {
++            ownership: InventoryOwnership {
++                application: true,
++                projects: vec![],
++            },
++            resources: vec![],
++        };
++        store
++            .commit_with_inventory(
++                "provider-current-inspection-fixture",
++                0,
++                &Uuid::new_v4().to_string(),
++                &serde_json::json!({"revision":1}),
++                &[],
++                &[],
++                &[],
++                &CommitInventory {
++                    primary: app.clone(),
++                    command: app,
++                    companions: Default::default(),
++                    events: vec![],
++                },
++            )
++            .unwrap();
++        assert!(self.runtime.lock().unwrap().service.connections().is_err());
++    }
++}
++pub(super) struct TlsCleanup {
++    entered: Arc<AtomicBool>,
++    wait: mpsc::Receiver<()>,
++}
++impl Drop for TlsCleanup {
++    fn drop(&mut self) {
++        self.entered.store(true, Ordering::Release);
++        let _ = self.wait.recv();
++    }
++}
++thread_local! {static CLEANUP: std::cell::RefCell<Option<TlsCleanup>> = const {std::cell::RefCell::new(None)};}
++pub(super) fn install_cleanup(value: TlsCleanup) {
++    CLEANUP.with(|slot| *slot.borrow_mut() = Some(value));
++}
++fn completed(task: &Task) -> View {
++    let deadline = Instant::now() + Duration::from_secs(10);
++    loop {
++        if let Ok(view) = task.view() {
++            if view.joined {
++                return view;
++            }
++        }
++        assert!(
++            Instant::now() < deadline,
++            "native read-only original did not join"
++        );
++        std::thread::sleep(Duration::from_millis(1));
++    }
++}
++#[test]
++fn actual_cold_inspection_waits_for_genuine_join_and_retains_original_until_ack() {
++    let f = Fixture::new();
++    f.invalidate_with_owned_write();
++    let before = f.counts();
++    let original = Uuid::new_v4();
++    let task = admit(&f.activity, &f.runtime, original).unwrap();
++    let entered = Arc::new(AtomicBool::new(false));
++    let (release, wait) = mpsc::channel();
++    *task.cleanup.lock().unwrap() = Some(TlsCleanup {
++        entered: Arc::clone(&entered),
++        wait,
++    });
++    task.spawn().unwrap();
++    let deadline = Instant::now() + Duration::from_secs(10);
++    while !entered.load(Ordering::Acquire) {
++        assert!(Instant::now() < deadline);
++        std::thread::sleep(Duration::from_millis(1));
++    }
++    assert!(task.returned.load(Ordering::Acquire));
++    let pending = task.view().unwrap();
++    assert!(!pending.joined && pending.revision.is_none() && pending.publication.is_none());
++    assert!(f.runtime.try_lock().is_ok() && f.activity.inner.try_lock().is_ok());
++    let token = task.reply.lock().unwrap().publication;
++    assert!(acknowledge(&f.activity, original, token).is_err());
++    assert!(Arc::ptr_eq(
++        &task,
++        &admit(&f.activity, &f.runtime, original).unwrap()
++    ));
++    release.send(()).unwrap();
++    let view = completed(&task);
++    assert!(view.error.is_none(), "{:?}", view.error);
++    assert_eq!(view.revision, Some(1));
++    assert_eq!(
++        f.runtime
++            .lock()
++            .unwrap()
++            .service
++            .connections()
++            .unwrap()
++            .revision,
++        1
++    );
++    assert!(acknowledge(&f.activity, original, Uuid::new_v4()).is_err());
++    acknowledge(&f.activity, original, view.publication.unwrap()).unwrap();
++    assert!(list(&f.activity).unwrap().is_empty());
++    assert_eq!(f.counts(), before);
++}
++#[test]
++fn stop_is_independent_and_completed_negative_read_does_not_write_or_refresh() {
++    let f = Fixture::new();
++    f.invalidate_with_owned_write();
++    let before = f.counts();
++    let original = Uuid::new_v4();
++    let task = admit(&f.activity, &f.runtime, original).unwrap();
++    let runtime = f.runtime.lock().unwrap();
++    let ledger = f.activity.inner.lock().unwrap();
++    let reply = task.reply.lock().unwrap();
++    stop(&f.activity, original).unwrap();
++    assert!(task.stopped.load(Ordering::Acquire));
++    drop(reply);
++    drop(ledger);
++    drop(runtime);
++    task.spawn().unwrap();
++    let view = completed(&task);
++    assert!(view.stopped && view.error.is_some() && view.revision.is_none());
++    assert!(f.runtime.lock().unwrap().service.connections().is_err());
++    assert_eq!(f.counts(), before);
++}
++#[test]
++fn replaced_runtime_or_missing_registry_cannot_publish_current_success() {
++    for replace in [false, true] {
++        let f = Fixture::new();
++        let original = Uuid::new_v4();
++        let task = admit(&f.activity, &f.runtime, original).unwrap();
++        if replace {
++            let other = Fixture::new();
++            f.runtime.lock().unwrap().service = Arc::clone(&other.runtime.lock().unwrap().service);
++        } else {
++            let db = rusqlite::Connection::open(f._dir.path().join("projects.db")).unwrap();
++            db.pragma_update(None, "key", format!("x'{}'", "d6".repeat(32)))
++                .unwrap();
++            db.pragma_update(None, "foreign_keys", false).unwrap();
++            assert_eq!(
++                db.execute(
++                    "DELETE FROM projections WHERE projection_key='providers.connections.v1'",
++                    []
++                )
++                .unwrap(),
++                1
++            );
++        }
++        let before = f.counts();
++        task.spawn().unwrap();
++        let view = completed(&task);
++        assert!(view.error.is_some() && view.revision.is_none());
++        assert_eq!(f.counts(), before);
++    }
++}
++#[test]
++fn bounded_originals_and_partial_surviving_custody_refuse_retirement() {
++    let f = Fixture::new();
++    let tasks: Vec<_> = (0..ACTIVE)
++        .map(|_| admit(&f.activity, &f.runtime, Uuid::new_v4()).unwrap())
++        .collect();
++    assert!(admit(&f.activity, &f.runtime, Uuid::new_v4()).is_err());
++    let original = tasks[0].original;
++    f.activity
++        .inner
++        .lock()
++        .unwrap()
++        .provider_connection_tasks
++        .remove(&original);
++    let prior_entry =
++        f.activity.inner.lock().unwrap().entries[&(Family::ProviderConnections, original)].clone();
++    let prior_resource = Arc::clone(
++        &f.activity.inner.lock().unwrap().resources[&(Family::ProviderConnections, original)],
++    );
++    let prior_control =
++        Arc::clone(&f.activity.provider_connection_controls.lock().unwrap()[&original]);
++    assert!(acknowledge(&f.activity, original, Uuid::new_v4()).is_err());
++    assert!(admit(&f.activity, &f.runtime, original).is_err());
++    assert!(submit(&f.activity, &f.runtime, original).is_err());
++    let inner = f.activity.inner.lock().unwrap();
++    assert!(!inner.provider_connection_tasks.contains_key(&original));
++    assert_eq!(
++        inner.entries[&(Family::ProviderConnections, original)],
++        prior_entry
++    );
++    assert!(Arc::ptr_eq(
++        &inner.resources[&(Family::ProviderConnections, original)],
++        &prior_resource
++    ));
++    assert!(Arc::ptr_eq(
++        &f.activity.provider_connection_controls.lock().unwrap()[&original],
++        &prior_control
++    ));
++}
+--- a/apps/desktop/src-tauri/src/native_activity_resources.rs
++++ b/apps/desktop/src-tauri/src/native_activity_resources.rs
+@@ -8,6 +8,9 @@
+ 
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub(crate) enum Scope {
++    ProviderConnections {
++        original: Uuid,
++    },
+     GithubIssueTask {
+         original: Uuid,
+         project: Uuid,
+@@ -166,6 +169,9 @@
+     }
+     fn matches(&self, family: Family) -> bool {
+         match (self, family) {
++            (Self::ProviderConnections { original }, Family::ProviderConnections) => {
++                !original.is_nil()
++            }
+             (Self::GithubIssueTask { original, project }, Family::GithubIssueTask) => {
+                 !original.is_nil() && !project.is_nil()
+             }
+@@ -353,6 +359,31 @@
+         std::sync::OnceLock<Arc<Mutex<crate::direct_chat::ArchivePendingPublications>>>,
+ }
+ impl Resources {
++    pub(super) fn provider_connections(
++        runtime: &crate::DesktopRuntime,
++        original: Uuid,
++    ) -> Result<Arc<Self>> {
++        let scope = Scope::ProviderConnections { original };
++        if !scope.matches(Family::ProviderConnections) {
++            return Err(UNAVAILABLE.into());
++        }
++        Ok(Arc::new(Self {
++            release_identity: std::sync::OnceLock::new(),
++            release_download: std::sync::OnceLock::new(),
++            service: Arc::clone(&runtime.service),
++            session: Arc::clone(&runtime.execution_session),
++            _blobs: Arc::clone(&runtime.blobs),
++            _application_lock: runtime
++                ._application_lock
++                .try_clone()
++                .map_err(|_| UNAVAILABLE)?,
++            _scope: scope,
++            archive_publications: std::sync::OnceLock::new(),
++            archive_source_census: std::sync::OnceLock::new(),
++            archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
++        }))
++    }
++
+     pub(super) fn learning_memory(
+         runtime: &crate::DesktopRuntime,
+         original: Uuid,
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/provider_connections_inspection.rs
+@@ -0,0 +1,40 @@
++//! Read-only current-provider metadata IPC. No activation or runtime probing.
++use crate::{native_activity::provider_connections as native, DesktopState};
++use tauri::State;
++use uuid::Uuid;
++#[tauri::command]
++pub(crate) fn submit_provider_connection_inspection(
++    state: State<'_, DesktopState>,
++    request_id: Uuid,
++) -> Result<native::View, String> {
++    let runtime = state.startup.runtime()?;
++    native::submit(&state.native_activity, &runtime, request_id)
++}
++#[tauri::command]
++pub(crate) fn provider_connection_inspection_status(
++    state: State<'_, DesktopState>,
++    request_id: Uuid,
++) -> Result<native::View, String> {
++    native::status(&state.native_activity, request_id)
++}
++#[tauri::command]
++pub(crate) fn provider_connection_inspection_tasks(
++    state: State<'_, DesktopState>,
++) -> Result<Vec<native::View>, String> {
++    native::list(&state.native_activity)
++}
++#[tauri::command]
++pub(crate) fn stop_provider_connection_inspection(
++    state: State<'_, DesktopState>,
++    request_id: Uuid,
++) -> Result<(), String> {
++    native::stop(&state.native_activity, request_id)
++}
++#[tauri::command]
++pub(crate) fn acknowledge_provider_connection_inspection(
++    state: State<'_, DesktopState>,
++    request_id: Uuid,
++    publication: Uuid,
++) -> Result<(), String> {
++    native::acknowledge(&state.native_activity, request_id, publication)
++}
+--- a/crates/orchestrator/src/connections_current.rs
++++ b/crates/orchestrator/src/connections_current.rs
+@@ -81,6 +81,24 @@
+             .advance_native_namespace_current_with_dispatch(&gate, &mut owner.owner)
+             .map_err(persistence)
+     }
++    /// Recheck the exact completed native inspection, not whichever head became
++    /// current while the original worker was waiting to publish its result.
++    pub fn inspect_original_provider_connections(
++        &self,
++        session: &CoreSession,
++        original: &ProviderConnectionInspection,
++    ) -> Result<ConnectionRegistry> {
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        original.core.check(self, session)?;
++        decode_registry(
++            self.store
++                .read_native_provider_connections_current_owner_with_dispatch(
++                    &gate,
++                    &original.owner,
++                )
++                .map_err(persistence)?,
++        )
++    }
+     pub fn inspect_current_provider_connections(
+         &self,
+         session: &CoreSession,
+--- a/crates/orchestrator/src/connections_current_tests.rs
++++ b/crates/orchestrator/src/connections_current_tests.rs
+@@ -152,3 +152,67 @@
+     };
+     assert!(service.preflight_connection(&command).is_err());
+ }
++
++#[test]
++fn completed_provider_inspection_cannot_rebind_after_new_native_connection() {
++    let d = directory();
++    let (service, core, _lock) = fixture_service(d.path(), &[212; 32]);
++    let mut original = service
++        .prepare_provider_connection_inspection(&core)
++        .unwrap()
++        .unwrap();
++    for _ in 0..1000 {
++        if original.progress().complete {
++            break;
++        }
++        service
++            .advance_provider_connection_inspection(&core, &mut original)
++            .unwrap();
++    }
++    assert!(original.progress().complete);
++    assert_eq!(
++        service
++            .inspect_original_provider_connections(&core, &original)
++            .unwrap()
++            .revision,
++        1
++    );
++    let observation = codeswitch_providers::ConnectionObservation {
++        provider: codeswitch_providers::ProviderKind::Codex,
++        installed: true,
++        version: Some("metadata-test".into()),
++        authentication: codeswitch_providers::AuthenticationState::Authenticated,
++        auth_mode: codeswitch_providers::ConnectionAuthMode::Subscription,
++        account_fingerprint: Some("a".repeat(64)),
++        account_label: None,
++        observed_at: chrono::Utc::now().to_rfc3339(),
++        billing_source: codeswitch_providers::BillingSource::Unknown,
++        credential_precedence_verified: false,
++        execution_eligible: false,
++        detail: "Metadata only".into(),
++    };
++    let result = service
++        .update_connection(
++            &super::super::ConnectionCommand {
++                command_id: Uuid::new_v4().to_string(),
++                expected_revision: 1,
++                actor: crate::Actor::User,
++                operation: super::super::ConnectionOperation::Connect {
++                    provider: observation.provider,
++                    expected_fingerprint: observation.account_fingerprint.clone().unwrap(),
++                    expected_runtime_version: observation.version.clone().unwrap(),
++                },
++            },
++            Some(&observation),
++        )
++        .unwrap();
++    assert_eq!(service.connections().unwrap(), result);
++    assert!(service
++        .inspect_original_provider_connections(&core, &original)
++        .is_err());
++    let foreign =
++        CoordinatorService::new(Store::open(d.path().join("projects.db"), &[212; 32]).unwrap());
++    assert!(foreign
++        .inspect_original_provider_connections(&core, &original)
++        .is_err());
++}
+--- a/crates/storage/src/namespace_current.rs
++++ b/crates/storage/src/namespace_current.rs
+@@ -548,6 +548,54 @@
+         self.validate_dispatch_guard(gate)?;
+         Ok(projection)
+     }
++    /// Exact original Provider inspection, including its activation witness.
++    /// A newer selected native write cannot silently rebind the completed owner.
++    pub fn read_native_provider_connections_current_owner_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        owner: &NativeNamespaceCurrent,
++    ) -> Result<Projection> {
++        self.validate_dispatch_guard(gate)?;
++        if owner.instance != self.archive_instance
++            || !owner.complete
++            || owner.interrupted
++            || !matches!(
++                owner.selection,
++                NativeNamespaceSelection::ProviderConnections
++            )
++        {
++            return Err(Error::InvalidInput);
++        }
++        let selected = owner.selection.selected()?;
++        let mut c = self.lock()?;
++        let before = stamp(&c)?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let mut budget = Budget::new();
++        if !super::provider_connections::verify(&tx, &self.key)? {
++            return Err(Error::RequestClaimArchiveUnavailable);
++        }
++        let (projection, binding) =
++            candidate(&tx, &self.key, &owner.selection, &mut |n| budget.charge(n))?
++                .ok_or(Error::IntegrityFailed)?;
++        if binding != owner.candidate {
++            return Err(Error::IntegrityFailed);
++        }
++        let cache = self
++            .namespace_current
++            .lock()
++            .map_err(|_| Error::LockPoisoned)?;
++        if cache.stamp != Some(before) || cache.entries.get(&selected) != Some(&binding) {
++            return Err(Error::RequestClaimArchiveUnavailable);
++        }
++        drop(cache);
++        budget.charge(0)?;
++        tx.commit()?;
++        if stamp(&c)? != before {
++            return Err(Error::IntegrityFailed);
++        }
++        self.validate_dispatch_guard(gate)?;
++        Ok(projection)
++    }
+     /// Notification belongs only to the complete Store-owned native transaction.
+     /// It cannot seed a proof, interpret a public row as current, or recover an
+     /// interrupted proof. Failure invalidates the cache; the commit stays real.
+--- a/packages/shared/src/index.ts
++++ b/packages/shared/src/index.ts
+@@ -1,3 +1,5 @@
++import type { ProviderCurrentApi } from "./provider-current";
++export * from "./provider-current";
+ export * from "./learning-memory";
+ import type { GithubIssueTaskApi } from "./github-issue-task";
+ export type { GithubIssueTaskApi, GithubIssueTaskSelection, GithubIssueTaskView, GithubIssueTaskResult, GithubIssueTaskPage } from "./github-issue-task";
+@@ -938,6 +940,7 @@
+   githubPublication: GithubPublicationApi | null;
+   githubIssueTasks: GithubIssueTaskApi | null;
+   githubPublicationWorkflow: GithubPublicationWorkflowApi | null;
++  providerCurrent?: ProviderCurrentApi;
+   getConnections(): Promise<ConnectionRegistry>;
+   getConnectionHistory?(request: { afterRevision?: number; throughRevision?: number }): Promise<ConnectionHistoryPage>;
+   inspectCodexRuntime(request: InspectCodexRuntimeRequest): Promise<RuntimeInspectionRecord>;
+--- /dev/null
++++ b/packages/shared/src/provider-current.ts
+@@ -0,0 +1,17 @@
++export interface ProviderCurrentInspectionView {
++  requestId: string;
++  returned: boolean;
++  joined: boolean;
++  stopped: boolean;
++  revision: number | null;
++  error: string | null;
++  publication: string | null;
++}
++/** Read-only original metadata work; never activation, login or permission. */
++export interface ProviderCurrentApi {
++  submit(requestId: string): Promise<ProviderCurrentInspectionView>;
++  status(requestId: string): Promise<ProviderCurrentInspectionView>;
++  list(): Promise<ProviderCurrentInspectionView[]>;
++  stop(requestId: string): Promise<void>;
++  acknowledge(requestId: string, publication: string): Promise<void>;
++}
