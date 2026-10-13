@@ -1,0 +1,597 @@
+diff --git a/crates/orchestrator/src/startup_recovery.rs b/crates/orchestrator/src/startup_recovery.rs
+index 15de08ff7fb2cc1c28b23831c5a304bb3661c979..b3b5965acd70083aa1fbf878a3347dd0635421ce 100644
+--- a/crates/orchestrator/src/startup_recovery.rs
++++ b/crates/orchestrator/src/startup_recovery.rs
+@@ -15,7 +15,9 @@
+     },
+     Error, Result,
+ };
+-use codeswitch_storage::{NewEvent, ProjectionGuard, Store};
++use codeswitch_storage::{
++    CommitInventory, InventoryAttribution, InventoryOwnership, NewEvent, ProjectionGuard, Store,
++};
+ use serde::{Deserialize, Serialize};
+ use sha2::{Digest, Sha256};
+ use uuid::Uuid;
+@@ -220,7 +222,7 @@
+             .ok_or_else(|| invalid("Recovery revision exhausted"))?;
+         next.command_id = command.command_id.clone();
+         next.command_digest = command_digest.clone();
+-        let result = self.store.commit_guarded(
++        let result = self.store.commit_with_inventory(
+             KEY,
+             revision,
+             &command.command_id,
+@@ -234,7 +236,14 @@
+                     "workerHistory": next.last_worker_history
+                 }),
+             )],
++            &[],
+             &guards,
++            &CommitInventory {
++                primary: recovery_attribution(),
++                companions: Default::default(),
++                command: recovery_attribution(),
++                events: vec![recovery_attribution()],
++            },
+         );
+         match result {
+             Ok(_) => {
+@@ -806,3 +815,19 @@
+ fn persist(error: impl std::fmt::Display) -> Error {
+     Error::Persistence(error.to_string())
+ }
++
++// One shared application saga may retain recovery metadata for several projects.
++// This conservative ownership grants no project deletion or effect settlement.
++fn recovery_attribution() -> InventoryAttribution {
++    InventoryAttribution {
++        ownership: InventoryOwnership {
++            application: true,
++            projects: vec![],
++        },
++        resources: vec![],
++    }
++}
++
++#[cfg(test)]
++#[path = "startup_recovery_inventory_tests.rs"]
++mod inventory_tests;
+diff --git a/crates/orchestrator/src/startup_recovery_inventory_tests.rs b/crates/orchestrator/src/startup_recovery_inventory_tests.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9bafb2d1d45a1fd734b3d26345b364624596df2f
+--- /dev/null
++++ b/crates/orchestrator/src/startup_recovery_inventory_tests.rs
+@@ -0,0 +1,125 @@
++use super::*;
++use codeswitch_storage::{InventoryOwnership, Store};
++
++#[test]
++fn actual_startup_saga_and_exact_replay_keep_shared_application_ownership() {
++    let root = tempfile::tempdir().unwrap();
++    let store = Store::open(root.path().join("startup.db"), &[19; 32]).unwrap();
++    let core = ExecutionAuthority::new(&store)
++        .begin_core("startup-core", 0)
++        .unwrap()
++        .session;
++    let service = StartupRecoveryService::new(&store);
++    let request = RecoveryStepCommand {
++        command_id: Uuid::new_v4().to_string(),
++        expected_revision: 0,
++    };
++    let first = service.step(&core, &request).unwrap();
++    let proof = store
++        .authenticated_command_projection(KEY, &request.command_id)
++        .unwrap()
++        .unwrap();
++    let owner = InventoryOwnership {
++        application: true,
++        projects: vec![],
++    };
++    assert_eq!(proof.ownership, owner);
++    let original = store
++        .load_command_evidence(KEY, &request.command_id)
++        .unwrap()
++        .unwrap();
++    assert_eq!(original.events.len(), 1);
++    assert_eq!(
++        store.event_ownership(original.events[0].sequence).unwrap(),
++        Some(owner)
++    );
++    assert!(!first.execution_available);
++    let next = service
++        .step(
++            &core,
++            &RecoveryStepCommand {
++                command_id: Uuid::new_v4().to_string(),
++                expected_revision: first.revision,
++            },
++        )
++        .unwrap();
++    assert!(next.revision > first.revision);
++    let again = service.step(&core, &request).unwrap();
++    assert_eq!(
++        serde_json::to_value(again).unwrap(),
++        serde_json::to_value(next).unwrap()
++    );
++    assert_eq!(
++        store
++            .load_command_evidence(KEY, &request.command_id)
++            .unwrap()
++            .unwrap(),
++        original
++    );
++}
++
++#[test]
++fn exact_legacy_startup_receipt_stays_read_only_and_is_not_retroactively_owned() {
++    let root = tempfile::tempdir().unwrap();
++    let store = Store::open(root.path().join("legacy-startup.db"), &[20; 32]).unwrap();
++    let core = ExecutionAuthority::new(&store)
++        .begin_core("legacy-core", 0)
++        .unwrap()
++        .session;
++    let service = StartupRecoveryService::new(&store);
++    let request = RecoveryStepCommand {
++        command_id: Uuid::new_v4().to_string(),
++        expected_revision: 0,
++    };
++    // Reproduce the unchanged pre-inventory metadata recipe. This creates no
++    // process, request authority, current namespace proof or recovered grant.
++    let mut legacy = service.for_core(&core, None);
++    legacy.view.revision = 1;
++    legacy.command_id = request.command_id.clone();
++    legacy.command_digest = digest(&(core.instance(), core.generation(), &request)).unwrap();
++    let event = NewEvent::new(
++        "application:startup-recovery",
++        "workerStartupRecoveryAdvanced",
++        serde_json::json!({"coreInstance":core.instance(),"coreGeneration":core.generation(),
++            "revision":legacy.view.revision,"phase":legacy.view.phase,"executionAvailable":false,
++            "workerHistory":legacy.last_worker_history}),
++    );
++    let execution = ExecutionAuthority::new(&store).snapshot().unwrap();
++    store
++        .commit_guarded(
++            KEY,
++            0,
++            &request.command_id,
++            &serde_json::to_value(&legacy).unwrap(),
++            &[event],
++            &[ProjectionGuard {
++                key: EXECUTION_KEY.into(),
++                expected_revision: execution.revision,
++            }],
++        )
++        .unwrap();
++    let before = store
++        .load_command_evidence(KEY, &request.command_id)
++        .unwrap()
++        .unwrap();
++    assert!(matches!(
++        store.projection_revision_with_ownership(KEY),
++        Err(codeswitch_storage::Error::IntegrityFailed)
++    ));
++    let restored = service.step(&core, &request).unwrap();
++    assert_eq!(
++        serde_json::to_value(restored).unwrap(),
++        serde_json::to_value(&legacy.view).unwrap()
++    );
++    assert!(matches!(
++        store.projection_revision_with_ownership(KEY),
++        Err(codeswitch_storage::Error::IntegrityFailed)
++    ));
++    assert_eq!(
++        store
++            .load_command_evidence(KEY, &request.command_id)
++            .unwrap()
++            .unwrap(),
++        before
++    );
++}
+diff --git a/crates/orchestrator/src/supervisor_request.rs b/crates/orchestrator/src/supervisor_request.rs
+index 136b547ee9568eaa8cbcd4b80cc1da8ccfaca12b..e9d12a3491a07e2f66fcea2f0f6169ef3959fa78 100644
+--- a/crates/orchestrator/src/supervisor_request.rs
++++ b/crates/orchestrator/src/supervisor_request.rs
+@@ -22,7 +22,7 @@
+     Error, Result,
+ };
+ use codeswitch_providers::InferenceMode;
+-use codeswitch_storage::{NewEvent, ProjectionGuard, Store};
++use codeswitch_storage::{CommitInventory, NewEvent, ProjectionGuard, Store};
+ use serde::{Deserialize, Serialize};
+ use sha2::{Digest, Sha256};
+ use std::{
+@@ -527,7 +527,7 @@
+ ) -> Result<()> {
+     let serialized = value(record)?;
+     let command = child(record.view.request_id, stage);
+-    let result = store.commit_guarded(
++    let result = store.commit_with_inventory(
+         &key(record.view.request_id),
+         record.revision - 1,
+         &command,
+@@ -537,7 +537,9 @@
+             "supervisorRequestPrepared",
+             serialized.clone(),
+         )],
++        &[],
+         guards,
++        &CommitInventory::project(&record.view.project_id.to_string(), 1),
+     );
+     if let Err(error) = result {
+         if store
+diff --git a/crates/orchestrator/src/supervisor_request_tests.rs b/crates/orchestrator/src/supervisor_request_tests.rs
+index 6e548c9d545d7e1b5b5d83c16ff6bc19ca063464..1b39743e2e09ac7114ffcdd6c7f75143df2ccb8f 100644
+--- a/crates/orchestrator/src/supervisor_request_tests.rs
++++ b/crates/orchestrator/src/supervisor_request_tests.rs
+@@ -202,6 +202,34 @@
+     assert!(state.runs.is_empty());
+     assert_eq!(state.supervisor_runs.len(), 1);
+     assert!(!prepared.view().execution_available);
++    for stage in ["intent", "prepared"] {
++        let primary = key(prepared.view().request_id);
++        let original = child(prepared.view().request_id, stage);
++        let proof = f
++            .service
++            .store
++            .authenticated_command_projection(&primary, &original)
++            .unwrap()
++            .unwrap();
++        let owner =
++            codeswitch_storage::InventoryOwnership::project(prepared.view().project_id.to_string());
++        assert_eq!(proof.ownership, owner);
++        let receipt = f
++            .service
++            .store
++            .load_command_evidence(&primary, &original)
++            .unwrap()
++            .unwrap();
++        assert_eq!(receipt.events.len(), 1);
++        assert_eq!(
++            f.service
++                .store
++                .event_ownership(receipt.events[0].sequence)
++                .unwrap(),
++            Some(owner)
++        );
++    }
++
+     assert!(AdmissionService::new(&f.service.store)
+         .snapshot()
+         .unwrap()
+diff --git a/crates/orchestrator/src/supervisor_triggers.rs b/crates/orchestrator/src/supervisor_triggers.rs
+index 0d213af667dedd3d94329366b3ddf7f05aa4ee89..d23e773dfbc34b242bb5f61d7e177519a0cb1eed 100644
+--- a/crates/orchestrator/src/supervisor_triggers.rs
++++ b/crates/orchestrator/src/supervisor_triggers.rs
+@@ -19,7 +19,8 @@
+ };
+ use codeswitch_providers::{EventBody, NormalizedEvent};
+ use codeswitch_storage::{
+-    redact_text, CommandEvidence, NewEvent, ProjectionGuard, ProjectionUpdate, Store,
++    redact_text, CommandEvidence, CommitInventory, NewEvent, ProjectionGuard, ProjectionUpdate,
++    Store,
+ };
+ use serde::{Deserialize, Serialize};
+ use sha2::{Digest, Sha256};
+@@ -448,8 +449,14 @@
+                 value(trigger)?,
+             ));
+         }
++        let mut inventory =
++            CommitInventory::project(&request.recipient.project_id.to_string(), events.len());
++        inventory.companions = updates
++            .iter()
++            .map(|update| (update.key.clone(), inventory.primary.clone()))
++            .collect();
+         #[cfg(test)]
+-        let result = self.store.commit_with_updates_and_observer(
++        let result = self.store.commit_with_inventory_and_observer(
+             &key,
+             old.revision,
+             &request.command_id,
+@@ -464,10 +471,11 @@
+                     expected_revision: execution.revision,
+                 },
+             ],
++            &inventory,
+             tests::scan_commit_boundary,
+         );
+         #[cfg(not(test))]
+-        let result = self.store.commit_with_updates(
++        let result = self.store.commit_with_inventory(
+             &key,
+             old.revision,
+             &request.command_id,
+@@ -482,6 +490,7 @@
+                     expected_revision: execution.revision,
+                 },
+             ],
++            &inventory,
+         );
+         core(self.store, session)?;
+         if let Some(saved) = self.original_scan(&request.recipient, &request.command_id)? {
+diff --git a/crates/orchestrator/src/supervisor_triggers_tests.rs b/crates/orchestrator/src/supervisor_triggers_tests.rs
+index 418ef0a444b50cd5de62e23b268ac0caeaa6a8a6..c569059a2b131e97f748a56be73319ab427b4b8c 100644
+--- a/crates/orchestrator/src/supervisor_triggers_tests.rs
++++ b/crates/orchestrator/src/supervisor_triggers_tests.rs
+@@ -159,6 +159,8 @@
+         .coalesce(&f.session, &req)
+         .unwrap();
+     let created = result.created.unwrap();
++    assert_scan_owned(&f.store, &req, &created);
++
+     assert_eq!(
+         created
+             .evidence
+@@ -1422,3 +1424,52 @@
+         events
+     );
+ }
++
++fn assert_scan_owned(
++    store: &Store,
++    request: &CoalesceSupervisorTriggers,
++    trigger: &SupervisorTriggerRecord,
++) {
++    let primary = scan_key(&request.recipient).unwrap();
++    let owner =
++        codeswitch_storage::InventoryOwnership::project(request.recipient.project_id.to_string());
++    let original = store
++        .authenticated_command_projection(&primary, &request.command_id)
++        .unwrap()
++        .unwrap();
++    assert_eq!(original.ownership, owner);
++    let receipt = store
++        .load_command_evidence(&primary, &request.command_id)
++        .unwrap()
++        .unwrap();
++    assert_eq!(receipt.events.len(), 2);
++    for event in receipt.events {
++        assert_eq!(
++            store.event_ownership(event.sequence).unwrap(),
++            Some(owner.clone())
++        );
++    }
++    let mut companions = vec![
++        trigger_key(&trigger.trigger_id),
++        position_key(&request.recipient, trigger.ordinal).unwrap(),
++    ];
++    companions.extend(
++        trigger
++            .evidence
++            .iter()
++            .map(|entry| membership_key(&request.recipient, entry.sequence).unwrap()),
++    );
++    let gate = store.dispatch_guard().unwrap();
++    for key in companions {
++        let proof = store
++            .authenticated_projection_from_original_primary(
++                &gate,
++                &primary,
++                &request.command_id,
++                &key,
++            )
++            .unwrap();
++        assert_eq!(proof.ownership(), &owner);
++        assert_eq!(proof.original().command_id, request.command_id);
++    }
++}
+diff --git a/crates/orchestrator/src/worker_request.rs b/crates/orchestrator/src/worker_request.rs
+index 1b2663aed822e7611ed9bc90d8c88cdf96974cf7..f32258e1303ac50f31dfc1ed8e3d47eba6453ca2 100644
+--- a/crates/orchestrator/src/worker_request.rs
++++ b/crates/orchestrator/src/worker_request.rs
+@@ -24,7 +24,7 @@
+     Error, Result,
+ };
+ use codeswitch_providers::{ConnectionAuthMode, InferenceMode, ProviderKind};
+-use codeswitch_storage::{NewEvent, ProjectionGuard, ProjectionUpdate};
++use codeswitch_storage::{CommitInventory, NewEvent, ProjectionGuard, ProjectionUpdate};
+ use codeswitch_workspace::VolumeOperationOptions;
+ use serde::{Deserialize, Serialize};
+ use sha2::{Digest, Sha256};
+@@ -678,7 +678,12 @@
+         } else {
+             vec![]
+         };
+-        let result = self.store.commit_with_updates(
++        let mut inventory = CommitInventory::project(&record.view.project_id.to_string(), 1);
++        inventory.companions = updates
++            .iter()
++            .map(|update| (update.key.clone(), inventory.primary.clone()))
++            .collect();
++        let result = self.store.commit_with_inventory(
+             &key(record.command.job_id),
+             record.revision - 1,
+             &command,
+@@ -690,6 +695,7 @@
+             )],
+             &updates,
+             guards,
++            &inventory,
+         );
+         if let Err(error) = result {
+             if self
+diff --git a/crates/orchestrator/src/worker_request_tests.rs b/crates/orchestrator/src/worker_request_tests.rs
+index fe8065fdb30cc84add027d81cee3ded8df9f812f..d21424dcdd63eca21ea9fa57cbca5f4c45ff1e28 100644
+--- a/crates/orchestrator/src/worker_request_tests.rs
++++ b/crates/orchestrator/src/worker_request_tests.rs
+@@ -603,6 +603,12 @@
+             )
+             .unwrap();
+         assert_eq!(prepared.view().job_id, job);
++        assert_worker_request_owned(
++            &f.service.store,
++            job,
++            &command.command_id,
++            prepared.view().project_id,
++        );
+         assert_eq!(
+             prepared.view().workspace_id,
+             workspace.binding().workspace_id
+@@ -1223,6 +1229,27 @@
+         .unwrap()
+         .unwrap();
+         assert!(saved.input_written && saved.provider_accepted && saved.terminal.is_some());
++        for (primary, original) in [
++            (
++                format!("worker.turn.review.v1:{}", prepared.view().dispatch_id),
++                format!("worker-turn-review.{}", prepared.view().dispatch_id),
++            ),
++            (
++                format!(
++                    "worker.turn.confirmation.v1:{}",
++                    prepared.view().dispatch_id
++                ),
++                format!("worker-turn-confirm.{}", prepared.view().dispatch_id),
++            ),
++        ] {
++            assert_original_project_owned(
++                &f.service.store,
++                &primary,
++                &original,
++                prepared.view().project_id,
++            );
++        }
++
+         let shared = TeamContextService::new(&f.service.store)
+             .snapshot(prepared.view().run_id, prepared.view().action_id)
+             .unwrap()
+@@ -1834,3 +1861,40 @@
+     );
+     assert!(!f._temp.path().join("native-turns").exists());
+ }
++
++fn assert_original_project_owned(store: &Store, primary: &str, command: &str, project: Uuid) {
++    let proof = store
++        .authenticated_command_projection(primary, command)
++        .unwrap()
++        .unwrap();
++    let owner = codeswitch_storage::InventoryOwnership::project(project.to_string());
++    assert_eq!(proof.ownership, owner);
++    let original = store
++        .load_command_evidence(primary, command)
++        .unwrap()
++        .unwrap();
++    assert_eq!(original.events.len(), 1);
++    assert_eq!(
++        store.event_ownership(original.events[0].sequence).unwrap(),
++        Some(owner)
++    );
++}
++fn assert_worker_request_owned(store: &Store, job: Uuid, command: &str, project: Uuid) {
++    for stage in ["intent", "ready"] {
++        assert_original_project_owned(store, &key(job), &child(job, stage), project);
++    }
++    let gate = store.dispatch_guard().unwrap();
++    let proof = store
++        .authenticated_projection_from_original_primary(
++            &gate,
++            &key(job),
++            &child(job, "intent"),
++            &command_key(command),
++        )
++        .unwrap();
++    assert_eq!(
++        proof.ownership(),
++        &codeswitch_storage::InventoryOwnership::project(project.to_string())
++    );
++    assert_eq!(proof.original().command_id, child(job, "intent"));
++}
+diff --git a/crates/orchestrator/src/worker_turn_desktop.rs b/crates/orchestrator/src/worker_turn_desktop.rs
+index 381e5cf9e9d69fcb0e8730c469896b907a05775e..01f1b59fcbec7deac6aca4d41335d2c7efd39b6b 100644
+--- a/crates/orchestrator/src/worker_turn_desktop.rs
++++ b/crates/orchestrator/src/worker_turn_desktop.rs
+@@ -13,7 +13,7 @@
+     Actor, Error, Result,
+ };
+ use codeswitch_providers::{ChargeExposure, ProviderKind};
+-use codeswitch_storage::{redact_text, NewEvent, ProjectionGuard, Store};
++use codeswitch_storage::{redact_text, CommitInventory, NewEvent, ProjectionGuard, Store};
+ use serde::{Deserialize, Serialize};
+ use sha2::{Digest, Sha256};
+ use std::{
+@@ -736,7 +736,7 @@
+         return Err(unavailable());
+     }
+     let result = store
+-        .commit_guarded(
++        .commit_with_inventory(
+             &key,
+             0,
+             &format!("worker-turn-review.{}", review.view.dispatch_id),
+@@ -746,10 +746,12 @@
+                 "workerTurnReviewPrepared",
+                 value.clone(),
+             )],
++            &[],
+             &[ProjectionGuard {
+                 key: crate::execution::KEY.into(),
+                 expected_revision: execution.revision,
+             }],
++            &CommitInventory::project(&review.view.project_id.to_string(), 1),
+         )
+         .map_err(persistence)?;
+     if result.duplicate {
+@@ -805,7 +807,7 @@
+     let key = confirmation_key(input.dispatch_id);
+     let command = format!("worker-turn-confirm.{}", input.dispatch_id);
+     let value = serde_json::to_value(&record).map_err(persistence)?;
+-    if let Err(error) = store.commit_guarded(
++    if let Err(error) = store.commit_with_inventory(
+         &key,
+         0,
+         &command,
+@@ -815,10 +817,12 @@
+             "workerTurnConfirmationPrepared",
+             value.clone(),
+         )],
++        &[],
+         &[ProjectionGuard {
+             key: crate::execution::KEY.into(),
+             expected_revision: execution.revision,
+         }],
++        &CommitInventory::project(&review.view.project_id.to_string(), 1),
+     ) {
+         // Same live call can recognize its exact committed response after an
+         // acknowledgment loss; a different intent cannot replace these bytes.
+diff --git a/crates/storage/src/inventory.rs b/crates/storage/src/inventory.rs
+index 3600df82254b3eeea8ba31f1619cae5126bc74d7..c47f41a43a07b841ba7d189bd78524c40241c783 100644
+--- a/crates/storage/src/inventory.rs
++++ b/crates/storage/src/inventory.rs
+@@ -250,6 +250,36 @@
+             guards,
+             Some(inventory),
+             |_| Ok(()),
++        )
++    }
++    /// Harness-only inventory instrumentation through the actual common commit.
++    /// An error at Committed is a lost reply; this never authorizes dispatch.
++    #[cfg(feature = "fault-injection")]
++    #[allow(clippy::too_many_arguments)]
++    pub fn commit_with_inventory_and_observer(
++        &self,
++        key: &str,
++        expected_revision: u64,
++        command_id: &str,
++        projection: &Value,
++        events: &[NewEvent],
++        updates: &[ProjectionUpdate],
++        guards: &[ProjectionGuard],
++        inventory: &CommitInventory,
++        observer: impl FnMut(crate::CommitBoundary) -> Result<()>,
++    ) -> Result<CommitResult> {
++        let gate = self.dispatch_guard()?;
++        self.commit_observed_with_inventory(
++            &gate,
++            key,
++            expected_revision,
++            command_id,
++            projection,
++            events,
++            updates,
++            guards,
++            Some(inventory),
++            observer,
+         )
+     }
+     /// Authenticate one projection's current owner and revision without decoding
