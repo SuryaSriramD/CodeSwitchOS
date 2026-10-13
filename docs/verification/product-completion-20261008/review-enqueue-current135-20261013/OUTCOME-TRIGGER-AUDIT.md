@@ -1,0 +1,38 @@
+# LEARN-06 source audit and proposed next metadata owner
+
+Audited frozen source 659276952d596a5191c4f250e305ff7412a567ee. This is a source finding and proposed next increment, not runtime qualification or a new schema/trigger reservation.
+
+## Existing actual producers
+
+- `native_process_evidence.rs:426–459` is the only production caller of `enqueue_learning_review`. After retaining LeaderExited, LaunchNotStarted or SpawnFailed, it passes the exact original Process pin. Append errors still fail; enqueue errors warn without replacing the process receipt. Its existing-original return at line344 does not redrive this secondary enqueue.
+- `ide_terminal_evidence.rs:74–102` retains process observation receipts through the original TerminalEvidence. The existing named terminal-evidence worker (`try_start_delivery`, line186 onward) runs Store work away from native process control and retains pending original metadata.
+- `ide_task_evidence.rs:421–485` authenticates packaged task identity, retains the exact native observation, and sends its original private task ACK. Its metadata consumer is separate from the control reader. The ACK must stay independent from optional learning work.
+- `integration_checks.rs:785–929` produces actual observed checks and a later Finished journal. Check evidence already has an exact supported `LearningNativePin::Check` (`learning_native_evidence.rs:27`) and original-reader adapter (`integration_check_evidence.rs:155–218,370–391`). It currently has no enqueue caller.
+- `chat_evidence.rs:54–109` records UserMessage/AssistantMessage/provider claims. There is no typed “user correction” fact; do not infer correction from message wording, assistant completeness, or turn status.
+- `learning_evaluation.rs:999–1020` and `learning_memory.rs:565–584` retain explicit selection/memory rollback. They have no supported native reviewer pin for that exact control original. `integration_application.rs` labels PrimitiveComplete versus ReconciliationRequired and separately retains `writer_reconciliation_required`; it has no production mutation constructor. Application-review Ready is a preview, not a defect/revert result. A new trigger codec would need separate review.
+
+## Evidence is not settlement
+
+Process source permanently includes descendant settlement `unverified`, missing shell transcripts and `executionAvailable:false`. A known failure observation is useful metadata even when effects are unresolved; retaining it is consistent with reviewing failures. It is not a settled-work claim. Check results similarly record `descendant_quiescence_verified`, `workspace_reconciled` and `candidate_validated` as false, and `finish()` requires the execution run still be unknown. Neither Finished nor an observed leader exit qualifies a writer, reviewer, handoff or cleanup.
+
+The new metadata trigger must not call reservation/launch. Actual reviewer execution remains separately gated by qualified restricted native registration, protected-current settings/job/quota/global slot, shared admission and retained foreground owners. Current desktop `foreground()` includes Worker/Supervisor/Experiment/GithubIssueTask/EvaluationPrepare plus the ordinary Send priority adapter; Terminal/check settlement is not supplied by that function. No accepting reviewer issuer or IPC start exists. A future scheduler must close that ownership coverage before dispatching from these observations.
+
+## Concrete defect repaired first
+
+The existing enqueue authenticates an original settings record through mutable public locators, then guards only its revision. A coherent rollback from later disabled settings to older authentic enabled metadata could create a new queue job. Actual reviewer attempt reservation already requires protected-current settings, so this finding is queue opt-in, not proof of current inference bypass.
+
+The accompanying restrictive storage patch uses the existing LearningReviewSettings selector inside the actual Immediate queue transaction. Fresh jobs require exact completed current enabled settings and matching saved revision. Exact historical job recovery precedes that requirement. It adds no scan or default. Disabled service enqueue still exits before resolving evidence. Cold/invalid current proof causes optional enqueue failure while original native process recording succeeds.
+
+## Smallest follow-on source scope (not implemented in this patch)
+
+1. Add a native-only retained `LearningReviewEnqueuePreparation` in an orchestrator child module. It holds the actual service/Core, exact already-persisted Process pin/receipt, original Stop and fixed deadline. No new record, wire trigger kind, global request identity or inference claim is required. Begin may use disabled settings only as a negative early exit; positive work advances the existing LearningReviewSettings current owner at most one bounded page per call. Missing/changed/foreign/current-unavailable proof stops that same owner.
+2. After completion, recheck the exact native original and current opt-in under the held Store guard, then call the existing deterministic enqueue producer. The public method acquires its own guard, so this step needs a private with-dispatch factoring, not a nested guard or check/drop/reacquire sequence. Its fixed transaction independently rechecks current settings. Existing evidence digest derives the same UUID; same-original lost reply can recover only that job. No source observation, process or quota reservation is repeated.
+3. Integrate first with the actual retained TerminalEvidence metadata worker and packaged-task metadata consumer, after the original evidence receipt/private task ACK. Keep the optional learning owner and sanitized diagnostic separate from `persistence:retained`; learning failure cannot erase or make process metadata falsely pending. Stop remains independent and no native control thread performs the scan. Do not add implicit scans to append, queue history or status IPC.
+4. A restart does not recreate this owner or inference authority. Exact replay of a retained original observation can explicitly offer the same source to a new bounded metadata inspection; deterministic queue identity prevents a duplicate job. Guaranteed catch-up for every crash between evidence and queue requires a separately reviewed durable pending-trigger/backfill contract. This increment must not claim that guarantee.
+5. After the first owner is qualified, use the existing Check pin for confirmed native nonzero exit observations only (ProcessExited, positive exit code, no signal), with exact original evidence and explicit unresolved-effect omissions. Exclude Interrupted/Unknown and never call that outcome settled. Do not trigger on generic Finished, abandoned ownership, user message keyword matching or provider claims.
+
+Proposed initial files: `learning_review.rs` plus one private owner module/tests; `ide_terminal_evidence.rs` and `ide_task_evidence.rs` with focused actual retained-owner tests. Fixed storage queue enforcement ships separately in this artifact. No renderer-owned positive proof, polling of all old history, schema allocation, provider call, automatic promotion, confidence mutation or new trigger variants.
+
+## Preserved accounting
+
+`reviewer_admission.rs:95–278` and `request_claim_reviewer_reservation.rs` retain the distinct fixed atomic attempt reservation: quota at most three in rolling 24 hours, unknown reservations never recycled, one global reviewer slot, one attempt/job, 120-second attempt bound. Queue metadata has attempts=0 and spends none of these counters. This patch does not change or claim to exercise actual inference.

@@ -1,0 +1,40 @@
+{
+  "sourceRevision": "659276952d596a5191c4f250e305ff7412a567ee",
+  "patchSha256": "fdc5774b8f5e9c8a812728a6f58457ad17e7f9ee22e05d7769397c9dca9d8a20",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/learning_review_tests.rs",
+      "before": "bc9801880e6a7f79de671632fc60cceaec3ec5c375e3a7098898f5674b618c3b",
+      "after": "99a27e3091ea7b25e6ba29f6a8b7ed630ff64ed23706dcab749fb0b92966249a"
+    },
+    {
+      "path": "crates/orchestrator/src/native_process_evidence_tests.rs",
+      "before": "f947b8e4c1fd6070bd093ecca1117eb219d804ba893dcc9e802b38b5d307a0b1",
+      "after": "1991685e99e6def0e82c0f1a3cc1c34ea9f0e95b35bcd16584c96ded3544ef8b"
+    },
+    {
+      "path": "crates/storage/src/request_claim_reviewer_import_tests.rs",
+      "before": "96b939d0cdf3836d9de54007d8bf30d47fa1299214aa36908a6fb05c6da4e6c0",
+      "after": "e97818b1b825c158586236e9c950378b9e7b702eebd27150f7d1118dc35a5680"
+    },
+    {
+      "path": "crates/storage/src/request_claim_reviewer_queue.rs",
+      "before": "823cd24f5f2720bd97d0b1fb0b981819036a0931c28defbd11e444c8c27c614d",
+      "after": "f11f2a88fddc97e141e246c0054da2cc7f0f005142bacfc417a91c3d60dce1f9"
+    },
+    {
+      "path": "crates/storage/src/request_claim_reviewer_queue_settings_tests.rs",
+      "before": null,
+      "after": "2fd3ef1cbc143cee95ca0795a35e7c2317b4454652e5dd0e58c0722c7083da50"
+    }
+  ],
+  "validation": {
+    "sourceReview": {
+      "storage": "production/four lower fixture groups and actual format2 disable/old-ACK fixture clear",
+      "git": "upper real caller/fixtures clear"
+    },
+    "rustfmt": "passed",
+    "applyCheck": "passed",
+    "native": "not run"
+  }
+}

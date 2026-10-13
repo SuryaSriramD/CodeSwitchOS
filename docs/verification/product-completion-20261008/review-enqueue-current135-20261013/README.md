@@ -1,0 +1,11 @@
+# Reviewer enqueue requires current opt-in
+
+Restrictive fixed-publisher change against frozen native135 source 659276952d596a5191c4f250e305ff7412a567ee. No schema, trigger variant, runtime qualification, provider call or cleanup permission.
+
+Every fresh review job now requires the existing completed LearningReviewSettings proof inside the actual Immediate transaction. It must be enabled and match both the job settings revision and its saved guard. Format1 and format2 share that check. Exact original receipt recovery remains first: format1 authenticates the complete charged original recipe/private witness without applying it again; format2 preserves its original authenticated leaf path. Cancellation is separate from fresh enqueue and remains available after disable.
+
+Four new lower fixture groups cover current-enabled versus cold/disabled, real format1 successor cancellation, coherent rollback to authentic older enabled public settings with later protected witnesses retained, and missing locators/originals. An additional real format2 case checks current disable refusal and exact old queue ACK recovery. Existing positive lower/upper fixtures perform explicit real bounded current inspection. One actual process append test proves enabled-but-cold automatic enqueue failure preserves the native LaunchNotStarted original/duplicate/history and creates no job or quota use.
+
+Storage and Git specialists cleared their scoped source/fixture reviews. Rustfmt and apply-check passed. Native tests have not run; the patch must not be reported as qualified. Source selectors: codeswitch-storage request_claims::reviewer_queue::settings_tests and request_claims::reviewer_namespace::import::tests queue/current tests; codeswitch-orchestrator learning_review::tests and native_process_evidence::tests::unavailable_current_opt_in_never_undoes_original_native_process_evidence.
+
+Production currently has no automatic current-settings warm in its process append hook. The new check deliberately refuses that optional enqueue when cold, while the process evidence stays retained. OUTCOME-TRIGGER-AUDIT.md records the exact actual retained terminal/task metadata worker seams proposed next; no hidden census/retry was added. A guaranteed crash catch-up/outcome backlog and reviewer settlement coverage remain separate unfinished work.
