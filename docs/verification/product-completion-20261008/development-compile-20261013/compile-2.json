@@ -1,0 +1,20 @@
+{
+  "kind": "development-compilation-not-candidate-acceptance",
+  "sourceCommit": "27a204c0",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "exitCode": 0,
+  "result": "Strict workspace/all-target Clippy passed; no lint suppression. Native tests not yet run on integrated source.",
+  "log": "clippy-2.log"
+}
