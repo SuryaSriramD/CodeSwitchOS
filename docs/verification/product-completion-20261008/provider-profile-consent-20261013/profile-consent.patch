@@ -1,0 +1,1967 @@
+--- a/apps/desktop/src/DirectConversation.tsx
++++ b/apps/desktop/src/DirectConversation.tsx
+@@ -1,3 +1,4 @@
++import { originalProfileAuthorization, profileAuthorizationRequest } from "./direct-chat-profile-consent";
+ import { RecallManifestView } from "./RecallManifestView";
+ import { ConversationRecall } from "./ConversationRecall";
+ import type { ChatExportApi } from "@codeswitchos/shared";
+@@ -287,7 +288,8 @@
+   const hasLoginControls = showClaudeLogin || showCodexLogin;
+   const connection = !project ? "Choose a project to begin" : !value ? `Connecting to ${providerLabel}…` : !value.runtimeAvailable ? `${providerLabel} is unavailable`
+     : !value.signedIn ? provider === "claude" && api.claudeLogin ? "Sign in with Claude to start coding" : provider === "codex" && api.codexLogin ? "Sign in with Codex to start coding" : `Sign in with ${provider === "claude" ? "claude auth login" : "codex login"}, then refresh` : `Uses your ${providerLabel} account`;
+-  const empty = !visibleTurns.length && !separateTurn && !pending && !conversation?.legacyHistory && !operationBlocked;
++  const profileConsent = originalProfileAuthorization(value);
++  const empty = !profileConsent && !visibleTurns.length && !separateTurn && !pending && !conversation?.legacyHistory && !operationBlocked;
+   const workingCopyId=conversation?.workingCopy?.workingCopyId??(conversation?"original":pending?.workingCopyId??preferredWorkingCopyId??"original");
+   const workingCopyLabel=workingCopyId==="original"?"Local":workingCopyId.startsWith("agent:")?"Isolated copy":"Linked worktree";
+   return <section className="direct-conversation" aria-label="Project conversation">
+@@ -313,6 +315,14 @@
+           {(history.page || history.error || history.busy) && <button type="button" className="dc-review" onClick={() => { followBottom.current = true; history.latest(); }}>Back to latest</button>}
+         </nav>}
+         {history.error && <p className="dc-error" role="alert">{history.error}</p>}
++        {profileConsent && <section aria-label="Original provider authorization">
++          {profileConsent.state === "pending" ? <RequestCard request={profileAuthorizationRequest(profileConsent)} busy={busy || stopPending || directChatStopRequested(value) || !!history.page || authBlocked}
++            onReply={reply => void owner.replyProfileAuthorization(reply)} />
++            : <p role="status">{profileConsent.state === "queued" ? "Your provider decision is being applied to this message."
++              : profileConsent.state === "applied" ? "Your provider-profile approval was saved."
++              : profileConsent.state === "declined" ? "Provider authorization was declined. The original message is stopping."
++              : "The original provider decision needs recovery. Refresh this message."}</p>}
++        </section>}
+         {conversation?.legacyHistory&&<section className="dc-turn" aria-label="Imported conversation history"><article className="dc-user-message"><small>Imported objective</small><div className="dc-user-text">{conversation.legacyHistory.objective}</div></article><p className="dc-progress">Your saved objective is available as context. Send a message to continue with Codex.</p>{!!conversation.legacyHistory.historicalTasks.length&&<details className="dc-activity"><summary>Previous task references</summary><ul>{conversation.legacyHistory.historicalTasks.map(task=><li key={task.taskId}>{task.title}</li>)}</ul></details>}</section>}{visibleTurns.map(turn => <Turn key={turn.id} turn={turn} provider={providerLabel} busy={busy || authBlocked} onOpenFile={onOpenFile} onReply={(turnId, requestId, reply) => { if (provider !== "claude" || !isClaudeAuthenticationBlocked(api.claudeLogin)) void owner.reply(turnId, requestId, reply); }} onChanges={onChanges ? () => onChanges(conversation?.workingCopy?.workingCopyId ?? "original") : undefined}
+         repliesDisabled={!!history.page || !directChatCanReply(value, turn.id)} savedQuestions={questionsByTurn.get(turn.id)} savedQuestionsDisabled={!!history.page || savedQuestionsDisabled} onStageQuestion={stageQuestion} />)}
+         {separateTurn && !visibleTurns.some(turn => turn.id === separateTurn.id) &&
+@@ -339,7 +349,7 @@
+       {showClaudeLogin && api.claudeLogin && <ClaudeSignIn key={`${project?.id}:${conversationId ?? "new"}:${preferredWorkingCopyId ?? "original"}`} api={api.claudeLogin} active={active} disabled={controlsDisabled} reauthenticate={reauthView === connectionView} onCompleted={() => {}} onConnectionChanged={refreshConnection} />}
+       {showCodexLogin && api.codexLogin && <CodexSignIn key={`${project?.id}:${conversationId ?? "new"}:${preferredWorkingCopyId ?? "original"}`} api={api.codexLogin} active={active} disabled={controlsDisabled} onConnectionChanged={() => { void refreshConnection(); }} />}
+       {tooLong ? <div className="dc-connection-error" role="alert">This message is too long. Shorten it before sending.</div>
+-        : (error || value?.error) && <div className="dc-connection-error" role="alert"><p>{error || value?.error}</p>{!hasLoginControls && <button type="button" className="dc-reconnect" disabled={busy} onClick={() => void owner.refresh()}>Refresh</button>}</div>}
++        : (error || value?.error) && <div className="dc-connection-error" role="alert"><p>{error || value?.error}</p>{!hasLoginControls && <button type="button" className="dc-reconnect" disabled={busy && !profileConsent} onClick={() => void owner.refresh()}>Refresh</button>}</div>}
+       {settingsUnavailable && value?.signedIn && <p className="dc-model-warning" role="status">{modelState.loading ? "Checking the selected model…" : "The saved model or effort is unavailable. Open the model picker to choose Provider default or refresh models."}</p>}
+       <div className="dc-composer-shell">
+       {project && <ConversationRecall key={`${project.id}:${provider}`} api={api} projectId={project.id} value={recall} disabled={executionControlsDisabled} onChange={owner.setRecall} />}
+@@ -362,7 +372,7 @@
+         directChatOwner(api,{projectId:project.id,conversationId:next.conversation.id}).adopt(next);
+         callbacks.current.onCatalog?.(next.conversations);callbacks.current.onConversationCreated(next.conversation.id);
+       }}/>}
+-              <button type="button" className="dc-refresh" aria-label="Refresh conversation" disabled={busy || !project} onClick={() => void owner.refresh()}><RefreshCw size={14} aria-hidden />Refresh conversation</button>
++              <button type="button" className="dc-refresh" aria-label="Refresh conversation" disabled={(busy && !profileConsent) || !project} onClick={() => void owner.refresh()}><RefreshCw size={14} aria-hidden />Refresh conversation</button>
+             </div>
+           </details>
+           <div className="dc-composer-actions">
+--- a/apps/desktop/src/direct-chat-api.ts
++++ b/apps/desktop/src/direct-chat-api.ts
+@@ -1,3 +1,4 @@
++import type { OriginalProfileAuthorization } from "./direct-chat-profile-consent";
+ import type { RecallSelection, RecallManifest } from "./recall";
+ import type { ChatArchiveApi } from "@codeswitchos/shared";
+ import type { CheckpointEvidenceRequest, CheckpointEvidenceObservation } from "./continuation-checkpoint-evidence";
+@@ -80,6 +81,7 @@
+   checkpoint?:{commandId?:string;sourceConversationId:string;sourceProvider:ChatProvider;targetProvider:ChatProvider;digest:string;omittedTurns:number}|null;
+ }
+ export interface DirectChatStatus {
++  originalProfileAuthorization?: OriginalProfileAuthorization;
+   /** Native operation observations remain independent of loaded transcript pages. */
+   viewState?: { version: 1; projectId: string; conversationId: string; provider: ChatProvider;
+     activeTurn: DirectChatTurn | null; latestTurn: DirectChatTurn | null; requestedTurn: DirectChatTurn | null } | ArchivedOperationView;
+--- a/apps/desktop/src/direct-chat-owner.ts
++++ b/apps/desktop/src/direct-chat-owner.ts
+@@ -1,3 +1,4 @@
++import { originalProfileAuthorization, profileConsentKey } from "./direct-chat-profile-consent";
+ import { sameRecall, type RecallSelection } from "./recall";
+ import type { DirectQuestionEvidenceGroup } from "./direct-async-question-api";
+ import type { SkillVersionRef } from "@codeswitchos/shared";
+@@ -161,6 +162,11 @@
+   private draftRevision = 0;
+   private stagedQuestionPairs = new Set<string>();
+   private questionStage: { group: DirectQuestionEvidenceGroup; context: string; invalidated: boolean } | null = null;
++  private profileSending = false;
++  private profileSource: { key: string; project: string; conversation: string; turn: string; command: string;
++    reply: DirectChatApi["reply"]; status: DirectChatApi["status"]; stop: DirectChatApi["stop"];
++    read: DirectChatApi["status"]; cancel: DirectChatApi["stop"] } | null = null;
++  private profileReply: { key: string; commandId: string; response: DirectRequestReply; send: NonNullable<DirectChatApi["reply"]> } | null = null;
+   private replies = new Map<string, { commandId: string; response: DirectRequestReply }>();
+   constructor(private readonly api: DirectChatApi, private readonly scope: DirectChatScope, private readonly registry: Map<string, DirectChatOwner>) {
+     this.state = { historyObservation: { valid: false, generation: 0 }, value: null, draft: "", busy: false, stopPending: false, error: null, uncertain: false, pending: null, provider: "codex", parallelEnabled: false, selectedSkill: null, recall: null,
+@@ -270,6 +276,28 @@
+       || (observedId && expected && observedId !== expected)) {
+       throw new Error("The response belongs to another conversation.");
+     }
++    const consent = originalProfileAuthorization(value);
++    if (consent) {
++      const selected = profileConsentKey(consent);
++      const prior = originalProfileAuthorization(this.state.value);
++      if (this.profileReply && this.profileReply.key !== selected && prior
++        && profileConsentKey(prior) === this.profileReply.key && ["applied","declined"].includes(prior.state)) this.profileReply = null;
++      if (this.profileReply?.key === selected && consent.replyCommandId !== null
++        && (consent.replyCommandId !== this.profileReply.commandId || consent.decision !== (this.profileReply.response.kind === "approval" ? this.profileReply.response.decision : null))) {
++        throw new Error("The provider authorization reply differs from its original answer.");
++      }
++      if (prior && profileConsentKey(prior) === selected && prior.replyCommandId !== null) {
++        if (consent.replyCommandId !== null && (consent.replyCommandId !== prior.replyCommandId || consent.decision !== prior.decision)) {
++          throw new Error("The provider authorization changed its original answer.");
++        }
++        if (consent.replyCommandId === null || (prior.state === "applied" && consent.state === "queued")) {
++          value = {...value,originalProfileAuthorization:prior};
++        } else value = {...value,originalProfileAuthorization:consent};
++      } else value = {...value,originalProfileAuthorization:consent};
++      if (this.profileSource?.key !== selected) this.profileSource = {key:selected,project:consent.projectId,
++        conversation:consent.conversationId,turn:consent.turnId,command:consent.originalCommandId,
++        reply:this.api.reply,status:this.api.status,stop:this.api.stop,read:this.api.status.bind(this.api),cancel:this.api.stop.bind(this.api)};
++    }
+     const pending = this.state.pending;
+     const receipt = pending && directChatRequestedTurn(value, pending.commandId);
+     if (receipt && (receipt.prompt !== pending!.prompt || !sameChatSettings(receipt.requestedSettings, pending!.settings)
+@@ -346,8 +374,14 @@
+     void this.refresh();
+     return request.promise;
+   }
++  private originalProfileSource() {
++    const source = this.profileSource, view = this.state.value?.viewState;
++    return source && view?.version === 2 && view.active.state === "held"
++      && source.project === view.projectId && source.conversation === view.conversationId
++      && source.turn === view.active.request.turnId && source.command === view.active.request.commandId ? source : null;
++  }
+   async refresh() {
+-    if (this.reading || this.state.busy || this.state.stopPending) return;
++    if (this.reading || (this.state.busy && !this.profileSending) || this.state.stopPending) return;
+     this.reading = true;
+     const generation = this.generation;
+     const connectionGeneration = this.connectionReadGeneration;
+@@ -355,7 +389,8 @@
+     const provider = this.state.provider;
+     if (connectionRefresh) connectionRefresh.pending = false;
+     try {
+-      const value = await this.api.status({ projectId: this.scope.projectId,
++      const read = this.originalProfileSource()?.read ?? this.api.status.bind(this.api);
++      const value = await read({ projectId: this.scope.projectId,
+         provider,
+         conversationId: directChatConversationId(this.state.value) ?? this.scope.conversationId,
+         ...(this.state.pending ? { commandId: this.state.pending.commandId } : {}) });
+@@ -437,7 +472,8 @@
+     // lookup, or status request. This slot never clears the positive busy owner.
+     this.update({ stopPending: true, error: null });
+     try {
+-      const reply = await this.api.stop({ projectId: this.scope.projectId, ...target });
++      const cancel = this.originalProfileSource()?.cancel ?? this.api.stop.bind(this.api);
++      const reply = await cancel({ projectId: this.scope.projectId, ...target });
+       validateViewState(reply);
+       const received = reply.viewState;
+       const replyProvider = originalStopProvider(reply);
+@@ -470,6 +506,34 @@
+     } catch { this.update({ error: "The Stop reply was interrupted. Retry Stop or refresh the original operation; its ownership remains held." }); }
+     finally { this.update({ stopPending: false }); }
+   }
++  async replyProfileAuthorization(response: DirectRequestReply) {
++    if (response.kind !== "approval" || this.state.busy || this.state.stopPending) return;
++    let consent;
++    try { consent = originalProfileAuthorization(this.state.value); } catch { return; }
++    if (!consent || consent.state !== "pending" || directChatStopRequested(this.state.value)) return;
++    const selected = profileConsentKey(consent), source = this.profileSource;
++    if (!source || source.key !== selected || !source.reply || source.reply !== this.api.reply || source.status !== this.api.status || source.stop !== this.api.stop) {
++      this.update({ error: "The original provider authorization source changed. Refresh this message." }); return;
++    }
++    let pending = this.profileReply;
++    if (pending && (pending.key !== selected || JSON.stringify(pending.response) !== JSON.stringify(response))) {
++      this.update({ error: "Recover the original provider decision before changing it." }); return;
++    }
++    if (!pending) {
++      pending = { key:selected, commandId:crypto.randomUUID(), response:structuredClone(response), send:source.reply.bind(this.api) };
++      this.profileReply = pending;
++    }
++    ++this.generation;
++    this.profileSending = true;
++    this.update({busy:true,error:null});
++    try {
++      const result = await pending.send({projectId:consent.projectId,conversationId:consent.conversationId,
++        turnId:consent.turnId,requestId:consent.preview.id,commandId:pending.commandId,response:pending.response});
++      const current = originalProfileAuthorization(this.state.value);
++      if (current && profileConsentKey(current) === selected && this.profileSource === source) this.accept(result);
++    } catch { this.update({error:"The provider decision reply was interrupted. Refresh or retry the same answer."}); }
++    finally { this.profileSending = false; this.update({busy:false}); }
++  }
+   async reply(turnId: string, requestId: string, response: DirectRequestReply) {
+     const conversation = this.state.value?.conversation;
+     if (!conversation || !this.api.reply || this.state.busy || this.state.stopPending) return;
+--- /dev/null
++++ b/apps/desktop/src/direct-chat-profile-consent.test.ts
+@@ -0,0 +1,103 @@
++import { createElement } from "react";
++import { cleanup, render, screen } from "@testing-library/react";
++import userEvent from "@testing-library/user-event";
++import { DirectConversation } from "./DirectConversation";
++import { afterEach, describe, expect, it, vi } from "vitest";
++import type { DirectChatApi, DirectChatStatus } from "./direct-chat-api";
++import { directChatOwner } from "./direct-chat-owner";
++import { originalProfileAuthorization, profileAuthorizationRequest, type OriginalProfileAuthorization } from "./direct-chat-profile-consent";
++afterEach(cleanup);
++const ids = Array.from({length:6},(_,i)=>`00000000-0000-4000-8000-${String(i+1).padStart(12,"0")}`);
++function status(): DirectChatStatus {
++  const [projectId,conversationId,turnId,originalCommandId,id,policyProfileId] = ids;
++  return {runtimeAvailable:true,signedIn:true,runtimeVersion:"0.153.4",error:null,conversations:[],conversation:null,provider:"codex",
++    viewState:{version:2,projectId,conversationId,provider:"codex",active:{state:"held",request:{commandId:originalCommandId,turnId,state:"recoveryRequired",reason:"unavailable"}},
++      originalControl:{commandId:originalCommandId,turnId,stopRequested:false,canRequestStop:true,canReply:false},latest:{state:"recoveryRequired",reason:"unavailable"},requested:null,history:{state:"recoveryRequired",reason:"unavailable"}},
++    originalProfileAuthorization:{version:1,projectId,conversationId,turnId,originalCommandId,state:"pending",replyCommandId:null,decision:null,
++      preview:{id,projectId,projectName:"Project",workingCopyId:"original",provider:"codex",accountLabel:"Account",accountFingerprint:"a".repeat(64),runtimeVersion:"0.153.4",runtimeSha256:"b".repeat(64),policyProfileId,policyRevision:1,
++        projectLimits:{maxActiveAttempts:1,maxTotalAttempts:10},accountLimits:{maxActiveAttempts:1,maxTotalAttempts:20},allowUnattended:false}}};
++}
++function fixture() {
++  const value = status();
++  const api: DirectChatApi = {status:vi.fn(async()=>structuredClone(value)),prepare:vi.fn(),send:vi.fn(),stop:vi.fn(async()=>{const out=structuredClone(value);if(out.viewState?.version===2)out.viewState.originalControl!.stopRequested=true;return out;}),reply:vi.fn()};
++  const owner = directChatOwner(api,{projectId:ids[0],conversationId:ids[1]}); owner.adopt(value);
++  return {value,api,owner};
++}
++const approve = {kind:"approval",decision:"approveOnce"} as const;
++function ack(request: Parameters<NonNullable<DirectChatApi["reply"]>>[0], state: OriginalProfileAuthorization["state"] = "queued") {
++  const value = status(); value.originalProfileAuthorization = {...value.originalProfileAuthorization!,state,replyCommandId:request.commandId,decision:"approveOnce"}; return value;
++}
++describe("original native profile consent",()=>{
++  it("validates only exact native active tuple and retains finite preview",()=>{
++    const value=status(), original=originalProfileAuthorization(value)!;
++    expect(profileAuthorizationRequest(original).text).toContain("1 active, 10 total");
++    for(const mutate of [(c:OriginalProfileAuthorization)=>{c.turnId=ids[5];},(c:OriginalProfileAuthorization)=>{c.originalCommandId=ids[5];},(c:OriginalProfileAuthorization)=>{c.preview.projectLimits.maxTotalAttempts=Infinity;},(c:OriginalProfileAuthorization)=>{c.preview.accountFingerprint="";}]){
++      const crossed=structuredClone(value);mutate(crossed.originalProfileAuthorization!);expect(()=>originalProfileAuthorization(crossed)).toThrow();
++    }
++  });
++  it("retains original answer command after lost reply and rejects changed decision",async()=>{
++    const f=fixture();vi.mocked(f.api.reply!).mockRejectedValueOnce(Error("lost")).mockImplementationOnce(async r=>ack(r));
++    await f.owner.replyProfileAuthorization(approve);
++    await f.owner.replyProfileAuthorization({kind:"approval",decision:"decline"});expect(f.api.reply).toHaveBeenCalledTimes(1);
++    await f.owner.replyProfileAuthorization(approve);expect(f.api.reply).toHaveBeenCalledTimes(2);
++    expect(vi.mocked(f.api.reply!).mock.calls[1][0]).toEqual(vi.mocked(f.api.reply!).mock.calls[0][0]);
++    expect(f.api.send).not.toHaveBeenCalled();expect(f.api.prepare).not.toHaveBeenCalled();
++  });
++  it("status and Stop remain available while exact answer promise is pending",async()=>{
++    const f=fixture();let resolve!:(s:DirectChatStatus)=>void;
++    vi.mocked(f.api.reply!).mockImplementation(r=>new Promise(done=>{resolve=done;vi.mocked(f.api.status).mockResolvedValue(ack(r,"applied"));}));
++    const pending=f.owner.replyProfileAuthorization(approve);
++    await f.owner.refresh();expect(f.api.status).toHaveBeenCalledTimes(1);expect(f.owner.snapshot().value?.originalProfileAuthorization?.state).toBe("applied");
++    await f.owner.stop();expect(f.api.stop).toHaveBeenCalledWith({projectId:ids[0],conversationId:ids[1],turnId:ids[2]});
++    resolve(ack(vi.mocked(f.api.reply!).mock.calls[0][0],"queued"));await pending;expect(f.api.reply).toHaveBeenCalledTimes(1);expect(f.owner.snapshot().value?.originalProfileAuthorization?.state).toBe("applied");
++  });
++  it("original status and Stop keep frozen ports after source replacement",async()=>{
++    const f=fixture(), oldStatus=f.api.status, oldStop=f.api.stop;
++    let resolve!:(s:DirectChatStatus)=>void;
++    vi.mocked(f.api.reply!).mockImplementation(r=>new Promise(done=>{resolve=done;vi.mocked(oldStatus).mockResolvedValue(ack(r,"applied"));}));
++    const pending=f.owner.replyProfileAuthorization(approve);
++    f.api.status=vi.fn();f.api.stop=vi.fn();f.api.reply=vi.fn();
++    await f.owner.refresh();expect(oldStatus).toHaveBeenCalledTimes(1);expect(f.api.status).not.toHaveBeenCalled();
++    await f.owner.stop();expect(oldStop).toHaveBeenCalledTimes(1);expect(f.api.stop).not.toHaveBeenCalled();
++    const native=status();native.originalProfileAuthorization={...native.originalProfileAuthorization!,state:"queued",replyCommandId:f.owner.snapshot().value!.originalProfileAuthorization!.replyCommandId,decision:"approveOnce"};
++    resolve(native);await pending;expect(f.owner.snapshot().value?.originalProfileAuthorization?.state).toBe("applied");
++  });
++  it("freezes native preview bytes before presenting or answering",async()=>{
++    const f=fixture();f.value.originalProfileAuthorization!.preview.projectLimits.maxTotalAttempts=999;
++    expect(f.owner.snapshot().value?.originalProfileAuthorization?.preview.projectLimits.maxTotalAttempts).toBe(10);
++    vi.mocked(f.api.reply!).mockImplementation(async r=>ack(r));await f.owner.replyProfileAuthorization(approve);
++    expect(f.api.reply).toHaveBeenCalledTimes(1);
++  });
++  it("method replacement and stopped current owner refuse a new positive answer",async()=>{
++    const f=fixture(), replacement=vi.fn();f.api.reply=replacement;
++    await f.owner.replyProfileAuthorization(approve);expect(replacement).not.toHaveBeenCalled();
++    const other=fixture(), stopped=status();if(stopped.viewState?.version===2)stopped.viewState.originalControl!.stopRequested=true;other.owner.adopt(stopped);
++    await other.owner.replyProfileAuthorization(approve);expect(other.api.reply).not.toHaveBeenCalled();
++  });
++  it("an archived generic provider request still cannot be replied to",async()=>{
++    const f=fixture();await f.owner.reply(ids[2],ids[4],approve);expect(f.api.reply).not.toHaveBeenCalled();
++    await f.owner.replyProfileAuthorization({kind:"questions",answers:{yes:"yes"}});expect(f.api.reply).not.toHaveBeenCalled();
++  });
++  it("a crossed acknowledgment cannot replace original consent",async()=>{
++    const f=fixture();vi.mocked(f.api.reply!).mockImplementation(async r=>{const out=ack(r);out.originalProfileAuthorization!.replyCommandId=ids[5];return out;});
++    await f.owner.replyProfileAuthorization(approve);expect(f.owner.snapshot().value?.originalProfileAuthorization?.state).toBe("pending");expect(f.owner.snapshot().error).toContain("interrupted");
++  });
++});
++
++describe("provider profile decision card",()=>{
++  it.each(["codex","claude"] as const)("renders exact %s consent separately from usage and retains the original answer",async provider=>{
++    const value=status();value.provider=provider;if(value.viewState?.version===2)value.viewState.provider=provider;
++    value.originalProfileAuthorization!.preview.provider=provider;
++    const api:DirectChatApi={status:vi.fn(async()=>structuredClone(value)),prepare:vi.fn(),send:vi.fn(),stop:vi.fn(),reply:vi.fn(async request=>{
++      const response=structuredClone(value);response.originalProfileAuthorization={...response.originalProfileAuthorization!,state:"queued",replyCommandId:request.commandId,decision:"approveOnce"};return response;
++    })};
++    render(createElement(DirectConversation,{api,project:{id:ids[0],name:"Project",rootPath:"/unused"},conversationId:ids[1],onConversationCreated:vi.fn(),onCatalog:vi.fn(),onChooseProject:vi.fn()}));
++    const button=await screen.findByRole("button",{name:"Authorize this provider profile"});
++    expect(screen.getByText(/Project attempts: 1 active, 10 total/)).toHaveTextContent("Runtime SHA-256: "+"b".repeat(64));
++    expect(screen.queryByRole("button",{name:"Approve this turn"})).not.toBeInTheDocument();
++    await userEvent.click(button);
++    await screen.findByText("Your provider decision is being applied to this message.");
++    expect(api.reply).toHaveBeenCalledExactlyOnceWith({projectId:ids[0],conversationId:ids[1],turnId:ids[2],requestId:ids[4],commandId:expect.any(String),response:approve});
++    expect(api.prepare).not.toHaveBeenCalled();expect(api.send).not.toHaveBeenCalled();
++  });
++});
+--- /dev/null
++++ b/apps/desktop/src/direct-chat-profile-consent.ts
+@@ -0,0 +1,52 @@
++import type { DirectChatStatus, DirectRequest } from "./direct-chat-api";
++export interface OriginalProfileAuthorization {
++  version: 1;
++  projectId: string; conversationId: string; turnId: string; originalCommandId: string;
++  preview: {
++    id: string; projectId: string; projectName: string; workingCopyId: string; provider: "codex" | "claude";
++    accountLabel: string | null; accountFingerprint: string; runtimeVersion: string; runtimeSha256: string;
++    policyProfileId: string; policyRevision: number;
++    projectLimits: { maxActiveAttempts: number; maxTotalAttempts: number };
++    accountLimits: { maxActiveAttempts: number; maxTotalAttempts: number };
++    allowUnattended: boolean;
++  };
++  state: "pending" | "queued" | "applied" | "declined" | "recoveryRequired";
++  replyCommandId: string | null; decision: "approveOnce" | "decline" | null;
++}
++const id = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(v);
++const text = (v: unknown, cap: number): v is string => typeof v === "string" && !!v.trim() && new TextEncoder().encode(v).length <= cap;
++const digest = (v: unknown) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);
++const finite = (v: unknown): v is number => Number.isSafeInteger(v) && Number(v) > 0 && Number(v) <= 0xffffffff;
++const limits = (v: OriginalProfileAuthorization["preview"]["projectLimits"]) => v && finite(v.maxActiveAttempts) && finite(v.maxTotalAttempts) && v.maxActiveAttempts <= v.maxTotalAttempts;
++export function originalProfileAuthorization(value: DirectChatStatus | null | undefined): OriginalProfileAuthorization | null {
++  const c = value?.originalProfileAuthorization;
++  if (c === undefined) return null;
++  const v = value?.viewState, p = c?.preview;
++  const response = c && ((c.replyCommandId === null && c.decision === null)
++    || (id(c.replyCommandId) && (c.decision === "approveOnce" || c.decision === "decline")));
++  if (!c || c.version !== 1 || !p || v?.version !== 2 || v.active.state !== "held"
++    || ![c.projectId,c.conversationId,c.turnId,c.originalCommandId,p.id,p.projectId,p.policyProfileId].every(id)
++    || c.projectId !== v.projectId || c.conversationId !== v.conversationId
++    || c.turnId !== v.active.request.turnId || c.originalCommandId !== v.active.request.commandId
++    || p.projectId !== c.projectId || p.provider !== v.provider || p.provider !== value?.provider
++    || !text(p.projectName,16384) || !text(p.workingCopyId,16384) || !text(p.runtimeVersion,512)
++    || !(p.accountLabel === null || text(p.accountLabel,2048)) || !digest(p.accountFingerprint) || !digest(p.runtimeSha256)
++    || !(Number.isSafeInteger(p.policyRevision) && p.policyRevision > 0) || !limits(p.projectLimits) || !limits(p.accountLimits) || typeof p.allowUnattended !== "boolean"
++    || !["pending","queued","applied","declined","recoveryRequired"].includes(c.state) || !response
++    || (c.state === "pending" && c.replyCommandId !== null)
++    || (["queued","applied"].includes(c.state) && (c.replyCommandId === null || c.decision !== "approveOnce"))
++    || (c.state === "declined" && (c.replyCommandId === null || c.decision !== "decline"))) {
++    throw new Error("The provider authorization does not match its original message.");
++  }
++  return {version:1,projectId:c.projectId,conversationId:c.conversationId,turnId:c.turnId,originalCommandId:c.originalCommandId,
++    preview:{id:p.id,projectId:p.projectId,projectName:p.projectName,workingCopyId:p.workingCopyId,provider:p.provider,
++      accountLabel:p.accountLabel,accountFingerprint:p.accountFingerprint,runtimeVersion:p.runtimeVersion,runtimeSha256:p.runtimeSha256,
++      policyProfileId:p.policyProfileId,policyRevision:p.policyRevision,projectLimits:{maxActiveAttempts:p.projectLimits.maxActiveAttempts,maxTotalAttempts:p.projectLimits.maxTotalAttempts},accountLimits:{maxActiveAttempts:p.accountLimits.maxActiveAttempts,maxTotalAttempts:p.accountLimits.maxTotalAttempts},allowUnattended:p.allowUnattended},
++    state:c.state,replyCommandId:c.replyCommandId,decision:c.decision};
++}
++export function profileAuthorizationRequest(c: OriginalProfileAuthorization): DirectRequest {
++  const p = c.preview;
++  return {id:p.id,kind:"profileAuthorization",questions:[],state:c.state === "pending" ? "awaiting" : "expired",response:null,commandId:c.replyCommandId,
++    text:`Project: ${p.projectName}\nWorking copy: ${p.workingCopyId}\nProvider: ${p.provider === "codex" ? "Codex" : "Claude Code"}\nAccount: ${p.accountLabel ?? p.accountFingerprint}\nAccount fingerprint: ${p.accountFingerprint}\nRuntime: ${p.runtimeVersion}\nRuntime SHA-256: ${p.runtimeSha256}\nPolicy revision: ${p.policyRevision}\nProject attempts: ${p.projectLimits.maxActiveAttempts} active, ${p.projectLimits.maxTotalAttempts} total\nAccount attempts: ${p.accountLimits.maxActiveAttempts} active, ${p.accountLimits.maxTotalAttempts} total\nUnattended work: ${p.allowUnattended ? "enabled" : "disabled"}\n\nOnly this qualified provider profile will be added. Usage approval, when required, appears separately.`};
++}
++export const profileConsentKey = (c: OriginalProfileAuthorization) => JSON.stringify([c.projectId,c.conversationId,c.turnId,c.originalCommandId,c.preview]);
+--- a/apps/desktop/src-tauri/src/direct_chat.rs
++++ b/apps/desktop/src-tauri/src/direct_chat.rs
+@@ -199,6 +199,9 @@
+     pub failover_policy: Option<continuation::FailoverPolicy>,
+     #[serde(skip_serializing_if = "Option::is_none")]
+     pub submission_refusal: Option<preparation::SubmissionRefusal>,
++    #[serde(skip_serializing_if = "Option::is_none")]
++    pub original_profile_authorization:
++        Option<archive_codec::pending::worker::profile_consent::Observation>,
+ }
+ #[derive(Clone, Debug, Deserialize)]
+ #[serde(rename_all = "camelCase", deny_unknown_fields)]
+@@ -2575,9 +2578,14 @@
+     let broker = Arc::clone(broker.inner());
+     tauri::async_runtime::spawn_blocking(move || {
+         let backend = Backend::from_runtime(&runtime)?;
+-        let mut status = archive_codec::submit_recovery::reply(&backend, &request, || {
+-            broker.open(&runtime)?.reply(request.clone())
+-        })?;
++        let mut status =
++            if let Some(status) = broker.reply_original_profile_consent(&backend, &request)? {
++                status
++            } else {
++                archive_codec::submit_recovery::reply(&backend, &request, || {
++                    broker.open(&runtime)?.reply(request.clone())
++                })?
++            };
+         archive_codec::wire::annotate_controls(&mut status, &broker.lifecycle.archive_controls)?;
+         Ok(status)
+     })
+@@ -2594,6 +2602,8 @@
+     let broker = Arc::clone(broker.inner());
+     tauri::async_runtime::spawn_blocking(move || {
+         if let Some(mut status) = archive_codec::status::route(&runtime, &request)? {
++            let backend = Backend::from_runtime(&runtime)?;
++            broker.annotate_original_profile_consent(&backend, &mut status)?;
+             archive_codec::wire::annotate_controls(
+                 &mut status,
+                 &broker.lifecycle.archive_controls,
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_execution.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_execution.rs
+@@ -60,6 +60,41 @@
+         self.originals.retained_bytes = next;
+         Ok(())
+     }
++    pub(in crate::direct_chat) fn send_profile_authorization(
++        &self,
++        key: PendingKey,
++    ) -> Result<
++        Option<
++            codeswitch_orchestrator::admission::conversation::ConversationProfileAuthorizationView,
++        >,
++    > {
++        self.activity.before_existing()?;
++        let Some(Publication::Send(owner)) = self
++            .originals
++            .entries
++            .get(&key.scope())
++            .filter(|v| v.key() == key)
++        else {
++            return Err("Original provider consent owner is unavailable.".into());
++        };
++        owner.profile_authorization(&self.backend)
++    }
++    pub(in crate::direct_chat) fn authorize_send_profile(
++        &mut self,
++        key: PendingKey,
++        challenge: Uuid,
++    ) -> Result<()> {
++        self.activity.before_existing()?;
++        let Some(Publication::Send(owner)) = self
++            .originals
++            .entries
++            .get_mut(&key.scope())
++            .filter(|v| v.key() == key)
++        else {
++            return Err("Original provider consent owner is unavailable.".into());
++        };
++        owner.authorize_profile(&self.backend, challenge)
++    }
+     pub(in crate::direct_chat) fn advance_send_startup(
+         &mut self,
+         key: PendingKey,
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_profile_consent.rs
+@@ -0,0 +1,299 @@
++//! Original prelaunch consent only. Provider tool replies keep their separate
++//! unavailable archive capability; saved history cannot recreate this owner.
++use super::*;
++use codeswitch_orchestrator::admission::conversation::ConversationProfileAuthorizationView;
++
++#[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
++#[serde(rename_all = "camelCase")]
++pub enum ConsentState {
++    Pending,
++    Queued,
++    Applied,
++    Declined,
++    RecoveryRequired,
++}
++#[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
++#[serde(rename_all = "camelCase")]
++pub enum Decision {
++    ApproveOnce,
++    Decline,
++}
++#[derive(Clone, Debug, Serialize)]
++#[serde(rename_all = "camelCase")]
++pub struct Observation {
++    version: u8,
++    project_id: Uuid,
++    conversation_id: Uuid,
++    turn_id: Uuid,
++    original_command_id: Uuid,
++    preview: ConversationProfileAuthorizationView,
++    state: ConsentState,
++    reply_command_id: Option<Uuid>,
++    decision: Option<Decision>,
++}
++pub(super) struct RetainedConsent {
++    preview: ConversationProfileAuthorizationView,
++    response: Option<(Uuid, Decision)>,
++    state: ConsentState,
++}
++impl PendingPublications {
++    fn observe_profile_consent(&self, key: PendingKey) -> Result<Option<Observation>> {
++        let worker = self.workers.get(&key).ok_or(INVALID)?;
++        let Some(consent) = worker.profile_consent.as_ref() else {
++            return Ok(None);
++        };
++        // Even settled decision metadata must remain readable through its exact
++        // original project/copy/Core/lifecycle owner. A saved preview alone is
++        // insufficient after source replacement or deletion.
++        let current = self.send_profile_authorization(key)?;
++        if consent.state == ConsentState::Pending && !worker.control.requested() {
++            let current = current.ok_or(INVALID)?;
++            checked(
++                serde_json::to_value(&current).map_err(|_| INVALID)?
++                    == serde_json::to_value(&consent.preview).map_err(|_| INVALID)?,
++            )?;
++        }
++        let state = if worker.control.requested()
++            && matches!(consent.state, ConsentState::Pending | ConsentState::Queued)
++        {
++            ConsentState::RecoveryRequired
++        } else {
++            consent.state
++        };
++        Ok(Some(Observation {
++            version: 1,
++            project_id: worker.identity.project_id,
++            conversation_id: worker.identity.conversation_id,
++            turn_id: worker.identity.turn_id,
++            original_command_id: worker.identity.request_id,
++            preview: consent.preview.clone(),
++            state,
++            reply_command_id: consent.response.map(|r| r.0),
++            decision: consent.response.map(|r| r.1),
++        }))
++    }
++    pub(super) fn advance_profile_consent(&mut self, key: PendingKey) -> Result<()> {
++        if self
++            .workers
++            .get(&key)
++            .ok_or(INVALID)?
++            .profile_consent
++            .is_none()
++        {
++            let preview = self.send_profile_authorization(key)?.ok_or(INVALID)?;
++            let bytes = serde_json::to_vec(&preview)
++                .map_err(|_| INVALID)?
++                .len()
++                .checked_add(std::mem::size_of::<RetainedConsent>())
++                .ok_or(INVALID)?;
++            checked(bytes <= 64 * 1024)?;
++            let next = self
++                .originals
++                .retained_bytes
++                .checked_add(bytes)
++                .filter(|n| *n <= MAX_BODY_BYTES)
++                .ok_or(INVALID)?;
++            let worker = self.workers.get_mut(&key).ok_or(INVALID)?;
++            worker.bytes = worker.bytes.checked_add(bytes).ok_or(INVALID)?;
++            worker.profile_consent = Some(RetainedConsent {
++                preview,
++                response: None,
++                state: ConsentState::Pending,
++            });
++            worker.phase = Phase::ProfileAuthorization;
++            self.originals.retained_bytes = next;
++        }
++        let consent = self
++            .workers
++            .get(&key)
++            .and_then(|w| w.profile_consent.as_ref())
++            .ok_or(INVALID)?;
++        let Some((_, decision)) = consent.response else {
++            return Ok(());
++        };
++        checked(consent.state == ConsentState::Queued)?;
++        let challenge = consent.preview.id;
++        // Spend the queued application before any durable write. An unknown
++        // commit leaves this original held; no automatic second application.
++        self.workers
++            .get_mut(&key)
++            .and_then(|w| w.profile_consent.as_mut())
++            .ok_or(INVALID)?
++            .state = ConsentState::RecoveryRequired;
++        if decision == Decision::Decline {
++            let worker = self.workers.get_mut(&key).ok_or(INVALID)?;
++            worker.control.request_stop();
++            worker.profile_consent.as_mut().ok_or(INVALID)?.state = ConsentState::Declined;
++            return Ok(());
++        }
++        self.authorize_send_profile(key, challenge)?;
++        let worker = self.workers.get_mut(&key).ok_or(INVALID)?;
++        worker.profile_consent.as_mut().ok_or(INVALID)?.state = ConsentState::Applied;
++        worker.phase = Phase::Startup;
++        Ok(())
++    }
++    pub(super) fn fail_profile_consent(&mut self, key: PendingKey) {
++        if let Some(consent) = self
++            .workers
++            .get_mut(&key)
++            .and_then(|w| w.profile_consent.as_mut())
++        {
++            if matches!(consent.state, ConsentState::Pending | ConsentState::Queued) {
++                consent.state = ConsentState::RecoveryRequired;
++            }
++        }
++    }
++    fn queue_profile_consent(&mut self, request: &ReplyRequest) -> Result<Option<PendingKey>> {
++        let project = uuid(&request.project_id)?;
++        let conversation = uuid(&request.conversation_id)?;
++        let turn = uuid(&request.turn_id)?;
++        let challenge = uuid(&request.request_id)?;
++        let command = uuid(&request.command_id)?;
++        let mut selected = None;
++        for (key, worker) in &self.workers {
++            if worker.identity.project_id == project
++                && worker.identity.conversation_id == conversation
++                && worker.identity.turn_id == turn
++                && worker
++                    .profile_consent
++                    .as_ref()
++                    .is_some_and(|c| c.preview.id == challenge)
++            {
++                checked(selected.replace(*key).is_none())?;
++            }
++        }
++        let Some(key) = selected else { return Ok(None) };
++        let decision = match &request.response {
++            RequestReply::Approval { decision }
++                if *decision == provider::ApprovalDecision::ApproveOnce =>
++            {
++                Decision::ApproveOnce
++            }
++            RequestReply::Approval { decision }
++                if *decision == provider::ApprovalDecision::Decline =>
++            {
++                Decision::Decline
++            }
++            _ => {
++                return Err(
++                    "This original request accepts only its provider-profile decision.".into(),
++                )
++            }
++        };
++        let worker = self.workers.get(&key).ok_or(INVALID)?;
++        let consent = worker.profile_consent.as_ref().ok_or(INVALID)?;
++        if let Some(original) = consent.response {
++            checked(original == (command, decision))?;
++            return Ok(Some(key));
++        }
++        checked(!worker.control.requested() && consent.state == ConsentState::Pending)?;
++        self.observe_profile_consent(key)?.ok_or(INVALID)?;
++        let worker = self.workers.get_mut(&key).ok_or(INVALID)?;
++        let consent = worker.profile_consent.as_mut().ok_or(INVALID)?;
++        consent.response = Some((command, decision));
++        consent.state = if decision == Decision::Decline {
++            ConsentState::Declined
++        } else {
++            ConsentState::Queued
++        };
++        if decision == Decision::Decline {
++            worker.control.request_stop();
++        }
++        Ok(Some(key))
++    }
++}
++impl DirectChatBroker {
++    /// Select existing live custody only; no service is constructed by a status
++    /// or reply call. Exact native backend identity is revalidated independently.
++    fn retained_profile_service(&self, backend: &Backend) -> Result<Option<Arc<ChatService>>> {
++        let service = self.service.lock().map_err(|_| INVALID)?.clone();
++        let Some(service) = service else {
++            return Ok(None);
++        };
++        if !matches!(&service.storage_source, service::StorageSource::Archive(_)) {
++            return Ok(None);
++        }
++        service::same_application_lock(
++            &service.backend._application_lock,
++            &backend._application_lock,
++        )?;
++        checked(
++            Arc::ptr_eq(&service.backend.service, &backend.service)
++                && Arc::ptr_eq(&service.backend.session, &backend.session)
++                && Arc::ptr_eq(&service.backend.blobs, &backend.blobs)
++                && service.backend.workspace_root == backend.workspace_root,
++        )?;
++        service.require_archive_current()?;
++        Ok(Some(service))
++    }
++    pub(in crate::direct_chat) fn annotate_original_profile_consent(
++        &self,
++        backend: &Backend,
++        status: &mut Status,
++    ) -> Result<()> {
++        status.original_profile_authorization = None;
++        let Some(service) = self.retained_profile_service(backend)? else {
++            return Ok(());
++        };
++        let Some((project, conversation, command, turn)) = wire::profile_consent_target(status)
++        else {
++            return Ok(());
++        };
++        let (project, conversation, command, turn) = (
++            uuid(project)?,
++            uuid(conversation)?,
++            uuid(command)?,
++            uuid(turn)?,
++        );
++        let pending = service
++            .pending_publications
++            .try_lock()
++            .map_err(|_| "Original profile status is busy; refresh the same message.")?;
++        let mut observation = None;
++        for (key, worker) in &pending.workers {
++            if worker.identity.project_id == project
++                && worker.identity.conversation_id == conversation
++                && worker.identity.request_id == command
++                && worker.identity.turn_id == turn
++            {
++                if let Some(found) = pending.observe_profile_consent(*key)? {
++                    checked(observation.replace(found).is_none())?;
++                }
++            }
++        }
++        status.original_profile_authorization = observation;
++        Ok(())
++    }
++    pub(in crate::direct_chat) fn reply_original_profile_consent(
++        &self,
++        backend: &Backend,
++        request: &ReplyRequest,
++    ) -> Result<Option<Status>> {
++        let Some(service) = self.retained_profile_service(backend)? else {
++            return Ok(None);
++        };
++        let mut pending = service.pending_publications.lock().map_err(|_| INVALID)?;
++        let Some(key) = pending.queue_profile_consent(request)? else {
++            return Ok(None);
++        };
++        // This acknowledgment never joins a native thread or waits for consent
++        // application. The existing original worker consumes the fixed decision.
++        let worker = pending.workers.get(&key).ok_or(INVALID)?;
++        let mut status = wire::send_retained(
++            &worker.identity,
++            match worker.control.provider() {
++                codeswitch_storage::ordinary_archive::ArchiveProvider::Codex => ChatProvider::Codex,
++                codeswitch_storage::ordinary_archive::ArchiveProvider::Claude => {
++                    ChatProvider::Claude
++                }
++            },
++            "Your provider-profile decision is retained for this message.",
++        )?;
++        status.original_profile_authorization = pending.observe_profile_consent(key)?;
++        Ok(Some(status))
++    }
++}
++
++#[cfg(test)]
++#[path = "direct_chat_archive_profile_consent_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_profile_consent_tests.rs
+@@ -0,0 +1,75 @@
++//! Actual original Send custody refuses renderer-shaped metadata in the absence
++//! of the sealed qualified startup. This fixture never constructs a runtime grant.
++use super::super::tests::{count, retained};
++use super::*;
++use crate::direct_chat::archive_codec::store_fixture::Fixture;
++
++#[test]
++fn copied_preview_and_answer_cannot_replace_genuine_original_startup() {
++    let fixture = Fixture::with_provider_current();
++    let project = fixture.identity.project_id;
++    let (chat, directory) = fixture.into_cached();
++    let (key, _) = retained(&chat, project);
++    let before = count(directory.path());
++    let mut pending = chat.pending_publications.lock().unwrap();
++    pending.retain_worker(key, None).unwrap();
++    assert!(pending.advance_profile_consent(key).is_err());
++    assert!(pending.observe_profile_consent(key).unwrap().is_none());
++    let worker = pending.workers.get_mut(&key).unwrap();
++    let identity = worker.identity.clone();
++    let challenge = Uuid::new_v4();
++    worker.profile_consent = Some(RetainedConsent {
++        preview: ConversationProfileAuthorizationView {
++            id: challenge,
++            project_id: project,
++            project_name: "Unqualified preview".into(),
++            working_copy_id: "original".into(),
++            provider: codeswitch_providers::ProviderKind::Codex,
++            account_label: None,
++            account_fingerprint: "a".repeat(64),
++            runtime_version: "fixture".into(),
++            runtime_sha256: "b".repeat(64),
++            policy_profile_id: Uuid::new_v4(),
++            policy_revision: 1,
++            project_limits:
++                codeswitch_orchestrator::admission::conversation::ConversationAttemptLimits {
++                    max_active_attempts: 1,
++                    max_total_attempts: 2,
++                },
++            account_limits:
++                codeswitch_orchestrator::admission::conversation::ConversationAttemptLimits {
++                    max_active_attempts: 1,
++                    max_total_attempts: 3,
++                },
++            allow_unattended: false,
++        },
++        response: None,
++        state: ConsentState::Pending,
++    });
++    let request = ReplyRequest {
++        project_id: project.to_string(),
++        conversation_id: identity.conversation_id.to_string(),
++        turn_id: identity.turn_id.to_string(),
++        request_id: challenge.to_string(),
++        command_id: Uuid::new_v4().to_string(),
++        response: RequestReply::Approval {
++            decision: provider::ApprovalDecision::ApproveOnce,
++        },
++    };
++    assert!(pending.queue_profile_consent(&request).is_err());
++    let worker = pending.workers.get(&key).unwrap();
++    assert!(worker.profile_consent.as_ref().unwrap().response.is_none());
++    assert!(worker.join.is_none() && !worker.joined && worker.launch.is_none());
++    let control = worker.control.clone();
++    // Cancellation still reaches the original while positive metadata custody
++    // is held. Neither this signal nor repeated response creates a new owner.
++    control.request_stop();
++    assert!(pending.queue_profile_consent(&request).is_err());
++    assert_eq!(pending.workers.len(), 1);
++    assert_eq!(pending.originals.entries.len(), 1);
++    assert_eq!(
++        pending.send_owner(key).unwrap().disposition(),
++        SendPhase::Prepared
++    );
++    assert_eq!(count(directory.path()), before);
++}
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_send.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_send.rs
+@@ -485,6 +485,31 @@
+             .map_err(|e| e.to_string())?;
+         self.retained_bytes = next;
+         Ok(())
++    }
++    pub(super) fn profile_authorization(
++        &self,
++        current: &Backend,
++    ) -> Result<
++        Option<
++            codeswitch_orchestrator::admission::conversation::ConversationProfileAuthorizationView,
++        >,
++    > {
++        self.check(current)?;
++        self.backend
++            .service
++            .ordinary_history_startup_profile_authorization(&self.backend.session, &self.native)
++            .map_err(|e| e.to_string())
++    }
++    pub(super) fn authorize_profile(&mut self, current: &Backend, challenge: Uuid) -> Result<()> {
++        self.check(current)?;
++        self.backend
++            .service
++            .authorize_ordinary_history_startup_profile(
++                &self.backend.session,
++                &mut self.native,
++                challenge,
++            )
++            .map_err(|e| e.to_string())
+     }
+     pub(super) fn advance_startup(
+         &mut self,
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_wire.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_wire.rs
+@@ -384,3 +384,21 @@
+     checked(serde_json::to_vec(&status).map_err(|_| INVALID)?.len() <= MAX_BODY_BYTES)?;
+     Ok(status)
+ }
++
++/// Exact live consent selector; no historical request or provider reply right.
++pub(in crate::direct_chat) fn profile_consent_target(
++    status: &Status,
++) -> Option<(&str, &str, &str, &str)> {
++    let ConversationViewState::Archived(view) = status.view_state.as_ref()? else {
++        return None;
++    };
++    let ActiveView::Held { request } = &view.active else {
++        return None;
++    };
++    Some((
++        &view.project_id,
++        &view.conversation_id,
++        &request.command_id,
++        request.turn_id.as_deref()?,
++    ))
++}
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_worker.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_worker.rs
+@@ -14,6 +14,9 @@
+ };
+ use std::thread::JoinHandle;
+ 
++#[path = "direct_chat_archive_profile_consent.rs"]
++pub(in crate::direct_chat) mod profile_consent;
++
+ const OUTPUT_RESERVE: usize = 2 * 1024 * 1024;
+ const STARTUP_LIMIT: Duration = Duration::from_secs(120);
+ const EVIDENCE_LIMIT: Duration = Duration::from_secs(120);
+@@ -50,6 +53,7 @@
+     SpawnAttempted,
+     Original,
+     Startup,
++    ProfileAuthorization,
+     UsageApproval,
+     InputHeld,
+     OutputHeld,
+@@ -63,6 +67,7 @@
+     phase: Phase,
+     join: Option<JoinHandle<()>>,
+     joined: bool,
++    profile_consent: Option<profile_consent::RetainedConsent>,
+     // Reading native output consumes it. Retain the exact batch before any
+     // parser/publication can fail; a later adapter must acknowledge this owner.
+     #[cfg(test)]
+@@ -110,6 +115,7 @@
+             }
+         }
+         let message = match self.workers.get(&key).map(|worker| worker.phase) {
++            Some(Phase::ProfileAuthorization) => "Review the provider profile before starting this message.",
+             Some(Phase::UsageApproval) => "The original startup is waiting for its exact usage approval.",
+             Some(Phase::InputHeld) => "The original startup retains input while its qualified response consumer is unavailable.",
+             Some(Phase::OutputHeld) => "The original provider output is retained pending authenticated publication.",
+@@ -152,6 +158,7 @@
+                 phase: Phase::SpawnAttempted,
+                 join: None,
+                 joined: false,
++                profile_consent: None,
+                 #[cfg(test)]
+                 output: None,
+                 retained_output: None,
+@@ -306,6 +313,7 @@
+                     control.request_stop();
+                     if let Ok(mut pending) = chat.pending_publications.lock() {
+                         let _ = pending.stop_send_startup(key);
++                        pending.fail_profile_consent(key);
+                         let _ = pending.set_worker_phase(key, Phase::RecoveryRequired);
+                     }
+                 }
+@@ -352,6 +360,12 @@
+                 .advance_send_startup(key)?;
+             match progress {
+                 Startup::Prepared | Startup::Metadata | Startup::NewSession => {
++                    std::thread::sleep(Duration::from_millis(10));
++                }
++                Startup::ProfileAuthorizationRequired => {
++                    let mut pending = self.pending_publications.lock().map_err(|_| INVALID)?;
++                    pending.advance_profile_consent(key)?;
++                    drop(pending);
+                     std::thread::sleep(Duration::from_millis(10));
+                 }
+                 Startup::ReadyForAdmission => break,
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs
+@@ -36,7 +36,7 @@
+         input: prepared.input,
+     }
+ }
+-fn count(dir: &std::path::Path) -> (u64, u64) {
++pub(super) fn count(dir: &std::path::Path) -> (u64, u64) {
+     let c = rusqlite::Connection::open(dir.join("projects.db")).unwrap();
+     c.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
+         .unwrap();
+@@ -47,7 +47,7 @@
+     )
+     .unwrap()
+ }
+-fn retained(chat: &Arc<ChatService>, project: Uuid) -> (PendingKey, SubmitRequest) {
++pub(super) fn retained(chat: &Arc<ChatService>, project: Uuid) -> (PendingKey, SubmitRequest) {
+     let mut registry = PreparedIntents::default();
+     let request = prepare(chat, project, &mut registry);
+     let consumed = registry
+--- a/crates/orchestrator/src/conversation_profile_authorization.rs
++++ b/crates/orchestrator/src/conversation_profile_authorization.rs
+@@ -35,6 +35,41 @@
+     expires_at_ms: u64,
+ }
+ impl ConversationProfileAuthorization {
++    pub(crate) fn retained_bytes(&self) -> Result<usize> {
++        let bytes = serde_json::to_vec(&(
++            &self.view,
++            &self.request_digest,
++            &self.profile_digest,
++            &self.configuration_digest,
++            self.replacement_profile_id,
++            self.core_instance,
++            self.core_generation,
++            self.expires_at_ms,
++        ))
++        .map_err(persistence)?
++        .len();
++        bytes
++            .checked_add(std::mem::size_of::<Self>())
++            .ok_or_else(|| denied("Original provider consent exceeds its custody budget"))
++    }
++    fn original_identity(&self) -> Result<(String, String)> {
++        let command = format!("conversation-profile-consent:{}", self.view.id);
++        let digest = hash(
++            &serde_json::to_vec(&(
++                "conversationProfileAuthorizationV1",
++                &self.view,
++                &self.request_digest,
++                &self.profile_digest,
++                &self.configuration_digest,
++                self.replacement_profile_id,
++                self.core_instance,
++                self.core_generation,
++                self.expires_at_ms,
++            ))
++            .map_err(persistence)?,
++        );
++        Ok((command, digest))
++    }
+     pub fn view(&self) -> &ConversationProfileAuthorizationView {
+         &self.view
+     }
+@@ -47,8 +82,22 @@
+         owners: &ConversationOwners<'_>,
+         request: &ConversationSubmission,
+     ) -> Result<Option<ConversationProfileAuthorization>> {
+-        let _gate = self.store.dispatch_guard().map_err(persistence)?;
+-        let (project, _, binding) = self.conversation_owner(session, owners, request)?;
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        self.prepare_conversation_profile_authorization_with_dispatch(
++            &gate, session, owners, request,
++        )
++    }
++    pub(crate) fn prepare_conversation_profile_authorization_with_dispatch(
++        &self,
++        gate: &codeswitch_storage::DispatchGuard,
++        session: &CoreSession,
++        owners: &ConversationOwners<'_>,
++        request: &ConversationSubmission,
++    ) -> Result<Option<ConversationProfileAuthorization>> {
++        self.store
++            .validate_dispatch_guard(gate)
++            .map_err(persistence)?;
++        let (project, binding) = self.conversation_consent_owner(session, owners, request)?;
+         let profile = self.load_conversation_profile(session, request.profile_id)?;
+         if request.purpose != ConversationPurpose::DirectedTurn
+             || !profile.purposes.contains(&request.purpose)
+@@ -141,36 +190,41 @@
+         request: &ConversationSubmission,
+         authorization: &ConversationProfileAuthorization,
+     ) -> Result<Uuid> {
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        self.authorize_conversation_profile_with_dispatch(
++            &gate,
++            session,
++            owners,
++            request,
++            authorization,
++        )
++    }
++    pub(crate) fn authorize_conversation_profile_with_dispatch(
++        &self,
++        gate: &codeswitch_storage::DispatchGuard,
++        session: &CoreSession,
++        owners: &ConversationOwners<'_>,
++        request: &ConversationSubmission,
++        authorization: &ConversationProfileAuthorization,
++    ) -> Result<Uuid> {
++        self.store
++            .validate_dispatch_guard(gate)
++            .map_err(persistence)?;
+         let request_digest = hash(&serde_json::to_vec(request).map_err(persistence)?);
+         if request_digest != authorization.request_digest {
+             return Err(denied(
+                 "Provider authorization differs from its original native turn",
+             ));
+         }
+-        let gate = self.store.dispatch_guard().map_err(persistence)?;
+         let admission = AdmissionService::new(&self.store);
+         admission.current_core(session)?;
+-        let command = format!("conversation-profile-consent:{}", authorization.view.id);
+-        let digest = hash(
+-            &serde_json::to_vec(&(
+-                "conversationProfileAuthorizationV1",
+-                &authorization.view,
+-                &authorization.request_digest,
+-                &authorization.profile_digest,
+-                &authorization.configuration_digest,
+-                authorization.replacement_profile_id,
+-                authorization.core_instance,
+-                authorization.core_generation,
+-                authorization.expires_at_ms,
+-            ))
+-            .map_err(persistence)?,
+-        );
++        let (command, digest) = authorization.original_identity()?;
+         // Exact lost-reply lookup remains historical even after revocation.
+         // The returned ID cannot bypass fresh profile/connection/policy checks.
+         if admission.original_snapshot(&command, &digest)?.is_some() {
+             return Ok(authorization.replacement_profile_id);
+         }
+-        let (project, _, _) = self.conversation_owner(session, owners, request)?;
++        let (project, _) = self.conversation_consent_owner(session, owners, request)?;
+         let profile = self.load_conversation_profile(session, request.profile_id)?;
+         let mut snapshot = admission.snapshot()?;
+         if authorization.core_instance != session.instance()
+@@ -238,7 +292,7 @@
+             .insert(index_key.clone(), application_attribution());
+         self.store
+             .commit_with_inventory_with_dispatch(
+-                &gate,
++                gate,
+                 KEY,
+                 revision,
+                 &command,
+@@ -272,4 +326,148 @@
+             .map_err(persistence)?;
+         Ok(authorization.replacement_profile_id)
+     }
++    /// Read only the fixed original after a lost commit reply. This never
++    /// repeats the write or treats its historical result as current authority.
++    pub(crate) fn observe_conversation_profile_authorization_with_dispatch(
++        &self,
++        gate: &codeswitch_storage::DispatchGuard,
++        session: &CoreSession,
++        request: &ConversationSubmission,
++        authorization: &ConversationProfileAuthorization,
++    ) -> Result<Option<Uuid>> {
++        self.store
++            .validate_dispatch_guard(gate)
++            .map_err(persistence)?;
++        let admission = AdmissionService::new(&self.store);
++        admission.current_core(session)?;
++        if hash(&serde_json::to_vec(request).map_err(persistence)?) != authorization.request_digest
++        {
++            return Err(denied(
++                "Provider authorization differs from its original native turn",
++            ));
++        }
++        let (command, digest) = authorization.original_identity()?;
++        Ok(admission
++            .original_snapshot(&command, &digest)?
++            .map(|_| authorization.replacement_profile_id))
++    }
++    /// Consent may precede the process start. This deliberately does not widen
++    /// the Running-only owner check used by actual inference admission.
++    fn conversation_consent_owner(
++        &self,
++        session: &CoreSession,
++        owners: &ConversationOwners<'_>,
++        request: &ConversationSubmission,
++    ) -> Result<(Uuid, WorkingCopyBinding)> {
++        let project = self.project_activity_writer(session, owners.writer)?;
++        let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;
++        let run = self.inspect_project_run(session, owners.run)?;
++        if lifecycle.generation != request.lifecycle_generation
++            || !matches!(
++                run.phase,
++                crate::project_activity::RunPhase::Queued
++                    | crate::project_activity::RunPhase::Running
++            )
++            || run.project_id != project
++            || run.run_id != owners.writer.run_id
++            || run.conversation_id != request.conversation_id.to_string()
++            || run.working_copy != owners.writer.working_copy
++        {
++            return Err(denied("Original provider consent owner or copy changed"));
++        }
++        Ok((project, run.working_copy))
++    }
++    pub(crate) fn validate_pending_conversation_consent(
++        &self,
++        session: &CoreSession,
++        owners: &ConversationOwners<'_>,
++        request: &ConversationSubmission,
++        consent: &ConversationProfileAuthorization,
++    ) -> Result<()> {
++        let (project, _) = self.conversation_consent_owner(session, owners, request)?;
++        let profile = self.load_conversation_profile(session, request.profile_id)?;
++        let snapshot = AdmissionService::new(&self.store).snapshot()?;
++        if consent.core_instance != session.instance()
++            || consent.core_generation != session.generation()
++            || consent.expires_at_ms <= now_ms()
++            || consent.view.project_id != project
++            || consent.request_digest != hash(&serde_json::to_vec(request).map_err(persistence)?)
++            || consent.profile_digest != hash(&serde_json::to_vec(&profile).map_err(persistence)?)
++            || consent.configuration_digest
++                != configuration_hash(&snapshot, project, &profile.connection)?
++        {
++            return Err(denied("Original provider consent changed or expired"));
++        }
++        Ok(())
++    }
++    /// Rebinding a retained genuine grant is allowed only for the exact delta
++    /// committed by this consent. A historical successful receipt is insufficient.
++    pub(super) fn validate_conversation_consent_replacement(
++        &self,
++        session: &CoreSession,
++        owners: &ConversationOwners<'_>,
++        original: &ConversationSubmission,
++        consent: &ConversationProfileAuthorization,
++        evidence: &ConversationProfileEvidence,
++    ) -> Result<ConversationProfileEvidence> {
++        let (project, _) = self.conversation_consent_owner(session, owners, original)?;
++        if consent.core_instance != session.instance()
++            || consent.core_generation != session.generation()
++            || consent.expires_at_ms <= now_ms()
++            || consent.view.project_id != project
++            || consent.request_digest != hash(&serde_json::to_vec(original).map_err(persistence)?)
++        {
++            return Err(denied("Original provider consent expired or changed"));
++        }
++        let mut before = evidence.clone();
++        before.id = original.profile_id;
++        before.policy_revision = consent.view.policy_revision;
++        if consent.profile_digest != hash(&serde_json::to_vec(&before).map_err(persistence)?) {
++            return Err(denied(
++                "Retained qualification differs from original provider consent",
++            ));
++        }
++        let revision = consent
++            .view
++            .policy_revision
++            .checked_add(1)
++            .ok_or_else(|| invalid("Policy revision exhausted"))?;
++        if !((evidence.id == original.profile_id
++            && evidence.policy_revision == consent.view.policy_revision)
++            || (evidence.id == consent.replacement_profile_id
++                && evidence.policy_revision == revision))
++        {
++            return Err(denied("Retained provider consent replacement changed"));
++        }
++        let mut expected = before;
++        expected.id = consent.replacement_profile_id;
++        expected.policy_revision = revision;
++        let actual = self.load_conversation_profile(session, expected.id)?;
++        if serde_json::to_vec(&actual).map_err(persistence)?
++            != serde_json::to_vec(&expected).map_err(persistence)?
++        {
++            return Err(denied(
++                "Saved provider consent replacement differs from original live grant",
++            ));
++        }
++        let mut snapshot = AdmissionService::new(&self.store).snapshot()?;
++        let policy = snapshot
++            .policies
++            .get_mut(&project)
++            .ok_or_else(|| denied("Project policy is unavailable"))?;
++        if policy.revision != revision
++            || !policy.allowed_profiles.remove(&expected.policy_profile_id)
++        {
++            return Err(denied("Provider consent is no longer current"));
++        }
++        policy.revision = consent.view.policy_revision;
++        if configuration_hash(&snapshot, project, &expected.connection)?
++            != consent.configuration_digest
++        {
++            return Err(denied(
++                "Frozen provider consent limits or configuration changed",
++            ));
++        }
++        Ok(actual)
++    }
+ }
+--- a/crates/orchestrator/src/conversation_runtime_profile.rs
++++ b/crates/orchestrator/src/conversation_runtime_profile.rs
+@@ -75,7 +75,7 @@
+     /// Caller holds the original Store dispatch gate through stage commit and
+     /// process effect. This does not acquire/reenter the gate or spawn anything.
+     #[allow(clippy::too_many_arguments)]
+-    pub(crate) fn validate_retained_conversation_startup(
++    fn validate_retained_conversation_identity(
+         &self,
+         _gate: &codeswitch_storage::DispatchGuard,
+         session: &CoreSession,
+@@ -85,9 +85,14 @@
+         spec: &CommandSpec,
+         guarded: Option<&codeswitch_providers::ordinary_runtime_owner::GuardedOrdinaryLaunch>,
+     ) -> Result<(
++        ConversationProfileEvidence,
++        Uuid,
+         ConversationStartupBinding,
+         codeswitch_storage::ProjectionGuard,
+     )> {
++        self.store
++            .validate_dispatch_guard(_gate)
++            .map_err(persistence)?;
+         if !std::ptr::eq(self, retained.service.as_ref())
+             || retained.core != (session.instance(), session.generation())
+             || request.purpose != ConversationPurpose::DirectedTurn
+@@ -150,6 +155,55 @@
+                 "The exact qualified native launch or account changed",
+             ));
+         }
++        if profile.charge_exposure == ChargeExposure::Metered {
++            return Err(denied(
++                "Metered startup cannot enter ordinary subscription admission",
++            ));
++        }
++        let (signed_policy, policy_guard) = crate::runtime_policy::storage::bind_guarded(
++            &self.store,
++            _gate,
++            self.runtime_policy_trust,
++            profile.connection.provider,
++            &profile.connection.runtime_version,
++            crate::runtime_policy::PolicyAuthMode::ProviderSubscription,
++        )?;
++        let binding = ConversationStartupBinding {
++            runtime: profile.runtime.clone(),
++            launch_digest: profile.launch_digest.clone(),
++            profile_id: profile.id,
++            template_id: profile.policy_profile_id,
++            qualification_receipt: profile.qualification_receipt,
++            credential_precedence_receipt: profile.credential_precedence_receipt,
++            project_policy_revision: profile.policy_revision,
++            signed_policy,
++            expires_at_ms: profile.expires_at_ms,
++        };
++        if serde_json::to_vec(&binding).map_err(persistence)?.len() > 32 * 1024 {
++            return Err(denied(
++                "Original startup qualification exceeds its retained metadata bound",
++            ));
++        }
++        Ok((profile, project, binding, policy_guard))
++    }
++    #[allow(clippy::too_many_arguments)]
++    pub(crate) fn validate_retained_conversation_startup(
++        &self,
++        gate: &codeswitch_storage::DispatchGuard,
++        session: &CoreSession,
++        owners: &ConversationOwners<'_>,
++        request: &ConversationSubmission,
++        retained: &RetainedConversationProfile,
++        spec: &CommandSpec,
++        guarded: Option<&codeswitch_providers::ordinary_runtime_owner::GuardedOrdinaryLaunch>,
++    ) -> Result<(
++        ConversationStartupBinding,
++        codeswitch_storage::ProjectionGuard,
++    )> {
++        let (profile, project, binding, policy_guard) = self
++            .validate_retained_conversation_identity(
++                gate, session, owners, request, retained, spec, guarded,
++            )?;
+         let admission = AdmissionService::new(&self.store);
+         let snapshot = admission.snapshot()?;
+         let policy = eligible_policy(
+@@ -190,35 +244,87 @@
+         } else {
+             check_capacity(&snapshot, policy, &profile.connection)?;
+         }
+-        if profile.charge_exposure == ChargeExposure::Metered {
+-            return Err(denied(
+-                "Metered startup cannot enter ordinary subscription admission",
+-            ));
+-        }
+-        let (signed_policy, policy_guard) = crate::runtime_policy::storage::bind_guarded(
+-            &self.store,
+-            _gate,
+-            self.runtime_policy_trust,
+-            profile.connection.provider,
+-            &profile.connection.runtime_version,
+-            crate::runtime_policy::PolicyAuthMode::ProviderSubscription,
+-        )?;
+-        let binding = ConversationStartupBinding {
+-            runtime: profile.runtime,
+-            launch_digest: profile.launch_digest,
+-            profile_id: profile.id,
+-            template_id: profile.policy_profile_id,
+-            qualification_receipt: profile.qualification_receipt,
+-            credential_precedence_receipt: profile.credential_precedence_receipt,
+-            project_policy_revision: profile.policy_revision,
+-            signed_policy,
+-            expires_at_ms: profile.expires_at_ms,
+-        };
+-        if serde_json::to_vec(&binding).map_err(persistence)?.len() > 32 * 1024 {
+-            return Err(denied(
+-                "Original startup qualification exceeds its retained metadata bound",
+-            ));
+-        }
++
+         Ok((binding, policy_guard))
+     }
++    /// This path can only prepare local consent before stage5. It validates the
++    /// same genuine live qualification and signed policy, but grants no template
++    /// permission and creates no inference attempt or process.
++    #[allow(clippy::too_many_arguments)]
++    pub(crate) fn prepare_retained_conversation_consent(
++        &self,
++        gate: &codeswitch_storage::DispatchGuard,
++        session: &CoreSession,
++        owners: &ConversationOwners<'_>,
++        request: &ConversationSubmission,
++        retained: &RetainedConversationProfile,
++        spec: &CommandSpec,
++        guarded: Option<&codeswitch_providers::ordinary_runtime_owner::GuardedOrdinaryLaunch>,
++    ) -> Result<Option<ConversationProfileAuthorization>> {
++        let (profile, project, _, _) = self.validate_retained_conversation_identity(
++            gate, session, owners, request, retained, spec, guarded,
++        )?;
++        let snapshot = AdmissionService::new(&self.store).snapshot()?;
++        let policy = snapshot
++            .policies
++            .get(&project)
++            .ok_or_else(|| denied("Complete initial finite project setup first"))?;
++        let account = snapshot
++            .account_limits
++            .get(&profile.connection.id)
++            .ok_or_else(|| denied("Complete initial finite account setup first"))?;
++        validate_limits(policy.max_active_attempts, policy.max_total_attempts)?;
++        validate_limits(account.max_active_attempts, account.max_total_attempts)?;
++        if policy.revision != profile.policy_revision
++            || snapshot.attempts.contains_key(&request.dispatch_id)
++        {
++            return Err(denied("Original prelaunch policy or admission changed"));
++        }
++        check_capacity(&snapshot, policy, &profile.connection)?;
++        self.prepare_conversation_profile_authorization_with_dispatch(
++            gate, session, owners, request,
++        )
++    }
++    #[allow(clippy::too_many_arguments)]
++    pub(crate) fn validate_retained_conversation_qualification(
++        &self,
++        gate: &codeswitch_storage::DispatchGuard,
++        session: &CoreSession,
++        owners: &ConversationOwners<'_>,
++        request: &ConversationSubmission,
++        retained: &RetainedConversationProfile,
++        spec: &CommandSpec,
++        guarded: Option<&codeswitch_providers::ordinary_runtime_owner::GuardedOrdinaryLaunch>,
++    ) -> Result<()> {
++        self.validate_retained_conversation_identity(
++            gate, session, owners, request, retained, spec, guarded,
++        )?;
++        Ok(())
++    }
++    pub(crate) fn rebind_retained_conversation_consent(
++        &self,
++        session: &CoreSession,
++        owners: &ConversationOwners<'_>,
++        original: &ConversationSubmission,
++        consent: &ConversationProfileAuthorization,
++        retained: &mut RetainedConversationProfile,
++    ) -> Result<()> {
++        if !std::ptr::eq(self, retained.service.as_ref())
++            || retained.core != (session.instance(), session.generation())
++        {
++            return Err(denied("Original live provider qualification changed"));
++        }
++        let actual = self.validate_conversation_consent_replacement(
++            session,
++            owners,
++            original,
++            consent,
++            &retained.grant.evidence,
++        )?;
++        // Retain the actual qualification allocation; change only the exact
++        // consent replacement ID and policy revision, after current validation.
++        retained.grant.evidence.id = actual.id;
++        retained.grant.evidence.policy_revision = actual.policy_revision;
++        Ok(())
++    }
+ }
+--- /dev/null
++++ b/crates/orchestrator/src/ordinary_history_send_profile_consent.rs
+@@ -0,0 +1,158 @@
++//! Exact prelaunch consent retained by the original Send. No renderer profile,
++//! saved receipt or approval UUID can construct a live runtime qualification.
++use super::*;
++
++impl CoordinatorService {
++    fn validate_startup_consent_owner(
++        &self,
++        gate: &codeswitch_storage::DispatchGuard,
++        session: &CoreSession,
++        owner: &NativeOrdinarySend,
++    ) -> Result<()> {
++        self.validate_send_owner(gate, session, owner)?;
++        self.authenticate_send_journal(gate, owner)?;
++        owner.control.require_not_cancelled()?;
++        let startup = owner
++            .startup
++            .as_ref()
++            .ok_or_else(|| invalid("Original startup custody is unavailable."))?;
++        ensure(
++            owner.journal_revision == 4
++                && owner.startup_binding.is_none()
++                && startup.process.is_none()
++                && startup.initial_frame.is_none()
++                && startup.transmission.is_none()
++                && startup.usage.is_none()
++                && !startup.usage_prepared
++                && startup.prepared.request.acknowledgment_id.is_none()
++                && startup.prepared.original == *owner.identity()
++                && startup.prepared.core == owner.append.core
++                && matches!(
++                    startup.progress,
++                    OrdinaryStartupProgress::ProfileAuthorizationRequired
++                        | OrdinaryStartupProgress::Prepared
++                ),
++        )?;
++        self.validate_retained_conversation_qualification(
++            gate,
++            session,
++            &original_owners(owner)?,
++            &startup.prepared.request,
++            &startup.prepared.profile,
++            &startup.prepared.spec,
++            startup
++                .prepared
++                .guarded
++                .as_deref()
++                .map(NativeGuardedLaunch::factory),
++        )
++    }
++    pub(super) fn validate_startup_consent(
++        &self,
++        gate: &codeswitch_storage::DispatchGuard,
++        session: &CoreSession,
++        owner: &NativeOrdinarySend,
++    ) -> Result<()> {
++        self.validate_startup_consent_owner(gate, session, owner)?;
++        let consent = owner
++            .startup
++            .as_ref()
++            .and_then(|s| s.prepared.profile_consent.as_ref())
++            .ok_or_else(|| invalid("Original provider consent is unavailable."))?;
++        ensure(!consent.applied)?;
++        self.validate_pending_conversation_consent(
++            session,
++            &original_owners(owner)?,
++            &consent.original_request,
++            &consent.challenge,
++        )
++    }
++    /// Native preview only. The challenge remains private to this exact Send;
++    /// revealing its ID cannot qualify or launch a process.
++    pub fn ordinary_history_startup_profile_authorization(
++        &self,
++        session: &CoreSession,
++        owner: &NativeOrdinarySend,
++    ) -> Result<Option<ConversationProfileAuthorizationView>> {
++        let gate = self.store.dispatch_guard().map_err(persist)?;
++        self.validate_send_owner(&gate, session, owner)?;
++        self.authenticate_send_journal(&gate, owner)?;
++        let Some(startup) = owner.startup.as_ref() else {
++            return Ok(None);
++        };
++        if owner.control.requested()
++            || startup.progress != OrdinaryStartupProgress::ProfileAuthorizationRequired
++        {
++            return Ok(None);
++        }
++        self.validate_startup_consent(&gate, session, owner)?;
++        Ok(startup
++            .prepared
++            .profile_consent
++            .as_ref()
++            .map(|c| c.challenge.view().clone()))
++    }
++    /// Only the explicit answer to the retained original challenge reaches this
++    /// call. Lost replies repeat the same command and then independently verify
++    /// the current exact replacement. Unknown-charge approval remains separate.
++    pub fn authorize_ordinary_history_startup_profile(
++        &self,
++        session: &CoreSession,
++        owner: &mut NativeOrdinarySend,
++        original_challenge: Uuid,
++    ) -> Result<()> {
++        let gate = self.store.dispatch_guard().map_err(persist)?;
++        self.validate_startup_consent_owner(&gate, session, owner)?;
++        let startup = owner.startup.as_mut().expect("validated original");
++        let consent = startup
++            .prepared
++            .profile_consent
++            .as_mut()
++            .filter(|c| c.challenge.view().id == original_challenge)
++            .ok_or_else(|| invalid("Original provider authorization challenge is unavailable."))?;
++        let owners = ConversationOwners {
++            writer: owner
++                .writer
++                .as_ref()
++                .ok_or_else(|| invalid("Original writer was lost."))?,
++            run: owner
++                .run
++                .as_ref()
++                .ok_or_else(|| invalid("Original run was lost."))?,
++        };
++        owner.control.require_not_cancelled()?;
++        let replacement = match self.authorize_conversation_profile_with_dispatch(
++            &gate,
++            session,
++            &owners,
++            &consent.original_request,
++            &consent.challenge,
++        ) {
++            Ok(id) => id,
++            Err(original_error) => self
++                .observe_conversation_profile_authorization_with_dispatch(
++                    &gate,
++                    session,
++                    &consent.original_request,
++                    &consent.challenge,
++                )?
++                .ok_or(original_error)?,
++        };
++        self.rebind_retained_conversation_consent(
++            session,
++            &owners,
++            &consent.original_request,
++            &consent.challenge,
++            &mut startup.prepared.profile,
++        )?;
++        ensure(startup.prepared.profile.profile_id() == replacement)?;
++        startup.prepared.request.profile_id = replacement;
++        consent.applied = true;
++        startup.progress = OrdinaryStartupProgress::Prepared;
++        // No startup permit, process, spending acknowledgment or input is
++        // produced. Subsequent advance performs full current admission again.
++        owner.control.require_not_cancelled()?;
++        self.validate_startup(&gate, session, owner)?;
++        Ok(())
++    }
++}
+--- /dev/null
++++ b/crates/orchestrator/src/ordinary_history_send_profile_consent_tests.rs
+@@ -0,0 +1,194 @@
++//! Synthetic qualification only; actual original Send, encrypted Store and
++//! local protocol fixture. These tests create no production qualification.
++use super::*;
++
++fn pending() -> Fixture {
++    Fixture::with_provider_consent(
++        ChargeExposure::Unknown,
++        "",
++        "Exact consent fixture prompt",
++        ProviderKind::Codex,
++        false,
++    )
++}
++fn preview(f: &Fixture) -> ConversationProfileAuthorizationView {
++    f.service
++        .ordinary_history_startup_profile_authorization(&f.session, &f.owner)
++        .unwrap()
++        .unwrap()
++}
++fn commands(f: &Fixture) -> usize {
++    let page = f
++        .service
++        .store
++        .command_ids_page(crate::admission::KEY, None, None, 128)
++        .unwrap();
++    assert!(!page.has_more);
++    page.entries.len()
++}
++
++#[test]
++fn consent_is_retained_before_startup_and_preserves_limits_and_separate_usage() {
++    let mut f = pending();
++    let view = preview(&f);
++    let before = AdmissionService::new(&f.service.store).snapshot().unwrap();
++    let request = f.owner.startup.as_ref().unwrap().prepared.request.clone();
++    let count = commands(&f);
++    for _ in 0..3 {
++        assert_eq!(
++            f.advance().unwrap(),
++            OrdinaryStartupProgress::ProfileAuthorizationRequired
++        );
++        assert_eq!(preview(&f).id, view.id);
++        assert!(f.owner.startup.as_ref().unwrap().process.is_none());
++        assert_eq!(f.owner.journal_revision, 4);
++        assert!(f.owner.startup_binding.is_none());
++        assert_eq!(commands(&f), count);
++    }
++    assert!(f
++        .service
++        .authorize_ordinary_history_startup_profile(&f.session, &mut f.owner, Uuid::new_v4())
++        .is_err());
++    assert_eq!(commands(&f), count);
++    f.service
++        .authorize_ordinary_history_startup_profile(&f.session, &mut f.owner, view.id)
++        .unwrap();
++    let after = AdmissionService::new(&f.service.store).snapshot().unwrap();
++    let old = &before.policies[&view.project_id];
++    let new = &after.policies[&view.project_id];
++    assert_eq!(new.max_active_attempts, old.max_active_attempts);
++    assert_eq!(new.max_total_attempts, old.max_total_attempts);
++    assert_eq!(new.allow_unattended, old.allow_unattended);
++    assert_eq!(new.allowed_profiles, [view.policy_profile_id].into());
++    assert_eq!(new.revision, old.revision + 1);
++    assert_eq!(
++        serde_json::to_value(&after.account_limits).unwrap(),
++        serde_json::to_value(&before.account_limits).unwrap()
++    );
++    assert!(after.attempts.is_empty() && after.acknowledgments.is_empty());
++    let startup = f.owner.startup.as_ref().unwrap();
++    let mut expected = request;
++    expected.profile_id = startup.prepared.profile.profile_id();
++    assert_eq!(
++        serde_json::to_value(&startup.prepared.request).unwrap(),
++        serde_json::to_value(expected).unwrap()
++    );
++    assert!(startup.process.is_none() && startup.transmission.is_none() && startup.usage.is_none());
++    assert_eq!(commands(&f), count + 1);
++    f.service
++        .authorize_ordinary_history_startup_profile(&f.session, &mut f.owner, view.id)
++        .unwrap();
++    assert_eq!(commands(&f), count + 1);
++    f.ready();
++    assert_eq!(
++        f.admit().unwrap(),
++        OrdinaryStartupProgress::UsageApprovalRequired
++    );
++    assert!(f
++        .owner
++        .startup
++        .as_ref()
++        .unwrap()
++        .prepared
++        .request
++        .acknowledgment_id
++        .is_none());
++    f.owner.control.request_stop();
++}
++#[test]
++fn lost_consent_commit_reply_recovers_same_original_but_disconnect_never_rebinds() {
++    for disconnected in [false, true] {
++        let mut f = pending();
++        let view = preview(&f);
++        let count = commands(&f);
++        let startup = f.owner.startup.as_ref().unwrap();
++        let consent = startup.prepared.profile_consent.as_ref().unwrap();
++        let replacement = f
++            .service
++            .authorize_conversation_profile(
++                &f.session,
++                &original_owners(&f.owner).unwrap(),
++                &consent.original_request,
++                &consent.challenge,
++            )
++            .unwrap();
++        assert_eq!(commands(&f), count + 1);
++        assert_ne!(startup.prepared.profile.profile_id(), replacement);
++        if disconnected {
++            f.disconnect();
++        }
++        let after_commit = commands(&f);
++        let result =
++            f.service
++                .authorize_ordinary_history_startup_profile(&f.session, &mut f.owner, view.id);
++        assert_eq!(result.is_ok(), !disconnected);
++        assert_eq!(commands(&f), after_commit);
++        assert_eq!(f.owner.journal_revision, 4);
++        assert!(f.owner.startup.as_ref().unwrap().process.is_none());
++        if disconnected {
++            assert_ne!(
++                f.owner
++                    .startup
++                    .as_ref()
++                    .unwrap()
++                    .prepared
++                    .profile
++                    .profile_id(),
++                replacement
++            );
++            assert!(f.advance().is_err());
++        } else {
++            assert_eq!(
++                f.owner
++                    .startup
++                    .as_ref()
++                    .unwrap()
++                    .prepared
++                    .profile
++                    .profile_id(),
++                replacement
++            );
++        }
++        f.owner.control.request_stop();
++    }
++}
++#[test]
++fn stopped_original_and_changed_finite_policy_refuse_consent_without_startup() {
++    for stop in [true, false] {
++        let mut f = pending();
++        let view = preview(&f);
++        if stop {
++            f.owner.control.request_stop();
++        } else {
++            let admission = AdmissionService::new(&f.service.store);
++            let snapshot = admission.snapshot().unwrap();
++            let mut policy = snapshot.policies[&view.project_id].clone();
++            policy.max_total_attempts += 1;
++            policy.revision += 1;
++            admission
++                .update_setting(
++                    &f.session,
++                    &Uuid::new_v4().to_string(),
++                    snapshot.revision,
++                    &Actor::User,
++                    AdmissionSetting::SetProjectPolicy(policy),
++                )
++                .unwrap();
++        }
++        let count = commands(&f);
++        assert!(f
++            .service
++            .authorize_ordinary_history_startup_profile(&f.session, &mut f.owner, view.id)
++            .is_err());
++        assert_eq!(commands(&f), count);
++        assert!(f.advance().is_err());
++        assert_eq!(f.owner.journal_revision, 4);
++        assert!(f.owner.startup.as_ref().unwrap().process.is_none());
++        assert!(AdmissionService::new(&f.service.store)
++            .snapshot()
++            .unwrap()
++            .attempts
++            .is_empty());
++        f.owner.control.request_stop();
++    }
++}
+--- a/crates/orchestrator/src/ordinary_history_send_startup.rs
++++ b/crates/orchestrator/src/ordinary_history_send_startup.rs
+@@ -4,7 +4,8 @@
+ use super::*;
+ use crate::admission::conversation::egress::{responses::ResponsesActivation, NativeGuardedLaunch};
+ use crate::admission::conversation::{
+-    ConversationOwners, ConversationPurpose, ConversationSubmission, ConversationTransmission,
++    ConversationOwners, ConversationProfileAuthorization, ConversationProfileAuthorizationView,
++    ConversationPurpose, ConversationSubmission, ConversationTransmission,
+     ConversationUsageApproval, RetainedConversationProfile,
+ };
+ use codeswitch_providers::{
+@@ -27,6 +28,7 @@
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+ pub enum OrdinaryStartupProgress {
+     Prepared,
++    ProfileAuthorizationRequired,
+     Metadata,
+     NewSession,
+     ReadyForAdmission,
+@@ -65,7 +67,13 @@
+     codex_home: PathBuf,
+     input: Option<StartupInput>,
+     request: ConversationSubmission,
++    profile_consent: Option<StartupProfileConsent>,
+     bytes: usize,
++}
++struct StartupProfileConsent {
++    original_request: ConversationSubmission,
++    challenge: ConversationProfileAuthorization,
++    applied: bool,
+ }
+ // Content selection only; provider identity and actual profile remain separately
+ // checked against this original Send before durable stage5 or process creation.
+@@ -123,6 +131,9 @@
+     output_batch: Option<Arc<output::RetainedOutput>>,
+     output_evidence: Option<output::OutputEvidence>,
+ }
++#[path = "ordinary_history_send_profile_consent.rs"]
++mod profile_consent;
++
+ impl CoordinatorService {
+     /// Pure preparation from the genuine live qualification. It does not grant
+     /// project consent, loosen limits, run a probe or publish/claim anything.
+@@ -261,7 +272,7 @@
+             acknowledgment_id: None,
+         };
+         let owners = original_owners(owner)?;
+-        self.validate_retained_conversation_startup(
++        let challenge = self.prepare_retained_conversation_consent(
+             &gate,
+             session,
+             &owners,
+@@ -270,6 +281,32 @@
+             &spec,
+             guarded.as_deref().map(NativeGuardedLaunch::factory),
+         )?;
++        let profile_consent = challenge.map(|challenge| StartupProfileConsent {
++            original_request: request.clone(),
++            challenge,
++            applied: false,
++        });
++        let consent_bytes = profile_consent
++            .as_ref()
++            .map(|consent| -> Result<usize> {
++                consent
++                    .challenge
++                    .retained_bytes()?
++                    .checked_add(
++                        serde_json::to_vec(&consent.original_request)
++                            .map_err(persist)?
++                            .len(),
++                    )
++                    .ok_or_else(|| {
++                        invalid("Original provider consent exceeds its retained budget.")
++                    })
++            })
++            .transpose()?
++            .unwrap_or(0);
++        ensure(consent_bytes <= 64 * 1024)?;
++        let bytes = bytes
++            .checked_add(consent_bytes)
++            .ok_or_else(|| invalid("Original provider consent exceeds its retained budget."))?;
+         owner.control.require_not_cancelled()?;
+         Ok(PreparedOrdinaryStartup {
+             service: Arc::clone(self),
+@@ -281,6 +318,7 @@
+             codex_home,
+             input: Some(input),
+             request,
++            profile_consent,
+             bytes,
+         })
+     }
+@@ -302,9 +340,14 @@
+             .retained_bytes
+             .checked_add(prepared.bytes)
+             .ok_or_else(|| invalid("Original startup exceeds its pending budget."))?;
++        let progress = if prepared.profile_consent.is_some() {
++            OrdinaryStartupProgress::ProfileAuthorizationRequired
++        } else {
++            OrdinaryStartupProgress::Prepared
++        };
+         owner.startup = Some(Box::new(NativeOrdinaryStartup {
+             prepared,
+-            progress: OrdinaryStartupProgress::Prepared,
++            progress,
+             process: None,
+             process_identity: None,
+             initial_frame: None,
+@@ -368,6 +411,14 @@
+         owner: &mut NativeOrdinarySend,
+     ) -> Result<OrdinaryStartupProgress> {
+         let gate = self.store.dispatch_guard().map_err(persist)?;
++        if owner
++            .startup
++            .as_ref()
++            .is_some_and(|s| s.progress == OrdinaryStartupProgress::ProfileAuthorizationRequired)
++        {
++            self.validate_startup_consent(&gate, session, owner)?;
++            return Ok(OrdinaryStartupProgress::ProfileAuthorizationRequired);
++        }
+         let (profile, policy_guard) = self.validate_startup(&gate, session, owner)?;
+         let prior = owner.startup.as_ref().expect("validated").progress;
+         if matches!(
+--- a/crates/orchestrator/src/ordinary_history_send_startup_tests.rs
++++ b/crates/orchestrator/src/ordinary_history_send_startup_tests.rs
+@@ -53,6 +53,25 @@
+         prompt: &str,
+         provider: ProviderKind,
+         codec: Option<NativeOrdinaryOutputCodec>,
++    ) -> Self {
++        Self::with_provider_codec_consent(exposure, fault, prompt, provider, codec, true)
++    }
++    fn with_provider_consent(
++        exposure: ChargeExposure,
++        fault: &str,
++        prompt: &str,
++        provider: ProviderKind,
++        approved: bool,
++    ) -> Self {
++        Self::with_provider_codec_consent(exposure, fault, prompt, provider, None, approved)
++    }
++    fn with_provider_codec_consent(
++        exposure: ChargeExposure,
++        fault: &str,
++        prompt: &str,
++        provider: ProviderKind,
++        codec: Option<NativeOrdinaryOutputCodec>,
++        approved: bool,
+     ) -> Self {
+         let (archive_provider, version) = match provider {
+             ProviderKind::Codex => (ArchiveProvider::Codex, "0.153.4"),
+@@ -267,7 +286,11 @@
+                 AdmissionSetting::SetProjectPolicy(ProjectAdmissionPolicy {
+                     project_id: source.project,
+                     revision: 1,
+-                    allowed_profiles: [profile_id].into(),
++                    allowed_profiles: if approved {
++                        [profile_id].into()
++                    } else {
++                        Default::default()
++                    },
+                     allow_unattended: false,
+                     max_active_attempts: 1,
+                     max_total_attempts: 10,
+@@ -807,3 +830,6 @@
+ 
+ #[path = "ordinary_history_send_output_tests.rs"]
+ mod output_tests;
++
++#[path = "ordinary_history_send_profile_consent_tests.rs"]
++mod profile_consent;

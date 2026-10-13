@@ -1,0 +1,272 @@
+src/api.ts(47,3): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ConnectionHistoryPage'.
+src/api.ts(199,5): error TS2561: Object literal may only specify known properties, but 'getConnectionHistory' does not exist in type 'CoordinatorApi'. Did you mean to write 'getConnections'?
+src/api.ts(199,28): error TS7006: Parameter 'request' implicitly has an 'any' type.
+src/App.tsx(709,80): error TS2339: Property 'providerConnections' does not exist on type 'StartupStatus'.
+src/App.tsx(709,111): error TS2339: Property 'providerConnections' does not exist on type 'StartupStatus'.
+src/App.tsx(710,39): error TS2339: Property 'providerConnections' does not exist on type 'StartupStatus'.
+src/chat-archive-validation.test.ts(3,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-evidence-wire-v1.json' or its corresponding type declarations.
+src/chat-archive-validation.test.ts(54,3): error TS2322: Type '2' is not assignable to type '1'.
+src/chat-archive-validation.test.ts(56,19): error TS2322: Type '"nativeTransportBatch"' is not assignable to type '"userMessage" | "assistantMessage" | "providerObservation" | "providerCommandResult" | "fileObservation" | "turnStatus" | "checkpointReference" | "historicalSnapshot"'.
+src/chat-archive-validation.test.ts(67,37): error TS2367: This comparison appears to be unintentional because the types '"userMessage" | "assistantMessage" | "providerObservation" | "providerCommandResult" | "fileObservation" | "turnStatus" | "checkpointReference" | "historicalSnapshot"' and '"nativeTransportBatch"' have no overlap.
+src/chat-archive-validation.test.ts(67,84): error TS2339: Property 'observation' does not exist on type 'never'.
+src/chat-archive-validation.test.ts(68,37): error TS2367: This comparison appears to be unintentional because the types '"userMessage" | "assistantMessage" | "providerObservation" | "providerCommandResult" | "fileObservation" | "turnStatus" | "checkpointReference" | "historicalSnapshot"' and '"nativeTransportBatch"' have no overlap.
+src/chat-archive-validation.test.ts(68,86): error TS2339: Property 'observation' does not exist on type 'never'.
+src/chat-archive-validation.test.ts(68,119): error TS2339: Property 'observation' does not exist on type 'never'.
+src/chat-archive-validation.test.ts(69,37): error TS2367: This comparison appears to be unintentional because the types '"userMessage" | "assistantMessage" | "providerObservation" | "providerCommandResult" | "fileObservation" | "turnStatus" | "checkpointReference" | "historicalSnapshot"' and '"nativeTransportBatch"' have no overlap.
+src/chat-archive-validation.test.ts(69,86): error TS2339: Property 'observation' does not exist on type 'never'.
+src/chat-archive-validation.test.ts(69,119): error TS2339: Property 'observation' does not exist on type 'never'.
+src/chat-archive-validation.test.ts(70,37): error TS2367: This comparison appears to be unintentional because the types '"userMessage" | "assistantMessage" | "providerObservation" | "providerCommandResult" | "fileObservation" | "turnStatus" | "checkpointReference" | "historicalSnapshot"' and '"nativeTransportBatch"' have no overlap.
+src/chat-archive-validation.test.ts(70,84): error TS2339: Property 'observation' does not exist on type 'never'.
+src/chat-archive-validation.test.ts(72,30): error TS2322: Type '2' is not assignable to type '1'.
+src/chat-archive-validation.ts(36,10): error TS2678: Type '"nativeTransportBatch"' is not comparable to type '"userMessage" | "assistantMessage" | "providerObservation" | "providerCommandResult" | "fileObservation" | "turnStatus" | "checkpointReference" | "historicalSnapshot"'.
+src/chat-archive-validation.ts(37,33): error TS2339: Property 'observation' does not exist on type 'never'.
+src/chat-archive-validation.ts(42,20): error TS18046: 'observation.stdout' is of type 'unknown'.
+src/chat-archive-validation.ts(42,47): error TS18046: 'observation.stderr' is of type 'unknown'.
+src/chat-archive-validation.ts(42,94): error TS18046: 'observation.stdout' is of type 'unknown'.
+src/chat-archive-validation.ts(42,122): error TS18046: 'observation.stderr' is of type 'unknown'.
+src/chat-archive-validation.ts(46,62): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/chat-archive-validation.ts(70,16): error TS2367: This comparison appears to be unintentional because the types '"userMessage" | "assistantMessage" | "providerObservation" | "providerCommandResult" | "fileObservation" | "turnStatus" | "checkpointReference" | "historicalSnapshot"' and '"nativeTransportBatch"' have no overlap.
+src/chat-archive-validation.ts(70,61): error TS2367: This comparison appears to be unintentional because the types '1' and '2' have no overlap.
+src/chat-archive-validation.ts(128,10): error TS2678: Type '"nativeTransportBatch"' is not comparable to type '"userMessage" | "assistantMessage" | "providerObservation" | "providerCommandResult" | "fileObservation" | "turnStatus" | "checkpointReference" | "historicalSnapshot"'.
+src/chat-archive-validation.ts(128,70): error TS2339: Property 'observation' does not exist on type 'never'.
+src/chat-archive-validation.ts(128,113): error TS2339: Property 'observation' does not exist on type 'never'.
+src/chat-archive-validation.ts(128,161): error TS2339: Property 'observation' does not exist on type 'never'.
+src/chat-archive-validation.ts(128,234): error TS2339: Property 'observation' does not exist on type 'never'.
+src/chat-export-validation.test.ts(3,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-export-wire-v1.json' or its corresponding type declarations.
+src/ChatArchive.test.tsx(4,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-evidence-wire-v1.json' or its corresponding type declarations.
+src/ChatArchive.tsx(7,366): error TS2353: Object literal may only specify known properties, and 'nativeTransportBatch' does not exist in type 'Record<"userMessage" | "assistantMessage" | "providerObservation" | "providerCommandResult" | "fileObservation" | "turnStatus" | "checkpointReference" | "historicalSnapshot", string>'.
+src/ChatArchive.tsx(85,8): error TS2367: This comparison appears to be unintentional because the types '"userMessage" | "assistantMessage" | "providerObservation" | "providerCommandResult" | "fileObservation" | "turnStatus" | "checkpointReference" | "historicalSnapshot"' and '"nativeTransportBatch"' have no overlap.
+src/ChatArchive.tsx(101,317): error TS7053: Element implicitly has an 'any' type because expression of type '"userMessage" | "assistantMessage" | "providerObservation" | "providerCommandResult" | "fileObservation" | "turnStatus" | "checkpointReference" | "historicalSnapshot" | "nativeTransportBatch"' can't be used to index type 'Record<"userMessage" | "assistantMessage" | "providerObservation" | "providerCommandResult" | "fileObservation" | "turnStatus" | "checkpointReference" | "historicalSnapshot", string>'.
+  Property 'nativeTransportBatch' does not exist on type 'Record<"userMessage" | "assistantMessage" | "providerObservation" | "providerCommandResult" | "fileObservation" | "turnStatus" | "checkpointReference" | "historicalSnapshot", string>'.
+src/ChatArchiveExport.test.tsx(4,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-export-wire-v1.json' or its corresponding type declarations.
+src/CheckpointArchiveExport.test.tsx(4,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-export-wire-v1.json' or its corresponding type declarations.
+src/CheckpointSearchExport.test.tsx(4,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-export-wire-v1.json' or its corresponding type declarations.
+src/Connections.test.tsx(288,7): error TS2551: Property 'getConnectionHistory' does not exist on type 'CoordinatorApi'. Did you mean 'getConnections'?
+src/Connections.test.tsx(314,54): error TS2694: Namespace '"/Users/suryasriramduvvuri/.codex/worktrees/completion-learning-oct11/CodeSwitchOS/packages/shared/src/index"' has no exported member 'ConnectionHistoryPage'.
+src/Connections.test.tsx(315,9): error TS2551: Property 'getConnectionHistory' does not exist on type 'CoordinatorApi'. Did you mean 'getConnections'?
+src/Connections.test.tsx(316,10): error TS2551: Property 'getConnectionHistory' does not exist on type 'CoordinatorApi'. Did you mean 'getConnections'?
+src/Connections.test.tsx(329,17): error TS2551: Property 'getConnectionHistory' does not exist on type 'CoordinatorApi'. Did you mean 'getConnections'?
+src/Connections.tsx(21,3): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ConnectionHistoryPage'.
+src/Connections.tsx(65,27): error TS2551: Property 'getConnectionHistory' does not exist on type 'CoordinatorApi'. Did you mean 'getConnections'?
+src/Connections.tsx(118,14): error TS2551: Property 'getConnectionHistory' does not exist on type 'CoordinatorApi'. Did you mean 'getConnections'?
+src/Connections.tsx(126,64): error TS7006: Parameter 'entry' implicitly has an 'any' type.
+src/Connections.tsx(256,12): error TS2551: Property 'getConnectionHistory' does not exist on type 'CoordinatorApi'. Did you mean 'getConnections'?
+src/Connections.tsx(263,38): error TS7006: Parameter 'entry' implicitly has an 'any' type.
+src/Connections.tsx(265,51): error TS7006: Parameter 'connection' implicitly has an 'any' type.
+src/Connections.tsx(270,37): error TS7006: Parameter 'omission' implicitly has an 'any' type.
+src/Connections.tsx(270,47): error TS7006: Parameter 'i' implicitly has an 'any' type.
+src/ConversationRecall.test.tsx(5,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-evidence-wire-v1.json' or its corresponding type declarations.
+src/demo.ts(233,5): error TS2353: Object literal may only specify known properties, and 'githubPublicationCredentials' does not exist in type 'CoordinatorApi'.
+src/evidence-search-dates.ts(1,15): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'EvidenceSearchDates'.
+src/external-history-api.test.ts(2,15): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ExternalHistoryRequest'.
+src/external-history-api.ts(5,15): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ExternalHistoryApi'.
+src/external-history-api.ts(5,35): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ExternalHistoryReadView'.
+src/external-history-api.ts(5,60): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ExternalHistoryRequest'.
+src/external-history-api.ts(5,84): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ExternalHistoryValue'.
+src/external-history-api.ts(94,19): error TS7006: Parameter 'input' implicitly has an 'any' type.
+src/external-history-api.ts(95,16): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/external-history-api.ts(96,18): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/external-history-api.ts(98,16): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/external-history-owner.ts(1,31): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubIssueTaskResult'.
+src/external-history-owner.ts(1,54): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubIssueTaskPage'.
+src/external-history-owner.ts(1,75): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationOutcome'.
+src/external-history-owner.ts(1,101): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'PublicationCheckEvidence'.
+src/external-history-owner.ts(1,127): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationPreview'.
+src/external-history-owner.ts(1,153): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ExternalActionEvidence'.
+src/external-history-owner.ts(1,177): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ExternalHistoryPage'.
+src/external-history-owner.ts(1,198): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ExternalHistoryReadView'.
+src/external-history-owner.ts(1,223): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ExternalHistoryRequest'.
+src/external-history-owner.ts(5,87): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/external-history-owner.ts(5,108): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/external-history-owner.ts(5,138): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/external-history-owner.ts(5,165): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/external-history-owner.ts(5,192): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/external-history-owner.ts(5,221): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/external-history-owner.ts(45,72): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/external-history-owner.ts(84,26): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/external-history-owner.ts(109,39): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/external-history-owner.ts(117,38): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/external-history-owner.ts(126,26): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/ExternalHistory.test.tsx(4,15): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ExternalHistoryReadView'.
+src/ExternalHistory.test.tsx(4,40): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ExternalHistoryValue'.
+src/ExternalHistory.test.tsx(15,7): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/ExternalHistory.test.tsx(16,29): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/ExternalHistory.test.tsx(50,9): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/ExternalHistory.test.tsx(75,93): error TS2339: Property 'githubIssueTasks' does not exist on type 'CoordinatorApi'.
+src/ExternalHistory.tsx(23,139): error TS7006: Parameter 'action' implicitly has an 'any' type.
+src/ExternalHistory.tsx(24,13): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type 'Record<ExternalActionPhase, string>'.
+src/ExternalHistory.tsx(32,62): error TS7006: Parameter 'task' implicitly has an 'any' type.
+src/ExternalHistory.tsx(37,51): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type 'Record<ExternalActionPhase, string>'.
+src/file-evidence-validation.ts(41,158): error TS2339: Property 'recordedDates' does not exist on type 'FileEvidenceSearchRequest'.
+src/file-evidence-validation.ts(47,65): error TS2339: Property 'recordedDates' does not exist on type 'FileEvidenceSearchRequest'.
+src/github-issue-task-api.ts(1,15): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubIssueTaskApi'.
+src/github-issue-task-api.ts(1,35): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubIssueTaskSelection'.
+src/github-issue-task-api.ts(1,61): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubIssueTaskView'.
+src/github-issue-task-api.ts(1,82): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubIssueTaskResult'.
+src/github-issue-task-api.ts(48,19): error TS7006: Parameter 'input' implicitly has an 'any' type.
+src/github-issue-task-api.ts(55,18): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-issue-task-api.ts(59,18): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-issue-task-api.ts(61,16): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-issue-task-owner.ts(1,31): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubIssueTaskApi'.
+src/github-issue-task-owner.ts(1,51): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubIssueTaskSelection'.
+src/github-issue-task-owner.ts(1,77): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubIssueTaskView'.
+src/github-issue-task-owner.ts(3,60): error TS2339: Property 'githubIssueTasks' does not exist on type 'CoordinatorApi'.
+src/github-issue-task-owner.ts(22,49): error TS2339: Property 'githubIssueTasks' does not exist on type 'CoordinatorApi'.
+src/github-issue-task.test.tsx(3,31): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubIssueTaskSelection'.
+src/github-issue-task.test.tsx(3,57): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubIssueTaskView'.
+src/github-issue-task.test.tsx(13,157): error TS2339: Property 'githubIssueTasks' does not exist on type '{ transport: "native"; getProjectCheckCatalog(request: ProjectCheckCatalogRequest): Promise<ProjectCheckCatalogView>; ... 205 more ...; previewSkillDirectory?: ((request: SkillDirectoryPreviewRequest) => Promise<...>) | undefined; }'.
+src/github-issue-task.test.tsx(22,330): error TS2339: Property 'githubIssueTasks' does not exist on type 'CoordinatorApi'.
+src/github-issue-task.test.tsx(46,78): error TS2339: Property 'githubIssueTasks' does not exist on type 'CoordinatorApi'.
+src/github-publication-api.ts(1,15): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationApi'.
+src/github-publication-api.ts(1,37): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationPreview'.
+src/github-publication-api.ts(1,63): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationSelection'.
+src/github-publication-api.ts(1,91): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ExternalHistoryReadView'.
+src/github-publication-api.ts(77,19): error TS7006: Parameter 'input' implicitly has an 'any' type.
+src/github-publication-api.ts(82,19): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-publication-api.ts(88,18): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-publication-api.ts(90,16): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-publication-checks-api.ts(1,15): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ExternalHistoryRequest'.
+src/github-publication-checks-api.ts(1,63): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'PublicationCheckEvidence'.
+src/github-publication-checks.test.tsx(4,15): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationPreview'.
+src/github-publication-checks.test.tsx(4,41): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'PublicationCheckEvidence'.
+src/github-publication-checks.test.tsx(4,67): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ExternalHistoryRequest'.
+src/github-publication-checks.test.tsx(4,91): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ExternalHistoryValue'.
+src/github-publication-checks.test.tsx(44,50): error TS7006: Parameter 'reason' implicitly has an 'any' type.
+src/github-publication-checks.test.tsx(51,69): error TS7006: Parameter 'reason' implicitly has an 'any' type.
+src/github-publication-checks.test.tsx(58,9): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/github-publication-checks.test.tsx(66,16): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/github-publication-checks.test.tsx(68,16): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication-checks.test.tsx(74,9): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/github-publication-checks.test.tsx(76,78): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/github-publication-checks.test.tsx(79,60): error TS2339: Property 'externalHistory' does not exist on type 'CoordinatorApi'.
+src/github-publication-consent-api.test.ts(2,15): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationConsentSelection'.
+src/github-publication-consent-api.test.ts(2,49): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationConsentView'.
+src/github-publication-consent-api.ts(1,15): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationConsentApi'.
+src/github-publication-consent-api.ts(1,44): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationConsentPreview'.
+src/github-publication-consent-api.ts(1,77): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationConsentView'.
+src/github-publication-consent-api.ts(43,19): error TS7006: Parameter 'request' implicitly has an 'any' type.
+src/github-publication-consent-api.ts(51,19): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-publication-consent-api.ts(51,28): error TS7006: Parameter 'digest' implicitly has an 'any' type.
+src/github-publication-consent-api.ts(52,18): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-publication-consent-api.ts(53,19): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-publication-consent-api.ts(55,18): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-publication-consent-api.ts(56,16): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-publication-credential-api.ts(1,15): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationCredentialApi'.
+src/github-publication-credential-api.ts(1,47): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationCredentialView'.
+src/github-publication-credential-api.ts(32,19): error TS7006: Parameter 'request' implicitly has an 'any' type.
+src/github-publication-credential-api.ts(40,18): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-publication-credential-api.ts(41,18): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-publication-credential-api.ts(49,16): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-publication-owner.ts(1,31): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationPreview'.
+src/github-publication-owner.ts(1,57): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationSelection'.
+src/github-publication-owner.ts(1,85): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ExternalHistoryReadView'.
+src/github-publication-owner.ts(3,64): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication-owner.ts(3,87): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication-owner.ts(3,119): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication-owner.ts(3,151): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication-owner.ts(3,182): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication-owner.ts(3,211): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication-owner.ts(16,72): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication-owner.ts(28,70): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication-owner.ts(45,40): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication-owner.ts(51,41): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication-owner.ts(57,26): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication-workflow-api.ts(1,15): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationWorkflowApi'.
+src/github-publication-workflow-api.ts(1,45): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationWorkflowView'.
+src/github-publication-workflow-api.ts(1,76): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationOutcome'.
+src/github-publication-workflow-api.ts(45,19): error TS7006: Parameter 'request' implicitly has an 'any' type.
+src/github-publication-workflow-api.ts(46,18): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-publication-workflow-api.ts(48,19): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-publication-workflow-api.ts(48,29): error TS7006: Parameter 'digest' implicitly has an 'any' type.
+src/github-publication-workflow-api.ts(49,20): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-publication-workflow-api.ts(50,25): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-publication-workflow-api.ts(50,35): error TS7006: Parameter 'after' implicitly has an 'any' type.
+src/github-publication-workflow-api.ts(50,42): error TS7006: Parameter 'reconciliation' implicitly has an 'any' type.
+src/github-publication-workflow-api.ts(51,24): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-publication-workflow-api.ts(51,34): error TS7006: Parameter 'action' implicitly has an 'any' type.
+src/github-publication-workflow-api.ts(52,16): error TS7006: Parameter 'original' implicitly has an 'any' type.
+src/github-publication-workflow-owner.ts(1,31): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationWorkflowView'.
+src/github-publication-workflow-owner.ts(1,62): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationWorkflowSelection'.
+src/github-publication-workflow-owner.ts(1,98): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationPreview'.
+src/github-publication-workflow-owner.ts(3,64): error TS2339: Property 'githubPublicationWorkflow' does not exist on type 'CoordinatorApi'.
+src/github-publication-workflow-owner.ts(3,112): error TS2339: Property 'githubPublicationWorkflow' does not exist on type 'CoordinatorApi'.
+src/github-publication-workflow-owner.ts(17,72): error TS2339: Property 'githubPublicationWorkflow' does not exist on type 'CoordinatorApi'.
+src/github-publication-workflow-owner.ts(39,34): error TS2339: Property 'githubPublicationWorkflow' does not exist on type 'CoordinatorApi'.
+src/github-publication-workflow-owner.ts(44,59): error TS2339: Property 'githubPublicationWorkflow' does not exist on type 'CoordinatorApi'.
+src/github-publication-workflow-owner.ts(45,117): error TS2339: Property 'githubPublicationWorkflow' does not exist on type 'CoordinatorApi'.
+src/github-publication-workflow-owner.ts(53,75): error TS2339: Property 'githubPublicationWorkflow' does not exist on type 'CoordinatorApi'.
+src/github-publication-workflow-owner.ts(55,262): error TS2339: Property 'githubPublicationWorkflow' does not exist on type 'CoordinatorApi'.
+src/github-publication-workflow-owner.ts(59,74): error TS2339: Property 'githubPublicationWorkflow' does not exist on type 'CoordinatorApi'.
+src/github-publication-workflow-owner.ts(65,90): error TS2339: Property 'githubPublicationWorkflow' does not exist on type 'CoordinatorApi'.
+src/github-publication-workflow-owner.ts(69,26): error TS2339: Property 'githubPublicationWorkflow' does not exist on type 'CoordinatorApi'.
+src/github-publication-workflow.test.tsx(4,31): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationWorkflowView'.
+src/github-publication-workflow.test.tsx(4,62): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationPreview'.
+src/github-publication-workflow.test.tsx(37,82): error TS2339: Property 'githubPublicationWorkflow' does not exist on type 'CoordinatorApi'.
+src/github-publication-workflow.test.tsx(45,164): error TS2339: Property 'githubPublicationWorkflow' does not exist on type 'CoordinatorApi'.
+src/github-publication-workflow.test.tsx(48,65): error TS2339: Property 'githubPublicationWorkflow' does not exist on type 'CoordinatorApi'.
+src/github-publication-workflow.test.tsx(52,125): error TS2339: Property 'githubPublicationWorkflow' does not exist on type 'CoordinatorApi'.
+src/github-publication-workflow.test.tsx(58,127): error TS2339: Property 'githubPublicationWorkflow' does not exist on type 'CoordinatorApi'.
+src/github-publication.test.ts(2,15): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationPreview'.
+src/github-publication.test.ts(2,41): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationSelection'.
+src/github-publication.test.ts(2,69): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'ExternalHistoryReadView'.
+src/github-publication.test.ts(12,132): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication.test.ts(39,89): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication.test.ts(40,119): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication.test.ts(43,50): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication.test.ts(43,115): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication.test.ts(47,91): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication.test.ts(48,121): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication.test.ts(49,23): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication.test.ts(49,52): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication.test.ts(54,41): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication.test.ts(54,121): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication.test.ts(56,70): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/github-publication.test.ts(56,133): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/GithubIssueTask.tsx(8,43): error TS2339: Property 'githubIssueTasks' does not exist on type 'CoordinatorApi'.
+src/GithubPublication.test.tsx(16,7): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/GithubPublication.test.tsx(31,36): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/GithubPublication.test.tsx(40,111): error TS2339: Property 'githubPublication' does not exist on type 'CoordinatorApi'.
+src/GithubPublication.tsx(3,31): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationPreview'.
+src/GithubPublication.tsx(13,50): error TS7006: Parameter 'file' implicitly has an 'any' type.
+src/GithubPublication.tsx(20,40): error TS7006: Parameter 'commit' implicitly has an 'any' type.
+src/GithubPublication.tsx(23,95): error TS7006: Parameter 'file' implicitly has an 'any' type.
+src/GithubPublicationChecks.tsx(3,31): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationPreview'.
+src/GithubPublicationChecks.tsx(3,87): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'PublicationCheckBlocker'.
+src/GithubPublicationChecks.tsx(42,82): error TS7006: Parameter 'reason' implicitly has an 'any' type.
+src/GithubPublicationChecks.tsx(44,241): error TS7006: Parameter 'reason' implicitly has an 'any' type.
+src/GithubPublicationConsent.test.tsx(4,15): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationConsentView'.
+src/GithubPublicationConsent.test.tsx(4,44): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationCredentialView'.
+src/GithubPublicationConsent.test.tsx(11,120): error TS2339: Property 'githubPublicationConsent' does not exist on type 'CoordinatorApi'.
+src/GithubPublicationConsent.test.tsx(11,1371): error TS2339: Property 'githubPublicationConsent' does not exist on type 'CoordinatorApi'.
+src/GithubPublicationConsent.tsx(3,31): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationConsentApi'.
+src/GithubPublicationConsent.tsx(3,60): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationConsentView'.
+src/GithubPublicationConsent.tsx(3,90): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationCredentialView'.
+src/GithubPublicationConsent.tsx(3,123): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationRight'.
+src/GithubPublicationConsent.tsx(8,52): error TS2339: Property 'githubPublicationConsent' does not exist on type 'CoordinatorApi'.
+src/GithubPublicationConsent.tsx(27,59): error TS2339: Property 'githubPublicationConsent' does not exist on type 'CoordinatorApi'.
+src/GithubPublicationConsent.tsx(29,38): error TS2339: Property 'githubPublicationConsent' does not exist on type 'CoordinatorApi'.
+src/GithubPublicationConsent.tsx(49,84): error TS2339: Property 'githubPublicationConsent' does not exist on type 'CoordinatorApi'.
+src/GithubPublicationConsent.tsx(50,86): error TS2339: Property 'githubPublicationConsent' does not exist on type 'CoordinatorApi'.
+src/GithubPublicationConsent.tsx(65,206): error TS7006: Parameter 'right' implicitly has an 'any' type.
+src/GithubPublicationCredential.test.tsx(4,15): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationCredentialView'.
+src/GithubPublicationCredential.test.tsx(10,122): error TS2339: Property 'githubPublicationCredentials' does not exist on type 'CoordinatorApi'.
+src/GithubPublicationCredential.test.tsx(10,376): error TS2339: Property 'githubPublicationCredentials' does not exist on type 'CoordinatorApi'.
+src/GithubPublicationCredential.tsx(3,31): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationCredentialApi'.
+src/GithubPublicationCredential.tsx(3,63): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationCredentialView'.
+src/GithubPublicationCredential.tsx(8,60): error TS2339: Property 'githubPublicationCredentials' does not exist on type 'CoordinatorApi'.
+src/GithubPublicationCredential.tsx(40,67): error TS2339: Property 'githubPublicationCredentials' does not exist on type 'CoordinatorApi'.
+src/GithubPublicationCredential.tsx(42,54): error TS2339: Property 'githubPublicationCredentials' does not exist on type 'CoordinatorApi'.
+src/GithubPublicationCredential.tsx(61,54): error TS2339: Property 'githubPublicationCredentials' does not exist on type 'CoordinatorApi'.
+src/GithubPublicationWorkflow.tsx(2,31): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationConsentView'.
+src/GithubPublicationWorkflow.tsx(2,61): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationPreview'.
+src/GithubPublicationWorkflow.tsx(2,111): error TS2305: Module '"@codeswitchos/shared"' has no exported member 'GithubPublicationWorkflowView'.
+src/GithubPublicationWorkflow.tsx(19,213): error TS2339: Property 'githubPublicationConsent' does not exist on type 'CoordinatorApi'.
+src/GithubPublicationWorkflow.tsx(19,243): error TS2339: Property 'githubPublicationWorkflow' does not exist on type 'CoordinatorApi'.
+src/GithubPublicationWorkflow.tsx(30,39): error TS2339: Property 'githubPublicationConsent' does not exist on type 'CoordinatorApi'.
+src/GithubPublicationWorkflow.tsx(31,36): error TS2339: Property 'githubPublicationConsent' does not exist on type 'CoordinatorApi'.
+src/GithubPublicationWorkflow.tsx(31,132): error TS7006: Parameter 'row' implicitly has an 'any' type.
+src/MemoryArchiveExport.test.tsx(4,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-export-wire-v1.json' or its corresponding type declarations.
+src/native-check-evidence-validation.ts(32,157): error TS2339: Property 'recordedDates' does not exist on type 'NativeCheckEvidenceSearchRequest'.
+src/native-check-evidence-validation.ts(41,71): error TS2339: Property 'recordedDates' does not exist on type 'NativeCheckEvidenceSearchRequest'.
+src/native-process-evidence-validation.ts(44,159): error TS2339: Property 'recordedDates' does not exist on type 'NativeProcessEvidenceSearchRequest'.
+src/native-process-evidence-validation.ts(57,154): error TS2339: Property 'recordedDates' does not exist on type 'NativeProcessEvidenceSearchRequest'.
