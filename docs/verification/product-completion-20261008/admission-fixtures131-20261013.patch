@@ -1,0 +1,153 @@
+--- a/crates/orchestrator/tests/admission/startup_recovery.rs
++++ b/crates/orchestrator/tests/admission/startup_recovery.rs
+@@ -36,6 +36,42 @@
+         }
+     }
+     panic!("bounded fixture failed to complete");
++}
++// The two independent Stores must inspect their own source after peer writes.
++// Preserve one exact saga command across an unavailable-current response; a
++// retry can recover that original or observe a later peer checkpoint, never
++// manufacture another identity for an uncertain transition.
++fn finish_after_current_inspection(store: &Store, session: &CoreSession) -> StartupRecoveryView {
++    let service = StartupRecoveryService::new(store);
++    let mut original = None;
++    for _ in 0..200 {
++        if original.is_none() {
++            let view = service.status(session).unwrap();
++            original = Some(RecoveryStepCommand {
++                command_id: id(),
++                expected_revision: view.revision,
++            });
++        }
++        provider_fixture::warm_store(store);
++        match service.step(session, original.as_ref().unwrap()) {
++            Ok(view) => {
++                original = None;
++                if matches!(
++                    view.phase,
++                    RecoveryPhase::Complete | RecoveryPhase::NeedsAttention
++                ) {
++                    return view;
++                }
++            }
++            Err(Error::Persistence(error))
++                if error
++                    == codeswitch_storage::Error::RequestClaimArchiveUnavailable.to_string() => {}
++            Err(error) => {
++                panic!("original startup step failed after current inspection: {error:?}")
++            }
++        }
++    }
++    panic!("bounded fixture failed to complete with original current inspections");
+ }
+ fn restart(f: &Fixture) -> CoreSession {
+     let authority = ExecutionAuthority::new(&f.store);
+@@ -102,7 +138,9 @@
+             "{:x}",
+             Sha256::digest(serde_json::to_vec(&(kind, &payload, &*record)).unwrap())
+         );
+-        f.store.commit(&key, expected, &format!("native-observation.{}.{}", request.dispatch_id, record.revision), &serde_json::to_value(&*record).unwrap(), &[NewEvent::new(f.project.to_string(), "nativeDispatchObserved", json!({"dispatchId":request.dispatch_id,"runId":p.subject.run_id(),"actionId":p.subject.action_id(),"revision":record.revision,"kind":kind,"evidenceKind":"observed","simulation":false,"payload":payload}))]).unwrap();
++        // Explicit synthetic historical observations carry the exact project
++        // metadata recipe; they mint no native owner, grant, or settled effect.
++        f.store.commit_with_inventory(&key, expected, &format!("native-observation.{}.{}", request.dispatch_id, record.revision), &serde_json::to_value(&*record).unwrap(), &[NewEvent::new(f.project.to_string(), "nativeDispatchObserved", json!({"dispatchId":request.dispatch_id,"runId":p.subject.run_id(),"actionId":p.subject.action_id(),"revision":record.revision,"kind":kind,"evidenceKind":"observed","simulation":false,"payload":payload}))], &[], &[], &codeswitch_storage::CommitInventory::project(&f.project.to_string(),1)).unwrap();
+     };
+     observe(&mut native, "dispatchPrepared", json!({}));
+     for _ in 0..padding {
+@@ -156,13 +194,23 @@
+         },
+     };
+     let key = format!("native.tool.requests.v1:{dispatch}");
++    // This is an explicit old synthetic request snapshot, not a live callback.
++    // Use the fixed one-event request recipe so recovery authenticates its
++    // protected original and project without a permissive test-only reader.
+     f.store
+-        .commit(
++        .commit_with_inventory(
+             &key,
+             0,
+             &id(),
+             &serde_json::to_value(snapshot).unwrap(),
++            &[NewEvent::new(
++                f.project.to_string(),
++                "toolResponseClaimed",
++                json!({"dispatchId":dispatch,"revision":1}),
++            )],
+             &[],
++            &[],
++            &codeswitch_storage::CommitInventory::project(&f.project.to_string(), 1),
+         )
+         .unwrap();
+     key
+@@ -273,6 +321,11 @@
+         serde_json::to_value(ExecutionAuthority::new(&f.store).snapshot().unwrap()).unwrap(),
+         authority_before
+     );
++    // The restarted owner wrote through another connection. Only the final
++    // positive metadata read is refreshed; original ACK recovery above stays
++    // first and all admission counters must remain byte-identical.
++    assert!(f.admission().snapshot().is_err());
++    provider_fixture::warm_store(&f.store);
+     assert_eq!(
+         serde_json::to_value(f.admission().snapshot().unwrap()).unwrap(),
+         admission_before
+@@ -374,7 +427,7 @@
+             .iter()
+             .map(|store| {
+                 let session = &session;
+-                scope.spawn(move || finish(&StartupRecoveryService::new(store), session))
++                scope.spawn(move || finish_after_current_inspection(store, session))
+             })
+             .collect::<Vec<_>>();
+         for thread in threads {
+--- a/crates/orchestrator/tests/admission/tool_approvals.rs
++++ b/crates/orchestrator/tests/admission/tool_approvals.rs
+@@ -1520,6 +1520,11 @@
+             },
+         )
+         .unwrap();
++    // The independent setup service published the real project/team/plan.
++    // This retained Store must inspect that source before new policy work.
++    drop(service);
++    assert!(f.admission().snapshot().is_err());
++    provider_fixture::warm_store(&f.store);
+     let mut policy = f.admission().snapshot().unwrap().policies[&f.project].clone();
+     f.project = project;
+     f.conversation = selection.conversation_id;
+@@ -1584,6 +1589,11 @@
+             root,
+         )
+         .unwrap();
++    // Baseline and assignment setup used another connection. Finish genuine
++    // current inspection before the caller creates its native profile/attempt.
++    drop(service);
++    assert!(f.admission().snapshot().is_err());
++    provider_fixture::warm_store(&f.store);
+     (job, captured)
+ }
+ pub(super) fn save_scope(
+@@ -1611,7 +1621,7 @@
+             },
+         )
+         .unwrap();
+-    service
++    let receipt = service
+         .worker_tool_scope()
+         .set_user(
+             &f.session,
+@@ -1639,7 +1649,14 @@
+                 },
+             },
+         )
+-        .unwrap()
++        .unwrap();
++    // Only this first explicit scope publication is setup for later positive
++    // qualification. The separate change_scope revocation/drift helper never
++    // refreshes the original Store's proof.
++    drop(service);
++    assert!(f.admission().snapshot().is_err());
++    provider_fixture::warm_store(&f.store);
++    receipt
+ }
+ fn change_scope(
+     f: &Fixture,
