@@ -1,0 +1,36 @@
+{
+  "base": "36d4479d plus archive-worker-join131 ab326c0c",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_activity.rs",
+      "before": "20ef545e99ca9a5768408aaa86a1a903cfd9c90fc64ff16c8823cd93564ce052",
+      "after": "bdc55173e027a133139cc74f5e9d2368575ee63edc0dc438acbc951cb36a1f03"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs",
+      "before": "6358d5bf0c1c4a31e1bc794c7da1f5ff8bbe598cabbe7fa58d8af427c572b33e",
+      "after": "b30dc913beab89288557ca1391c05da71dd238c42faffb863c94eff823c95203"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_worker.rs",
+      "before": "f2ac4ee4eddd99c6335d94aa901dbb1ca126feb63fe5349500155fbdf959ace0",
+      "after": "b9fd136974cb5f51c3c9ca8ae562dbcc0c5d87c1c347dcbcc2c4577e11c0d4e3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs",
+      "before": "32467c4fb57c754bf07598a32b8fabe8844ef3075fa87ee8089e3c7970fa6487",
+      "after": "a3737e4ba3a5e0d0f4c9ae0c4e0e504b5b12c37b918b66c6ad53d775ef31ef88"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_archive_publications.rs",
+      "before": "a4392f297d9dfd078b058cf6e07eb13a944e69f368aea7dda67c45b727135842",
+      "after": "7775d2e210e337527b4035bb10feb9c853906bace2f60034fdfa132bec5b89af"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_reviewer.rs",
+      "before": "61debf975c2591fc4fc4fe577be6fff115f4b2b2edfd972d59b8eafe8f17fef3",
+      "after": "11f2970c60b7510e5a8e7d87e331d16efa5e69dd3d109a324cb0abd54309314d"
+    }
+  ],
+  "patch_sha256": "f7f67e2e161691e30028106164d2c501453fb2c1e854d4ca43395b85d15b1608"
+}
