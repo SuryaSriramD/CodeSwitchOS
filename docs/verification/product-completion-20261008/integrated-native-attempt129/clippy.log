@@ -1,0 +1,43 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.33s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+error[E0382]: borrow of moved value: `next`
+   --> crates/storage/src/namespace_provider_connections_metadata.rs:372:19
+    |
+292 |     let next: Account = serde_json::from_value(
+    |         ---- move occurs because `next` has type `namespace_initialization::provider_connections::metadata::Account`, which does not implement the `Copy` trait
+...
+372 |             .find(|a| a.provider == next.provider)
+    |                   ^^^               ------------- borrow occurs due to use in closure
+    |                   |
+    |                   value borrowed here after move
+373 |             .ok_or(Error::IntegrityFailed)? = next;
+    |                                               ---- value moved here
+    |
+help: consider cloning the value if the performance cost is acceptable
+    |
+373 |             .ok_or(Error::IntegrityFailed)? = next.clone();
+    |                                                   ++++++++
+
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `codeswitch-storage` (lib) due to 1 previous error

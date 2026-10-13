@@ -1,0 +1,10 @@
+{
+  "source": "b10e6fdc",
+  "sourceStable": true,
+  "format": "passed",
+  "clippy": "failed: E0382 existing-provider metadata reconstruction moves next before assignment target lookup",
+  "minimumRust": "not run",
+  "fullWorkspaceTests": "not run",
+  "repair": "Select the exact mutable provider slot before moving the already authenticated next account into it. Predicates and behavior unchanged.",
+  "validation": "requires fresh run"
+}

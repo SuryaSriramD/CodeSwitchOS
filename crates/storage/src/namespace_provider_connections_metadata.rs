@@ -366,11 +366,12 @@ fn provider_original(
         previous.connections.retain(|a| a.provider != next.provider);
         previous.connections.push(next);
     } else {
-        *previous
+        let selected = previous
             .connections
             .iter_mut()
             .find(|a| a.provider == next.provider)
-            .ok_or(Error::IntegrityFailed)? = next;
+            .ok_or(Error::IntegrityFailed)?;
+        *selected = next;
     }
     previous.revision = body.registry.revision;
     if previous != body.registry {
