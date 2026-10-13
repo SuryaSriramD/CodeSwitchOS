@@ -1,0 +1,501 @@
+--- a/apps/desktop/src-tauri/src/native_activity_scm_task.rs
++++ b/apps/desktop/src-tauri/src/native_activity_scm_task.rs
+@@ -9,7 +9,10 @@
+ use std::{
+     future::Future,
+     pin::Pin,
+-    sync::{mpsc, Weak},
++    sync::{
++        atomic::{AtomicU8, Ordering},
++        mpsc, Weak,
++    },
+     task::{Context, Poll, Waker},
+     thread::JoinHandle,
+ };
+@@ -46,6 +49,8 @@
+     native: Mutex<Native>,
+     inspections: Mutex<Vec<Arc<inspection::Read>>>,
+     state: Mutex<StateSlot>,
++    // Actual OS join survives metadata contention and panic-payload cleanup.
++    native_join: AtomicU8,
+     #[cfg(test)]
+     after_prepare: Mutex<Option<Box<dyn FnOnce() + Send>>>,
+ }
+@@ -122,6 +127,7 @@
+                 completion: None,
+                 persistence: None,
+             }),
++            native_join: AtomicU8::new(0),
+             state: Mutex::new(StateSlot {
+                 handle: None,
+                 attached: false,
+@@ -385,31 +391,62 @@
+         }
+         result
+     }
++    fn finish_native_join(&self, state: &mut StateSlot, inner: &mut Inner) -> Result<()> {
++        let joined = match self.native_join.load(Ordering::Acquire) {
++            0 if state.joined.is_none() => return Ok(()),
++            1 => true,
++            2 => false,
++            _ => return Err(UNAVAILABLE.into()),
++        };
++        if !state.attached || state.handle.is_some() {
++            return Err(UNAVAILABLE.into());
++        }
++        if !state.joining && state.joined == Some(joined) {
++            return Ok(());
++        }
++        if !state.joining || state.joined.is_some() {
++            return Err(UNAVAILABLE.into());
++        }
++        self.exact(inner)?;
++        next(inner)?;
++        state.joining = false;
++        state.joined = Some(joined);
++        Ok(())
++    }
+     fn observe(&self, join: bool) -> Result<TaskView> {
+         let inspections = inspection::observe(self, join)?;
+         let mut state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
+         let owner = self.owner.upgrade().ok_or(UNAVAILABLE)?;
+         let mut inner = owner.lock()?;
+         self.exact(&inner)?;
++        self.finish_native_join(&mut state, &mut inner)?;
+         if state.joining {
+             return Err(UNAVAILABLE.into());
+         }
+         if join && state.handle.as_ref().is_some_and(|h| h.is_finished()) {
++            next(&mut inner)?;
+             let handle = state.handle.take().ok_or(UNAVAILABLE)?;
+             state.joining = true;
+-            next(&mut inner)?;
+             drop(inner);
+             drop(state);
+-            let joined = handle.join().is_ok();
++            let outcome = handle.join();
++            self.native_join
++                .compare_exchange(
++                    0,
++                    if outcome.is_ok() { 1 } else { 2 },
++                    Ordering::Release,
++                    Ordering::Relaxed,
++                )
++                .map_err(|_| UNAVAILABLE)?;
++            // A panic payload can itself block or panic on destruction. The
++            // original OS join is already retained before that arbitrary code.
++            drop(outcome);
++            #[cfg(test)]
++            tests::after_native_join();
+             state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
+             inner = owner.lock()?;
+             self.exact(&inner)?;
+-            if !state.joining || state.handle.is_some() || state.joined.is_some() {
+-                return Err(UNAVAILABLE.into());
+-            }
+-            next(&mut inner)?;
+-            state.joining = false;
+-            state.joined = Some(joined);
++            self.finish_native_join(&mut state, &mut inner)?;
+         }
+         Ok(TaskView {
+             inspections,
+--- a/apps/desktop/src-tauri/src/native_activity_scm_task_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_scm_task_tests.rs
+@@ -425,19 +425,43 @@
+     }
+ }
+ thread_local! {static TEARDOWN:std::cell::RefCell<Option<Teardown>>=const{std::cell::RefCell::new(None)};}
++thread_local! { static JOIN_BOUNDARY: std::cell::RefCell<Option<Box<dyn FnOnce()>>> = const { std::cell::RefCell::new(None) }; }
++pub(super) fn after_native_join() {
++    JOIN_BOUNDARY.with(|slot| {
++        if let Some(boundary) = slot.borrow_mut().take() {
++            boundary();
++        }
++    });
++}
++struct ReleaseOnDrop(Option<mpsc::SyncSender<()>>);
++impl ReleaseOnDrop {
++    fn release(&mut self) {
++        if let Some(release) = self.0.take() {
++            let _ = release.try_send(());
++        }
++    }
++}
++impl Drop for ReleaseOnDrop {
++    fn drop(&mut self) {
++        self.release();
++    }
++}
+ #[test]
+ fn original_os_join_releases_task_and_activity_locks_during_actual_tls_teardown() {
+     let f = Fixture::new();
+     let task = f.task();
+     let (entered, wait_entered) = mpsc::sync_channel(1);
+     let (release, wait) = mpsc::sync_channel(1);
++    let mut release = ReleaseOnDrop(Some(release));
++    let (released, cleanup) = mpsc::sync_channel(1);
+     let reply = task
+         .spawn_with(move |run| {
+             Ok(std::thread::spawn(move || {
+                 TEARDOWN.with(|slot| {
+                     *slot.borrow_mut() = Some(Teardown(Some(Box::new(move || {
+                         let _ = entered.send(());
+-                        let _ = wait.recv_timeout(Duration::from_secs(3));
++                        let result = wait.recv_timeout(Duration::from_secs(3)).is_ok();
++                        let _ = released.send(result);
+                     }))))
+                 });
+                 run();
+@@ -465,7 +489,17 @@
+     };
+     let collection = Arc::new(f.activity.collect().unwrap());
+     let observe = Arc::clone(&collection);
+-    let joining = std::thread::spawn(move || observe.observe_scm_tasks());
++    let joining = std::thread::spawn(move || loop {
++        if let Ok(view) = observe.observe_scm_tasks() {
++            if view.members.iter().all(|m| m.view.joined.is_some()) {
++                break Ok(view);
++            }
++        }
++        if Instant::now() >= deadline {
++            break Err(UNAVAILABLE.to_string());
++        }
++        std::thread::yield_now();
++    });
+     let unlocked = loop {
+         if task.state.try_lock().is_ok_and(|s| s.joining) {
+             break true;
+@@ -477,8 +511,12 @@
+     };
+     let state_free = task.state.try_lock().is_ok();
+     let ledger_free = f.activity.inner.try_lock().is_ok();
+-    let _ = release.send(());
++    release.release();
+     let observed = joining.join().unwrap().unwrap();
++    assert!(
++        cleanup.try_recv().unwrap(),
++        "original TLS cleanup was not released"
++    );
+     drop(reply);
+     assert!(finished && unlocked && state_free && ledger_free);
+     assert_eq!(observed.members[0].view.joined, Some(true));
+@@ -565,3 +603,65 @@
+         drop(removed);
+     }
+ }
++
++#[test]
++fn actual_join_result_survives_task_lock_contention_without_a_second_join() {
++    let f = Fixture::new();
++    let task = f.task();
++    let reply = task.spawn().unwrap();
++    let activity = Arc::clone(&f.activity);
++    let collection = Arc::new(activity.collect().unwrap());
++    let deadline = Instant::now() + Duration::from_secs(3);
++    while !task
++        .state
++        .lock()
++        .unwrap()
++        .handle
++        .as_ref()
++        .unwrap()
++        .is_finished()
++    {
++        assert!(Instant::now() < deadline);
++        std::thread::yield_now();
++    }
++    let (joined, ready) = mpsc::sync_channel(1);
++    let (release, wait) = mpsc::sync_channel(1);
++    let mut release = ReleaseOnDrop(Some(release));
++    let (done, outcome) = mpsc::sync_channel(1);
++    let observed = Arc::clone(&collection);
++    let observer = std::thread::spawn(move || {
++        JOIN_BOUNDARY.with(|slot| {
++            *slot.borrow_mut() = Some(Box::new(move || {
++                let _ = joined.send(());
++                let _ = wait.recv_timeout(deadline.saturating_duration_since(Instant::now()));
++            }));
++        });
++        let result = observed.observe_scm_tasks();
++        let _ = done.send(result);
++    });
++    ready
++        .recv_timeout(deadline.saturating_duration_since(Instant::now()))
++        .unwrap();
++    let held = task.state.lock().unwrap();
++    assert!(held.handle.is_none());
++    assert!(held.joining);
++    assert!(held.joined.is_none());
++    release.release();
++    assert!(outcome
++        .recv_timeout(deadline.saturating_duration_since(Instant::now()))
++        .unwrap()
++        .is_err());
++    observer.join().unwrap();
++    assert_eq!(task.native_join.load(Ordering::Acquire), 1);
++    drop(held);
++    let recovered = collection.observe_scm_tasks().unwrap();
++    assert_eq!(recovered.members[0].view.joined, Some(true));
++    collection.revalidate_scm_tasks(&recovered).unwrap();
++    assert_eq!(activity.lock().unwrap().scm_tasks.len(), 1);
++    let state = task.state.lock().unwrap();
++    assert!(state.handle.is_none());
++    assert!(!state.joining);
++    assert_eq!(state.joined, Some(true));
++    drop(state);
++    drop(reply);
++}
+--- a/apps/desktop/src-tauri/src/native_activity_workspace_task.rs
++++ b/apps/desktop/src-tauri/src/native_activity_workspace_task.rs
+@@ -3,7 +3,10 @@
+ use super::{resources::Resources, *};
+ use crate::workspace_executor::{Controls, WorkspaceExecutor};
+ use codeswitch_orchestrator::workspace_jobs::WorkspacePreparationView;
+-use std::sync::{atomic::Ordering, mpsc, Weak};
++use std::sync::{
++    atomic::{AtomicU8, Ordering},
++    mpsc, Weak,
++};
+ 
+ struct TaskState {
+     handle: Option<std::thread::JoinHandle<()>>,
+@@ -24,6 +27,8 @@
+     executor: Arc<WorkspaceExecutor>,
+     controls: Controls,
+     state: Mutex<TaskState>,
++    // Actual OS join survives metadata contention and panic-payload cleanup.
++    native_join: AtomicU8,
+ }
+ pub(crate) struct Admission {
+     task: Arc<Task>,
+@@ -94,6 +99,7 @@
+             resources: Arc::clone(resources),
+             executor: Arc::clone(executor),
+             controls: controls.clone(),
++            native_join: AtomicU8::new(0),
+             state: Mutex::new(TaskState {
+                 handle: None,
+                 attached: false,
+@@ -315,6 +321,28 @@
+         next(&mut inner)?;
+         Ok(())
+     }
++    fn finish_native_join(&self, state: &mut TaskState, inner: &mut Inner) -> Result<()> {
++        let joined = match self.native_join.load(Ordering::Acquire) {
++            0 if state.joined.is_none() => return Ok(()),
++            1 => true,
++            2 => false,
++            _ => return Err(UNAVAILABLE.into()),
++        };
++        if !state.attached || state.handle.is_some() {
++            return Err(UNAVAILABLE.into());
++        }
++        if !state.joining && state.joined == Some(joined) {
++            return Ok(());
++        }
++        if !state.joining || state.joined.is_some() {
++            return Err(UNAVAILABLE.into());
++        }
++        self.exact(inner)?;
++        next(inner)?;
++        state.joining = false;
++        state.joined = Some(joined);
++        Ok(())
++    }
+     fn observe(&self, join: bool) -> Result<TaskView> {
+         // Only task -> ledger nesting. No activity mutex spans a task wait,
+         // callback, process poll, or native blocking runtime operation.
+@@ -322,25 +350,34 @@
+         let owner = self.owner.upgrade().ok_or(UNAVAILABLE)?;
+         let mut inner = owner.lock()?;
+         self.exact(&inner)?;
++        self.finish_native_join(&mut state, &mut inner)?;
+         if join && state.handle.as_ref().is_some_and(|h| h.is_finished()) {
+             // is_finished does not replace join or thread teardown. Move the
+             // actual handle out while marking this observation unknown; no
+             // activity/task lock may span OS join or final thread cleanup.
++            next(&mut inner)?;
+             let handle = state.handle.take().ok_or(UNAVAILABLE)?;
+             state.joining = true;
+-            next(&mut inner)?;
+             drop(inner);
+             drop(state);
+-            let joined = handle.join().is_ok();
++            let outcome = handle.join();
++            self.native_join
++                .compare_exchange(
++                    0,
++                    if outcome.is_ok() { 1 } else { 2 },
++                    Ordering::Release,
++                    Ordering::Relaxed,
++                )
++                .map_err(|_| UNAVAILABLE)?;
++            // A panic payload can itself block or panic on destruction. The
++            // original OS join is already retained before that arbitrary code.
++            drop(outcome);
++            #[cfg(test)]
++            tests::after_native_join();
+             state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
+             inner = owner.lock()?;
+             self.exact(&inner)?;
+-            if !state.joining || state.handle.is_some() || state.joined.is_some() {
+-                return Err(UNAVAILABLE.into());
+-            }
+-            next(&mut inner)?;
+-            state.joining = false;
+-            state.joined = Some(joined);
++            self.finish_native_join(&mut state, &mut inner)?;
+         }
+         let entry = inner
+             .entries
+--- a/apps/desktop/src-tauri/src/native_activity_workspace_task_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_workspace_task_tests.rs
+@@ -360,6 +360,27 @@
+     }
+ }
+ thread_local! { static TEARDOWN: std::cell::RefCell<Option<Teardown>> = const { std::cell::RefCell::new(None) }; }
++thread_local! { static JOIN_BOUNDARY: std::cell::RefCell<Option<Box<dyn FnOnce()>>> = const { std::cell::RefCell::new(None) }; }
++pub(super) fn after_native_join() {
++    JOIN_BOUNDARY.with(|slot| {
++        if let Some(boundary) = slot.borrow_mut().take() {
++            boundary();
++        }
++    });
++}
++struct ReleaseOnDrop(Option<mpsc::SyncSender<()>>);
++impl ReleaseOnDrop {
++    fn release(&mut self) {
++        if let Some(release) = self.0.take() {
++            let _ = release.try_send(());
++        }
++    }
++}
++impl Drop for ReleaseOnDrop {
++    fn drop(&mut self) {
++        self.release();
++    }
++}
+ #[test]
+ fn thread_teardown_join_releases_task_and_ledger_mutexes() {
+     let f = Fixture::new();
+@@ -368,12 +389,15 @@
+     let task = Arc::clone(&admission.task);
+     let (teardown, entered) = mpsc::sync_channel(1);
+     let (release, wait) = mpsc::sync_channel(1);
++    let mut release = ReleaseOnDrop(Some(release));
++    let (released, cleanup) = mpsc::sync_channel(1);
+     admission
+         .spawn(move |_| {
+             TEARDOWN.with(|slot| {
+                 *slot.borrow_mut() = Some(Teardown(Some(Box::new(move || {
+-                    teardown.send(()).unwrap();
+-                    wait.recv_timeout(Duration::from_secs(3)).unwrap();
++                    let _ = teardown.send(());
++                    let result = wait.recv_timeout(Duration::from_secs(3)).is_ok();
++                    let _ = released.send(result);
+                 }))))
+             });
+             Ok(())
+@@ -395,7 +419,20 @@
+     }
+     let collection = Arc::new(activity.collect().unwrap());
+     let observer = Arc::clone(&collection);
+-    let joined = std::thread::spawn(move || observer.observe_workspace_tasks());
++    let joined = std::thread::spawn(move || loop {
++        if let Ok(view) = observer.observe_workspace_tasks() {
++            if view
++                .tasks()
++                .all(|v| v.status == TaskStatus::JoinedRecoveryRequired)
++            {
++                break Ok(view);
++            }
++        }
++        if Instant::now() >= deadline {
++            break Err(UNAVAILABLE.to_string());
++        }
++        std::thread::yield_now();
++    });
+     loop {
+         if task.state.try_lock().is_ok_and(|state| state.joining) {
+             break;
+@@ -405,10 +442,78 @@
+     }
+     assert!(activity.inner.try_lock().is_ok());
+     assert!(task.state.try_lock().is_ok());
+-    release.send(()).unwrap();
++    release.release();
+     let observed = joined.join().unwrap().unwrap();
++    assert!(
++        cleanup.try_recv().unwrap(),
++        "original TLS cleanup was not released"
++    );
+     assert_eq!(
+         observed.tasks().next().unwrap().status,
+         TaskStatus::JoinedRecoveryRequired
+     );
+ }
++
++#[test]
++fn actual_join_result_survives_task_lock_contention_without_a_second_join() {
++    let f = Fixture::new();
++    let activity = NativeActivity::new();
++    let admission = admission(&f, &activity);
++    let task = Arc::clone(&admission.task);
++    admission.spawn(|_| Ok(())).unwrap();
++    let collection = Arc::new(activity.collect().unwrap());
++    let deadline = Instant::now() + Duration::from_secs(3);
++    while !task
++        .state
++        .lock()
++        .unwrap()
++        .handle
++        .as_ref()
++        .unwrap()
++        .is_finished()
++    {
++        assert!(Instant::now() < deadline);
++        std::thread::yield_now();
++    }
++    let (joined, ready) = mpsc::sync_channel(1);
++    let (release, wait) = mpsc::sync_channel(1);
++    let mut release = ReleaseOnDrop(Some(release));
++    let (done, outcome) = mpsc::sync_channel(1);
++    let observed = Arc::clone(&collection);
++    let observer = std::thread::spawn(move || {
++        JOIN_BOUNDARY.with(|slot| {
++            *slot.borrow_mut() = Some(Box::new(move || {
++                let _ = joined.send(());
++                let _ = wait.recv_timeout(deadline.saturating_duration_since(Instant::now()));
++            }));
++        });
++        let result = observed.observe_workspace_tasks();
++        let _ = done.send(result);
++    });
++    ready
++        .recv_timeout(deadline.saturating_duration_since(Instant::now()))
++        .unwrap();
++    let held = task.state.lock().unwrap();
++    assert!(held.handle.is_none());
++    assert!(held.joining);
++    assert!(held.joined.is_none());
++    release.release();
++    assert!(outcome
++        .recv_timeout(deadline.saturating_duration_since(Instant::now()))
++        .unwrap()
++        .is_err());
++    observer.join().unwrap();
++    assert_eq!(task.native_join.load(Ordering::Acquire), 1);
++    drop(held);
++    let recovered = collection.observe_workspace_tasks().unwrap();
++    assert_eq!(
++        recovered.tasks().next().unwrap().status,
++        TaskStatus::JoinedRecoveryRequired
++    );
++    collection.revalidate_workspace_tasks(&recovered).unwrap();
++    assert_eq!(activity.lock().unwrap().workspace_tasks.len(), 1);
++    let state = task.state.lock().unwrap();
++    assert!(state.handle.is_none());
++    assert!(!state.joining);
++    assert_eq!(state.joined, Some(true));
++}
