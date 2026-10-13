@@ -1,0 +1,36 @@
+{
+  "base_commit": "7a675ffbada4f936dc53d43d6a5a1e86390e9eac",
+  "patch_sha256": "d059456a3de62298114529ea7bc10e1c70e052b9aa0c6cc8ffb193cd5d8c1a2f",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "before_sha256": "ad5b39eef895afd35d5ac2782e1ee75b7f3f3b3ffd4e90b314bd4a5812e011ff",
+      "after_sha256": "e295355f49b0c98c72add0ad09dd7b2f363acead55ea07d54aaf5791563230af"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/project_lifecycle_startup.rs",
+      "before_sha256": null,
+      "after_sha256": "e5c87a9544aede200a7da4b854473c79a80cb89591bd4308e6f7964986512e53"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/project_lifecycle_startup_tests.rs",
+      "before_sha256": null,
+      "after_sha256": "f86ee2d41dc696b7cf783864fe32c6cc28d6d88ec920b252a190fecd731dba28"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/startup.rs",
+      "before_sha256": "5d2979c06dd1df723bf30236402f92b1289ca3beee802a301981200261278c7d",
+      "after_sha256": "f6e46431de1475e44949ed7b2bda6d0450e7e46173eccaf57fc87d1047d56fda"
+    },
+    {
+      "path": "crates/orchestrator/src/project_lifecycle_current.rs",
+      "before_sha256": "8b4b3167c3a94c25767bf9b241ca7b8e80ffb2e6027846a35b036b82c178d85b",
+      "after_sha256": "69325aa87ff691fcff51219f6f2074b826e6338c39268129947cde63698dca98"
+    },
+    {
+      "path": "crates/orchestrator/src/project_lifecycle_current_tests.rs",
+      "before_sha256": "5bd98c34137248ff0870b86705bc6146468ca7ea9e7695e159264657a77074a2",
+      "after_sha256": "77820431e74a25abf9cfc7514a89263bad0138c60ddead24e92eb034c62c25e5"
+    }
+  ]
+}

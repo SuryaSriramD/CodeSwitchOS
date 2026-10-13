@@ -1,0 +1,544 @@
+--- a/apps/desktop/src-tauri/src/lib.rs
++++ b/apps/desktop/src-tauri/src/lib.rs
+@@ -1114,9 +1114,15 @@
+         }
+         startup.initialize_admission(resources.service(), resources.session());
+     });
++    // The retained original startup owns each bounded lifecycle page before
++    // any runtime/recovery/inbox publication. No UI or startup lock spans IO.
++    unpublished.with_unpublished(|resources| {
++        startup.inspect_selected_project_lifecycle(resources.service(), resources.session())
++    })?;
+     let capture_state = unpublished.with_unpublished(|resources| {
+         CaptureState::restore(resources.service(), resources.session())
+     })?;
++    startup.lifecycle_publication_check()?;
+     let startup_resources::PublishedStartupResources {
+         service,
+         blobs,
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/project_lifecycle_startup.rs
+@@ -0,0 +1,146 @@
++//! Read-only selected-project inspection on the original unpublished startup
++//! worker. Proof failure leaves scoped access unavailable; no source is repaired.
++use super::StartupControl;
++use codeswitch_orchestrator::{execution::CoreSession, service::CoordinatorService};
++use codeswitch_storage::NativeProjectLifecycleState;
++use serde::Serialize;
++use std::time::{Duration, Instant};
++use uuid::Uuid;
++
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
++#[serde(rename_all = "camelCase")]
++pub(crate) enum Phase {
++    #[default]
++    Pending,
++    Inspecting,
++    NoSelection,
++    Observed,
++    Unavailable,
++}
++#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
++#[serde(rename_all = "camelCase")]
++pub(crate) struct Observation {
++    pub phase: Phase,
++    pub project: Option<Uuid>,
++    pub revision: Option<u64>,
++    pub generation: Option<u64>,
++    pub state: Option<&'static str>,
++    pub error: Option<String>,
++}
++impl StartupControl {
++    pub(crate) fn inspect_selected_project_lifecycle(
++        &self,
++        service: &CoordinatorService,
++        session: &CoreSession,
++    ) -> Result<(), String> {
++        {
++            let mut state = self
++                .project_lifecycle
++                .lock()
++                .map_err(|_| super::STATE_UNAVAILABLE)?;
++            if state.phase != Phase::Pending {
++                return self.lifecycle_publication_check();
++            }
++            state.phase = Phase::Inspecting;
++        }
++        let result = self.inspect_selected_lifecycle_original(service, session);
++        {
++            let mut state = self
++                .project_lifecycle
++                .lock()
++                .map_err(|_| super::STATE_UNAVAILABLE)?;
++            match result {
++                Ok(value) if !self.stop_token().is_cancelled() => *state = value,
++                Ok(_) | Err(_) => {
++                    state.phase = Phase::Unavailable;
++                    state.error = Some("Selected project lifecycle could not be authenticated. Scoped project access remains unavailable.".into());
++                }
++            }
++        }
++        // A failed proof does not repair or hide old history. Stop, however,
++        // must prevent publication of this startup's runtime.
++        self.lifecycle_publication_check()
++    }
++    fn inspect_selected_lifecycle_original(
++        &self,
++        service: &CoordinatorService,
++        session: &CoreSession,
++    ) -> Result<Observation, String> {
++        let deadline = Instant::now() + Duration::from_secs(120);
++        self.lifecycle_step(deadline)?;
++        let selected = service
++            .project_catalog(session)
++            .map_err(|e| e.to_string())?;
++        self.lifecycle_step(deadline)?;
++        let Some(project) = selected.selected_project_id else {
++            return Ok(Observation {
++                phase: Phase::NoSelection,
++                ..Default::default()
++            });
++        };
++        self.project_lifecycle
++            .lock()
++            .map_err(|_| super::STATE_UNAVAILABLE)?
++            .project = Some(project);
++        let mut owner = service
++            .prepare_project_lifecycle_inspection_for_startup(session, project, self.stop_token())
++            .map_err(|e| e.to_string())?;
++        while !owner.progress().complete {
++            self.lifecycle_step(deadline)?;
++            service
++                .advance_project_lifecycle_inspection(session, &mut owner)
++                .map_err(|e| e.to_string())?;
++            #[cfg(test)]
++            if let Some(stop) = STOP_AFTER_PAGE.with(|slot| slot.borrow_mut().take()) {
++                stop.cancel();
++            }
++            self.lifecycle_step(deadline)?;
++        }
++        self.lifecycle_step(deadline)?;
++        let read = service
++            .finish_project_lifecycle_inspection(session, &mut owner)
++            .map_err(|e| e.to_string())?;
++        let now = service
++            .project_catalog(session)
++            .map_err(|e| e.to_string())?;
++        self.lifecycle_step(deadline)?;
++        if now.selected_project_id != Some(project)
++            || now.project_revision != selected.project_revision
++            || now.revision != selected.revision
++            || read.project() != project
++        {
++            return Err("Selected project changed during startup inspection.".into());
++        }
++        Ok(Observation {
++            phase: Phase::Observed,
++            project: Some(project),
++            revision: Some(read.revision()),
++            generation: Some(read.generation()),
++            state: Some(match read.state() {
++                NativeProjectLifecycleState::Active => "active",
++                NativeProjectLifecycleState::Deleting => "deleting",
++                NativeProjectLifecycleState::Deleted => "deleted",
++            }),
++            error: None,
++        })
++    }
++    fn lifecycle_step(&self, deadline: Instant) -> Result<(), String> {
++        self.lifecycle_publication_check()?;
++        if Instant::now() >= deadline {
++            return Err("Selected project inspection exceeded its original deadline.".into());
++        }
++        Ok(())
++    }
++    pub(crate) fn lifecycle_publication_check(&self) -> Result<(), String> {
++        if self.stop_token().is_cancelled() {
++            Err("Original startup was stopped; its runtime was not published.".into())
++        } else {
++            Ok(())
++        }
++    }
++}
++#[cfg(test)]
++thread_local! { static STOP_AFTER_PAGE: std::cell::RefCell<Option<codeswitch_storage::BackupStop>> = const { std::cell::RefCell::new(None) }; }
++#[cfg(test)]
++#[path = "project_lifecycle_startup_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/project_lifecycle_startup_tests.rs
+@@ -0,0 +1,160 @@
++use super::*;
++use codeswitch_orchestrator::{Actor, Command, Operation};
++use codeswitch_storage::Store;
++use std::sync::Arc;
++
++struct Fixture {
++    directory: tempfile::TempDir,
++    service: CoordinatorService,
++    session: CoreSession,
++    project: Uuid,
++}
++impl Fixture {
++    fn new() -> Self {
++        let directory = tempfile::tempdir().unwrap();
++        let service = CoordinatorService::new(
++            Store::open(directory.path().join("state.db"), &[237; 32]).unwrap(),
++        );
++        let session = service.begin_execution_lifecycle().unwrap();
++        let snapshot = service
++            .execute(Command {
++                command_id: Uuid::new_v4().to_string(),
++                expected_revision: 0,
++                actor: Actor::User,
++                operation: Operation::CreateProject {
++                    name: "Lifecycle startup".into(),
++                    root_path: directory.path().to_string_lossy().into_owned(),
++                },
++            })
++            .unwrap();
++        let project = snapshot.project.unwrap().id.parse().unwrap();
++        Self {
++            directory,
++            service,
++            session,
++            project,
++        }
++    }
++    fn count(&self) -> u64 {
++        let c = rusqlite::Connection::open_with_flags(
++            self.directory.path().join("state.db"),
++            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
++        )
++        .unwrap();
++        c.pragma_update(None, "key", format!("x'{}'", "ed".repeat(32)))
++            .unwrap();
++        c.query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
++            .unwrap()
++    }
++}
++#[test]
++fn original_startup_observes_selected_lifecycle_without_a_write_or_selection_change() {
++    let f = Fixture::new();
++    let before = f.count();
++    let startup = StartupControl::new();
++    startup
++        .inspect_selected_project_lifecycle(&f.service, &f.session)
++        .unwrap();
++    let observation = startup.project_lifecycle.lock().unwrap().clone();
++    assert_eq!(observation.phase, Phase::Observed);
++    assert_eq!(observation.project, Some(f.project));
++    assert_eq!(observation.revision, Some(0));
++    assert_eq!(observation.generation, Some(0));
++    assert_eq!(observation.state, Some("active"));
++    startup
++        .inspect_selected_project_lifecycle(&f.service, &f.session)
++        .unwrap();
++    assert_eq!(*startup.project_lifecycle.lock().unwrap(), observation);
++    assert_eq!(
++        f.service
++            .project_catalog(&f.session)
++            .unwrap()
++            .selected_project_id,
++        Some(f.project)
++    );
++    assert_eq!(f.count(), before);
++}
++#[test]
++fn stop_before_first_page_or_after_actual_page_never_reports_observed() {
++    for during in [false, true] {
++        let f = Fixture::new();
++        let before = f.count();
++        let startup = StartupControl::new();
++        if during {
++            STOP_AFTER_PAGE.with(|slot| *slot.borrow_mut() = Some(startup.stop_token()));
++        } else {
++            startup.stop_token().cancel();
++        }
++        assert!(startup
++            .inspect_selected_project_lifecycle(&f.service, &f.session)
++            .is_err());
++        let state = startup.project_lifecycle.lock().unwrap();
++        assert_eq!(state.phase, Phase::Unavailable);
++        assert!(state.revision.is_none() && state.generation.is_none());
++        assert!(startup.lifecycle_publication_check().is_err());
++        assert_eq!(f.count(), before);
++    }
++}
++#[test]
++fn stopped_actual_startup_worker_cannot_publish_even_a_successful_initializer_result() {
++    let f = Fixture::new();
++    let before = f.count();
++    let startup = Arc::new(super::super::Startup::<usize>::new());
++    let activity = crate::native_activity::NativeActivity::new();
++    startup
++        .start_tracked(&activity, move |control| {
++            control.inspect_selected_project_lifecycle(&f.service, &f.session)?;
++            assert_eq!(f.count(), before);
++            control.stop_token().cancel();
++            Ok(7)
++        })
++        .unwrap();
++    let deadline = Instant::now() + Duration::from_secs(5);
++    loop {
++        let status = startup.status().unwrap();
++        if status.phase != super::super::StartupPhase::Starting {
++            assert_eq!(status.phase, super::super::StartupPhase::Failed);
++            assert!(startup.runtime().is_err());
++            assert!(status.error.unwrap().contains("not published"));
++            break;
++        }
++        assert!(Instant::now() < deadline, "original startup did not finish");
++        std::thread::yield_now();
++    }
++}
++#[test]
++fn unavailable_source_is_read_only_and_no_selected_project_needs_no_proof() {
++    let f = Fixture::new();
++    let peer = Store::open(f.directory.path().join("state.db"), &[237; 32]).unwrap();
++    peer.commit(
++        "fixture.unmapped.original",
++        0,
++        "fixture-unmapped-original",
++        &serde_json::json!({"legacy":true}),
++        &[],
++    )
++    .unwrap();
++    drop(peer);
++    let before = f.count();
++    let startup = StartupControl::new();
++    startup
++        .inspect_selected_project_lifecycle(&f.service, &f.session)
++        .unwrap();
++    assert_eq!(
++        startup.project_lifecycle.lock().unwrap().phase,
++        Phase::Unavailable
++    );
++    assert_eq!(f.count(), before);
++    let empty = tempfile::tempdir().unwrap();
++    let service =
++        CoordinatorService::new(Store::open(empty.path().join("state.db"), &[238; 32]).unwrap());
++    let session = service.begin_execution_lifecycle().unwrap();
++    let original = StartupControl::new();
++    original
++        .inspect_selected_project_lifecycle(&service, &session)
++        .unwrap();
++    assert_eq!(
++        original.project_lifecycle.lock().unwrap().phase,
++        Phase::NoSelection
++    );
++}
+--- a/apps/desktop/src-tauri/src/startup.rs
++++ b/apps/desktop/src-tauri/src/startup.rs
+@@ -5,6 +5,8 @@
+ 
+ #[path = "admission_startup.rs"]
+ mod admission;
++#[path = "project_lifecycle_startup.rs"]
++mod project_lifecycle;
+ #[path = "provider_connections_startup.rs"]
+ mod provider_connections;
+ #[cfg(test)]
+@@ -28,6 +30,8 @@
+     pub admission: Option<admission::Observation>,
+     #[serde(skip_serializing_if = "Option::is_none")]
+     pub provider_connections: Option<provider_connections::Observation>,
++    #[serde(skip_serializing_if = "Option::is_none")]
++    pub project_lifecycle: Option<project_lifecycle::Observation>,
+ }
+ 
+ #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+@@ -61,6 +65,7 @@
+     release_cohort: Arc<Mutex<release_cohort::Observation>>,
+     admission: Arc<Mutex<admission::Observation>>,
+     provider_connections: Arc<Mutex<provider_connections::Observation>>,
++    project_lifecycle: Arc<Mutex<project_lifecycle::Observation>>,
+     worker: Option<crate::native_activity::startup_worker::Link>,
+ }
+ 
+@@ -105,6 +110,7 @@
+             provider_connections: Arc::new(
+                 Mutex::new(provider_connections::Observation::default()),
+             ),
++            project_lifecycle: Arc::new(Mutex::new(project_lifecycle::Observation::default())),
+             worker: None,
+         }
+     }
+@@ -224,6 +230,17 @@
+                         error: Some(STATE_UNAVAILABLE.into()),
+                     })
+             }),
++            project_lifecycle: self.control.as_ref().map(|control| {
++                control
++                    .project_lifecycle
++                    .lock()
++                    .map(|value| value.clone())
++                    .unwrap_or(project_lifecycle::Observation {
++                        phase: project_lifecycle::Phase::Unavailable,
++                        error: Some(STATE_UNAVAILABLE.into()),
++                        ..Default::default()
++                    })
++            }),
+             progress: self
+                 .control
+                 .as_ref()
+@@ -477,6 +494,17 @@
+     fn complete(&self, attempt: u64, result: Result<T, String>) -> bool {
+         if let Ok(mut inner) = self.inner.lock() {
+             if inner.attempt == attempt && matches!(inner.phase, Phase::Starting) {
++                if inner
++                    .control
++                    .as_ref()
++                    .is_some_and(|control| control.stop_token().is_cancelled())
++                {
++                    inner.phase = Phase::Failed(
++                        "Original startup was stopped; its runtime was not published.".into(),
++                    );
++                    // The unconsumed result drops after this inner guard.
++                    return false;
++                }
+                 let published = result.is_ok();
+                 inner.phase = match result {
+                     Ok(runtime) => Phase::Ready(Arc::new(Mutex::new(runtime))),
+--- a/crates/orchestrator/src/project_lifecycle_current.rs
++++ b/crates/orchestrator/src/project_lifecycle_current.rs
+@@ -2,7 +2,7 @@
+ //! project existence or permission, and cannot be reused as an effect grant.
+ use crate::{execution::CoreSession, service::CoordinatorService, working_copy, Error, Result};
+ use codeswitch_storage::{
+-    DispatchGuard, NativeNamespaceCurrentProgress, NativeProjectLifecycleInspection,
++    BackupStop, DispatchGuard, NativeNamespaceCurrentProgress, NativeProjectLifecycleInspection,
+     NativeProjectLifecycleRead,
+ };
+ use std::{
+@@ -16,6 +16,21 @@
+ 
+ const BUDGET: Duration = Duration::from_secs(120);
+ 
++// Preserve BackupStop's true-only public contract. Startup retains the exact
++// original token; it never exposes, mirrors or resets its private atomic.
++enum Cancellation {
++    Native(Arc<AtomicBool>),
++    Startup(BackupStop),
++}
++impl Cancellation {
++    fn stopped(&self) -> bool {
++        match self {
++            Self::Native(stop) => stop.load(Ordering::Acquire),
++            Self::Startup(stop) => stop.is_cancelled(),
++        }
++    }
++}
++
+ /// Retains the actual lower Store owner and the original Core/Stop/deadline.
+ /// No locks are retained between pages. Progress cannot reconstruct this owner.
+ pub struct ProjectLifecycleInspection {
+@@ -24,7 +39,7 @@
+     generation: u64,
+     core_revision: u64,
+     source: NativeProjectLifecycleInspection,
+-    stop: Arc<AtomicBool>,
++    stop: Cancellation,
+     deadline: Instant,
+     interrupted: bool,
+     consumed: bool,
+@@ -37,7 +52,7 @@
+         let mut progress = self.source.progress();
+         progress.interrupted |= self.interrupted
+             || self.consumed
+-            || self.stop.load(Ordering::Acquire)
++            || self.stop.stopped()
+             || Instant::now() >= self.deadline;
+         progress.complete &= !progress.interrupted;
+         progress
+@@ -66,8 +81,8 @@
+ fn persistence(error: codeswitch_storage::Error) -> Error {
+     Error::Persistence(error.to_string())
+ }
+-fn running(stop: &AtomicBool, deadline: Instant) -> Result<()> {
+-    if stop.load(Ordering::Acquire) || Instant::now() >= deadline {
++fn running(stop: &Cancellation, deadline: Instant) -> Result<()> {
++    if stop.stopped() || Instant::now() >= deadline {
+         return Err(unavailable());
+     }
+     Ok(())
+@@ -80,6 +95,7 @@
+         stop: Arc<AtomicBool>,
+     ) -> Result<ProjectLifecycleInspection> {
+         let deadline = Instant::now() + BUDGET;
++        let stop = Cancellation::Native(stop);
+         running(&stop, deadline)?;
+         let gate = self.store.dispatch_guard().map_err(persistence)?;
+         self.prepare_lifecycle_in(&gate, session, project, stop, deadline)
+@@ -93,14 +109,34 @@
+         project: Uuid,
+         stop: Arc<AtomicBool>,
+     ) -> Result<ProjectLifecycleInspection> {
+-        self.prepare_lifecycle_in(gate, session, project, stop, Instant::now() + BUDGET)
++        self.prepare_lifecycle_in(
++            gate,
++            session,
++            project,
++            Cancellation::Native(stop),
++            Instant::now() + BUDGET,
++        )
++    }
++    /// Native startup metadata only. The same original sticky cancellation
++    /// token is retained; no new startup, project or execution authority exists.
++    pub fn prepare_project_lifecycle_inspection_for_startup(
++        &self,
++        session: &CoreSession,
++        project: Uuid,
++        stop: BackupStop,
++    ) -> Result<ProjectLifecycleInspection> {
++        let deadline = Instant::now() + BUDGET;
++        let stop = Cancellation::Startup(stop);
++        running(&stop, deadline)?;
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        self.prepare_lifecycle_in(&gate, session, project, stop, deadline)
+     }
+     fn prepare_lifecycle_in(
+         &self,
+         gate: &DispatchGuard<'_>,
+         session: &CoreSession,
+         project: Uuid,
+-        stop: Arc<AtomicBool>,
++        stop: Cancellation,
+         deadline: Instant,
+     ) -> Result<ProjectLifecycleInspection> {
+         running(&stop, deadline)?;
+--- a/crates/orchestrator/src/project_lifecycle_current_tests.rs
++++ b/crates/orchestrator/src/project_lifecycle_current_tests.rs
+@@ -292,3 +292,32 @@
+     assert!(!read.proven_absent());
+     assert_eq!(counts(&dir), before);
+ }
++
++#[test]
++fn startup_stop_retains_exact_sticky_token_before_and_during_original_pages() {
++    let (dir, service, session) = fixture();
++    let project = Uuid::new_v4();
++    let before = counts(&dir);
++    let stopped = codeswitch_storage::BackupStop::new();
++    stopped.cancel();
++    assert!(service
++        .prepare_project_lifecycle_inspection_for_startup(&session, project, stopped.clone())
++        .is_err());
++    let signal = codeswitch_storage::BackupStop::new();
++    let mut owner = service
++        .prepare_project_lifecycle_inspection_for_startup(&session, project, signal.clone())
++        .unwrap();
++    service
++        .advance_project_lifecycle_inspection(&session, &mut owner)
++        .unwrap();
++    signal.cancel();
++    assert!(owner.progress().interrupted);
++    assert!(service
++        .advance_project_lifecycle_inspection(&session, &mut owner)
++        .is_err());
++    assert!(service
++        .finish_project_lifecycle_inspection(&session, &mut owner)
++        .is_err());
++    assert!(signal.is_cancelled());
++    assert_eq!(counts(&dir), before);
++}
