@@ -1,0 +1,1765 @@
+--- a/apps/desktop/src-tauri/src/lib.rs
++++ b/apps/desktop/src-tauri/src/lib.rs
+@@ -1093,6 +1093,7 @@
+         execution_session,
+         application_ownership,
+     );
++    let existing_provider_store = provider_creation.is_none();
+     unpublished.with_unpublished(|resources| {
+         startup.initialize_provider_connections(
+             resources.service(),
+@@ -1100,6 +1101,9 @@
+             &application_lock,
+             provider_creation,
+         );
++        if existing_provider_store {
++            startup.initialize_existing_provider_metadata(&resources, &backup_parent);
++        }
+         startup.initialize_admission(resources.service(), resources.session());
+     });
+     let capture_state = unpublished.with_unpublished(|resources| {
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/native_activity_startup_metadata.rs
+@@ -0,0 +1,98 @@
++//! The actual first unpublished startup only. Monotonic native admission history
++//! and original running thread custody are required; an empty ledger is not a
++//! quiescence proof. Historical Store effects are checked independently below.
++use super::*;
++use crate::startup_resources::UnpublishedStartupBorrow;
++
++pub(crate) struct MetadataExclusion<'a> {
++    task: Arc<Task>,
++    owner: Arc<NativeActivity>,
++    capture: Uuid,
++    generation: u64,
++    _unpublished: &'a UnpublishedStartupBorrow<'a>,
++}
++impl Link {
++    pub(crate) fn capture_metadata<'a>(
++        &self,
++        control: &StartupControl,
++        unpublished: &'a UnpublishedStartupBorrow<'a>,
++    ) -> Result<MetadataExclusion<'a>> {
++        let task = self.task.upgrade().ok_or(UNAVAILABLE)?;
++        if !task.control.same_original(control) {
++            return Err(UNAVAILABLE.into());
++        }
++        let state = task.state.lock().map_err(|_| UNAVAILABLE)?;
++        running_original(&task, &state)?;
++        let owner = task.activity.upgrade().ok_or(UNAVAILABLE)?;
++        let mut inner = owner.lock()?;
++        task.exact(&inner)?;
++        if state.metadata_genesis != Some(inner.generation)
++            || inner.capture.is_some()
++            || inner.entries.len() != 1
++            || inner.startup_workers.len() != 1
++            || !inner.resources.is_empty()
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        let capture = Uuid::new_v4();
++        let generation = next(&mut inner)?;
++        inner.capture = Some(capture);
++        drop(inner);
++        drop(state);
++        Ok(MetadataExclusion {
++            task,
++            owner,
++            capture,
++            generation,
++            _unpublished: unpublished,
++        })
++    }
++}
++fn running_original(task: &Task, state: &TaskState) -> Result<()> {
++    if !state.attached
++        || state.joined.is_some()
++        || state.joining
++        || state.returned.is_some()
++        || state.resources.is_some()
++        || state.metadata_genesis.is_none()
++        || task.native_join.load(Ordering::Acquire) != 0
++        || !state
++            .handle
++            .as_ref()
++            .is_some_and(|h| !h.is_finished() && h.thread().id() == std::thread::current().id())
++    {
++        return Err(UNAVAILABLE.into());
++    }
++    Ok(())
++}
++impl MetadataExclusion<'_> {
++    pub(crate) fn revalidate(&self) -> Result<()> {
++        let state = self.task.state.lock().map_err(|_| UNAVAILABLE)?;
++        running_original(&self.task, &state)?;
++        let inner = self.owner.lock()?;
++        self.task.exact(&inner)?;
++        if inner.capture != Some(self.capture)
++            || inner.generation != self.generation
++            || inner.entries.len() != 1
++            || inner.startup_workers.len() != 1
++            || !inner.resources.is_empty()
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        Ok(())
++    }
++    /// Explicitly close this synchronous backup scope after its original source
++    /// is dropped. Unknown custody or a panic leaves admission closed.
++    pub(crate) fn finish(self) -> Result<()> {
++        let state = self.task.state.lock().map_err(|_| UNAVAILABLE)?;
++        running_original(&self.task, &state)?;
++        let mut inner = self.owner.lock()?;
++        self.task.exact(&inner)?;
++        if inner.capture != Some(self.capture) || inner.generation != self.generation {
++            return Err(UNAVAILABLE.into());
++        }
++        next(&mut inner)?;
++        inner.capture = None;
++        Ok(())
++    }
++}
+--- a/apps/desktop/src-tauri/src/native_activity_startup_worker.rs
++++ b/apps/desktop/src-tauri/src/native_activity_startup_worker.rs
+@@ -15,6 +15,7 @@
+ struct TaskState {
+     handle: Option<JoinHandle<()>>,
+     attached: bool,
++    metadata_genesis: Option<u64>,
+     joined: Option<bool>,
+     joining: bool,
+     returned: Option<bool>,
+@@ -77,6 +78,7 @@
+             state: Mutex::new(TaskState {
+                 handle: None,
+                 attached: false,
++                metadata_genesis: None,
+                 joined: None,
+                 joining: false,
+                 returned: None,
+@@ -140,7 +142,11 @@
+         let owner = self.task.activity.upgrade().ok_or(UNAVAILABLE)?;
+         let mut inner = owner.lock()?;
+         self.task.exact(&inner)?;
+-        next(&mut inner)?;
++        // The actual first admission -> insertion -> begin sequence is 1,2,3.
++        // Any other native mutation makes this narrow startup opportunity absent.
++        let initial = self.task.generation == 1 && inner.generation == 3;
++        let attached = next(&mut inner)?;
++        state.metadata_genesis = initial.then_some(attached);
+         Ok(())
+     }
+ }
+@@ -276,10 +282,11 @@
+         let owner = task.activity.upgrade().ok_or(UNAVAILABLE)?;
+         let mut inner = owner.lock()?;
+         task.exact(&inner)?;
+-        if !inner
+-            .entries
+-            .get(&(Family::Startup, task.original))
+-            .is_some_and(|e| e.state == State::Held)
++        if inner.capture.is_some()
++            || !inner
++                .entries
++                .get(&(Family::Startup, task.original))
++                .is_some_and(|e| e.state == State::Held)
+             || inner
+                 .resources
+                 .contains_key(&(Family::Startup, task.original))
+@@ -362,3 +369,6 @@
+ #[cfg(test)]
+ #[path = "native_activity_startup_worker_tests.rs"]
+ mod tests;
++
++#[path = "native_activity_startup_metadata.rs"]
++mod metadata;
+--- a/apps/desktop/src-tauri/src/provider_connections_startup.rs
++++ b/apps/desktop/src-tauri/src/provider_connections_startup.rs
+@@ -169,3 +169,6 @@
+ #[cfg(test)]
+ #[path = "provider_connections_startup_tests.rs"]
+ mod tests;
++
++#[path = "provider_connections_upgrade.rs"]
++mod upgrade;
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/provider_connections_upgrade.rs
+@@ -0,0 +1,169 @@
++//! The actual first unpublished startup may upgrade a closed metadata-only
++//! profile after a retained authenticated backup. Broader history stays readable
++//! but unavailable for provider input; no restored owner or runtime is created.
++use super::*;
++use crate::startup_resources::UnpublishedStartupBorrow;
++use codeswitch_storage::{BackupDestination, BackupError, BackupOptions, UpgradeBackupLocks};
++use std::{
++    fs::{DirBuilder, File},
++    os::unix::fs::DirBuilderExt,
++    path::Path,
++};
++impl StartupControl {
++    pub(crate) fn initialize_existing_provider_metadata(
++        &self,
++        resources: &UnpublishedStartupBorrow<'_>,
++        backup_parent: &Path,
++    ) {
++        let original = Uuid::new_v4();
++        {
++            let Ok(mut state) = self.provider_connections.lock() else {
++                return;
++            };
++            if state.phase != Phase::Unavailable
++                || state.original.is_some()
++                || self.stop_token().is_cancelled()
++            {
++                return;
++            }
++            state.phase = Phase::Inspecting;
++            state.original = Some(original);
++        }
++        let result = self.upgrade_existing_provider_metadata(resources, backup_parent, original);
++        if let Ok(mut state) = self.provider_connections.lock() {
++            match result {
++                Ok(()) if !self.stop_token().is_cancelled() => {
++                    state.phase = Phase::Ready;
++                    state.detail = None;
++                }
++                _ => {
++                    state.phase = Phase::Unavailable;
++                    state.detail=Some("Provider metadata upgrade did not complete. Preserved history remains read-only and any original recovery package or interrupted backup has been retained. No provider input is authorized.".into());
++                }
++            }
++        }
++    }
++    fn upgrade_existing_provider_metadata(
++        &self,
++        resources: &UnpublishedStartupBorrow<'_>,
++        parent: &Path,
++        original: Uuid,
++    ) -> Result<(), ()> {
++        let deadline = Instant::now() + Duration::from_secs(120);
++        self.provider_step(deadline)?;
++        let exclusion = self
++            .worker
++            .as_ref()
++            .ok_or(())?
++            .capture_metadata(self, resources)
++            .map_err(|_| ())?;
++        let result = (|| {
++            let destination = destination(parent, original).map_err(|_| ())?;
++            self.recovery_package(destination.path()).map_err(|_| ())?;
++            self.metadata_backup_stage(false)?;
++            let result = resources.service().upgrade_provider_metadata(
++                resources.session(),
++                resources.blobs(),
++                UpgradeBackupLocks {
++                    base: &resources.ownership().base,
++                    selected: resources.ownership().selected.as_ref(),
++                },
++                original,
++                &destination,
++                BackupOptions {
++                    stop: self.stop_token(),
++                    timeout: deadline.saturating_duration_since(Instant::now()),
++                    ..Default::default()
++                },
++                || {
++                    self.provider_step(deadline)
++                        .map_err(|_| BackupError::Interrupted)?;
++                    exclusion.revalidate().map_err(|_| BackupError::Drift)
++                },
++                || {
++                    #[cfg(test)]
++                    if STOP_AFTER_BACKUP.replace(false) {
++                        self.cancel().map_err(|_| BackupError::Interrupted)?;
++                    }
++                    self.metadata_backup_stage(true)
++                        .map_err(|_| BackupError::Interrupted)
++                },
++            );
++            #[cfg(test)]
++            let result = if LOSE_UPGRADE_REPLY.replace(false) && result.is_ok() {
++                Err(codeswitch_orchestrator::Error::Persistence(
++                    "lost original metadata upgrade reply".into(),
++                ))
++            } else {
++                result
++            };
++            let recorded = match result {
++                Ok(value) => value,
++                Err(_) => resources
++                    .service()
++                    .read_original_provider_metadata_upgrade(resources.session(), original)
++                    .map_err(|_| ())?
++                    .ok_or(())?,
++            };
++            warm(self, resources.service(), resources.session(), deadline)?;
++            if resources
++                .service()
++                .inspect_current_provider_connections(resources.session())
++                .map_err(|_| ())?
++                != recorded
++            {
++                return Err(());
++            }
++            self.provider_step(deadline)
++        })();
++        // The synchronous source/backup borrow has ended before releasing the
++        // capture. No detached backup or unjoined child is introduced here.
++        let finished = exclusion.finish().map_err(|_| ());
++        if let Ok(mut progress) = self.progress.lock() {
++            progress.stage = super::super::StartupStage::Recovering;
++            progress.can_cancel = false;
++        }
++        finished?;
++        result
++    }
++    fn metadata_backup_stage(&self, activating: bool) -> Result<(), ()> {
++        let mut progress = self.progress.lock().map_err(|_| ())?;
++        if self.stop_token().is_cancelled() {
++            return Err(());
++        }
++        // Stop and the final format transition are ordered by this exact native
++        // progress mutex. Before the final boundary, cancellation stays live.
++        progress.stage = if activating {
++            super::super::StartupStage::VerifyingBackup
++        } else {
++            super::super::StartupStage::BackingUp
++        };
++        progress.can_cancel = !activating;
++        Ok(())
++    }
++}
++fn destination(
++    parent: &Path,
++    original: Uuid,
++) -> codeswitch_storage::BackupResult<BackupDestination> {
++    match DirBuilder::new().mode(0o700).create(parent) {
++        Ok(()) => {
++            File::open(parent)?.sync_all()?;
++            File::open(parent.parent().ok_or(BackupError::InvalidPackage)?)?.sync_all()?;
++        }
++        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
++        Err(error) => return Err(error.into()),
++    }
++    // The existing storage constructor authenticates no-follow private parent
++    // identity. Existing paths are never chmodded, replaced or recursively made.
++    BackupDestination::open_existing_parent(parent.join(format!("provider-current-{original}")))
++}
++#[cfg(test)]
++#[path = "provider_connections_upgrade_tests.rs"]
++mod tests;
++
++#[cfg(test)]
++thread_local! {
++    static STOP_AFTER_BACKUP:std::cell::Cell<bool>=const{std::cell::Cell::new(false)};
++    static LOSE_UPGRADE_REPLY:std::cell::Cell<bool>=const{std::cell::Cell::new(false)};
++}
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/provider_connections_upgrade_tests.rs
+@@ -0,0 +1,212 @@
++//! Real first startup thread, retained locks, encrypted Store and verified live
++//! backup. No provider authentication, runtime profile or inference is created.
++use super::*;
++use crate::{
++    application_lock::ApplicationOwnership,
++    native_activity::{Family, NativeActivity},
++    startup::Startup,
++    startup_resources::UnpublishedStartupResources,
++};
++use codeswitch_storage::{BlobStore, RetainedApplicationLock, Store};
++use std::{
++    os::unix::fs::PermissionsExt,
++    sync::{mpsc, Arc},
++};
++const SECRET: [u8; 32] = [221; 32];
++fn private() -> tempfile::TempDir {
++    tempfile::Builder::new()
++        .permissions(std::fs::Permissions::from_mode(0o700))
++        .tempdir()
++        .unwrap()
++}
++#[test]
++fn actual_unpublished_cold_metadata_gets_one_backup_and_no_restored_readiness() {
++    for mode in 0..4 {
++        let foreign_task = mode == 3;
++        let stopped = mode == 2;
++        let root = private();
++        let backups = private();
++        let lock = RetainedApplicationLock::acquire(root.path()).unwrap();
++        let lease = lock.lease().unwrap();
++        let store = Store::open(root.path().join("projects.db"), &SECRET).unwrap();
++        let blobs = BlobStore::open(root.path().join("blobs"), &SECRET).unwrap();
++        let setup = StartupControl::new();
++        let held = crate::application_lock::ApplicationLockLease::Retained {
++            base: lease,
++            selected: None,
++        };
++        let creation = setup
++            .retain_release_cohort_and_prepare_provider(&store, &held, &blobs)
++            .unwrap();
++        let service =
++            CoordinatorService::new_for_application(store, root.path().join("workspaces")).unwrap();
++        service.begin_execution_lifecycle().unwrap();
++        drop(creation);
++        drop(service);
++        drop(blobs);
++        drop(held);
++        let database = root.path().join("projects.db");
++        let blob_path = root.path().join("blobs");
++        let workspace = root.path().join("workspaces");
++        let parent = backups.path().join("metadata-upgrades");
++        let owner = NativeActivity::new();
++        let prior = if foreign_task {
++            Some(owner.admit(Family::Startup, Uuid::new_v4()).unwrap())
++        } else {
++            None
++        };
++        let startup = Arc::new(Startup::<()>::new());
++        let (send, receive) = mpsc::sync_channel(1);
++        let database_worker = database.clone();
++        startup
++            .start_tracked(&owner, move |control| {
++                let store = Store::open(&database_worker, &SECRET).map_err(|e| e.to_string())?;
++                let blobs = BlobStore::open(blob_path, &SECRET).map_err(|e| e.to_string())?;
++                let service = CoordinatorService::new_for_application(store, workspace)
++                    .map_err(|e| e.to_string())?;
++                let session = service
++                    .begin_execution_lifecycle()
++                    .map_err(|e| e.to_string())?;
++                let ownership = ApplicationOwnership {
++                    base: lock,
++                    selected: None,
++                };
++                let lease = ownership.lease().map_err(|e| e.to_string())?;
++                let mut unpublished =
++                    UnpublishedStartupResources::new(service, blobs, session, ownership);
++                let observation = unpublished.with_unpublished(|resources| {
++                    control.initialize_provider_connections(
++                        resources.service(),
++                        resources.session(),
++                        &lease,
++                        None,
++                    );
++                    assert_eq!(
++                        control.provider_connections.lock().unwrap().phase,
++                        Phase::Unavailable
++                    );
++                    STOP_AFTER_BACKUP.set(stopped);
++                    LOSE_UPGRADE_REPLY.set(mode == 1);
++                    control.initialize_existing_provider_metadata(&resources, &parent);
++                    let state = control.provider_connections.lock().unwrap().clone();
++                    if foreign_task || stopped {
++                        assert_eq!(state.phase, Phase::Unavailable);
++                        assert!(resources.service().connections().is_err());
++                        if foreign_task {
++                            assert!(!parent.exists());
++                        } else {
++                            assert!(control.stop_token().is_cancelled());
++                            assert!(parent
++                                .join(format!("provider-current-{}", state.original.unwrap()))
++                                .is_dir());
++                            assert!(resources
++                                .service()
++                                .read_original_provider_metadata_upgrade(
++                                    resources.session(),
++                                    state.original.unwrap()
++                                )
++                                .unwrap()
++                                .is_none());
++                        }
++                    } else {
++                        assert_eq!(state.phase, Phase::Ready);
++                        let current = resources.service().connections().unwrap();
++                        assert_eq!(current.revision, 1);
++                        assert!(current.connections.is_empty());
++                        assert_eq!(
++                            resources
++                                .service()
++                                .read_original_provider_metadata_upgrade(
++                                    resources.session(),
++                                    state.original.unwrap()
++                                )
++                                .unwrap(),
++                            Some(current)
++                        );
++                        let package =
++                            parent.join(format!("provider-current-{}", state.original.unwrap()));
++                        assert!(package.is_dir());
++                        // Repeat is status-only: no second UUID, package or write.
++                        control.initialize_existing_provider_metadata(&resources, &parent);
++                        assert_eq!(
++                            control.provider_connections.lock().unwrap().original,
++                            state.original
++                        );
++                    }
++                    state
++                });
++                // Publishing after the synchronous backup proves its exact capture
++                // was explicitly released, not silently abandoned or reconstructed.
++                let published = unpublished.publish();
++                control.retain_published(
++                    &published.service,
++                    &published.session,
++                    &published.blobs,
++                    &lease,
++                )?;
++                send.send(observation).map_err(|e| e.to_string())?;
++                Ok(())
++            })
++            .unwrap();
++        let observed = receive.recv_timeout(Duration::from_secs(120)).unwrap();
++        let deadline = Instant::now() + Duration::from_secs(5);
++        loop {
++            if !matches!(
++                startup.status().unwrap().phase,
++                crate::startup::StartupPhase::Starting
++            ) {
++                break;
++            }
++            assert!(Instant::now() < deadline);
++            std::thread::yield_now();
++        }
++        assert_eq!(
++            observed.phase,
++            if foreign_task || stopped {
++                Phase::Unavailable
++            } else {
++                Phase::Ready
++            }
++        );
++        let cold = Store::open(&database, &SECRET).unwrap();
++        assert!(cold.read_provider_connections_current().is_err());
++        let gate = cold.dispatch_guard().unwrap();
++        assert_eq!(
++            cold.provider_connections_current_activated_with_dispatch(&gate)
++                .unwrap(),
++            !foreign_task && !stopped
++        );
++        drop(prior);
++    }
++}
++#[test]
++fn absent_real_startup_owner_never_creates_a_backup() {
++    let root = private();
++    let output = private();
++    let lock = RetainedApplicationLock::acquire(root.path()).unwrap();
++    let store = Store::open(root.path().join("projects.db"), &SECRET).unwrap();
++    let blobs = BlobStore::open(root.path().join("blobs"), &SECRET).unwrap();
++    let service =
++        CoordinatorService::new_for_application(store, root.path().join("workspaces")).unwrap();
++    let session = service.begin_execution_lifecycle().unwrap();
++    let mut resources = UnpublishedStartupResources::new(
++        service,
++        blobs,
++        session,
++        ApplicationOwnership {
++            base: lock,
++            selected: None,
++        },
++    );
++    let control = StartupControl::new();
++    control.provider_connections.lock().unwrap().phase = Phase::Unavailable;
++    let parent = output.path().join("not-created");
++    resources.with_unpublished(|resources| {
++        control.initialize_existing_provider_metadata(&resources, &parent)
++    });
++    assert!(!parent.exists());
++    assert_eq!(
++        control.provider_connections.lock().unwrap().phase,
++        Phase::Unavailable
++    );
++}
+--- a/apps/desktop/src-tauri/src/startup_resources.rs
++++ b/apps/desktop/src-tauri/src/startup_resources.rs
+@@ -82,16 +82,12 @@
+     pub(crate) fn service(&self) -> &CoordinatorService {
+         self.service
+     }
+-    // Reserved for the guard-bound startup backup join. CaptureState restoration
+-    // currently needs only service/session; do not fabricate a read to imply use.
+-    #[allow(dead_code)]
+     pub(crate) fn blobs(&self) -> &BlobStore {
+         self.blobs
+     }
+     pub(crate) fn session(&self) -> &CoreSession {
+         self.session
+     }
+-    #[allow(dead_code)] // Same future original-lock join as blobs(), never a census.
+     pub(crate) fn ownership(&self) -> &ApplicationOwnership {
+         self.ownership
+     }
+--- a/crates/orchestrator/src/connections.rs
++++ b/crates/orchestrator/src/connections.rs
+@@ -23,6 +23,9 @@
+ #[path = "connections_current.rs"]
+ pub(crate) mod current;
+ pub use current::{ProviderConnectionInitialization, ProviderConnectionInspection};
++#[cfg(unix)]
++#[path = "connections_metadata_upgrade.rs"]
++mod metadata_upgrade;
+ 
+ #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+ #[serde(rename_all = "camelCase")]
+--- /dev/null
++++ b/crates/orchestrator/src/connections_metadata_upgrade.rs
+@@ -0,0 +1,137 @@
++//! Synchronous metadata-only upgrade on the original unpublished native worker.
++//! The actual native exclusion is a restriction on a closed historical source
++//! proof. It does not replace that proof or issue any runtime/account grant.
++use super::*;
++use crate::execution::CoreSession;
++use codeswitch_storage::{
++    BackupDestination, BackupError, BackupOptions, BackupResult, BlobStore, ProjectionGuard,
++    UpgradeBackupLocks,
++};
++impl CoordinatorService {
++    #[allow(clippy::too_many_arguments)]
++    pub fn upgrade_provider_metadata(
++        &self,
++        session: &CoreSession,
++        blobs: &BlobStore,
++        locks: UpgradeBackupLocks<'_>,
++        original: Uuid,
++        destination: &BackupDestination,
++        options: BackupOptions,
++        native_exclusion: impl Fn() -> BackupResult<()>,
++        activation_boundary: impl FnOnce() -> BackupResult<()>,
++    ) -> Result<ConnectionRegistry> {
++        if original.is_nil() {
++            return Err(Error::InvalidInput(
++                "Original backup identity is required".into(),
++            ));
++        }
++        let stop = options.stop.clone();
++        let deadline = std::time::Instant::now()
++            .checked_add(options.timeout)
++            .ok_or_else(|| Error::InvalidInput("Backup deadline overflow".into()))?;
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        let core = crate::working_copy::check_session(self, session)?;
++        native_exclusion().map_err(persistence)?;
++        let proof = self
++            .store
++            .prepare_provider_metadata_backup_cut_with_dispatch(
++                &gate,
++                blobs,
++                (session.instance(), session.generation()),
++            )
++            .map_err(persistence)?;
++        if proof.core_revision() != core {
++            return Err(Error::Permission("Metadata source Core changed".into()));
++        }
++        let check = || -> BackupResult<()> {
++            if stop.is_cancelled() || std::time::Instant::now() >= deadline {
++                return Err(BackupError::Interrupted);
++            }
++            native_exclusion()?;
++            proof.revalidate_with_dispatch(&self.store, &gate)?;
++            Ok(())
++        };
++        check().map_err(persistence)?;
++        let selection = codeswitch_storage::NativeNamespaceSelection::ProviderConnections;
++        let mut current = self
++            .store
++            .prepare_native_namespace_current_with_dispatch(&gate, selection.clone())
++            .map_err(persistence)?;
++        if let Some(owner) = current.as_mut() {
++            while !owner.progress().complete {
++                check().map_err(persistence)?;
++                self.store
++                    .advance_native_namespace_current_with_dispatch(&gate, owner)
++                    .map_err(persistence)?;
++            }
++        }
++        let mut absent = if current.is_none() {
++            Some(
++                self.store
++                    .begin_native_namespace_census_with_dispatch(&gate, selection, original)
++                    .map_err(persistence)?,
++            )
++        } else {
++            None
++        };
++        if let Some(owner) = absent.as_mut() {
++            while !owner.progress().map_err(persistence)?.complete {
++                check().map_err(persistence)?;
++                self.store
++                    .advance_native_namespace_census_with_dispatch(&gate, owner)
++                    .map_err(persistence)?;
++            }
++            if owner.progress().map_err(persistence)?.namespace_writes != 0 {
++                return Err(Error::Permission("Provider namespace is occupied".into()));
++            }
++        }
++        check().map_err(persistence)?;
++        let guards = [ProjectionGuard {
++            key: crate::execution::KEY.into(),
++            expected_revision: core,
++        }];
++        let mut source = self
++            .store
++            .prepare_upgrade_backup(&gate, locks, original, destination, options, check)
++            .map_err(persistence)?;
++        let verified = source.create_verified().map_err(persistence)?;
++        activation_boundary().map_err(persistence)?;
++        if let Some(owner) = absent.as_mut() {
++            self.store
++                .initialize_empty_provider_connections_with_backup_with_dispatch(
++                    &gate, owner, &verified, &guards,
++                )
++                .map_err(persistence)?;
++        } else {
++            self.store
++                .activate_provider_connections_with_backup_with_dispatch(&gate, &verified, &guards)
++                .map_err(persistence)?;
++        }
++        // The source/backup owner remains retained until the guarded publication
++        // returns. Only the original historical result is returned from this call.
++        let projection = self
++            .store
++            .read_provider_metadata_upgrade_original_with_dispatch(&gate, original)
++            .map_err(persistence)?
++            .ok_or_else(|| {
++                Error::Persistence("Original provider upgrade receipt missing".into())
++            })?;
++        decode_registry(projection)
++    }
++    pub fn read_original_provider_metadata_upgrade(
++        &self,
++        session: &CoreSession,
++        original: Uuid,
++    ) -> Result<Option<ConnectionRegistry>> {
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        crate::working_copy::check_session(self, session)?;
++        self.store
++            .read_provider_metadata_upgrade_original_with_dispatch(&gate, original)
++            .map_err(persistence)?
++            .map(decode_registry)
++            .transpose()
++    }
++}
++#[cfg(test)]
++#[path = "connections_metadata_upgrade_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/crates/orchestrator/src/connections_metadata_upgrade_tests.rs
+@@ -0,0 +1,112 @@
++//! Production connection DTO/digest codecs against the closed lower history
++//! adapter. These are synthetic account metadata, not authentication/readiness.
++use super::*;
++use codeswitch_storage::{RetainedApplicationLock, Store};
++use std::os::unix::fs::PermissionsExt;
++#[test]
++fn exact_owned_user_registry_history_is_metadata_but_an_unrelated_effect_is_not() {
++    let root = tempfile::Builder::new()
++        .permissions(std::fs::Permissions::from_mode(0o700))
++        .tempdir()
++        .unwrap();
++    let lock = RetainedApplicationLock::acquire(root.path()).unwrap();
++    let lease = lock.lease().unwrap();
++    let store = Store::open(root.path().join("projects.db"), &[222; 32]).unwrap();
++    let blobs = BlobStore::open(root.path().join("blobs"), &[222; 32]).unwrap();
++    let gate = store.dispatch_guard().unwrap();
++    let creation = store.take_fresh_creation(&gate).unwrap();
++    let base = store.release_base_with_dispatch(&gate, &lease).unwrap();
++    store
++        .prepare_release_cohort_enrollment(&gate, base, creation)
++        .unwrap()
++        .persist(&gate)
++        .unwrap();
++    drop(gate);
++    let service =
++        CoordinatorService::new_for_application(store, root.path().join("workspaces")).unwrap();
++    let session = service.begin_execution_lifecycle().unwrap();
++    let mut registry = ConnectionRegistry::default();
++    for (i, provider) in [ProviderKind::Claude, ProviderKind::Codex]
++        .into_iter()
++        .enumerate()
++    {
++        let connection=ProviderConnection {id:Uuid::new_v4().to_string(),provider,account_fingerprint:format!("{:064x}",i+1),account_label:None,auth_mode:ConnectionAuthMode::Subscription,version:"fixture-version".into(),connected_at:"2026-10-13T00:00:00Z".into(),last_observed_at:"2026-10-13T00:00:00Z".into(),status:ConnectionStatus::Connected,generation:1,execution_eligible:false,detail:"Application binding saved. Billing precedence, sandbox controls and native execution remain unqualified.".into()};
++        let command = ConnectionCommand {
++            command_id: format!("old-connect-{i}"),
++            expected_revision: registry.revision,
++            actor: Actor::User,
++            operation: ConnectionOperation::Connect {
++                provider,
++                expected_fingerprint: connection.account_fingerprint.clone(),
++                expected_runtime_version: connection.version.clone(),
++            },
++        };
++        registry.connections.push(connection.clone());
++        registry.revision += 1;
++        // Exactly the pre-activation owned publisher recipe, using production
++        // DTOs and command digest. No current registry or grant is manufactured.
++        service.store.commit_with_inventory(KEY,command.expected_revision,&command.command_id,&serde_json::to_value(Receipt{registry:registry.clone(),digest:command_digest(&command).unwrap()}).unwrap(),&[NewEvent::new(EVENTS_SCOPE,"providerConnectionBound",serde_json::json!({"previous":null,"connection":connection,"inferenceCalls":0,"historyImported":0}))],&[],&[],&connection_inventory()).unwrap();
++    }
++    let previous = registry.connections[0].clone();
++    registry.connections[0].generation += 1;
++    registry.connections[0].status = ConnectionStatus::Disconnected;
++    registry.connections[0].detail =
++        "Disconnected from CodeSwitchOS. Official runtime login and history were not changed."
++            .into();
++    let command = ConnectionCommand {
++        command_id: "old-disconnect-first-provider".into(),
++        expected_revision: registry.revision,
++        actor: Actor::User,
++        operation: ConnectionOperation::Disconnect {
++            provider: ProviderKind::Claude,
++        },
++    };
++    registry.revision += 1;
++    service.store.commit_with_inventory(KEY,command.expected_revision,&command.command_id,&serde_json::to_value(Receipt{registry:registry.clone(),digest:command_digest(&command).unwrap()}).unwrap(),&[NewEvent::new(EVENTS_SCOPE,"providerConnectionDisconnected",serde_json::json!({"previous":previous,"connection":registry.connections[0],"providerLogout":false,"inferenceCalls":0}))],&[],&[],&connection_inventory()).unwrap();
++    let gate = service.store.dispatch_guard().unwrap();
++    let proof = service
++        .store
++        .prepare_provider_metadata_backup_cut_with_dispatch(
++            &gate,
++            &blobs,
++            (session.instance(), session.generation()),
++        )
++        .unwrap();
++    proof
++        .revalidate_with_dispatch(&service.store, &gate)
++        .unwrap();
++    assert!(service
++        .store
++        .read_provider_connections_current_with_dispatch(&gate)
++        .is_err());
++    service
++        .store
++        .commit_with_inventory_with_dispatch(
++            &gate,
++            "unknown-effect.v1",
++            0,
++            "unrelated-native-original",
++            &serde_json::json!({"completed":true}),
++            &[],
++            &[],
++            &[],
++            &CommitInventory {
++                primary: connection_inventory().primary,
++                command: connection_inventory().command,
++                events: vec![],
++                companions: Default::default(),
++            },
++        )
++        .unwrap();
++    assert!(proof
++        .revalidate_with_dispatch(&service.store, &gate)
++        .is_err());
++    assert!(service
++        .store
++        .prepare_provider_metadata_backup_cut_with_dispatch(
++            &gate,
++            &blobs,
++            (session.instance(), session.generation())
++        )
++        .is_err());
++}
+--- a/crates/storage/src/execution_receipts_fresh_archive.rs
++++ b/crates/storage/src/execution_receipts_fresh_archive.rs
+@@ -86,6 +86,73 @@
+     }
+     charge(0)?;
+     Ok(chain)
++}
++/// Read the bounded protected original order for the closed provider metadata
++/// adapter. This is historical identity only; its caller authenticates each
++/// fixed recipe and then calls `authenticate` for reverse physical closure.
++pub(crate) fn metadata_originals(
++    c: &Connection,
++    key: &[u8; 32],
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<Vec<(String, String)>> {
++    let cut = capture(c, key, charge)?;
++    if cut.anchor_kind != ExecutionContinuityAnchorKind::FreshStore || cut.terminal.sequence > 8 {
++        return Err(Error::RequestClaimArchiveUnavailable);
++    }
++    let mut cursor = cut.initial();
++    let mut originals = Vec::with_capacity(8);
++    charge(8 * 1024)?;
++    while !cut.complete(&cursor)? {
++        let (next, _) = read_page(c, key, &cut, &cursor, 1, charge)?;
++        let q = command_at(c, next.sequence(), charge)?;
++        let (receipt, _) = receipt_charged(c, key, &q, charge)?;
++        originals.push((receipt.original.primary_key, receipt.original.command_id));
++        cursor = next;
++    }
++    Ok(originals)
++}
++pub(crate) fn metadata_original(
++    c: &Connection,
++    primary: &str,
++    command: &str,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<CommandEvidence> {
++    charge(512)?;
++    let (body, result): (usize, String) = c.query_row(
++        "SELECT length(CAST(projection_json AS BLOB)),result_json FROM commands WHERE command_id=?1",
++        [command], |r| Ok((r.get(0)?, bounded(r,1,1024)?)),
++    )?;
++    if body > 64 * 1024 {
++        return Err(Error::InvalidInput);
++    }
++    charge(body + result.len())?;
++    let result: CommitResult = serde_json::from_str(&result)?;
++    match (result.first_sequence, result.last_sequence) {
++        (None, None) => {}
++        (Some(first), Some(last)) if first == last && first > 0 => {
++            let bytes: usize = c.query_row(
++                "SELECT length(CAST(payload_json AS BLOB)) FROM events WHERE sequence=?1",
++                [first],
++                |r| r.get(0),
++            )?;
++            if bytes > 64 * 1024 {
++                return Err(Error::InvalidInput);
++            }
++            charge(bytes + 1024)?;
++        }
++        _ => return Err(Error::IntegrityFailed),
++    }
++    original_preflight(c, command, charge)?;
++    let original = original_charged(c, command, charge)?.ok_or(Error::IntegrityFailed)?;
++    if original.key != primary {
++        return Err(Error::IntegrityFailed);
++    }
++    charge(original.projection_json.len() + original.result_json.len())?;
++    Ok(CommandEvidence {
++        projection: serde_json::from_str(&original.projection_json)?,
++        result: serde_json::from_str(&original.result_json)?,
++        events: original.events.into_iter().map(|(e, _)| e).collect(),
++    })
+ }
+ fn inventory_origin(
+     c: &Connection,
+--- a/crates/storage/src/lib.rs
++++ b/crates/storage/src/lib.rs
+@@ -32,6 +32,8 @@
+ };
+ #[cfg(unix)]
+ pub use namespace_initialization::provider_connections::fresh::FreshProviderConnectionsBootstrap;
++#[cfg(unix)]
++pub use namespace_initialization::provider_connections::metadata::ProviderMetadataBackupCut;
+ pub use namespace_initialization::{
+     NativeNamespaceCensus, NativeNamespaceProgress, NativeNamespaceReceipt,
+     NativeNamespaceSelection,
+--- a/crates/storage/src/namespace_provider_connections.rs
++++ b/crates/storage/src/namespace_provider_connections.rs
+@@ -647,3 +647,7 @@
+         Ok(result)
+     }
+ }
++
++#[cfg(unix)]
++#[path = "namespace_provider_connections_metadata.rs"]
++pub(crate) mod metadata;
+--- a/crates/storage/src/namespace_provider_connections_fresh.rs
++++ b/crates/storage/src/namespace_provider_connections_fresh.rs
+@@ -19,7 +19,7 @@
+         self.original
+     }
+ }
+-fn dormant(c: &Connection, b: &mut Budget) -> Result<()> {
++pub(super) fn dormant(c: &Connection, b: &mut Budget) -> Result<()> {
+     const EXPECTED: [(&str, i64); 8] = [
+         ("canonical_chat_evidence", 1),
+         ("compact_activity_receipts", 1),
+--- /dev/null
++++ b/crates/storage/src/namespace_provider_connections_metadata.rs
+@@ -0,0 +1,510 @@
++//! Closed historical metadata-only backup cut. This does not certify live
++//! native exclusion: the unpublished startup worker must retain that separately.
++//! No saved record or empty visible activity map constructs this owner.
++use super::*;
++use crate::commit_engine::execution_receipts::census_range::fresh_archive;
++const COHORT: &str = "release.cohort.enrollment.v1";
++const COHORT_COMMAND: &str = "release-cohort:enrollment:v1";
++const ADMISSION: &str = "execution.admission.v1";
++
++pub struct ProviderMetadataBackupCut {
++    instance: Uuid,
++    stamp: (u64, u64),
++    core: (Uuid, u64, u64),
++    files: crate::blobs::inventory::Inventory,
++    directory: String,
++    source: String,
++}
++impl ProviderMetadataBackupCut {
++    /// The original source remains frozen through the backup. This performs no
++    /// scan, reconstructs no producer, and accepts only the same actual Store.
++    pub fn revalidate_with_dispatch(&self, store: &Store, gate: &DispatchGuard<'_>) -> Result<()> {
++        store.validate_dispatch_guard(gate)?;
++        if self.instance != store.archive_instance || self.files.binding()? != self.directory {
++            return Err(Error::IntegrityFailed);
++        }
++        let c = store.lock()?;
++        if stamp(&c)? != self.stamp || self.source.len() != 64 {
++            return Err(Error::IntegrityFailed);
++        }
++        store.validate_dispatch_guard(gate)
++    }
++    pub fn core_revision(&self) -> u64 {
++        self.core.2
++    }
++}
++impl Store {
++    /// Accepts at most eight fixed metadata originals plus their complete
++    /// physical reverse closure. Prior effects, unknown families, legacy
++    /// ownership, content blobs and activated domains remain unavailable.
++    pub fn prepare_provider_metadata_backup_cut_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        blobs: &BlobStore,
++        native_core: (Uuid, u64),
++    ) -> Result<ProviderMetadataBackupCut> {
++        self.validate_dispatch_guard(gate)?;
++        blobs.validate_fresh_archive_location(self, gate)?;
++        let mut b = Budget::new();
++        let mut files = blobs.open_inventory(&self.key)?;
++        if files.next(&self.key, &mut |n| b.charge(n))?.is_some() {
++            return Err(Error::RequestClaimArchiveUnavailable);
++        }
++        let directory = files.binding()?;
++        let mut c = self.lock()?;
++        let before = stamp(&c)?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        fresh::dormant(&tx, &mut b)?;
++        let originals = fresh_archive::metadata_originals(&tx, &self.key, &mut |n| b.charge(n))?;
++        if originals.first().map(|(p, q)| (p.as_str(), q.as_str()))
++            != Some((COHORT, COHORT_COMMAND))
++        {
++            return Err(Error::RequestClaimArchiveUnavailable);
++        }
++        original_companion::charge_original(&tx, COHORT, COHORT_COMMAND, &mut |n| b.charge(n))?;
++        let (_, anchor) = crate::release_cohort::archive_bootstrap_original(&tx, &self.key)?;
++        if execution_receipts::fresh_creation_anchor(&tx, &self.key)? != anchor {
++            return Err(Error::IntegrityFailed);
++        }
++        let mut core = (Uuid::nil(), 0, 0);
++        let mut registry = Registry {
++            revision: 0,
++            connections: vec![],
++        };
++        let mut admission = false;
++        for (primary, command) in originals.iter().skip(1) {
++            match primary.as_str() {
++                CORE => core = core_original(&tx, &self.key, command, core, &mut b)?,
++                SELECTED if core.2 > 0 => {
++                    registry = provider_original(&tx, &self.key, command, registry, &mut b)?;
++                }
++                ADMISSION if core.2 > 0 && !admission => {
++                    empty_admission(&tx, &self.key, command, core.2, &mut b)?;
++                    admission = true;
++                }
++                _ => return Err(Error::RequestClaimArchiveUnavailable),
++            }
++        }
++        if core.0 != native_core.0 || core.1 != native_core.1 || core.2 == 0 {
++            return Err(Error::IntegrityFailed);
++        }
++        let selected: Vec<_> = originals
++            .iter()
++            .map(|(p, q)| (p.as_str(), q.as_str()))
++            .collect();
++        b.charge(selected.len() * 32)?;
++        let source = fresh_archive::authenticate(&tx, &self.key, &selected, &mut |n| b.charge(n))?;
++        b.charge(0)?;
++        tx.commit()?;
++        if stamp(&c)? != before || files.binding()? != directory {
++            return Err(Error::IntegrityFailed);
++        }
++        self.validate_dispatch_guard(gate)?;
++        Ok(ProviderMetadataBackupCut {
++            instance: self.archive_instance,
++            stamp: before,
++            core,
++            files,
++            directory,
++            source,
++        })
++    }
++}
++fn exact(c: &Connection, primary: &str, command: &str, b: &mut Budget) -> Result<CommandEvidence> {
++    let evidence = fresh_archive::metadata_original(c, primary, command, &mut |n| b.charge(n))?;
++    original_companion::charge_original(c, primary, command, &mut |n| b.charge(n))?;
++    let original = inventory::authenticated_command_projection_in(c, primary, command)?
++        .ok_or(Error::IntegrityFailed)?;
++    if original.ownership != app().ownership {
++        return Err(Error::IntegrityFailed);
++    }
++    if evidence.projection != original.projection || evidence.result != original.result {
++        return Err(Error::IntegrityFailed);
++    }
++    Ok(evidence)
++}
++fn authenticate(
++    c: &Connection,
++    key: &[u8; 32],
++    primary: &str,
++    command: &str,
++    original: &CommandEvidence,
++    b: &mut Budget,
++) -> Result<()> {
++    b.charge(
++        original
++            .events
++            .len()
++            .checked_mul(MAX_VALUE)
++            .ok_or(Error::InvalidInput)?,
++    )?;
++    let events: Vec<_> = original
++        .events
++        .iter()
++        .map(|e| NewEvent {
++            project_id: e.project_id.clone(),
++            kind: e.kind.clone(),
++            payload: e.payload.clone(),
++        })
++        .collect();
++    b.charge(
++        events
++            .len()
++            .checked_mul(MAX_VALUE)
++            .ok_or(Error::InvalidInput)?,
++    )?;
++    let inventory = CommitInventory {
++        primary: app(),
++        command: app(),
++        events: vec![app(); events.len()],
++        companions: Default::default(),
++    };
++    let prepared = PreparedCommit::new(
++        primary,
++        original
++            .result
++            .revision
++            .checked_sub(1)
++            .ok_or(Error::IntegrityFailed)?,
++        command,
++        &original.projection,
++        &events,
++        &[],
++        &[],
++        Some(&inventory),
++        0,
++    )?;
++    execution_receipts::authenticate_guarded_witness_charged(c, key, &prepared, &mut |n| {
++        b.charge(n)
++    })
++}
++fn core_original(
++    c: &Connection,
++    key: &[u8; 32],
++    command: &str,
++    prior: (Uuid, u64, u64),
++    b: &mut Budget,
++) -> Result<(Uuid, u64, u64)> {
++    let original = exact(c, CORE, command, b)?;
++    let revision = prior.2.checked_add(1).ok_or(Error::InvalidInput)?;
++    let generation = prior.1.checked_add(1).ok_or(Error::InvalidInput)?;
++    let instance: Uuid = serde_json::from_value(
++        original
++            .projection
++            .pointer("/snapshot/coreInstance")
++            .cloned()
++            .ok_or(Error::IntegrityFailed)?,
++    )?;
++    let expected = serde_json::json!({"snapshot":{"revision":revision,"coreGeneration":generation,"coreInstance":instance,"lastWriterGeneration":0,"runs":{}},"digest":hash(&serde_json::to_vec(&("beginCore",command,prior.2))?)});
++    if instance.is_nil()
++        || instance == prior.0
++        || original.result.revision != revision
++        || original.projection != expected
++        || original.events.len() != 1
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let event = &original.events[0];
++    if event.project_id != "application:execution"
++        || event.kind != "executionAuthorityChanged"
++        || event.payload
++            != serde_json::json!({"type":"coreStarted","coreGeneration":generation,"coreInstance":instance})
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    authenticate(c, key, CORE, command, &original, b)?;
++    Ok((instance, generation, revision))
++}
++#[derive(Serialize, Deserialize, PartialEq)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++struct Registry {
++    revision: u64,
++    connections: Vec<Account>,
++}
++#[derive(Clone, Serialize, Deserialize, PartialEq)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++struct Account {
++    id: String,
++    provider: String,
++    account_fingerprint: String,
++    account_label: Option<String>,
++    auth_mode: String,
++    version: String,
++    connected_at: String,
++    last_observed_at: String,
++    status: String,
++    generation: u64,
++    execution_eligible: bool,
++    detail: String,
++}
++#[derive(Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++struct Body {
++    registry: Registry,
++    digest: String,
++}
++#[derive(Serialize)]
++#[serde(rename_all = "camelCase")]
++struct Command<'a> {
++    command_id: &'a str,
++    expected_revision: u64,
++    actor: Value,
++    operation: Operation<'a>,
++}
++#[derive(Serialize)]
++#[serde(tag = "type", rename_all = "camelCase")]
++enum Operation<'a> {
++    Connect {
++        provider: &'a str,
++        expected_fingerprint: &'a str,
++        expected_runtime_version: &'a str,
++    },
++    Disconnect {
++        provider: &'a str,
++    },
++}
++fn provider_original(
++    c: &Connection,
++    key: &[u8; 32],
++    command: &str,
++    mut previous: Registry,
++    b: &mut Budget,
++) -> Result<Registry> {
++    let original = exact(c, SELECTED, command, b)?;
++    let body: Body = serde_json::from_value(original.projection.clone())?;
++    if serde_json::to_value(&body)? != original.projection {
++        return Err(Error::IntegrityFailed);
++    }
++    if command.is_empty()
++        || command.len() > 128
++        || body.registry.connections.len() > 2
++        || original.events.len() != 1
++        || original.result.revision
++            != previous
++                .revision
++                .checked_add(1)
++                .ok_or(Error::InvalidInput)?
++        || body.registry.revision != original.result.revision
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let event = &original.events[0];
++    let next: Account = serde_json::from_value(
++        event
++            .payload
++            .get("connection")
++            .cloned()
++            .ok_or(Error::IntegrityFailed)?,
++    )?;
++    let id = Uuid::parse_str(&next.id).map_err(|_| Error::IntegrityFailed)?;
++    if event.project_id != "application:connections"
++        || id.is_nil()
++        || id.to_string() != next.id
++        || !matches!(next.provider.as_str(), "claude" | "codex")
++        || next.auth_mode != "subscription"
++        || next.execution_eligible
++        || !digest(&next.account_fingerprint)
++        || next.version.is_empty()
++        || next.version.len() > 256
++        || next.account_label.as_ref().is_some_and(|s| s.len() > 800)
++        || next.connected_at.len() > 128
++        || next.last_observed_at.len() > 128
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let old = previous
++        .connections
++        .iter()
++        .find(|a| a.provider == next.provider);
++    if next.generation
++        != old
++            .map_or(Some(1), |a| a.generation.checked_add(1))
++            .ok_or(Error::InvalidInput)?
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let operation = match event.kind.as_str() {
++        "providerConnectionBound" => {
++            if next.status!="connected" || next.detail!="Application binding saved. Billing precedence, sandbox controls and native execution remain unqualified." || event.payload!=serde_json::json!({"previous":old,"connection":next,"inferenceCalls":0,"historyImported":0}) { return Err(Error::IntegrityFailed); }
++            Operation::Connect {
++                provider: &next.provider,
++                expected_fingerprint: &next.account_fingerprint,
++                expected_runtime_version: &next.version,
++            }
++        }
++        "providerConnectionDisconnected" => {
++            let old = old.ok_or(Error::IntegrityFailed)?;
++            let mut expected = old.clone();
++            expected.generation = next.generation;
++            expected.status = "disconnected".into();
++            expected.execution_eligible = false;
++            expected.detail="Disconnected from CodeSwitchOS. Official runtime login and history were not changed.".into();
++            if old.status != "connected"
++                || next != expected
++                || event.payload
++                    != serde_json::json!({"previous":old,"connection":next,"providerLogout":false,"inferenceCalls":0})
++            {
++                return Err(Error::IntegrityFailed);
++            }
++            Operation::Disconnect {
++                provider: &next.provider,
++            }
++        }
++        _ => return Err(Error::IntegrityFailed),
++    };
++    if body.digest
++        != hash(&serde_json::to_vec(&Command {
++            command_id: command,
++            expected_revision: previous.revision,
++            actor: serde_json::json!({"role":"user"}),
++            operation,
++        })?)
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    if next.status == "connected" {
++        previous.connections.retain(|a| a.provider != next.provider);
++        previous.connections.push(next);
++    } else {
++        *previous
++            .connections
++            .iter_mut()
++            .find(|a| a.provider == next.provider)
++            .ok_or(Error::IntegrityFailed)? = next;
++    }
++    previous.revision = body.registry.revision;
++    if previous != body.registry {
++        return Err(Error::IntegrityFailed);
++    }
++    authenticate(c, key, SELECTED, command, &original, b)?;
++    Ok(body.registry)
++}
++fn empty_admission(
++    c: &Connection,
++    key: &[u8; 32],
++    command: &str,
++    core_revision: u64,
++    b: &mut Budget,
++) -> Result<()> {
++    let selection = NativeNamespaceSelection::Admission;
++    let suffix = command
++        .strip_prefix("native-admission-bootstrap:v1:")
++        .ok_or(Error::IntegrityFailed)?;
++    let original = Uuid::parse_str(suffix).map_err(|_| Error::IntegrityFailed)?;
++    if original.is_nil() || original.get_version_num() != 4 || original.to_string() != suffix {
++        return Err(Error::IntegrityFailed);
++    }
++    let proof = exact(c, ADMISSION, command, b)?;
++    let control = selection.bootstrap()?;
++    b.charge(MAX_VALUE)?;
++    let (revision, json): (u64, String) = c.query_row(
++        "SELECT revision,value_json FROM projections WHERE projection_key=?1",
++        [&control],
++        |r| Ok((r.get(0)?, bounded_text(r, 1, MAX_VALUE)?)),
++    )?;
++    let record: Bootstrap = serde_json::from_str(&json)?;
++    let guards = vec![ProjectionGuard {
++        key: CORE.into(),
++        expected_revision: core_revision,
++    }];
++    let value = serde_json::json!({"revision":1,"lastCommandDigest":hash(&serde_json::to_vec(&("CodeSwitchOS/native-admission-bootstrap/v1",original,&record.source_digest))?),"policies":{},"accountLimits":{},"profiles":{},"acknowledgments":{},"attempts":{}});
++    if revision != 1
++        || proof.result.revision != 1
++        || proof.projection != value
++        || !proof.events.is_empty()
++        || record.format != 1
++        || record.domain != selection.domain()
++        || record.original != original
++        || record.store_instance.is_nil()
++        || record.selected_key_digest != hash(ADMISSION.as_bytes())
++        || !digest(&record.source_digest)
++        || record.guards != guards
++        || record.recipe_digest
++            != hash(&serde_json::to_vec(&(
++                "CodeSwitchOS/native-namespace-recipe/v1",
++                ADMISSION,
++                command,
++                &value,
++                &guards,
++            ))?)
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let update = ProjectionUpdate {
++        key: control.clone(),
++        expected_revision: 0,
++        value: serde_json::to_value(record)?,
++    };
++    let inventory = CommitInventory {
++        primary: app(),
++        command: app(),
++        events: vec![],
++        companions: [(control, app())].into(),
++    };
++    let updates = [update];
++    let prepared = PreparedCommit::new(
++        ADMISSION,
++        0,
++        command,
++        &value,
++        &[],
++        &updates,
++        &guards,
++        Some(&inventory),
++        0,
++    )?;
++    execution_receipts::authenticate_guarded_witness_charged(c, key, &prepared, &mut |n| {
++        b.charge(n)
++    })
++}
++#[cfg(test)]
++#[path = "namespace_provider_connections_metadata_tests.rs"]
++mod tests;
++impl Store {
++    /// Lost publication reply recovery for one exact native backup request.
++    /// Historical original only; the caller must separately recollect currentness.
++    pub fn read_provider_metadata_upgrade_original_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        request: Uuid,
++    ) -> Result<Option<Projection>> {
++        self.validate_dispatch_guard(gate)?;
++        if request.is_nil() {
++            return Err(Error::InvalidInput);
++        }
++        let mut c = self.lock()?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        if !verify(&tx, &self.key)? {
++            tx.commit()?;
++            return Ok(None);
++        }
++        let mut b = Budget::new();
++        original_companion::charge_original(&tx, KEY, COMMAND, &mut |n| b.charge(n))?;
++        let activation = inventory::authenticated_command_projection_in(&tx, KEY, COMMAND)?
++            .ok_or(Error::IntegrityFailed)?;
++        let saved: Activation = serde_json::from_value(activation.projection)?;
++        if !matches!(saved.recovery,Recovery::Backup{request:original,..} if original==request) {
++            return Err(Error::IntegrityFailed);
++        }
++        original_companion::charge_original(&tx, SELECTED, &saved.registry_original, &mut |n| {
++            b.charge(n)
++        })?;
++        let source = inventory::authenticated_command_projection_in(
++            &tx,
++            SELECTED,
++            &saved.registry_original,
++        )?
++        .ok_or(Error::IntegrityFailed)?;
++        if source.result.revision != saved.registry_revision
++            || hash(&serde_json::to_vec(&source.projection)?) != saved.registry_digest
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        b.charge(0)?;
++        tx.commit()?;
++        Ok(Some(Projection {
++            revision: source.result.revision,
++            value: source.projection,
++        }))
++    }
++}
+--- /dev/null
++++ b/crates/storage/src/namespace_provider_connections_metadata_tests.rs
+@@ -0,0 +1,284 @@
++//! Actual encrypted original/backup machinery. Core-shaped fixture records are
++//! synthetic metadata only; desktop tests supply the actual unpublished owner.
++use super::*;
++use std::os::unix::fs::PermissionsExt;
++const SECRET: [u8; 32] = [219; 32];
++struct Fixture {
++    root: tempfile::TempDir,
++    lock: RetainedApplicationLock,
++    store: Store,
++    blobs: BlobStore,
++}
++impl Fixture {
++    fn new() -> Self {
++        let root = tempfile::Builder::new()
++            .permissions(std::fs::Permissions::from_mode(0o700))
++            .tempdir()
++            .unwrap();
++        let lock = RetainedApplicationLock::acquire(root.path()).unwrap();
++        let store = Store::open(root.path().join("projects.db"), &SECRET).unwrap();
++        let blobs = BlobStore::open(root.path().join("blobs"), &SECRET).unwrap();
++        let gate = store.dispatch_guard().unwrap();
++        let creation = store.take_fresh_creation(&gate).unwrap();
++        let lease = lock.lease().unwrap();
++        let base = store.release_base_with_dispatch(&gate, &lease).unwrap();
++        store
++            .prepare_release_cohort_enrollment(&gate, base, creation)
++            .unwrap()
++            .persist(&gate)
++            .unwrap();
++        drop(gate);
++        Self {
++            root,
++            lock,
++            store,
++            blobs,
++        }
++    }
++    fn core(&self, revision: u64) -> (Uuid, u64) {
++        let id = Uuid::new_v4();
++        let command = format!("metadata-core-{revision}");
++        let value = serde_json::json!({"snapshot":{"revision":revision,"coreGeneration":revision,"coreInstance":id,"lastWriterGeneration":0,"runs":{}},"digest":hash(&serde_json::to_vec(&("beginCore",&command,revision-1)).unwrap())});
++        let inventory = CommitInventory {
++            primary: app(),
++            command: app(),
++            companions: Default::default(),
++            events: vec![app()],
++        };
++        self.store.commit_with_inventory(CORE,revision-1,&command,&value,&[NewEvent::new("application:execution","executionAuthorityChanged",serde_json::json!({"type":"coreStarted","coreGeneration":revision,"coreInstance":id}))],&[],&[],&inventory).unwrap();
++        (id, revision)
++    }
++    fn census(
++        &self,
++        gate: &DispatchGuard<'_>,
++        selection: NativeNamespaceSelection,
++    ) -> NativeNamespaceCensus {
++        let mut census = self
++            .store
++            .begin_native_namespace_census_with_dispatch(gate, selection, Uuid::new_v4())
++            .unwrap();
++        for _ in 0..1024 {
++            if census.progress().unwrap().complete {
++                return census;
++            }
++            self.store
++                .advance_native_namespace_census_with_dispatch(gate, &mut census)
++                .unwrap();
++        }
++        panic!("bounded real metadata source census did not complete")
++    }
++    fn count(&self) -> u64 {
++        self.store
++            .lock()
++            .unwrap()
++            .query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
++            .unwrap()
++    }
++}
++#[test]
++fn closed_cold_metadata_uses_live_keyed_backup_before_empty_activation() {
++    let mut f = Fixture::new();
++    f.core(1);
++    {
++        let gate = f.store.dispatch_guard().unwrap();
++        let mut census = f.census(&gate, NativeNamespaceSelection::Admission);
++        f.store
++            .initialize_empty_admission_with_dispatch(
++                &gate,
++                &mut census,
++                &[ProjectionGuard {
++                    key: CORE.into(),
++                    expected_revision: 1,
++                }],
++            )
++            .unwrap();
++    }
++    f.store = Store::open(f.root.path().join("projects.db"), &SECRET).unwrap();
++    let core = f.core(2);
++    let gate = f.store.dispatch_guard().unwrap();
++    let proof = f
++        .store
++        .prepare_provider_metadata_backup_cut_with_dispatch(&gate, &f.blobs, core)
++        .unwrap();
++    assert_eq!(proof.core_revision(), 2);
++    let mut census = f.census(&gate, NativeNamespaceSelection::ProviderConnections);
++    let original = census.original;
++    let output = tempfile::Builder::new()
++        .permissions(std::fs::Permissions::from_mode(0o700))
++        .tempdir()
++        .unwrap();
++    let destination =
++        BackupDestination::open_existing_parent(output.path().join("package")).unwrap();
++    let mut source = f
++        .store
++        .prepare_upgrade_backup(
++            &gate,
++            UpgradeBackupLocks {
++                base: &f.lock,
++                selected: None,
++            },
++            Uuid::new_v4(),
++            &destination,
++            BackupOptions::default(),
++            || {
++                proof
++                    .revalidate_with_dispatch(&f.store, &gate)
++                    .map_err(Into::into)
++            },
++        )
++        .unwrap();
++    let verified = source.create_verified().unwrap();
++    assert_eq!(verified.conversation_admission_format(), Some(1));
++    f.store
++        .initialize_empty_provider_connections_with_backup_with_dispatch(
++            &gate,
++            &mut census,
++            &verified,
++            &[ProjectionGuard {
++                key: CORE.into(),
++                expected_revision: 2,
++            }],
++        )
++        .unwrap();
++    assert!(proof.revalidate_with_dispatch(&f.store, &gate).is_err());
++    assert!(f
++        .store
++        .provider_connections_current_activated_with_dispatch(&gate)
++        .unwrap());
++    assert!(f
++        .store
++        .read_provider_connections_current_with_dispatch(&gate)
++        .is_err());
++    let receipt = f
++        .store
++        .read_native_namespace_initialization_with_dispatch(
++            &gate,
++            NativeNamespaceSelection::ProviderConnections,
++            original,
++        )
++        .unwrap()
++        .unwrap();
++    assert_eq!(
++        receipt.projection.value["registry"],
++        serde_json::json!({"revision":1,"connections":[]})
++    );
++    drop(source);
++    drop(gate);
++    let cold = Store::open(f.root.path().join("projects.db"), &SECRET).unwrap();
++    assert!(cold.read_provider_connections_current().is_err());
++    let gate = cold.dispatch_guard().unwrap();
++    assert_eq!(
++        cold.read_native_namespace_initialization_with_dispatch(
++            &gate,
++            NativeNamespaceSelection::ProviderConnections,
++            original
++        )
++        .unwrap()
++        .unwrap()
++        .projection,
++        receipt.projection
++    );
++}
++#[test]
++fn unknown_original_even_with_no_resources_is_not_metadata_settlement() {
++    let f = Fixture::new();
++    let core = f.core(1);
++    f.store
++        .commit_with_inventory(
++            "unknown.domain.v1",
++            0,
++            "unknown-original",
++            &serde_json::json!({"runs":{},"completed":true}),
++            &[],
++            &[],
++            &[],
++            &inventory(),
++        )
++        .unwrap();
++    let before = f.count();
++    let gate = f.store.dispatch_guard().unwrap();
++    assert!(f
++        .store
++        .prepare_provider_metadata_backup_cut_with_dispatch(&gate, &f.blobs, core)
++        .is_err());
++    assert_eq!(f.count(), before);
++}
++#[test]
++fn wrong_core_blob_and_ninth_original_refuse_without_writes() {
++    let f = Fixture::new();
++    let core = f.core(1);
++    let gate = f.store.dispatch_guard().unwrap();
++    let before = f.count();
++    assert!(f
++        .store
++        .prepare_provider_metadata_backup_cut_with_dispatch(&gate, &f.blobs, (Uuid::new_v4(), 1))
++        .is_err());
++    let proof = f
++        .store
++        .prepare_provider_metadata_backup_cut_with_dispatch(&gate, &f.blobs, core)
++        .unwrap();
++    let blob = f.blobs.put(b"retained unknown content").unwrap();
++    assert!(blob.size > 0);
++    assert!(proof.revalidate_with_dispatch(&f.store, &gate).is_err());
++    assert!(f
++        .store
++        .prepare_provider_metadata_backup_cut_with_dispatch(&gate, &f.blobs, core)
++        .is_err());
++    assert_eq!(f.count(), before);
++    drop(gate);
++    let f = Fixture::new();
++    let mut core = f.core(1);
++    for revision in 2..=7 {
++        core = f.core(revision);
++    }
++    let gate = f.store.dispatch_guard().unwrap();
++    f.store
++        .prepare_provider_metadata_backup_cut_with_dispatch(&gate, &f.blobs, core)
++        .unwrap();
++    drop(gate);
++    let core = f.core(8);
++    let before = f.count();
++    let gate = f.store.dispatch_guard().unwrap();
++    assert!(f
++        .store
++        .prepare_provider_metadata_backup_cut_with_dispatch(&gate, &f.blobs, core)
++        .is_err());
++    assert_eq!(f.count(), before);
++}
++#[test]
++fn deleted_private_original_and_untracked_physical_survivor_refuse() {
++    for private in [true, false] {
++        let f = Fixture::new();
++        let core = f.core(1);
++        let gate = f.store.dispatch_guard().unwrap();
++        let proof = f
++            .store
++            .prepare_provider_metadata_backup_cut_with_dispatch(&gate, &f.blobs, core)
++            .unwrap();
++        let c = f.store.lock().unwrap();
++        if private {
++            c.pragma_update(None, "foreign_keys", "OFF").unwrap();
++            assert_eq!(
++                c.execute(
++                    "DELETE FROM commands WHERE command_id=?1",
++                    [format!(
++                        "execution-continuity:footprint:v1:{}",
++                        hash(b"metadata-core-1")
++                    )]
++                )
++                .unwrap(),
++                1
++            );
++        } else {
++            c.execute("INSERT INTO projections(projection_key,revision,value_json) VALUES('unknown-survivor',1,'{}')",[]).unwrap();
++        }
++        drop(c);
++        let before = f.count();
++        assert!(proof.revalidate_with_dispatch(&f.store, &gate).is_err());
++        assert!(f
++            .store
++            .prepare_provider_metadata_backup_cut_with_dispatch(&gate, &f.blobs, core)
++            .is_err());
++        assert_eq!(f.count(), before);
++    }
++}
