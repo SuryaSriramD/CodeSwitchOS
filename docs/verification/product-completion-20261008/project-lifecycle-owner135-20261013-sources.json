@@ -1,0 +1,22 @@
+{
+  "base": "659276952d596a5191c4f250e305ff7412a567ee",
+  "lower_dependency_patch_sha256": "d02cf8bb9e00a72ab1a63286fb037398fa812c1b5af199a2660bc0059b8fb2ab",
+  "patch_sha256": "98f4a3c36ab39a985eccaaa3add1b3478fe1952726b3067be4b56464af1a4ec6",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/project_lifecycle.rs",
+      "before_sha256": "0e1571a5016fc9b96d3aea4113b42576c474da27b811bb9bcbdd5c0fa8a15f81",
+      "after_sha256": "e8f153d97a02a4f726dfbd7e013107ff156fce2292be6990ffa2fbaee1226a89"
+    },
+    {
+      "path": "crates/orchestrator/src/project_lifecycle_current.rs",
+      "before_sha256": null,
+      "after_sha256": "006a0da0071cbc23b5186b7dc03e9235f2a4e510d8694014b7b110df4bf616c2"
+    },
+    {
+      "path": "crates/orchestrator/src/project_lifecycle_current_tests.rs",
+      "before_sha256": null,
+      "after_sha256": "5bd98c34137248ff0870b86705bc6146468ca7ea9e7695e159264657a77074a2"
+    }
+  ]
+}

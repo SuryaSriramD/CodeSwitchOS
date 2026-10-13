@@ -1,0 +1,546 @@
+--- a/crates/orchestrator/src/project_lifecycle.rs
++++ b/crates/orchestrator/src/project_lifecycle.rs
+@@ -99,6 +99,10 @@
+         },
+     })
+ }
++
++#[path = "project_lifecycle_current.rs"]
++mod current;
++pub use current::ProjectLifecycleInspection;
+ 
+ #[path = "project_lifecycle_materialization.rs"]
+ pub(crate) mod materialization;
+--- /dev/null
++++ b/crates/orchestrator/src/project_lifecycle_current.rs
+@@ -0,0 +1,233 @@
++//! Original bounded metadata inspection. Lifecycle evidence does not establish
++//! project existence or permission, and cannot be reused as an effect grant.
++use crate::{execution::CoreSession, working_copy, CoordinatorService, Error, Result};
++use codeswitch_storage::{
++    DispatchGuard, NativeNamespaceCurrentProgress, NativeProjectLifecycleInspection,
++    NativeProjectLifecycleRead,
++};
++use std::{
++    sync::{
++        atomic::{AtomicBool, Ordering},
++        Arc,
++    },
++    time::{Duration, Instant},
++};
++use uuid::Uuid;
++
++const BUDGET: Duration = Duration::from_secs(120);
++
++/// Retains the actual lower Store owner and the original Core/Stop/deadline.
++/// No locks are retained between pages. Progress cannot reconstruct this owner.
++pub struct ProjectLifecycleInspection {
++    project: Uuid,
++    instance: Uuid,
++    generation: u64,
++    core_revision: u64,
++    source: NativeProjectLifecycleInspection,
++    stop: Arc<AtomicBool>,
++    deadline: Instant,
++    interrupted: bool,
++    consumed: bool,
++}
++impl ProjectLifecycleInspection {
++    pub fn project(&self) -> Uuid {
++        self.project
++    }
++    pub fn progress(&self) -> NativeNamespaceCurrentProgress {
++        let mut progress = self.source.progress();
++        progress.interrupted |= self.interrupted
++            || self.consumed
++            || self.stop.load(Ordering::Acquire)
++            || Instant::now() >= self.deadline;
++        progress.complete &= !progress.interrupted;
++        progress
++    }
++    fn live(&self) -> Result<()> {
++        if self.progress().interrupted {
++            return Err(unavailable());
++        }
++        Ok(())
++    }
++    fn check_core(&self, service: &CoordinatorService, session: &CoreSession) -> Result<()> {
++        if self.instance != session.instance()
++            || self.generation != session.generation()
++            || self.core_revision != working_copy::check_session(service, session)?
++        {
++            return Err(Error::Permission(
++                "Lifecycle inspection belongs to a changed Core.".into(),
++            ));
++        }
++        Ok(())
++    }
++}
++fn unavailable() -> Error {
++    Error::Permission("Original lifecycle inspection is unavailable, stopped or expired.".into())
++}
++fn persistence(error: codeswitch_storage::Error) -> Error {
++    Error::Persistence(error.to_string())
++}
++fn running(stop: &AtomicBool, deadline: Instant) -> Result<()> {
++    if stop.load(Ordering::Acquire) || Instant::now() >= deadline {
++        return Err(unavailable());
++    }
++    Ok(())
++}
++impl CoordinatorService {
++    pub fn prepare_project_lifecycle_inspection(
++        &self,
++        session: &CoreSession,
++        project: Uuid,
++        stop: Arc<AtomicBool>,
++    ) -> Result<ProjectLifecycleInspection> {
++        let deadline = Instant::now() + BUDGET;
++        running(&stop, deadline)?;
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        self.prepare_lifecycle_in(&gate, session, project, stop, deadline)
++    }
++    /// Existing native callers may retain their actual dispatch guard; this
++    /// variant never acquires it recursively or accepts a guard from a peer Store.
++    pub fn prepare_project_lifecycle_inspection_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        session: &CoreSession,
++        project: Uuid,
++        stop: Arc<AtomicBool>,
++    ) -> Result<ProjectLifecycleInspection> {
++        self.prepare_lifecycle_in(gate, session, project, stop, Instant::now() + BUDGET)
++    }
++    fn prepare_lifecycle_in(
++        &self,
++        gate: &DispatchGuard<'_>,
++        session: &CoreSession,
++        project: Uuid,
++        stop: Arc<AtomicBool>,
++        deadline: Instant,
++    ) -> Result<ProjectLifecycleInspection> {
++        running(&stop, deadline)?;
++        self.store
++            .validate_dispatch_guard(gate)
++            .map_err(persistence)?;
++        if project.is_nil() {
++            return Err(Error::InvalidInput("Project identity is missing.".into()));
++        }
++        let core_revision = working_copy::check_session(self, session)?;
++        let source = self
++            .store
++            .prepare_native_project_lifecycle_inspection_with_dispatch(gate, project)
++            .map_err(persistence)?;
++        let owner = ProjectLifecycleInspection {
++            project,
++            instance: session.instance(),
++            generation: session.generation(),
++            core_revision,
++            source,
++            stop,
++            deadline,
++            interrupted: false,
++            consumed: false,
++        };
++        owner.check_core(self, session)?;
++        owner.live()?;
++        Ok(owner)
++    }
++    pub fn advance_project_lifecycle_inspection(
++        &self,
++        session: &CoreSession,
++        owner: &mut ProjectLifecycleInspection,
++    ) -> Result<NativeNamespaceCurrentProgress> {
++        if let Err(error) = owner.live() {
++            owner.interrupted = true;
++            return Err(error);
++        }
++        let gate = match self.store.dispatch_guard() {
++            Ok(gate) => gate,
++            Err(error) => {
++                owner.interrupted = true;
++                return Err(persistence(error));
++            }
++        };
++        self.advance_project_lifecycle_inspection_with_dispatch(&gate, session, owner)
++    }
++    /// Advances at most one lower original/physical source page. Any failed
++    /// page is sticky; Stop or source changes cannot reset the original deadline.
++    pub fn advance_project_lifecycle_inspection_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        session: &CoreSession,
++        owner: &mut ProjectLifecycleInspection,
++    ) -> Result<NativeNamespaceCurrentProgress> {
++        if let Err(error) = owner.live() {
++            owner.interrupted = true;
++            return Err(error);
++        }
++        owner.interrupted = true;
++        self.store
++            .validate_dispatch_guard(gate)
++            .map_err(persistence)?;
++        owner.check_core(self, session)?;
++        running(&owner.stop, owner.deadline)?;
++        self.store
++            .advance_native_project_lifecycle_inspection_with_dispatch(gate, &mut owner.source)
++            .map_err(persistence)?;
++        owner.check_core(self, session)?;
++        running(&owner.stop, owner.deadline)?;
++        owner.interrupted = false;
++        Ok(owner.progress())
++    }
++    pub fn finish_project_lifecycle_inspection(
++        &self,
++        session: &CoreSession,
++        owner: &mut ProjectLifecycleInspection,
++    ) -> Result<NativeProjectLifecycleRead> {
++        if let Err(error) = owner.live() {
++            owner.interrupted = true;
++            return Err(error);
++        }
++        let gate = match self.store.dispatch_guard() {
++            Ok(gate) => gate,
++            Err(error) => {
++                owner.interrupted = true;
++                return Err(persistence(error));
++            }
++        };
++        self.finish_project_lifecycle_inspection_with_dispatch(&gate, session, owner)
++    }
++    /// Consumes only this completed original once. This returns metadata; the
++    /// actual fixed effect boundary must independently recheck current lifecycle.
++    pub fn finish_project_lifecycle_inspection_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        session: &CoreSession,
++        owner: &mut ProjectLifecycleInspection,
++    ) -> Result<NativeProjectLifecycleRead> {
++        if let Err(error) = owner.live() {
++            owner.interrupted = true;
++            return Err(error);
++        }
++        if !owner.source.progress().complete {
++            return Err(Error::InvalidState(
++                "Lifecycle inspection is incomplete.".into(),
++            ));
++        }
++        owner.consumed = true;
++        self.store
++            .validate_dispatch_guard(gate)
++            .map_err(persistence)?;
++        owner.check_core(self, session)?;
++        running(&owner.stop, owner.deadline)?;
++        let read = self
++            .store
++            .read_native_project_lifecycle_owner_with_dispatch(gate, &owner.source)
++            .map_err(persistence)?;
++        if read.project() != owner.project {
++            return Err(unavailable());
++        }
++        owner.check_core(self, session)?;
++        running(&owner.stop, owner.deadline)?;
++        Ok(read)
++    }
++}
++
++#[cfg(test)]
++#[path = "project_lifecycle_current_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/crates/orchestrator/src/project_lifecycle_current_tests.rs
+@@ -0,0 +1,294 @@
++use super::*;
++use codeswitch_storage::{CommitInventory, NativeProjectLifecycleState, Store};
++use serde_json::json;
++
++const KEY: [u8; 32] = [235; 32];
++fn fixture() -> (tempfile::TempDir, CoordinatorService, CoreSession) {
++    let dir = tempfile::tempdir().unwrap();
++    let service = CoordinatorService::new(Store::open(dir.path().join("state.db"), &KEY).unwrap());
++    let session = service.begin_execution_lifecycle().unwrap();
++    (dir, service, session)
++}
++fn counts(dir: &tempfile::TempDir) -> Vec<u64> {
++    let c = rusqlite::Connection::open_with_flags(
++        dir.path().join("state.db"),
++        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
++    )
++    .unwrap();
++    c.pragma_update(None, "key", format!("x'{}'", "eb".repeat(32)))
++        .unwrap();
++    [
++        "commands",
++        "projections",
++        "events",
++        "outbox",
++        "data_inventory_commits",
++        "data_inventory_records",
++        "data_inventory_references",
++    ]
++    .into_iter()
++    .map(|table| {
++        c.query_row(&format!("SELECT count(*) FROM {table}"), [], |r| r.get(0))
++            .unwrap()
++    })
++    .collect()
++}
++fn prepare(
++    service: &CoordinatorService,
++    session: &CoreSession,
++    project: Uuid,
++) -> ProjectLifecycleInspection {
++    service
++        .prepare_project_lifecycle_inspection(session, project, Arc::new(AtomicBool::new(false)))
++        .unwrap()
++}
++fn complete(
++    service: &CoordinatorService,
++    session: &CoreSession,
++    owner: &mut ProjectLifecycleInspection,
++) {
++    for _ in 0..2000 {
++        let before = owner.progress();
++        if before.complete {
++            return;
++        }
++        let deadline = owner.deadline;
++        let after = service
++            .advance_project_lifecycle_inspection(session, owner)
++            .unwrap();
++        assert_eq!(owner.deadline, deadline);
++        assert!(after.original_records - before.original_records <= 1);
++        assert!(after.physical_rows - before.physical_rows <= 1);
++        assert!(!after.interrupted);
++    }
++    assert!(
++        owner.progress().complete,
++        "original source budget exhausted"
++    );
++}
++fn write(service: &CoordinatorService, project: Uuid, before: u64, state: &str) {
++    service
++        .store
++        .commit_with_inventory(
++            &super::super::project_lifecycle_key(project),
++            before,
++            &format!("lifecycle-owner:{project}:{before}"),
++            &json!({"schema_version":1,"project_id":project,"generation":before+1,"state":state}),
++            &[],
++            &[],
++            &[],
++            &CommitInventory::project(&project.to_string(), 0),
++        )
++        .unwrap();
++}
++#[test]
++fn actual_absent_source_completes_one_page_at_a_time_and_finishes_once_without_writes() {
++    let (dir, service, session) = fixture();
++    let project = Uuid::new_v4();
++    let before = counts(&dir);
++    let mut owner = prepare(&service, &session, project);
++    assert_eq!(owner.project(), project);
++    assert!(!owner.progress().complete);
++    assert!(service
++        .finish_project_lifecycle_inspection(&session, &mut owner)
++        .is_err());
++    assert!(!owner.progress().interrupted);
++    complete(&service, &session, &mut owner);
++    assert!(owner.progress().original_records > 0);
++    assert!(owner.progress().physical_rows > 0);
++    let read = service
++        .finish_project_lifecycle_inspection(&session, &mut owner)
++        .unwrap();
++    assert_eq!(read.project(), project);
++    assert!(read.proven_absent());
++    assert_eq!((read.revision(), read.generation()), (0, 0));
++    assert_eq!(read.state(), NativeProjectLifecycleState::Active);
++    assert!(owner.progress().interrupted);
++    assert!(service
++        .finish_project_lifecycle_inspection(&session, &mut owner)
++        .is_err());
++    assert!(service
++        .advance_project_lifecycle_inspection(&session, &mut owner)
++        .is_err());
++    let gate = service.store.dispatch_guard().unwrap();
++    assert!(service
++        .store
++        .read_native_project_lifecycle_with_dispatch(&gate, Uuid::new_v4())
++        .is_err());
++    assert_eq!(counts(&dir), before);
++    // No project registration, policy, provider, process or deletion authority
++    // was needed or created: this is only evidence for this exact UUID.
++}
++#[test]
++fn held_dispatch_variants_do_not_reacquire_and_reject_a_foreign_guard() {
++    let (dir, service, session) = fixture();
++    let project = Uuid::new_v4();
++    let before = counts(&dir);
++    let gate = service.store.dispatch_guard().unwrap();
++    let mut owner = service
++        .prepare_project_lifecycle_inspection_with_dispatch(
++            &gate,
++            &session,
++            project,
++            Arc::new(AtomicBool::new(false)),
++        )
++        .unwrap();
++    for _ in 0..2000 {
++        if owner.progress().complete {
++            break;
++        }
++        service
++            .advance_project_lifecycle_inspection_with_dispatch(&gate, &session, &mut owner)
++            .unwrap();
++    }
++    assert!(owner.progress().complete);
++    assert!(service
++        .finish_project_lifecycle_inspection_with_dispatch(&gate, &session, &mut owner)
++        .unwrap()
++        .proven_absent());
++    drop(gate);
++    let other = Store::open(dir.path().join("state.db"), &KEY).unwrap();
++    let foreign = other.dispatch_guard().unwrap();
++    assert!(service
++        .prepare_project_lifecycle_inspection_with_dispatch(
++            &foreign,
++            &session,
++            project,
++            Arc::new(AtomicBool::new(false)),
++        )
++        .is_err());
++    assert_eq!(counts(&dir), before);
++}
++#[test]
++fn same_core_and_database_cannot_move_original_custody_to_another_store() {
++    for completed in [false, true] {
++        let (dir, service, session) = fixture();
++        let mut owner = prepare(&service, &session, Uuid::new_v4());
++        if completed {
++            complete(&service, &session, &mut owner);
++        }
++        let other =
++            CoordinatorService::new(Store::open(dir.path().join("state.db"), &KEY).unwrap());
++        assert_eq!(
++            working_copy::check_session(&other, &session).unwrap(),
++            owner.core_revision
++        );
++        let before = counts(&dir);
++        if completed {
++            assert!(other
++                .finish_project_lifecycle_inspection(&session, &mut owner)
++                .is_err());
++        } else {
++            assert!(other
++                .advance_project_lifecycle_inspection(&session, &mut owner)
++                .is_err());
++        }
++        assert!(owner.progress().interrupted);
++        assert!(service
++            .finish_project_lifecycle_inspection(&session, &mut owner)
++            .is_err());
++        assert_eq!(counts(&dir), before);
++    }
++}
++#[test]
++fn changed_core_refuses_pending_and_completed_original_without_restarting_it() {
++    for completed in [false, true] {
++        let (dir, service, session) = fixture();
++        let mut owner = prepare(&service, &session, Uuid::new_v4());
++        if completed {
++            complete(&service, &session, &mut owner);
++        }
++        let next = service.begin_execution_lifecycle().unwrap();
++        let before = counts(&dir);
++        if completed {
++            assert!(service
++                .finish_project_lifecycle_inspection(&next, &mut owner)
++                .is_err());
++        } else {
++            assert!(service
++                .advance_project_lifecycle_inspection(&next, &mut owner)
++                .is_err());
++        }
++        assert!(owner.progress().interrupted);
++        assert!(service
++            .finish_project_lifecycle_inspection(&session, &mut owner)
++            .is_err());
++        assert_eq!(counts(&dir), before);
++    }
++}
++#[test]
++fn original_stop_or_deadline_is_sticky_before_pages_and_final_publication() {
++    for completed in [false, true] {
++        for stop_now in [false, true] {
++            let (dir, service, session) = fixture();
++            let stop = Arc::new(AtomicBool::new(false));
++            let mut owner = service
++                .prepare_project_lifecycle_inspection(&session, Uuid::new_v4(), stop.clone())
++                .unwrap();
++            if completed {
++                complete(&service, &session, &mut owner);
++            }
++            if stop_now {
++                stop.store(true, Ordering::Release);
++            } else {
++                owner.deadline = Instant::now();
++            }
++            let before = counts(&dir);
++            if completed {
++                assert!(service
++                    .finish_project_lifecycle_inspection(&session, &mut owner)
++                    .is_err());
++            } else {
++                assert!(service
++                    .advance_project_lifecycle_inspection(&session, &mut owner)
++                    .is_err());
++            }
++            stop.store(false, Ordering::Release);
++            assert!(owner.progress().interrupted);
++            assert!(service
++                .finish_project_lifecycle_inspection(&session, &mut owner)
++                .is_err());
++            assert_eq!(counts(&dir), before);
++        }
++    }
++    let (dir, service, session) = fixture();
++    let before = counts(&dir);
++    assert!(service
++        .prepare_project_lifecycle_inspection(
++            &session,
++            Uuid::new_v4(),
++            Arc::new(AtomicBool::new(true)),
++        )
++        .is_err());
++    assert!(service
++        .prepare_project_lifecycle_inspection(
++            &session,
++            Uuid::nil(),
++            Arc::new(AtomicBool::new(false)),
++        )
++        .is_err());
++    assert_eq!(counts(&dir), before);
++}
++#[test]
++fn completed_owner_cannot_publish_later_state_but_new_inspection_reports_it_without_effects() {
++    let (dir, service, session) = fixture();
++    let project = Uuid::new_v4();
++    write(&service, project, 0, "active");
++    let mut owner = prepare(&service, &session, project);
++    complete(&service, &session, &mut owner);
++    write(&service, project, 1, "deleting");
++    let before = counts(&dir);
++    assert!(service
++        .finish_project_lifecycle_inspection(&session, &mut owner)
++        .is_err());
++    assert!(owner.progress().interrupted);
++    let mut next = prepare(&service, &session, project);
++    complete(&service, &session, &mut next);
++    let read = service
++        .finish_project_lifecycle_inspection(&session, &mut next)
++        .unwrap();
++    assert_eq!((read.revision(), read.generation()), (2, 2));
++    assert_eq!(read.state(), NativeProjectLifecycleState::Deleting);
++    assert!(!read.proven_absent());
++    assert_eq!(counts(&dir), before);
++}
