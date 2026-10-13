@@ -1,0 +1,196 @@
+--- a/crates/orchestrator/src/learning_evaluation_tests.rs
++++ b/crates/orchestrator/src/learning_evaluation_tests.rs
+@@ -9,6 +9,8 @@
+ use codeswitch_storage::Store;
+ struct Fixture {
+     dir: tempfile::TempDir,
++    database_path: PathBuf,
++    _application_lock: Option<codeswitch_storage::RetainedApplicationLock>,
+     root: PathBuf,
+     service: CoordinatorService,
+     session: CoreSession,
+@@ -18,7 +20,33 @@
+ }
+ impl Fixture {
+     fn new() -> Self {
++        Self::create(false)
++    }
++    fn with_provider_current() -> Self {
++        Self::create(true)
++    }
++    fn create(provider_current: bool) -> Self {
+         let dir = tempfile::tempdir().unwrap();
++        let (service, session, application_lock, database_path) = if provider_current {
++            use std::os::unix::fs::PermissionsExt;
++            std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
++            let (service, session, lock) =
++                crate::connections::current::tests::fixture_service(dir.path(), &[81; 32]);
++            service
++                .install_runtime_policy(
++                    Uuid::new_v4(),
++                    &crate::runtime_policy::tests::sign(crate::runtime_policy::tests::payload(
++                        1, true,
++                    )),
++                )
++                .unwrap();
++            (service, session, Some(lock), dir.path().join("projects.db"))
++        } else {
++            let database_path = dir.path().join("state.db");
++            let service = CoordinatorService::new(Store::open(&database_path, &[81; 32]).unwrap());
++            let session = service.begin_execution_lifecycle().unwrap();
++            (service, session, None, database_path)
++        };
+         let root = dir.path().join("project");
+         std::fs::create_dir(&root).unwrap();
+         let repo = git2::Repository::init(&root).unwrap();
+@@ -30,9 +58,6 @@
+         let sig = git2::Signature::now("Fixture", "fixture@example.invalid").unwrap();
+         repo.commit(Some("HEAD"), &sig, &sig, "baseline", &tree, &[])
+             .unwrap();
+-        let service =
+-            CoordinatorService::new(Store::open(dir.path().join("state.db"), &[81; 32]).unwrap());
+-        let session = service.begin_execution_lifecycle().unwrap();
+         let blobs = BlobStore::open(dir.path().join("blobs"), &[81; 32]).unwrap();
+         let state = service
+             .execute(Command {
+@@ -48,6 +73,8 @@
+         let project = state.project.unwrap().id.parse().unwrap();
+         let mut f = Self {
+             dir,
++            database_path,
++            _application_lock: application_lock,
+             root,
+             service,
+             session,
+--- a/crates/orchestrator/src/learning_evaluation_context_tests.rs
++++ b/crates/orchestrator/src/learning_evaluation_context_tests.rs
+@@ -4,11 +4,9 @@
+ use std::cell::Cell;
+ 
+ fn fixture() -> Fixture {
+-    let mut f = Fixture::new();
+-    f.service = crate::runtime_policy::tests::fixture_service(
+-        Store::open(f.dir.path().join("state.db"), &[81; 32]).unwrap(),
+-    );
+-    f
++    // Keep the actual current-creation Store/Core/lease through all later
++    // source writes; reopening a bare legacy store cannot initialize providers.
++    Fixture::with_provider_current()
+ }
+ pub(super) fn promote(f: &Fixture) -> LearningEvaluationView {
+     let view = f.prepare();
+@@ -26,6 +24,9 @@
+ }
+ fn binding(f: &Fixture, request: Uuid) -> ProviderSubmissionBinding {
+     use std::os::unix::fs::PermissionsExt;
++    // Legitimate compound format activation can invalidate the private cache.
++    // Recollect the actual provider namespace before this new native binding.
++    crate::connections::current::tests::warm(&f.service, &f.session);
+     let path = f
+         .dir
+         .path()
+@@ -74,7 +75,7 @@
+     );
+ }
+ pub(super) fn db(f: &Fixture) -> rusqlite::Connection {
+-    let db = rusqlite::Connection::open(f.dir.path().join("state.db")).unwrap();
++    let db = rusqlite::Connection::open(&f.database_path).unwrap();
+     db.pragma_update(None, "key", format!("x'{}'", "51".repeat(32)))
+         .unwrap();
+     db.pragma_update(None, "foreign_keys", "OFF").unwrap();
+@@ -523,6 +524,7 @@
+ fn unavailable_legacy_selection_is_an_explicit_rechecked_omission_not_empty_authority() {
+     let f = fixture();
+     let positive = prepare(&f);
++    let request = binding(&f, Uuid::new_v4());
+     // Remove only the current initialization companion. Its original protected
+     // registration remains. No empty-selection/absence proof is manufactured.
+     assert_eq!(
+@@ -542,20 +544,18 @@
+         omitted.manifest().selection_digest,
+         positive.manifest().selection_digest
+     );
+-    let request = binding(&f, Uuid::new_v4());
+-    bind(&f, &request, &omitted);
+-    let writes = Cell::new(0);
+-    f.service
+-        .with_provider_submission_learning(&f.session, &request, &omitted, &f.blobs, || {
+-            writes.set(writes.get() + 1);
+-            Ok(())
+-        })
+-        .unwrap();
+-    assert_eq!(
+-        writes.get(),
+-        1,
+-        "ordinary zero-learning flow may use its original omission"
+-    );
++    {
++        let gate = f.service.store.dispatch_guard().unwrap();
++        context::recheck(&f.service, &f.session, f.project, &omitted, &f.blobs, &gate).unwrap();
++    }
++    // The learning omission is valid read evidence, but external database
++    // corruption also invalidates the independently required provider-current
++    // proof. It cannot authorize any new provider input or repair that proof.
++    assert!(f
++        .service
++        .bind_provider_learning_context(&f.session, &request, &omitted, &f.blobs)
++        .is_err());
++    refused(&f, &request, &omitted);
+     assert!(f
+         .service
+         .prepare_learning_evaluation(
+@@ -582,6 +582,12 @@
+         )
+         .unwrap();
+     refused(&f, &request, &omitted);
++    {
++        let gate = f.service.store.dispatch_guard().unwrap();
++        assert!(
++            context::recheck(&f.service, &f.session, f.project, &omitted, &f.blobs, &gate).is_err()
++        );
++    }
+     assert_eq!(prepare(&f).manifest().selection_revision, Some(1));
+ }
+ 
+@@ -702,6 +708,9 @@
+     let f = fixture();
+     let request = Uuid::new_v4();
+     let original = binding(&f, request);
++    // An independent live binding has no in-memory learning-presence flag.
++    // It is prepared before corruption while provider currentness is genuine.
++    let reconstructed = binding(&f, request);
+     let context = prepare(&f);
+     bind(&f, &original, &context);
+     let name = format!("provider-learning-context.v1.{request}");
+@@ -735,7 +744,10 @@
+             Ok(())
+         })
+         .is_err());
+-    let reconstructed = binding(&f, request);
++    {
++        let gate = f.service.store.dispatch_guard().unwrap();
++        assert!(context::verify_retained(&f.service, request, None, &gate).is_err());
++    }
+     assert!(f
+         .service
+         .with_provider_submission(&f.session, &reconstructed, || {
+@@ -813,8 +825,7 @@
+     let f = fixture();
+     promote(&f);
+     super::memory_controls::apply(&f, LearningMemoryOperation::Enable);
+-    let reopened =
+-        CoordinatorService::new(Store::open(f.dir.path().join("state.db"), &[81; 32]).unwrap());
++    let reopened = CoordinatorService::new(Store::open(&f.database_path, &[81; 32]).unwrap());
+     let session = reopened.begin_execution_lifecycle().unwrap();
+     assert!(reopened
+         .prepare_active_learning_context(&session, f.project, &f.blobs)
+@@ -852,8 +863,7 @@
+     let f = fixture();
+     promote(&f);
+     super::memory_controls::apply(&f, LearningMemoryOperation::Disable);
+-    let reopened =
+-        CoordinatorService::new(Store::open(f.dir.path().join("state.db"), &[81; 32]).unwrap());
++    let reopened = CoordinatorService::new(Store::open(&f.database_path, &[81; 32]).unwrap());
+     let original_session = reopened.begin_execution_lifecycle().unwrap();
+     let mut owner = reopened
+         .prepare_learning_context_inspection(&original_session, f.project)
