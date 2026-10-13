@@ -1,0 +1,296 @@
+--- a/apps/desktop/src-tauri/src/native_activity_simulation_command.rs
++++ b/apps/desktop/src-tauri/src/native_activity_simulation_command.rs
+@@ -9,7 +9,7 @@
+ use serde::Serialize;
+ use std::sync::{
+     atomic::{AtomicBool, Ordering},
+-    mpsc, Weak,
++    mpsc, MutexGuard, Weak,
+ };
+ use std::time::{Duration, Instant};
+ const ACTIVE: usize = 4;
+@@ -46,6 +46,10 @@
+     reply: Mutex<Reply>,
+     #[cfg(test)]
+     cleanup: Mutex<Option<tests::TlsCleanup>>,
++    #[cfg(test)]
++    boundary: Mutex<Option<tests::BoundaryPause>>,
++    #[cfg(test)]
++    contentions: std::sync::atomic::AtomicUsize,
+ }
+ pub(crate) fn submit(
+     activity: &Arc<NativeActivity>,
+@@ -123,6 +127,10 @@
+         }),
+         #[cfg(test)]
+         cleanup: Mutex::new(None),
++        #[cfg(test)]
++        boundary: Mutex::new(None),
++        #[cfg(test)]
++        contentions: std::sync::atomic::AtomicUsize::new(0),
+     });
+     // Every map was checked before publication; partial originals cannot be replaced.
+     controls.insert(original, Arc::clone(&task.stopped));
+@@ -242,6 +250,16 @@
+     inner.simulation_tasks.remove(&original);
+     controls.remove(&original);
+     Ok(())
++}
++enum BoundaryError {
++    Contended,
++    Invalid(String),
++}
++fn boundary_lock<T>(value: &Mutex<T>) -> std::result::Result<MutexGuard<'_, T>, BoundaryError> {
++    value.try_lock().map_err(|error| match error {
++        std::sync::TryLockError::WouldBlock => BoundaryError::Contended,
++        std::sync::TryLockError::Poisoned(_) => BoundaryError::Invalid(UNAVAILABLE.into()),
++    })
+ }
+ impl Task {
+     fn exact(&self, inner: &Inner) -> Result<()> {
+@@ -342,31 +360,70 @@
+                 .advance_simulation_command(session, original, &self.stopped)
+                 .map_err(|e| e.to_string())?;
+         }
+-        let current = runtime.lock().map_err(|_| UNAVAILABLE)?;
+-        self.current(&current)?;
++        #[cfg(test)]
++        if let Some(boundary) = self.boundary.lock().map_err(|_| UNAVAILABLE)?.take() {
++            boundary.wait()?;
++        }
++        self.commit_prepared(&runtime, original, deadline)
++    }
++    // Wait only on typed native mutex contention, on this already-retained
++    // worker and preparation. Every failed acquisition drops runtime/Store and
++    // partial native guards before the wait; neither prepare nor commit retries.
++    fn commit_prepared(
++        &self,
++        runtime: &Mutex<DesktopRuntime>,
++        original: &mut NativeSimulationCommand,
++        deadline: Instant,
++    ) -> Result<AppSnapshot> {
++        loop {
++            if Instant::now() >= deadline {
++                return Err(UNAVAILABLE.into());
++            }
++            match self.try_commit_prepared(runtime, original) {
++                Ok(snapshot) => return Ok(snapshot),
++                Err(BoundaryError::Invalid(error)) => return Err(error),
++                Err(BoundaryError::Contended) => {
++                    #[cfg(test)]
++                    self.contentions.fetch_add(1, Ordering::Release);
++                    std::thread::sleep(Duration::from_millis(1));
++                }
++            }
++        }
++    }
++    fn try_commit_prepared(
++        &self,
++        runtime: &Mutex<DesktopRuntime>,
++        original: &mut NativeSimulationCommand,
++    ) -> std::result::Result<AppSnapshot, BoundaryError> {
++        let current = boundary_lock(runtime)?;
++        self.current(&current).map_err(BoundaryError::Invalid)?;
+         // original → runtime → Store → nonblocking native ledger. No status
+         // or admission path takes the original preparation lock. The real
+         // transaction observes the same Stop control directly before apply.
+-        let dispatch = service
+-            .simulation_command_dispatch(session, original, &self.stopped)
+-            .map_err(|e| e.to_string())?;
+-        let activity = self.owner.upgrade().ok_or(UNAVAILABLE)?;
+-        let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+-        self.exact(&inner)?;
+-        let controls = activity
+-            .simulation_controls
+-            .try_lock()
+-            .map_err(|_| UNAVAILABLE)?;
++        let dispatch = self
++            .resources
++            .service()
++            .simulation_command_dispatch(self.resources.session(), original, &self.stopped)
++            .map_err(|e| BoundaryError::Invalid(e.to_string()))?;
++        let activity = self
++            .owner
++            .upgrade()
++            .ok_or_else(|| BoundaryError::Invalid(UNAVAILABLE.into()))?;
++        let inner = boundary_lock(&activity.inner)?;
++        self.exact(&inner).map_err(BoundaryError::Invalid)?;
++        let controls = boundary_lock(&activity.simulation_controls)?;
+         if inner.capture.is_some()
+             || !controls
+                 .get(&self.original)
+                 .is_some_and(|held| Arc::ptr_eq(held, &self.stopped))
+         {
+-            return Err(UNAVAILABLE.into());
++            return Err(BoundaryError::Invalid(UNAVAILABLE.into()));
+         }
+         drop(controls);
+         self.effect_entered.store(true, Ordering::Release);
+-        dispatch.commit().map_err(|e| e.to_string())
++        dispatch
++            .commit()
++            .map_err(|e| BoundaryError::Invalid(e.to_string()))
+     }
+     fn view(&self) -> Result<View> {
+         let mut reply = self.reply.try_lock().map_err(|_| UNAVAILABLE)?;
+--- a/apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs
+@@ -247,3 +247,144 @@
+         &admit(&f.activity, &f.runtime, request).unwrap()
+     ));
+ }
++
++pub(super) struct BoundaryPause {
++    entered: mpsc::Sender<()>,
++    released: mpsc::Receiver<()>,
++}
++impl BoundaryPause {
++    pub(super) fn wait(self) -> Result<()> {
++        self.entered.send(()).map_err(|_| UNAVAILABLE)?;
++        self.released.recv().map_err(|_| UNAVAILABLE.into())
++    }
++}
++fn at_boundary(task: &Arc<Task>) -> mpsc::Sender<()> {
++    let (entered, ready) = mpsc::channel();
++    let (release, released) = mpsc::channel();
++    *task.boundary.lock().unwrap() = Some(BoundaryPause { entered, released });
++    task.spawn().unwrap();
++    ready.recv_timeout(Duration::from_secs(10)).unwrap();
++    release
++}
++fn observed_contention(task: &Task, deadline: Instant) {
++    while task.contentions.load(Ordering::Acquire) == 0 {
++        assert!(
++            Instant::now() < deadline,
++            "original source contention was not observed"
++        );
++        std::thread::yield_now();
++    }
++    assert!(!task.effect_entered.load(Ordering::Acquire));
++    assert!(!task.returned.load(Ordering::Acquire));
++}
++#[test]
++fn same_original_status_contention_waits_before_one_fixed_transition() {
++    for control_map in [false, true] {
++        let f = Fixture::new();
++        let before = f.commands();
++        let task = admit(&f.activity, &f.runtime, f.request()).unwrap();
++        let release = at_boundary(&task);
++        let ledger = (!control_map).then(|| f.activity.inner.lock().unwrap());
++        let controls = control_map.then(|| f.activity.simulation_controls.lock().unwrap());
++        let deadline = Instant::now() + Duration::from_secs(10);
++        release.send(()).unwrap();
++        observed_contention(&task, deadline);
++        // The original worker drops partial runtime/Store/native guards while
++        // the status-owned map remains busy. It never reparses or respawns.
++        loop {
++            if f.runtime.try_lock().is_ok() {
++                break;
++            }
++            assert!(
++                Instant::now() < deadline,
++                "original runtime stayed held during contention"
++            );
++            std::thread::yield_now();
++        }
++        assert_eq!(f.commands(), before);
++        if let Ok(view) = task.view() {
++            assert!(!view.joined && !view.returned && view.snapshot.is_none());
++        }
++        drop(controls);
++        drop(ledger);
++        let view = joined(&task);
++        assert!(view.error.is_none(), "{:?}", view.error);
++        assert_eq!(view.snapshot.unwrap().revision, 2);
++        assert_eq!(f.commands(), before + 1);
++        task.spawn().unwrap();
++        assert_eq!(f.commands(), before + 1);
++    }
++}
++#[test]
++fn independent_stop_during_known_boundary_contention_never_enters_transition() {
++    let f = Fixture::new();
++    let before = f.commands();
++    let task = admit(&f.activity, &f.runtime, f.request()).unwrap();
++    let release = at_boundary(&task);
++    let ledger = f.activity.inner.lock().unwrap();
++    let deadline = Instant::now() + Duration::from_secs(10);
++    release.send(()).unwrap();
++    observed_contention(&task, deadline);
++    stop(&f.activity, task.original).unwrap();
++    let view = joined(&task);
++    assert!(view.stopped && view.error.is_some() && view.snapshot.is_none());
++    assert!(!view.recovery_required);
++    assert!(!task.effect_entered.load(Ordering::Acquire));
++    assert_eq!(f.commands(), before);
++    drop(ledger);
++}
++#[test]
++fn poisoned_or_replaced_control_is_invalid_not_retryable_contention() {
++    for poison in [false, true] {
++        let f = Fixture::new();
++        let before = f.commands();
++        let task = admit(&f.activity, &f.runtime, f.request()).unwrap();
++        let release = at_boundary(&task);
++        if poison {
++            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++                let _held = f.activity.simulation_controls.lock().unwrap();
++                panic!("fixed negative control poison fixture");
++            }));
++        } else {
++            f.activity
++                .simulation_controls
++                .lock()
++                .unwrap()
++                .insert(task.original, Arc::new(AtomicBool::new(false)));
++        }
++        release.send(()).unwrap();
++        let view = joined(&task);
++        assert!(view.error.is_some() && view.snapshot.is_none());
++        assert!(!task.effect_entered.load(Ordering::Acquire));
++        assert_eq!(task.contentions.load(Ordering::Acquire), 0);
++        assert_eq!(f.commands(), before);
++    }
++}
++#[test]
++fn stopped_historical_original_survives_status_contention_without_new_write() {
++    let f = Fixture::new();
++    let request = f.request();
++    let task = admit(&f.activity, &f.runtime, request.clone()).unwrap();
++    task.spawn().unwrap();
++    let completed = joined(&task);
++    assert_eq!(completed.snapshot.as_ref().unwrap().revision, 2);
++    acknowledge(
++        &f.activity,
++        request.command_id,
++        completed.publication.unwrap(),
++    )
++    .unwrap();
++    let before = f.commands();
++    let historical = admit(&f.activity, &f.runtime, request).unwrap();
++    stop(&f.activity, historical.original).unwrap();
++    let release = at_boundary(&historical);
++    let ledger = f.activity.inner.lock().unwrap();
++    let deadline = Instant::now() + Duration::from_secs(10);
++    release.send(()).unwrap();
++    observed_contention(&historical, deadline);
++    drop(ledger);
++    let result = joined(&historical);
++    assert!(result.stopped && result.error.is_none());
++    assert_eq!(result.snapshot.unwrap().revision, 2);
++    assert_eq!(f.commands(), before);
++}
+--- a/crates/orchestrator/src/simulation_commands.rs
++++ b/crates/orchestrator/src/simulation_commands.rs
+@@ -291,6 +291,11 @@
+         owner: &'a mut NativeSimulationCommand,
+         stopped: &'a AtomicBool,
+     ) -> Result<NativeSimulationDispatch<'a>> {
++        // A known original read remains recoverable after Stop. Fresh work
++        // refuses before waiting on Store; this check creates no new attempt.
++        if matches!(&owner.source, Source::Current { .. }) {
++            owner.live(stopped)?;
++        }
+         let gate = self.store.dispatch_guard().map_err(persistence)?;
+         owner.core.check(self, session)?;
+         if owner.attempted {

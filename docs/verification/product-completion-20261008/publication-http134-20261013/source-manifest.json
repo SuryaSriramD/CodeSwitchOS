@@ -1,0 +1,17 @@
+{
+  "sourceRevision": "cfbb0bdcb620c56dbf5819e82ed45a13e32fe126",
+  "patchSha256": "af6502cdec5c6552ff51671a3465447e9be3bb76c1967dc60880666fbcacbbca",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/external_connections_publication_http_tests.rs",
+      "before": "6986824f4ca4479facecc9f6d3b01e78ab622a8ed6231a50aaa503f7ba07ef68",
+      "after": "acdf44c4d66555e02298745935fc35eef2e42ff12139825b98c3188eae866e5e"
+    }
+  ],
+  "validation": {
+    "sourceReview": "git_completion clear",
+    "rustfmt": "passed",
+    "native": "not run",
+    "applyCheck": "passed"
+  }
+}

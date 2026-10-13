@@ -1,0 +1,16 @@
+{
+  "firstSandboxProbe": {
+    "result": "bind PermissionError EPERM; no socket bound"
+  },
+  "firstEscalatedProbe": {
+    "result": "accept BlockingIOError EWOULDBLOCK; process ended, local sockets closed"
+  },
+  "boundedEscalatedProbe": {
+    "result": "passed",
+    "deadlineSeconds": 1,
+    "acceptedOsNonblockingBefore": true,
+    "acceptedOsNonblockingAfterExplicitBlocking": false,
+    "scope": "one local loopback pair, no external endpoint or application calls"
+  },
+  "nativeRust": "not run"
+}

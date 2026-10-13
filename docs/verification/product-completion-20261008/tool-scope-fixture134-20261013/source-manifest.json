@@ -1,0 +1,17 @@
+{
+  "sourceRevision": "cfbb0bdcb620c56dbf5819e82ed45a13e32fe126",
+  "patchSha256": "1d41a04dbd9c66293a1b45a6a9e280bd7b3cbff95092569d030b61b2e355dc99",
+  "files": [
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "before": "e0d14c20c9c8cc71da510d78fed21fb614e3afbfdb2e2161d73541bee8f4a509",
+      "after": "34e1a9f156d8189bc02bbcecf2fc31737f4c464886233cb0d5c9aba631dac8c3"
+    }
+  ],
+  "validation": {
+    "sourceReview": "git_completion clear",
+    "rustfmt": "passed",
+    "applyCheck": "passed",
+    "native": "not run"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "sourceBase": "simulation-owner132-root89-20261013 combined patch",
+  "sourcePatchSha256": "54e7a2172af86778d483e589d95d8222e4756aef64f294ad74e3efcae06132a1",
+  "patchSha256": "3343460e04c34c1e3eb0e0f5f99beaec0ffddebc2d061f40c1fe0cb94f948b8a",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_simulation_command.rs",
+      "before": "3688893acf42b09e5c900d5083cabb0900035588f1c6c0a6dcefba7d5d5fa00a",
+      "after": "2a227af09cb16d288898f23b30bcd0e0eaf2f26767ff6baa09c505baf46648c0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs",
+      "before": "c614908e43ce3c521794fd4577736f6f540f66c488d8e574138ffd8827b6ca73",
+      "after": "04e7913487fc05cb2b9abe5b2cf0b59e8eb6973df76c7b9a6e693303596c532a"
+    },
+    {
+      "path": "crates/orchestrator/src/simulation_commands.rs",
+      "before": "9c4abe5315d329f645a7f3f4c078de311d9c481f3d54f649884b3b6f8390daf4",
+      "after": "7b1fa89393acd8576bf649017cb7f3e4fc048004e614fc3bf1e0589bd98bb974"
+    }
+  ],
+  "validation": {
+    "sourceReview": "git_completion clear",
+    "rustfmt": "passed",
+    "applyCheck": "passed",
+    "native": "not run"
+  }
+}
