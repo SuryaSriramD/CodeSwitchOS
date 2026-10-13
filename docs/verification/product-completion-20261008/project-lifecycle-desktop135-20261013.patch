@@ -1,0 +1,447 @@
+--- a/apps/desktop/src-tauri/src/chat_export_activity.rs
++++ b/apps/desktop/src-tauri/src/chat_export_activity.rs
+@@ -65,6 +65,8 @@
+     broker: ChatExportBroker,
+     request: Request,
+     state: Mutex<OriginalState>,
++    lifecycle:
++        Mutex<Option<codeswitch_orchestrator::project_lifecycle::ProjectLifecycleInspection>>,
+ }
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub(crate) struct OriginalView {
+@@ -91,6 +93,7 @@
+             },
+             broker,
+             request,
++            lifecycle: Mutex::new(None),
+             state: Mutex::new(OriginalState {
+                 attempted: false,
+                 work: None,
+@@ -193,8 +196,68 @@
+         drop(registry);
+         Ok((state, operation))
+     }
++    fn inspect_lifecycle(&self, task: &Weak<Task>, deadline: std::time::Instant) -> Result<()> {
++        before(task)?;
++        let original = task
++            .upgrade()
++            .ok_or("The original export task is unavailable.")?;
++        let stop = original.inspection_stop();
++        let mut owner = self
++            .lifecycle
++            .lock()
++            .map_err(|_| "Original lifecycle inspection is unavailable.")?;
++        if owner.is_some() {
++            return Err("Original lifecycle inspection was already entered.".into());
++        }
++        *owner = Some(
++            self.c
++                .service
++                .prepare_project_lifecycle_inspection(&self.c.session, self.request.project(), stop)
++                .map_err(failure)?,
++        );
++        while !owner
++            .as_ref()
++            .ok_or("Original lifecycle inspection is unavailable.")?
++            .progress()
++            .complete
++        {
++            before(task)?;
++            if std::time::Instant::now() >= deadline {
++                return Err("Export source inspection exceeded its deadline.".into());
++            }
++            self.c
++                .service
++                .advance_project_lifecycle_inspection(
++                    &self.c.session,
++                    owner
++                        .as_mut()
++                        .ok_or("Original lifecycle inspection is unavailable.")?,
++                )
++                .map_err(failure)?;
++            before(task)?;
++        }
++        before(task)?;
++        if std::time::Instant::now() >= deadline {
++            return Err("Export source inspection exceeded its deadline.".into());
++        }
++        self.c
++            .service
++            .finish_project_lifecycle_inspection(
++                &self.c.session,
++                owner
++                    .as_mut()
++                    .ok_or("Original lifecycle inspection is unavailable.")?,
++            )
++            .map_err(failure)?;
++        if std::time::Instant::now() >= deadline {
++            return Err("Export source inspection exceeded its deadline.".into());
++        }
++        before(task)
++    }
+     pub(crate) fn execute(&self, task: &Weak<Task>, app: Option<tauri::AppHandle>) -> Result<()> {
+         before(task)?;
++        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
++        self.inspect_lifecycle(task, deadline)?;
+         // Cold metadata proof runs in this retained original before taking the
+         // output slot or registry. Stop can interrupt between bounded pages.
+         let mut inspection = match &self.request {
+@@ -210,7 +273,6 @@
+                 .map_err(failure)?,
+             _ => None,
+         };
+-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
+         while let Some(owner) = inspection.as_mut().filter(|v| !v.complete()) {
+             before(task)?;
+             if std::time::Instant::now() >= deadline {
+--- a/apps/desktop/src-tauri/src/native_activity_chat_export.rs
++++ b/apps/desktop/src-tauri/src/native_activity_chat_export.rs
+@@ -401,6 +401,10 @@
+         )?;
+         Ok(())
+     }
++    /// Negative-only signal of this retained original; never a read/effect grant.
++    pub(crate) fn inspection_stop(&self) -> Arc<AtomicBool> {
++        Arc::clone(&self.stop)
++    }
+     pub(crate) fn before_effect(&self) -> Result<()> {
+         if self.stop.load(Ordering::Acquire) {
+             return Err("The original export was stopped; output remains retained.".into());
+--- a/apps/desktop/src-tauri/src/native_activity_chat_export_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_chat_export_tests.rs
+@@ -104,6 +104,17 @@
+ #[test]
+ fn lost_reply_keeps_actual_worker_work_and_same_original_receipt() {
+     let f = ExportFixture::new();
++    let probe = || {
++        f.native
++            .service
++            .prepare_project_lifecycle_inspection(
++                &f.native.session,
++                f.request.project_id,
++                Arc::new(AtomicBool::new(false)),
++            )
++            .unwrap()
++    };
++    assert!(!probe().progress().complete);
+     let admission = f.admission();
+     let task = Arc::clone(&admission.task);
+     let count = Arc::new(AtomicUsize::new(0));
+@@ -141,6 +152,7 @@
+     let saved = duplicate.inspect_original().unwrap();
+     assert_eq!(saved.operation_id, f.request.request_id);
+     assert!(matches!(saved.state, ArchiveExportPhase::Ready { .. }));
++    assert!(probe().progress().complete);
+     assert_eq!(count.load(Ordering::SeqCst), 1);
+     assert!(collection.revalidate_chat_exports(&before).is_err());
+     let after = collection.observe_chat_exports().unwrap();
+--- a/apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare.rs
++++ b/apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare.rs
+@@ -39,6 +39,7 @@
+     pub error: Option<String>,
+ }
+ struct Sources {
++    lifecycle: Option<codeswitch_orchestrator::project_lifecycle::ProjectLifecycleInspection>,
+     memory: Option<LearningMemoryInspection>,
+     context: Option<LearningContextInspection>,
+ }
+@@ -173,6 +174,7 @@
+         stopped: Arc::new(AtomicBool::new(false)),
+         deadline: Instant::now() + DEADLINE,
+         sources: Mutex::new(Sources {
++            lifecycle: None,
+             memory: None,
+             context: None,
+         }),
+@@ -446,14 +448,61 @@
+         // Panic payloads may run arbitrary cleanup; no task/source lock spans it.
+         drop(result);
+     }
++    fn inspect_lifecycle(&self) -> Result<()> {
++        self.check()?;
++        #[cfg(test)]
++        self.before_original.store(true, Ordering::Release);
++        let mut sources = self.sources.lock().map_err(|_| UNAVAILABLE)?;
++        if sources.lifecycle.is_some() {
++            return Err(UNAVAILABLE.into());
++        }
++        sources.lifecycle = Some(
++            self.resources
++                .service()
++                .prepare_project_lifecycle_inspection(
++                    self.resources.session(),
++                    self.request.candidate.project_id,
++                    Arc::clone(&self.stopped),
++                )
++                .map_err(|e| e.to_string())?,
++        );
++        while !sources
++            .lifecycle
++            .as_ref()
++            .ok_or(UNAVAILABLE)?
++            .progress()
++            .complete
++        {
++            self.check()?;
++            self.resources
++                .service()
++                .advance_project_lifecycle_inspection(
++                    self.resources.session(),
++                    sources.lifecycle.as_mut().ok_or(UNAVAILABLE)?,
++                )
++                .map_err(|e| e.to_string())?;
++            self.check()?;
++        }
++        self.check()?;
++        self.resources
++            .service()
++            .finish_project_lifecycle_inspection(
++                self.resources.session(),
++                sources.lifecycle.as_mut().ok_or(UNAVAILABLE)?,
++            )
++            .map_err(|e| e.to_string())?;
++        self.check()
++    }
+     fn perform(&self) -> Result<LearningEvaluationPreparationOutcome> {
++        // Read-only lifecycle proof precedes even scoped historical content.
++        // The task already retains this exact request/resources/Stop and both
++        // actual handles. No runtime/activity/reply guard spans a source page.
++        self.inspect_lifecycle()?;
+         // Original history precedes any fresh current inspection. It never
+         // recreates a task, writer, copy, grant, or inference attempt.
+         {
+             let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
+             let _current = self.worker_current(&runtime, false)?;
+-            #[cfg(test)]
+-            self.before_original.store(true, Ordering::Release);
+             if let Some(original) = self
+                 .resources
+                 .service()
+--- a/apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare_tests.rs
+@@ -208,6 +208,37 @@
+     }
+ }
+ #[test]
++fn original_worker_inspects_cold_lifecycle_before_scoped_history_without_writing() {
++    let f = Fixture::new();
++    let probe = || {
++        f.sources
++            .service
++            .prepare_project_lifecycle_inspection(
++                &f.sources.session,
++                f.request.candidate.project_id,
++                Arc::new(AtomicBool::new(false)),
++            )
++            .unwrap()
++    };
++    assert!(!probe().progress().complete);
++    let before = f.count();
++    let task = f.task();
++    task.start().unwrap();
++    let view = completed(&task);
++    // This fixture has no proposal. Its genuine lifecycle proof must still
++    // precede the scoped historical lookup and later missing-source refusal.
++    assert!(view.result.is_none() && view.error.is_some());
++    assert!(task.before_original.load(Ordering::Acquire));
++    assert!(task.sources.lock().unwrap().lifecycle.is_some());
++    assert!(probe().progress().complete);
++    assert_eq!(f.count(), before);
++    let duplicate = f.task();
++    assert!(Arc::ptr_eq(&duplicate, &task));
++    duplicate.start().unwrap();
++    assert_eq!(task.native_join.load(Ordering::Acquire), 1);
++    assert_eq!(f.count(), before);
++}
++#[test]
+ fn stopped_original_retains_one_worker_and_cannot_be_replaced_or_write() {
+     let f = Fixture::new();
+     let task = f.task();
+@@ -219,6 +250,8 @@
+         view.stopped && view.recovery_required && view.result.is_none() && view.error.is_some()
+     );
+     assert!(same_request(&view.request, &f.request));
++    assert!(task.sources.lock().unwrap().lifecycle.is_none());
++    assert!(!task.before_original.load(Ordering::Acquire));
+     let duplicate = admit(&f.activity, &f.runtime, f.request.clone()).unwrap();
+     assert!(Arc::ptr_eq(&duplicate, &task));
+     duplicate.start().unwrap();
+--- a/apps/desktop/src-tauri/src/native_activity_learning_memory.rs
++++ b/apps/desktop/src-tauri/src/native_activity_learning_memory.rs
+@@ -58,6 +58,8 @@
+     stopped: Arc<AtomicBool>,
+     resources: Mutex<Option<Arc<Resources>>>,
+     slot: Mutex<Slot>,
++    lifecycle:
++        Mutex<Option<codeswitch_orchestrator::project_lifecycle::ProjectLifecycleInspection>>,
+     #[cfg(test)]
+     cleanup: Mutex<Option<tests::TlsCleanup>>,
+ }
+@@ -106,6 +108,7 @@
+         generation,
+         stopped: Arc::new(AtomicBool::new(false)),
+         resources: Mutex::new(Some(Arc::clone(&resources))),
++        lifecycle: Mutex::new(None),
+         slot: Mutex::new(Slot {
+             started: false,
+             handle: None,
+@@ -363,6 +366,57 @@
+         }
+         Ok(())
+     }
++    fn inspection_current(&self, resources: &Arc<Resources>) -> Result<()> {
++        let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
++        let current = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
++        let retained = self.resources.try_lock().map_err(|_| UNAVAILABLE)?;
++        if !retained.as_ref().is_some_and(|r| Arc::ptr_eq(r, resources)) {
++            return Err(UNAVAILABLE.into());
++        }
++        self.current(&current, resources)
++    }
++    fn inspect_lifecycle(&self, resources: &Arc<Resources>, end: std::time::Instant) -> Result<()> {
++        let mut owner = self.lifecycle.lock().map_err(|_| UNAVAILABLE)?;
++        if owner.is_some() {
++            return Err(UNAVAILABLE.into());
++        }
++        self.live(end)?;
++        self.inspection_current(resources)?;
++        *owner = Some(
++            resources
++                .service()
++                .prepare_project_lifecycle_inspection(
++                    resources.session(),
++                    self.request.operation.project(),
++                    Arc::clone(&self.stopped),
++                )
++                .map_err(|e| e.to_string())?,
++        );
++        while !owner.as_ref().ok_or(UNAVAILABLE)?.progress().complete {
++            self.live(end)?;
++            self.inspection_current(resources)?;
++            resources
++                .service()
++                .advance_project_lifecycle_inspection(
++                    resources.session(),
++                    owner.as_mut().ok_or(UNAVAILABLE)?,
++                )
++                .map_err(|e| e.to_string())?;
++            self.live(end)?;
++            self.inspection_current(resources)?;
++        }
++        self.live(end)?;
++        self.inspection_current(resources)?;
++        resources
++            .service()
++            .finish_project_lifecycle_inspection(
++                resources.session(),
++                owner.as_mut().ok_or(UNAVAILABLE)?,
++            )
++            .map_err(|e| e.to_string())?;
++        self.live(end)?;
++        self.inspection_current(resources)
++    }
+     fn perform(&self) -> Result<()> {
+         let end = std::time::Instant::now() + std::time::Duration::from_secs(120);
+         self.live(end)?;
+@@ -370,6 +424,7 @@
+         let service = resources.service();
+         let session = resources.session();
+         let operation = &self.request.operation;
++        self.inspect_lifecycle(&resources, end)?;
+         // Each full-cut page has its own native Store guard. No runtime,
+         // activity, reply or resource mutex spans scans or blob reconstruction.
+         let recovered = match operation {
+--- a/apps/desktop/src-tauri/src/native_activity_learning_memory_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_learning_memory_tests.rs
+@@ -40,6 +40,33 @@
+             expected_project_id: created.project.unwrap().id.parse().unwrap(),
+             expected_project_revision: created.revision,
+         };
++        // Fixture evidence is itself lifecycle-scoped. Complete real setup
++        // inspection before importing it; the task below starts cold again.
++        let mut setup = sources
++            .service
++            .prepare_project_lifecycle_inspection(
++                &sources.session,
++                scope.expected_project_id,
++                Arc::new(AtomicBool::new(false)),
++            )
++            .unwrap();
++        for _ in 0..2000 {
++            if setup.progress().complete {
++                break;
++            }
++            sources
++                .service
++                .advance_project_lifecycle_inspection(&sources.session, &mut setup)
++                .unwrap();
++        }
++        assert!(
++            setup.progress().complete,
++            "setup lifecycle proof did not complete"
++        );
++        sources
++            .service
++            .finish_project_lifecycle_inspection(&sources.session, &mut setup)
++            .unwrap();
+         let history = sources
+             .service
+             .preview_project_history(
+@@ -127,6 +154,30 @@
+             )
+             .unwrap();
+         let runtime = sources.runtime();
++        // A genuine separately opened Store publishes an unrelated owned
++        // metadata original. The first Store must inspect its changed source;
++        // no cache-clear hook or inherited proof is supplied to the task.
++        let database = runtime
++            .lock()
++            .unwrap()
++            .application_directory
++            .join("state.db");
++        let peer = codeswitch_storage::Store::open(&database, &[71; 32]).unwrap();
++        peer.commit_with_inventory(
++            "fixture.memory.lifecycle.cold",
++            0,
++            "fixture-memory-lifecycle-cold",
++            &serde_json::json!({"schemaVersion": 1}),
++            &[],
++            &[],
++            &[],
++            &codeswitch_storage::CommitInventory::project(
++                &scope.expected_project_id.to_string(),
++                0,
++            ),
++        )
++        .unwrap();
++        drop(peer);
+         Self {
+             sources,
+             _root: root,
+@@ -186,6 +237,17 @@
+ #[test]
+ fn original_thread_join_and_consumed_publication_bound_recovery_without_reapplying_control() {
+     let f = Fixture::new();
++    let probe = || {
++        f.sources
++            .service
++            .prepare_project_lifecycle_inspection(
++                &f.sources.session,
++                f.scope.expected_project_id,
++                Arc::new(AtomicBool::new(false)),
++            )
++            .unwrap()
++    };
++    assert!(!probe().progress().complete);
+     let request = f.request();
+     let task = admit(&f.activity, &f.runtime, request.clone()).unwrap();
+     let (release, wait) = std::sync::mpsc::channel();
+@@ -216,6 +278,8 @@
+     release.send(()).unwrap();
+     let view = completed(&task);
+     assert!(view.error.is_none(), "{:?}", view.error);
++    assert!(task.lifecycle.lock().unwrap().is_some());
++    assert!(probe().progress().complete);
+     assert!(
+         matches!(view.result, Some(LearningMemoryMetadataResult::View(ref value)) if value.record.as_ref().is_some_and(|r| r.revision == 1))
+     );

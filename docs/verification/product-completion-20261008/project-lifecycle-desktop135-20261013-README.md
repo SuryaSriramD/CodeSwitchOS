@@ -1,0 +1,11 @@
+# Retained desktop lifecycle preparation
+
+Base: `659276952d596a5191c4f250e305ff7412a567ee`. This patch changes only the retained evaluation, memory and chat export workers and their existing fixtures. It depends on the reviewed lower and upper lifecycle inspection modules; use the parent compile correction importing `crate::service::CoordinatorService` in the upper owner. The central protected lifecycle reader switch is a separate artifact.
+
+Each actual worker retains its exact lifecycle owner, negative control, Core and resources before scanning. A loop advances at most one lower page and checks the original overall deadline and sources on both sides. Runtime, activity, result and export-registry guards do not span pages. Evaluation inspects before scoped historical lookup, memory before original recovery/content preparation, and export before source preparation/output registry. Same-retained-task recovery still precedes a new worker; a new cold metadata task honors Stop rather than reading content without lifecycle proof. No project existence, provider, inference, retirement or deletion authority is added.
+
+Fixtures verify cold lifecycle preparation by the actual original worker, stopped-before-inspection zero writes, and retained duplicate behavior. The memory evidence setup itself performs real lifecycle inspection, then a separate real Store publishes one owned metadata original to invalidate the first Store cache before the worker. Existing TLS, Stop and original-result assertions/deadlines are unchanged.
+
+Validation: Rustfmt and standard patch/whitespace checks only. Storage and Connections independently reviewed production/tests. Cargo/native tests have not run here; the parent owns central qualification. Suggested native filters are `native_activity::learning_evaluation_prepare::tests::`, `native_activity::learning_memory::tests::`, and `native_activity::chat_export::tests::` (verify module selectors in the integrated harness).
+
+Remaining joins: early ordinary Send/PreparedIntent custody, cold selected-project startup and later project-selection refresh are separate work. Do not treat this patch alone as safe activation of every cold lifecycle consumer.

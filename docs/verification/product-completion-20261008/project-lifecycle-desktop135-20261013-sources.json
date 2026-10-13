@@ -1,0 +1,46 @@
+{
+  "base_commit": "659276952d596a5191c4f250e305ff7412a567ee",
+  "patch_sha256": "48d45585118dffe3e9ac47219bb869b741e09cc222d6c30d9f1e31a9194ad5f3",
+  "dependencies": [
+    "lower lifecycle d02cf8bb9e00a72ab1a63286fb037398fa812c1b5af199a2660bc0059b8fb2ab",
+    "upper lifecycle 759d93e03c7dc136c08912d73e6cf52dff116522 + parent compile repair import crate::service::CoordinatorService",
+    "central lifecycle protected reader/held-guard consumer patch (separate Storage artifact)"
+  ],
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/chat_export_activity.rs",
+      "before_sha256": "5e239f6ee47edaa37a05b2d30c7cb9e40a3e00c0344f4a6953667fe7dced44ef",
+      "after_sha256": "738445ba5bb70b7959f09db9960c35dbbf6fab2009a2ee3eb299f54c5deee715"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_chat_export.rs",
+      "before_sha256": "c50fd2e7d3c4af335a0c1c7de5b513101c009118cb76a8e49e7c895a18092f41",
+      "after_sha256": "1ce8b8dbd0dc001e3ff83a3360cb8af3d015fe5b46a910a4e2307add411da28d"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_chat_export_tests.rs",
+      "before_sha256": "03ba3f642df0951d2d38976aea8443750cbfaa9aa9ae8177dc76e4042284fe7b",
+      "after_sha256": "f7cbc4703a3aea8edd86ff1e60f3acda696411619b6daebee0659819c1d19438"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare.rs",
+      "before_sha256": "c8debde4d6f406e350cb5352a1f6c4a9905a467015d7d91a8d42181f69a6ed3c",
+      "after_sha256": "8be8f1a92b857ebca7ca3c48be152fcbcbbdfd008efe27b74306090efb244bc3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare_tests.rs",
+      "before_sha256": "e3fbda774426fcd9e683ab692d1de40b4e64142d8d27cd65cd561c831a177a9f",
+      "after_sha256": "f6d71cb788e5e93be7d4e5a7991300fdef51cd4f89d10e0e445656e17e32f9d6"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_memory.rs",
+      "before_sha256": "6fb17826bb2c52dea064baf4af8581d9295f9c13d074741756e0c49d4f6e8327",
+      "after_sha256": "e7da5079d1252096a83db32df93e0cd2f04feb49523597b420f286c2a3211bd0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_memory_tests.rs",
+      "before_sha256": "ad248f23be5362c461c9498cb40332c5fbedeca0061ae489047be2010748c80b",
+      "after_sha256": "98fd4d1ff76680fe8ddb14f0df08ac109e19e9857dd7cbefa00a8cbd74707084"
+    }
+  ]
+}
