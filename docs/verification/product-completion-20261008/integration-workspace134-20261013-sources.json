@@ -1,0 +1,41 @@
+{
+  "source": "cfbb0bdcb620c56dbf5819e82ed45a13e32fe126",
+  "patchSha256": "8f45b323c21303b48e35820e6a8a50466667651057bd9136cddcae6a18076b54",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/integration_workspace.rs",
+      "baseSha256": "8aa22e6ad9d76cceb393f991c18bee19b30f61eef85fac40d84a79cdd512fd59",
+      "editedSha256": "534e78e7c5d7f503a4e30ddd76ce178b7348a6c4f35cb7391fb12503709abe51"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_workspace_ledger.rs",
+      "baseSha256": "b6f9e5e94459f6df15646c1d98ebe096cb467567e39fe820b1076fd4006b6e8c",
+      "editedSha256": "1c3b2b85a15a407844b5aef6b8864cfc6f75e680e38d60a50fd746db0babc725"
+    },
+    {
+      "path": "crates/orchestrator/src/integration_workspace_tests.rs",
+      "baseSha256": "91c71a0bc9dbe5a21313e418f752767664ae4ced2bcbaf8fbcaac72e119eeeee",
+      "editedSha256": "bf4132c87b4145488b0092363e005ca8b48af00f4ffdce0de06aad319ea05c60"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "baseSha256": "5f705ffa3727ab77c72e00407379d73c0af80ef4d9c1abb280b40c1840696fe4",
+      "editedSha256": "020fc02418f31bec0f024237e4bd4e6f7ee805942c4eea4ddfcdd0ba180d8641"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_integration_workspace.rs",
+      "baseSha256": null,
+      "editedSha256": "f524bacaefe9ecbad8bef079a227fb6ab91354ba508b1fada5be71c4f3eaa397"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_integration_workspace_tests.rs",
+      "baseSha256": null,
+      "editedSha256": "30b5ae5e6582de3f6ec332097ca709699ce3fdf219906aeab34a71610cda3533"
+    }
+  ],
+  "validation": {
+    "rustfmt": "passed",
+    "nativeTests": "not run; central Cargo only",
+    "applyCheck": "passed"
+  }
+}
