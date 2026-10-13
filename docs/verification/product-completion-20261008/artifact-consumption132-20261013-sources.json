@@ -1,0 +1,36 @@
+{
+  "base_commit": "36d4479dc4e784d945a5f1ab88cc376e46a08703",
+  "patch_sha256": "7a795dbb254c7dd9894771befba21059043a2a8b64a396e1ef6999ea15a2cb91",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/artifact_consumption.rs",
+      "base_sha256": "24897d0858adc390ca09d9746a4d3f607a2f48858172e591a9a0d9ade56ad240",
+      "edited_sha256": "6205dec327faec0cf278e1b028470b4b7b9ae97e014d7e432fd23b782e0d3842",
+      "new": false
+    },
+    {
+      "path": "crates/orchestrator/src/artifact_consumption_tests.rs",
+      "base_sha256": "548b6416ba0727f4c45d89bb1fed7ac74a9acc98c7fa9054c4256d3bc0915698",
+      "edited_sha256": "55856b0c7258faac3a66e8ff1a9603b1d55467809b2e6e81c6aa815d2bba2919",
+      "new": false
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "base_sha256": "3dabd046b47df00159eef85f10506cf64d26d24cf191fab9d3c358f18733998f",
+      "edited_sha256": "ab346c808a5a7e3ec17f69bb5e3213c11f6b6aab3ff36f691e67d41a5adb28ed",
+      "new": false
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_artifact_consumption.rs",
+      "base_sha256": null,
+      "edited_sha256": "46e31683d6180f8b7622bfad39e9ec5165243d83e5c933639c7b19be0dbb8651",
+      "new": true
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_artifact_consumption_tests.rs",
+      "base_sha256": null,
+      "edited_sha256": "3ef2e6a9143710f3f0cc3facd9cbdbe447f0ab9937e681600c8a958e4bee4df8",
+      "new": true
+    }
+  ]
+}
