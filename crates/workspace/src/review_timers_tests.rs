@@ -88,3 +88,50 @@ fn bounded_original_timer_count_refuses_without_untracked_fallback() {
     drop(scope);
     joined(&owner);
 }
+
+#[test]
+fn fixed_outer_drain_joins_only_closed_and_owner_dropped_original_timers() {
+    let owner = NativeReviewTimers::new();
+    let scope = owner.enter().unwrap();
+    let stop = VolumeCancellation::default();
+    let timer =
+        ReviewDeadline::new(Instant::now() + Duration::from_secs(30), stop.clone(), None).unwrap();
+    assert!(!owner.join_after_original().unwrap());
+    drop(scope);
+    assert!(!owner.join_after_original().unwrap());
+    drop(timer);
+    assert!(owner.join_after_original().unwrap());
+    let state = owner.0.lock().unwrap();
+    assert_eq!(state.timers.len(), 1);
+    let original = state.timers.get(&1).unwrap();
+    assert!(original.handle.is_none() && original.joined == Some(true) && !original.joining);
+    assert!(!stop.is_cancelled());
+    drop(state);
+    assert!(owner.join_after_original().unwrap());
+}
+#[test]
+fn missing_original_timer_handle_never_becomes_a_successful_outer_drain() {
+    let owner = NativeReviewTimers::new();
+    let scope = owner.enter().unwrap();
+    let timer = ReviewDeadline::new(
+        Instant::now() + Duration::from_secs(30),
+        VolumeCancellation::default(),
+        None,
+    )
+    .unwrap();
+    drop(timer);
+    drop(scope);
+    let missing = owner
+        .0
+        .lock()
+        .unwrap()
+        .timers
+        .get_mut(&1)
+        .unwrap()
+        .handle
+        .take()
+        .unwrap();
+    missing.join().unwrap(); // Fixture cleanup cannot create retained native proof.
+    assert!(!owner.join_after_original().unwrap());
+    assert!(owner.0.lock().unwrap().timers[&1].joined.is_none());
+}

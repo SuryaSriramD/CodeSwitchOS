@@ -11,7 +11,10 @@ use crate::{
 };
 use codeswitch_workspace::{NativeReviewTimers, VolumeCancellation};
 use std::{
+    future::Future,
+    pin::Pin,
     sync::{mpsc, Weak},
+    task::{Context, Poll, Waker},
     thread::JoinHandle,
 };
 
@@ -19,6 +22,10 @@ const ACTIVE_LIMIT: usize = 8;
 struct TaskState {
     resources: Option<Arc<Resources>>,
     handle: Option<JoinHandle<()>>,
+    observer: Option<tauri::async_runtime::JoinHandle<()>>,
+    observer_done: Option<bool>,
+    native_joined: Option<bool>,
+    native_timers_joined: bool,
     attempted: bool,
     attached: bool,
     released: bool,
@@ -116,6 +123,10 @@ pub(crate) fn admit(activity: &Arc<NativeActivity>, request: Request) -> Result<
         state: Mutex::new(TaskState {
             resources: None,
             handle: None,
+            observer: None,
+            observer_done: None,
+            native_joined: None,
+            native_timers_joined: false,
             attempted: false,
             attached: false,
             released: false,
@@ -295,6 +306,7 @@ impl Task {
                     .unwrap_or_else(|poisoned| poisoned.into_inner());
                 state.handle = Some(handle);
                 state.attached = true;
+                self.attach_observer(&mut state)?;
                 return Err(error);
             }
         };
@@ -305,6 +317,7 @@ impl Task {
             .unwrap_or_else(|poisoned| poisoned.into_inner());
         state.handle = Some(handle);
         state.attached = true;
+        self.attach_observer(&mut state)?;
         exact?;
         if self.state.is_poisoned() || inner.capture.is_some() || self.stop.is_cancelled() {
             return Err(UNAVAILABLE.into());
@@ -316,55 +329,90 @@ impl Task {
     pub(crate) fn cancel(&self) {
         self.stop.cancel();
     }
-    pub(crate) fn observe(&self, join: bool) -> Result<TaskView> {
-        let mut handle = None;
-        {
-            let activity = self.owner.upgrade().ok_or(UNAVAILABLE)?;
-            let mut inner = activity.lock()?;
-            self.exact(&inner)?;
-            let mut state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
-            if join && state.handle.as_ref().is_some_and(JoinHandle::is_finished) {
-                state.joining = true;
-                handle = state.handle.take();
-                next(&mut inner)?;
-            }
+    fn attach_observer(self: &Arc<Self>, state: &mut TaskState) -> Result<()> {
+        if state.observer.is_some() || state.observer_done.is_some() {
+            return Err(UNAVAILABLE.into());
         }
-        if let Some(handle) = handle {
-            // In particular, thread-local destructors may observe this task.
-            let joined = handle.join().is_ok();
-            let activity = self.owner.upgrade().ok_or(UNAVAILABLE)?;
-            let mut inner = activity.lock()?;
-            self.exact(&inner)?;
-            let mut state = self.state.lock().map_err(|_| UNAVAILABLE)?;
-            if !state.joining || state.handle.is_some() || state.joined.is_some() {
-                return Err(UNAVAILABLE.into());
-            }
-            state.joining = false;
-            state.joined = Some(joined);
-            next(&mut inner)?;
-        }
-        if join {
-            let ready = {
-                let state = self.state.lock().map_err(|_| UNAVAILABLE)?;
-                state.joined.is_some() && !state.timers_joined
-            };
-            if ready
-                && self
-                    .timers
-                    .join_finished()
-                    .map_err(|error| error.to_string())?
-            {
-                let activity = self.owner.upgrade().ok_or(UNAVAILABLE)?;
-                let mut inner = activity.lock()?;
-                self.exact(&inner)?;
-                let mut state = self.state.lock().map_err(|_| UNAVAILABLE)?;
-                if !state.timers_joined {
-                    next(&mut inner)?;
-                    state.timers_joined = true;
+        let (release, wait) = mpsc::sync_channel(1);
+        let original = Arc::downgrade(self);
+        let observer = tauri::async_runtime::spawn_blocking(move || {
+            if wait.recv().is_ok() {
+                if let Some(original) = original.upgrade() {
+                    original.join_original();
                 }
             }
+        });
+        // The original native handle and its only observer are both retained
+        // before any callback is released. No replacement owner is constructed.
+        state.observer = Some(observer);
+        release.try_send(()).map_err(|_| UNAVAILABLE.to_string())
+    }
+    fn join_original(&self) {
+        let handle = {
+            let mut state = self.state.lock().unwrap_or_else(|p| p.into_inner());
+            if state.joining || state.native_joined.is_some() {
+                return;
+            }
+            let Some(handle) = state.handle.take() else {
+                return;
+            };
+            state.joining = true;
+            handle
+        };
+        let outcome = handle.join();
+        {
+            let mut state = self.state.lock().unwrap_or_else(|p| p.into_inner());
+            state.joining = false;
+            state.native_joined = Some(outcome.is_ok());
+        }
+        // Preserve the actual native result before dropping a possible panic
+        // payload. No task/source/activity mutex spans that destructor or join.
+        drop(outcome);
+        let timers_joined = self.timers.join_after_original().unwrap_or(false);
+        self.state
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .native_timers_joined = timers_joined;
+    }
+    fn observe_join(&self) -> Result<()> {
+        let mut state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
+        let observed = match state.observer.as_mut() {
+            Some(observer) => {
+                let mut cx = Context::from_waker(Waker::noop());
+                match Pin::new(observer).poll(&mut cx) {
+                    Poll::Pending => None,
+                    Poll::Ready(result) => Some(result),
+                }
+            }
+            None => None,
+        };
+        if let Some(result) = &observed {
+            state.observer = None;
+            state.observer_done = Some(result.is_ok());
+        }
+        drop(state);
+        drop(observed);
+        // Native facts survive contention or a broken ledger. Publication can
+        // be attempted later against the same original without another join.
+        let activity = self.owner.upgrade().ok_or(UNAVAILABLE)?;
+        let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+        self.exact(&inner)?;
+        let mut state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
+        if let (None, Some(observer_ok)) = (state.joined, state.observer_done) {
+            next(&mut inner)?;
+            state.joined = Some(observer_ok && state.native_joined == Some(true));
+            state.timers_joined = observer_ok && state.native_timers_joined;
+        }
+        Ok(())
+    }
+    pub(crate) fn observe(&self, join: bool) -> Result<TaskView> {
+        if join {
+            self.observe_join()?;
             self.try_shed()?;
         }
+        let activity = self.owner.upgrade().ok_or(UNAVAILABLE)?;
+        let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+        self.exact(&inner)?;
         let state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
         Ok(TaskView {
             original: self.original,
@@ -388,13 +436,8 @@ impl Task {
         let Some(completion) = completion else {
             return Ok(());
         };
-        if !self
-            .timers
-            .join_finished()
-            .map_err(|error| error.to_string())?
-        {
-            return Ok(());
-        }
+        // The closed original timer scope was drained by the retained observer;
+        // no timer/native join is permitted on an IPC observation path.
         self.validate_current()?;
         let resources = self.resources()?;
         // Exact native receipt read, independent of the same original worker's

@@ -148,6 +148,8 @@ pub(super) fn create(
     bounded(&request)?;
     match candidate_task::admit(activity, Request::Candidate(Box::new(request.clone())))? {
         Admission::Existing(task) => {
+            // Poll only the retained original observer. This IPC never waits
+            // for native/TLS or cancellation-timer joins and cannot create work.
             task.observe(true)?;
             task.validate_live_if_retained()?;
             broker.view(request.command_id)
@@ -167,6 +169,8 @@ pub(super) fn review(
     application_reviews::request_ok(&request)?;
     match candidate_task::admit(activity, Request::Review(request.clone()))? {
         Admission::Existing(task) => {
+            // Poll only the retained original observer. This IPC never waits
+            // for native/TLS or cancellation-timer joins and cannot create work.
             task.observe(true)?;
             task.validate_live_if_retained()?;
             broker.reviews.view(&request)?.ok_or_else(|| FAILED.into())
