@@ -70,7 +70,10 @@ fn actual_worker_handle_precedes_callback_and_lost_reply_keeps_original() {
     let observed = Arc::downgrade(&task);
     task.spawn(move || {
         let task = observed.upgrade().unwrap();
-        assert!(task.state.lock().unwrap().handle.is_some());
+        let state = task.state.lock().unwrap();
+        assert!(state.handle.is_some() || state.joining);
+        assert!(state.observer.is_some());
+        drop(state);
         send.send(()).unwrap();
         wait.recv_timeout(Duration::from_secs(3)).unwrap();
         Ok(None)
@@ -246,4 +249,120 @@ fn orphan_entry_remains_a_collection_blocker_and_no_resource_cycle_survives() {
     drop(retained);
     drop(activity);
     assert!(weak.upgrade().is_none());
+}
+
+struct TlsCleanup {
+    entered: mpsc::Sender<()>,
+    release: mpsc::Receiver<()>,
+}
+impl Drop for TlsCleanup {
+    fn drop(&mut self) {
+        let _ = self.entered.send(());
+        let _ = self.release.recv_timeout(Duration::from_secs(10));
+    }
+}
+thread_local! {
+    static CLEANUP: std::cell::RefCell<Option<TlsCleanup>> = const { std::cell::RefCell::new(None) };
+}
+struct ReleaseOnDrop(Option<mpsc::Sender<()>>);
+impl ReleaseOnDrop {
+    fn release(&mut self) {
+        if let Some(sender) = self.0.take() {
+            let _ = sender.send(());
+        }
+    }
+}
+impl Drop for ReleaseOnDrop {
+    fn drop(&mut self) {
+        self.release();
+    }
+}
+#[test]
+fn original_tls_join_keeps_duplicate_admission_and_stop_responsive_without_new_work() {
+    let f = Fixture::new();
+    let runtime = f.runtime();
+    let activity = NativeActivity::new();
+    let original_request = request();
+    let task = fresh(&activity, original_request.clone());
+    task.bind(&runtime).unwrap();
+    let (entered, arrival) = mpsc::channel();
+    let (release, wait) = mpsc::channel();
+    let mut release = ReleaseOnDrop(Some(release));
+    let calls = Arc::new(AtomicUsize::new(0));
+    let called = Arc::clone(&calls);
+    task.spawn(move || {
+        called.fetch_add(1, Ordering::AcqRel);
+        CLEANUP.with(|slot| {
+            *slot.borrow_mut() = Some(TlsCleanup {
+                entered,
+                release: wait,
+            })
+        });
+        let _timer = codeswitch_workspace::ReviewDeadline::new(
+            Instant::now() + Duration::from_secs(30),
+            VolumeCancellation::default(),
+            None,
+        )
+        .unwrap();
+        Ok(None)
+    })
+    .unwrap();
+    arrival.recv_timeout(Duration::from_secs(5)).unwrap();
+    let observed = Arc::clone(&activity);
+    let original = Arc::clone(&task);
+    let r = original_request.clone();
+    let (send, receive) = mpsc::channel();
+    let observing = std::thread::spawn(move || {
+        let end = Instant::now() + Duration::from_secs(2);
+        assert!(cancel(&observed, &r).unwrap());
+        loop {
+            let same = match admit(&observed, r.clone()).unwrap() {
+                Admission::Existing(held) => Arc::ptr_eq(&held, &original),
+                _ => panic!("original was re-created"),
+            };
+            if let Ok(view) = original.observe(true) {
+                send.send((same, view)).unwrap();
+                break;
+            }
+            assert!(Instant::now() < end);
+            std::thread::yield_now();
+        }
+    });
+    let (same, view) = receive.recv_timeout(Duration::from_secs(2)).unwrap();
+    observing.join().unwrap();
+    assert!(same && view.returned && view.joined.is_none());
+    assert!(!view.heavy_resources_shed && !view.original_timers_joined);
+    assert!(task.stop.is_cancelled());
+    assert!(runtime.try_lock().is_ok());
+    assert_eq!(calls.load(Ordering::Acquire), 1);
+    let inner = activity.inner.lock().unwrap();
+    assert!(inner
+        .candidate_tasks
+        .get(&task.key())
+        .is_some_and(|held| Arc::ptr_eq(held, &task)));
+    release.release();
+    // The observer records real native/timer joins without acquiring the held
+    // ledger. Publication contention cannot lose or repeat either actual join.
+    let end = Instant::now() + Duration::from_secs(5);
+    loop {
+        let state = task.state.lock().unwrap();
+        if state.native_joined == Some(true) && state.native_timers_joined {
+            break;
+        }
+        drop(state);
+        assert!(Instant::now() < end);
+        std::thread::yield_now();
+    }
+    assert!(task.observe(true).is_err());
+    assert!(task.state.lock().unwrap().joined.is_none());
+    assert!(task.state.lock().unwrap().native_joined == Some(true));
+    drop(inner);
+    let completed = joined(&task);
+    assert_eq!(completed.joined, Some(true));
+    assert!(completed.original_timers_joined && !completed.heavy_resources_shed);
+    assert!(task.resources().is_ok());
+    assert!(task
+        .spawn(|| panic!("original callback must not run twice"))
+        .is_err());
+    assert_eq!(calls.load(Ordering::Acquire), 1);
 }

@@ -96,6 +96,41 @@ impl NativeReviewTimers {
             timer.joined = Some(result);
         }
     }
+    /// Fixed outer cleanup after the original native worker has joined. This
+    /// may block and belongs only on its retained blocking observer. The closed
+    /// scope cannot accept new timers; missing or still-owned timers stay unknown.
+    pub fn join_after_original(&self) -> io::Result<bool> {
+        loop {
+            let next = {
+                let mut state = self.0.lock().map_err(|_| unavailable())?;
+                if !state.closed {
+                    return Ok(false);
+                }
+                let Some((id, timer)) = state.timers.iter_mut().find(|(_, timer)| {
+                    timer.owner_dropped && timer.handle.is_some() && !timer.joining
+                }) else {
+                    return Ok(state.timers.values().all(|timer| {
+                        timer.owner_dropped && !timer.joining && timer.joined == Some(true)
+                    }));
+                };
+                timer.joining = true;
+                (*id, timer.handle.take().ok_or_else(unavailable)?)
+            };
+            let outcome = next.1.join();
+            {
+                let mut state = self.0.lock().map_err(|_| unavailable())?;
+                let timer = state.timers.get_mut(&next.0).ok_or_else(unavailable)?;
+                if !timer.joining || timer.handle.is_some() || timer.joined.is_some() {
+                    return Err(unavailable());
+                }
+                timer.joining = false;
+                timer.joined = Some(outcome.is_ok());
+            }
+            // A panic payload can itself block or panic during destruction.
+            // Preserve the actual join first and release the timer mutex.
+            drop(outcome);
+        }
+    }
     #[cfg(test)]
     pub(crate) fn retained_timer_count(&self) -> usize {
         self.0.lock().unwrap().timers.len()
