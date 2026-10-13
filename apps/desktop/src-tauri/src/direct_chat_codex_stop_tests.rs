@@ -51,7 +51,7 @@ fn stop(f: &Fixture, chat: &Conversation) {
 
 #[test]
 fn codex_stop_terminates_owned_command_before_releasing_writer() {
-    let f = ChildFixture(Some(Fixture::held("stop-command")));
+    let f = ChildFixture(Some(Fixture::held_with_provider_current("stop-command")));
     let chat = f.start("Run the fixture command");
     stop(&f, &chat);
     let done = f.wait(&chat.id);
@@ -74,7 +74,9 @@ fn codex_stop_terminates_owned_command_before_releasing_writer() {
 
 #[test]
 fn codex_stop_retains_unknown_commands_and_cannot_reactivate_after_broker_reopen() {
-    let f = ChildFixture(Some(Fixture::held("stop-command-missing")));
+    let f = ChildFixture(Some(Fixture::held_with_provider_current(
+        "stop-command-missing",
+    )));
     let request = f.request("Run the fixture command", None);
     let chat = f
         .service
@@ -153,7 +155,7 @@ fn codex_stop_rejection_missing_terminal_and_synthetic_exit_remain_uncertain() {
         "stop-command-synthetic",
     ] {
         eprintln!("Stop case {mode}: starting");
-        let f = ChildFixture(Some(Fixture::held(mode)));
+        let f = ChildFixture(Some(Fixture::held_with_provider_current(mode)));
         let chat = f.start("Run the fixture command");
         eprintln!("Stop case {mode}: admitted; waiting for child start");
         stop(&f, &chat);
@@ -178,7 +180,7 @@ fn codex_stop_rejection_missing_terminal_and_synthetic_exit_remain_uncertain() {
 #[test]
 fn codex_stop_reconciles_completed_turn_racing_interrupt_rejection() {
     for mode in ["hold-complete-first", "hold-reject-first"] {
-        let f = Fixture::held(mode);
+        let f = Fixture::held_with_provider_current(mode);
         let chat = f.start("Wait");
         f.until(|| f.root.join("calls").exists().then_some(()));
         f.service
@@ -197,7 +199,7 @@ fn codex_stop_reconciles_completed_turn_racing_interrupt_rejection() {
 
 #[test]
 fn codex_stop_waits_for_late_interrupt_ack_without_relisting() {
-    let f = Fixture::held("hold-ack-late");
+    let f = Fixture::held_with_provider_current("hold-ack-late");
     let chat = f.start("Wait");
     f.until(|| f.root.join("calls").exists().then_some(()));
     f.service
@@ -219,7 +221,7 @@ fn codex_stop_waits_for_late_interrupt_ack_without_relisting() {
 
 #[test]
 fn codex_stop_before_original_turn_ack_keeps_uncertain_writer_and_never_replays() {
-    let f = Fixture::held("hold-before-turn-ack");
+    let f = Fixture::held_with_provider_current("hold-before-turn-ack");
     let request = f.request("Wait for an original acknowledgment", None);
     let chat = f
         .service

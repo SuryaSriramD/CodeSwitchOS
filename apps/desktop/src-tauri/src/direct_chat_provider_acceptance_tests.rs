@@ -111,7 +111,7 @@ fn wait(
 }
 
 fn prepare(live: bool) -> Fixture {
-    let mut f = Fixture::new("unused");
+    let mut f = Fixture::with_provider_current("unused");
     init_git(&f.root);
     fs::write(
         f.root.join("stop_probe.py"),

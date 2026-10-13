@@ -1,0 +1,13 @@
+{
+  "scope": "Explicit test-only provider-current startup for actual Send and archive preparation fixtures. Default legacy, direct protocol-only and history-only fixtures remain unchanged.",
+  "root_only_file": "apps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs",
+  "base_sha256": "109bbe2e8ed890b909cd81197a11d21b6b9445fafe1353bc86f97107b56b6d42",
+  "result_sha256": "4f58699b643b34b980eba0a3fc0d750b14917665091ca2214ea3dce0480ba667",
+  "patch_sha256": "b95ea0c298498f6bfcb40fde84a4bbb5589c93b81dcd84cffa63cbe99530f63a",
+  "automated_source_checks": [
+    "rustfmt",
+    "git diff --check"
+  ],
+  "native_tests": "not run; central integration owns Cargo",
+  "runtime_qualification": "unchanged; no provider or network invocation performed"
+}
