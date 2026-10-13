@@ -1,0 +1,48 @@
+--- a/crates/orchestrator/src/provider_submission_tests.rs
++++ b/crates/orchestrator/src/provider_submission_tests.rs
+@@ -260,10 +260,28 @@
+             "shape" => value["registry"]["connections"] = serde_json::Value::Null,
+             _ => unreachable!(),
+         }
+-        f.service
+-            .store
+-            .commit(KEY, row.revision, "corrupt-fixture-binding", &value, &[])
+-            .unwrap();
++        // Activated provider state refuses generic writes. Corrupt the actual
++        // SQLCipher projection directly; do not manufacture a native receipt.
++        let database = rusqlite::Connection::open(f._directory.path().join("projects.db")).unwrap();
++        database
++            .pragma_update(None, "key", format!("x'{}'", "29".repeat(32)))
++            .unwrap();
++        let commands: u64 = database
++            .query_row("SELECT COUNT(*) FROM commands", [], |r| r.get(0))
++            .unwrap();
++        assert_eq!(
++            database
++                .execute(
++                    "UPDATE projections SET revision=?1,value_json=?2 WHERE projection_key=?3",
++                    rusqlite::params![
++                        row.revision + 1,
++                        serde_json::to_string(&value).unwrap(),
++                        KEY
++                    ],
++                )
++                .unwrap(),
++            1
++        );
+         assert!(f.prepare(ProviderKind::Codex).is_err(), "{corruption}");
+         assert!(
+             f.service
+@@ -272,6 +290,12 @@
+                 ))
+                 .is_err(),
+             "{corruption}"
++        );
++        assert_eq!(
++            database
++                .query_row("SELECT COUNT(*) FROM commands", [], |r| r.get::<_, u64>(0))
++                .unwrap(),
++            commands
+         );
+     }
+ }
