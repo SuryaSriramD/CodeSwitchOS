@@ -645,7 +645,8 @@ impl NativeLearningReview {
     pub fn launch_once(&mut self) -> Result<()> {
         let service = Arc::clone(&self.service);
         let gate = service.store.dispatch_guard().map_err(fail)?;
-        self.prepare_launch_with_dispatch(&gate)?.execute()
+        let result = self.prepare_launch_with_dispatch(&gate)?.execute();
+        result
     }
     pub fn prepare_launch_with_dispatch<'owner, 'gate, 'store>(
         &'owner mut self,

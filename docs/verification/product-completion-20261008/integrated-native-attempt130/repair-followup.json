@@ -1,0 +1,12 @@
+{
+  "source": "d32d142e",
+  "status": "failed",
+  "notRun": [
+    "minimum-rust",
+    "native-full"
+  ],
+  "finding": "E0597: reviewer launch tail-expression temporary may outlive retained local Store guard and service.",
+  "repair": "Bind the identical consuming launch result to a local before returning, preserving the same owner and guard.",
+  "review": "Learning/reviewer specialist reviewed exact source and compiler trace; lifetime-only correction.",
+  "validation": "Requires a fresh strict compilation and full workspace run."
+}

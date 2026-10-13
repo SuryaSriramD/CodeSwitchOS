@@ -1,0 +1,71 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.33s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+error[E0597]: `service` does not live long enough
+   --> crates/orchestrator/src/learning_review_native.rs:647:20
+    |
+646 |         let service = Arc::clone(&self.service);
+    |             ------- binding `service` declared here
+647 |         let gate = service.store.dispatch_guard().map_err(fail)?;
+    |                    ^^^^^^^ borrowed value does not live long enough
+648 |         self.prepare_launch_with_dispatch(&gate)?.execute()
+    |         ----------------------------------------- a temporary with access to the borrow is created here ...
+649 |     }
+    |     -
+    |     |
+    |     `service` dropped here while still borrowed
+    |     ... and the borrow might be used here, when that temporary is dropped and runs the destructor for type `std::ops::ControlFlow<std::result::Result<std::convert::Infallible, Error>, learning_review::native::PreparedReviewerLaunch<'_, '_, '_>>`
+    |
+    = note: the temporary is part of an expression at the end of a block;
+            consider forcing this temporary to be dropped sooner, before the block's local variables are dropped
+help: for example, you could save the expression's value in a new local variable `x` and then make `x` be the expression at the end of the block
+    |
+648 |         let x = self.prepare_launch_with_dispatch(&gate)?.execute(); x
+    |         +++++++                                                    +++
+
+error[E0597]: `gate` does not live long enough
+   --> crates/orchestrator/src/learning_review_native.rs:648:43
+    |
+647 |         let gate = service.store.dispatch_guard().map_err(fail)?;
+    |             ---- binding `gate` declared here
+648 |         self.prepare_launch_with_dispatch(&gate)?.execute()
+    |         ----------------------------------^^^^^--
+    |         |                                 |
+    |         |                                 borrowed value does not live long enough
+    |         a temporary with access to the borrow is created here ...
+649 |     }
+    |     -
+    |     |
+    |     `gate` dropped here while still borrowed
+    |     ... and the borrow might be used here, when that temporary is dropped and runs the destructor for type `std::ops::ControlFlow<std::result::Result<std::convert::Infallible, Error>, learning_review::native::PreparedReviewerLaunch<'_, '_, '_>>`
+    |
+    = note: the temporary is part of an expression at the end of a block;
+            consider forcing this temporary to be dropped sooner, before the block's local variables are dropped
+help: for example, you could save the expression's value in a new local variable `x` and then make `x` be the expression at the end of the block
+    |
+648 |         let x = self.prepare_launch_with_dispatch(&gate)?.execute(); x
+    |         +++++++                                                    +++
+
+For more information about this error, try `rustc --explain E0597`.
+error: could not compile `codeswitch-orchestrator` (lib) due to 2 previous errors
