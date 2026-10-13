@@ -27,12 +27,6 @@ impl Fixture {
     // Multi-copy tests deliberately hold provider processes while Git snapshots
     // and encrypted admission receipts are prepared. Their lifetime must outlast
     // that setup; the short default remains useful for ordinary protocol tests.
-    fn held(mode: &str) -> Self {
-        let mut fixture = Self::new(mode);
-        Arc::get_mut(&mut fixture.service).unwrap().tools.timeout = Duration::from_secs(30);
-        fixture
-    }
-
     fn held_with_provider_current(mode: &str) -> Self {
         let mut fixture = Self::with_provider_current(mode);
         Arc::get_mut(&mut fixture.service).unwrap().tools.timeout = Duration::from_secs(30);

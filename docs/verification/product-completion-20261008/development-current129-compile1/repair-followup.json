@@ -1,0 +1,6 @@
+{
+  "source": "cbf37154",
+  "result": "strict workspace/alltarget compile failed on unused bare Fixture::held after positive journeys moved to held_with_provider_current",
+  "repair": "Remove only unused bare constructor; retained initialized constructor and original timeout unchanged.",
+  "nativeTests": "not run by compile-only harness"
+}

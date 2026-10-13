@@ -94,9 +94,12 @@ pub fn warm_provider(service: &CoordinatorService, core: &CoreSession) {
         if original.progress().complete {
             return;
         }
+        let before = original.progress();
         service
             .advance_provider_connection_inspection(core, &mut original)
-            .unwrap();
+            .unwrap_or_else(|error| {
+                panic!("original provider census refused after {before:?}: {error:?}")
+            });
     }
     panic!("original provider current inspection did not complete");
 }
@@ -115,9 +118,12 @@ pub fn warm_store(store: &Store) {
             if original.progress().complete {
                 break;
             }
+            let before = original.progress();
             store
                 .advance_native_namespace_current_with_dispatch(&gate, &mut original)
-                .unwrap();
+                .unwrap_or_else(|error| {
+                    panic!("original namespace census refused after {before:?}: {error:?}")
+                });
         }
         assert!(
             original.progress().complete,
