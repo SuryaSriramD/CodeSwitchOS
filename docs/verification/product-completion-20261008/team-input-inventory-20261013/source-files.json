@@ -1,0 +1,52 @@
+[
+  {
+    "path": "crates/orchestrator/src/lib.rs",
+    "beforeSha256": "4f02bd7252a649fb56ead6b4d13a4958f2621f21fa968d75d8d4b316c063dd16",
+    "afterSha256": "54c5a0539d8a9ef25461ab3d60592de9be7c6131346d88e59ce9d8a95e77197c"
+  },
+  {
+    "path": "crates/orchestrator/src/supervisor_team_context.rs",
+    "beforeSha256": "a1d8956a8e2c5a5c9f8e458959202d2e852e7aa19843622f992a93381e25114e",
+    "afterSha256": "4eecc21475c392bbe734a6605f083c3c30e4d82bcc3ea47f6356eb05124bb828"
+  },
+  {
+    "path": "crates/orchestrator/src/supervisor_team_context_tests.rs",
+    "beforeSha256": "39776bf1efc76f0f87039abb5005be46b6f24a1db4d851f8d72425c52c979802",
+    "afterSha256": "429d5dc1caf7939bc3054c05ec5ed122ae83eb6c50c1381cf62109bef861342b"
+  },
+  {
+    "path": "crates/orchestrator/src/team_context.rs",
+    "beforeSha256": "9d1cb3eefd28ec1e41500ef7de2b50e844e15dca84c6100ec7c9cea679afb280",
+    "afterSha256": "d480843a9f33ece441e91c9acc6dc98a702089e85a21c8b4979ae2274067b354"
+  },
+  {
+    "path": "crates/orchestrator/src/team_context_tests.rs",
+    "beforeSha256": "c1e4023eaee8a61a08bccd4af310c68e220fafdebd666dcefb13c643c0874c90",
+    "afterSha256": "3a9bab55fb842b3c49db584efdaa2f9b3654d85322c9c6451e64a40ac77d11e3"
+  },
+  {
+    "path": "crates/orchestrator/src/team_dependency_inbox.rs",
+    "beforeSha256": "4f47fecaa3b9e1e5c6b9ea479a81a2ad41ab76448ca6ada97845126380439d3b",
+    "afterSha256": "aa29aaa1b99825701303fd2f7eec6de201de60d331a2c2874696524c6e6ee551"
+  },
+  {
+    "path": "crates/orchestrator/src/team_dependency_inbox_tests.rs",
+    "beforeSha256": "c7d8bb5356fa13c8a2c4f9d9855cc139bf5bd1dd712d2e0f73968c0832a3c6e3",
+    "afterSha256": "fceb03a3bfe1473ea387051aba9fbdc6d181bb5e1fd84d6c5e85bf4b9018de33"
+  },
+  {
+    "path": "crates/orchestrator/src/team_inbox.rs",
+    "beforeSha256": "4582a806bee6e053d2215d6caae35aae8e8cf08cc1bb64fc7b42fecdaf9a37c3",
+    "afterSha256": "526c02271c3990b8d84b019afca48472bbc7985c059f5dc9654ddd1d4c331c2f"
+  },
+  {
+    "path": "crates/orchestrator/src/team_inbox_tests.rs",
+    "beforeSha256": "5732776f79fcdd017560a6df47fd97c25f86ca4ebbb24faff86b9bd359eb1083",
+    "afterSha256": "6f4a4b68220edd9aeee0d0dfd9c49a20bef376e3d5aebc6ede8206d5cb57fd83"
+  },
+  {
+    "path": "crates/orchestrator/src/team_input_inventory_tests.rs",
+    "beforeSha256": null,
+    "afterSha256": "2823379e32bd54dede8fb2156e56ddfa3b040caf38e2474e5a16690bfd9422ae"
+  }
+]

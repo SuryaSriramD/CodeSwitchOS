@@ -1,0 +1,508 @@
+--- a/crates/orchestrator/src/lib.rs
++++ b/crates/orchestrator/src/lib.rs
+@@ -76,6 +76,8 @@
+ pub mod team_context_preview;
+ pub mod team_inbox;
+ pub mod team_inbox_pump;
++#[cfg(test)]
++mod team_input_inventory_tests;
+ pub mod tool_approvals;
+ pub mod worker_artifact;
+ pub mod worker_history;
+--- a/crates/orchestrator/src/supervisor_team_context.rs
++++ b/crates/orchestrator/src/supervisor_team_context.rs
+@@ -430,7 +430,15 @@
+         if let Some(selection) = &snapshot.pending_decision_selection {
+             guards.push(selection.guard()?);
+         }
+-        let committed = self.store.commit_with_updates(
++        let mut inventory = CommitInventory::project(&team.project_id.to_string(), 1);
++        // Planning has no recipient selection; review writes only its own selection.
++        for update in &updates {
++            inventory.companions.insert(
++                update.key.clone(),
++                InventoryAttribution::project(team.project_id.to_string()),
++            );
++        }
++        let committed = self.store.commit_with_inventory(
+             &supervisor_snapshot_key(command.run_id, command.action_id),
+             0,
+             &snapshot.command_id,
+@@ -442,6 +450,7 @@
+             )],
+             &updates,
+             &guards,
++            &inventory,
+         );
+         let saved = self.supervisor_snapshot(command.run_id, command.action_id)?;
+         let winner = match saved {
+--- a/crates/orchestrator/src/supervisor_team_context_tests.rs
++++ b/crates/orchestrator/src/supervisor_team_context_tests.rs
+@@ -827,6 +827,14 @@
+         .supervisor_snapshot(turn.command.run_id, turn.command.action_id)
+         .unwrap()
+         .unwrap();
++    crate::team_input_inventory_tests::assert_original(
++        &f.store,
++        f.team.project_id,
++        &supervisor_snapshot_key(turn.command.run_id, turn.command.action_id),
++        &snapshot.command_id,
++        1,
++        &[],
++    );
+     let envelope: serde_json::Value = serde_json::from_str(&record.package.provider_input).unwrap();
+     assert!(
+         snapshot.recipient.is_none() && snapshot.ingestion.is_none() && snapshot.entries.is_empty()
+@@ -982,6 +990,14 @@
+         .unwrap()
+         .unwrap();
+     assert_eq!(snapshot.entries.len(), 2);
++    crate::team_input_inventory_tests::assert_original(
++        &f.store,
++        f.team.project_id,
++        &supervisor_snapshot_key(turn.command.run_id, turn.command.action_id),
++        &snapshot.command_id,
++        1,
++        &[selection_key(snapshot.recipient.as_ref().unwrap()).unwrap()],
++    );
+     assert!(record
+         .package
+         .manifest
+--- a/crates/orchestrator/src/team_context.rs
++++ b/crates/orchestrator/src/team_context.rs
+@@ -17,7 +17,9 @@
+     },
+     Error, Result,
+ };
+-use codeswitch_storage::{NewEvent, ProjectionGuard, ProjectionUpdate, Store};
++use codeswitch_storage::{
++    CommitInventory, InventoryAttribution, NewEvent, ProjectionGuard, ProjectionUpdate, Store,
++};
+ use serde::{Deserialize, Serialize};
+ use sha2::{Digest, Sha256};
+ use std::collections::BTreeMap;
+@@ -343,7 +345,14 @@
+             run_id: command.run_id,
+             action_id: command.action_id,
+         };
+-        let committed = self.store.commit_with_updates(
++        // The sealed input and recipient selection contain inline context only.
++        // The execution and plan guards do not transfer ownership of those registries.
++        let mut inventory = CommitInventory::project(&snapshot.recipient.project_id.to_string(), 1);
++        inventory.companions.insert(
++            selection_key(&snapshot.recipient)?,
++            InventoryAttribution::project(snapshot.recipient.project_id.to_string()),
++        );
++        let committed = self.store.commit_with_inventory(
+             &snapshot_key(command.run_id, command.action_id),
+             0,
+             &snapshot.command_id,
+@@ -368,6 +377,7 @@
+                     expected_revision: execution.revision,
+                 },
+             ],
++            &inventory,
+         );
+         // A concurrent exact caller or lost commit reply may already have sealed
+         // a different capture time. Always queue the durable winning package.
+@@ -641,7 +651,15 @@
+             entries: changed.into_values().collect(),
+             head,
+         };
+-        let committed = self.store.commit_with_updates(
++        let mut inventory = CommitInventory::project(&context.recipient.project_id.to_string(), 1);
++        // Only this recipient's delivery entries and head are written as companions.
++        for update in &updates {
++            inventory.companions.insert(
++                update.key.clone(),
++                InventoryAttribution::project(context.recipient.project_id.to_string()),
++            );
++        }
++        let committed = self.store.commit_with_inventory(
+             &receipt_key,
+             0,
+             &command,
+@@ -662,6 +680,7 @@
+                     expected_revision: context.revision,
+                 },
+             ],
++            &inventory,
+         );
+         if let Err(error) = committed {
+             if let Some(proof) = self
+--- a/crates/orchestrator/src/team_context_tests.rs
++++ b/crates/orchestrator/src/team_context_tests.rs
+@@ -441,6 +441,14 @@
+         .unwrap()
+         .unwrap();
+     assert_eq!(saved.entries.len(), 1);
++    crate::team_input_inventory_tests::assert_original(
++        &f.store,
++        f.team.project_id,
++        &snapshot_key(turn.command.run_id, turn.command.action_id),
++        &saved.command_id,
++        1,
++        &[selection_key(&saved.recipient).unwrap()],
++    );
+     assert_eq!(saved.package.provider_input, record.package.provider_input);
+     let input: serde_json::Value = serde_json::from_str(&record.package.provider_input).unwrap();
+     assert_eq!(input["roster"].as_array().unwrap().len(), 3);
+@@ -519,6 +527,28 @@
+     assert_eq!(progress.provider_accepted_through, 1);
+     assert_eq!(progress.acknowledged_through, 1);
+     assert_eq!(f.progress(&turn), progress);
++    let snapshot = f
++        .service()
++        .snapshot(turn.command.run_id, turn.command.action_id)
++        .unwrap()
++        .unwrap();
++    let head = load_head(&f.store, &snapshot.recipient).unwrap().unwrap();
++    let reconciliation =
++        load_reconciliation(&f.store, &head.receipt_key, &head.receipt_command).unwrap();
++    let mut companions = reconciliation
++        .entries
++        .iter()
++        .map(|entry| entry_delivery_key(&snapshot.recipient, entry.sequence).unwrap())
++        .collect::<Vec<_>>();
++    companions.push(delivery_head_key(&snapshot.recipient).unwrap());
++    crate::team_input_inventory_tests::assert_original(
++        &f.store,
++        f.team.project_id,
++        &head.receipt_key,
++        &head.receipt_command,
++        1,
++        &companions,
++    );
+     f.route_observation(&turn);
+     let page = f.page(&turn);
+     assert_eq!(page.queued_through, 2);
+--- a/crates/orchestrator/src/team_dependency_inbox.rs
++++ b/crates/orchestrator/src/team_dependency_inbox.rs
+@@ -225,11 +225,12 @@
+             // for retry and recovers its original queue positions after restart.
+             #[cfg(test)]
+             fault("before-checkpoint").map_err(storage_error)?;
+-            let result = self.store.commit_guarded(
++            let result = self.store.commit_with_inventory(
+                 &checkpoint_key(team_id, edge.id),
+                 checkpoint.view.revision,
+                 &next.command_id,
+                 &value(&next)?,
++                &[],
+                 &[],
+                 &[
+                     ProjectionGuard {
+@@ -241,6 +242,7 @@
+                         expected_revision: execution.revision,
+                     },
+                 ],
++                &CommitInventory::project(&team.project_id.to_string(), 0),
+             );
+             #[cfg(test)]
+             let result = result.and_then(|r| fault("after-checkpoint").map(|_| r));
+--- a/crates/orchestrator/src/team_dependency_inbox_tests.rs
++++ b/crates/orchestrator/src/team_dependency_inbox_tests.rs
+@@ -156,6 +156,24 @@
+         (1, 1, true)
+     );
+     reconcile(&f, 1).unwrap();
++    let current = inbox(&f)
++        .dependency_ingestion(&f.session, team_id(&f))
++        .unwrap()
++        .unwrap();
++    crate::team_input_inventory_tests::assert_original(
++        &f.service.store,
++        current.project_id,
++        &format!(
++            "team.inbox.dependency-ingestion.v1.{}.{}",
++            current.team_id, current.edge_id
++        ),
++        &format!(
++            "team-dependency-inbox.{}.{}",
++            current.edge_id, current.source_cursor
++        ),
++        0,
++        &[],
++    );
+     let supervisor = dependency_entries(&f, None);
+     let consumer = dependency_entries(&f, Some(f.requests[1].assignment_id));
+     assert_eq!(supervisor.len(), 2);
+--- a/crates/orchestrator/src/team_inbox.rs
++++ b/crates/orchestrator/src/team_inbox.rs
+@@ -10,7 +10,8 @@
+ };
+ use codeswitch_runner::RunnerScope;
+ use codeswitch_storage::{
+-    redact_text, CommandEvidence, NewEvent, ProjectionGuard, ProjectionUpdate, Store,
++    redact_text, CommandEvidence, CommitInventory, InventoryAttribution, NewEvent, ProjectionGuard,
++    ProjectionUpdate, Store,
+ };
+ use serde::{Deserialize, Serialize};
+ use sha2::{Digest, Sha256};
+@@ -481,11 +482,12 @@
+             // bounded checkpoint, and each routed update has its own outbox.
+             #[cfg(test)]
+             fixture_fault("before-ingestion-checkpoint").map_err(storage_error)?;
+-            let result = self.store.commit_guarded(
++            let result = self.store.commit_with_inventory(
+                 &key,
+                 previous,
+                 &state.command_id,
+                 &value(&state)?,
++                &[],
+                 &[],
+                 &[
+                     ProjectionGuard {
+@@ -497,6 +499,7 @@
+                         expected_revision: execution.revision,
+                     },
+                 ],
++                &CommitInventory::project(&team.project_id.to_string(), 0),
+             );
+             if let Err(error) = result {
+                 let latest = self.ingestion(&current_team)?;
+@@ -653,7 +656,16 @@
+         let command_id = route_command(&record.update.update_id);
+         #[cfg(test)]
+         fixture_fault("before-route-commit").map_err(storage_error)?;
+-        let result = self.store.commit_with_updates(
++        // Inbox detail is inline. Source command/event IDs are provenance, not
++        // new ownership of the source records or their physical resources.
++        let mut inventory = CommitInventory::project(&record.update.project_id.to_string(), 1);
++        for update in &updates {
++            inventory.companions.insert(
++                update.key.clone(),
++                InventoryAttribution::project(record.update.project_id.to_string()),
++            );
++        }
++        let result = self.store.commit_with_inventory(
+             &key,
+             0,
+             &command_id,
+@@ -674,6 +686,7 @@
+                     expected_revision: execution.revision,
+                 },
+             ],
++            &inventory,
+         );
+         #[cfg(test)]
+         let result = result.and_then(|result| fixture_fault("after-route-commit").map(|_| result));
+--- a/crates/orchestrator/src/team_inbox_tests.rs
++++ b/crates/orchestrator/src/team_inbox_tests.rs
+@@ -259,6 +259,24 @@
+     let first = f.service().route(&f.session, &f.approval).unwrap();
+     assert!(!first.duplicate);
+     assert_eq!(first.positions.len(), 3);
++    let companions = first
++        .positions
++        .iter()
++        .flat_map(|position| {
++            [
++                head_key(&position.recipient).unwrap(),
++                entry_key(&position.recipient, position.sequence).unwrap(),
++            ]
++        })
++        .collect::<Vec<_>>();
++    crate::team_input_inventory_tests::assert_original(
++        &f.store,
++        f.team.project_id,
++        &route_key(&first.update.update_id),
++        &route_command(&first.update.update_id),
++        1,
++        &companions,
++    );
+     let retry = f.service().route(&f.session, &f.approval).unwrap();
+     assert!(retry.duplicate);
+     assert_eq!(retry.update, first.update);
+@@ -558,6 +576,15 @@
+     assert!(f.service().reconcile(&f.session, &request).is_err()); // approval fanout already durable
+     let retried = f.service().reconcile(&f.session, &request).unwrap();
+     assert_eq!(retried.routed_updates, 1);
++    let checkpoint = f.service().ingestion(&f.team).unwrap();
++    crate::team_input_inventory_tests::assert_original(
++        &f.store,
++        f.team.project_id,
++        &ingestion_key(f.team.team_id),
++        &checkpoint.command_id,
++        0,
++        &[],
++    );
+     let original = f.service().route(&f.session, &f.approval).unwrap();
+     assert!(original.duplicate);
+     assert!(original
+@@ -716,3 +743,121 @@
+         );
+     }
+ }
++
++#[test]
++fn legacy_route_retry_retains_unmapped_original_without_inventory_retrofit() {
++    let f = Fixture::new();
++    let execution = core(&f.store, &f.session).unwrap();
++    let update = source_update(&f.store, &execution, &f.team, &f.approval.source).unwrap();
++    let mut heads = Vec::new();
++    let mut updates = Vec::new();
++    for recipient in recipients(&f.team).unwrap() {
++        let head = Head {
++            revision: 1,
++            recipient: recipient.clone(),
++            queued_through: 1,
++            included_through: 0,
++            provider_accepted_through: 0,
++            acknowledged_through: 0,
++            last_update_id: update.update_id.clone(),
++        };
++        updates.push(ProjectionUpdate {
++            key: head_key(&recipient).unwrap(),
++            expected_revision: 0,
++            value: value(&head).unwrap(),
++        });
++        updates.push(ProjectionUpdate {
++            key: entry_key(&recipient, 1).unwrap(),
++            expected_revision: 0,
++            value: value(&RecipientInboxEntry {
++                sequence: 1,
++                recipient,
++                update: update.clone(),
++            })
++            .unwrap(),
++        });
++        heads.push(head);
++    }
++    let record = RouteRecord {
++        revision: 1,
++        update,
++        heads,
++        core_instance: f.session.instance(),
++        core_generation: f.session.generation(),
++        team_revision: f.team.revision,
++    };
++    let key = route_key(&record.update.update_id);
++    let command = route_command(&record.update.update_id);
++    f.store
++        .commit_with_updates(
++            &key,
++            0,
++            &command,
++            &value(&record).unwrap(),
++            &[NewEvent::new(
++                f.team.project_id.to_string(),
++                "teamInboxUpdateRouted",
++                value(&record).unwrap(),
++            )],
++            &updates,
++            &[
++                ProjectionGuard {
++                    key: plans::projection_key(f.team.team_id),
++                    expected_revision: f.team.revision,
++                },
++                ProjectionGuard {
++                    key: crate::execution::KEY.into(),
++                    expected_revision: execution.revision,
++                },
++            ],
++        )
++        .unwrap();
++    let before = f
++        .store
++        .project_deletion_inventory(&f.team.project_id.to_string())
++        .unwrap();
++    assert!(before.records.iter().any(|entry| entry.kind
++        == codeswitch_storage::InventoryRecordKind::Command
++        && entry.id == command
++        && entry.disposition == codeswitch_storage::InventoryDisposition::Unmapped));
++    let original = f
++        .store
++        .load_command_evidence(&key, &command)
++        .unwrap()
++        .unwrap();
++    assert!(matches!(
++        f.store.projection_revision_with_ownership(&key),
++        Err(codeswitch_storage::Error::IntegrityFailed)
++    ));
++    let heads = updates
++        .iter()
++        .map(|update| {
++            let projection = f.store.load_projection(&update.key).unwrap().unwrap();
++            (projection.revision, projection.value)
++        })
++        .collect::<Vec<_>>();
++    let retry = f.service().route(&f.session, &f.approval).unwrap();
++    for (update, original_head) in updates.iter().zip(heads) {
++        let actual = f.store.load_projection(&update.key).unwrap().unwrap();
++        assert_eq!((actual.revision, actual.value), original_head);
++    }
++    assert!(retry.duplicate);
++    assert_eq!(retry.update, record.update);
++    assert!(retry
++        .positions
++        .iter()
++        .all(|position| position.sequence == 1));
++    assert_eq!(
++        f.store
++            .load_command_evidence(&key, &command)
++            .unwrap()
++            .unwrap(),
++        original
++    );
++    assert_eq!(
++        f.store
++            .project_deletion_inventory(&f.team.project_id.to_string())
++            .unwrap(),
++        before
++    );
++}
+--- /dev/null
++++ b/crates/orchestrator/src/team_input_inventory_tests.rs
+@@ -0,0 +1,51 @@
++//! Assertions over actual production writes; these facts do not qualify a cold
++//! Store, grant execution authority or make a deletion inventory complete.
++use codeswitch_storage::{InventoryOwnership, Store};
++use uuid::Uuid;
++
++pub(crate) fn assert_original(
++    store: &Store,
++    project: Uuid,
++    key: &str,
++    command: &str,
++    events: usize,
++    companions: &[String],
++) {
++    let owner = InventoryOwnership::project(project.to_string());
++    let original = store.load_command_evidence(key, command).unwrap().unwrap();
++    let attributed = store
++        .authenticated_command_projection(key, command)
++        .unwrap()
++        .unwrap();
++    assert_eq!(attributed.projection, original.projection);
++    assert_eq!(attributed.result, original.result);
++    assert_eq!(attributed.ownership, owner);
++    assert_eq!(original.events.len(), events);
++    for event in &original.events {
++        assert_eq!(event.project_id, project.to_string());
++        assert_eq!(
++            store.event_ownership(event.sequence).unwrap(),
++            Some(owner.clone())
++        );
++    }
++    let primary = store
++        .projection_revision_with_ownership(key)
++        .unwrap()
++        .unwrap();
++    assert_eq!(primary, (original.result.revision, owner.clone()));
++    for companion in companions {
++        let actual = store.load_projection(companion).unwrap().unwrap();
++        let gate = store.dispatch_guard().unwrap();
++        let exact = store
++            .authenticated_projection_from_original_primary(&gate, key, command, companion)
++            .unwrap();
++        assert_eq!(exact.original().projection, original.projection);
++        assert_eq!(exact.projection().revision, actual.revision);
++        assert_eq!(exact.projection().value, actual.value);
++        assert_eq!(exact.ownership(), &owner);
++        assert_eq!(
++            store.projection_revision_with_ownership(companion).unwrap(),
++            Some((actual.revision, owner.clone()))
++        );
++    }
++}
