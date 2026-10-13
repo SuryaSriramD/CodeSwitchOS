@@ -2,7 +2,7 @@
 +++ b/apps/desktop/src-tauri/src/native_activity_startup_worker_tests.rs
 @@ -9,7 +9,9 @@
  };
- 
+
  fn until_joined(collection: &Collection) -> StartupObservation {
 -    let deadline = Instant::now() + Duration::from_secs(3);
 +    until_joined_before(collection, Instant::now() + Duration::from_secs(3))
