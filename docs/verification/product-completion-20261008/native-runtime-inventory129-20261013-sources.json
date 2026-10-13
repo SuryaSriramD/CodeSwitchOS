@@ -1,0 +1,42 @@
+[
+  {
+    "path": "crates/orchestrator/src/native_supervisor.rs",
+    "before": "90d87f3bce3de8ef431bf13fb8316290fdf318959b21e12d899dea6673ba82e9",
+    "after": "bf67ff1e4feb03774290a4a4c7a237aa93cce0026abd34727f17cc7700c55808"
+  },
+  {
+    "path": "crates/orchestrator/src/native_supervisor_tests.rs",
+    "before": "77251f3880138831d871c6bb774a1a81f2b34b84a2b28589c6f211b708eee527",
+    "after": "a2e3e697617d43c4ea17ff45a404e40d066a183424bb7add8e117c82d3b8c0f4"
+  },
+  {
+    "path": "crates/orchestrator/src/native_worker.rs",
+    "before": "102ad00f8f633b079b53eaabe4a3579b2187a9e1547e988e2c1e38b50bedc6c4",
+    "after": "27f23b1df3b6eafb46ecd1da031723b606b06e7d7c89a71a5a98420ea160ca82"
+  },
+  {
+    "path": "crates/orchestrator/src/runtime_evidence.rs",
+    "before": "2c9d3777d6b71ff5871a77318237304e848458649ead47af25f9f911038eb023",
+    "after": "005c250bff36b2d1583989d5298c38f7ae47050762f34e8c0de27fcfa0aa4270"
+  },
+  {
+    "path": "crates/orchestrator/src/runtime_evidence_tests.rs",
+    "before": "6df60a692af4b246007978fe7e6e5fe1393dd8ca25a29751c549619d10df936e",
+    "after": "665d85d41d01943b8c6f3987c3a92f1b32b3a039294a71708c8b96999de983e0"
+  },
+  {
+    "path": "crates/orchestrator/src/supervisor_turn_desktop.rs",
+    "before": "cad309046e3a2ac68c4b6956530e8c9a57b949fa44f41271c3ee5a5bf847a405",
+    "after": "deac8842bb48e6bfe7d67ce8c2ff4a4dedea192a6aaef25c391870d44ce31042"
+  },
+  {
+    "path": "crates/orchestrator/src/supervisor_turn_desktop_tests.rs",
+    "before": "0e57a712d43c17bdc37285d7dcbd34e7b5b398ee575777a812dd7a0683722a5a",
+    "after": "4327fef47aed77c8c5ef1f1677cde8125f4f020413b7c7e9d6b7ff502013b235"
+  },
+  {
+    "path": "crates/orchestrator/src/worker_request_tests.rs",
+    "before": "490909f079d750f9aa94f17f850bced34ef04f1e67dd2835186775a427c94790",
+    "after": "701109eb132c3f4e6162ddb379e9ce0d09d495ac16472d73f892a8b32c522380"
+  }
+]

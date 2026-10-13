@@ -1,0 +1,798 @@
+--- a/crates/orchestrator/src/native_supervisor.rs
++++ b/crates/orchestrator/src/native_supervisor.rs
+@@ -23,7 +23,7 @@
+     CodexSession, OutboundFrame, OutboundOperation, SessionEvent, TurnIntent,
+ };
+ use codeswitch_runner::{RunnerBinding, RunnerClient, RunnerLaunch, RunnerScope, PROTOCOL_VERSION};
+-use codeswitch_storage::{DispatchGuard, NewEvent};
++use codeswitch_storage::{CommitInventory, DispatchGuard, NewEvent};
+ use serde_json::{json, Value};
+ use std::{
+     collections::VecDeque,
+@@ -124,24 +124,14 @@
+             let guard = admission.prepared_control_guard(session, &request, &launch)?;
+             check_stop(&stop)?;
+             let intent = json!({"requestId":prepared.record.view.request_id,"coreInstance":session.instance(),"coreGeneration":session.generation(),"launchDigest":supervisor_request::digest(&launch)?,"stage":"setupIntent","spawnObserved":false});
+-            let receipt = store
+-                .commit_guarded_with_dispatch(
+-                    &guard,
+-                    &format!(
+-                        "supervisor.native.setup.v1.{}",
+-                        prepared.record.view.request_id
+-                    ),
+-                    0,
+-                    &child(prepared.record.view.request_id, "setup"),
+-                    &intent,
+-                    &[NewEvent::new(
+-                        prepared.record.view.project_id.to_string(),
+-                        "supervisorSetupIntent",
+-                        intent.clone(),
+-                    )],
+-                    &[],
+-                )
+-                .map_err(persist)?;
++            let receipt = persist_setup_intent(
++                store,
++                &guard,
++                prepared.record.view.project_id,
++                prepared.record.view.request_id,
++                &intent,
++            )
++            .map_err(persist)?;
+             if receipt.duplicate {
+                 return Err(denied(
+                     "Saved setup cannot recreate its original native owner",
+@@ -721,16 +711,12 @@
+             "supervisor.native.evidence.v1.{}",
+             self.record.view.request_id
+         );
+-        let result = self.admission.store().commit(
+-            &key,
++        let result = persist_observation(
++            self.admission.store(),
++            self.record.view.project_id,
++            self.record.view.request_id,
+             self.ordinal,
+-            &command,
+             note,
+-            &[NewEvent::new(
+-                self.record.view.project_id.to_string(),
+-                "supervisorNativeObserved",
+-                note.clone(),
+-            )],
+         );
+         if let Err(error) = result {
+             if self
+@@ -990,6 +976,53 @@
+         Err(error) => json!({"kind":"runnerFault","category":error.to_string()}),
+     }
+ }
++// Fixed metadata publishers only. Neither original receipt reconstructs the
++// native supervisor, dispatches input, or settles its retained effects.
++fn persist_setup_intent(
++    store: &codeswitch_storage::Store,
++    gate: &DispatchGuard<'_>,
++    project: Uuid,
++    request: Uuid,
++    intent: &Value,
++) -> codeswitch_storage::Result<codeswitch_storage::CommitResult> {
++    store.commit_with_inventory_with_dispatch(
++        gate,
++        &format!("supervisor.native.setup.v1.{request}"),
++        0,
++        &child(request, "setup"),
++        intent,
++        &[NewEvent::new(
++            project.to_string(),
++            "supervisorSetupIntent",
++            intent.clone(),
++        )],
++        &[],
++        &[],
++        &CommitInventory::project(&project.to_string(), 1),
++    )
++}
++fn persist_observation(
++    store: &codeswitch_storage::Store,
++    project: Uuid,
++    request: Uuid,
++    ordinal: u64,
++    note: &Value,
++) -> codeswitch_storage::Result<codeswitch_storage::CommitResult> {
++    store.commit_with_inventory(
++        &format!("supervisor.native.evidence.v1.{request}"),
++        ordinal,
++        &child(request, &format!("observation{}", ordinal + 1)),
++        note,
++        &[NewEvent::new(
++            project.to_string(),
++            "supervisorNativeObserved",
++            note.clone(),
++        )],
++        &[],
++        &[],
++        &CommitInventory::project(&project.to_string(), 1),
++    )
++}
+ fn transport_error(_: TransportError) -> Error {
+     denied("Supervisor native transport is unavailable")
+ }
+--- a/crates/orchestrator/src/native_supervisor_tests.rs
++++ b/crates/orchestrator/src/native_supervisor_tests.rs
+@@ -113,3 +113,106 @@
+     assert_eq!(handback, Some("synthetic retained error state"));
+     drop(store.dispatch_guard().unwrap());
+ }
++
++#[test]
++fn fixed_supervisor_metadata_originals_keep_project_and_do_not_restore_an_owner() {
++    // Exercise the actual fixed metadata writers; no qualified registration,
++    // supervisor transport, provider input or process settlement is fabricated.
++    let dir = tempfile::tempdir().unwrap();
++    let store = Store::open(dir.path().join("metadata.db"), &[52; 32]).unwrap();
++    let project = Uuid::new_v4();
++    let request = Uuid::new_v4();
++    let intent = json!({"requestId":request,"stage":"setupIntent","spawnObserved":false});
++    let gate = store.dispatch_guard().unwrap();
++    let first = persist_setup_intent(&store, &gate, project, request, &intent).unwrap();
++    assert!(!first.duplicate);
++    assert!(
++        persist_setup_intent(&store, &gate, project, request, &intent)
++            .unwrap()
++            .duplicate
++    );
++    drop(gate);
++    let note = json!({"ordinal":1,"requestId":request,"event":{"kind":"fixtureObservation"}});
++    assert!(
++        !persist_observation(&store, project, request, 0, &note)
++            .unwrap()
++            .duplicate
++    );
++    assert!(
++        persist_observation(&store, project, request, 0, &note)
++            .unwrap()
++            .duplicate
++    );
++    let owner = codeswitch_storage::InventoryOwnership::project(project.to_string());
++    for (key, command) in [
++        (
++            format!("supervisor.native.setup.v1.{request}"),
++            child(request, "setup"),
++        ),
++        (
++            format!("supervisor.native.evidence.v1.{request}"),
++            child(request, "observation1"),
++        ),
++    ] {
++        let proof = store
++            .authenticated_command_projection(&key, &command)
++            .unwrap()
++            .unwrap();
++        assert_eq!(proof.ownership, owner);
++        let evidence = store
++            .load_command_evidence(&key, &command)
++            .unwrap()
++            .unwrap();
++        assert_eq!(evidence.events.len(), 1);
++        assert_eq!(
++            store.event_ownership(evidence.events[0].sequence).unwrap(),
++            Some(owner.clone())
++        );
++    }
++}
++
++#[test]
++fn legacy_supervisor_observation_original_is_not_reinventoried_on_retry() {
++    let dir = tempfile::tempdir().unwrap();
++    let store = Store::open(dir.path().join("metadata.db"), &[52; 32]).unwrap();
++    let project = Uuid::new_v4();
++    let request = Uuid::new_v4();
++    let key = format!("supervisor.native.evidence.v1.{request}");
++    let command = child(request, "observation1");
++    let note = json!({"ordinal":1,"requestId":request,"event":{"kind":"fixtureObservation"}});
++    store
++        .commit(
++            &key,
++            0,
++            &command,
++            &note,
++            &[NewEvent::new(
++                project.to_string(),
++                "supervisorNativeObserved",
++                note.clone(),
++            )],
++        )
++        .unwrap();
++    let before = store
++        .load_command_evidence(&key, &command)
++        .unwrap()
++        .unwrap();
++    // The new write recipe cannot retrofit the old original. The existing live
++    // caller's error path observes these exact saved bytes, not another write.
++    assert!(persist_observation(&store, project, request, 0, &note).is_err());
++    assert_eq!(
++        store.load_command_projection(&key, &command).unwrap(),
++        Some(note)
++    );
++    assert_eq!(
++        store
++            .load_command_evidence(&key, &command)
++            .unwrap()
++            .unwrap(),
++        before
++    );
++    assert!(matches!(
++        store.authenticated_command_projection(&key, &command),
++        Err(codeswitch_storage::Error::IntegrityFailed)
++    ));
++}
+--- a/crates/orchestrator/src/native_worker.rs
++++ b/crates/orchestrator/src/native_worker.rs
+@@ -23,7 +23,7 @@
+     RunnerBinding, RunnerClient, RunnerCommand, RunnerLaunch, RunnerPolicy, RunnerScope,
+     PROTOCOL_VERSION,
+ };
+-use codeswitch_storage::{NewEvent, Store};
++use codeswitch_storage::{CommitInventory, NewEvent, Store};
+ use codeswitch_workspace::VolumeOperationOptions;
+ use serde::{Deserialize, Serialize};
+ use sha2::{Digest, Sha256};
+@@ -376,7 +376,7 @@
+                 return Err(denied("This action already has a native setup owner; reconcile instead of relaunching"));
+             }
+             let committed = store
+-                .commit_guarded_with_dispatch(
++                .commit_with_inventory_with_dispatch(
+                     &guard,
+                     &setup_key(run_id, action_id),
+                     0,
+@@ -388,6 +388,8 @@
+                         serde_json::to_value(&record).map_err(persistence)?,
+                     )],
+                     &[],
++                    &[],
++                    &CommitInventory::project(&record.project_id.to_string(), 1),
+                 )
+                 .map_err(persistence)?;
+             if committed.duplicate {
+@@ -484,7 +486,7 @@
+                 admission.prepared_control_guard(session, &request, transport.launch_spec())?;
+             check_stop(&cancellation)?;
+             store
+-                .commit_guarded_with_dispatch(
++                .commit_with_inventory_with_dispatch(
+                     &guard,
+                     &setup_key(run_id, action_id),
+                     1,
+@@ -496,6 +498,8 @@
+                         serde_json::to_value(&record).map_err(persistence)?,
+                     )],
+                     &[],
++                    &[],
++                    &CommitInventory::project(&record.project_id.to_string(), 1),
+                 )
+                 .map_err(persistence)?;
+         }
+--- a/crates/orchestrator/src/runtime_evidence.rs
++++ b/crates/orchestrator/src/runtime_evidence.rs
+@@ -12,7 +12,10 @@
+     },
+     ConnectionObservation, ProviderKind,
+ };
+-use codeswitch_storage::{NewEvent, ProjectionGuard, ProjectionUpdate, Store};
++use codeswitch_storage::{
++    CommitInventory, InventoryAttribution, InventoryOwnership, NewEvent, ProjectionGuard,
++    ProjectionUpdate, Store,
++};
+ use serde::{Deserialize, Serialize};
+ use sha2::{Digest, Sha256};
+ use std::path::PathBuf;
+@@ -193,7 +196,7 @@
+         })?;
+         let result = self
+             .store
+-            .commit_with_updates_with_dispatch(
++            .commit_with_inventory_with_dispatch(
+                 &gate,
+                 &key(request.command_id),
+                 0,
+@@ -213,6 +216,7 @@
+                     },
+                 ],
+                 &[guard],
++                &inspection_inventory(&record),
+             )
+             .map_err(persistence)?;
+         if result.duplicate {
+@@ -253,14 +257,16 @@
+             return Err(invalid());
+         }
+         self.store
+-            .commit_guarded_with_dispatch(
++            .commit_with_inventory_with_dispatch(
+                 &gate,
+                 &key(record.command_id),
+                 1,
+                 &command(record.command_id, 2),
+                 &value(record)?,
+                 &[event(record)?],
++                &[],
+                 &[guard],
++                &inspection_inventory(record),
+             )
+             .map_err(persistence)?;
+         Ok(view(
+@@ -476,6 +482,32 @@
+     }
+     Ok(())
+ }
++// Installation observations are shared application metadata. Runtime paths in
++// the inline report are observations, not ownership of the executable or disk.
++fn inspection_inventory(record: &RuntimeInspectionRecord) -> CommitInventory {
++    let attribution = InventoryAttribution {
++        ownership: InventoryOwnership {
++            application: true,
++            projects: vec![],
++        },
++        resources: vec![],
++    };
++    let mut inventory = CommitInventory {
++        primary: attribution.clone(),
++        command: attribution.clone(),
++        events: vec![attribution.clone()],
++        companions: Default::default(),
++    };
++    if record.revision == 1 {
++        inventory
++            .companions
++            .insert(HEAD.into(), attribution.clone());
++        inventory
++            .companions
++            .insert(slot(record.sequence), attribution);
++    }
++    inventory
++}
+ fn event(record: &RuntimeInspectionRecord) -> Result<NewEvent> {
+     Ok(NewEvent::new(
+         SCOPE,
+--- a/crates/orchestrator/src/runtime_evidence_tests.rs
++++ b/crates/orchestrator/src/runtime_evidence_tests.rs
+@@ -348,3 +348,166 @@
+         .refusal_message()
+         .contains("No message was prepared or submitted"));
+ }
++
++#[test]
++fn actual_inspection_originals_and_catalogue_companions_are_application_owned() {
++    let (_dir, store, session) = fixture();
++    let service = RuntimeEvidenceService::new(&store);
++    let req = request();
++    let completion = ticket(&service, &session, &req)
++        .finish(Some(report()))
++        .unwrap();
++    let first = service.commit(&session, &completion).unwrap();
++    let owner = InventoryOwnership {
++        application: true,
++        projects: vec![],
++    };
++    for revision in [1, 2] {
++        let original = command(req.command_id, revision);
++        let proof = store
++            .authenticated_command_projection(&key(req.command_id), &original)
++            .unwrap()
++            .unwrap();
++        assert_eq!(proof.ownership, owner);
++        assert_eq!(proof.result.revision, revision);
++        let evidence = store
++            .load_command_evidence(&key(req.command_id), &original)
++            .unwrap()
++            .unwrap();
++        assert_eq!(evidence.events.len(), 1);
++        assert_eq!(
++            store.event_ownership(evidence.events[0].sequence).unwrap(),
++            Some(owner.clone())
++        );
++    }
++    let gate = store.dispatch_guard().unwrap();
++    for companion in [HEAD.to_owned(), slot(first.sequence)] {
++        let proof = store
++            .authenticated_projection_from_original_primary(
++                &gate,
++                &key(req.command_id),
++                &command(req.command_id, 1),
++                &companion,
++            )
++            .unwrap();
++        assert_eq!(proof.ownership(), &owner);
++        let original = store
++            .authenticated_command_projection(&key(req.command_id), &command(req.command_id, 1))
++            .unwrap()
++            .unwrap();
++        assert_eq!(proof.original().projection, original.projection);
++        assert_eq!(proof.original().result, original.result);
++        assert_eq!(proof.original().ownership, original.ownership);
++    }
++    drop(gate);
++    let before = store
++        .load_command_evidence(&key(req.command_id), &command(req.command_id, 2))
++        .unwrap();
++    assert_eq!(
++        value(&service.commit(&session, &completion).unwrap()).unwrap(),
++        value(&first).unwrap()
++    );
++    assert_eq!(
++        store
++            .load_command_evidence(&key(req.command_id), &command(req.command_id, 2))
++            .unwrap(),
++        before
++    );
++}
++
++#[test]
++fn legacy_inspection_originals_remain_unowned_during_exact_result_recovery() {
++    let (_dir, store, session) = fixture();
++    let service = RuntimeEvidenceService::new(&store);
++    let req = request();
++    let record = RuntimeInspectionRecord {
++        command_id: req.command_id,
++        sequence: 1,
++        revision: 1,
++        core_instance: session.instance(),
++        core_generation: session.generation(),
++        started_at: chrono::Utc::now().to_rfc3339(),
++        completed_at: None,
++        state: InspectionState::Pending,
++        report: None,
++        issue: None,
++        sources: vec![],
++        execution_eligible: false,
++    };
++    let index = value(&Head {
++        sequence: 1,
++        command_id: req.command_id,
++    })
++    .unwrap();
++    store
++        .commit_with_updates(
++            &key(req.command_id),
++            0,
++            &command(req.command_id, 1),
++            &value(&record).unwrap(),
++            &[event(&record).unwrap()],
++            &[
++                ProjectionUpdate {
++                    key: HEAD.into(),
++                    expected_revision: 0,
++                    value: index.clone(),
++                },
++                ProjectionUpdate {
++                    key: slot(1),
++                    expected_revision: 0,
++                    value: index,
++                },
++            ],
++            &[service.current(&session).unwrap()],
++        )
++        .unwrap();
++    let completion = InspectionTicket { record }.finish(Some(report())).unwrap();
++    store
++        .commit_guarded(
++            &key(req.command_id),
++            1,
++            &command(req.command_id, 2),
++            &value(&completion.record).unwrap(),
++            &[event(&completion.record).unwrap()],
++            &[service.current(&session).unwrap()],
++        )
++        .unwrap();
++    let originals: Vec<_> = [1, 2]
++        .into_iter()
++        .map(|revision| {
++            store
++                .load_command_evidence(&key(req.command_id), &command(req.command_id, revision))
++                .unwrap()
++                .unwrap()
++        })
++        .collect();
++    assert!(matches!(
++        service.prepare(&session, &req).unwrap(),
++        InspectionPreparation::Existing(_)
++    ));
++    let recovered = service.commit(&session, &completion).unwrap();
++    assert_eq!(recovered.state, InspectionState::Completed);
++    assert!(!recovered.execution_eligible);
++    assert_eq!(recovered.sources.len(), 2);
++    for (revision, original) in [1, 2].into_iter().zip(originals) {
++        assert_eq!(
++            store
++                .load_command_evidence(&key(req.command_id), &command(req.command_id, revision))
++                .unwrap()
++                .unwrap(),
++            original
++        );
++        assert!(matches!(
++            store.authenticated_command_projection(
++                &key(req.command_id),
++                &command(req.command_id, revision)
++            ),
++            Err(codeswitch_storage::Error::IntegrityFailed)
++        ));
++    }
++    assert!(matches!(
++        store.projection_revision_with_ownership(HEAD),
++        Err(codeswitch_storage::Error::IntegrityFailed)
++    ));
++    assert_eq!(service.head().unwrap(), 1);
++}
+--- a/crates/orchestrator/src/supervisor_turn_desktop.rs
++++ b/crates/orchestrator/src/supervisor_turn_desktop.rs
+@@ -10,7 +10,7 @@
+     Actor, Result,
+ };
+ use codeswitch_providers::ChargeExposure;
+-use codeswitch_storage::NewEvent;
++use codeswitch_storage::{CommitInventory, NewEvent};
+ use serde::{Deserialize, Serialize};
+ use std::{
+     collections::BTreeMap,
+@@ -315,19 +315,7 @@
+             view.review_digest = digest(&view)?;
+             let review = value(&view)?;
+             pending_review = Some(review.clone());
+-            self.store
+-                .commit(
+-                    &format!("supervisor.native.review.v1.{id}"),
+-                    0,
+-                    &child(id, "review"),
+-                    &review,
+-                    &[NewEvent::new(
+-                        view.request.project_id.to_string(),
+-                        "supervisorTurnReviewPrepared",
+-                        review.clone(),
+-                    )],
+-                )
+-                .map_err(persist)?;
++            persist_review(&self.store, &view)?;
+             registry.publish(view.clone(), owner.stop_control())?;
+             pending_review = None;
+             let deadline = Instant::now() + remaining;
+@@ -365,17 +353,9 @@
+                 .expect("original confirmation retained");
+             let key = format!("supervisor.native.confirmation.v1.{id}");
+             let command = child(id, "confirmation");
+-            if let Err(error) = self.store.commit(
+-                &key,
+-                0,
+-                &command,
+-                &pending.value,
+-                &[NewEvent::new(
+-                    view.request.project_id.to_string(),
+-                    "supervisorTurnConfirmed",
+-                    pending.value.clone(),
+-                )],
+-            ) {
++            if let Err(error) =
++                persist_confirmation(&self.store, id, view.request.project_id, &pending.value)
++            {
+                 let receipt = self
+                     .store
+                     .load_command_evidence(&key, &command)
+@@ -449,6 +429,52 @@
+         Ok(())
+     }
+ }
++// These fixed writers preserve only original review/confirmation metadata.
++// The live owner and separate admission still authorize any provider input.
++fn persist_review(
++    store: &codeswitch_storage::Store,
++    view: &SupervisorTurnView,
++) -> Result<codeswitch_storage::CommitResult> {
++    let id = view.request.request_id;
++    let review = value(view)?;
++    store
++        .commit_with_inventory(
++            &format!("supervisor.native.review.v1.{id}"),
++            0,
++            &child(id, "review"),
++            &review,
++            &[NewEvent::new(
++                view.request.project_id.to_string(),
++                "supervisorTurnReviewPrepared",
++                review.clone(),
++            )],
++            &[],
++            &[],
++            &CommitInventory::project(&view.request.project_id.to_string(), 1),
++        )
++        .map_err(persist)
++}
++fn persist_confirmation(
++    store: &codeswitch_storage::Store,
++    request: Uuid,
++    project: Uuid,
++    confirmation: &serde_json::Value,
++) -> codeswitch_storage::Result<codeswitch_storage::CommitResult> {
++    store.commit_with_inventory(
++        &format!("supervisor.native.confirmation.v1.{request}"),
++        0,
++        &child(request, "confirmation"),
++        confirmation,
++        &[NewEvent::new(
++            project.to_string(),
++            "supervisorTurnConfirmed",
++            confirmation.clone(),
++        )],
++        &[],
++        &[],
++        &CommitInventory::project(&project.to_string(), 1),
++    )
++}
+ struct PendingConfirmation {
+     value: serde_json::Value,
+     ack: DirectedTurnAcknowledgment,
+--- a/crates/orchestrator/src/supervisor_turn_desktop_tests.rs
++++ b/crates/orchestrator/src/supervisor_turn_desktop_tests.rs
+@@ -135,3 +135,59 @@
+         .is_err());
+     assert_eq!(registry.views().unwrap().len(), 64);
+ }
++
++#[test]
++fn fixed_review_and_confirmation_originals_keep_exact_project_ownership() {
++    let dir = tempfile::tempdir().unwrap();
++    let store = codeswitch_storage::Store::open(dir.path().join("metadata.db"), &[61; 32]).unwrap();
++    let view = view();
++    let request = view.request.request_id;
++    // These are fixed metadata writers. No registry owner, acknowledgment or
++    // provider submission is constructed by retaining these records.
++    let confirmation_value = serde_json::to_value(confirmation(&view)).unwrap();
++    assert!(!persist_review(&store, &view).unwrap().duplicate);
++    assert!(persist_review(&store, &view).unwrap().duplicate);
++    assert!(
++        !persist_confirmation(
++            &store,
++            request,
++            view.request.project_id,
++            &confirmation_value
++        )
++        .unwrap()
++        .duplicate
++    );
++    assert!(
++        persist_confirmation(
++            &store,
++            request,
++            view.request.project_id,
++            &confirmation_value
++        )
++        .unwrap()
++        .duplicate
++    );
++    let owner =
++        codeswitch_storage::InventoryOwnership::project(view.request.project_id.to_string());
++    for stage in ["review", "confirmation"] {
++        let key = format!("supervisor.native.{stage}.v1.{request}");
++        let command = child(request, stage);
++        let proof = store
++            .authenticated_command_projection(&key, &command)
++            .unwrap()
++            .unwrap();
++        assert_eq!(proof.ownership, owner);
++        let original = store
++            .load_command_evidence(&key, &command)
++            .unwrap()
++            .unwrap();
++        assert_eq!(original.events.len(), 1);
++        assert_eq!(
++            store.event_ownership(original.events[0].sequence).unwrap(),
++            Some(owner.clone())
++        );
++    }
++    assert!(SupervisorTurnRegistry::default()
++        .confirm(confirmation(&view))
++        .is_err());
++}
+--- a/crates/orchestrator/src/worker_request_tests.rs
++++ b/crates/orchestrator/src/worker_request_tests.rs
+@@ -1214,6 +1214,17 @@
+         )
+         .unwrap()
+         .unwrap();
++        for stage in ["intent", "ready"] {
++            assert_original_project_owned(
++                &f.service.store,
++                &format!(
++                    "native.worker.setup.v1:{}:{}",
++                    setup.run_id, setup.action_id
++                ),
++                &format!("native-worker-setup-{stage}.{}", setup.dispatch_id),
++                setup.project_id,
++            );
++        }
+         let admission = AdmissionService::new(&f.service.store).snapshot().unwrap();
+         let attempt = &admission.attempts[&prepared.view().dispatch_id];
+         assert_eq!(
+@@ -1904,3 +1915,83 @@
+     assert_eq!(proof.original().result, original.result);
+     assert_eq!(proof.original().ownership, original.ownership);
+ }
++
++#[test]
++fn legacy_native_worker_setup_receipts_remain_history_without_inventory_adoption() {
++    use crate::native_worker::{WorkerSetupRecord, WorkerSetupStage};
++    let dir = tempfile::tempdir().unwrap();
++    let store = Store::open(dir.path().join("legacy-setup.db"), &[71; 32]).unwrap();
++    let mut record = WorkerSetupRecord {
++        revision: 1,
++        project_id: Uuid::new_v4(),
++        core_instance: Uuid::new_v4(),
++        core_generation: 1,
++        run_id: Uuid::new_v4(),
++        action_id: Uuid::new_v4(),
++        dispatch_id: Uuid::new_v4(),
++        request_digest: "a".repeat(64),
++        launch_digest: "b".repeat(64),
++        stage: WorkerSetupStage::Intent,
++        frame_digest: None,
++        native_session_id: None,
++    };
++    let key = format!(
++        "native.worker.setup.v1:{}:{}",
++        record.run_id, record.action_id
++    );
++    for (revision, stage, event) in [
++        (1, "intent", "nativeWorkerSetupPrepared"),
++        (2, "ready", "nativeWorkerFramePrepared"),
++    ] {
++        if revision == 2 {
++            record.revision = 2;
++            record.stage = WorkerSetupStage::Ready;
++            record.frame_digest = Some("c".repeat(64));
++            record.native_session_id = Some("historical-session".into());
++        }
++        store
++            .commit_guarded(
++                &key,
++                revision - 1,
++                &format!("native-worker-setup-{stage}.{}", record.dispatch_id),
++                &value(&record).unwrap(),
++                &[codeswitch_storage::NewEvent::new(
++                    record.project_id.to_string(),
++                    event,
++                    value(&record).unwrap(),
++                )],
++                &[],
++            )
++            .unwrap();
++    }
++    let before: Vec<_> = ["intent", "ready"]
++        .into_iter()
++        .map(|stage| {
++            store
++                .load_command_evidence(
++                    &key,
++                    &format!("native-worker-setup-{stage}.{}", record.dispatch_id),
++                )
++                .unwrap()
++                .unwrap()
++        })
++        .collect();
++    let observed = crate::native_worker::setup_snapshot(&store, record.run_id, record.action_id)
++        .unwrap()
++        .unwrap();
++    assert_eq!(value(&observed).unwrap(), value(&record).unwrap());
++    for (stage, original) in ["intent", "ready"].into_iter().zip(before) {
++        let command = format!("native-worker-setup-{stage}.{}", record.dispatch_id);
++        assert_eq!(
++            store
++                .load_command_evidence(&key, &command)
++                .unwrap()
++                .unwrap(),
++            original
++        );
++        assert!(matches!(
++            store.authenticated_command_projection(&key, &command),
++            Err(codeswitch_storage::Error::IntegrityFailed)
++        ));
++    }
++}
