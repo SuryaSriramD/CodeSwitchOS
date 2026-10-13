@@ -1,0 +1,17 @@
+{
+  "sourceRevision": "cfbb0bdcb620c56dbf5819e82ed45a13e32fe126",
+  "patchSha256": "4256da897225018beadf5e8edec025e219a509cb4bb9198f8c205b532fbd39db",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs",
+      "before": "b30dc913beab89288557ca1391c05da71dd238c42faffb863c94eff823c95203",
+      "after": "a21b2247e93812f1a44bd73a1418a656bdc09598b195a54dfd8c09283375a675"
+    }
+  ],
+  "validation": {
+    "sourceReview": "git_completion clear",
+    "rustfmt": "passed",
+    "native": "not run; root owns Cargo",
+    "patchApplyCheck": "passed"
+  }
+}

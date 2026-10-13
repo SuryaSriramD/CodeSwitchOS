@@ -1,0 +1,1196 @@
+--- a/apps/desktop/src/SupportPanel.test.tsx
++++ b/apps/desktop/src/SupportPanel.test.tsx
+@@ -1,8 +1,15 @@
+-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+-import { describe, expect, it, vi } from "vitest";
++import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ import { SupportPanel, type SupportApi, type SupportPreview } from "./SupportPanel";
+ 
+-const preview: SupportPreview = { reportId: "report-1", sha256: "a".repeat(64), byteLength: 100, content: '{"omissions":["private content"]}', phase: "preview" };
++import { createHash, webcrypto } from "node:crypto";
++function report(id="12345678-1234-4123-8123-123456789abc"):SupportPreview {
++ const content=JSON.stringify({format:"codeswitch.support",version:1,reportId:id,inclusions:[],omissions:["private content"],delivery:{localOnly:true,automaticUpload:false}});
++ return {reportId:id,content,sha256:createHash("sha256").update(content).digest("hex"),byteLength:new TextEncoder().encode(content).length,phase:"preview"};
++}
++const preview=report();
++function deferred<T>(){let resolve!:(value:T)=>void;let reject!:(reason:unknown)=>void;const promise=new Promise<T>((r,j)=>{resolve=r;reject=j;});return {promise,resolve,reject};}
++beforeEach(()=>vi.stubGlobal("crypto",webcrypto));afterEach(()=>{cleanup();vi.unstubAllGlobals();});
+ function api(): SupportApi { return {
+   preview: vi.fn().mockResolvedValue(preview),
+   save: vi.fn().mockResolvedValue({ reportId: preview.reportId, phase: "saved", fileName: "report.json", detail: null }),
+@@ -43,4 +50,43 @@
+     expect(a.preview).toHaveBeenCalledTimes(1); resolve(preview);
+     await waitFor(()=>expect(screen.getByText(preview.content)).toBeTruthy());
+   });
++ it("keeps status independent while the original save reply remains pending",async()=>{
++  const a=api(),pending=deferred<Awaited<ReturnType<SupportApi["save"]>>>();a.save=vi.fn(()=>pending.promise);render(<SupportPanel api={a}/>);
++  fireEvent.click(screen.getByRole("button",{name:"Preview support report"}));await screen.findByText(preview.content);fireEvent.click(screen.getByRole("button",{name:"Save reviewed report…"}));
++  fireEvent.click(screen.getByRole("button",{name:"Check save status"}));await screen.findByText("Saved report.json.");expect(a.inspect).toHaveBeenCalledWith(preview.reportId);expect(a.save).toHaveBeenCalledTimes(1);
++  pending.resolve({reportId:preview.reportId,phase:"choosingDestination",fileName:null,detail:null});await waitFor(()=>expect(screen.getByText("Saved report.json.")).toBeTruthy());
++ });
++ it("preserves the original ports across API replacement, unmount and remount",async()=>{
++  const a=api(),pending=deferred<Awaited<ReturnType<SupportApi["save"]>>>();a.save=vi.fn(()=>pending.promise);const ui=render(<SupportPanel api={a}/>);
++  fireEvent.click(screen.getByRole("button",{name:"Preview support report"}));await screen.findByText(preview.content);fireEvent.click(screen.getByRole("button",{name:"Save reviewed report…"}));
++  const other=api();ui.rerender(<SupportPanel api={other}/>);ui.unmount();render(<SupportPanel api={other}/>);fireEvent.click(screen.getByRole("button",{name:"Check save status"}));await screen.findByText("Saved report.json.");expect(a.inspect).toHaveBeenCalledWith(preview.reportId);expect(other.inspect).not.toHaveBeenCalled();expect(other.save).not.toHaveBeenCalled();
++  pending.resolve({reportId:preview.reportId,phase:"saved",fileName:"report.json",detail:null});
++ });
++ it("rejects saving an old preview after method replacement",async()=>{
++  const a=api(),ui=render(<SupportPanel api={a}/>);fireEvent.click(screen.getByRole("button",{name:"Preview support report"}));await screen.findByText(preview.content);
++  const old=a.save;a.save=vi.fn();ui.rerender(<SupportPanel api={a}/>);fireEvent.click(screen.getByRole("button",{name:"Save reviewed report…"}));expect(old).not.toHaveBeenCalled();expect(a.save).not.toHaveBeenCalled();
++ });
++ it("does not accept altered digest, mismatched length or oversized preview content",async()=>{
++  for(const bad of [{...preview,sha256:"0".repeat(64)},{...preview,byteLength:1},{...preview,content:"x".repeat(32769),byteLength:32769}]){
++   const a=api();a.preview=vi.fn().mockResolvedValue(bad);const ui=render(<SupportPanel api={a}/>);fireEvent.click(screen.getByRole("button",{name:"Preview support report"}));await screen.findByRole("alert");expect(screen.queryByRole("button",{name:"Save reviewed report…"})).toBeNull();expect(a.save).not.toHaveBeenCalled();ui.unmount();
++  }
++ });
++ it("keeps uncertain original recovery instead of starting or forgetting another report",async()=>{
++  const a=api();a.save=vi.fn().mockResolvedValue({reportId:preview.reportId,phase:"uncertain",fileName:null,detail:"raw secret error"});render(<SupportPanel api={a}/>);
++  fireEvent.click(screen.getByRole("button",{name:"Preview support report"}));await screen.findByText(preview.content);fireEvent.click(screen.getByRole("button",{name:"Save reviewed report…"}));await screen.findByText(/save outcome is uncertain/);
++  fireEvent.click(screen.getByRole("button",{name:"Create new preview"}));expect(a.preview).toHaveBeenCalledTimes(1);expect(screen.queryByRole("button",{name:"Close report"})).toBeNull();expect(screen.queryByText("raw secret error")).toBeNull();
++ });
++ it("a late old save reply cannot replace a new explicitly reviewed report after known completion",async()=>{
++  const a=api(),pending=deferred<Awaited<ReturnType<SupportApi["save"]>>>();a.save=vi.fn(()=>pending.promise);render(<SupportPanel api={a}/>);fireEvent.click(screen.getByRole("button",{name:"Preview support report"}));await screen.findByText(preview.content);fireEvent.click(screen.getByRole("button",{name:"Save reviewed report…"}));fireEvent.click(screen.getByRole("button",{name:"Check save status"}));await screen.findByText("Saved report.json.");
++  const next=report("12345678-1234-4123-8123-123456789abd");vi.mocked(a.preview).mockResolvedValueOnce(next);fireEvent.click(screen.getByRole("button",{name:"Create new preview"}));await screen.findByText(next.content);
++  await act(async()=>pending.resolve({reportId:preview.reportId,phase:"uncertain",fileName:null,detail:null}));expect(screen.getByText(next.content)).toBeTruthy();expect(screen.queryByText(/save outcome is uncertain/)).toBeNull();
++ });
++
++ it("a late original rejection cannot label a new explicitly reviewed report as failed",async()=>{
++  const a=api(),pending=deferred<Awaited<ReturnType<SupportApi["save"]>>>();a.save=vi.fn(()=>pending.promise);render(<SupportPanel api={a}/>);
++  fireEvent.click(screen.getByRole("button",{name:"Preview support report"}));await screen.findByText(preview.content);fireEvent.click(screen.getByRole("button",{name:"Save reviewed report…"}));fireEvent.click(screen.getByRole("button",{name:"Check save status"}));await screen.findByText("Saved report.json.");
++  const next=report("12345678-1234-4123-8123-123456789abe");vi.mocked(a.preview).mockResolvedValueOnce(next);fireEvent.click(screen.getByRole("button",{name:"Create new preview"}));await screen.findByText(next.content);
++  await act(async()=>pending.reject(Error("late original transport failure")));expect(screen.getByText(next.content)).toBeTruthy();expect(screen.queryByRole("alert")).toBeNull();expect(screen.queryByText(/save outcome is uncertain/)).toBeNull();expect(a.save).toHaveBeenCalledTimes(1);
++ });
++
+ });
+--- a/apps/desktop/src/SupportPanel.tsx
++++ b/apps/desktop/src/SupportPanel.tsx
+@@ -1,75 +1,26 @@
+-import { useRef, useState } from "react";
++import { useRef, useSyncExternalStore } from "react";
+ import { invoke } from "@tauri-apps/api/core";
+-
+-type Phase = "preview" | "choosingDestination" | "saved" | "cancelled" | "uncertain";
+-export interface SupportPreview { reportId: string; sha256: string; byteLength: number; content: string; phase: Phase }
+-export interface SupportStatus { reportId: string; phase: Phase; fileName: string | null; detail: string | null }
+-export interface SupportApi {
+-  preview(): Promise<SupportPreview>;
+-  save(request: { reportId: string; sha256: string }): Promise<SupportStatus>;
+-  inspect(reportId: string): Promise<SupportStatus>;
+-}
+-const nativeApi: SupportApi = {
+-  preview: () => invoke("preview_support_bundle"),
+-  save: request => invoke("save_support_bundle", { request }),
+-  inspect: reportId => invoke("inspect_support_bundle", { reportId }),
+-};
+-
+-/** Explicit preview/save only; mounting and polling never create an export. */
+-export function SupportPanel({ api = nativeApi }: { api?: SupportApi }) {
+-  const [preview, setPreview] = useState<SupportPreview | null>(null);
+-  const [status, setStatus] = useState<SupportStatus | null>(null);
+-  const [busy, setBusy] = useState(false);
+-  const [error, setError] = useState<string | null>(null);
+-  const claimed = useRef(new Set<string>());
+-  const inFlight = useRef(false);
+-  async function run(action: () => Promise<void>) {
+-    if (inFlight.current) return;
+-    inFlight.current = true; setBusy(true); setError(null);
+-    try { await action(); }
+-    catch { setError("The support reply is unavailable. If you started a save, inspect its status and the chosen destination before creating a new preview."); }
+-    finally { inFlight.current = false; setBusy(false); }
+-  }
+-  function create() {
+-    void run(async () => {
+-      const next = await api.preview();
+-      setPreview(next); setStatus({ reportId: next.reportId, phase: next.phase, fileName: null, detail: null });
+-    });
+-  }
+-  function save() {
+-    if (inFlight.current || !preview || claimed.current.has(preview.reportId)) return;
+-    const original = preview;
+-    // Preserve this handle even if the native reply is lost. A status read is
+-    // the only retry offered; no effect is repeated by an error boundary.
+-    claimed.current.add(original.reportId);
+-    void run(async () => {
+-      setStatus({ reportId: original.reportId, phase: "choosingDestination", fileName: null, detail: null });
+-      const result = await api.save({ reportId: original.reportId, sha256: original.sha256 });
+-      if (result.reportId !== original.reportId) throw new Error("Mismatched support reply");
+-      setStatus(result);
+-    });
+-  }
+-  function inspect() {
+-    if (!preview) return;
+-    const original = preview;
+-    void run(async () => {
+-      const result = await api.inspect(original.reportId);
+-      if (result.reportId !== original.reportId) throw new Error("Mismatched support status");
+-      setStatus(result);
+-    });
+-  }
++import { supportOwner, type SupportOwner, type SupportApi } from "./support-owner";
++export type { SupportApi, SupportPreview, SupportStatus } from "./support-owner";
++const nativeApi:SupportApi={preview:()=>invoke("preview_support_bundle"),save:request=>invoke("save_support_bundle",{request}),inspect:reportId=>invoke("inspect_support_bundle",{reportId})};
++/** Explicit preview/save only. Original status remains independent of save IPC. */
++export function SupportPanel({api=nativeApi}:{api?:SupportApi}) {
++  const previous=useRef<SupportOwner|undefined>(undefined);const owner=supportOwner(api,previous.current);previous.current=owner;
++  useSyncExternalStore(owner.subscribe,owner.snapshot);const {preview,status}=owner;
+   return <section className="support-settings" aria-labelledby="support-heading">
+     <h3 id="support-heading">Support report</h3>
+     <p>Review a small report of app, platform and startup information before saving it locally. It excludes account data, paths, private content and raw logs. Nothing is uploaded.</p>
+-    <button className="button secondary" disabled={busy || status?.phase === "choosingDestination"} onClick={create}>{preview ? "Create new preview" : "Preview support report"}</button>
+-    {preview && <>
++    <button className="button secondary" disabled={!owner.canCreate(api)} onClick={()=>void owner.create(api)}>{preview?"Create new preview":"Preview support report"}</button>
++    {preview&&<>
+       <p>{preview.byteLength.toLocaleString()} bytes · Report {preview.reportId}</p>
+-      <details open><summary>Exact report and omissions</summary><pre tabIndex={0} style={{ maxHeight: 320, overflow: "auto", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{preview.content}</pre></details>
+-      <p style={{ overflowWrap: "anywhere" }}>SHA-256: {preview.sha256}</p>
+-      <button className="button secondary" disabled={busy || status?.phase !== "preview" || claimed.current.has(preview.reportId)} onClick={save}>Save reviewed report…</button>
+-      <button className="button secondary" disabled={busy} onClick={inspect}>Check save status</button>
++      <details open><summary>Exact report and omissions</summary><pre tabIndex={0} style={{maxHeight:320,overflow:"auto",whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{preview.content}</pre></details>
++      <p style={{overflowWrap:"anywhere"}}>SHA-256: {preview.sha256}</p>
++      {!owner.current(api)&&<p>The app connection changed. The original report remains available for status checks.</p>}
++      <button className="button secondary" disabled={!owner.current(api)||owner.creating||owner.attempted||status?.phase!=="preview"} onClick={()=>void owner.save(api)}>Save reviewed report…</button>
++      <button className="button secondary" disabled={owner.inspecting} onClick={()=>void owner.inspect()}>Check save status</button>
++      {(!owner.attempted||status?.phase==="saved"||status?.phase==="cancelled")&&<button className="button secondary" disabled={owner.creating||owner.inspecting||(owner.saving&&status?.phase!=="saved"&&status?.phase!=="cancelled")} onClick={()=>owner.dismiss()}>Close report</button>}
+     </>}
+-    {status && status.phase !== "preview" && <p role="status">{status.phase === "saved" ? `Saved ${status.fileName ?? "support report"}.` : status.phase === "cancelled" ? "Save cancelled. Create a new preview to save again." : status.phase === "choosingDestination" ? "Save started. Check its status if the reply is interrupted." : status.detail ?? "The save outcome is uncertain. Inspect the chosen destination."}</p>}
+-    {error && <p role="alert">{error}</p>}
++    {status&&status.phase!=="preview"&&<p role="status">{status.phase==="saved"?`Saved ${status.fileName??"support report"}.`:status.phase==="cancelled"?"Save cancelled. Create a new preview to save again.":status.phase==="choosingDestination"?"Save started. Check its status while the original save finishes.":"The save outcome is uncertain. Inspect the chosen destination. This original request will not save again."}</p>}
++    {owner.error&&<p role="alert">{owner.error}</p>}
+   </section>;
+ }
+--- /dev/null
++++ b/apps/desktop/src/support-owner.ts
+@@ -0,0 +1,65 @@
++export type SupportPhase = "preview" | "choosingDestination" | "saved" | "cancelled" | "uncertain";
++export interface SupportPreview { reportId:string;sha256:string;byteLength:number;content:string;phase:SupportPhase }
++export interface SupportStatus { reportId:string;phase:SupportPhase;fileName:string|null;detail:string|null }
++export interface SupportApi { preview():Promise<SupportPreview>;save(request:{reportId:string;sha256:string}):Promise<SupportStatus>;inspect(reportId:string):Promise<SupportStatus> }
++const unavailable="The support reply is unavailable. Inspect the original save and chosen destination before starting another report.";
++const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
++const signature=(api:SupportApi)=>[api.preview,api.save,api.inspect];
++const terminal=(phase:SupportPhase|undefined)=>phase==="saved" || phase==="cancelled";
++async function preview(value:SupportPreview):Promise<SupportPreview> {
++  if(!value || !uuid.test(value.reportId) || !/^[0-9a-f]{64}$/.test(value.sha256) || value.phase!=="preview" || typeof value.content!=="string" || value.content.length>32768 || !Number.isSafeInteger(value.byteLength) || value.byteLength<1 || value.byteLength>32768)throw Error(unavailable);
++  const bytes=new TextEncoder().encode(value.content);if(bytes.length!==value.byteLength)throw Error(unavailable);
++  const digest=[...new Uint8Array(await crypto.subtle.digest("SHA-256",bytes))].map(n=>n.toString(16).padStart(2,"0")).join("");
++  if(digest!==value.sha256)throw Error(unavailable);
++  const body=JSON.parse(value.content) as Record<string,unknown>;
++  if(body.format!=="codeswitch.support" || body.version!==1 || body.reportId!==value.reportId || !Array.isArray(body.inclusions) || !Array.isArray(body.omissions) || !body.delivery || typeof body.delivery!=="object" || (body.delivery as Record<string,unknown>).localOnly!==true || (body.delivery as Record<string,unknown>).automaticUpload!==false)throw Error(unavailable);
++  return {reportId:value.reportId,sha256:value.sha256,byteLength:value.byteLength,content:value.content,phase:"preview"};
++}
++function status(value:SupportStatus,id:string):SupportStatus {
++  if(!value || value.reportId!==id || !["preview","choosingDestination","saved","cancelled","uncertain"].includes(value.phase) || (value.fileName!==null && (typeof value.fileName!=="string" || !value.fileName || value.fileName.length>256 || new TextEncoder().encode(value.fileName).length>256 || /[\\/\u0000-\u001f\u007f]/.test(value.fileName))) || (value.detail!==null && (typeof value.detail!=="string" || value.detail.length>1024)) || (value.phase==="saved")!==(value.fileName!==null))throw Error(unavailable);
++  // Error prose is not trusted UI content; native status contributes its typed phase.
++  return {reportId:id,phase:value.phase,fileName:value.fileName,detail:null};
++}
++const owners=new WeakMap<SupportApi,SupportOwner>();
++export function supportOwner(api:SupportApi,previous?:SupportOwner) {
++  if(previous?.retained){owners.set(api,previous);return previous;}
++  let owner=owners.get(api);if(!owner || (!owner.retained&&!owner.current(api))){owner=new SupportOwner(api);owners.set(api,owner);}return owner;
++}
++export class SupportOwner {
++  private listeners=new Set<()=>void>();private revision=0;
++  readonly ports:SupportApi;private source:unknown[];
++  preview:SupportPreview|null=null;status:SupportStatus|null=null;error:string|null=null;
++  creating=false;saving=false;inspecting=false;attempted=false;
++  constructor(private readonly api:SupportApi){this.source=signature(api);this.ports={preview:api.preview.bind(api),save:api.save.bind(api),inspect:api.inspect.bind(api)};}
++  subscribe=(listener:()=>void)=>{this.listeners.add(listener);return()=>{this.listeners.delete(listener);};};
++  snapshot=()=>this.revision;
++  private changed(){this.revision++;this.listeners.forEach(listener=>listener());}
++  get retained(){return !!this.preview || this.creating || this.saving;}
++  current(api:SupportApi){return api===this.api&&this.source.every((v,i)=>v===signature(api)[i]);}
++  canCreate(api:SupportApi){return this.current(api)&&!this.creating&&!this.inspecting&&(!this.saving || terminal(this.status?.phase))&&(!this.attempted || terminal(this.status?.phase));}
++  async create(api:SupportApi){
++    if(!this.canCreate(api))return;this.creating=true;this.error=null;this.changed();
++    try{const next=await preview(await this.ports.preview());this.preview=next;this.status={reportId:next.reportId,phase:"preview",fileName:null,detail:null};this.attempted=false;this.saving=false;}
++    catch{this.error=unavailable;}finally{this.creating=false;this.changed();}
++  }
++  async save(api:SupportApi){
++    if(!this.current(api)||!this.preview||this.creating||this.attempted)return;
++    const original=this.preview;this.attempted=true;this.saving=true;this.error=null;this.status={reportId:original.reportId,phase:"choosingDestination",fileName:null,detail:null};this.changed();
++    try{this.accept(original,await this.ports.save({reportId:original.reportId,sha256:original.sha256}));}
++    catch{if(this.preview===original&&!terminal(this.status?.phase))this.error=unavailable;}finally{if(this.preview===original)this.saving=false;this.changed();}
++  }
++  private accept(original:SupportPreview,value:SupportStatus){
++    if(this.preview!==original)return;const next=status(value,original.reportId),old=this.status;
++    if(old&&["saved","cancelled","uncertain"].includes(old.phase)){
++      if(next.phase==="preview"||next.phase==="choosingDestination")return;
++      if(next.phase!==old.phase||next.fileName!==old.fileName)throw Error(unavailable);
++    }
++    if(this.attempted&&next.phase==="preview")return;
++    this.status=next;this.error=null;this.changed();
++  }
++  async inspect(){
++    const original=this.preview;if(!original||this.inspecting)return;this.inspecting=true;this.changed();
++    try{this.accept(original,await this.ports.inspect(original.reportId));}catch{this.error=unavailable;}finally{this.inspecting=false;this.changed();}
++  }
++  dismiss(){if(this.creating||(this.saving&&!terminal(this.status?.phase))||this.inspecting||(this.attempted&&!terminal(this.status?.phase)))return;this.preview=null;this.status=null;this.attempted=false;this.saving=false;this.error=null;this.changed();}
++}
+--- a/apps/desktop/src-tauri/src/native_export_save.rs
++++ b/apps/desktop/src-tauri/src/native_export_save.rs
+@@ -301,3 +301,33 @@
+ ) -> Result<Option<std::path::PathBuf>, String> {
+     Err("Native save is unavailable on this platform.".into())
+ }
++
++/// The fixed support worker retains its native handle before this one chooser.
++#[cfg(target_os = "macos")]
++pub(crate) fn choose_support_destination(
++    app: tauri::AppHandle,
++    report_id: uuid::Uuid,
++) -> Result<Option<std::path::PathBuf>, String> {
++    if report_id.is_nil() {
++        return Err("Original support report is unavailable.".into());
++    }
++    let (sender, receiver) = std::sync::mpsc::sync_channel(1);
++    app.run_on_main_thread(move || {
++        let _ = sender.send(choose_destination(
++            "Save support report",
++            &format!("codeswitch-support-{report_id}.json"),
++        ));
++    })
++    .map_err(|_| "The original support dialog could not be opened.")?;
++    drop(app);
++    receiver
++        .recv()
++        .unwrap_or_else(|_| Err("The original support dialog was interrupted.".into()))
++}
++#[cfg(not(target_os = "macos"))]
++pub(crate) fn choose_support_destination(
++    _app: tauri::AppHandle,
++    _report_id: uuid::Uuid,
++) -> Result<Option<std::path::PathBuf>, String> {
++    Err("Native support saving currently requires macOS.".into())
++}
+--- a/apps/desktop/src-tauri/src/support_bundle.rs
++++ b/apps/desktop/src-tauri/src/support_bundle.rs
+@@ -1,16 +1,18 @@
+ //! Explicit local operational support export. Only typed, allowlisted facts
+ //! enter the payload; logs, errors, paths, account data and content never do.
+-use crate::{native_export_save, DesktopState};
++use crate::DesktopState;
+ use serde::{Deserialize, Serialize};
+ use sha2::{Digest, Sha256};
+ use std::{
+     collections::VecDeque,
+-    sync::Mutex,
++    sync::{Arc, Mutex},
+     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+ };
+ use tauri::State;
+ use uuid::Uuid;
+ 
++#[path = "support_bundle_save.rs"]
++mod save;
+ const MAX_REPORT_BYTES: usize = 32 * 1024;
+ const MAX_REPORTS: usize = 16;
+ const PREVIEW_LIFETIME: Duration = Duration::from_secs(10 * 60);
+@@ -57,6 +59,7 @@
+     preview: SupportPreview,
+     created: Instant,
+     status: SaveStatus,
++    save: Option<Arc<save::SaveTask>>,
+ }
+ #[derive(Default)]
+ pub(crate) struct SupportBroker {
+@@ -80,19 +83,25 @@
+             content,
+             phase: SavePhase::Preview,
+         };
+-        let mut reports = self.reports.lock().map_err(|_| UNAVAILABLE)?;
++        let mut reports = self.reports.try_lock().map_err(|_| UNAVAILABLE)?;
+         if reports.len() == MAX_REPORTS {
+             // Never forget an in-flight chooser/write. Forgotten handles fail
+             // closed and cannot recreate a chooser, including after restart.
+             let index = reports
+                 .iter()
+-                .position(|r| r.status.phase != SavePhase::ChoosingDestination)
++                .position(|r| {
++                    matches!(
++                        r.status.phase,
++                        SavePhase::Preview | SavePhase::Saved | SavePhase::Cancelled
++                    )
++                })
+                 .ok_or("Support export is busy. Inspect the current save before trying again.")?;
+             reports.remove(index);
+         }
+         reports.push_back(Report {
+             preview: preview.clone(),
+             created: Instant::now(),
++            save: None,
+             status: SaveStatus {
+                 report_id,
+                 phase: SavePhase::Preview,
+@@ -102,8 +111,8 @@
+         });
+         Ok(preview)
+     }
+-    fn claim(&self, request: &SaveRequest) -> Result<SaveWork> {
+-        let mut reports = self.reports.lock().map_err(|_| UNAVAILABLE)?;
++    fn claim(&self, request: &SaveRequest) -> Result<Arc<save::SaveTask>> {
++        let mut reports = self.reports.try_lock().map_err(|_| UNAVAILABLE)?;
+         if reports
+             .iter()
+             .any(|r| r.status.phase == SavePhase::ChoosingDestination)
+@@ -123,46 +132,36 @@
+             return Err("This preview cannot start a save. Inspect its original status or create and review a new preview.".into());
+         }
+         report.status.phase = SavePhase::ChoosingDestination;
+-        Ok(SaveWork {
++        let task = save::SaveTask::new(SaveWork {
+             report_id: request.report_id,
+             content: report.preview.content.clone(),
+             hash: report.preview.sha256.clone(),
+-        })
+-    }
+-    fn finish(&self, report_id: Uuid, outcome: Result<Option<String>>) -> Result<SaveStatus> {
+-        let mut reports = self.reports.lock().map_err(|_| UNAVAILABLE)?;
++        });
++        report.save = Some(Arc::clone(&task));
++        Ok(task)
++    }
++    fn inspect(&self, report_id: Uuid) -> Result<SaveStatus> {
++        let mut reports = self.reports.try_lock().map_err(|_| UNAVAILABLE)?;
+         let report = reports
+             .iter_mut()
+             .find(|r| r.preview.report_id == report_id)
+             .ok_or(UNAVAILABLE)?;
+-        if report.status.phase != SavePhase::ChoosingDestination {
+-            return Err(UNAVAILABLE.into());
+-        }
+-        match outcome {
+-            Ok(Some(name)) => {
+-                report.status.phase = SavePhase::Saved;
+-                report.status.file_name = Some(name);
++        if report.status.phase == SavePhase::ChoosingDestination {
++            if let Some(outcome) = report.save.as_ref().ok_or(UNAVAILABLE)?.inspect()? {
++                match outcome {
++                    Ok(Some(name)) => {
++                        report.status.phase = SavePhase::Saved;
++                        report.status.file_name = Some(name);
++                    }
++                    Ok(None) => report.status.phase = SavePhase::Cancelled,
++                    Err(_) => {
++                        report.status.phase = SavePhase::Uncertain;
++                        report.status.detail=Some("The save could not be confirmed. Inspect the chosen destination for a complete or partial file. This request will not save again.".into());
++                    }
++                }
+             }
+-            Ok(None) => {
+-                report.status.phase = SavePhase::Cancelled;
+-            }
+-            Err(_) => {
+-                report.status.phase = SavePhase::Uncertain;
+-                // Native errors can contain user-chosen file names. Never put
+-                // their free text in the support report or operational record.
+-                report.status.detail = Some("The save could not be confirmed. Inspect the chosen destination for a complete or partial file. This request will not save again.".into());
+-            }
+         }
+         Ok(report.status.clone())
+-    }
+-    fn inspect(&self, report_id: Uuid) -> Result<SaveStatus> {
+-        self.reports
+-            .lock()
+-            .map_err(|_| UNAVAILABLE)?
+-            .iter()
+-            .find(|r| r.preview.report_id == report_id)
+-            .map(|r| r.status.clone())
+-            .ok_or_else(|| UNAVAILABLE.into())
+     }
+ }
+ 
+@@ -336,195 +335,11 @@
+     broker: State<'_, SupportBroker>,
+     request: SaveRequest,
+ ) -> Result<SaveStatus> {
+-    let work = broker.claim(&request)?;
+-    let outcome = native_export_save::save_bytes(
+-        app,
+-        "Save support report",
+-        format!("codeswitch-support-{}.json", work.report_id),
+-        work.content,
+-        work.hash,
+-        (),
+-    )
+-    .await;
+-    broker.finish(work.report_id, outcome)
+-}
+-
+-#[cfg(test)]
+-mod tests {
+-    use super::*;
+-    fn facts() -> OperationalFacts {
+-        OperationalFacts {
+-            app_version: "0.1.0",
+-            operating_system: "macos",
+-            architecture: "aarch64",
+-            kernel_release: Some("25.0.0".into()),
+-            binary_supported_schema: codeswitch_storage::supported_schema_version(),
+-            adapter_expected_versions: AdapterPins {
+-                codex: "0.153.4",
+-                claude: "2.1.283",
+-            },
+-            startup_phase: Some(crate::startup::StartupPhase::Failed),
+-            startup_attempt: Some(3),
+-            startup_attempt_id: Some(Uuid::new_v4()),
+-            startup_stage: Some(crate::startup::StartupStage::Recovering),
+-            startup_error_present: Some(true),
+-            maintenance_busy: Some(false),
+-            recovery_phase: Some(crate::recovery::RecoveryJobPhase::RetryRequired),
+-            recovery_error_present: Some(true),
+-            recovery_counters: None,
+-        }
+-    }
+-    fn request(p: &SupportPreview) -> SaveRequest {
+-        SaveRequest {
+-            report_id: p.report_id,
+-            sha256: p.sha256.clone(),
+-        }
+-    }
+-    #[test]
+-    fn exact_preview_bytes_are_bounded_and_manifested() {
+-        let broker = SupportBroker::default();
+-        let p = broker.preview(facts()).unwrap();
+-        assert!(p.byte_length < MAX_REPORT_BYTES);
+-        assert_eq!(p.byte_length, p.content.len());
+-        let v: serde_json::Value = serde_json::from_str(&p.content).unwrap();
+-        assert_eq!(v["version"], 1);
+-        assert_eq!(v["omissions"].as_array().unwrap().len(), 6);
+-        assert_eq!(v["delivery"]["automaticUpload"], false);
+-        let work = broker.claim(&request(&p)).unwrap();
+-        assert_eq!(work.content, p.content);
+-        assert_eq!(work.hash, p.sha256);
+-        assert_eq!(
+-            format!("{:x}", Sha256::digest(work.content.as_bytes())),
+-            p.sha256
+-        );
+-    }
+-    #[test]
+-    fn changed_unknown_and_expired_previews_cannot_save() {
+-        let b = SupportBroker::default();
+-        let p = b.preview(facts()).unwrap();
+-        assert!(b
+-            .claim(&SaveRequest {
+-                report_id: p.report_id,
+-                sha256: "bad".into()
+-            })
+-            .is_err());
+-        assert!(b
+-            .claim(&SaveRequest {
+-                report_id: Uuid::new_v4(),
+-                sha256: p.sha256.clone()
+-            })
+-            .is_err());
+-        b.reports.lock().unwrap()[0].created =
+-            Instant::now() - PREVIEW_LIFETIME - Duration::from_secs(1);
+-        assert!(b.claim(&request(&p)).is_err());
+-        assert_eq!(b.inspect(p.report_id).unwrap().phase, SavePhase::Preview);
+-    }
+-    #[test]
+-    fn lost_reply_concurrent_save_and_restart_never_reopen_chooser() {
+-        let b = SupportBroker::default();
+-        let p = b.preview(facts()).unwrap();
+-        let second = b.preview(facts()).unwrap();
+-        let _work = b.claim(&request(&p)).unwrap();
+-        assert!(b.claim(&request(&p)).is_err());
+-        assert!(b.claim(&request(&second)).is_err());
+-        assert_eq!(
+-            b.inspect(p.report_id).unwrap().phase,
+-            SavePhase::ChoosingDestination
+-        );
+-        let result = b
+-            .finish(p.report_id, Ok(Some("report.json".into())))
+-            .unwrap();
+-        assert_eq!(result.phase, SavePhase::Saved);
+-        assert!(b.claim(&request(&p)).is_err());
+-        assert_eq!(
+-            b.inspect(p.report_id).unwrap().file_name.as_deref(),
+-            Some("report.json")
+-        );
+-        assert!(SupportBroker::default().claim(&request(&p)).is_err());
+-    }
+-    #[test]
+-    fn cancellation_and_partial_failure_require_a_new_review() {
+-        for result in [Ok(None), Err("/private/secret-token raw error".into())] {
+-            let b = SupportBroker::default();
+-            let p = b.preview(facts()).unwrap();
+-            b.claim(&request(&p)).unwrap();
+-            let status = b.finish(p.report_id, result).unwrap();
+-            assert!(matches!(
+-                status.phase,
+-                SavePhase::Cancelled | SavePhase::Uncertain
+-            ));
+-            assert!(!serde_json::to_string(&status)
+-                .unwrap()
+-                .contains("secret-token"));
+-            assert!(b.claim(&request(&p)).is_err());
+-        }
+-    }
+-    #[test]
+-    fn bounded_preview_churn_keeps_pending_work_and_forgets_without_authority() {
+-        let b = SupportBroker::default();
+-        let first = b.preview(facts()).unwrap();
+-        b.claim(&request(&first)).unwrap();
+-        let old = b.preview(facts()).unwrap();
+-        for _ in 0..40 {
+-            b.preview(facts()).unwrap();
+-        }
+-        assert_eq!(b.reports.lock().unwrap().len(), MAX_REPORTS);
+-        assert_eq!(
+-            b.inspect(first.report_id).unwrap().phase,
+-            SavePhase::ChoosingDestination
+-        );
+-        assert!(b.inspect(old.report_id).is_err());
+-        b.finish(first.report_id, Ok(None)).unwrap();
+-        assert!(b.claim(&request(&old)).is_err());
+-    }
+-    #[test]
+-    fn platform_release_cannot_embed_paths_names_or_credential_strings() {
+-        assert_eq!(screened_release(b"25.0.0\0ignored"), Some("25.0.0".into()));
+-        for input in [
+-            b"token=secret".as_slice(),
+-            b"/Users/name",
+-            b"25.0.0\nprivate",
+-            b"",
+-            b"12345678901234567890123456789012345",
+-        ] {
+-            assert_eq!(screened_release(input), None);
+-        }
+-    }
+-    #[test]
+-    fn recovery_metrics_bound_codes_and_omit_original_operation_identities() {
+-        use codeswitch_orchestrator::startup_recovery::{
+-            RecoveryIssue, RecoveryIssueCode, RecoveryPhase, StartupRecoveryView,
+-        };
+-        let private_id = Uuid::new_v4();
+-        let view = StartupRecoveryView {
+-            revision: 12,
+-            core_instance: private_id,
+-            core_generation: 15,
+-            phase: RecoveryPhase::NeedsAttention,
+-            inspected_records: 101,
+-            interrupted_approvals: 2,
+-            reconciled_deliveries: 3,
+-            reconciled_worker_histories: 4,
+-            unresolved_records: 5,
+-            current: None,
+-            issues: vec![
+-                RecoveryIssue {
+-                    code: RecoveryIssueCode::InvalidEvidence,
+-                    run_id: Some(private_id),
+-                    action_id: Some(private_id),
+-                    dispatch_id: Some(private_id)
+-                };
+-                100
+-            ],
+-            issues_truncated: false,
+-            execution_available: false,
+-        };
+-        let output = serde_json::to_value(RecoveryCounters::from_view(&view)).unwrap();
+-        assert_eq!(output["inspectedRecords"], 101);
+-        assert_eq!(output["issueCodes"].as_array().unwrap().len(), 32);
+-        assert_eq!(output["issueCodesTruncated"], true);
+-        assert!(!output.to_string().contains(&private_id.to_string()));
+-        assert!(output.get("current").is_none());
+-        assert!(output.get("coreGeneration").is_none());
+-    }
+-}
++    let task = broker.claim(&request)?;
++    task.start(app)?;
++    broker.inspect(request.report_id)
++}
++
++#[cfg(all(test, unix))]
++#[path = "support_bundle_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/support_bundle_save.rs
+@@ -0,0 +1,187 @@
++//! One fixed native support save, retained independently of the IPC reply.
++use super::{Result, SaveWork, UNAVAILABLE};
++use crate::native_export_save;
++#[cfg(unix)]
++use crate::native_export_save::RetainedExportFile;
++use std::{
++    future::Future,
++    pin::Pin,
++    sync::{
++        atomic::{AtomicBool, Ordering},
++        mpsc, Arc, Mutex,
++    },
++    task::{Context, Poll, Waker},
++    thread::JoinHandle,
++};
++type Outcome = Result<Option<String>>;
++struct OriginalJoin {
++    handle: Mutex<Option<JoinHandle<Outcome>>>,
++    native_joined: AtomicBool,
++    outcome: Mutex<Option<Outcome>>,
++}
++impl OriginalJoin {
++    fn join(&self) {
++        let original = match self.handle.lock() {
++            Ok(mut held) => held.take(),
++            Err(_) => return,
++        };
++        let Some(original) = original else {
++            return;
++        };
++        let joined = original.join();
++        self.native_joined.store(true, Ordering::Release);
++        let (outcome, panic) = match joined {
++            Ok(value) => (value, None),
++            Err(payload) => (Err(UNAVAILABLE.into()), Some(payload)),
++        };
++        if let Ok(mut held) = self.outcome.lock() {
++            *held = Some(outcome);
++        }
++        drop(panic);
++    }
++}
++#[derive(Default)]
++struct Slot {
++    attempted: bool,
++    original: Option<Arc<OriginalJoin>>,
++    observer: Option<tauri::async_runtime::JoinHandle<()>>,
++    observer_complete: bool,
++    observer_failed: bool,
++    outcome: Option<Outcome>,
++}
++/// The broker installs this exact allocation before spawn or chooser dispatch.
++/// Neither status nor the renderer can supply a destination or replacement bytes.
++pub(super) struct SaveTask {
++    pub(super) work: SaveWork,
++    slot: Mutex<Slot>,
++    #[cfg(unix)]
++    output: Mutex<Option<RetainedExportFile>>,
++    #[cfg(all(test, unix))]
++    cleanup: Mutex<Option<tests::Cleanup>>,
++}
++enum Choice {
++    Native(tauri::AppHandle),
++    #[cfg(all(test, unix))]
++    Local(Option<std::path::PathBuf>),
++}
++impl SaveTask {
++    pub(super) fn new(work: SaveWork) -> Arc<Self> {
++        Arc::new(Self {
++            work,
++            slot: Mutex::new(Slot::default()),
++            #[cfg(unix)]
++            output: Mutex::new(None),
++            #[cfg(all(test, unix))]
++            cleanup: Mutex::new(None),
++        })
++    }
++    pub(super) fn start(self: &Arc<Self>, app: tauri::AppHandle) -> Result<()> {
++        self.spawn(Choice::Native(app))
++    }
++    fn spawn(self: &Arc<Self>, choice: Choice) -> Result<()> {
++        let mut slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
++        if slot.attempted {
++            return Err(UNAVAILABLE.into());
++        }
++        slot.attempted = true;
++        let (release, wait) = mpsc::sync_channel(1);
++        let task = Arc::clone(self);
++        let worker = std::thread::Builder::new()
++            .name(format!("support-save-{}", self.work.report_id))
++            .spawn(move || {
++                wait.recv().map_err(|_| UNAVAILABLE)?;
++                #[cfg(all(test, unix))]
++                if let Some(cleanup) = task.cleanup.lock().map_err(|_| UNAVAILABLE)?.take() {
++                    tests::install(cleanup);
++                }
++                task.perform(choice)
++            })
++            .map_err(|_| UNAVAILABLE)?;
++        let original = Arc::new(OriginalJoin {
++            handle: Mutex::new(Some(worker)),
++            native_joined: AtomicBool::new(false),
++            outcome: Mutex::new(None),
++        });
++        slot.original = Some(Arc::clone(&original));
++        slot.observer = Some(tauri::async_runtime::spawn_blocking(move || {
++            original.join()
++        }));
++        // Failure drops this original latch. It cannot authorize another worker.
++        release.try_send(()).map_err(|_| UNAVAILABLE)?;
++        Ok(())
++    }
++    fn perform(&self, choice: Choice) -> Outcome {
++        let destination = match choice {
++            Choice::Native(app) => {
++                native_export_save::choose_support_destination(app, self.work.report_id)?
++            }
++            #[cfg(all(test, unix))]
++            Choice::Local(path) => path,
++        };
++        let Some(path) = destination else {
++            return Ok(None);
++        };
++        #[cfg(unix)]
++        {
++            let file = RetainedExportFile::prepare(&path)?;
++            let mut output = self.output.lock().map_err(|_| UNAVAILABLE)?;
++            if output.is_some() {
++                return Err(UNAVAILABLE.into());
++            }
++            *output = Some(file);
++            let file = output.as_mut().ok_or(UNAVAILABLE)?;
++            file.write(&self.work.content, &self.work.hash)?;
++            Ok(Some(file.file_name().to_owned()))
++        }
++        #[cfg(not(unix))]
++        {
++            let _ = path;
++            Err("Native support saving is unavailable.".into())
++        }
++    }
++    /// Pending or joined original outcome only. Never performs a blocking join.
++    pub(super) fn inspect(&self) -> Result<Option<Outcome>> {
++        let mut slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
++        if let Some(observer) = slot.observer.as_mut() {
++            if let Poll::Ready(result) =
++                Pin::new(observer).poll(&mut Context::from_waker(Waker::noop()))
++            {
++                slot.observer = None;
++                slot.observer_complete = true;
++                slot.observer_failed = result.is_err();
++            }
++        }
++        if slot.outcome.is_some() {
++            return Ok(slot.outcome.clone());
++        }
++        if !slot.observer_complete {
++            return Ok(None);
++        }
++        let original = Arc::clone(slot.original.as_ref().ok_or(UNAVAILABLE)?);
++        if !original.native_joined.load(Ordering::Acquire) {
++            return Err(UNAVAILABLE.into());
++        }
++        let outcome = original
++            .outcome
++            .try_lock()
++            .map_err(|_| UNAVAILABLE)?
++            .take()
++            .ok_or(UNAVAILABLE)?;
++        slot.outcome = Some(if slot.observer_failed {
++            Err(UNAVAILABLE.into())
++        } else {
++            outcome
++        });
++        Ok(slot.outcome.clone())
++    }
++    #[cfg(all(test, unix))]
++    pub(super) fn start_local(
++        self: &Arc<Self>,
++        destination: Option<std::path::PathBuf>,
++    ) -> Result<()> {
++        self.spawn(Choice::Local(destination))
++    }
++}
++#[cfg(all(test, unix))]
++#[path = "support_bundle_save_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/support_bundle_save_tests.rs
+@@ -0,0 +1,136 @@
++use super::*;
++use std::{
++    cell::RefCell,
++    time::{Duration, Instant},
++};
++pub(super) struct Cleanup {
++    entered: mpsc::SyncSender<()>,
++    release: mpsc::Receiver<()>,
++    clean: Arc<AtomicBool>,
++}
++impl Drop for Cleanup {
++    fn drop(&mut self) {
++        let _ = self.entered.try_send(());
++        self.clean.store(
++            self.release.recv_timeout(Duration::from_secs(5)).is_ok(),
++            Ordering::Release,
++        );
++    }
++}
++thread_local! { static CLEANUP:RefCell<Option<Cleanup>>=const { RefCell::new(None) }; }
++pub(super) fn install(cleanup: Cleanup) {
++    CLEANUP.with(|held| *held.borrow_mut() = Some(cleanup));
++}
++struct Release(Option<mpsc::SyncSender<()>>);
++impl Release {
++    fn release(&mut self) {
++        if let Some(sender) = self.0.take() {
++            let _ = sender.try_send(());
++        }
++    }
++}
++impl Drop for Release {
++    fn drop(&mut self) {
++        self.release();
++    }
++}
++fn task() -> Arc<SaveTask> {
++    use sha2::{Digest, Sha256};
++    let content = "{\"privateContent\":false}\n".to_string();
++    SaveTask::new(SaveWork {
++        report_id: uuid::Uuid::new_v4(),
++        hash: format!("{:x}", Sha256::digest(content.as_bytes())),
++        content,
++    })
++}
++fn complete(task: &SaveTask) -> Outcome {
++    let deadline = Instant::now() + Duration::from_secs(5);
++    loop {
++        if let Ok(Some(result)) = task.inspect() {
++            return result;
++        }
++        assert!(
++            Instant::now() < deadline,
++            "original support join unavailable"
++        );
++        std::thread::yield_now();
++    }
++}
++#[test]
++fn lost_reply_retains_exact_native_worker_and_original_file_without_second_write() {
++    let dir = tempfile::tempdir().unwrap();
++    let path = dir.path().canonicalize().unwrap().join("report.json");
++    let task = task();
++    task.start_local(Some(path.clone())).unwrap();
++    let result = complete(&task).unwrap().unwrap();
++    assert_eq!(result, "report.json");
++    assert_eq!(std::fs::read_to_string(&path).unwrap(), task.work.content);
++    let held = task.output.lock().unwrap();
++    assert_eq!(
++        held.as_ref().unwrap().written_bytes(),
++        task.work.content.len()
++    );
++    drop(held);
++    assert!(task.start_local(Some(path)).is_err());
++    assert_eq!(complete(&task).unwrap().as_deref(), Some("report.json"));
++}
++#[test]
++fn actual_tls_cleanup_keeps_status_responsive_and_saved_outcome_unpublished_until_real_join() {
++    let task = task();
++    let (entered, entry) = mpsc::sync_channel(1);
++    let (release, wait) = mpsc::sync_channel(1);
++    let mut release = Release(Some(release));
++    let clean = Arc::new(AtomicBool::new(false));
++    *task.cleanup.lock().unwrap() = Some(Cleanup {
++        entered,
++        release: wait,
++        clean: Arc::clone(&clean),
++    });
++    task.start_local(None).unwrap();
++    entry.recv_timeout(Duration::from_secs(5)).unwrap();
++    let deadline = Instant::now() + Duration::from_secs(2);
++    let mut observed = false;
++    while Instant::now() < deadline {
++        if let Ok(view) = task.inspect() {
++            assert!(view.is_none());
++            observed = true;
++            break;
++        }
++        std::thread::yield_now();
++    }
++    assert!(observed, "status blocked on original TLS cleanup");
++    assert!(!task
++        .slot
++        .lock()
++        .unwrap()
++        .original
++        .as_ref()
++        .unwrap()
++        .native_joined
++        .load(Ordering::Acquire));
++    release.release();
++    assert_eq!(complete(&task).unwrap(), None);
++    assert!(clean.load(Ordering::Acquire));
++}
++#[test]
++fn native_join_survives_status_slot_contention_without_another_observer() {
++    let task = task();
++    task.start_local(None).unwrap();
++    let slot = task.slot.lock().unwrap();
++    let original = Arc::clone(slot.original.as_ref().unwrap());
++    let deadline = Instant::now() + Duration::from_secs(5);
++    while !original.native_joined.load(Ordering::Acquire)
++        || original.outcome.lock().unwrap().is_none()
++    {
++        assert!(Instant::now() < deadline);
++        std::thread::yield_now();
++    }
++    assert!(task.inspect().is_err());
++    assert!(original.outcome.lock().unwrap().is_some());
++    drop(slot);
++    assert_eq!(complete(&task).unwrap(), None);
++    assert!(Arc::ptr_eq(
++        task.slot.lock().unwrap().original.as_ref().unwrap(),
++        &original
++    ));
++}
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/support_bundle_tests.rs
+@@ -0,0 +1,245 @@
++use super::*;
++fn complete(broker: &SupportBroker, id: Uuid) -> SaveStatus {
++    let deadline = Instant::now() + Duration::from_secs(5);
++    loop {
++        if let Ok(status) = broker.inspect(id) {
++            if status.phase != SavePhase::ChoosingDestination {
++                return status;
++            }
++        }
++        assert!(
++            Instant::now() < deadline,
++            "original support worker did not join"
++        );
++        std::thread::yield_now();
++    }
++}
++
++fn facts() -> OperationalFacts {
++    OperationalFacts {
++        app_version: "0.1.0",
++        operating_system: "macos",
++        architecture: "aarch64",
++        kernel_release: Some("25.0.0".into()),
++        binary_supported_schema: codeswitch_storage::supported_schema_version(),
++        adapter_expected_versions: AdapterPins {
++            codex: "0.153.4",
++            claude: "2.1.283",
++        },
++        startup_phase: Some(crate::startup::StartupPhase::Failed),
++        startup_attempt: Some(3),
++        startup_attempt_id: Some(Uuid::new_v4()),
++        startup_stage: Some(crate::startup::StartupStage::Recovering),
++        startup_error_present: Some(true),
++        maintenance_busy: Some(false),
++        recovery_phase: Some(crate::recovery::RecoveryJobPhase::RetryRequired),
++        recovery_error_present: Some(true),
++        recovery_counters: None,
++    }
++}
++fn request(p: &SupportPreview) -> SaveRequest {
++    SaveRequest {
++        report_id: p.report_id,
++        sha256: p.sha256.clone(),
++    }
++}
++#[test]
++fn exact_preview_bytes_are_bounded_and_manifested() {
++    let broker = SupportBroker::default();
++    let p = broker.preview(facts()).unwrap();
++    assert!(p.byte_length < MAX_REPORT_BYTES);
++    assert_eq!(p.byte_length, p.content.len());
++    let v: serde_json::Value = serde_json::from_str(&p.content).unwrap();
++    assert_eq!(v["version"], 1);
++    assert_eq!(v["omissions"].as_array().unwrap().len(), 6);
++    assert_eq!(v["delivery"]["automaticUpload"], false);
++    let work = broker.claim(&request(&p)).unwrap();
++    assert_eq!(work.work.content, p.content);
++    assert_eq!(work.work.hash, p.sha256);
++    assert_eq!(
++        format!("{:x}", Sha256::digest(work.work.content.as_bytes())),
++        p.sha256
++    );
++}
++#[test]
++fn changed_unknown_and_expired_previews_cannot_save() {
++    let b = SupportBroker::default();
++    let p = b.preview(facts()).unwrap();
++    assert!(b
++        .claim(&SaveRequest {
++            report_id: p.report_id,
++            sha256: "bad".into()
++        })
++        .is_err());
++    assert!(b
++        .claim(&SaveRequest {
++            report_id: Uuid::new_v4(),
++            sha256: p.sha256.clone()
++        })
++        .is_err());
++    b.reports.lock().unwrap()[0].created =
++        Instant::now() - PREVIEW_LIFETIME - Duration::from_secs(1);
++    assert!(b.claim(&request(&p)).is_err());
++    assert_eq!(b.inspect(p.report_id).unwrap().phase, SavePhase::Preview);
++}
++#[test]
++fn lost_reply_concurrent_save_and_restart_never_reopen_chooser() {
++    let b = SupportBroker::default();
++    let p = b.preview(facts()).unwrap();
++    let second = b.preview(facts()).unwrap();
++    let _work = b.claim(&request(&p)).unwrap();
++    assert!(b.claim(&request(&p)).is_err());
++    assert!(b.claim(&request(&second)).is_err());
++    assert_eq!(
++        b.inspect(p.report_id).unwrap().phase,
++        SavePhase::ChoosingDestination
++    );
++    let directory = tempfile::tempdir().unwrap();
++    _work
++        .start_local(Some(
++            directory.path().canonicalize().unwrap().join("report.json"),
++        ))
++        .unwrap();
++    let result = complete(&b, p.report_id);
++    assert_eq!(result.phase, SavePhase::Saved);
++    assert!(b.claim(&request(&p)).is_err());
++    assert_eq!(
++        b.inspect(p.report_id).unwrap().file_name.as_deref(),
++        Some("report.json")
++    );
++    assert!(SupportBroker::default().claim(&request(&p)).is_err());
++}
++#[test]
++fn cancellation_and_partial_failure_require_a_new_review() {
++    for cancelled in [true, false] {
++        let b = SupportBroker::default();
++        let p = b.preview(facts()).unwrap();
++        let task = b.claim(&request(&p)).unwrap();
++        let directory = tempfile::tempdir().unwrap();
++        let path = directory
++            .path()
++            .canonicalize()
++            .unwrap()
++            .join("existing.json");
++        std::fs::write(&path, "private existing bytes").unwrap();
++        task.start_local(if cancelled { None } else { Some(path.clone()) })
++            .unwrap();
++        let status = complete(&b, p.report_id);
++        assert_eq!(
++            status.phase,
++            if cancelled {
++                SavePhase::Cancelled
++            } else {
++                SavePhase::Uncertain
++            }
++        );
++        assert!(!serde_json::to_string(&status)
++            .unwrap()
++            .contains("private existing bytes"));
++        assert!(b.claim(&request(&p)).is_err());
++        assert_eq!(
++            std::fs::read_to_string(path).unwrap(),
++            "private existing bytes"
++        );
++    }
++}
++#[test]
++fn bounded_preview_churn_keeps_pending_work_and_forgets_without_authority() {
++    let b = SupportBroker::default();
++    let first = b.preview(facts()).unwrap();
++    let original = b.claim(&request(&first)).unwrap();
++    let old = b.preview(facts()).unwrap();
++    for _ in 0..40 {
++        b.preview(facts()).unwrap();
++    }
++    assert_eq!(b.reports.lock().unwrap().len(), MAX_REPORTS);
++    assert_eq!(
++        b.inspect(first.report_id).unwrap().phase,
++        SavePhase::ChoosingDestination
++    );
++    assert!(b.inspect(old.report_id).is_err());
++    original.start_local(None).unwrap();
++    assert_eq!(complete(&b, first.report_id).phase, SavePhase::Cancelled);
++    assert!(b.claim(&request(&old)).is_err());
++}
++#[test]
++fn platform_release_cannot_embed_paths_names_or_credential_strings() {
++    assert_eq!(screened_release(b"25.0.0\0ignored"), Some("25.0.0".into()));
++    for input in [
++        b"token=secret".as_slice(),
++        b"/Users/name",
++        b"25.0.0\nprivate",
++        b"",
++        b"12345678901234567890123456789012345",
++    ] {
++        assert_eq!(screened_release(input), None);
++    }
++}
++#[test]
++fn recovery_metrics_bound_codes_and_omit_original_operation_identities() {
++    use codeswitch_orchestrator::startup_recovery::{
++        RecoveryIssue, RecoveryIssueCode, RecoveryPhase, StartupRecoveryView,
++    };
++    let private_id = Uuid::new_v4();
++    let view = StartupRecoveryView {
++        revision: 12,
++        core_instance: private_id,
++        core_generation: 15,
++        phase: RecoveryPhase::NeedsAttention,
++        inspected_records: 101,
++        interrupted_approvals: 2,
++        reconciled_deliveries: 3,
++        reconciled_worker_histories: 4,
++        unresolved_records: 5,
++        current: None,
++        issues: vec![
++            RecoveryIssue {
++                code: RecoveryIssueCode::InvalidEvidence,
++                run_id: Some(private_id),
++                action_id: Some(private_id),
++                dispatch_id: Some(private_id)
++            };
++            100
++        ],
++        issues_truncated: false,
++        execution_available: false,
++    };
++    let output = serde_json::to_value(RecoveryCounters::from_view(&view)).unwrap();
++    assert_eq!(output["inspectedRecords"], 101);
++    assert_eq!(output["issueCodes"].as_array().unwrap().len(), 32);
++    assert_eq!(output["issueCodesTruncated"], true);
++    assert!(!output.to_string().contains(&private_id.to_string()));
++    assert!(output.get("current").is_none());
++    assert!(output.get("coreGeneration").is_none());
++}
++#[test]
++fn uncertain_originals_are_not_evicted_by_preview_churn() {
++    let b = SupportBroker::default();
++    let first = b.preview(facts()).unwrap();
++    let task = b.claim(&request(&first)).unwrap();
++    let directory = tempfile::tempdir().unwrap();
++    let path = directory.path().canonicalize().unwrap().join("existing");
++    std::fs::write(&path, "original").unwrap();
++    task.start_local(Some(path)).unwrap();
++    assert_eq!(complete(&b, first.report_id).phase, SavePhase::Uncertain);
++    for _ in 0..40 {
++        b.preview(facts()).unwrap();
++    }
++    assert_eq!(
++        b.inspect(first.report_id).unwrap().phase,
++        SavePhase::Uncertain
++    );
++    assert!(b.claim(&request(&first)).is_err());
++    assert!(Arc::ptr_eq(
++        b.reports
++            .lock()
++            .unwrap()
++            .iter()
++            .find(|r| r.preview.report_id == first.report_id)
++            .unwrap()
++            .save
++            .as_ref()
++            .unwrap(),
++        &task
++    ));
++}
+--- a/docs/support-reports.md
++++ b/docs/support-reports.md
+@@ -6,8 +6,8 @@
+ 
+ The report is assembled from an allowlist. It never collects credentials, Keychain entries, callback codes, environment variables, account identities, user/host names, project paths, prompts, source files, replies, memory, checkpoints, terminal output or raw error/log text. It opens no database and launches no provider probe. This narrow report remains available without opening the workspace. It currently omits detailed operation histories, performance metrics, actual store schema and installed-runtime observations; the omission manifest states these limits.
+ 
+-The preview is held natively for up to ten minutes. A save request contains its report ID and digest, never bytes or a destination supplied by the renderer. The first request consumes that preview's save opportunity. Later requests can inspect the same result but cannot reopen the chooser or write again. Cancellation or an uncertain/partial save requires a newly reviewed preview for another explicit save. Check the chosen destination before doing so.
++The preview is held natively for up to ten minutes. A save request contains its report ID and digest, never bytes or a destination supplied by the renderer. The first request consumes that preview's save opportunity. Later requests can inspect the same result but cannot reopen the chooser or write again. A confirmed cancellation or completed save permits a newly reviewed preview. An uncertain save remains visible for recovery; its original worker and any opened file descriptors are retained, and it cannot be repeated or dismissed as completed.
+ 
+-Save status is retained in the current native process, with at most sixteen previews/results and one active save. An active save is never evicted. After restart, old handles are unavailable and cannot recreate a save; inspect the chosen destination manually. Closing and reopening Settings does not automatically collect or save anything. This report is not a replacement for authenticated application backup or a complete private evidence export.
++Save status is retained in the current native process, with at most sixteen previews/results and one active chooser/write. The native worker and its join observer are retained before the chooser opens. Only the actual worker join and observer completion can publish a saved or cancelled result. Active and uncertain saves are never evicted; they retain their capacity rather than silently allowing another attempt under the same identity. After restart, old handles are unavailable and cannot recreate a save; inspect the chosen destination manually. The status button remains available while the save reply is pending. Closing and reopening Settings preserves the original report and its status connection without automatically collecting or saving anything. A changed app connection disables new saves from the old preview while retaining original status recovery. This report is not a replacement for authenticated application backup or a complete private evidence export.
+ 
+ Installed save-dialog and accessibility acceptance remain tied to the exact candidate tested. Automated metadata, binding, replay and UI tests alone do not establish those installed gates.

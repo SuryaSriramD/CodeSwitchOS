@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /private/tmp/codeswitch-support-recovery134-ui/apps/desktop
+
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  20:56:06
+   Duration  1.03s (transform 54ms, setup 0ms, import 184ms, tests 333ms, environment 403ms)
+

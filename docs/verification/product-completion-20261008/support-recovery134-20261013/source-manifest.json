@@ -1,0 +1,63 @@
+{
+  "sourceRevision": "cfbb0bdcb620c56dbf5819e82ed45a13e32fe126",
+  "patchSha256": "18a41207eaf056f27bf40731c5537e4ece6271354f8683294ff838a7bfda2ed5",
+  "files": [
+    {
+      "path": "apps/desktop/src/SupportPanel.test.tsx",
+      "before": "8c67c09ec2cc536b8fc687916f0b66b446d7b219b0ec7a8b4c3513a0e63f02bb",
+      "after": "c7407e7c680e5386de46fde96e21985c86b3159ed869b215c1d21f0611f5cdba"
+    },
+    {
+      "path": "apps/desktop/src/SupportPanel.tsx",
+      "before": "ed4edf9b6737758ddee0781613408ed0b2575de05a78dcc06e5e0efbb0dffa86",
+      "after": "2d6e3f973f62f3472f198d675510144cfef765e179f72a57d7baf5950d0652c5"
+    },
+    {
+      "path": "apps/desktop/src/support-owner.ts",
+      "before": null,
+      "after": "b5d62d79d2cca8544659fccaecd796b3be6b66b8d7e66505acc453454d41deef"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_export_save.rs",
+      "before": "7fb8ac8c530f431f9e348d098d9a262fd46f64220db8d37abe00e466750866f0",
+      "after": "d4eda2162a83f530f96ba6ed9793b3f2df067dbe08a04c09d3ff6bbba0355f53"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/support_bundle.rs",
+      "before": "fa03b44d9b5ff533ed3d666e16696d0b2ecb66501249895c58089a2c7f239092",
+      "after": "c92611a01a0ace5b4e79fe9638a51898f2512c24f5edee7db3c4f8d2c0bd349a"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/support_bundle_save.rs",
+      "before": null,
+      "after": "c493270bf6f2b70f02906e93bece8823eb6c8b1a79c713963123b74d295b7931"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/support_bundle_save_tests.rs",
+      "before": null,
+      "after": "1903603c568e5ba3e640d1053817fb4bc0e42232b4f59ce24ab338e3f00dc25d"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/support_bundle_tests.rs",
+      "before": null,
+      "after": "a517afff1f9fbfc68a103db57ec0ae674a7bf15f7e9cbda116a98b930af522e1"
+    },
+    {
+      "path": "docs/support-reports.md",
+      "before": "a5b08faf256460cac4af3b7a3f89aa6d116db7d127557f0be425423e17f8d455",
+      "after": "661f9aa3e359c7388a15c3c08ab381ead11c6963773898befac18ee6272b64da"
+    }
+  ],
+  "validation": {
+    "native": "not run; root owns Cargo",
+    "installed": "not run",
+    "typecheck": "pass",
+    "ui": "11 passed",
+    "sourceReview": {
+      "native": "git_completion clear",
+      "renderer": "root clear with late rejection fix now included"
+    },
+    "patchApplyCheck": "passed",
+    "rustfmt": "passed"
+  }
+}
