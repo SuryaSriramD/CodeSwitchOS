@@ -1,0 +1,3 @@
+# Canonical managed-workspace fixture project IDs
+
+Two-literal patch in crates/orchestrator/tests/managed_workspace.rs, SHA-256 `e0ee601fc930765008e355e4647013bce724d8dc65671336dce4aee7e0a39986`. Existing fixture-project (line 330) and native-fixture (line 880) labels become distinct fixed nonnil canonical UUID strings, preserving the same project across workers within each fixture. This exercises real project attribution without relaxing its production validation. No assertions, deadlines or effects changed. Learning source review and root apply check passed; native tests not run. Retain any earlier candidate failure separately.
