@@ -1,0 +1,1051 @@
+diff --git a/crates/orchestrator/src/tool_approvals.rs b/crates/orchestrator/src/tool_approvals.rs
+--- a/crates/orchestrator/src/tool_approvals.rs
++++ b/crates/orchestrator/src/tool_approvals.rs
+@@ -17,7 +17,10 @@
+     ApprovalChoice, ApprovalKind, CodexSession, OutboundFrame, OutboundOperation, SessionAccess,
+     SessionApproval, SessionProfile, ValidatedApprovalRequest,
+ };
+-use codeswitch_storage::{redact_value, DispatchGuard, NewEvent, Store};
++use codeswitch_storage::{
++    redact_value, CommitInventory, DispatchGuard, InventoryAttribution, InventoryOwnership,
++    NewEvent, Store,
++};
+ use serde::{Deserialize, Serialize};
+ use serde_json::{json, Value};
+ use sha2::{Digest, Sha256};
+@@ -454,8 +457,20 @@
+         .checked_add(1)
+         .ok_or_else(|| invalid("Policy registry revision exhausted"))?;
+     next.last_command_digest = command_digest;
++    // A policy original contains the entire multi-project registry. Protect it
++    // as application data; only this qualification event belongs to one project.
++    let mut inventory = CommitInventory::project(&ceiling.project_id.to_string(), 1);
++    let application = InventoryAttribution {
++        ownership: InventoryOwnership {
++            application: true,
++            projects: vec![],
++        },
++        resources: vec![],
++    };
++    inventory.primary = application.clone();
++    inventory.command = application;
+     store
+-        .commit_guarded_with_dispatch(
++        .commit_with_inventory_with_dispatch(
+             &gate,
+             POLICIES,
+             expected_revision,
+@@ -466,7 +481,9 @@
+                 "toolPolicyQualified",
+                 json!({"profileId":ceiling.profile_id,"revision":ceiling.revision}),
+             )],
++            &[],
+             &guards,
++            &inventory,
+         )
+         .map_err(persist)?;
+     Ok(ceiling)
+@@ -1388,7 +1405,7 @@
+             .ok_or_else(|| denied("Original User decision proof is missing"))?;
+         let proof = self
+             .store()
+-            .load_command_evidence(&self.key(), command)
++            .read_native_tool_request_original(self.dispatch_id, command)
+             .map_err(persist)?
+             .ok_or_else(|| denied("Original User decision proof is missing"))?;
+         let original: ToolApprovalSnapshot =
+@@ -1494,7 +1511,7 @@
+         next.last_command_digest = digest;
+         let result = self
+             .store()
+-            .commit_guarded_with_dispatch(
++            .commit_with_inventory_with_dispatch(
+                 gate,
+                 &self.key(),
+                 expected,
+@@ -1506,6 +1523,8 @@
+                     json!({"dispatchId":self.dispatch_id,"revision":next.revision}),
+                 )],
+                 &[],
++                &[],
++                &CommitInventory::project(&next.attempt.project_id.to_string(), 1),
+             )
+             .map_err(persist)?;
+         if result.duplicate {
+@@ -1528,14 +1547,6 @@
+     let gate = store.dispatch_guard().map_err(persist)?;
+     current_core(store, session)?;
+     let key = format!("native.tool.requests.v1:{dispatch_id}");
+-    let Some(mut next) = load_requests(store, dispatch_id)? else {
+-        return Ok(None);
+-    };
+-    if next.attempt.core_instance == session.instance()
+-        && next.attempt.core_generation == session.generation()
+-    {
+-        return Err(denied("Current core requests require live reconciliation"));
+-    }
+     let command_digest = digest(&json!([
+         "recover",
+         session.instance(),
+@@ -1548,6 +1559,16 @@
+         }
+         return Ok(Some(old));
+     }
++    // A historical exact retry is returned above; a fresh repair derives its
++    // project only from the authenticated original behind the observed row.
++    let Some(mut next) = load_requests(store, dispatch_id)? else {
++        return Ok(None);
++    };
++    if next.attempt.core_instance == session.instance()
++        && next.attempt.core_generation == session.generation()
++    {
++        return Err(denied("Current core requests require live reconciliation"));
++    }
+     let expected = next.revision;
+     for request in next.requests.values_mut() {
+         request.validity = RequestValidity::Interrupted;
+@@ -1561,7 +1582,7 @@
+         .ok_or_else(|| invalid("Revision exhausted"))?;
+     next.last_command_digest = command_digest;
+     store
+-        .commit_guarded_with_dispatch(
++        .commit_with_inventory_with_dispatch(
+             &gate,
+             &key,
+             expected,
+@@ -1573,6 +1594,8 @@
+                 json!({"dispatchId":dispatch_id}),
+             )],
+             &[],
++            &[],
++            &CommitInventory::project(&next.attempt.project_id.to_string(), 1),
+         )
+         .map_err(persist)?;
+     Ok(Some(next))
+@@ -1909,7 +1932,7 @@
+ }
+ fn load_requests(store: &Store, dispatch_id: Uuid) -> Result<Option<ToolApprovalSnapshot>> {
+     let key = format!("native.tool.requests.v1:{dispatch_id}");
+-    let Some(projection) = store.load_projection(&key).map_err(persist)? else {
++    let Some(projection) = authenticated_row(store, &key)? else {
+         return Ok(None);
+     };
+     let snapshot: ToolApprovalSnapshot =
+@@ -1929,9 +1952,7 @@
+     Ok(Some(snapshot))
+ }
+ fn load<T: serde::de::DeserializeOwned>(store: &Store, key: &str) -> Result<Option<T>> {
+-    store
+-        .load_projection(key)
+-        .map_err(persist)?
++    authenticated_row(store, key)?
+         .map(|p| {
+             if p.value["revision"].as_u64() != Some(p.revision) {
+                 return Err(persist("Tool policy projection revision mismatch"));
+@@ -1945,11 +1966,50 @@
+     key: &str,
+     command: &str,
+ ) -> Result<Option<T>> {
++    original_evidence(store, key, command)?
++        .map(|v| serde_json::from_value(v.projection).map_err(persist))
++        .transpose()
++}
++fn original_evidence(
++    store: &Store,
++    key: &str,
++    command: &str,
++) -> Result<Option<codeswitch_storage::CommandEvidence>> {
++    if key == POLICIES {
++        return store
++            .read_native_tool_policy_original(command)
++            .map_err(persist);
++    }
++    let dispatch = key
++        .strip_prefix("native.tool.requests.v1:")
++        .and_then(|id| {
++            Uuid::parse_str(id)
++                .ok()
++                .filter(|parsed| !parsed.is_nil() && parsed.to_string() == id)
++        })
++        .ok_or_else(|| invalid("Invalid tool approval record family"))?;
+     store
+-        .load_command_projection(key, command)
+-        .map_err(persist)?
+-        .map(|v| serde_json::from_value(v).map_err(persist))
+-        .transpose()
++        .read_native_tool_request_original(dispatch, command)
++        .map_err(persist)
++}
++/// Authenticate the original bytes behind the observed public row. This does
++/// not certify protected latestness or reconstruct a live callback/qualification.
++fn authenticated_row(store: &Store, key: &str) -> Result<Option<codeswitch_storage::Projection>> {
++    let projection = store.load_projection(key).map_err(persist)?;
++    let latest = store.latest_command_id(key).map_err(persist)?;
++    let Some(projection) = projection else {
++        if latest.is_some() {
++            return Err(persist("Tool original exists without its projection"));
++        }
++        return Ok(None);
++    };
++    let command = latest.ok_or_else(|| persist("Tool projection has no original provenance"))?;
++    let original = original_evidence(store, key, &command)?
++        .ok_or_else(|| persist("Tool original provenance is unavailable"))?;
++    if original.result.revision != projection.revision || original.projection != projection.value {
++        return Err(persist("Tool projection differs from its exact original"));
++    }
++    Ok(Some(projection))
+ }
+ fn revision(expected: u64, actual: u64) -> Result<()> {
+     if expected != actual {
+diff --git a/crates/orchestrator/tests/admission/tool_approvals.rs b/crates/orchestrator/tests/admission/tool_approvals.rs
+--- a/crates/orchestrator/tests/admission/tool_approvals.rs
++++ b/crates/orchestrator/tests/admission/tool_approvals.rs
+@@ -536,6 +536,40 @@
+         )
+         .unwrap()
+     };
++    // Retain an actual pre-inventory original, using its unchanged old recipe.
++    // This is historical test evidence, not a newly qualified production owner.
++    let legacy_ceiling = ToolPolicyCeiling {
++        revision: 1,
++        project_id: f.project,
++        profile_id: p.profile_id,
++        profile_hash: p.protocol_profile.digest(),
++        admission_policy_revision: f.policy_revision(),
++        effect_digests: BTreeSet::from([effect.digest().unwrap()]),
++        evidence_id: evidence,
++        expires_at_ms: expires,
++        workspace_capabilities: None,
++    };
++    let legacy = json!({"revision":1,"lastCommandDigest":expected,
++        "entries":{(format!("{}:{}",f.project,p.profile_id)):legacy_ceiling}});
++    f.store
++        .commit_guarded(
++            "native.tool.policies.v1",
++            0,
++            &command_id,
++            &legacy,
++            &[codeswitch_storage::NewEvent::new(
++                f.project.to_string(),
++                "toolPolicyQualified",
++                json!({"profileId":p.profile_id,"revision":1}),
++            )],
++            &[],
++        )
++        .unwrap();
++    let original = f
++        .store
++        .load_command_evidence("native.tool.policies.v1", &command_id)
++        .unwrap()
++        .unwrap();
+     let ceiling =
+         record_qualified_policy(&f.store, &f.session, &command_id, 0, observation()).unwrap();
+     let encoded = serde_json::to_value(&ceiling).unwrap();
+@@ -558,6 +592,18 @@
+             .revision,
+         ceiling.revision
+     );
++    assert_eq!(
++        f.store
++            .load_command_evidence("native.tool.policies.v1", &command_id)
++            .unwrap()
++            .unwrap(),
++        original
++    );
++    assert!(matches!(
++        f.store
++            .authenticated_command_projection("native.tool.policies.v1", &command_id),
++        Err(codeswitch_storage::Error::IntegrityFailed)
++    ));
+ }
+
+ #[test]
+@@ -691,7 +737,15 @@
+     let live = service
+         .inspect(&protocol, &approval, Duration::from_secs(20))
+         .unwrap();
+-    let observed = service.observe(&id(), &protocol, &live).unwrap();
++    let observation_id = id();
++    let observed = service.observe(&observation_id, &protocol, &live).unwrap();
++    assert_tool_original_ownership(
++        &f.store,
++        &format!("native.tool.requests.v1:{}", request.dispatch_id),
++        &observation_id,
++        f.project,
++        false,
++    );
+     let stored = serde_json::to_string(&observed).unwrap();
+     assert!(!stored.contains("userScope")); // Both new optional fields preserve legacy observation bytes.
+     assert!(!stored.contains("fixtureapproval0123456789"));
+@@ -722,6 +776,18 @@
+         )
+         .is_err());
+     qualify(&f, &p, "echo synthetic approval", 1);
++    let policy_command = f
++        .store
++        .latest_command_id("native.tool.policies.v1")
++        .unwrap()
++        .unwrap();
++    assert_tool_original_ownership(
++        &f.store,
++        "native.tool.policies.v1",
++        &policy_command,
++        f.project,
++        true,
++    );
+     assert!(service
+         .decide(
+             &id(),
+@@ -1014,9 +1080,17 @@
+     assert!(service
+         .claim_response(&command, &protocol, &live, &frame)
+         .is_err());
+-    let repaired = recover_fenced_requests(&f.store, &fresh, request.dispatch_id, &id())
+-        .unwrap()
+-        .unwrap();
++    let recovery_id = id();
++    let repaired = recover_fenced_requests(&f.store, &fresh, request.dispatch_id, &recovery_id)
++        .unwrap()
++        .unwrap();
++    assert_tool_original_ownership(
++        &f.store,
++        &format!("native.tool.requests.v1:{}", request.dispatch_id),
++        &recovery_id,
++        f.project,
++        false,
++    );
+     assert_eq!(
+         repaired.requests[&live.id()].validity,
+         RequestValidity::Interrupted
+@@ -2297,3 +2371,107 @@
+ fn later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision() {
+     original_decision_proof_refusal("later_scope");
+ }
++
++fn assert_tool_original_ownership(
++    store: &Store,
++    key: &str,
++    command: &str,
++    project: Uuid,
++    application: bool,
++) {
++    let original = store
++        .authenticated_command_projection(key, command)
++        .unwrap()
++        .unwrap();
++    let owner = codeswitch_storage::InventoryOwnership {
++        application,
++        projects: if application {
++            vec![]
++        } else {
++            vec![project.to_string()]
++        },
++    };
++    assert_eq!(original.ownership, owner);
++    assert_eq!(
++        store.projection_revision_with_ownership(key).unwrap(),
++        Some((original.result.revision, owner))
++    );
++    let evidence = store.load_command_evidence(key, command).unwrap().unwrap();
++    assert_eq!(evidence.events.len(), 1);
++    assert_eq!(
++        store.event_ownership(evidence.events[0].sequence).unwrap(),
++        Some(codeswitch_storage::InventoryOwnership::project(
++            project.to_string()
++        ))
++    );
++}
++
++#[test]
++fn forged_tool_request_project_never_becomes_fresh_or_recovery_inventory() {
++    let f = Fixture::tool_scoped(ChargeExposure::SubscriptionOnly, 2);
++    let h = ManagedHarness::new_tool_scoped(&f);
++    let volume = h.volume();
++    let workspace = h.prepare(&volume);
++    let (command, policy, _) = synthetic_command(&f, workspace.root(), "hang");
++    let p = h.run_with_launch(&workspace, &command, &policy);
++    let managed = h.wrapper(&workspace);
++    let request = f.request(&p);
++    let (protocol, approval) = pending(&f, &p, &managed, &request);
++    let service = ToolApprovalService::new(&managed, &f.session, request.dispatch_id);
++    let live = service
++        .inspect(&protocol, &approval, Duration::from_secs(20))
++        .unwrap();
++    let observation = id();
++    let original = service.observe(&observation, &protocol, &live).unwrap();
++    let key = format!("native.tool.requests.v1:{}", request.dispatch_id);
++    let database = rusqlite::Connection::open(f.path()).unwrap();
++    database
++        .pragma_update(None, "key", format!("x'{}'", "61".repeat(32)))
++        .unwrap();
++    let count = || {
++        database
++            .query_row("SELECT COUNT(*) FROM commands", [], |r| r.get::<_, u64>(0))
++            .unwrap()
++    };
++    let mut forged = serde_json::to_value(&original).unwrap();
++    forged["attempt"]["projectId"] = json!(Uuid::new_v4());
++    assert_eq!(
++        database
++            .execute(
++                "UPDATE projections SET value_json=?1 WHERE projection_key=?2",
++                rusqlite::params![serde_json::to_string(&forged).unwrap(), key]
++            )
++            .unwrap(),
++        1
++    );
++    let before = count();
++    // The exact retained original remains historical; it does not lend the
++    // altered current row a new project attribution or response claim.
++    assert_eq!(
++        f.store
++            .read_native_tool_request_original(request.dispatch_id, &observation)
++            .unwrap()
++            .unwrap()
++            .projection,
++        serde_json::to_value(&original).unwrap()
++    );
++    assert!(service.invalidate(&id(), &live, false).is_err());
++    assert_eq!(count(), before);
++    let fresh = ExecutionAuthority::new(&f.store)
++        .begin_core(
++            &id(),
++            ExecutionAuthority::new(&f.store)
++                .snapshot()
++                .unwrap()
++                .revision,
++        )
++        .unwrap()
++        .session;
++    let before = count();
++    assert!(recover_fenced_requests(&f.store, &fresh, request.dispatch_id, &id()).is_err());
++    assert_eq!(count(), before);
++    assert_eq!(
++        f.store.load_projection(&key).unwrap().unwrap().value,
++        forged
++    );
++}
+diff --git a/crates/storage/src/execution_receipts.rs b/crates/storage/src/execution_receipts.rs
+--- a/crates/storage/src/execution_receipts.rs
++++ b/crates/storage/src/execution_receipts.rs
+@@ -1166,3 +1166,6 @@
+ #[path = "execution_receipts_qualification.rs"]
+ mod qualification;
+ pub use qualification::NativeQualificationOriginal;
++
++#[path = "execution_receipts_tool_approval.rs"]
++mod tool_approval;
+diff --git a/crates/storage/src/execution_receipts_tool_approval.rs b/crates/storage/src/execution_receipts_tool_approval.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/storage/src/execution_receipts_tool_approval.rs
+@@ -0,0 +1,292 @@
++//! Historical originals for the two fixed native tool-approval families. These
++//! reads authenticate provenance; they never establish protected latestness,
++//! policy qualification, a live callback, or permission to send a response.
++use super::*;
++
++#[derive(Clone, Copy)]
++enum Selection {
++    Policies,
++    Requests(Uuid),
++}
++impl Selection {
++    fn key(&self) -> String {
++        match self {
++            Self::Policies => "native.tool.policies.v1".into(),
++            Self::Requests(dispatch) => format!("native.tool.requests.v1:{dispatch}"),
++        }
++    }
++}
++
++impl Store {
++    pub fn read_native_tool_policy_original(
++        &self,
++        command: &str,
++    ) -> Result<Option<CommandEvidence>> {
++        self.read_tool_approval_original(Selection::Policies, command)
++    }
++
++    pub fn read_native_tool_request_original(
++        &self,
++        dispatch: Uuid,
++        command: &str,
++    ) -> Result<Option<CommandEvidence>> {
++        if dispatch.is_nil() {
++            return Err(Error::InvalidInput);
++        }
++        self.read_tool_approval_original(Selection::Requests(dispatch), command)
++    }
++
++    fn read_tool_approval_original(
++        &self,
++        selection: Selection,
++        command: &str,
++    ) -> Result<Option<CommandEvidence>> {
++        validate_id(command)?;
++        let name = selection.key();
++        let at = std::time::Instant::now();
++        let mut spent = 0usize;
++        let mut charge = |n: usize| {
++            spent = spent.checked_add(n).ok_or(Error::InvalidInput)?;
++            if spent > 64 * 1024 * 1024 || at.elapsed() > Duration::from_secs(5) {
++                return Err(Error::InvalidInput);
++            }
++            evidence_read_budget::charge(n).map_err(Into::into)
++        };
++        let mut c = self.lock()?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        charge(512)?;
++        let lengths: Option<(usize, usize, usize, usize, usize)> = tx.query_row(
++            "SELECT length(CAST(projection_key AS BLOB)),length(CAST(request_hash AS BLOB)),length(CAST(result_json AS BLOB)),length(CAST(projection_json AS BLOB)),length(CAST(recorded_at AS BLOB)) FROM commands WHERE command_id=?1",
++            [command], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?)),
++        ).optional()?;
++        let Some(lengths) = lengths else {
++            if command_evidence_present(&tx, command, &mut charge)? {
++                return Err(Error::IntegrityFailed);
++            }
++            tx.commit()?;
++            return Ok(None);
++        };
++        if lengths.0 > 256
++            || lengths.1 > 64
++            || lengths.2 > 1024
++            || lengths.3 > MAX_COMMIT_BYTES
++            || lengths.4 > 128
++        {
++            return Err(Error::InvalidInput);
++        }
++        // Precharge public legacy bytes without demanding an inventory they did
++        // not originally possess. The protected original is still mandatory.
++        charge(lengths.0 + lengths.1 + lengths.2 + lengths.3 + lengths.4 + command.len())?;
++        let result: CommitResult = serde_json::from_str(&tx.query_row(
++            "SELECT result_json FROM commands WHERE command_id=?1",
++            [command],
++            |r| bounded(r, 0, 1024),
++        )?)?;
++        let sequence = result.first_sequence.ok_or(Error::IntegrityFailed)?;
++        if result.revision == 0
++            || result.revision > i64::MAX as u64
++            || result.duplicate
++            || sequence == 0
++            || result.last_sequence != Some(sequence)
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        charge(512)?;
++        let event_bytes: usize = tx.query_row(
++            "SELECT length(CAST(payload_json AS BLOB)) FROM events WHERE sequence=?1",
++            [sequence],
++            |r| r.get(0),
++        )?;
++        if event_bytes > 1024 {
++            return Err(Error::InvalidInput);
++        }
++        charge(event_bytes + 1024)?;
++        let original =
++            original_charged(&tx, command, &mut charge)?.ok_or(Error::IntegrityFailed)?;
++        if original.key != name || original.events.len() != 1 {
++            return Err(Error::IntegrityFailed);
++        }
++        let projection = Projection {
++            revision: result.revision,
++            value: serde_json::from_str(&original.projection_json)?,
++        };
++        if projection.value.get("revision").and_then(Value::as_u64) != Some(result.revision) {
++            return Err(Error::IntegrityFailed);
++        }
++        let event = &original.events[0].0;
++        let project = Uuid::parse_str(&event.project_id).map_err(|_| Error::IntegrityFailed)?;
++        if project.is_nil() || project.to_string() != event.project_id {
++            return Err(Error::IntegrityFailed);
++        }
++        let guards = match selection {
++            Selection::Policies => policy_guards(&projection.value, event)?,
++            Selection::Requests(dispatch) => {
++                let payload = if event.kind == "toolApprovalsInterrupted" {
++                    serde_json::json!({"dispatchId":dispatch})
++                } else if matches!(
++                    event.kind.as_str(),
++                    "toolApprovalRequested"
++                        | "toolDecisionCommitted"
++                        | "toolResponseClaimed"
++                        | "toolResponseWritten"
++                        | "toolRequestInterrupted"
++                        | "toolRequestInvalidated"
++                ) {
++                    serde_json::json!({"dispatchId":dispatch,"revision":result.revision})
++                } else {
++                    return Err(Error::IntegrityFailed);
++                };
++                if projection
++                    .value
++                    .pointer("/attempt/dispatchId")
++                    .and_then(Value::as_str)
++                    != Some(dispatch.to_string().as_str())
++                    || projection
++                        .value
++                        .pointer("/attempt/projectId")
++                        .and_then(Value::as_str)
++                        != Some(event.project_id.as_str())
++                    || event.payload != payload
++                {
++                    return Err(Error::IntegrityFailed);
++                }
++                Vec::new()
++            }
++        };
++        original_companion::authenticate_primary(
++            &tx,
++            &self.key,
++            &name,
++            command,
++            &projection,
++            &mut charge,
++        )?;
++        let inventoried: bool = tx.query_row(
++            "SELECT EXISTS(SELECT 1 FROM data_inventory_commits WHERE command_id=?1) OR EXISTS(SELECT 1 FROM data_inventory_records WHERE origin_command_id=?1)",
++            [command], |r| r.get(0),
++        )?;
++        let mut expected = CommitInventory::project(&event.project_id, 1);
++        if matches!(selection, Selection::Policies) {
++            let app = InventoryAttribution {
++                ownership: application(),
++                resources: vec![],
++            };
++            expected.primary = app.clone();
++            expected.command = app;
++        }
++        // Presence alone cannot distinguish a legacy unowned original from
++        // erased new inventory. Reconstruct the complete fixed recipe and bind
++        // its fingerprint to the protected original in either case.
++        let events = [NewEvent::new(
++            &event.project_id,
++            &event.kind,
++            event.payload.clone(),
++        )];
++        charge(
++            original
++                .projection_json
++                .len()
++                .checked_mul(4)
++                .ok_or(Error::InvalidInput)?,
++        )?;
++        let prepared = PreparedCommit::new(
++            &name,
++            result.revision - 1,
++            command,
++            &projection.value,
++            &events,
++            &[],
++            &guards,
++            inventoried.then_some(&expected),
++            0,
++        )?;
++        if prepared.namespace_fingerprint() != original.fingerprint {
++            return Err(Error::IntegrityFailed);
++        }
++        if inventoried {
++            charge(4096)?;
++            let saved: CommitInventory = serde_json::from_str(&tx.query_row(
++                "SELECT inventory_json FROM data_inventory_commits WHERE command_id=?1",
++                [command],
++                |r| bounded(r, 0, 4096),
++            )?)?;
++            if saved != expected {
++                return Err(Error::IntegrityFailed);
++            }
++            inventory::census_relations::authenticate(
++                &tx,
++                InventoryRecordKind::Command,
++                command,
++                command,
++                &mut charge,
++            )?;
++            inventory::census_relations::authenticate(
++                &tx,
++                InventoryRecordKind::Event,
++                &sequence.to_string(),
++                command,
++                &mut charge,
++            )?;
++        }
++        charge(0)?;
++        let evidence = CommandEvidence {
++            projection: projection.value,
++            result,
++            events: original
++                .events
++                .into_iter()
++                .map(|(event, _)| event)
++                .collect(),
++        };
++        tx.commit()?;
++        Ok(Some(evidence))
++    }
++}
++
++/// Only the ceiling named by this original event supplied commit guards.
++/// Historical guard revisions are recipe bytes, never current authorization.
++fn policy_guards(projection: &Value, event: &EventRecord) -> Result<Vec<ProjectionGuard>> {
++    let profile = event
++        .payload
++        .get("profileId")
++        .and_then(Value::as_str)
++        .and_then(|s| Uuid::parse_str(s).ok())
++        .filter(|u| !u.is_nil())
++        .ok_or(Error::IntegrityFailed)?;
++    let revision = event
++        .payload
++        .get("revision")
++        .and_then(Value::as_u64)
++        .filter(|r| *r > 0)
++        .ok_or(Error::IntegrityFailed)?;
++    if event.kind != "toolPolicyQualified"
++        || event.payload != serde_json::json!({"profileId":profile,"revision":revision})
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    let ceiling = projection
++        .get("entries")
++        .and_then(|entries| entries.get(format!("{}:{profile}", event.project_id)))
++        .ok_or(Error::IntegrityFailed)?;
++    if ceiling.get("projectId").and_then(Value::as_str) != Some(event.project_id.as_str())
++        || ceiling.get("profileId").and_then(Value::as_str) != Some(profile.to_string().as_str())
++        || ceiling.get("revision").and_then(Value::as_u64) != Some(revision)
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    match ceiling.get("workspaceCapabilities") {
++        None | Some(Value::Null) => Ok(vec![]),
++        Some(capabilities) => {
++            let guards = capabilities
++                .pointer("/workspace/guards")
++                .ok_or(Error::IntegrityFailed)?;
++            // The native managed-workspace producer has exactly three guards.
++            let guards: [ProjectionGuard; 3] = serde_json::from_value(guards.clone())?;
++            Ok(guards.to_vec())
++        }
++    }
++}
++
++#[cfg(test)]
++#[path = "execution_receipts_tool_approval_tests.rs"]
++mod tests;
+diff --git a/crates/storage/src/execution_receipts_tool_approval_tests.rs b/crates/storage/src/execution_receipts_tool_approval_tests.rs
+new file mode 100644
+--- /dev/null
++++ b/crates/storage/src/execution_receipts_tool_approval_tests.rs
+@@ -0,0 +1,312 @@
++//! Actual encrypted originals only. These minimal records do not qualify a
++//! runtime, authorize a tool, or construct any live response owner.
++use super::*;
++use serde_json::json;
++
++struct Fixture {
++    _dir: tempfile::TempDir,
++    store: Store,
++    selection: Selection,
++    project: Uuid,
++    profile: Uuid,
++}
++impl Fixture {
++    fn new(policy: bool) -> Self {
++        let dir = tempfile::tempdir().unwrap();
++        let store = Store::open(dir.path().join("tools.db"), &[153; 32]).unwrap();
++        Self {
++            _dir: dir,
++            store,
++            selection: if policy {
++                Selection::Policies
++            } else {
++                Selection::Requests(Uuid::new_v4())
++            },
++            project: Uuid::new_v4(),
++            profile: Uuid::new_v4(),
++        }
++    }
++    fn write(&self, revision: u64, owned: bool) -> CommandEvidence {
++        let (value, kind, payload) = match self.selection {
++            Selection::Policies => (
++                json!({"revision":revision,"entries":{format!("{}:{}",self.project,self.profile):{"projectId":self.project,"profileId":self.profile,"revision":revision}},"lastCommandDigest":"a".repeat(64)}),
++                "toolPolicyQualified",
++                json!({"profileId":self.profile,"revision":revision}),
++            ),
++            Selection::Requests(dispatch) => (
++                json!({"revision":revision,"attempt":{"dispatchId":dispatch,"projectId":self.project},"requests":{}}),
++                "toolApprovalRequested",
++                json!({"dispatchId":dispatch,"revision":revision}),
++            ),
++        };
++        let events = [NewEvent::new(self.project.to_string(), kind, payload)];
++        let command = format!("tool-original-{revision}");
++        if owned {
++            let mut inventory = CommitInventory::project(&self.project.to_string(), 1);
++            if matches!(self.selection, Selection::Policies) {
++                let app = InventoryAttribution {
++                    ownership: application(),
++                    resources: vec![],
++                };
++                inventory.primary = app.clone();
++                inventory.command = app;
++            }
++            self.store
++                .commit_with_inventory(
++                    &self.selection.key(),
++                    revision - 1,
++                    &command,
++                    &value,
++                    &events,
++                    &[],
++                    &[],
++                    &inventory,
++                )
++                .unwrap();
++        } else {
++            self.store
++                .commit_guarded(
++                    &self.selection.key(),
++                    revision - 1,
++                    &command,
++                    &value,
++                    &events,
++                    &[],
++                )
++                .unwrap();
++        }
++        self.store
++            .load_command_evidence(&self.selection.key(), &command)
++            .unwrap()
++            .unwrap()
++    }
++    fn read(&self, revision: u64) -> Result<Option<CommandEvidence>> {
++        let command = format!("tool-original-{revision}");
++        match self.selection {
++            Selection::Policies => self.store.read_native_tool_policy_original(&command),
++            Selection::Requests(dispatch) => self
++                .store
++                .read_native_tool_request_original(dispatch, &command),
++        }
++    }
++    fn count(&self) -> u64 {
++        self.store
++            .lock()
++            .unwrap()
++            .query_row("SELECT COUNT(*) FROM commands", [], |r| r.get(0))
++            .unwrap()
++    }
++}
++
++#[test]
++fn fixed_tool_originals_keep_legacy_bytes_and_exact_owned_scope_after_later_writes() {
++    for policy in [true, false] {
++        for owned in [true, false] {
++            let f = Fixture::new(policy);
++            let first = f.write(1, owned);
++            let second = f.write(2, owned);
++            let before = f.count();
++            assert_eq!(f.read(1).unwrap().unwrap(), first);
++            assert_eq!(f.read(2).unwrap().unwrap(), second);
++            assert_eq!(f.count(), before);
++            let attribution = f
++                .store
++                .authenticated_command_projection(&f.selection.key(), "tool-original-1");
++            if owned {
++                let expected = if policy {
++                    application()
++                } else {
++                    InventoryOwnership::project(f.project.to_string())
++                };
++                assert_eq!(attribution.unwrap().unwrap().ownership, expected);
++                assert_eq!(
++                    f.store.event_ownership(first.events[0].sequence).unwrap(),
++                    Some(InventoryOwnership::project(f.project.to_string()))
++                );
++            } else {
++                assert!(matches!(attribution, Err(Error::IntegrityFailed)));
++            }
++            assert!(f
++                .store
++                .read_native_tool_request_original(Uuid::new_v4(), "tool-original-1")
++                .is_err());
++            if !policy {
++                assert!(f
++                    .store
++                    .read_native_tool_policy_original("tool-original-1")
++                    .is_err());
++            }
++        }
++    }
++}
++
++#[test]
++fn forged_public_original_and_missing_protected_tool_witnesses_never_return_evidence_or_write() {
++    for policy in [true, false] {
++        for corruption in [
++            "public-command",
++            "event-project",
++            "private",
++            "missing-command",
++        ] {
++            let f = Fixture::new(policy);
++            let original = f.write(1, false);
++            {
++                let database = f.store.lock().unwrap();
++                database.pragma_update(None, "foreign_keys", false).unwrap();
++                match corruption {
++                    "public-command" => {
++                        let mut forged = original.projection;
++                        forged["forged"] = json!(true);
++                        let bytes = serde_json::to_string(&forged).unwrap();
++                        assert_eq!(database.execute("UPDATE commands SET projection_json=?1 WHERE command_id='tool-original-1'", [&bytes]).unwrap(), 1);
++                        assert_eq!(
++                            database
++                                .execute(
++                                    "UPDATE projections SET value_json=?1 WHERE projection_key=?2",
++                                    params![bytes, f.selection.key()]
++                                )
++                                .unwrap(),
++                            1
++                        );
++                    }
++                    "event-project" => {
++                        assert_eq!(
++                            database
++                                .execute(
++                                    "UPDATE events SET project_id=?1 WHERE sequence=?2",
++                                    params![
++                                        Uuid::new_v4().to_string(),
++                                        original.events[0].sequence
++                                    ]
++                                )
++                                .unwrap(),
++                            1
++                        );
++                    }
++                    "private" => {
++                        assert_eq!(
++                            database
++                                .execute(
++                                    "DELETE FROM projections WHERE projection_key=?1",
++                                    [footprint::key("tool-original-1")]
++                                )
++                                .unwrap(),
++                            1
++                        );
++                    }
++                    "missing-command" => {
++                        assert_eq!(
++                            database
++                                .execute(
++                                    "DELETE FROM commands WHERE command_id='tool-original-1'",
++                                    []
++                                )
++                                .unwrap(),
++                            1
++                        );
++                    }
++                    _ => unreachable!(),
++                }
++            }
++            let before = f.count();
++            assert!(f.read(1).is_err(), "{policy} {corruption}");
++            assert_eq!(f.count(), before);
++        }
++    }
++}
++
++#[test]
++fn erased_new_tool_inventory_cannot_fall_back_to_a_legacy_recipe() {
++    for policy in [true, false] {
++        let f = Fixture::new(policy);
++        let original = f.write(1, true);
++        assert_eq!(f.read(1).unwrap().unwrap(), original);
++        {
++            let database = f.store.lock().unwrap();
++            database.pragma_update(None, "foreign_keys", false).unwrap();
++            database.execute("DELETE FROM data_inventory_references WHERE (record_kind,record_id) IN (SELECT record_kind,record_id FROM data_inventory_records WHERE origin_command_id='tool-original-1')", []).unwrap();
++            assert_eq!(database.execute("DELETE FROM data_inventory_records WHERE origin_command_id='tool-original-1'", []).unwrap(), 3);
++            assert_eq!(
++                database
++                    .execute(
++                        "DELETE FROM data_inventory_commits WHERE command_id='tool-original-1'",
++                        []
++                    )
++                    .unwrap(),
++                1
++            );
++        }
++        let before = f.count();
++        // Public original and protected continuity witnesses remain intact.
++        assert_eq!(
++            f.store
++                .load_command_evidence(&f.selection.key(), "tool-original-1")
++                .unwrap()
++                .unwrap(),
++            original
++        );
++        assert!(matches!(f.read(1), Err(Error::IntegrityFailed)));
++        assert_eq!(f.count(), before);
++    }
++}
++
++#[test]
++fn legacy_policy_original_reconstructs_all_three_historical_workspace_guards() {
++    let f = Fixture::new(true);
++    let guards: Vec<_> = (0..3)
++        .map(|i| ProjectionGuard {
++            key: format!("test.tool.guard.{i}"),
++            expected_revision: 1,
++        })
++        .collect();
++    for guard in &guards {
++        f.store
++            .commit(
++                &guard.key,
++                0,
++                &format!("create-{}", guard.key),
++                &json!({"value":1}),
++                &[],
++            )
++            .unwrap();
++    }
++    let value = json!({"revision":1,"entries":{format!("{}:{}",f.project,f.profile):{
++        "projectId":f.project,"profileId":f.profile,"revision":1,
++        "workspaceCapabilities":{"workspace":{"guards":guards}}
++    }},"lastCommandDigest":"a".repeat(64)});
++    f.store
++        .commit_guarded(
++            &f.selection.key(),
++            0,
++            "tool-original-1",
++            &value,
++            &[NewEvent::new(
++                f.project.to_string(),
++                "toolPolicyQualified",
++                json!({"profileId":f.profile,"revision":1}),
++            )],
++            &guards,
++        )
++        .unwrap();
++    let original = f.read(1).unwrap().unwrap();
++    for guard in &guards {
++        f.store
++            .commit(
++                &guard.key,
++                1,
++                &format!("advance-{}", guard.key),
++                &json!({"value":2}),
++                &[],
++            )
++            .unwrap();
++    }
++    let before = f.count();
++    assert_eq!(f.read(1).unwrap().unwrap(), original);
++    assert_eq!(f.count(), before);
++    assert!(matches!(
++        f.store
++            .authenticated_command_projection(&f.selection.key(), "tool-original-1"),
++        Err(Error::IntegrityFailed)
++    ));
++}
