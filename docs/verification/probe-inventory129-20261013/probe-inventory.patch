@@ -1,0 +1,283 @@
+--- a/crates/orchestrator/src/managed_runtime_probe.rs
++++ b/crates/orchestrator/src/managed_runtime_probe.rs
+@@ -352,7 +352,15 @@
+             expected_revision: lifecycle.revision,
+         });
+         let index = serde_json::json!({"probeId":request.probe_id,"jobId":request.job_id});
+-        let result = self.store.commit_with_updates(
++        let mut inventory = crate::runtime_probe::probe_inventory(
++            auth.job.project_id,
++            auth.job.workspace_id,
++            None,
++        )?;
++        inventory
++            .companions
++            .insert(job_key(request.job_id), inventory.primary.clone());
++        let result = self.store.commit_with_inventory(
+             &key(request.probe_id),
+             0,
+             &request.command_id.to_string(),
+@@ -364,6 +372,7 @@
+                 value: index,
+             }],
+             &guards,
++            &inventory,
+         );
+         let fresh = result.as_ref().is_ok_and(|r| !r.duplicate);
+         #[cfg(test)]
+@@ -484,13 +493,20 @@
+         if auth.stop_command.is_none() {
+             auth.revision = 2;
+             auth.stop_command = Some(request.command_id);
+-            let committed = self.store.commit_guarded(
++            let inventory = crate::runtime_probe::probe_inventory(
++                auth.job.project_id,
++                auth.job.workspace_id,
++                None,
++            )?;
++            let committed = self.store.commit_with_inventory(
+                 &key(request.probe_id),
+                 1,
+                 &request.command_id.to_string(),
+                 &value(&auth)?,
+                 &[event(&auth)?],
++                &[],
+                 &[guard],
++                &inventory,
+             );
+             let saved = read(self, request.probe_id)?.ok_or_else(invalid)?;
+             if saved.stop_command != Some(request.command_id) {
+--- a/crates/orchestrator/src/managed_runtime_probe_tests.rs
++++ b/crates/orchestrator/src/managed_runtime_probe_tests.rs
+@@ -126,6 +126,7 @@
+             serde_json::to_value(AdmissionService::new(&f.service.store).snapshot().unwrap())
+                 .unwrap();
+         let prepared = plan(&f, &request, &launch);
++        assert_authorization_owned(&f.service, request.probe_id);
+         let mut owner = prepared
+             .prepare(
+                 &f.service,
+@@ -205,6 +206,7 @@
+             .stop_managed_runtime_probe(&f.session, &stop)
+             .unwrap();
+         assert_eq!(saved.stop_command_id, Some(stop.command_id));
++        assert_authorization_owned(&f.service, request.probe_id);
+         assert_eq!(
+             f.service
+                 .stop_managed_runtime_probe(&f.session, &stop)
+@@ -480,3 +482,48 @@
+         );
+     }
+ }
++
++fn assert_authorization_owned(service: &CoordinatorService, id: Uuid) {
++    let auth = read(service, id).unwrap().unwrap();
++    let command = auth
++        .stop_command
++        .unwrap_or(auth.request.command_id)
++        .to_string();
++    let proof = service
++        .store
++        .authenticated_command_projection(&key(id), &command)
++        .unwrap()
++        .unwrap();
++    let ownership =
++        codeswitch_storage::InventoryOwnership::project(auth.job.project_id.to_string());
++    assert_eq!(proof.ownership, ownership);
++    assert_eq!(proof.projection, value(&auth).unwrap());
++    let original = service
++        .store
++        .load_command_evidence(&key(id), &command)
++        .unwrap()
++        .unwrap();
++    assert_eq!(original.events.len(), 1);
++    assert_eq!(
++        service
++            .store
++            .event_ownership(original.events[0].sequence)
++            .unwrap(),
++        Some(ownership.clone())
++    );
++    let gate = service.store.dispatch_guard().unwrap();
++    let companion = service
++        .store
++        .authenticated_projection_from_original_primary(
++            &gate,
++            &key(id),
++            &auth.request.command_id.to_string(),
++            &job_key(auth.job.job_id),
++        )
++        .unwrap();
++    assert_eq!(companion.ownership(), &ownership);
++    assert_eq!(
++        companion.original().command_id,
++        auth.request.command_id.to_string()
++    );
++}
+--- a/crates/orchestrator/src/runtime_probe.rs
++++ b/crates/orchestrator/src/runtime_probe.rs
+@@ -27,7 +27,10 @@
+     RunnerScope, RuntimeProbePurpose, StopReason, StreamObservation,
+     RUNTIME_PROBE_PROTOCOL_VERSION,
+ };
+-use codeswitch_storage::{DispatchGuard, NewEvent, ProjectionGuard, Store};
++use codeswitch_storage::{
++    CommitInventory, DispatchGuard, InventoryResource, InventoryResourceKind, NewEvent,
++    ProjectionGuard, Store,
++};
+ use codeswitch_workspace::VolumeOperationOptions;
+ use serde::{Deserialize, Serialize};
+ use sha2::{Digest, Sha256};
+@@ -292,13 +295,16 @@
+             execution_available: false,
+             coverage: COVERAGE.into(),
+         };
+-        let result = self.store.commit_guarded(
++        let inventory = record_inventory(&record)?;
++        let result = self.store.commit_with_inventory(
+             &key(record.probe_id),
+             0,
+             &record.command_id,
+             &value(&record)?,
+             &[event(&record)?],
++            &[],
+             &guards,
++            &inventory,
+         );
+         let fresh = result.as_ref().is_ok_and(|r| !r.duplicate);
+         if !fresh {
+@@ -766,14 +772,17 @@
+             }
+             let pending = self.pending_commit.as_ref().ok_or_else(invalid)?;
+             let encoded = value(pending)?;
+-            let result = store.commit_guarded_with_dispatch(
++            let inventory = record_inventory(pending)?;
++            let result = store.commit_with_inventory_with_dispatch(
+                 gate,
+                 &key(pending.probe_id),
+                 self.persisted_revision,
+                 &pending.last_command,
+                 &encoded,
+                 &[event(pending)?],
++                &[],
+                 guards,
++                &inventory,
+             );
+             #[cfg(test)]
+             if lose_transition_reply() {
+@@ -1042,7 +1051,50 @@
+ #[cfg(test)]
+ fn lose_transition_reply() -> bool {
+     LOSE_TRANSITION_REPLY.with(|c| c.replace(false))
++}
++
++// Logical native references only. These existing record keys contain no file
++// paths and do not establish physical reachability, deletion or probe authority.
++pub(crate) fn probe_inventory(
++    project: Uuid,
++    workspace: Uuid,
++    volume: Option<Uuid>,
++) -> Result<CommitInventory> {
++    if project.is_nil() || workspace.is_nil() || volume.is_some_and(|id| id.is_nil()) {
++        return Err(invalid());
++    }
++    let mut inventory = CommitInventory::project(&project.to_string(), 1);
++    let mut resources = vec![InventoryResource {
++        kind: InventoryResourceKind::ManagedResource,
++        identity: format!("workspace.managed.repository.v1:{workspace}"),
++        bytes: None,
++    }];
++    if let Some(volume) = volume {
++        resources.push(InventoryResource {
++            kind: InventoryResourceKind::ManagedResource,
++            identity: format!("workspace.storage.volume.v1:{volume}"),
++            bytes: None,
++        });
++    }
++    inventory.primary.resources = resources.clone();
++    inventory.command.resources = resources.clone();
++    inventory.events[0].resources = resources;
++    Ok(inventory)
+ }
++fn record_inventory(record: &RuntimeProbeRecord) -> Result<CommitInventory> {
++    let binding = &record.binding;
++    if binding.workspace.project_id != binding.job.project_id.to_string()
++        || binding.workspace.workspace_id != binding.job.workspace_id
++    {
++        return Err(invalid());
++    }
++    probe_inventory(
++        binding.job.project_id,
++        binding.workspace.workspace_id,
++        Some(binding.volume_id),
++    )
++}
++
+ #[cfg(test)]
+ #[path = "runtime_probe_tests.rs"]
+ pub(crate) mod tests;
+--- a/crates/orchestrator/src/runtime_probe_tests.rs
++++ b/crates/orchestrator/src/runtime_probe_tests.rs
+@@ -321,6 +321,7 @@
+             )
+             .unwrap();
+         assert!(!marker.exists());
++        assert_probe_owned(&f.service.store, &preparation.record);
+         // Legacy callers retain the original request digest and omit the new
+         // optional purpose authorization entirely from their persisted bytes.
+         assert_eq!(
+@@ -345,6 +346,7 @@
+         finish(&mut owner);
+         let record = owner.record().clone();
+         assert_eq!(record.phase, RuntimeProbePhase::Observed);
++        assert_probe_owned(&f.service.store, &record);
+         assert!(record.fault.is_none(), "{record:?}");
+         assert_eq!(record.writes.len(), 5);
+         assert_eq!(record.responses.len(), 4);
+@@ -822,4 +824,46 @@
+         assert!(frames(&marker).len() <= 1);
+         assert_fenced(&f, owner.record());
+     });
++}
++
++fn assert_probe_owned(store: &Store, record: &RuntimeProbeRecord) {
++    let primary = key(record.probe_id);
++    let original = store
++        .authenticated_command_projection(&primary, &record.last_command)
++        .unwrap()
++        .unwrap();
++    let project = record.binding.job.project_id.to_string();
++    let ownership = codeswitch_storage::InventoryOwnership::project(&project);
++    assert_eq!(original.ownership, ownership);
++    assert_eq!(original.projection, value(record).unwrap());
++    let original = store
++        .load_command_evidence(&primary, &record.last_command)
++        .unwrap()
++        .unwrap();
++    assert_eq!(original.events.len(), 1);
++    assert_eq!(
++        store.event_ownership(original.events[0].sequence).unwrap(),
++        Some(ownership)
++    );
++    let inventory = store.project_deletion_inventory(&project).unwrap();
++    for identity in [
++        format!(
++            "workspace.managed.repository.v1:{}",
++            record.binding.workspace.workspace_id
++        ),
++        format!("workspace.storage.volume.v1:{}", record.binding.volume_id),
++    ] {
++        let resource = inventory
++            .resources
++            .iter()
++            .find(|r| r.resource.identity == identity)
++            .unwrap();
++        assert_eq!(
++            resource.resource.kind,
++            codeswitch_storage::InventoryResourceKind::ManagedResource
++        );
++        assert_eq!(resource.resource.bytes, None);
++        assert!(resource.referenced_by_projects.contains(&project));
++        assert!(!resource.physical_state_verified);
++    }
+ }
