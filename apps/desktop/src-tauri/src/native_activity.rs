@@ -85,12 +85,16 @@ pub(crate) mod learning_review;
 #[path = "native_activity_github_issue_task.rs"]
 pub(crate) mod github_issue_task;
 
+#[path = "native_activity_provider_connections.rs"]
+pub(crate) mod provider_connections;
+
 const LIMIT: usize = 4096;
 const UNAVAILABLE: &str = "Original native activity is unavailable; recovery is required";
 type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Family {
+    ProviderConnections,
     LearningReview,
     GithubIssueTask,
     ExternalPublication,
@@ -153,6 +157,7 @@ pub(crate) struct Entry {
 }
 
 struct Inner {
+    provider_connection_tasks: BTreeMap<Uuid, Arc<provider_connections::Task>>,
     learning_review_tasks: BTreeMap<Uuid, Arc<learning_review::Task>>,
     github_issue_tasks: BTreeMap<Uuid, Arc<github_issue_task::Task>>,
     external_publication_tasks: BTreeMap<Uuid, Arc<external_publication::Task>>,
@@ -196,6 +201,7 @@ struct Inner {
 /// Created once by native app setup, before startup and independent auth brokers.
 /// This is not a global path map and has no serialized or restart constructor.
 pub(crate) struct NativeActivity {
+    provider_connection_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     learning_review_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     github_issue_controls: Mutex<BTreeMap<Uuid, codeswitch_workspace::VolumeCancellation>>,
     external_publication_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
@@ -250,6 +256,7 @@ pub(crate) struct Observation {
 impl NativeActivity {
     pub(crate) fn new() -> Arc<Self> {
         Arc::new(Self {
+            provider_connection_controls: Mutex::new(BTreeMap::new()),
             learning_review_controls: Mutex::new(BTreeMap::new()),
             github_issue_controls: Mutex::new(BTreeMap::new()),
             external_publication_controls: Mutex::new(BTreeMap::new()),
@@ -262,6 +269,7 @@ impl NativeActivity {
             external_credential_controls: Mutex::new(BTreeMap::new()),
             github_publication_credential_controls: Mutex::new(BTreeMap::new()),
             inner: Mutex::new(Inner {
+                provider_connection_tasks: BTreeMap::new(),
                 learning_review_tasks: BTreeMap::new(),
                 github_issue_tasks: BTreeMap::new(),
                 external_publication_tasks: BTreeMap::new(),

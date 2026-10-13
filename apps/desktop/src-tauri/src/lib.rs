@@ -79,6 +79,7 @@ mod project_diff;
 mod project_history;
 mod projects;
 mod projects_folder;
+mod provider_connections_inspection;
 mod provider_history;
 #[cfg(test)]
 mod runtime_policy_fixture;
@@ -1415,6 +1416,11 @@ pub fn run() {
             skills_hub::preview_skill_bundle,
             skills_hub::directory::choose_skill_directory,
             skills_hub::directory::preview_skill_directory,
+            provider_connections_inspection::submit_provider_connection_inspection,
+            provider_connections_inspection::provider_connection_inspection_status,
+            provider_connections_inspection::provider_connection_inspection_tasks,
+            provider_connections_inspection::stop_provider_connection_inspection,
+            provider_connections_inspection::acknowledge_provider_connection_inspection,
             learning_memory::submit_learning_memory_metadata,
             learning_memory::learning_memory_metadata_status,
             learning_memory::learning_memory_metadata_tasks,
@@ -1610,6 +1616,7 @@ pub fn run() {
                 app.state::<Arc<direct_chat::ClaudeLoginBroker>>().shutdown();
                 app.state::<Arc<direct_chat::CodexLoginBroker>>().shutdown();
                 learning_evaluation::stop_all_learning_checks();
+                native_activity::provider_connections::stop_all(&app.state::<DesktopState>().native_activity);
                 native_activity::learning_memory::stop_all(&app.state::<DesktopState>().native_activity);
                 native_activity::learning_review::stop_all(&app.state::<DesktopState>().native_activity);
                 peer_integration::stop_all_checks();

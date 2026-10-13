@@ -12,6 +12,13 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = value => `${JSON.stringify(value, null, 2)}\n`;
 const writeNew = (path, value) => writeFile(path, json(value), { flag: 'wx', mode: 0o600 });
 const domains = Object.freeze({
+  reviewer: {
+    prefix: 'Reviewer-reservation crash evidence: ', directory: 'codeswitch-reviewer-reservation-',
+    seed: 'CODESWITCH_REVIEWER_RESERVATION_CRASH_SEED', count: 'CODESWITCH_REVIEWER_RESERVATION_CRASH_TRIALS',
+    cargo: ['-p', 'codeswitch-storage', '--lib', 'request_claims::reviewer_namespace::import::tests::reservation_campaign::seeded_reviewer_reservation_crash_campaign'],
+    child: 'request_claims::reviewer_namespace::import::tests::reservation_campaign::reviewer_reservation_crash_child', timeout: 30,
+    points: ['identity_chosen', 'prepared_validated', 'companions_staged', 'root_staged', 'before_commit', 'committed', 'ack_sent'],
+  },
   claims: {
     prefix: 'Request-claim crash evidence: ', directory: 'codeswitch-request-claims-',
     seed: 'CODESWITCH_REQUEST_CLAIM_CRASH_SEED', count: 'CODESWITCH_REQUEST_CLAIM_CRASH_TRIALS',
@@ -53,6 +60,10 @@ export function validateCampaignSummary(name, value, seed, trials) {
     const id = name === 'capture' ? trial.request : trial.originalRequest;
     if (trial.trial !== index || !Object.hasOwn(counts, trial.point) || typeof id !== 'string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/.test(id) || /^0{8}-0{4}-0{4}-0{4}-0{12}$/.test(id) || requests.has(id) || trial.exitSignal !== 9 || trial.receivedAcks !== Number(trial.point === 'ack_sent')) throw Error('Fault trial lacks a distinct original identity, exact boundary, SIGKILL or acknowledgment evidence.');
     if (name === 'claims' && (trial.recoveredOriginalEventCount !== 1 || !Number.isInteger(trial.priorClaims) || trial.priorClaims < 1 || trial.priorClaims > 4 || trial.historicalRetries !== 2 + Number(trial.committedBeforeRecovery) || trial.committedBeforeRecovery !== ['committed', 'ack_sent'].includes(trial.point))) throw Error('Request claim recovery invariants are not established.');
+    if (name === 'reviewer') {
+      const committed = ['committed', 'ack_sent'].includes(trial.point);
+      if (typeof trial.job !== 'string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/.test(trial.job) || /^0{8}-0{4}-0{4}-0{4}-0{12}$/.test(trial.job) || trial.job === id || trial.coldReopens !== 3 || trial.committedBeforeRecovery !== committed || trial.historicalRetries !== (committed ? 3 : 0) || trial.freshRecoveries !== 0 || trial.reservedAttempts !== Number(committed) || trial.quotaReservations !== Number(committed) || trial.globalSlotOccupied !== committed || trial.admissionCapacity !== Number(committed) || trial.protectedOriginals !== (committed ? 3 : 0)) throw Error('Reviewer original identity, atomic quota/slot/admission or history-only cold recovery is not established.');
+    }
     if (name === 'capture') {
       const recoverable = ['last-chunk', 'authenticated', 'committed', 'ack_sent'].includes(trial.point);
       if (trial.coldReopens !== 3 || trial.recoverable !== recoverable || trial.committedBeforeRecovery !== ['committed', 'ack_sent'].includes(trial.point) || trial.originalEvents !== Number(recoverable) || !/^[\da-f]{64}$/.test(trial.originalSha256) || (recoverable ? !/^[\da-f]{64}$/.test(trial.recoveredReceiptSha256) : trial.recoveredReceiptSha256 !== null)) throw Error('Capture cold recovery or original evidence invariants are not established.');
@@ -129,7 +140,7 @@ export async function runCampaign({ root = rootDefault, output, seed = 20261009,
   await mkdir(output, { mode: 0o700 });
   const before = await sourceSnapshot(root);
   await writeNew(join(output, 'source-before.json'), before);
-  await writeNew(join(output, 'plan.json'), { schemaVersion: 1, seed, trialsPerDomain: trials, plan, scope: 'Request claims, native capture publication and original Explorer create-file lifecycle only. No aggregate number closes missing handoff, deletion, migration, remote-action or reviewer fault coverage; installed UI and other file operations remain separate.' });
+  await writeNew(join(output, 'plan.json'), { schemaVersion: 1, seed, trialsPerDomain: trials, plan, scope: 'Reviewer storage reservation, request claims, native capture publication and original Explorer create-file lifecycle only. No aggregate number closes missing reviewer transport/output, handoff, deletion, migration or remote-action fault coverage; installed UI and other file operations remain separate.' });
   const results = [];
   let stable = true;
   for (const item of plan) {

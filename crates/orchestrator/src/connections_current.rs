@@ -81,6 +81,24 @@ impl CoordinatorService {
             .advance_native_namespace_current_with_dispatch(&gate, &mut owner.owner)
             .map_err(persistence)
     }
+    /// Recheck the exact completed native inspection, not whichever head became
+    /// current while the original worker was waiting to publish its result.
+    pub fn inspect_original_provider_connections(
+        &self,
+        session: &CoreSession,
+        original: &ProviderConnectionInspection,
+    ) -> Result<ConnectionRegistry> {
+        let gate = self.store.dispatch_guard().map_err(persistence)?;
+        original.core.check(self, session)?;
+        decode_registry(
+            self.store
+                .read_native_provider_connections_current_owner_with_dispatch(
+                    &gate,
+                    &original.owner,
+                )
+                .map_err(persistence)?,
+        )
+    }
     pub fn inspect_current_provider_connections(
         &self,
         session: &CoreSession,

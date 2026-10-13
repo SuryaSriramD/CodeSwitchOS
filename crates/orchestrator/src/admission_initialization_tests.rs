@@ -91,8 +91,22 @@ fn core_drift_and_any_intervening_writer_refuse_original_initialization() {
 #[test]
 fn missing_current_head_does_not_reconstruct_defaults_or_clobber_original() {
     let (directory, service, session) = fixture();
-    initialize_fixture(&service, &session);
-    let before = AdmissionService::new(&service.store).snapshot().unwrap();
+    let first = Uuid::new_v4();
+    let mut initializer = service
+        .prepare_admission_initialization(&session, first)
+        .unwrap();
+    for _ in 0..500 {
+        if service
+            .advance_admission_initialization(&session, &mut initializer)
+            .unwrap()
+            .complete
+        {
+            break;
+        }
+    }
+    let before = service
+        .finish_admission_initialization(&session, &mut initializer)
+        .unwrap();
     let connection = rusqlite::Connection::open(directory.path().join("admission.db")).unwrap();
     connection
         .pragma_update(None, "key", format!("x'{}'", "e3".repeat(32)))
@@ -108,9 +122,67 @@ fn missing_current_head_does_not_reconstruct_defaults_or_clobber_original() {
         .unwrap();
     drop(connection);
     assert!(AdmissionService::new(&service.store).snapshot().is_err());
-    assert!(service
+    let sql = rusqlite::Connection::open(directory.path().join("admission.db")).unwrap();
+    sql.pragma_update(None, "key", format!("x'{}'", "e3".repeat(32)))
+        .unwrap();
+    let counts = || -> (u64, u64, u64) {
+        sql.query_row("SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM projections),(SELECT count(*) FROM events)", [], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?))).unwrap()
+    };
+    let original_counts = counts();
+    // Capturing a bounded census is not a claim that the missing public head
+    // is unused. Its protected originals must prevent the final initializer.
+    let mut candidate = service
         .prepare_admission_initialization(&session, Uuid::new_v4())
+        .unwrap();
+    assert!(service
+        .finish_admission_initialization(&session, &mut candidate)
         .is_err());
+    let mut settled = false;
+    for _ in 0..500 {
+        match service.advance_admission_initialization(&session, &mut candidate) {
+            Ok(progress) if progress.complete => {
+                assert!(progress.namespace_writes > 0);
+                settled = true;
+                break;
+            }
+            Ok(_) => {}
+            Err(Error::Persistence(message)) => {
+                assert_eq!(
+                    message,
+                    codeswitch_storage::Error::IntegrityFailed.to_string()
+                );
+                settled = true;
+                break;
+            }
+            Err(other) => panic!("unexpected bounded census error: {other}"),
+        }
+    }
+    assert!(
+        settled,
+        "small damaged-source census exceeded its fixed bound"
+    );
+    assert!(service
+        .finish_admission_initialization(&session, &mut candidate)
+        .is_err());
+    assert!(AdmissionService::new(&service.store).snapshot().is_err());
+    assert!(matches!(
+        service.store.read_admission_projection(),
+        Err(codeswitch_storage::Error::IntegrityFailed)
+    ));
+    assert!(service
+        .store
+        .load_projection("execution.admission.v1")
+        .unwrap()
+        .is_none());
+    let historical = service
+        .read_original_admission_initialization(&session, first)
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        serde_json::to_value(&historical).unwrap(),
+        serde_json::to_value(&before).unwrap()
+    );
+    assert_eq!(counts(), original_counts);
     assert_eq!(before.revision, 1);
 }
 

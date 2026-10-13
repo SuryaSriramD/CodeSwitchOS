@@ -1,0 +1,224 @@
+--- a/crates/storage/src/namespace_current.rs
++++ b/crates/storage/src/namespace_current.rs
+@@ -421,7 +421,10 @@
+             }
+             match (&candidate, cache.entries.get(&selected)) {
+                 (Some((_, actual)), Some(expected)) if actual == expected => {}
+-                (None, None) => return Err(Error::RequestClaimArchiveUnavailable),
++                // A new, uninspected selection has no completed proof. It
++                // remains unavailable without erasing independent proofs at
++                // this exact native source stamp.
++                (Some(_), None) => return Err(Error::RequestClaimArchiveUnavailable),
+                 _ => {
+                     cache.invalidate();
+                     return Err(Error::IntegrityFailed);
+@@ -459,7 +462,10 @@
+             cache.invalidate();
+             return Err(Error::IntegrityFailed);
+         };
+-        if cache.entries.get(&selected) != Some(&binding) || stamp(c)? != before {
++        let Some(expected) = cache.entries.get(&selected) else {
++            return Err(Error::RequestClaimArchiveUnavailable);
++        };
++        if expected != &binding || stamp(c)? != before {
+             cache.invalidate();
+             return Err(Error::IntegrityFailed);
+         }
+@@ -649,3 +655,7 @@
+         }
+     }
+ }
++
++#[cfg(test)]
++#[path = "namespace_current_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/crates/storage/src/namespace_current_tests.rs
+@@ -0,0 +1,187 @@
++use super::*;
++use serde_json::json;
++const KEY: [u8; 32] = [231; 32];
++fn fixture() -> (tempfile::TempDir, Store, Projection) {
++    let directory = tempfile::tempdir().unwrap();
++    let store = Store::open(directory.path().join("current.db"), &KEY).unwrap();
++    store
++        .commit_with_inventory(
++            CORE,
++            0,
++            "current-fixture-core",
++            &json!({"generation":1}),
++            &[],
++            &[],
++            &[],
++            &CommitInventory {
++                primary: app(),
++                command: app(),
++                events: vec![],
++                companions: Default::default(),
++            },
++        )
++        .unwrap();
++    let gate = store.dispatch_guard().unwrap();
++    let mut owner = store
++        .begin_native_namespace_census_with_dispatch(
++            &gate,
++            NativeNamespaceSelection::Admission,
++            Uuid::new_v4(),
++        )
++        .unwrap();
++    for _ in 0..500 {
++        if owner.progress().unwrap().complete {
++            break;
++        }
++        store
++            .advance_native_namespace_census_with_dispatch(&gate, &mut owner)
++            .unwrap();
++    }
++    assert!(owner.progress().unwrap().complete);
++    let original = store
++        .initialize_empty_admission_with_dispatch(
++            &gate,
++            &mut owner,
++            &[ProjectionGuard {
++                key: CORE.into(),
++                expected_revision: 1,
++            }],
++        )
++        .unwrap();
++    drop(gate);
++    (directory, store, original.projection)
++}
++fn write_qualification(store: &Store) -> NativeNamespaceSelection {
++    let project = Uuid::new_v4();
++    let qualification = Uuid::new_v4();
++    let selection = NativeNamespaceSelection::NativeQualification {
++        project,
++        qualification,
++    };
++    // Actual inventoried source metadata only; this never supplies a runtime
++    // registration or pretends the new selection was already inspected.
++    store.commit_with_inventory(&selection.selected().unwrap(), 0, &Uuid::new_v4().to_string(),
++        &json!({"id":qualification,"revision":1,"binding":{"projectId":project},"revoked":false}),
++        &[], &[], &[], &CommitInventory::project(&project.to_string(), 0)).unwrap();
++    selection
++}
++fn inspect(store: &Store, selection: NativeNamespaceSelection) {
++    let gate = store.dispatch_guard().unwrap();
++    let mut owner = store
++        .prepare_native_namespace_current_with_dispatch(&gate, selection)
++        .unwrap()
++        .unwrap();
++    for _ in 0..500 {
++        if owner.progress().complete {
++            return;
++        }
++        store
++            .advance_native_namespace_current_with_dispatch(&gate, &mut owner)
++            .unwrap();
++    }
++    panic!("small current fixture did not complete its bounded inspection");
++}
++fn read(store: &Store, selection: NativeNamespaceSelection, compound: bool) -> Result<Projection> {
++    let gate = store.dispatch_guard()?;
++    if compound {
++        let mut c = store.lock()?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let projection =
++            store.require_native_namespace_current_in(&tx, selection, &mut |_| Ok(()))?;
++        tx.commit()?;
++        Ok(projection)
++    } else {
++        store
++            .read_native_namespace_current_with_dispatch(&gate, selection)?
++            .ok_or(Error::IntegrityFailed)
++    }
++}
++#[test]
++fn uninspected_qualification_never_erases_independent_completed_admission_proof() {
++    for compound in [false, true] {
++        let (_directory, store, admission) = fixture();
++        let qualification = write_qualification(&store);
++        assert_eq!(
++            read(&store, NativeNamespaceSelection::Admission, compound).unwrap(),
++            admission
++        );
++        let before = store.lock().unwrap().total_changes();
++        for _ in 0..3 {
++            assert!(matches!(
++                read(&store, qualification.clone(), compound),
++                Err(Error::RequestClaimArchiveUnavailable)
++            ));
++            assert_eq!(
++                read(&store, NativeNamespaceSelection::Admission, compound).unwrap(),
++                admission
++            );
++        }
++        assert_eq!(store.lock().unwrap().total_changes(), before);
++        inspect(&store, qualification.clone());
++        assert_eq!(read(&store, qualification, compound).unwrap().revision, 1);
++        assert_eq!(
++            read(&store, NativeNamespaceSelection::Admission, compound).unwrap(),
++            admission
++        );
++        assert_eq!(store.lock().unwrap().total_changes(), before);
++    }
++}
++#[test]
++fn mismatched_completed_binding_still_invalidates_all_proofs_at_the_same_stamp() {
++    for compound in [false, true] {
++        let (_directory, store, _admission) = fixture();
++        let qualification = write_qualification(&store);
++        inspect(&store, qualification.clone());
++        store
++            .namespace_current
++            .lock()
++            .unwrap()
++            .entries
++            .get_mut("execution.admission.v1")
++            .unwrap()
++            .digest = "f".repeat(64);
++        let before = store.lock().unwrap().total_changes();
++        assert!(matches!(
++            read(&store, NativeNamespaceSelection::Admission, compound),
++            Err(Error::IntegrityFailed)
++        ));
++        assert!(matches!(
++            read(&store, qualification, compound),
++            Err(Error::RequestClaimArchiveUnavailable)
++        ));
++        assert_eq!(store.lock().unwrap().total_changes(), before);
++    }
++}
++#[test]
++fn foreign_store_write_invalidates_even_an_uncached_selection_without_returning_data() {
++    for compound in [false, true] {
++        let (directory, store, _admission) = fixture();
++        let qualification = write_qualification(&store);
++        let foreign = Store::open(directory.path().join("current.db"), &KEY).unwrap();
++        foreign
++            .commit_with_inventory(
++                "foreign-current-fixture",
++                0,
++                "foreign-current-write",
++                &json!({"v":1}),
++                &[],
++                &[],
++                &[],
++                &CommitInventory {
++                    primary: app(),
++                    command: app(),
++                    events: vec![],
++                    companions: Default::default(),
++                },
++            )
++            .unwrap();
++        assert!(matches!(
++            read(&store, qualification, compound),
++            Err(Error::RequestClaimArchiveUnavailable)
++        ));
++        assert!(matches!(
++            read(&store, NativeNamespaceSelection::Admission, compound),
++            Err(Error::RequestClaimArchiveUnavailable)
++        ));
++    }
++}

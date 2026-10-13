@@ -452,7 +452,7 @@ fn fixed_metadata_submission_retains_store_and_can_execute_only_once() {
 #[test]
 fn actual_reviewer_reservation_disabled_or_unqualified_does_not_spend_quota_or_create_attempt() {
     use crate::admission::{
-        reviewer::LearningReview, AdmissionRole, AdmissionSnapshot, NativeExecutionProfile,
+        reviewer::LearningReview, AdmissionRole, AdmissionService, NativeExecutionProfile,
         RegisteredExecutionProfile,
     };
     use crate::execution::{ConnectionBinding, PhysicalScope};
@@ -494,10 +494,15 @@ fn actual_reviewer_reservation_disabled_or_unqualified_does_not_spend_quota_or_c
     selection.settings_revision = settings.revision;
     selection.lifecycle_generation = job.lifecycle_generation;
     selection.manifest_digest = job.evidence_digest;
-    let mut snapshot = AdmissionSnapshot {
-        revision: 1,
-        ..Default::default()
-    };
+    // This fixture has the genuine empty admission original at revision one.
+    // Inspect its actual current proof rather than replacing it with revision
+    // zero or borrowing authority from the synthetic profile below.
+    crate::admission::initialization::inspect_current_fixture(&f.service, &f.core);
+    let gate = f.service.store.dispatch_guard().unwrap();
+    let mut snapshot = AdmissionService::new(&f.service.store).snapshot().unwrap();
+    let previous = snapshot.revision;
+    snapshot.revision = previous.checked_add(1).unwrap();
+    snapshot.last_command_digest = hash(&("reviewer-unqualified-fixture", previous)).unwrap();
     snapshot.profiles.insert(
         selection.profile_id,
         RegisteredExecutionProfile {
@@ -529,14 +534,15 @@ fn actual_reviewer_reservation_disabled_or_unqualified_does_not_spend_quota_or_c
     };
     f.service
         .store
-        .commit_with_inventory(
+        .commit_with_inventory_with_dispatch(
+            &gate,
             crate::admission::KEY,
-            0,
+            previous,
             "reviewer-unqualified-fixture",
             &serde_json::to_value(snapshot).unwrap(),
             &[],
             &[],
-            &[],
+            &registered(&f.service, &f.core, f.project).unwrap(),
             &CommitInventory {
                 primary: owner.clone(),
                 command: owner,
@@ -545,11 +551,18 @@ fn actual_reviewer_reservation_disabled_or_unqualified_does_not_spend_quota_or_c
             },
         )
         .unwrap();
+    drop(gate);
     let before = f.commands();
-    assert!(f
+    let error = match f
         .service
         .reserve_learning_review_attempt(&f.core, &selection)
-        .is_err());
+    {
+        Ok(_) => panic!("synthetic metadata cannot qualify an actual reviewer"),
+        Err(error) => error,
+    };
+    assert!(
+        matches!(error, Error::Permission(ref message) if message == "A genuine restricted reviewer qualification is required")
+    );
     assert_eq!(f.commands(), before);
     let queue = f.page(0, None, 5);
     assert_eq!(queue.jobs[0].attempt, None);

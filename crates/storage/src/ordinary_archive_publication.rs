@@ -423,6 +423,7 @@ impl Store {
         let key = request_key(spec.request_id);
         request_claims::validate_spec(spec, &key)?;
         let mut c = self.lock()?;
+        let namespace_before = crate::namespace_initialization::stamp(&c)?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
         observer(observation::CommitBoundary::TransactionOpened)?;
         let activated = activation(&tx)?;
@@ -522,6 +523,10 @@ impl Store {
         claim.publish(&tx, &receipt)?;
         observer(observation::CommitBoundary::BeforeCommit)?;
         tx.commit()?;
+        let originals: Vec<_> = std::iter::once(parent.command_id)
+            .chain(children.iter().map(|child| child.command_id))
+            .collect();
+        self.advance_namespace_cache_after_native_batch(&c, namespace_before, &originals);
         observer(observation::CommitBoundary::Committed)?;
         Ok(claim.fresh_result(spec, receipt))
     }
@@ -612,6 +617,7 @@ impl Store {
         )?;
         let key = publication_key(publication_id);
         let mut c = self.lock()?;
+        let namespace_before = crate::namespace_initialization::stamp(&c)?;
         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
         observer(observation::CommitBoundary::TransactionOpened)?;
         let original = metadata_in(&tx, &self.key, project_id, originating_request_id)?
@@ -697,6 +703,10 @@ impl Store {
         index::publish(&tx, changes, &batch.binding)?;
         observer(observation::CommitBoundary::BeforeCommit)?;
         tx.commit()?;
+        let originals: Vec<_> = std::iter::once(parent.command_id)
+            .chain(children.iter().map(|child| child.command_id))
+            .collect();
+        self.advance_namespace_cache_after_native_batch(&c, namespace_before, &originals);
         observer(observation::CommitBoundary::Committed)?;
         Ok(ArchivePublicationReceipt {
             publication_id,

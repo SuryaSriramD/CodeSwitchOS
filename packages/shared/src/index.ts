@@ -1,3 +1,5 @@
+import type { ProviderCurrentApi } from "./provider-current";
+export * from "./provider-current";
 export * from "./learning-memory";
 import type { GithubIssueTaskApi } from "./github-issue-task";
 export type { GithubIssueTaskApi, GithubIssueTaskSelection, GithubIssueTaskView, GithubIssueTaskResult, GithubIssueTaskPage } from "./github-issue-task";
@@ -938,6 +940,7 @@ export interface CoordinatorApi extends Partial<CheckpointSearchApi>, FileEviden
   githubPublication: GithubPublicationApi | null;
   githubIssueTasks: GithubIssueTaskApi | null;
   githubPublicationWorkflow: GithubPublicationWorkflowApi | null;
+  providerCurrent?: ProviderCurrentApi;
   getConnections(): Promise<ConnectionRegistry>;
   getConnectionHistory?(request: { afterRevision?: number; throughRevision?: number }): Promise<ConnectionHistoryPage>;
   inspectCodexRuntime(request: InspectCodexRuntimeRequest): Promise<RuntimeInspectionRecord>;

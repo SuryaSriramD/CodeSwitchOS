@@ -27,7 +27,9 @@ fn queue_id(project: Uuid, digest: &str) -> Uuid {
 }
 impl Fixture {
     fn new(count: usize) -> Self {
-        let dir = tempfile::tempdir().unwrap();
+        Self::at(tempfile::tempdir().unwrap(), count)
+    }
+    fn at(dir: tempfile::TempDir, count: usize) -> Self {
         let store = Store::open(dir.path().join("import.db"), &KEY).unwrap();
         // Test-only root seeding is existing storage fixture setup; production
         // namespace import still requires the actual authenticated root owner.
@@ -641,7 +643,10 @@ fn scheduler_genesis_is_exact_cutover_companion_and_does_not_adopt_missing_heads
 }
 
 fn reservable() -> (Fixture, ReviewerReservationSpec) {
-    let f = Fixture::new(2);
+    reservable_at(tempfile::tempdir().unwrap())
+}
+fn reservable_at(dir: tempfile::TempDir) -> (Fixture, ReviewerReservationSpec) {
+    let f = Fixture::at(dir, 2);
     let application = InventoryAttribution {
         ownership: InventoryOwnership {
             application: true,
@@ -1176,3 +1181,6 @@ fn protected_reviewer_attempt_cannot_be_reset_by_older_valid_public_job_or_sched
         ));
     }
 }
+
+#[path = "request_claim_reviewer_crash_tests.rs"]
+mod reservation_campaign;

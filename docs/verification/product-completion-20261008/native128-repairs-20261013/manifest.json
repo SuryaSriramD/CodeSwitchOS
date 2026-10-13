@@ -1,0 +1,38 @@
+{
+  "sourceBase": "1a6cda8487f6753133492ab5fc835e89626055f5",
+  "nativeValidation": "not run on integrated changes",
+  "patches": [
+    {
+      "path": "current-cache128.patch",
+      "sha256": "c1c9df35fb927af6938f5265c2022c242d4b9a161cdecf557bac327d058f591e"
+    },
+    {
+      "path": "._current-cache128.patch",
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "admission-original128.patch",
+      "sha256": "deb0f6d660bc6bfcedcf0960eae9174a37207b53354b4161fb54ef2f345c54f0"
+    },
+    {
+      "path": "._admission-original128.patch",
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "reviewer-reservation-crash.patch",
+      "sha256": "9ab896e202e51ec089ecd85dada9f975f1a5f3463a01121cf964bbd0567f530b"
+    },
+    {
+      "path": "._reviewer-reservation-crash.patch",
+      "sha256": "e09b0ad63c3cea21026ef70311882fb73f72e06702f4a708cb54ef7d40a49b7b"
+    },
+    {
+      "path": "current-batch128.patch",
+      "sha256": "cb45b762f4a3a6759e278cdbf544eeae2f95bd7785bf91a2a746b936ec4da173"
+    }
+  ],
+  "reviewerCrashScope": "actual atomic native reservation only; not transport/output, handoff, deletion, remote actions or installed acceptance",
+  "javascriptCampaignAssertions": "9 passed",
+  "review": "Current selection cache reviewed by Learning; admission missing-head and reviewer reservation campaign reviewed by Storage. Original deadlines, exact refusal and zero-redispatch oracles retained.",
+  "batchReview": "Storage source review clear: bounded exact ordered native originals; no cold proof seeding, no foreign mutation carry-forward. Native tests not run."
+}

@@ -377,33 +377,52 @@ pub(crate) fn append(
     command: &str,
     charge: &mut impl FnMut(usize) -> Result<()>,
 ) -> Result<Append> {
+    append_batch(c, key, previous, &[command], charge)
+}
+/// Ordered originals from one completed Store transaction, bounded independently
+/// of history size. Each protected chain link and private footprint is checked;
+/// omitted, extra, repeated or reordered originals cannot advance a proof.
+pub(crate) fn append_batch(
+    c: &Connection,
+    key: &[u8; 32],
+    previous: &RangeCut,
+    commands: &[&str],
+    charge: &mut impl FnMut(usize) -> Result<()>,
+) -> Result<Append> {
+    if commands.is_empty() || commands.len() > 64 {
+        return Err(Error::InvalidInput);
+    }
     let current = super::capture(c, key, charge)?;
     if current.anchor_kind != previous.anchor_kind
         || current.anchor_digest != previous.anchor_digest
         || current.baseline != previous.baseline
         || current.baseline_through != previous.baseline_through
-        || previous.terminal.sequence.checked_add(1) != Some(current.terminal.sequence)
-        || current.terminal.command.as_ref() != Some(&receipt_command(command))
+        || previous
+            .terminal
+            .sequence
+            .checked_add(commands.len() as u64)
+            != Some(current.terminal.sequence)
+        || current.terminal.command.as_ref() != Some(&receipt_command(commands[commands.len() - 1]))
     {
         return Err(Error::IntegrityFailed);
     }
-    let (cursor, facts) = read_page(c, key, &current, &previous.terminal, 1, charge)?;
-    if cursor != current.terminal || facts.len() != 1 {
-        return Err(Error::IntegrityFailed);
-    }
-    let (receipt, _) = receipt_charged(c, key, &receipt_command(command), charge)?;
-    archive_exclusion::charge_private(
-        c,
-        &receipt.footprint.key,
-        &receipt.footprint.command,
-        true,
-        charge,
-    )?;
-    let content = footprint::read(c, &receipt)?.ok_or(Error::IntegrityFailed)?;
-    let writes = content
-        .writes
-        .into_iter()
-        .map(|write| AppliedWrite {
+    let mut cursor = previous.terminal.clone();
+    let mut writes = Vec::new();
+    for command in commands {
+        let (next, facts) = read_page(c, key, &current, &cursor, 1, charge)?;
+        if facts.len() != 1 || next.command.as_ref() != Some(&receipt_command(command)) {
+            return Err(Error::IntegrityFailed);
+        }
+        let (receipt, _) = receipt_charged(c, key, &receipt_command(command), charge)?;
+        archive_exclusion::charge_private(
+            c,
+            &receipt.footprint.key,
+            &receipt.footprint.command,
+            true,
+            charge,
+        )?;
+        let content = footprint::read(c, &receipt)?.ok_or(Error::IntegrityFailed)?;
+        writes.extend(content.writes.into_iter().map(|write| AppliedWrite {
             key: write.key,
             before: write.before_revision,
             binding: Binding {
@@ -413,13 +432,18 @@ pub(crate) fn append(
                 revision: write.after_revision,
                 digest: write.value_digest,
             },
-        })
-        .collect();
+        }));
+        cursor = next;
+    }
+    if cursor != current.terminal {
+        return Err(Error::IntegrityFailed);
+    }
     Ok(Append {
         cut: current,
         writes,
     })
 }
+
 pub(crate) fn authenticate_selected(
     c: &Connection,
     key: &[u8; 32],

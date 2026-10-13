@@ -152,3 +152,67 @@ fn unactivated_store_has_no_default_or_positive_connection_but_history_is_read_o
     };
     assert!(service.preflight_connection(&command).is_err());
 }
+
+#[test]
+fn completed_provider_inspection_cannot_rebind_after_new_native_connection() {
+    let d = directory();
+    let (service, core, _lock) = fixture_service(d.path(), &[212; 32]);
+    let mut original = service
+        .prepare_provider_connection_inspection(&core)
+        .unwrap()
+        .unwrap();
+    for _ in 0..1000 {
+        if original.progress().complete {
+            break;
+        }
+        service
+            .advance_provider_connection_inspection(&core, &mut original)
+            .unwrap();
+    }
+    assert!(original.progress().complete);
+    assert_eq!(
+        service
+            .inspect_original_provider_connections(&core, &original)
+            .unwrap()
+            .revision,
+        1
+    );
+    let observation = codeswitch_providers::ConnectionObservation {
+        provider: codeswitch_providers::ProviderKind::Codex,
+        installed: true,
+        version: Some("metadata-test".into()),
+        authentication: codeswitch_providers::AuthenticationState::Authenticated,
+        auth_mode: codeswitch_providers::ConnectionAuthMode::Subscription,
+        account_fingerprint: Some("a".repeat(64)),
+        account_label: None,
+        observed_at: chrono::Utc::now().to_rfc3339(),
+        billing_source: codeswitch_providers::BillingSource::Unknown,
+        credential_precedence_verified: false,
+        execution_eligible: false,
+        detail: "Metadata only".into(),
+    };
+    let result = service
+        .update_connection(
+            &super::super::ConnectionCommand {
+                command_id: Uuid::new_v4().to_string(),
+                expected_revision: 1,
+                actor: crate::Actor::User,
+                operation: super::super::ConnectionOperation::Connect {
+                    provider: observation.provider,
+                    expected_fingerprint: observation.account_fingerprint.clone().unwrap(),
+                    expected_runtime_version: observation.version.clone().unwrap(),
+                },
+            },
+            Some(&observation),
+        )
+        .unwrap();
+    assert_eq!(service.connections().unwrap(), result);
+    assert!(service
+        .inspect_original_provider_connections(&core, &original)
+        .is_err());
+    let foreign =
+        CoordinatorService::new(Store::open(d.path().join("projects.db"), &[212; 32]).unwrap());
+    assert!(foreign
+        .inspect_original_provider_connections(&core, &original)
+        .is_err());
+}

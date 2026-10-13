@@ -1,3 +1,4 @@
+import { createProviderCurrentApi } from "./provider-current-api";
 import { createGithubIssueTaskApi } from "./github-issue-task-api";
 import { createGithubPublicationWorkflowApi } from "./github-publication-workflow-api";
 import { createGithubPublicationConsentApi } from "./github-publication-consent-api";
@@ -195,6 +196,7 @@ export function createCoordinatorApi(): CoordinatorApi {
     previewContext: (request) =>
       invoke<ContextPackage>("preview_context", { request }),
     providerReadiness: () => invoke<ProviderReadiness[]>("provider_readiness"),
+    providerCurrent: createProviderCurrentApi(invoke),
     getConnections: () => invoke<ConnectionRegistry>("get_connections"),
     getConnectionHistory: (request) => invoke<ConnectionHistoryPage>("get_connection_history", { request }),
     inspectCodexRuntime: (request) => invoke<RuntimeInspectionRecord>("inspect_codex_runtime", { request }),

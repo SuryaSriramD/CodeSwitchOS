@@ -238,9 +238,18 @@ fn stop_of_actual_store_blocked_original_prevents_metadata_write_without_replace
     }
     assert!(f.runtime.try_lock().is_err());
     stop(&f.activity, request.request_id).unwrap();
-    assert!(status(&f.activity, request.request_id).is_err());
+    // The retained join observer can briefly own the same reply slot before
+    // the original worker takes it. A responsive pending view is truthful;
+    // neither that view nor slot contention means this original has settled.
+    if let Ok(pending) = status(&f.activity, request.request_id) {
+        assert_eq!(pending.request_id, request.request_id);
+        assert_eq!(pending.project, request.operation.project());
+        assert!(pending.stopped && !pending.joined);
+        assert!(pending.result.is_none() && pending.publication.is_none());
+    }
     drop(gate);
-    assert!(completed(&task).error.is_some());
+    let stopped = completed(&task);
+    assert!(stopped.stopped && stopped.error.is_some() && stopped.result.is_none());
     assert!(!f.enabled());
     assert_eq!(
         f.activity.inner.lock().unwrap().learning_review_tasks.len(),

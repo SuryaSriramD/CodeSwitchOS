@@ -8,6 +8,9 @@ use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scope {
+    ProviderConnections {
+        original: Uuid,
+    },
     GithubIssueTask {
         original: Uuid,
         project: Uuid,
@@ -166,6 +169,9 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (Self::ProviderConnections { original }, Family::ProviderConnections) => {
+                !original.is_nil()
+            }
             (Self::GithubIssueTask { original, project }, Family::GithubIssueTask) => {
                 !original.is_nil() && !project.is_nil()
             }
@@ -353,6 +359,31 @@ pub(crate) struct Resources {
         std::sync::OnceLock<Arc<Mutex<crate::direct_chat::ArchivePendingPublications>>>,
 }
 impl Resources {
+    pub(super) fn provider_connections(
+        runtime: &crate::DesktopRuntime,
+        original: Uuid,
+    ) -> Result<Arc<Self>> {
+        let scope = Scope::ProviderConnections { original };
+        if !scope.matches(Family::ProviderConnections) {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(Arc::new(Self {
+            release_identity: std::sync::OnceLock::new(),
+            release_download: std::sync::OnceLock::new(),
+            service: Arc::clone(&runtime.service),
+            session: Arc::clone(&runtime.execution_session),
+            _blobs: Arc::clone(&runtime.blobs),
+            _application_lock: runtime
+                ._application_lock
+                .try_clone()
+                .map_err(|_| UNAVAILABLE)?,
+            _scope: scope,
+            archive_publications: std::sync::OnceLock::new(),
+            archive_source_census: std::sync::OnceLock::new(),
+            archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
+        }))
+    }
+
     pub(super) fn learning_memory(
         runtime: &crate::DesktopRuntime,
         original: Uuid,

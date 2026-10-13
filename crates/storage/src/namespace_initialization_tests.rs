@@ -1618,6 +1618,9 @@ fn native_qualification_current_is_project_scoped_and_has_no_initializer() {
         original.progress().complete,
         "failed historical owner validation must not reset it"
     );
+    // Opening another native Store acquires the same dispatch lock. Release
+    // this completed inspection's gate before testing foreign-instance refusal.
+    drop(gate);
     let cold = Store::open(directory.path().join("state.db"), &KEY).unwrap();
     let cold_gate = cold.dispatch_guard().unwrap();
     assert!(cold
@@ -1627,65 +1630,119 @@ fn native_qualification_current_is_project_scoped_and_has_no_initializer() {
 
 #[test]
 fn valid_old_public_qualification_cannot_hide_protected_revocation() {
-    let (dir, store) = fixture();
-    let project = Uuid::new_v4();
-    let qualification = Uuid::new_v4();
-    let selection = NativeNamespaceSelection::NativeQualification {
-        project,
-        qualification,
-    };
-    let name = format!("native.qualification.v1.{qualification}");
-    let first =
-        json!({"id":qualification,"revision":1,"binding":{"projectId":project},"revoked":false});
-    store
-        .commit_with_inventory(
-            &name,
-            0,
-            "qualification-measured",
-            &first,
-            &[],
-            &[],
-            &guards(),
-            &CommitInventory::project(&project.to_string(), 0),
-        )
-        .unwrap();
-    let saved:(String,String,String)=store.lock().unwrap().query_row("SELECT content_hash,ownership_json,origin_command_id FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1",[&name],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap();
-    store.commit_with_inventory(&name,1,"qualification-revoked",&json!({"id":qualification,"revision":2,"binding":{"projectId":project},"revoked":true}),&[],&[],&guards(),&CommitInventory::project(&project.to_string(),0)).unwrap();
-    let c = store.lock().unwrap();
-    assert_eq!(
-        c.execute(
-            "UPDATE projections SET revision=1,value_json=?1 WHERE projection_key=?2",
-            params![serde_json::to_string(&first).unwrap(), name]
-        )
-        .unwrap(),
-        1
-    );
-    assert_eq!(c.execute("UPDATE data_inventory_records SET content_hash=?1,ownership_json=?2,origin_command_id=?3 WHERE record_kind='projection' AND record_id=?4",params![saved.0,saved.1,saved.2,name]).unwrap(),1);
-    let before = counts_from_connection(&c);
-    drop(c);
-    drop(store);
-    let cold = Store::open(dir.path().join("state.db"), &KEY).unwrap();
-    let gate = cold.dispatch_guard().unwrap();
-    let mut owner = cold
-        .prepare_native_namespace_current_with_dispatch(&gate, selection.clone())
-        .unwrap()
-        .unwrap();
-    let mut refused = false;
-    for _ in 0..500 {
-        match cold.advance_native_namespace_current_with_dispatch(&gate, &mut owner) {
-            Ok(progress) => assert!(!progress.complete, "old valid public head became current"),
-            Err(_) => {
-                refused = true;
-                break;
+    for remove_newer_public in [false, true] {
+        let (dir, store) = fixture();
+        let project = Uuid::new_v4();
+        let qualification = Uuid::new_v4();
+        let selection = NativeNamespaceSelection::NativeQualification {
+            project,
+            qualification,
+        };
+        let name = format!("native.qualification.v1.{qualification}");
+        let first = json!({"id":qualification,"revision":1,"binding":{"projectId":project},"revoked":false});
+        store
+            .commit_with_inventory(
+                &name,
+                0,
+                "qualification-measured",
+                &first,
+                &[],
+                &[],
+                &guards(),
+                &CommitInventory::project(&project.to_string(), 0),
+            )
+            .unwrap();
+        let saved = saved_head(&store, &name);
+        store.commit_with_inventory(&name,1,"qualification-revoked",&json!({"id":qualification,"revision":2,"binding":{"projectId":project},"revoked":true}),&[],&[],&guards(),&CommitInventory::project(&project.to_string(),0)).unwrap();
+        // Retain a healthy later original so a missing public revocation is
+        // tested inside the protected chain, not only at its terminal record.
+        unrelated(&store, "after-qualification-revocation");
+        {
+            let c = store.lock().unwrap();
+            assert_eq!(
+                c.execute(
+                    "UPDATE projections SET revision=?1,value_json=?2 WHERE projection_key=?3",
+                    params![saved.0, saved.1, name]
+                )
+                .unwrap(),
+                1
+            );
+            assert_eq!(c.execute("UPDATE data_inventory_records SET origin_command_id=?1,content_hash=?2,ownership_json=?3 WHERE record_kind='projection' AND record_id=?4",params![saved.2,saved.3,saved.4,name]).unwrap(),1);
+        }
+        assert_eq!(saved_head(&store, &name), saved);
+        if remove_newer_public {
+            remove_public_original(&store, "qualification-revoked");
+            assert_eq!(
+                store.latest_command_id(&name).unwrap().as_deref(),
+                Some("qualification-measured")
+            );
+        } else {
+            assert_eq!(
+                store.latest_command_id(&name).unwrap().as_deref(),
+                Some("qualification-revoked")
+            );
+        }
+        let c = store.lock().unwrap();
+        for protected in [
+            format!(
+                "execution-continuity:receipt:v1:{}",
+                hash(b"qualification-revoked")
+            ),
+            format!(
+                "execution-continuity:footprint:v1:{}",
+                hash(b"qualification-revoked")
+            ),
+        ] {
+            assert_eq!(
+                c.query_row(
+                    "SELECT count(*) FROM commands WHERE command_id=?1",
+                    [protected],
+                    |r| r.get::<_, u64>(0)
+                )
+                .unwrap(),
+                1,
+                "the original protected revocation must survive the public rollback"
+            );
+        }
+        let before = counts_from_connection(&c);
+        drop(c);
+        drop(store);
+        let cold = Store::open(dir.path().join("state.db"), &KEY).unwrap();
+        let gate = cold.dispatch_guard().unwrap();
+        // An intact newer public receipt can reject the stale candidate at
+        // preparation. A missing public receipt must also fail closed through
+        // the protected chain; neither refusal may publish currentness.
+        match cold.prepare_native_namespace_current_with_dispatch(&gate, selection.clone()) {
+            Err(Error::IntegrityFailed) => {}
+            Err(error) => panic!("unexpected qualification proof refusal: {error:?}"),
+            Ok(None) => panic!("the retained old qualification head disappeared"),
+            Ok(Some(mut owner)) => {
+                let mut refused = false;
+                for _ in 0..500 {
+                    match cold.advance_native_namespace_current_with_dispatch(&gate, &mut owner) {
+                        Ok(progress) => {
+                            assert!(!progress.complete, "old valid public head became current")
+                        }
+                        Err(Error::IntegrityFailed) => {
+                            refused = true;
+                            break;
+                        }
+                        Err(error) => panic!("unexpected qualification proof refusal: {error:?}"),
+                    }
+                }
+                assert!(refused);
+                assert!(owner.progress().interrupted);
+                assert!(!owner.progress().complete);
+                assert!(cold
+                    .advance_native_namespace_current_with_dispatch(&gate, &mut owner)
+                    .is_err());
             }
         }
+        assert!(cold
+            .read_native_namespace_current_with_dispatch(&gate, selection)
+            .is_err());
+        assert_eq!(counts(&cold), before);
     }
-    assert!(refused);
-    assert!(!owner.progress().complete);
-    assert!(cold
-        .read_native_namespace_current_with_dispatch(&gate, selection)
-        .is_err());
-    assert_eq!(counts(&cold), before);
 }
 fn counts_from_connection(c: &Connection) -> (u64, u64, u64) {
     c.query_row("SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM projections),(SELECT count(*) FROM events)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap()

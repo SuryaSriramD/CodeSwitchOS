@@ -4,11 +4,9 @@ use crate::project_lifecycle::{project_lifecycle_key, ProjectLifecycle, ProjectL
 use std::cell::Cell;
 
 fn fixture() -> Fixture {
-    let mut f = Fixture::new();
-    f.service = crate::runtime_policy::tests::fixture_service(
-        Store::open(f.dir.path().join("state.db"), &[81; 32]).unwrap(),
-    );
-    f
+    // Keep the actual current-creation Store/Core/lease through all later
+    // source writes; reopening a bare legacy store cannot initialize providers.
+    Fixture::with_provider_current()
 }
 pub(super) fn promote(f: &Fixture) -> LearningEvaluationView {
     let view = f.prepare();
@@ -26,6 +24,9 @@ pub(super) fn promote(f: &Fixture) -> LearningEvaluationView {
 }
 fn binding(f: &Fixture, request: Uuid) -> ProviderSubmissionBinding {
     use std::os::unix::fs::PermissionsExt;
+    // Legitimate compound format activation can invalidate the private cache.
+    // Recollect the actual provider namespace before this new native binding.
+    crate::connections::current::tests::warm(&f.service, &f.session);
     let path = f
         .dir
         .path()
@@ -74,7 +75,7 @@ fn refused(f: &Fixture, binding: &ProviderSubmissionBinding, context: &PreparedL
     );
 }
 pub(super) fn db(f: &Fixture) -> rusqlite::Connection {
-    let db = rusqlite::Connection::open(f.dir.path().join("state.db")).unwrap();
+    let db = rusqlite::Connection::open(&f.database_path).unwrap();
     db.pragma_update(None, "key", format!("x'{}'", "51".repeat(32)))
         .unwrap();
     db.pragma_update(None, "foreign_keys", "OFF").unwrap();
@@ -523,6 +524,7 @@ fn equal_modified_public_learning_head_and_original_do_not_replace_protected_evi
 fn unavailable_legacy_selection_is_an_explicit_rechecked_omission_not_empty_authority() {
     let f = fixture();
     let positive = prepare(&f);
+    let request = binding(&f, Uuid::new_v4());
     // Remove only the current initialization companion. Its original protected
     // registration remains. No empty-selection/absence proof is manufactured.
     assert_eq!(
@@ -542,20 +544,18 @@ fn unavailable_legacy_selection_is_an_explicit_rechecked_omission_not_empty_auth
         omitted.manifest().selection_digest,
         positive.manifest().selection_digest
     );
-    let request = binding(&f, Uuid::new_v4());
-    bind(&f, &request, &omitted);
-    let writes = Cell::new(0);
-    f.service
-        .with_provider_submission_learning(&f.session, &request, &omitted, &f.blobs, || {
-            writes.set(writes.get() + 1);
-            Ok(())
-        })
-        .unwrap();
-    assert_eq!(
-        writes.get(),
-        1,
-        "ordinary zero-learning flow may use its original omission"
-    );
+    {
+        let gate = f.service.store.dispatch_guard().unwrap();
+        context::recheck(&f.service, &f.session, f.project, &omitted, &f.blobs, &gate).unwrap();
+    }
+    // The learning omission is valid read evidence, but external database
+    // corruption also invalidates the independently required provider-current
+    // proof. It cannot authorize any new provider input or repair that proof.
+    assert!(f
+        .service
+        .bind_provider_learning_context(&f.session, &request, &omitted, &f.blobs)
+        .is_err());
+    refused(&f, &request, &omitted);
     assert!(f
         .service
         .prepare_learning_evaluation(
@@ -582,6 +582,12 @@ fn unavailable_legacy_selection_is_an_explicit_rechecked_omission_not_empty_auth
         )
         .unwrap();
     refused(&f, &request, &omitted);
+    {
+        let gate = f.service.store.dispatch_guard().unwrap();
+        assert!(
+            context::recheck(&f.service, &f.session, f.project, &omitted, &f.blobs, &gate).is_err()
+        );
+    }
     assert_eq!(prepare(&f).manifest().selection_revision, Some(1));
 }
 
@@ -702,6 +708,9 @@ fn missing_all_public_learning_manifest_keeps_protected_omission_fence() {
     let f = fixture();
     let request = Uuid::new_v4();
     let original = binding(&f, request);
+    // An independent live binding has no in-memory learning-presence flag.
+    // It is prepared before corruption while provider currentness is genuine.
+    let reconstructed = binding(&f, request);
     let context = prepare(&f);
     bind(&f, &original, &context);
     let name = format!("provider-learning-context.v1.{request}");
@@ -735,7 +744,10 @@ fn missing_all_public_learning_manifest_keeps_protected_omission_fence() {
             Ok(())
         })
         .is_err());
-    let reconstructed = binding(&f, request);
+    {
+        let gate = f.service.store.dispatch_guard().unwrap();
+        assert!(context::verify_retained(&f.service, request, None, &gate).is_err());
+    }
     assert!(f
         .service
         .with_provider_submission(&f.session, &reconstructed, || {
@@ -813,8 +825,7 @@ fn cold_memory_context_is_warmed_by_a_bounded_original_read_without_dispatch() {
     let f = fixture();
     promote(&f);
     super::memory_controls::apply(&f, LearningMemoryOperation::Enable);
-    let reopened =
-        CoordinatorService::new(Store::open(f.dir.path().join("state.db"), &[81; 32]).unwrap());
+    let reopened = CoordinatorService::new(Store::open(&f.database_path, &[81; 32]).unwrap());
     let session = reopened.begin_execution_lifecycle().unwrap();
     assert!(reopened
         .prepare_active_learning_context(&session, f.project, &f.blobs)
@@ -852,8 +863,7 @@ fn cold_learning_inspection_keeps_a_changed_core_original_interrupted() {
     let f = fixture();
     promote(&f);
     super::memory_controls::apply(&f, LearningMemoryOperation::Disable);
-    let reopened =
-        CoordinatorService::new(Store::open(f.dir.path().join("state.db"), &[81; 32]).unwrap());
+    let reopened = CoordinatorService::new(Store::open(&f.database_path, &[81; 32]).unwrap());
     let original_session = reopened.begin_execution_lifecycle().unwrap();
     let mut owner = reopened
         .prepare_learning_context_inspection(&original_session, f.project)

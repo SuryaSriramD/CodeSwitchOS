@@ -1,3 +1,4 @@
+import { ProviderCurrentRefresh } from "./ProviderCurrentRefresh";
 import { GithubPublicationCredential } from "./GithubPublicationCredential";
 import { ExternalHistory } from "./ExternalHistory";
 import { ExternalCredentialSetup } from "./ExternalCredentialSetup";
@@ -234,6 +235,7 @@ export function Connections({
           <a className="button secondary" href="#runtime-diagnostics"><ArrowDown size={14} aria-hidden />Runtime diagnostics</a>
         </div>
       </header>
+      {!browser && <ProviderCurrentRefresh api={api} onReady={refreshRegistry} />}
       {(failure || error) && (
         <div className="error-banner" role="alert">
           <TriangleAlert size={18} />

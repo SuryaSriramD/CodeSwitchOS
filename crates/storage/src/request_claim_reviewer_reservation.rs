@@ -354,6 +354,8 @@ impl Store {
         )?;
         let mut budget: Quota = serde_json::from_value(quota.value)?;
         let request = Uuid::new_v4();
+        #[cfg(test)]
+        fault::observe("identity_chosen", request)?;
         b.charge((DEPTH + 1) * (NODE_BYTES + 256))?;
         let proof = prove(&tx, &root.commit.body.root_hash, request)?;
         if proof.leaf.is_some()
@@ -448,13 +450,23 @@ impl Store {
             reviewer_queue::namespace_permit(prepared.reviewer_fingerprint(), &previous_root);
         let prepared = prepared.with_reviewer(permit);
         claim.validate(&tx, &self.key)?;
+        #[cfg(test)]
+        fault::observe("prepared_validated", request)?;
         let receipt = prepared.apply(&tx, &self.key, &mut |_| Ok(()))?;
         if receipt.duplicate {
             return Err(Error::IntegrityFailed);
         }
+        #[cfg(test)]
+        fault::observe("companions_staged", request)?;
         claim.publish(&tx, &receipt)?;
+        #[cfg(test)]
+        fault::observe("root_staged", request)?;
         b.charge(0)?;
+        #[cfg(test)]
+        fault::observe("before_commit", request)?;
         tx.commit()?;
+        #[cfg(test)]
+        fault::observe("committed", request)?;
         self.advance_namespace_cache_after_native_commit(&c, namespace_before, &command);
         Ok(ReviewerAttemptReservation::Fresh {
             receipt,
@@ -495,5 +507,26 @@ mod tests {
             .unwrap();
         assert_eq!(quota.reservations.len(), 3);
         assert_eq!(quota.clock_high_water_ms, 500 + WINDOW_MS);
+    }
+}
+
+// Test-binary-only observation; no production callback, environment switch or
+// dispatch/recovery authority is added. Only the actual child thread arms it.
+#[cfg(test)]
+pub(super) mod fault {
+    use super::*;
+    use std::cell::Cell;
+    type Observer = fn(&str, Uuid) -> Result<()>;
+    thread_local! {
+        static OBSERVER: Cell<Option<Observer>> = const { Cell::new(None) };
+    }
+    pub(in crate::request_claims) fn arm(observer: Observer) {
+        OBSERVER.with(|slot| assert!(slot.replace(Some(observer)).is_none()));
+    }
+    pub(super) fn observe(point: &str, original: Uuid) -> Result<()> {
+        OBSERVER.with(|slot| {
+            slot.get()
+                .map_or(Ok(()), |observe| observe(point, original))
+        })
     }
 }

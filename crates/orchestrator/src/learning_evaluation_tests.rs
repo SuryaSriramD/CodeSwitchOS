@@ -9,6 +9,8 @@ use crate::{
 use codeswitch_storage::Store;
 struct Fixture {
     dir: tempfile::TempDir,
+    database_path: PathBuf,
+    _application_lock: Option<codeswitch_storage::RetainedApplicationLock>,
     root: PathBuf,
     service: CoordinatorService,
     session: CoreSession,
@@ -18,7 +20,33 @@ struct Fixture {
 }
 impl Fixture {
     fn new() -> Self {
+        Self::create(false)
+    }
+    fn with_provider_current() -> Self {
+        Self::create(true)
+    }
+    fn create(provider_current: bool) -> Self {
         let dir = tempfile::tempdir().unwrap();
+        let (service, session, application_lock, database_path) = if provider_current {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(dir.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
+            let (service, session, lock) =
+                crate::connections::current::tests::fixture_service(dir.path(), &[81; 32]);
+            service
+                .install_runtime_policy(
+                    Uuid::new_v4(),
+                    &crate::runtime_policy::tests::sign(crate::runtime_policy::tests::payload(
+                        1, true,
+                    )),
+                )
+                .unwrap();
+            (service, session, Some(lock), dir.path().join("projects.db"))
+        } else {
+            let database_path = dir.path().join("state.db");
+            let service = CoordinatorService::new(Store::open(&database_path, &[81; 32]).unwrap());
+            let session = service.begin_execution_lifecycle().unwrap();
+            (service, session, None, database_path)
+        };
         let root = dir.path().join("project");
         std::fs::create_dir(&root).unwrap();
         let repo = git2::Repository::init(&root).unwrap();
@@ -30,9 +58,6 @@ impl Fixture {
         let sig = git2::Signature::now("Fixture", "fixture@example.invalid").unwrap();
         repo.commit(Some("HEAD"), &sig, &sig, "baseline", &tree, &[])
             .unwrap();
-        let service =
-            CoordinatorService::new(Store::open(dir.path().join("state.db"), &[81; 32]).unwrap());
-        let session = service.begin_execution_lifecycle().unwrap();
         let blobs = BlobStore::open(dir.path().join("blobs"), &[81; 32]).unwrap();
         let state = service
             .execute(Command {
@@ -48,6 +73,8 @@ impl Fixture {
         let project = state.project.unwrap().id.parse().unwrap();
         let mut f = Self {
             dir,
+            database_path,
+            _application_lock: application_lock,
             root,
             service,
             session,

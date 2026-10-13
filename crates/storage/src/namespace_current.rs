@@ -421,7 +421,10 @@ impl Store {
             }
             match (&candidate, cache.entries.get(&selected)) {
                 (Some((_, actual)), Some(expected)) if actual == expected => {}
-                (None, None) => return Err(Error::RequestClaimArchiveUnavailable),
+                // A new, uninspected selection has no completed proof. It
+                // remains unavailable without erasing independent proofs at
+                // this exact native source stamp.
+                (Some(_), None) => return Err(Error::RequestClaimArchiveUnavailable),
                 _ => {
                     cache.invalidate();
                     return Err(Error::IntegrityFailed);
@@ -459,7 +462,10 @@ impl Store {
             cache.invalidate();
             return Err(Error::IntegrityFailed);
         };
-        if cache.entries.get(&selected) != Some(&binding) || stamp(c)? != before {
+        let Some(expected) = cache.entries.get(&selected) else {
+            return Err(Error::RequestClaimArchiveUnavailable);
+        };
+        if expected != &binding || stamp(c)? != before {
             cache.invalidate();
             return Err(Error::IntegrityFailed);
         }
@@ -548,6 +554,54 @@ impl Store {
         self.validate_dispatch_guard(gate)?;
         Ok(projection)
     }
+    /// Exact original Provider inspection, including its activation witness.
+    /// A newer selected native write cannot silently rebind the completed owner.
+    pub fn read_native_provider_connections_current_owner_with_dispatch(
+        &self,
+        gate: &DispatchGuard<'_>,
+        owner: &NativeNamespaceCurrent,
+    ) -> Result<Projection> {
+        self.validate_dispatch_guard(gate)?;
+        if owner.instance != self.archive_instance
+            || !owner.complete
+            || owner.interrupted
+            || !matches!(
+                owner.selection,
+                NativeNamespaceSelection::ProviderConnections
+            )
+        {
+            return Err(Error::InvalidInput);
+        }
+        let selected = owner.selection.selected()?;
+        let mut c = self.lock()?;
+        let before = stamp(&c)?;
+        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let mut budget = Budget::new();
+        if !super::provider_connections::verify(&tx, &self.key)? {
+            return Err(Error::RequestClaimArchiveUnavailable);
+        }
+        let (projection, binding) =
+            candidate(&tx, &self.key, &owner.selection, &mut |n| budget.charge(n))?
+                .ok_or(Error::IntegrityFailed)?;
+        if binding != owner.candidate {
+            return Err(Error::IntegrityFailed);
+        }
+        let cache = self
+            .namespace_current
+            .lock()
+            .map_err(|_| Error::LockPoisoned)?;
+        if cache.stamp != Some(before) || cache.entries.get(&selected) != Some(&binding) {
+            return Err(Error::RequestClaimArchiveUnavailable);
+        }
+        drop(cache);
+        budget.charge(0)?;
+        tx.commit()?;
+        if stamp(&c)? != before {
+            return Err(Error::IntegrityFailed);
+        }
+        self.validate_dispatch_guard(gate)?;
+        Ok(projection)
+    }
     /// Notification belongs only to the complete Store-owned native transaction.
     /// It cannot seed a proof, interpret a public row as current, or recover an
     /// interrupted proof. Failure invalidates the cache; the commit stays real.
@@ -556,6 +610,16 @@ impl Store {
         c: &Connection,
         before: (u64, u64),
         command: &str,
+    ) {
+        self.advance_namespace_cache_after_native_batch(c, before, &[command]);
+    }
+    /// The private caller retains the exact ordered originals applied by one
+    /// Store-owned transaction. This only advances already completed proofs.
+    pub(crate) fn advance_namespace_cache_after_native_batch(
+        &self,
+        c: &Connection,
+        before: (u64, u64),
+        commands: &[&str],
     ) {
         let Ok(mut cache) = self.namespace_current.lock() else {
             return;
@@ -568,7 +632,7 @@ impl Store {
             let mut b = Budget::new();
             let previous = cache.cut.as_ref().ok_or(Error::IntegrityFailed)?;
             let appended =
-                namespace::append(c, &self.key, previous, command, &mut |n| b.charge(n))?;
+                namespace::append_batch(c, &self.key, previous, commands, &mut |n| b.charge(n))?;
             for write in appended.writes {
                 if let Some(known) = cache.entries.get_mut(&write.key) {
                     if known.revision != write.before {
@@ -649,3 +713,7 @@ impl Store {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "namespace_current_tests.rs"]
+mod tests;

@@ -116,11 +116,21 @@ fn restricted_completion_stop_does_not_discard_partial_or_tool_tail() {
         turn(&mut f);
         let original = f.transport.binding().clone();
         let mut complete = false;
+        let mut written = false;
         let mut bad_tail = false;
         let mut terminal = false;
         let deadline = Instant::now() + Duration::from_secs(5);
-        while !complete {
-            for event in tick(&mut f.transport) {
+        while !complete || (!written && !bad_tail) {
+            // The provider completion may arrive before the original input
+            // acknowledgment. Completion Stop requires both unless a late
+            // protocol fault has already fenced that same original.
+            let events = if bad_tail {
+                f.transport.poll()
+            } else {
+                tick(&mut f.transport)
+            };
+            for event in events {
+                written |= matches!(&event, TransportEvent::FrameWritten(receipt) if receipt.operation == OutboundOperation::StartTurn);
                 complete |= matches!(&event, TransportEvent::Session { event: SessionEvent::Observed { event, .. }, .. } if matches!(event.body, EventBody::TurnCompleted { .. }));
                 bad_tail |= matches!(
                     &event,
@@ -141,6 +151,7 @@ fn restricted_completion_stop_does_not_discard_partial_or_tool_tail() {
             // Do not demand another positive transition from that known failure.
             let _ = f.transport.cancel();
         } else {
+            assert!(written, "original StartTurn acknowledgment is required");
             f.transport.finish_reviewer_output().unwrap();
         }
         while !bad_tail || !terminal {
