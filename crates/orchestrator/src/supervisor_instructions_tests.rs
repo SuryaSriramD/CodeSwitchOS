@@ -1752,7 +1752,9 @@ fn assert_decision_owned(store: &Store, record: &SupervisorDecisionRecord) {
             )
             .unwrap();
         assert_eq!(proof.ownership(), &owner);
-        assert_eq!(proof.original().command_id, record.command_id);
+        assert_eq!(proof.original().projection, original.projection);
+        assert_eq!(proof.original().result, original.result);
+        assert_eq!(proof.original().ownership, original.ownership);
     }
     let evidence = store
         .load_command_evidence(&primary, &record.command_id)

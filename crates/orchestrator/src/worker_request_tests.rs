@@ -1896,5 +1896,11 @@ fn assert_worker_request_owned(store: &Store, job: Uuid, command: &str, project:
         proof.ownership(),
         &codeswitch_storage::InventoryOwnership::project(project.to_string())
     );
-    assert_eq!(proof.original().command_id, child(job, "intent"));
+    let original = store
+        .authenticated_command_projection(&key(job), &child(job, "intent"))
+        .unwrap()
+        .unwrap();
+    assert_eq!(proof.original().projection, original.projection);
+    assert_eq!(proof.original().result, original.result);
+    assert_eq!(proof.original().ownership, original.ownership);
 }

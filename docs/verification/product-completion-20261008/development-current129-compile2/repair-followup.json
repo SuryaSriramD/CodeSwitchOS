@@ -1,0 +1,8 @@
+{
+  "status": "failed",
+  "source": "64b25d6c",
+  "finding": "Four new ownership tests referenced a nonexistent command_id field on AuthenticatedCommandProjection. Production compilation reached the desktop successfully.",
+  "repair": "Compare actual companion original projection, result and ownership against the exact fixed original-command authenticated lookup. Managed probe Stop compares against the request original, not later Stop.",
+  "review": "Learning specialist reviewed all four root diffs; original assertion semantics and deadlines preserved.",
+  "fullWorkspaceTests": "not-run"
+}

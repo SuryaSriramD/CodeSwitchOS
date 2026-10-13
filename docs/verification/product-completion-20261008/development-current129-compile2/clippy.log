@@ -1,0 +1,58 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.67s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0609]: no field `command_id` on type `&codeswitch_storage::AuthenticatedCommandProjection`
+   --> crates/orchestrator/src/managed_runtime_probe_tests.rs:526:30
+    |
+526 |         companion.original().command_id,
+    |                              ^^^^^^^^^^ unknown field
+    |
+    = note: available fields are: `projection`, `result`, `ownership`
+
+error[E0609]: no field `command_id` on type `&codeswitch_storage::AuthenticatedCommandProjection`
+    --> crates/orchestrator/src/supervisor_instructions_tests.rs:1755:37
+     |
+1755 |         assert_eq!(proof.original().command_id, record.command_id);
+     |                                     ^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `projection`, `result`, `ownership`
+
+error[E0609]: no field `command_id` on type `&codeswitch_storage::AuthenticatedCommandProjection`
+    --> crates/orchestrator/src/supervisor_triggers_tests.rs:1473:37
+     |
+1473 |         assert_eq!(proof.original().command_id, request.command_id);
+     |                                     ^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `projection`, `result`, `ownership`
+
+error[E0609]: no field `command_id` on type `&codeswitch_storage::AuthenticatedCommandProjection`
+    --> crates/orchestrator/src/worker_request_tests.rs:1899:33
+     |
+1899 |     assert_eq!(proof.original().command_id, child(job, "intent"));
+     |                                 ^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `projection`, `result`, `ownership`
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `codeswitch-orchestrator` (lib test) due to 4 previous errors

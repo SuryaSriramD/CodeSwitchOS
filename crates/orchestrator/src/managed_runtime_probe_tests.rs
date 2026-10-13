@@ -522,8 +522,12 @@ fn assert_authorization_owned(service: &CoordinatorService, id: Uuid) {
         )
         .unwrap();
     assert_eq!(companion.ownership(), &ownership);
-    assert_eq!(
-        companion.original().command_id,
-        auth.request.command_id.to_string()
-    );
+    let original = service
+        .store
+        .authenticated_command_projection(&key(id), &auth.request.command_id.to_string())
+        .unwrap()
+        .unwrap();
+    assert_eq!(companion.original().projection, original.projection);
+    assert_eq!(companion.original().result, original.result);
+    assert_eq!(companion.original().ownership, original.ownership);
 }

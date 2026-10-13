@@ -1470,6 +1470,8 @@ fn assert_scan_owned(
             )
             .unwrap();
         assert_eq!(proof.ownership(), &owner);
-        assert_eq!(proof.original().command_id, request.command_id);
+        assert_eq!(proof.original().projection, original.projection);
+        assert_eq!(proof.original().result, original.result);
+        assert_eq!(proof.original().ownership, original.ownership);
     }
 }
