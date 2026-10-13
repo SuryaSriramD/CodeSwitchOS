@@ -1,0 +1,30 @@
+{
+  "name": "reviewer-reservation-smoke",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "request_claims::reviewer_namespace::import::tests::reservation_campaign::seeded_reviewer_reservation_crash_campaign",
+    "--offline",
+    "--locked",
+    "--",
+    "--ignored",
+    "--exact",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T11:38:03.600Z",
+  "finishedAt": "2026-10-13T11:39:49.569Z",
+  "durationMs": 105964,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "f1d71a74c468caa128eb8c3b359015e6a765ff01385f4acf91c11bb744e179e6",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

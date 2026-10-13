@@ -1,0 +1,1 @@
+{"trial":5,"point":"committed","originalRequest":"ac14961e-fc12-42af-a046-c2bfcb00015b","job":"4cfdbc7f-39ee-8d18-a814-a978e94fe303","receivedAcks":0,"exitSignal":9,"committedBeforeRecovery":true,"coldReopens":3,"historicalRetries":3,"freshRecoveries":0,"reservedAttempts":1,"quotaReservations":1,"globalSlotOccupied":true,"admissionCapacity":1,"protectedOriginals":3}

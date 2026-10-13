@@ -1,0 +1,28 @@
+{
+  "name": "provider-cold",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "owned_existing_registry_requires_complete_current_proof_and_keeps_history_original",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T11:29:20.158Z",
+  "finishedAt": "2026-10-13T11:29:21.281Z",
+  "durationMs": 1122,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "acf1f38fc4c561069966ef8bbfeeb553cbbeb812d4b56dace66213ba38bd48da",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

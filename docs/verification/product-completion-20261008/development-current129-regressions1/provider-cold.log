@@ -1,0 +1,29 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "owned_existing_registry_requires_complete_current_proof_and_keeps_history_original",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 1 test
+test namespace_initialization::provider_connections::tests::owned_existing_registry_requires_complete_current_proof_and_keeps_history_original ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 985 filtered out; finished in 0.47s
+

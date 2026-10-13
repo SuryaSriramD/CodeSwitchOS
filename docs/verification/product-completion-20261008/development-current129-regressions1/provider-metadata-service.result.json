@@ -1,0 +1,28 @@
+{
+  "name": "provider-metadata-service",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "connections::metadata_upgrade::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T11:30:45.219Z",
+  "finishedAt": "2026-10-13T11:31:59.692Z",
+  "durationMs": 74474,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "f2a1755f35ec230e7aa74533558abd2afcd3e159ecb46ae37c779f44df2946d9",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

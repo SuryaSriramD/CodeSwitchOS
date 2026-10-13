@@ -1,0 +1,28 @@
+{
+  "name": "archive-send",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::pending::send_tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T11:35:30.961Z",
+  "finishedAt": "2026-10-13T11:36:06.758Z",
+  "durationMs": 35797,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "75ee363964efb5d7abe429abb07ea8c56bd3b249bda76a59607b1759017a067b",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

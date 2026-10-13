@@ -1,0 +1,28 @@
+{
+  "name": "ordinary-startup",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::append::send_origin::startup::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T11:34:13.084Z",
+  "finishedAt": "2026-10-13T11:35:30.868Z",
+  "durationMs": 77784,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "ae8385b9645754ed016fdd552ac54fc3d532dec022c1005ebd6d5c2f583a6d32",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

@@ -1,0 +1,227 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "ordinary_history::append::send_origin::startup::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 43 tests
+test ordinary_history::append::send_origin::startup::output::child_source::inspection::tests::incomplete_frame_and_stderr_remain_explicit_observations ... ok
+test ordinary_history::append::send_origin::startup::output::child_source::inspection::tests::malformed_complete_frames_and_decoder_amplification_are_refused ... ok
+test ordinary_history::append::send_origin::startup::output::child_source::inspection::tests::partial_frames_use_the_same_exact_limit_as_complete_frames ... ok
+test ordinary_history::append::send_origin::startup::output::child_source::inspection::tests::selected_child_identity_cannot_be_counted_twice_or_crossed ... ok
+test ordinary_history::append::send_origin::startup::output::child_source::inspection::tests::unsupported_action_stops_before_the_unexamined_tail ... ok
+test ordinary_history::append::send_origin::startup::output::codec::tests::installed_codec_is_construction_only_and_replacement_refuses ... ok
+test ordinary_history::append::send_origin::startup::tests::account_disconnect_or_signed_policy_change_blocks_first_actual_byte ... 
+thread 'ordinary_history::append::send_origin::startup::tests::account_disconnect_or_signed_policy_change_blocks_first_actual_byte' (6909580) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test ordinary_history::append::send_origin::startup::tests::actual_original_process_receives_one_shared_claimed_frame_and_keeps_writer_held ... 
+thread 'ordinary_history::append::send_origin::startup::tests::actual_original_process_receives_one_shared_claimed_frame_and_keeps_writer_held' (6909635) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::changed_exact_launch_or_original_service_refuses_before_startup_effects ... 
+thread 'ordinary_history::append::send_origin::startup::tests::changed_exact_launch_or_original_service_refuses_before_startup_effects' (6909652) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::claude::claude_changed_bound_session_is_rejected_before_durable_startup_or_spawn ... 
+thread 'ordinary_history::append::send_origin::startup::tests::claude::claude_changed_bound_session_is_rejected_before_durable_startup_or_spawn' (6909709) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::claude::claude_exact_account_refusal_retains_stage5_fresh_process_and_original_owners ... 
+thread 'ordinary_history::append::send_origin::startup::tests::claude::claude_exact_account_refusal_retains_stage5_fresh_process_and_original_owners' (6909738) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::claude::claude_original_stop_before_spawn_and_after_core_revocation_retains_fresh_and_writer ... 
+thread 'ordinary_history::append::send_origin::startup::tests::claude::claude_original_stop_before_spawn_and_after_core_revocation_retains_fresh_and_writer' (6909766) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::claude::claude_pid_or_credential_route_drift_fails_without_consuming_fresh_or_relaunching ... 
+thread 'ordinary_history::append::send_origin::startup::tests::claude::claude_pid_or_credential_route_drift_fails_without_consuming_fresh_or_relaunching' (6909809) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::fresh_claim_requires_exact_retained_original_request_root_revision ... 
+thread 'ordinary_history::append::send_origin::startup::tests::fresh_claim_requires_exact_retained_original_request_root_revision' (6909829) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::lost_claimed_transmission_never_reconstructs_it_from_original_admission ... 
+thread 'ordinary_history::append::send_origin::startup::tests::lost_claimed_transmission_never_reconstructs_it_from_original_admission' (6909857) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::lost_durable_startup_reply_does_not_repeat_scheduler_or_spawn ... 
+thread 'ordinary_history::append::send_origin::startup::tests::lost_durable_startup_reply_does_not_repeat_scheduler_or_spawn' (6909906) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::lost_partial_write_reply_preserves_both_original_cursors_and_never_repeats_prefix ... 
+thread 'ordinary_history::append::send_origin::startup::tests::lost_partial_write_reply_preserves_both_original_cursors_and_never_repeats_prefix' (6909964) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::original_stop_before_spawn_or_after_core_revocation_cannot_restart_or_release ... 
+thread 'ordinary_history::append::send_origin::startup::tests::original_stop_before_spawn_or_after_core_revocation_cannot_restart_or_release' (6910022) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::output_tests::absent_original_evidence_never_initializes_from_consumed_output ... 
+thread 'ordinary_history::append::send_origin::startup::tests::output_tests::absent_original_evidence_never_initializes_from_consumed_output' (6910040) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::output_tests::actual_consumed_batch_survives_lost_ack_and_raw_reader_cannot_poll_past_it ... 
+thread 'ordinary_history::append::send_origin::startup::tests::output_tests::actual_consumed_batch_survives_lost_ack_and_raw_reader_cannot_poll_past_it' (6910063) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::output_tests::exact_sealed_child_publication_recovers_original_receipts_without_releasing_raw_batch ... 
+thread 'ordinary_history::append::send_origin::startup::tests::output_tests::exact_sealed_child_publication_recovers_original_receipts_without_releasing_raw_batch' (6910094) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it ... 
+thread 'ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it' (6910123) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::output_tests::genuine_output_parser_source_binds_original_written_frame_and_exact_working_copy ... 
+thread 'ordinary_history::append::send_origin::startup::tests::output_tests::genuine_output_parser_source_binds_original_written_frame_and_exact_working_copy' (6910143) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::output_tests::installed_codec_prepares_indivisible_original_child_and_crossed_frame_is_refused_without_writes ... 
+thread 'ordinary_history::append::send_origin::startup::tests::output_tests::installed_codec_prepares_indivisible_original_child_and_crossed_frame_is_refused_without_writes' (6910172) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release ... 
+thread 'ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release' (6910192) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping ... 
+thread 'ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping' (6910223) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::output_tests::output_inspection_authenticates_selected_children_and_reports_missing_receipts_without_release ... 
+thread 'ordinary_history::append::send_origin::startup::tests::output_tests::output_inspection_authenticates_selected_children_and_reports_missing_receipts_without_release' (6910265) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::output_tests::read_only_receipt_observations_require_original_archive_delivery_and_native_completion ... 
+thread 'ordinary_history::append::send_origin::startup::tests::output_tests::read_only_receipt_observations_require_original_archive_delivery_and_native_completion' (6910546) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::output_tests::sealed_child_publication_refuses_foreign_owner_and_cold_service_without_writes ... 
+thread 'ordinary_history::append::send_origin::startup::tests::output_tests::sealed_child_publication_refuses_foreign_owner_and_cold_service_without_writes' (6910601) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::output_tests::selected_head_change_does_not_rebase_retained_native_original ... 
+thread 'ordinary_history::append::send_origin::startup::tests::output_tests::selected_head_change_does_not_rebase_retained_native_original' (6910636) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::output_tests::stopped_input_held_output_cannot_create_a_provider_turn_binding ... 
+thread 'ordinary_history::append::send_origin::startup::tests::output_tests::stopped_input_held_output_cannot_create_a_provider_turn_binding' (6910672) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::oversized_codex_home_is_rejected_by_pure_preparation_before_startup_effects ... 
+thread 'ordinary_history::append::send_origin::startup::tests::oversized_codex_home_is_rejected_by_pure_preparation_before_startup_effects' (6910711) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute ... 
+thread 'ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute' (6910736) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_foreign_local_client_cannot_start_dns_or_retry ... 
+thread 'ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_foreign_local_client_cannot_start_dns_or_retry' (6910802) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_foreign_process_and_control_cannot_adopt_original_transmission ... 
+thread 'ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_foreign_process_and_control_cannot_adopt_original_transmission' (6910888) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_lost_activation_reply_cannot_rearm_or_replace_original ... 
+thread 'ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_lost_activation_reply_cannot_rearm_or_replace_original' (6911087) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_original_stop_or_disconnect_refuses_before_accept ... 
+thread 'ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_original_stop_or_disconnect_refuses_before_accept' (6911678) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_requires_same_original_activation_before_first_cli_slice ... 
+thread 'ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_requires_same_original_activation_before_first_cli_slice' (6911718) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener ... 
+thread 'ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener' (6911805) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::actual_external_reaping_error_stays_inside_same_send_and_duplicate_stop_is_one_shot ... 
+thread 'ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::actual_external_reaping_error_stays_inside_same_send_and_duplicate_stop_is_one_shot' (6911847) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation ... 
+thread 'ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation' (6911925) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame ... 
+thread 'ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame' (6911974) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test ordinary_history::append::send_origin::startup::tests::unknown_charge_requires_original_approval_before_fresh_or_input_is_consumed ... 
+thread 'ordinary_history::append::send_origin::startup::tests::unknown_charge_requires_original_approval_before_fresh_or_input_is_consumed' (6912038) panicked at crates/orchestrator/src/ordinary_history_send_startup_tests.rs:181:62:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+
+failures:
+
+failures:
+    ordinary_history::append::send_origin::startup::tests::account_disconnect_or_signed_policy_change_blocks_first_actual_byte
+    ordinary_history::append::send_origin::startup::tests::actual_original_process_receives_one_shared_claimed_frame_and_keeps_writer_held
+    ordinary_history::append::send_origin::startup::tests::changed_exact_launch_or_original_service_refuses_before_startup_effects
+    ordinary_history::append::send_origin::startup::tests::claude::claude_changed_bound_session_is_rejected_before_durable_startup_or_spawn
+    ordinary_history::append::send_origin::startup::tests::claude::claude_exact_account_refusal_retains_stage5_fresh_process_and_original_owners
+    ordinary_history::append::send_origin::startup::tests::claude::claude_original_stop_before_spawn_and_after_core_revocation_retains_fresh_and_writer
+    ordinary_history::append::send_origin::startup::tests::claude::claude_pid_or_credential_route_drift_fails_without_consuming_fresh_or_relaunching
+    ordinary_history::append::send_origin::startup::tests::fresh_claim_requires_exact_retained_original_request_root_revision
+    ordinary_history::append::send_origin::startup::tests::lost_claimed_transmission_never_reconstructs_it_from_original_admission
+    ordinary_history::append::send_origin::startup::tests::lost_durable_startup_reply_does_not_repeat_scheduler_or_spawn
+    ordinary_history::append::send_origin::startup::tests::lost_partial_write_reply_preserves_both_original_cursors_and_never_repeats_prefix
+    ordinary_history::append::send_origin::startup::tests::original_stop_before_spawn_or_after_core_revocation_cannot_restart_or_release
+    ordinary_history::append::send_origin::startup::tests::output_tests::absent_original_evidence_never_initializes_from_consumed_output
+    ordinary_history::append::send_origin::startup::tests::output_tests::actual_consumed_batch_survives_lost_ack_and_raw_reader_cannot_poll_past_it
+    ordinary_history::append::send_origin::startup::tests::output_tests::exact_sealed_child_publication_recovers_original_receipts_without_releasing_raw_batch
+    ordinary_history::append::send_origin::startup::tests::output_tests::genuine_native_batch_publishes_format_two_and_lost_ack_never_releases_or_recreates_it
+    ordinary_history::append::send_origin::startup::tests::output_tests::genuine_output_parser_source_binds_original_written_frame_and_exact_working_copy
+    ordinary_history::append::send_origin::startup::tests::output_tests::installed_codec_prepares_indivisible_original_child_and_crossed_frame_is_refused_without_writes
+    ordinary_history::append::send_origin::startup::tests::output_tests::native_frame_source_freezes_exact_input_and_rejects_crossed_original_receipts_without_release
+    ordinary_history::append::send_origin::startup::tests::output_tests::only_the_same_live_batch_can_prepare_original_bookkeeping
+    ordinary_history::append::send_origin::startup::tests::output_tests::output_inspection_authenticates_selected_children_and_reports_missing_receipts_without_release
+    ordinary_history::append::send_origin::startup::tests::output_tests::read_only_receipt_observations_require_original_archive_delivery_and_native_completion
+    ordinary_history::append::send_origin::startup::tests::output_tests::sealed_child_publication_refuses_foreign_owner_and_cold_service_without_writes
+    ordinary_history::append::send_origin::startup::tests::output_tests::selected_head_change_does_not_rebase_retained_native_original
+    ordinary_history::append::send_origin::startup::tests::output_tests::stopped_input_held_output_cannot_create_a_provider_turn_binding
+    ordinary_history::append::send_origin::startup::tests::oversized_codex_home_is_rejected_by_pure_preparation_before_startup_effects
+    ordinary_history::append::send_origin::startup::tests::responses_tests::original_stop_closes_retained_local_tls_and_foreign_control_cannot_substitute
+    ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_foreign_local_client_cannot_start_dns_or_retry
+    ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_foreign_process_and_control_cannot_adopt_original_transmission
+    ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_lost_activation_reply_cannot_rearm_or_replace_original
+    ordinary_history::append::send_origin::startup::tests::responses_tests::responses_gate_original_stop_or_disconnect_refuses_before_accept
+    ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_requires_same_original_activation_before_first_cli_slice
+    ordinary_history::append::send_origin::startup::tests::responses_tests::responses_input_revocation_or_replaced_transmission_cannot_reuse_armed_listener
+    ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::actual_external_reaping_error_stays_inside_same_send_and_duplicate_stop_is_one_shot
+    ordinary_history::append::send_origin::startup::tests::retained_cleanup_tests::successful_negative_cleanup_keeps_original_after_account_or_core_revocation
+    ordinary_history::append::send_origin::startup::tests::same_process_account_or_configuration_drift_retains_stage_and_sends_no_frame
+    ordinary_history::append::send_origin::startup::tests::unknown_charge_requires_original_approval_before_fresh_or_input_is_consumed
+
+test result: FAILED. 6 passed; 37 failed; 0 ignored; 0 measured; 2344 filtered out; finished in 76.68s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

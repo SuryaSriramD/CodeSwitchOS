@@ -1,0 +1,1 @@
+{"trial":2,"point":"ack_sent","originalRequest":"5d824ebf-43ca-4e36-85d9-020ca73833d4","job":"2b691d2f-7f10-8bd8-8280-ce25acf3e104","receivedAcks":1,"exitSignal":9,"committedBeforeRecovery":true,"coldReopens":3,"historicalRetries":3,"freshRecoveries":0,"reservedAttempts":1,"quotaReservations":1,"globalSlotOccupied":true,"admissionCapacity":1,"protectedOriginals":3}

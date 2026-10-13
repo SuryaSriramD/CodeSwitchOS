@@ -1,0 +1,28 @@
+{
+  "name": "provider-submission",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "connections::submission::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T11:37:52.762Z",
+  "finishedAt": "2026-10-13T11:38:03.186Z",
+  "durationMs": 10424,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "b5fcfd98caf19eaa91f67e56344cae34efea462403a9b88526b4d64b1fea6910",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

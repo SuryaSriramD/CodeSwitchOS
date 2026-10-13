@@ -1,0 +1,46 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "admission",
+    "reconnecting_the_same_subscription_account_does_not_reset_its_usage",
+    "--offline",
+    "--locked",
+    "--",
+    "--exact",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+   Compiling codeswitch-workspace v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/workspace)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 17s
+     Running tests/admission.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/admission-67106bd6d81957fb)
+
+running 1 test
+test reconnecting_the_same_subscription_account_does_not_reset_its_usage ... 
+thread 'reconnecting_the_same_subscription_account_does_not_reset_its_usage' (6900612) panicked at crates/orchestrator/tests/support/provider_current.rs:101:17:
+original provider census refused after NativeNamespaceCurrentProgress { complete: false, interrupted: false, original_records: 21, physical_rows: 62 }: Persistence("storage integrity check failed")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    reconnecting_the_same_subscription_account_does_not_reset_its_usage
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 98 filtered out; finished in 2.42s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --test admission`

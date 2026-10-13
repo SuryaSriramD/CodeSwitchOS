@@ -1,0 +1,28 @@
+{
+  "name": "provider-metadata-startup",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "startup::provider_connections::upgrade::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T11:31:59.715Z",
+  "finishedAt": "2026-10-13T11:34:13.035Z",
+  "durationMs": 133321,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "f25a190caec9d45097f689a679aad5ceff0d3d7708b7da8694d7ccd00dbeb78f",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

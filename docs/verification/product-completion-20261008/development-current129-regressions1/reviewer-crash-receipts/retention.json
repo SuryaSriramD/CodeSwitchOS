@@ -1,0 +1,51 @@
+{
+  "originalFixtureDirectory": "/var/folders/xc/s78np0812b12p6338l0ndvsm0000gn/T/codeswitch-reviewer-reservation-20261013-a7154d26-6f09-4b08-9e87-56841bc970ab",
+  "retained": [
+    {
+      "path": "plan.json",
+      "bytes": 571,
+      "sha256": "86983b25a0eaf45bc37283bde57affde0ee422b1e021fb1049dfa2f99a6db6c5"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 3158,
+      "sha256": "a96d729245fabe68b175f9441adcab9500e1a2f81da906f275ee9f6127e677cb"
+    },
+    {
+      "path": "trial-0000.json",
+      "bytes": 380,
+      "sha256": "821eb2278884df9af8a2f8b3ca2312fcb8180059b9c3e0dd64452c177bdedd92"
+    },
+    {
+      "path": "trial-0001.json",
+      "bytes": 377,
+      "sha256": "14b00aa982b021ebea66501e55565bb515bd239041f62db9e76f7758f2ceebf9"
+    },
+    {
+      "path": "trial-0002.json",
+      "bytes": 368,
+      "sha256": "c19bd9e73371410e421c531185afef5b921452b349871894fe29d8fc53c6715f"
+    },
+    {
+      "path": "trial-0003.json",
+      "bytes": 375,
+      "sha256": "da59a1120ec01030994d6b6b2ba093af1bd1985095f73627dffbd405f6fcf580"
+    },
+    {
+      "path": "trial-0004.json",
+      "bytes": 379,
+      "sha256": "444a4f282188269366945b9305a104de55fedac0070628590357069ab7229168"
+    },
+    {
+      "path": "trial-0005.json",
+      "bytes": 369,
+      "sha256": "4122daf2edfe6225346a4af08fe00f9002945f60609888b50ec6351f0b21da20"
+    },
+    {
+      "path": "trial-0006.json",
+      "bytes": 373,
+      "sha256": "7855c168c378739f036d6bfa5021495bfc86b553f4f7a57aef5c12e15cda7049"
+    }
+  ],
+  "note": "Original synthetic encrypted databases, child logs and inputs remain in the fixture directory; copied exact native plan and trial receipts only."
+}

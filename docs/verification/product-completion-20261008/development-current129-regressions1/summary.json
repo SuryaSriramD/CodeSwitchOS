@@ -1,0 +1,14 @@
+{
+  "source": "0201d16d",
+  "sourceStable": true,
+  "status": "failed",
+  "commands": 12,
+  "passedCommands": 7,
+  "testExecutions": {
+    "passed": 64,
+    "failed": 43,
+    "ignored": 0
+  },
+  "selectorCorrection": "provider-admission-cold selected exactly one test and failed; the inherited harness selectionError wording about no passing tests does not mean zero executed tests.",
+  "crashTrials": "seven original reviewer reservation trials passed at seven declared boundaries; this is not full all-domain fault coverage."
+}

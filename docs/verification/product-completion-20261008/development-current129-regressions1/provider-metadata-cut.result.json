@@ -1,0 +1,28 @@
+{
+  "name": "provider-metadata-cut",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "namespace_initialization::provider_connections::metadata::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T11:30:42.361Z",
+  "finishedAt": "2026-10-13T11:30:45.214Z",
+  "durationMs": 2852,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "9d1630db8ef07165bbfb038d9e2262f07b3529f223d12a06538a5379af1a218b",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

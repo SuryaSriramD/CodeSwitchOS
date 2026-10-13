@@ -1,0 +1,49 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "qualification::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.32s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 19 tests
+test qualification::tests::actual_current_inspection_is_read_only_and_cannot_qualify_file_measurements ... ok
+test qualification::tests::actual_measurement_and_revocation_are_project_owned_and_close_cold_source_coverage ... ok
+test qualification::tests::complete_synthetic_coverage_cannot_enroll_or_record_a_production_profile ... ok
+test qualification::tests::concurrent_exact_measurement_commits_one_authenticated_record ... ok
+test qualification::tests::exact_launch_rejects_changed_environment_protocol_helper_or_policy ... ok
+test qualification::tests::expired_observation_and_unbounded_lifetime_are_refused_before_writes ... ok
+test qualification::tests::immutable_measurement_identity_rejects_changed_target_under_the_same_id ... ok
+test qualification::tests::incomplete_qualification_reference_is_rejected_at_the_profile_write_gate ... ok
+test qualification::tests::legacy_rust_fixture_profile_cannot_create_a_sealed_desktop_registration ... ok
+test qualification::tests::original_command_receipts_reject_projection_substitution_even_with_recomputed_digest ... ok
+test qualification::tests::original_qualification_inspection_stop_and_replaced_store_cannot_finish ... ok
+test qualification::tests::real_legacy_measurement_retry_after_owned_revocation_preserves_unproven_scope ... ok
+test qualification::tests::restart_preserves_evidence_but_never_reconstructs_registration_or_measurement_owner ... ok
+test qualification::tests::retained_current_inspection_cannot_publish_an_older_result_after_native_revocation ... ok
+test qualification::tests::revocation_is_authenticated_idempotent_and_measurement_retry_cannot_revive_it ... ok
+test qualification::tests::runtime_helper_scope_account_and_policy_changes_invalidate_readiness ... ok
+test qualification::tests::sealed_native_file_measurement_is_durable_bounded_and_never_qualifies_execution ... ok
+test qualification::tests::stale_second_store_recovers_only_original_measurement_and_refuses_fresh_measurement ... ok
+test qualification::tests::synthetic_passes_cannot_be_relabelled_as_native_file_observations ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 2368 filtered out; finished in 27.50s
+

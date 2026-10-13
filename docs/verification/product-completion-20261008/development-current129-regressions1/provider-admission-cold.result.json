@@ -1,0 +1,31 @@
+{
+  "name": "provider-admission-cold",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "admission",
+    "reconnecting_the_same_subscription_account_does_not_reset_its_usage",
+    "--offline",
+    "--locked",
+    "--",
+    "--exact",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T11:29:21.286Z",
+  "finishedAt": "2026-10-13T11:30:42.317Z",
+  "durationMs": 81030,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "bcbb218405122e7af4fce0700c9bf4f42181f363cf5d31ea527f5fb98518a374",
+  "selectionError": "No passing native tests selected; not acceptance",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

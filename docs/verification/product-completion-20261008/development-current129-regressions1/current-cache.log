@@ -1,0 +1,36 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "namespace_initialization::current::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 32.86s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 7 tests
+test namespace_initialization::current::tests::complete_ordered_native_batch_preserves_only_previously_completed_current_proofs ... ok
+test namespace_initialization::current::tests::corrupted_batch_original_prevents_advancing_completed_current_proofs ... ok
+test namespace_initialization::current::tests::foreign_store_write_invalidates_even_an_uncached_selection_without_returning_data ... ok
+test namespace_initialization::current::tests::mismatched_completed_binding_still_invalidates_all_proofs_at_the_same_stamp ... ok
+test namespace_initialization::current::tests::missing_reordered_duplicate_or_extra_native_batch_identity_invalidates_current_proofs ... ok
+test namespace_initialization::current::tests::native_batch_cannot_resurrect_invalidated_or_cold_current_proofs ... ok
+test namespace_initialization::current::tests::uninspected_qualification_never_erases_independent_completed_admission_proof ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 979 filtered out; finished in 2.06s
+
