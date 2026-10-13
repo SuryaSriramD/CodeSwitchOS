@@ -166,6 +166,9 @@ fn changed_measured_helper_spends_original_before_launch_without_a_replacement_c
     let copied = directory.path().join("measured-watchdog");
     std::fs::copy(&owner.binding.helper.path, &copied).unwrap();
     std::fs::set_permissions(&copied, std::fs::Permissions::from_mode(0o700)).unwrap();
+    // Measurement deliberately rejects aliases such as macOS /var -> /private/var.
+    // Retain this exact copied file's canonical path before measuring its bytes.
+    let copied = copied.canonicalize().unwrap();
     owner.binding.helper = codeswitch_providers::qualification::measure_runtime_file(&copied)
         .unwrap()
         .runtime()
