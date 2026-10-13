@@ -270,3 +270,78 @@ fn present_connection_original_cannot_recover_after_its_private_witness_is_remov
     assert!(f.service.update_connection(&command, None).is_err());
     assert_eq!(f.counts(), before);
 }
+
+#[test]
+fn stale_current_after_another_store_commit_recovers_only_the_same_original() {
+    let f = Fixture::new();
+    let (command, connected) = f.connect();
+    let competing = CoordinatorService::new(
+        Store::open(f.dir.path().join("projects.db"), &DATABASE_KEY).unwrap(),
+    );
+    let gate = competing.store.dispatch_guard().unwrap();
+    let mut inspection = competing
+        .store
+        .prepare_native_namespace_current_with_dispatch(
+            &gate,
+            NativeNamespaceSelection::ProviderConnections,
+        )
+        .unwrap()
+        .unwrap();
+    for _ in 0..1000 {
+        if inspection.progress().complete {
+            break;
+        }
+        competing
+            .store
+            .advance_native_namespace_current_with_dispatch(&gate, &mut inspection)
+            .unwrap();
+    }
+    assert!(inspection.progress().complete);
+    drop(gate);
+    let disconnect = ConnectionCommand {
+        command_id: Uuid::new_v4().to_string(),
+        expected_revision: connected.revision,
+        actor: Actor::User,
+        operation: ConnectionOperation::Disconnect {
+            provider: ProviderKind::Codex,
+        },
+    };
+    assert!(f.service.connection_receipt(&disconnect).unwrap().is_none());
+    let recorded = competing.update_connection(&disconnect, None).unwrap();
+    let before = f.counts();
+    assert!(f.service.connections().is_err());
+    // Exercise precisely the post-first-lookup branch without a scheduler race.
+    match f
+        .service
+        .connection_current_or_original(&disconnect)
+        .unwrap()
+    {
+        CurrentOrOriginal::Original(original) => assert_eq!(original, recorded),
+        CurrentOrOriginal::Current(_) => panic!("stale native proof became current"),
+    }
+    assert_eq!(
+        f.service.preflight_connection(&disconnect).unwrap(),
+        Some(recorded.clone())
+    );
+    assert_eq!(
+        f.service.update_connection(&disconnect, None).unwrap(),
+        recorded
+    );
+    assert_eq!(
+        f.service.update_connection(&command, None).unwrap(),
+        connected
+    );
+    let mut changed = disconnect.clone();
+    changed.expected_revision += 1;
+    assert!(f.service.connection_current_or_original(&changed).is_err());
+    let mut fresh = disconnect;
+    fresh.command_id = Uuid::new_v4().to_string();
+    assert!(f.service.connection_current_or_original(&fresh).is_err());
+    assert!(f.service.preflight_connection(&fresh).is_err());
+    assert!(f.service.update_connection(&fresh, None).is_err());
+    assert!(
+        f.service.connections().is_err(),
+        "readback never heals current proof"
+    );
+    assert_eq!(f.counts(), before);
+}

@@ -41,11 +41,11 @@ impl StartupControl {
         let result = self.initialize_admission_original(service, session);
         if let Ok(mut state) = self.admission.lock() {
             match result {
-                Ok(()) => {
+                Ok(()) if !self.stop_token().is_cancelled() => {
                     state.phase = Phase::Ready;
                     state.error = None;
                 }
-                Err(()) => {
+                Ok(()) | Err(()) => {
                     state.phase = Phase::Unavailable;
                     state.error = Some("Execution admission could not be authenticated or initialized. History remains available; inference stays blocked.".into());
                 }
@@ -83,7 +83,7 @@ impl StartupControl {
             .map_err(|_| ())?
             .is_some()
         {
-            return Ok(());
+            return self.admission_step();
         }
         let original = Uuid::new_v4();
         // Original identity is retained before any census or write. A lost
@@ -107,7 +107,7 @@ impl StartupControl {
             return Err(());
         }
         if persist(service, session, &mut owner).is_ok() {
-            return Ok(());
+            return self.admission_step();
         }
         // Historical success alone cannot fill in a missing current head.
         let recorded = service
@@ -123,7 +123,14 @@ impl StartupControl {
         {
             return Err(());
         }
-        Ok(())
+        self.admission_step()
+    }
+    fn admission_step(&self) -> Result<(), ()> {
+        if self.stop_token().is_cancelled() {
+            Err(())
+        } else {
+            Ok(())
+        }
     }
 }
 fn persist(
@@ -132,6 +139,10 @@ fn persist(
     original: &mut AdmissionInitialization,
 ) -> codeswitch_orchestrator::Result<AdmissionSnapshot> {
     let value = service.finish_admission_initialization(session, original)?;
+    #[cfg(test)]
+    if let Some(stop) = STOP_AFTER_PERSIST.with(|slot| slot.borrow_mut().take()) {
+        stop.cancel();
+    }
     #[cfg(test)]
     if LOSE_REPLY.replace(false) {
         return Err(codeswitch_orchestrator::Error::Persistence(
@@ -142,6 +153,8 @@ fn persist(
 }
 #[cfg(test)]
 thread_local! { static LOSE_REPLY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) }; }
+#[cfg(test)]
+thread_local! { static STOP_AFTER_PERSIST: std::cell::RefCell<Option<codeswitch_storage::BackupStop>> = const { std::cell::RefCell::new(None) }; }
 
 #[cfg(test)]
 pub(crate) fn initialize_fixture(service: &CoordinatorService, session: &CoreSession) {

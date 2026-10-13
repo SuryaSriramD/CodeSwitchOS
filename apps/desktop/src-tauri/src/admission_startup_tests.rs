@@ -57,6 +57,40 @@ fn stopped_startup_never_starts_census_or_reconstructs_empty_policy() {
 }
 
 #[test]
+fn stop_after_actual_persistence_never_publishes_ready_or_repeats_initialization() {
+    for lost in [false, true] {
+        let (_directory, service, session) = fixture();
+        let startup = StartupControl::new();
+        LOSE_REPLY.set(lost);
+        STOP_AFTER_PERSIST.with(|slot| *slot.borrow_mut() = Some(startup.stop_token()));
+        startup.initialize_admission(&service, &session);
+        let state = startup.admission.lock().unwrap().clone();
+        assert_eq!(state.phase, Phase::Unavailable);
+        assert!(startup.stop_token().is_cancelled());
+        let original = state.original.unwrap();
+        let saved = service
+            .read_original_admission_initialization(&session, original)
+            .unwrap()
+            .unwrap();
+        assert_eq!(saved.revision, 1);
+        startup.initialize_admission(&service, &session);
+        assert_eq!(*startup.admission.lock().unwrap(), state);
+        let next = StartupControl::new();
+        next.initialize_admission(&service, &session);
+        assert_eq!(next.admission.lock().unwrap().phase, Phase::Ready);
+        assert_eq!(next.admission.lock().unwrap().original, None);
+        assert_eq!(
+            service
+                .inspect_admission_initialization(&session)
+                .unwrap()
+                .unwrap()
+                .revision,
+            saved.revision
+        );
+    }
+}
+
+#[test]
 fn cold_native_startup_proves_existing_admission_without_another_initialization() {
     let (directory, service, session) = fixture();
     let original = StartupControl::new();

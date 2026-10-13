@@ -103,7 +103,10 @@ impl CoordinatorService {
         if let Some(previous) = self.connection_receipt(command)? {
             return Ok(Some(previous));
         }
-        let current = self.connections()?;
+        let current = match self.connection_current_or_original(command)? {
+            CurrentOrOriginal::Current(current) => current,
+            CurrentOrOriginal::Original(original) => return Ok(Some(original)),
+        };
         if current.revision != command.expected_revision {
             // An identical concurrent request may have committed after the first receipt lookup.
             if let Some(previous) = self.connection_receipt(command)? {
@@ -116,6 +119,11 @@ impl CoordinatorService {
         }
         Ok(None)
     }
+}
+
+enum CurrentOrOriginal {
+    Current(ConnectionRegistry),
+    Original(ConnectionRegistry),
 }
 
 pub(crate) fn load_registry(store: &codeswitch_storage::Store) -> Result<ConnectionRegistry> {
@@ -144,7 +152,10 @@ impl CoordinatorService {
         if let Some(previous) = self.preflight_connection(command)? {
             return Ok(previous);
         }
-        let mut registry = self.connections()?;
+        let mut registry = match self.connection_current_or_original(command)? {
+            CurrentOrOriginal::Current(current) => current,
+            CurrentOrOriginal::Original(original) => return Ok(original),
+        };
         // A concurrent different command may have committed between the two reads.
         if registry.revision != command.expected_revision {
             if let Some(previous) = self.connection_receipt(command)? {
@@ -273,6 +284,22 @@ impl CoordinatorService {
             return Err(persistence(error));
         }
         Ok(registry)
+    }
+
+    /// Another Store may commit this exact original between preflight and the
+    /// next current read. A cold/stale proof never permits another write: only
+    /// the already authenticated original can be returned from this branch.
+    fn connection_current_or_original(
+        &self,
+        command: &ConnectionCommand,
+    ) -> Result<CurrentOrOriginal> {
+        match self.connections() {
+            Ok(current) => Ok(CurrentOrOriginal::Current(current)),
+            Err(error) => self
+                .connection_receipt(command)?
+                .map(CurrentOrOriginal::Original)
+                .ok_or(error),
+        }
     }
 
     fn connection_receipt(
