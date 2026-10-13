@@ -1,0 +1,9 @@
+{
+  "base": "1a6cda84",
+  "patchSha256": "9ef8efae1c5a5aed33e4faf98e49a2951addaf7abeead0b60435fd1674f444b2",
+  "cause": "Second fixture registry write used forbidden generic commit after genuine provider activation. First preactivation original is unchanged.",
+  "scope": "Use actual fixed current provider transaction for successor; preserve activation/current assertions and add exact historical original check.",
+  "native": "Not rerun; root owns native128 and Cargo.",
+  "selector": "namespace_initialization::provider_connections::tests::owned_existing_registry_requires_complete_current_proof_and_keeps_history_original",
+  "review": "Learning source review clear; unchanged original/current proof and no production relaxation"
+}

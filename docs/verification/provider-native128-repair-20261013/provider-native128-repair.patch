@@ -1,0 +1,37 @@
+--- a/crates/storage/src/namespace_provider_connections_tests.rs
++++ b/crates/storage/src/namespace_provider_connections_tests.rs
+@@ -235,8 +235,33 @@
+     );
+     drop(source);
+     drop(gate);
+-    f.existing(2, "provider-original-two", &value(2));
+     let gate = f.store.dispatch_guard().unwrap();
++    // Once activated, even this metadata fixture must use the fixed current
++    // provider transaction; generic commits cannot bypass its write permit.
++    let second = NewEvent::new(
++        "application:connections",
++        "providerConnectionBound",
++        json!({"fixture":"second owned registry"}),
++    );
++    let committed = f
++        .store
++        .commit_provider_connections_with_dispatch(
++            &gate,
++            1,
++            "provider-original-two",
++            &value(2),
++            &second,
++        )
++        .unwrap();
++    assert!(!committed.duplicate);
++    assert_eq!(
++        f.store
++            .authenticated_command_projection(SELECTED, "provider-original-one")
++            .unwrap()
++            .unwrap()
++            .projection,
++        old
++    );
+     assert!(f
+         .store
+         .provider_connections_current_activated_with_dispatch(&gate)
