@@ -1,0 +1,11 @@
+{
+  "source": "cfbb0bdcb620c56dbf5819e82ed45a13e32fe126",
+  "patchSha256": "a7ab5715fb61e07bc456845ec93f429e52fe8cbfd133958ac0cdef4919387ab9",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/artifact_consumption_tests.rs",
+      "baseSha256": "548b6416ba0727f4c45d89bb1fed7ac74a9acc98c7fa9054c4256d3bc0915698",
+      "editedSha256": "275a74732bc1c6fc44861a559a8f6aef2bc201841cec639c831d3a6ea46a861d"
+    }
+  ]
+}

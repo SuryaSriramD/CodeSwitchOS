@@ -1,0 +1,40 @@
+diff --git a/crates/orchestrator/src/artifact_consumption_tests.rs b/crates/orchestrator/src/artifact_consumption_tests.rs
+--- a/crates/orchestrator/src/artifact_consumption_tests.rs
++++ b/crates/orchestrator/src/artifact_consumption_tests.rs
+@@ -1403,6 +1403,36 @@
+             )?
+             .unwrap();
+             assert_eq!(setup.stage, crate::native_worker::WorkerSetupStage::Intent);
++            if matches!(case, SetupInterruption::ObservationInvalidation) {
++                // The real independent Store mutation invalidated this Store's
++                // private current proof. Inspect only after the outbound refusal
++                // and original one-write/no-turn/Intent assertions above.
++                let store = &f.service.store;
++                assert!(matches!(
++                    store.read_native_namespace_current(
++                        codeswitch_storage::NativeNamespaceSelection::Admission,
++                    ),
++                    Err(codeswitch_storage::Error::RequestClaimArchiveUnavailable),
++                ));
++                let gate = store.dispatch_guard().unwrap();
++                let mut inspection = store
++                    .prepare_native_namespace_current_with_dispatch(
++                        &gate,
++                        codeswitch_storage::NativeNamespaceSelection::Admission,
++                    )
++                    .unwrap()
++                    .unwrap();
++                for _ in 0..4096 {
++                    if inspection.progress().complete {
++                        break;
++                    }
++                    store
++                        .advance_native_namespace_current_with_dispatch(&gate, &mut inspection)
++                        .unwrap();
++                }
++                assert!(inspection.progress().complete);
++                assert!(!inspection.progress().interrupted);
++            }
+             assert!(
+                 crate::runtime_policy::tests::fixture_admission(&f.service.store)
+                     .snapshot()?
