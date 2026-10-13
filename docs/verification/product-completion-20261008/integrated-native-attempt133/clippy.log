@@ -1,0 +1,67 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "clippy",
+    "--keep-going",
+    "--workspace",
+    "--all-targets",
+    "--offline",
+    "--locked",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.51s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Checking codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+    Checking codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Checking codeswitch-desktop v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/src-tauri)
+error[E0063]: missing field `_provider_lock` in initializer of `worker_artifact::tests::Fixture`
+    --> crates/orchestrator/src/worker_artifact/../integration_candidate_inventory_tests.rs:1180:5
+     |
+1180 |     Fixture {
+     |     ^^^^^^^ missing `_provider_lock`
+
+error[E0027]: pattern does not mention field `_provider_lock`
+   --> crates/orchestrator/src/worker_artifact/inventory_tests.rs:465:9
+    |
+465 |       let Fixture {
+    |  _________^
+466 | |         _temp,
+467 | |         service,
+468 | |         session,
+...   |
+473 | |         requests: _,
+474 | |     } = f;
+    | |_____^ missing field `_provider_lock`
+    |
+help: include the missing field in the pattern
+    |
+473 -         requests: _,
+474 -     } = f;
+473 +         requests: _, _provider_lock } = f;
+    |
+help: if you don't care about this missing field, you can explicitly ignore it
+    |
+473 -         requests: _,
+474 -     } = f;
+473 +         requests: _, _provider_lock: _ } = f;
+    |
+help: or always ignore missing fields here
+    |
+473 -         requests: _,
+474 -     } = f;
+473 +         requests: _, .. } = f;
+    |
+
+Some errors have detailed explanations: E0027, E0063.
+For more information about an error, try `rustc --explain E0027`.
+error: could not compile `codeswitch-orchestrator` (lib test) due to 2 previous errors

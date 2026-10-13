@@ -464,6 +464,7 @@ fn reopened_store_reads_exact_artifact_mapping_without_republication() {
     let (command, receipt) = saved.unwrap();
     let Fixture {
         _temp,
+        _provider_lock,
         service,
         session,
         blobs: _,
@@ -490,6 +491,8 @@ fn reopened_store_reads_exact_artifact_mapping_without_republication() {
             .unwrap(),
         before
     );
+    drop(service);
+    drop(_provider_lock);
     drop(_temp);
 }
 

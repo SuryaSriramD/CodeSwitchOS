@@ -1,0 +1,69 @@
+{
+  "scope": "Focused integrated repair regressions; not full workspace or installed acceptance",
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-13T14:44:37.003Z",
+      "finishedAt": "2026-10-13T14:45:20.258Z",
+      "durationMs": 43254,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--keep-going",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-13T14:45:20.276Z",
+      "finishedAt": "2026-10-13T14:47:37.752Z",
+      "durationMs": 137475,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "5d995b1f60dd4ecfb3455582ac080ccb6f60891e3f4c5a5b2dac20db96da5b70",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": [
+    "minimum-rust",
+    "storage-recovery",
+    "desktop-transport",
+    "desktop-recovery",
+    "orchestrator-admission",
+    "orchestrator-native-dispatch",
+    "orchestrator-evaluation",
+    "orchestrator-workers",
+    "orchestrator-originals",
+    "integration-admission",
+    "integration-managed-workspaces",
+    "integration-storage-volumes"
+  ]
+}

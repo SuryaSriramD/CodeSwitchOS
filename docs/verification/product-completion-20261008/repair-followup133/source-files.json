@@ -1,0 +1,12 @@
+[
+  {
+    "path": "crates/orchestrator/src/integration_candidate_inventory_tests.rs",
+    "before": "5dc870d43d3a4ee94f46e148a9a731600ba1d1e652687c27c7f6121cfa659f2f",
+    "after": "3b8b5a9354e1d95ff20527ac6e948d9d898f9d74a923d5d4c9a364678e999945"
+  },
+  {
+    "path": "crates/orchestrator/src/worker_artifact/inventory_tests.rs",
+    "before": "686e7936b7901166c19ba5791b220c1e22c6dddea4afce95dd382beed519f9e8",
+    "after": "32c7de2c7d9b208345c26dd0144ec09c28c3d7a19c8c4a205ef433fcfeebb0ec"
+  }
+]

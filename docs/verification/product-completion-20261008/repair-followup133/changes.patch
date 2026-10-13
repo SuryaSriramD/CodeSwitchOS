@@ -1,0 +1,47 @@
+--- a/crates/orchestrator/src/integration_candidate_inventory_tests.rs
++++ b/crates/orchestrator/src/integration_candidate_inventory_tests.rs
+@@ -1065,11 +1065,12 @@
+     fs::create_dir(&source).unwrap();
+     git2::Repository::init(&source).unwrap();
+     fs::write(source.join("app.txt"), "original captured bytes\n").unwrap();
+-    let database = temp.path().join("store.db");
+-    let service = Arc::new(CoordinatorService::new(
+-        Store::open(&database, &KEY).unwrap(),
+-    ));
+-    let session = Arc::new(service.begin_execution_lifecycle().unwrap());
++    let database = temp.path().join("projects.db");
++    let (mut service, session, provider_lock) =
++        crate::connections::current::tests::fixture_service(temp.path(), &KEY);
++    service.runtime_policy_trust = crate::runtime_policy::PRODUCTION_TRUST;
++    let service = Arc::new(service);
++    let session = Arc::new(session);
+     crate::admission::initialization::initialize_fixture(&service, &session);
+     let blobs = BlobStore::open(temp.path().join("blobs"), &KEY).unwrap();
+     let snapshot = service
+@@ -1180,6 +1181,7 @@
+     Fixture {
+         root: temp.path().join("volumes"),
+         _temp: temp,
++        _provider_lock: provider_lock,
+         service,
+         session,
+         blobs,
+--- a/crates/orchestrator/src/worker_artifact/inventory_tests.rs
++++ b/crates/orchestrator/src/worker_artifact/inventory_tests.rs
+@@ -464,6 +464,7 @@
+     let (command, receipt) = saved.unwrap();
+     let Fixture {
+         _temp,
++        _provider_lock,
+         service,
+         session,
+         blobs: _,
+@@ -490,6 +491,8 @@
+             .unwrap(),
+         before
+     );
++    drop(service);
++    drop(_provider_lock);
+     drop(_temp);
+ }
+ 

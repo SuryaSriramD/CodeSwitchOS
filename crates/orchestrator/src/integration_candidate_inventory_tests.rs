@@ -1065,11 +1065,12 @@ pub(super) fn catalog_reader_fixture() -> Fixture {
     fs::create_dir(&source).unwrap();
     git2::Repository::init(&source).unwrap();
     fs::write(source.join("app.txt"), "original captured bytes\n").unwrap();
-    let database = temp.path().join("store.db");
-    let service = Arc::new(CoordinatorService::new(
-        Store::open(&database, &KEY).unwrap(),
-    ));
-    let session = Arc::new(service.begin_execution_lifecycle().unwrap());
+    let database = temp.path().join("projects.db");
+    let (mut service, session, provider_lock) =
+        crate::connections::current::tests::fixture_service(temp.path(), &KEY);
+    service.runtime_policy_trust = crate::runtime_policy::PRODUCTION_TRUST;
+    let service = Arc::new(service);
+    let session = Arc::new(session);
     crate::admission::initialization::initialize_fixture(&service, &session);
     let blobs = BlobStore::open(temp.path().join("blobs"), &KEY).unwrap();
     let snapshot = service
@@ -1180,6 +1181,7 @@ pub(super) fn catalog_reader_fixture() -> Fixture {
     Fixture {
         root: temp.path().join("volumes"),
         _temp: temp,
+        _provider_lock: provider_lock,
         service,
         session,
         blobs,
