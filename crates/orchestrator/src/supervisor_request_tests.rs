@@ -94,23 +94,20 @@ fn qualified_fixture() -> (
             ProjectAdmissionPolicy,
         },
         plan_desktop::CreateProductionTeamRequest,
-        Actor, Command, Operation,
+        Actor,
     };
     let mut f = Fixture::new();
-    let app = f
-        .service
-        .execute(Command {
-            command_id: "actual-project".into(),
-            expected_revision: 0,
-            actor: Actor::User,
-            operation: Operation::CreateProject {
-                name: "Synthetic supervisor".into(),
-                root_path: f.launch.profile.cwd().display().to_string(),
-            },
-        })
-        .unwrap();
-    f.target.project_id = app.project.unwrap().id.parse().unwrap();
+    // The shared qualification fixture already creates this exact real project.
+    // Reusing it preserves its ownership; a second CreateProject is invalid.
+    let project = f.service.snapshot().unwrap().project.unwrap();
+    assert_eq!(project.id.parse::<Uuid>().unwrap(), f.target.project_id);
+    assert_eq!(
+        project.root_path,
+        f.launch.profile.cwd().display().to_string()
+    );
     let admission = AdmissionService::new(&f.service.store);
+    let policy_revision = admission.snapshot().unwrap().policies[&f.target.project_id].revision + 1;
+    f.target.policy_revision = policy_revision;
     admission
         .update_setting(
             &f.session,
@@ -119,7 +116,7 @@ fn qualified_fixture() -> (
             &Actor::User,
             AdmissionSetting::SetProjectPolicy(ProjectAdmissionPolicy {
                 project_id: f.target.project_id,
-                revision: 1,
+                revision: policy_revision,
                 allowed_profiles: [f.target.profile_id].into(),
                 allow_unattended: false,
                 max_active_attempts: 2,

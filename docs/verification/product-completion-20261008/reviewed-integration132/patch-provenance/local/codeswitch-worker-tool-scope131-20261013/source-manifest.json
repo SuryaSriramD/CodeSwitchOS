@@ -1,0 +1,12 @@
+{
+  "files": [
+    {
+      "path": "crates/orchestrator/src/worker_tool_scope_tests.rs",
+      "baseSha256": "0feed823a9aa6b6e06322063dac71b029923468e31b6b754d992b520a40c883e",
+      "editedSha256": "6cda98c797b8211dde670aeda811c04720af886523077aadeac48dc12b22fbfd"
+    }
+  ],
+  "patchSha256": "0353f87fec056ad9560d3bca006a541fcb077baeaef2524aa1e17c34e4ab4bb4",
+  "nativeTestsRun": false,
+  "peerReview": "connections_completion: source clear"
+}

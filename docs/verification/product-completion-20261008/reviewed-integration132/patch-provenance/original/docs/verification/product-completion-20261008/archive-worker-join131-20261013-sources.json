@@ -1,0 +1,16 @@
+{
+  "base": "36d4479d",
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_worker.rs",
+      "before": "343117968ecf8cdcc6f8b6ac92f3e67986ecc3c80dcdb3361f48c083cea03368",
+      "after": "f2ac4ee4eddd99c6335d94aa901dbb1ca126feb63fe5349500155fbdf959ace0"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs",
+      "before": "fbadd5f550ce46bb68c302b2d5b5a89638bdbf51542636b4da5f8b86d4b7d218",
+      "after": "32467c4fb57c754bf07598a32b8fabe8844ef3075fa87ee8089e3c7970fa6487"
+    }
+  ],
+  "patch_sha256": "ab326c0c360051c49f9553eaa4de3d276472765ff8c088bbe193ccf7800bba36"
+}

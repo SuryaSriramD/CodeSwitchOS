@@ -1,0 +1,41 @@
+--- a/crates/orchestrator/src/worker_artifact/tests.rs
++++ b/crates/orchestrator/src/worker_artifact/tests.rs
+@@ -31,6 +31,7 @@
+ const KEY: [u8; 32] = [19; 32];
+ struct Fixture {
+     _temp: tempfile::TempDir,
++    _provider_lock: codeswitch_storage::RetainedApplicationLock,
+     service: Arc<CoordinatorService>,
+     session: Arc<CoreSession>,
+     blobs: BlobStore,
+@@ -50,11 +51,17 @@
+         fs::create_dir(&source).unwrap();
+         git2::Repository::init(&source).unwrap();
+         fs::write(source.join("app.txt"), "original captured bytes\n").unwrap();
+-        let database = temp.path().join("store.db");
+-        let service = Arc::new(CoordinatorService::new(
+-            Store::open(&database, &KEY).unwrap(),
+-        ));
+-        let session = Arc::new(service.begin_execution_lifecycle().unwrap());
++        // Worker setup later reads provider metadata. Use the same actual
++        // creation/cohort/Core initializer as the worker-request fixture, and
++        // retain its original application lock for this fixture's lifetime.
++        let database = temp.path().join("projects.db");
++        let (mut service, session, provider_lock) =
++            crate::connections::current::tests::fixture_service(temp.path(), &KEY);
++        // Preserve this fixture's original production trust; metadata creation
++        // itself supplies no synthetic runtime or inference qualification.
++        service.runtime_policy_trust = crate::runtime_policy::PRODUCTION_TRUST;
++        let service = Arc::new(service);
++        let session = Arc::new(session);
+         crate::admission::initialization::initialize_fixture(&service, &session);
+         let blobs = BlobStore::open(temp.path().join("blobs"), &KEY).unwrap();
+         let snapshot = service
+@@ -173,6 +180,7 @@
+         Self {
+             root: temp.path().join("volumes"),
+             _temp: temp,
++            _provider_lock: provider_lock,
+             service,
+             session,
+             blobs,

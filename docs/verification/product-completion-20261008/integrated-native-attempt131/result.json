@@ -1,0 +1,105 @@
+{
+  "status": "failed",
+  "outcomes": [
+    {
+      "name": "format",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "startedAt": "2026-10-13T12:09:18.660Z",
+      "finishedAt": "2026-10-13T12:09:47.085Z",
+      "durationMs": 28424,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "cb7650e2071ced9117ce8de2e924ae9d36b6db17ae0ab41b2890d3e4bf41c662",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "clippy",
+        "--keep-going",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedAt": "2026-10-13T12:09:47.878Z",
+      "finishedAt": "2026-10-13T12:11:43.667Z",
+      "durationMs": 115786,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "711e6b92a99055c3811730c2d66c4394f99ea8c0f415a92d673a833f9378a336",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "minimum-rust",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "+1.88.0",
+        "check",
+        "--workspace",
+        "--all-targets",
+        "--offline",
+        "--locked"
+      ],
+      "startedAt": "2026-10-13T12:11:44.958Z",
+      "finishedAt": "2026-10-13T12:14:30.641Z",
+      "durationMs": 165682,
+      "exitCode": 0,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "passed",
+      "logSha256": "bdc4b1cafbe289ba4816ab789b51239e1be7404fe8f3e38a86ba404c7cc4d4f8",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    },
+    {
+      "name": "native-full",
+      "command": [
+        "node",
+        "scripts/native.mjs",
+        "cargo",
+        "test",
+        "--workspace",
+        "--no-fail-fast",
+        "--offline",
+        "--locked",
+        "--",
+        "--test-threads=1",
+        "--nocapture"
+      ],
+      "startedAt": "2026-10-13T12:14:30.678Z",
+      "finishedAt": "2026-10-13T14:25:22.626Z",
+      "durationMs": 7851910,
+      "exitCode": 101,
+      "signal": null,
+      "interrupted": false,
+      "sourceStable": true,
+      "status": "failed",
+      "logSha256": "13c4b6b80a9bcc366716285f0dd0e66df683e25a155b4bc2502d0b30e6c932f9",
+      "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+    }
+  ],
+  "notRun": []
+}

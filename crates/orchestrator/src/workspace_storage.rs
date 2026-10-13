@@ -1,7 +1,10 @@
 //! Dedicated volume-key enrollment and durable provisioning. Trusted Rust APIs only; no execution admission.
 
 use crate::{service::CoordinatorService, Actor, Error, Result};
-use codeswitch_storage::{NewEvent, Store};
+use codeswitch_storage::{
+    CommitInventory, InventoryAttribution, InventoryOwnership, InventoryResource,
+    InventoryResourceKind, NewEvent, Store,
+};
 use codeswitch_workspace::{
     VolumeLifecycleState, VolumeOperationOptions, VolumeReconciliation, VolumeStatus,
     WorkspaceVolume,
@@ -769,12 +772,34 @@ impl<'a, K: WorkspaceKeyVault, V: WorkspaceVolumeBackend> WorkspaceStorageServic
             serde_json::json!({"volumeId":state.snapshot.volume_id,"revision":state.snapshot.revision,
             "phase":state.snapshot.phase,"blockage":state.snapshot.blockage,"executionEligible":false}),
         );
-        if let Err(error) = self.store.commit(
+        // The enrolled volume is shared application custody. This exact native
+        // record identity does not prove physical reachability or cleanup rights.
+        let attribution = InventoryAttribution {
+            ownership: InventoryOwnership {
+                application: true,
+                projects: vec![],
+            },
+            resources: vec![InventoryResource {
+                kind: InventoryResourceKind::ManagedResource,
+                identity: projection_key(state.snapshot.volume_id),
+                bytes: None,
+            }],
+        };
+        let inventory = CommitInventory {
+            primary: attribution.clone(),
+            command: attribution.clone(),
+            companions: Default::default(),
+            events: vec![attribution],
+        };
+        if let Err(error) = self.store.commit_with_inventory(
             &projection_key(state.snapshot.volume_id),
             expected,
             command_id,
             &value,
             &[event],
+            &[],
+            &[],
+            &inventory,
         ) {
             state.snapshot.revision = expected;
             return Err(match error {

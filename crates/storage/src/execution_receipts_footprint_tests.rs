@@ -217,28 +217,55 @@ fn source_only_survivor_cannot_be_reused_after_original_and_q_loss() {
 #[test]
 fn footprint_failure_rolls_back_primary_companions_and_q_together() {
     let (_dir, store) = fixture();
+    let before = continuity_row_counts(&store);
     let updates = companions();
     let mut c = store.lock().unwrap();
     let tx = c.transaction().unwrap();
     let value = json!({});
     let p = PreparedCommit::new("notes", 0, "fault", &value, &[], &updates, &[], None, 0).unwrap();
+    install_private_projection_fault(&tx, &footprint::key("fault"));
     let mut stages = 0;
-    assert!(p
-        .apply(&tx, &KEY, &mut |boundary| {
-            if boundary == observation::CommitBoundary::ProjectionStaged {
-                stages += 1;
-                if stages == 4 {
-                    return Err(Error::InvalidInput);
-                }
-            }
-            Ok(())
-        })
-        .is_err());
+    assert_private_projection_fault(p.apply(&tx, &KEY, &mut |boundary| {
+        if boundary == observation::CommitBoundary::ProjectionStaged {
+            stages += 1;
+        }
+        Ok(())
+    }));
+    assert_eq!(stages, 1 + updates.len());
+    assert!(original(&tx, "fault").unwrap().is_some());
+    for update in &updates {
+        let staged: bool = tx
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM projections WHERE projection_key=?1)",
+                [&update.key],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert!(staged);
+    }
+    assert!(original(&tx, &footprint::command("fault"))
+        .unwrap()
+        .is_none());
+    assert!(original(&tx, &receipt_command("fault")).unwrap().is_none());
     drop(tx);
     drop(c);
     assert_eq!(count(&store, "commands"), 1);
     assert_eq!(count(&store, "projections"), 1);
+    assert_eq!(continuity_row_counts(&store), before);
     assert!(observe(&store).transitions().is_empty());
+    assert_no_private_projection_fault(&store.lock().unwrap());
+    assert!(
+        !store
+            .commit_with_updates("notes", 0, "fault", &value, &[], &updates, &[])
+            .unwrap()
+            .duplicate
+    );
+    let saved = observe(&store);
+    assert_eq!(saved.transitions().len(), 1);
+    assert_eq!(
+        saved.transitions()[0].original().projection_writes().len(),
+        1 + updates.len()
+    );
 }
 #[test]
 fn bounded_wide_unchanged_footprint_is_quoted_and_overwide_refuses_without_writes() {

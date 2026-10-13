@@ -1,0 +1,19 @@
+thread 'native_activity::learning_reviewer::tests::disabled_or_absent_genuine_qualification_keeps_zero_reservations_and_one_original' (7034227) panicked at apps/desktop/src-tauri/src/native_activity_learning_reviewer_tests.rs:67:10:
+called `Result::unwrap()` on an `Err` value: SqliteFailure(Error { code: NotADatabase, extended_code: 26 }, Some("file is not a database"))
+FAILED
+
+thread 'native_activity::learning_reviewer::tests::exact_resource_replacement_and_foreground_admission_refuse_original_start_without_a_worker' (7034228) panicked at apps/desktop/src-tauri/src/native_activity_learning_reviewer_tests.rs:67:10:
+called `Result::unwrap()` on an `Err` value: SqliteFailure(Error { code: NotADatabase, extended_code: 26 }, Some("file is not a database"))
+FAILED
+
+thread 'native_activity::learning_reviewer::tests::original_tls_teardown_never_blocks_status_or_stop_and_does_not_retire_unknown_resources' (7034229) panicked at apps/desktop/src-tauri/src/native_activity_learning_reviewer_tests.rs:67:10:
+called `Result::unwrap()` on an `Err` value: SqliteFailure(Error { code: NotADatabase, extended_code: 26 }, Some("file is not a database"))
+FAILED
+
+thread 'native_activity::learning_reviewer::tests::partial_original_maps_and_replaced_negative_control_cannot_admit_replacement' (7034230) panicked at apps/desktop/src-tauri/src/native_activity_learning_reviewer_tests.rs:67:10:
+called `Result::unwrap()` on an `Err` value: SqliteFailure(Error { code: NotADatabase, extended_code: 26 }, Some("file is not a database"))
+FAILED
+
+thread 'native_activity::learning_reviewer::tests::stop_replies_while_actual_original_is_waiting_for_store_and_prevents_reservation' (7034232) panicked at apps/desktop/src-tauri/src/native_activity_learning_reviewer_tests.rs:67:10:
+called `Result::unwrap()` on an `Err` value: SqliteFailure(Error { code: NotADatabase, extended_code: 26 }, Some("file is not a database"))
+FAILED

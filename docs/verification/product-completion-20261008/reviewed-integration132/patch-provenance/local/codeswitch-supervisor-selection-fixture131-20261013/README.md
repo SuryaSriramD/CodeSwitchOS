@@ -1,0 +1,3 @@
+Supervisor selection fixture setup currentness
+
+Native131 fails the supervisor_review_selection constructor at Fixture::revision before any individual test oracle. The fixture registers/selects a project and commits a production team through another Store, invalidating its original Store current-proof cache. Recollect actual bounded Admission/ProviderConnections proof after successful selection and after the later draft/approval setup, only in this constructor. Shared revision/read functions, assertions, deadlines and deliberate corruption stages remain unchanged. Formatting passed; peer review and native execution pending.

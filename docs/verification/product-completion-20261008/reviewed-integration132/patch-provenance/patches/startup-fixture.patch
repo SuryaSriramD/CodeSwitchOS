@@ -1,0 +1,122 @@
+--- a/apps/desktop/src-tauri/src/native_activity_startup_worker_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_startup_worker_tests.rs
+@@ -9,7 +9,9 @@
+ };
+
+ fn until_joined(collection: &Collection) -> StartupObservation {
+-    let deadline = Instant::now() + Duration::from_secs(3);
++    until_joined_before(collection, Instant::now() + Duration::from_secs(3))
++}
++fn until_joined_before(collection: &Collection, deadline: Instant) -> StartupObservation {
+     loop {
+         // Publication/return may briefly hold the task mutex. An unavailable
+         // observation is never success; retain the original finite deadline.
+@@ -30,17 +32,28 @@
+         std::thread::yield_now();
+     }
+ }
+-fn start_published(f: &Fixture, activity: &Arc<NativeActivity>) -> Arc<Startup<()>> {
++fn start_published(
++    f: &Fixture,
++    activity: &Arc<NativeActivity>,
++    deadline: Instant,
++) -> Arc<Startup<()>> {
+     let startup = Arc::new(Startup::new());
+     let service = Arc::clone(&f.service);
+     let session = Arc::clone(&f.session);
+     let blobs = Arc::clone(&f.blobs);
+     let lease = f.lease.try_clone().unwrap();
++    let (published, observed) = mpsc::sync_channel(1);
+     startup
+         .start_tracked(activity, move |control| {
+             control.retain_published(&service, &session, &blobs, &lease)?;
++            let _ = published.send(());
+             Ok(())
+         })
++        .unwrap();
++    // Closing admission before this exact publication would intentionally
++    // reject it. Wait for the actual original write, within the join budget.
++    observed
++        .recv_timeout(deadline.saturating_duration_since(Instant::now()))
+         .unwrap();
+     startup
+ }
+@@ -250,9 +263,10 @@
+     let f = Fixture::new();
+     let owner = NativeActivity::new();
+     let weak = Arc::downgrade(&owner);
+-    let startup = start_published(&f, &owner);
+-    let collection = owner.collect().unwrap();
+-    let joined = until_joined(&collection);
++    let deadline = Instant::now() + Duration::from_secs(3);
++    let startup = start_published(&f, &owner, deadline);
++    let collection = owner.collect().unwrap();
++    let joined = until_joined_before(&collection, deadline);
+     drop(startup);
+     assert!(joined.all_joined_and_published());
+     collection.revalidate_startup_workers(&joined).unwrap();
+@@ -265,9 +279,10 @@
+ fn task_poison_and_foreign_collection_refuse_instead_of_reporting_absence() {
+     let f = Fixture::new();
+     let owner = NativeActivity::new();
+-    let _startup = start_published(&f, &owner);
+-    let collection = owner.collect().unwrap();
+-    let joined = until_joined(&collection);
++    let deadline = Instant::now() + Duration::from_secs(3);
++    let _startup = start_published(&f, &owner, deadline);
++    let collection = owner.collect().unwrap();
++    let joined = until_joined_before(&collection, deadline);
+     let foreign = NativeActivity::new();
+     let foreign_collection = foreign.collect().unwrap();
+     assert!(foreign_collection
+@@ -291,14 +306,20 @@
+     let session = Arc::clone(&f.session);
+     let blobs = Arc::clone(&f.blobs);
+     let lease = f.lease.try_clone().unwrap();
++    let deadline = Instant::now() + Duration::from_secs(3);
++    let (published, observed) = mpsc::sync_channel(1);
+     startup
+         .start_tracked(&owner, move |control| {
+             control.retain_published(&service, &session, &blobs, &lease)?;
++            let _ = published.send(());
+             Err("original recovery handoff failed".into())
+         })
+         .unwrap();
+-    let collection = owner.collect().unwrap();
+-    let joined = until_joined(&collection);
++    observed
++        .recv_timeout(deadline.saturating_duration_since(Instant::now()))
++        .unwrap();
++    let collection = owner.collect().unwrap();
++    let joined = until_joined_before(&collection, deadline);
+     assert!(!joined.all_joined_and_published());
+     let original = joined.workers().next().unwrap().original;
+     assert!(Arc::ptr_eq(
+@@ -311,8 +332,8 @@
+ fn missing_original_handle_is_unknown_even_after_successful_native_publication() {
+     let f = Fixture::new();
+     let owner = NativeActivity::new();
+-    let startup = start_published(&f, &owner);
+     let deadline = Instant::now() + Duration::from_secs(3);
++    let startup = start_published(&f, &owner, deadline);
+     let task = loop {
+         let task = owner
+             .lock()
+@@ -367,7 +388,8 @@
+ fn actual_join_result_survives_task_lock_contention_before_ledger_publication() {
+     let f = Fixture::new();
+     let owner = NativeActivity::new();
+-    let _startup = start_published(&f, &owner);
++    let deadline = Instant::now() + Duration::from_secs(3);
++    let _startup = start_published(&f, &owner, deadline);
+     let collection = Arc::new(owner.collect().unwrap());
+     let task = owner
+         .lock()
+@@ -377,7 +399,6 @@
+         .next()
+         .unwrap()
+         .clone();
+-    let deadline = Instant::now() + Duration::from_secs(3);
+     while !task
+         .state
+         .lock()

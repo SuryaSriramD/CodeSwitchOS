@@ -17,7 +17,10 @@ use codeswitch_providers::session::{
     ApprovalChoice, ApprovalKind, CodexSession, OutboundFrame, OutboundOperation, SessionAccess,
     SessionApproval, SessionProfile, ValidatedApprovalRequest,
 };
-use codeswitch_storage::{redact_value, DispatchGuard, NewEvent, Store};
+use codeswitch_storage::{
+    redact_value, CommitInventory, DispatchGuard, InventoryAttribution, InventoryOwnership,
+    NewEvent, Store,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -454,8 +457,20 @@ pub fn record_qualified_policy(
         .checked_add(1)
         .ok_or_else(|| invalid("Policy registry revision exhausted"))?;
     next.last_command_digest = command_digest;
+    // A policy original contains the entire multi-project registry. Protect it
+    // as application data; only this qualification event belongs to one project.
+    let mut inventory = CommitInventory::project(&ceiling.project_id.to_string(), 1);
+    let application = InventoryAttribution {
+        ownership: InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        resources: vec![],
+    };
+    inventory.primary = application.clone();
+    inventory.command = application;
     store
-        .commit_guarded_with_dispatch(
+        .commit_with_inventory_with_dispatch(
             &gate,
             POLICIES,
             expected_revision,
@@ -466,7 +481,9 @@ pub fn record_qualified_policy(
                 "toolPolicyQualified",
                 json!({"profileId":ceiling.profile_id,"revision":ceiling.revision}),
             )],
+            &[],
             &guards,
+            &inventory,
         )
         .map_err(persist)?;
     Ok(ceiling)
@@ -1388,7 +1405,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
             .ok_or_else(|| denied("Original User decision proof is missing"))?;
         let proof = self
             .store()
-            .load_command_evidence(&self.key(), command)
+            .read_native_tool_request_original(self.dispatch_id, command)
             .map_err(persist)?
             .ok_or_else(|| denied("Original User decision proof is missing"))?;
         let original: ToolApprovalSnapshot =
@@ -1494,7 +1511,7 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
         next.last_command_digest = digest;
         let result = self
             .store()
-            .commit_guarded_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 gate,
                 &self.key(),
                 expected,
@@ -1506,6 +1523,8 @@ impl<'a, 'store, 'workspace> ToolApprovalService<'a, 'store, 'workspace> {
                     json!({"dispatchId":self.dispatch_id,"revision":next.revision}),
                 )],
                 &[],
+                &[],
+                &CommitInventory::project(&next.attempt.project_id.to_string(), 1),
             )
             .map_err(persist)?;
         if result.duplicate {
@@ -1528,14 +1547,6 @@ pub fn recover_fenced_requests(
     let gate = store.dispatch_guard().map_err(persist)?;
     current_core(store, session)?;
     let key = format!("native.tool.requests.v1:{dispatch_id}");
-    let Some(mut next) = load_requests(store, dispatch_id)? else {
-        return Ok(None);
-    };
-    if next.attempt.core_instance == session.instance()
-        && next.attempt.core_generation == session.generation()
-    {
-        return Err(denied("Current core requests require live reconciliation"));
-    }
     let command_digest = digest(&json!([
         "recover",
         session.instance(),
@@ -1547,6 +1558,16 @@ pub fn recover_fenced_requests(
             return Err(invalid("Conflicting recovery command"));
         }
         return Ok(Some(old));
+    }
+    // A historical exact retry is returned above; a fresh repair derives its
+    // project only from the authenticated original behind the observed row.
+    let Some(mut next) = load_requests(store, dispatch_id)? else {
+        return Ok(None);
+    };
+    if next.attempt.core_instance == session.instance()
+        && next.attempt.core_generation == session.generation()
+    {
+        return Err(denied("Current core requests require live reconciliation"));
     }
     let expected = next.revision;
     for request in next.requests.values_mut() {
@@ -1561,7 +1582,7 @@ pub fn recover_fenced_requests(
         .ok_or_else(|| invalid("Revision exhausted"))?;
     next.last_command_digest = command_digest;
     store
-        .commit_guarded_with_dispatch(
+        .commit_with_inventory_with_dispatch(
             &gate,
             &key,
             expected,
@@ -1573,6 +1594,8 @@ pub fn recover_fenced_requests(
                 json!({"dispatchId":dispatch_id}),
             )],
             &[],
+            &[],
+            &CommitInventory::project(&next.attempt.project_id.to_string(), 1),
         )
         .map_err(persist)?;
     Ok(Some(next))
@@ -1909,7 +1932,7 @@ fn current_core(store: &Store, session: &CoreSession) -> Result<()> {
 }
 fn load_requests(store: &Store, dispatch_id: Uuid) -> Result<Option<ToolApprovalSnapshot>> {
     let key = format!("native.tool.requests.v1:{dispatch_id}");
-    let Some(projection) = store.load_projection(&key).map_err(persist)? else {
+    let Some(projection) = authenticated_row(store, &key)? else {
         return Ok(None);
     };
     let snapshot: ToolApprovalSnapshot =
@@ -1929,9 +1952,7 @@ fn load_requests(store: &Store, dispatch_id: Uuid) -> Result<Option<ToolApproval
     Ok(Some(snapshot))
 }
 fn load<T: serde::de::DeserializeOwned>(store: &Store, key: &str) -> Result<Option<T>> {
-    store
-        .load_projection(key)
-        .map_err(persist)?
+    authenticated_row(store, key)?
         .map(|p| {
             if p.value["revision"].as_u64() != Some(p.revision) {
                 return Err(persist("Tool policy projection revision mismatch"));
@@ -1945,11 +1966,50 @@ fn receipt<T: serde::de::DeserializeOwned>(
     key: &str,
     command: &str,
 ) -> Result<Option<T>> {
-    store
-        .load_command_projection(key, command)
-        .map_err(persist)?
-        .map(|v| serde_json::from_value(v).map_err(persist))
+    original_evidence(store, key, command)?
+        .map(|v| serde_json::from_value(v.projection).map_err(persist))
         .transpose()
+}
+fn original_evidence(
+    store: &Store,
+    key: &str,
+    command: &str,
+) -> Result<Option<codeswitch_storage::CommandEvidence>> {
+    if key == POLICIES {
+        return store
+            .read_native_tool_policy_original(command)
+            .map_err(persist);
+    }
+    let dispatch = key
+        .strip_prefix("native.tool.requests.v1:")
+        .and_then(|id| {
+            Uuid::parse_str(id)
+                .ok()
+                .filter(|parsed| !parsed.is_nil() && parsed.to_string() == id)
+        })
+        .ok_or_else(|| invalid("Invalid tool approval record family"))?;
+    store
+        .read_native_tool_request_original(dispatch, command)
+        .map_err(persist)
+}
+/// Authenticate the original bytes behind the observed public row. This does
+/// not certify protected latestness or reconstruct a live callback/qualification.
+fn authenticated_row(store: &Store, key: &str) -> Result<Option<codeswitch_storage::Projection>> {
+    let projection = store.load_projection(key).map_err(persist)?;
+    let latest = store.latest_command_id(key).map_err(persist)?;
+    let Some(projection) = projection else {
+        if latest.is_some() {
+            return Err(persist("Tool original exists without its projection"));
+        }
+        return Ok(None);
+    };
+    let command = latest.ok_or_else(|| persist("Tool projection has no original provenance"))?;
+    let original = original_evidence(store, key, &command)?
+        .ok_or_else(|| persist("Tool original provenance is unavailable"))?;
+    if original.result.revision != projection.revision || original.projection != projection.value {
+        return Err(persist("Tool projection differs from its exact original"));
+    }
+    Ok(Some(projection))
 }
 fn revision(expected: u64, actual: u64) -> Result<()> {
     if expected != actual {

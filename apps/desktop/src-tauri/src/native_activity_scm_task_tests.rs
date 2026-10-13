@@ -425,19 +425,43 @@ impl Drop for Teardown {
     }
 }
 thread_local! {static TEARDOWN:std::cell::RefCell<Option<Teardown>>=const{std::cell::RefCell::new(None)};}
+thread_local! { static JOIN_BOUNDARY: std::cell::RefCell<Option<Box<dyn FnOnce()>>> = const { std::cell::RefCell::new(None) }; }
+pub(super) fn after_native_join() {
+    JOIN_BOUNDARY.with(|slot| {
+        if let Some(boundary) = slot.borrow_mut().take() {
+            boundary();
+        }
+    });
+}
+struct ReleaseOnDrop(Option<mpsc::SyncSender<()>>);
+impl ReleaseOnDrop {
+    fn release(&mut self) {
+        if let Some(release) = self.0.take() {
+            let _ = release.try_send(());
+        }
+    }
+}
+impl Drop for ReleaseOnDrop {
+    fn drop(&mut self) {
+        self.release();
+    }
+}
 #[test]
 fn original_os_join_releases_task_and_activity_locks_during_actual_tls_teardown() {
     let f = Fixture::new();
     let task = f.task();
     let (entered, wait_entered) = mpsc::sync_channel(1);
     let (release, wait) = mpsc::sync_channel(1);
+    let mut release = ReleaseOnDrop(Some(release));
+    let (released, cleanup) = mpsc::sync_channel(1);
     let reply = task
         .spawn_with(move |run| {
             Ok(std::thread::spawn(move || {
                 TEARDOWN.with(|slot| {
                     *slot.borrow_mut() = Some(Teardown(Some(Box::new(move || {
                         let _ = entered.send(());
-                        let _ = wait.recv_timeout(Duration::from_secs(3));
+                        let result = wait.recv_timeout(Duration::from_secs(3)).is_ok();
+                        let _ = released.send(result);
                     }))))
                 });
                 run();
@@ -465,7 +489,17 @@ fn original_os_join_releases_task_and_activity_locks_during_actual_tls_teardown(
     };
     let collection = Arc::new(f.activity.collect().unwrap());
     let observe = Arc::clone(&collection);
-    let joining = std::thread::spawn(move || observe.observe_scm_tasks());
+    let joining = std::thread::spawn(move || loop {
+        if let Ok(view) = observe.observe_scm_tasks() {
+            if view.members.iter().all(|m| m.view.joined.is_some()) {
+                break Ok(view);
+            }
+        }
+        if Instant::now() >= deadline {
+            break Err(UNAVAILABLE.to_string());
+        }
+        std::thread::yield_now();
+    });
     let unlocked = loop {
         if task.state.try_lock().is_ok_and(|s| s.joining) {
             break true;
@@ -477,8 +511,12 @@ fn original_os_join_releases_task_and_activity_locks_during_actual_tls_teardown(
     };
     let state_free = task.state.try_lock().is_ok();
     let ledger_free = f.activity.inner.try_lock().is_ok();
-    let _ = release.send(());
+    release.release();
     let observed = joining.join().unwrap().unwrap();
+    assert!(
+        cleanup.try_recv().unwrap(),
+        "original TLS cleanup was not released"
+    );
     drop(reply);
     assert!(finished && unlocked && state_free && ledger_free);
     assert_eq!(observed.members[0].view.joined, Some(true));
@@ -564,4 +602,66 @@ fn failed_completion_bookkeeping_never_discards_original_registry_or_resources()
         }
         drop(removed);
     }
+}
+
+#[test]
+fn actual_join_result_survives_task_lock_contention_without_a_second_join() {
+    let f = Fixture::new();
+    let task = f.task();
+    let reply = task.spawn().unwrap();
+    let activity = Arc::clone(&f.activity);
+    let collection = Arc::new(activity.collect().unwrap());
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while !task
+        .state
+        .lock()
+        .unwrap()
+        .handle
+        .as_ref()
+        .unwrap()
+        .is_finished()
+    {
+        assert!(Instant::now() < deadline);
+        std::thread::yield_now();
+    }
+    let (joined, ready) = mpsc::sync_channel(1);
+    let (release, wait) = mpsc::sync_channel(1);
+    let mut release = ReleaseOnDrop(Some(release));
+    let (done, outcome) = mpsc::sync_channel(1);
+    let observed = Arc::clone(&collection);
+    let observer = std::thread::spawn(move || {
+        JOIN_BOUNDARY.with(|slot| {
+            *slot.borrow_mut() = Some(Box::new(move || {
+                let _ = joined.send(());
+                let _ = wait.recv_timeout(deadline.saturating_duration_since(Instant::now()));
+            }));
+        });
+        let result = observed.observe_scm_tasks();
+        let _ = done.send(result);
+    });
+    ready
+        .recv_timeout(deadline.saturating_duration_since(Instant::now()))
+        .unwrap();
+    let held = task.state.lock().unwrap();
+    assert!(held.handle.is_none());
+    assert!(held.joining);
+    assert!(held.joined.is_none());
+    release.release();
+    assert!(outcome
+        .recv_timeout(deadline.saturating_duration_since(Instant::now()))
+        .unwrap()
+        .is_err());
+    observer.join().unwrap();
+    assert_eq!(task.native_join.load(Ordering::Acquire), 1);
+    drop(held);
+    let recovered = collection.observe_scm_tasks().unwrap();
+    assert_eq!(recovered.members[0].view.joined, Some(true));
+    collection.revalidate_scm_tasks(&recovered).unwrap();
+    assert_eq!(activity.lock().unwrap().scm_tasks.len(), 1);
+    let state = task.state.lock().unwrap();
+    assert!(state.handle.is_none());
+    assert!(!state.joining);
+    assert_eq!(state.joined, Some(true));
+    drop(state);
+    drop(reply);
 }

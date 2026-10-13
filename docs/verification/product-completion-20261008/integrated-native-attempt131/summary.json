@@ -1,0 +1,1153 @@
+{
+  "scope": "Full workspace attempt131; terminal summaries and aborted desktop observations are separate",
+  "targets": [
+    {
+      "target": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-1dae2e316e83a75f)",
+      "summary": null,
+      "observedTestLines": {
+        "ok": 1109,
+        "FAILED": 40,
+        "ignored": 10,
+        "aborted/unsettled": 1
+      },
+      "failures": [
+        "direct_chat::continuation::tests::draft_denial_profile_cannot_launch_with_only_catalogue_filtering",
+        "direct_chat::provider::claude::tests::changed_echo_does_not_confirm_delivery_or_release_as_success",
+        "direct_chat::provider::claude::tests::command_lifecycle_is_retained_without_replacing_input_or_result_evidence",
+        "direct_chat::provider::claude::tests::declined_command_does_not_execute_and_canceled_request_is_never_replied_to",
+        "direct_chat::provider::claude::tests::duplex_approvals_questions_edits_and_resume_have_exact_receipts",
+        "direct_chat::provider::claude::tests::invalid_command_lifecycle_never_acknowledges_or_qualifies_the_turn",
+        "direct_chat::provider::claude::tests::invalid_replay_stays_uncertain_and_preserves_the_first_protocol_error",
+        "direct_chat::provider::claude::tests::normalized_input_replay_is_retained_before_one_delivery_acknowledgment",
+        "direct_chat::provider::claude::tests::quota_frames_cannot_override_missing_terminal_acknowledgment_or_protocol_failure",
+        "direct_chat::provider::claude::tests::sdk_mcp_initializes_and_binds_project_calls_to_native_request_identity",
+        "direct_chat::provider::claude::tests::selected_settings_reach_claude_launch_and_resume_without_fabricated_observation",
+        "direct_chat::provider::claude::tests::stop_interrupts_pending_permission_without_sending_approval",
+        "direct_chat::provider::claude::tests::stop_write_tests::claude_raw_mcp_retention_failure_prevents_project_dispatch",
+        "direct_chat::provider::claude::tests::stop_write_tests::claude_stop_after_reply_retrieval_sends_only_original_interrupt",
+        "direct_chat::provider::claude::tests::stop_write_tests::claude_stop_during_raw_mcp_observation_does_not_dispatch_project_tool",
+        "direct_chat::provider::claude::tests::structured_failure_streams_keep_quota_distinct_from_other_causes",
+        "direct_chat::provider::claude::tests::successful_terminal_and_independent_stop_override_earlier_quota_signals",
+        "direct_chat::tests::codex_drain_tests::codex_final_drain_completes_a_frame_split_across_transport_close",
+        "direct_chat::tests::codex_drain_tests::codex_final_drain_never_dispatches_a_closing_tool_request",
+        "direct_chat::tests::codex_drain_tests::codex_final_drain_retains_more_than_one_poll_quota_before_normalization",
+        "direct_chat::tests::codex_drain_tests::codex_final_drain_retention_failure_cannot_publish_normalized_evidence",
+        "direct_chat::tests::codex_drain_tests::codex_stop_window_never_dispatches_a_queued_helper_request",
+        "direct_chat::tests::codex_drain_tests::expected_sigterm_preserves_independently_confirmed_turn_and_command_completion",
+        "direct_chat::tests::codex_drain_tests::forced_shutdown_retains_completed_facts_without_settling_the_original_turn",
+        "direct_chat::tests::codex_drain_tests::nonzero_shutdown_retains_completed_facts_without_settling_the_original_turn",
+        "direct_chat::tests::connection_tests::saved_disconnect_blocks_both_native_evaluation_arms_before_claiming_their_grants",
+        "direct_chat::tests::evaluation_admission_tests::paired_native_grants_deliver_frozen_context_capture_model_and_never_replay",
+        "direct_chat::tests::stop_write_tests::codex_stop_after_context_retrieval_sends_no_steering_frame",
+        "direct_chat::tests::stop_write_tests::codex_stop_after_reply_retrieval_sends_no_positive_answer",
+        "native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits",
+        "native_activity::learning_reviewer::tests::disabled_or_absent_genuine_qualification_keeps_zero_reservations_and_one_original",
+        "native_activity::learning_reviewer::tests::exact_resource_replacement_and_foreground_admission_refuse_original_start_without_a_worker",
+        "native_activity::learning_reviewer::tests::original_tls_teardown_never_blocks_status_or_stop_and_does_not_retire_unknown_resources",
+        "native_activity::learning_reviewer::tests::partial_original_maps_and_replaced_negative_control_cannot_admit_replacement",
+        "native_activity::learning_reviewer::tests::stop_replies_while_actual_original_is_waiting_for_store_and_prevents_reservation",
+        "native_activity::scm_task::tests::original_os_join_releases_task_and_activity_locks_during_actual_tls_teardown",
+        "native_activity::startup_worker::tests::actual_join_result_survives_task_lock_contention_before_ledger_publication",
+        "native_activity::startup_worker::tests::failure_after_publication_retains_sources_without_joined_publication_success",
+        "native_activity::startup_worker::tests::published_owner_survives_lost_runtime_reply_without_activity_cycle",
+        "native_activity::workspace_task::tests::thread_teardown_join_releases_task_and_ledger_mutexes"
+      ],
+      "aborted": true,
+      "unfinished": [
+        "native_activity::workspace_task::tests::wrong_resources_request_core_or_ledger_executor_cannot_be_attached"
+      ]
+    },
+    {
+      "target": "Running unittests src/main.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-08eb81979dbd4514)",
+      "summary": {
+        "status": "ok",
+        "passed": "0",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.00"
+      },
+      "observedTestLines": {
+        "ok": 0,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-215471f29cbe98bd)",
+      "summary": {
+        "status": "FAILED",
+        "passed": "2304",
+        "failed": "93",
+        "ignored": "3",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "5085.49"
+      },
+      "observedTestLines": {
+        "ok": 2289,
+        "FAILED": 0,
+        "ignored": 3
+      },
+      "failures": [
+        "admission::supervisor_read_tools::tests::stop_core_restart_replacement_and_policy_or_profile_changes_fence_reads",
+        "execution::continuity::inference::tests::native_admission_claim_remains_a_blocker_after_recorded_runner_close_until_reconciled",
+        "external_connections::publication_workflow::http::tests::bounded_complete_original_http_body_and_peer_are_required",
+        "external_connections::publication_workflow::http::tests::lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected",
+        "learning_evaluation::tests::context_delivery::versioned_memory_restrictions_change_actual_context_and_stop_prepared_outbound",
+        "learning_evaluation::tests::lifecycle::evaluation_output_generation_binding_still_refuses_changed_active_generation",
+        "learning_evaluation::tests::lifecycle::every_evaluation_ledger_write_obeys_deleting_and_deleted_fences",
+        "learning_evaluation::tests::output_publication::fresh_output_and_ledger_records_are_attributed_and_shared_resources_stay_conservative",
+        "managed_workspace::detach::tests::consuming_detach_journals_before_io_preserves_dirty_files_and_returns_read_only_history",
+        "native_dispatch::input::tests::changed_answer_after_claim_cannot_replace_exact_original_user_intent",
+        "native_dispatch::input::tests::copied_claim_without_original_user_intent_is_rejected_by_authenticated_reader",
+        "native_dispatch::input::tests::exact_answer_history_survives_reopen_without_registry_or_live_owner",
+        "native_dispatch::input::tests::native_identity_wire_uses_exact_tagged_decimal_and_camel_case_binding",
+        "native_dispatch::input::tests::native_resolution_remains_distinct_from_an_exact_written_fact",
+        "native_dispatch::input::tests::original_native_identity_cannot_be_relabelled_in_a_valid_input_record",
+        "native_dispatch::input::tests::original_request_and_answer_are_owned_by_original_project_and_recover_exact_ack",
+        "native_dispatch::inventory_tests::admission_projection_or_event_tamper_is_rejected_from_encrypted_source",
+        "native_dispatch::inventory_tests::before_call_failure_leaves_all_native_rows_absent_and_exact_retry_succeeds",
+        "native_dispatch::inventory_tests::changed_duplicate_payload_and_superseded_ack_keep_original_receipts",
+        "native_dispatch::inventory_tests::changed_origin_identity_is_rejected_without_native_rows",
+        "native_dispatch::inventory_tests::initial_and_successive_observations_attribute_actual_original_admission",
+        "native_dispatch::inventory_tests::later_observation_keeps_original_project_after_navigation_and_plan_stop",
+        "native_dispatch::inventory_tests::legacy_exact_ack_omits_inventory_and_fresh_successor_maps_only_new_rows",
+        "native_dispatch::inventory_tests::lost_ack_and_reopen_preserve_exact_receipt_and_inventory_without_replay",
+        "native_dispatch::inventory_tests::malformed_inventory_is_rejected_without_projection_event_or_command",
+        "native_dispatch::inventory_tests::missing_original_admission_blocks_fresh_commit_but_not_exact_saved_ack",
+        "native_dispatch::inventory_tests::mutable_later_admission_does_not_replace_original_provenance",
+        "native_dispatch::inventory_tests::native_head_replacement_and_wrong_predecessor_digest_prevent_fresh_write",
+        "native_dispatch::inventory_tests::new_core_still_rejects_old_observer_even_for_saved_ack",
+        "native_dispatch::inventory_tests::prior_native_event_or_digest_mismatch_is_rejected_without_extending_history",
+        "native_dispatch::inventory_tests::restored_old_native_payload_cannot_hide_later_immutable_receipts",
+        "native_dispatch::inventory_tests::stale_execution_guard_refuses_inventoried_transaction_atomically",
+        "ordinary_history::append::send_origin::startup::tests::output_tests::output_inspection_authenticates_selected_children_and_reports_missing_receipts_without_release",
+        "ordinary_history::append::send_origin::startup::tests::profile_consent::consent_is_retained_before_startup_and_preserves_limits_and_separate_usage",
+        "ordinary_history::append::send_origin::startup::tests::profile_consent::lost_consent_commit_reply_recovers_same_original_but_disconnect_never_rebinds",
+        "ordinary_history::append::send_origin::startup::tests::profile_consent::stopped_original_and_changed_finite_policy_refuse_consent_without_startup",
+        "recall::tests::changed_selection_cannot_replace_original_manifest_and_no_recall_flow_stays_ordinary",
+        "recall::tests::missing_public_recall_cannot_be_downgraded_to_none_by_original_or_reconstructed_binding",
+        "recall::tests::outbound_reauthenticates_original_source_and_manifest_before_the_write",
+        "supervisor_request::tests::actual_planning_producer_seals_context_without_writer_or_model_dispatch",
+        "supervisor_request::tests::context_declares_reads_only_for_explicit_profile_and_preserves_legacy_input_bytes",
+        "supervisor_request::tests::exact_prepared_retry_keeps_original_ids_and_changed_duplicate_cannot_rebind",
+        "supervisor_request::tests::exact_qualification_reference_is_pinned_even_when_launch_and_profile_are_identical",
+        "supervisor_request::tests::saved_request_cannot_cross_a_core_restart_or_start_a_second_team_run",
+        "supervisor_review_selection::tests::altered_trigger_projection_cannot_replace_immutable_source_evidence",
+        "supervisor_review_selection::tests::changed_decision_revision_invalidates_previous_trigger_cursor",
+        "supervisor_review_selection::tests::cursor_rejects_changed_core_selection_team_trigger_decision_and_position_pins",
+        "supervisor_review_selection::tests::different_supervisor_identity_remains_outside_original_desktop_selection",
+        "supervisor_review_selection::tests::empty_current_selection_returns_no_default_trigger",
+        "supervisor_review_selection::tests::fresh_trigger_scan_invalidates_an_existing_page_cursor",
+        "supervisor_review_selection::tests::navigation_and_same_core_plan_stop_reject_old_selection",
+        "supervisor_review_selection::tests::original_project_proof_is_checked_before_trigger_discovery",
+        "supervisor_review_selection::tests::prior_attempt_reference_is_authenticated_history_without_a_new_turn",
+        "supervisor_review_selection::tests::restarted_core_rejects_old_session_and_old_cursor_with_new_session",
+        "supervisor_review_selection::tests::same_supervisor_identity_new_generation_requires_fresh_recipient_and_cursor",
+        "supervisor_review_selection::tests::selected_trigger_discovery_is_read_only_even_with_real_encrypted_evidence",
+        "supervisor_review_selection::tests::supervisor_reader_accepts_first_catalog_selection_and_rejects_switched_page",
+        "supervisor_review_selection::tests::supervisor_reader_accepts_reselected_migrated_legacy_with_unchanged_trigger_history",
+        "supervisor_review_selection::tests::trigger_paging_preserves_exact_current_bindings_and_all_rows",
+        "supervisor_review_selection::tests::unknown_authority_fields_and_out_of_domain_limits_are_rejected",
+        "supervisor_review_selection::tests::well_shaped_original_selection_requires_exact_reserved_source_event",
+        "supervisor_review_selection::tests::well_shaped_team_head_still_requires_its_latest_immutable_event",
+        "supervisor_triggers::tests::encrypted_reopen_preserves_attempt_history_without_resending_or_restoring_selection",
+        "supervisor_triggers::tests::plan_account_policy_profile_core_and_store_changes_block_admission_without_trigger_claim",
+        "worker_artifact::tests::artifact_consumption::active_turn_input_and_tool_guard_detects_invalidation_even_without_new_input",
+        "worker_artifact::tests::artifact_consumption::initialization_completion_after_expired_guard_cannot_publish_ready",
+        "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_fresh_guard_prevents_write",
+        "worker_artifact::tests::artifact_consumption::initialization_deadline_crossing_observation_prevents_new_guard_or_write",
+        "worker_artifact::tests::artifact_consumption::initialization_observation_stop_prevents_first_write_without_poll_lease",
+        "worker_artifact::tests::artifact_consumption::initialization_reply_invalidation_prevents_next_write_without_poll_lease",
+        "worker_artifact::tests::artifact_consumption::initialization_stop_during_fresh_guard_prevents_write",
+        "worker_artifact::tests::artifact_consumption::invalidation_after_reservation_prevents_the_exact_transport_claim",
+        "worker_artifact::tests::artifact_consumption::invalidation_after_setup_denies_new_admission_and_keeps_writer_unreleased",
+        "worker_artifact::tests::artifact_consumption::real_worker_setup_pins_consumption_context_without_inference",
+        "worker_artifact::tests::artifact_consumption::silent_synthetic_provider_is_stopped_and_drained_after_dependency_invalidation",
+        "worker_artifact::tests::artifact_consumption::withdrawal_after_earlier_current_check_blocks_execution_and_fresh_admission",
+        "worker_request::tests::producer_guards_plan_and_profile_changes_before_reserve_and_action",
+        "worker_request::tests::worker_history_preserves_interrupted_intent_and_original_identity_without_new_reservation",
+        "worker_tool_scope::tests::absent_lookup_requires_original_job_identity_and_authentic_current_scope_head",
+        "worker_tool_scope::tests::captured_absence_cas_rejects_second_fresh_user_command_without_partial_inventory",
+        "worker_tool_scope::tests::exact_ack_reopens_after_core_replacement_without_restoring_editability",
+        "worker_tool_scope::tests::fault_before_commit_is_absent_and_lost_ack_is_exact_original_without_second_event",
+        "worker_tool_scope::tests::forged_binding_and_empty_or_oversized_rules_never_commit_scope",
+        "worker_tool_scope::tests::history_cursor_pins_original_upper_head_across_new_replacements_and_other_jobs",
+        "worker_tool_scope::tests::history_paging_has_no_sixty_four_mutation_limit_and_final_safe_step_is_only_revoke",
+        "worker_tool_scope::tests::journaled_user_scope_is_conditional_and_does_not_enroll_or_qualify",
+        "worker_tool_scope::tests::original_command_conflict_is_typed_but_corrupted_or_missing_proof_is_not_conflict_or_absence",
+        "worker_tool_scope::tests::raw_rule_parser_rejects_duplicate_noncanonical_unknown_and_missing_fields",
+        "worker_tool_scope::tests::replace_identical_rules_advances_identity_and_old_exact_ack_stays_original",
+        "worker_tool_scope::tests::returning_to_original_conversation_binds_current_selection_for_fresh_save_and_replace",
+        "worker_tool_scope::tests::revoke_survives_original_plan_eligibility_loss_and_exact_saved_ack_is_historical",
+        "worker_tool_scope::tests::saved_scope_record_version_command_and_event_are_atomically_project_owned",
+        "worker_tool_scope::tests::valid_shaped_head_rollback_cannot_override_latest_original_scope"
+      ],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/admission.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/admission-595478646d13977a)",
+      "summary": {
+        "status": "FAILED",
+        "passed": "66",
+        "failed": "34",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "411.94"
+      },
+      "observedTestLines": {
+        "ok": 66,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [
+        "managed::claimed_managed_writes_recheck_current_plan_account_profile_policy_capacity_and_core",
+        "managed::native_preflight_allows_database_progress_and_rechecks_revocation_before_claim_or_write",
+        "native_dispatch::revoked_managed_native_turn_stops_before_any_model_input_and_never_requeues",
+        "native_worker::bridge_rechecks_account_and_exact_configuration_before_any_model_input",
+        "native_worker::bridge_routes_approve_deny_and_stop_through_actual_helper_without_releasing_unknown_effects",
+        "plan_revocation_cannot_commit_between_the_transport_claim_and_submission",
+        "startup_recovery::interrupt_approvals_before_context_then_recover_child_commit_without_scheduler_ack",
+        "startup_recovery::separate_store_owners_converge_without_duplicate_historical_facts",
+        "tool_approvals::actual_pipe_approve_and_deny_use_committed_outbox_guard_and_separate_receipts",
+        "tool_approvals::approval_projection_revision_dispatch_and_admission_tampering_fail_closed",
+        "tool_approvals::capability_enrollment_requires_complete_containment_and_monotonic_explicit_prior_scope",
+        "tool_approvals::capability_limits_scope_evidence_expiry_and_replacement_block_positive_decision_or_reply",
+        "tool_approvals::changed_qualified_workspace_revision_blocks_enrollment_before_any_ceiling_is_written",
+        "tool_approvals::concurrent_conflicting_user_decisions_commit_at_most_one_outbox_intent",
+        "tool_approvals::deny_needs_no_positive_ceiling_and_stop_never_prepares_a_native_response",
+        "tool_approvals::desktop_navigation_and_conversation_rename_do_not_revoke_original_worker_scope",
+        "tool_approvals::later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision",
+        "tool_approvals::legacy_exact_policy_serialization_and_command_receipt_digest_remain_compatible",
+        "tool_approvals::mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+        "tool_approvals::missing_original_user_decision_proof_refuses_prepare_and_claim_without_new_authority",
+        "tool_approvals::newly_proposed_file_changes_require_exact_user_approval_and_reject_unsafe_forms",
+        "tool_approvals::observed_request_bound_and_elapsed_deadline_cannot_be_reset_by_reinspection",
+        "tool_approvals::policy_replacement_native_resolution_and_current_account_revocation_fence_response_claims",
+        "tool_approvals::qualified_exact_effect_without_real_user_scope_cannot_approve_once",
+        "tool_approvals::qualified_policy_revocation_after_queue_blocks_actual_reply_write_and_preserves_uncertainty",
+        "tool_approvals::qualified_workspace_commands_cover_new_text_with_one_exact_user_decision_and_no_prefix_parser",
+        "tool_approvals::real_user_rule_bound_intersects_even_a_qualified_exact_effect",
+        "tool_approvals::replacement_and_revoke_fence_decision_prepare_and_claim_without_rebinding_old_intent",
+        "tool_approvals::restarted_core_interrupts_requests_and_never_remints_claim_or_replays_response",
+        "tool_approvals::user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_outbox_receipt",
+        "tool_approvals::user_scope_revocation_blocks_actual_queue_and_preserves_unknown_reply",
+        "tool_approvals::user_scope_revocation_blocks_actual_write_and_preserves_unknown_reply",
+        "worker_turn_desktop::changed_authority_after_review_cannot_turn_queued_user_intent_into_inference",
+        "worker_turn_desktop::confirming_the_frame_does_not_approve_a_subsequent_native_tool_request"
+      ],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/backup_recovery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/backup_recovery-ac5a3d199afa0b8d)",
+      "summary": {
+        "status": "ok",
+        "passed": "2",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "1.00"
+      },
+      "observedTestLines": {
+        "ok": 2,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/capture_archive.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/capture_archive-2b761d651c9073c4)",
+      "summary": {
+        "status": "ok",
+        "passed": "35",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "70.19"
+      },
+      "observedTestLines": {
+        "ok": 35,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/capture_desktop.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/capture_desktop-cb77b6f449649c03)",
+      "summary": {
+        "status": "ok",
+        "passed": "4",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.51"
+      },
+      "observedTestLines": {
+        "ok": 4,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/connections.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/connections-d0f24ef0469da010)",
+      "summary": {
+        "status": "ok",
+        "passed": "6",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "9.96"
+      },
+      "observedTestLines": {
+        "ok": 6,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/context.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/context-b30102a59bf41b06)",
+      "summary": {
+        "status": "ok",
+        "passed": "8",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.13"
+      },
+      "observedTestLines": {
+        "ok": 8,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/context_delivery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/context_delivery-eac94dfe4bd271c0)",
+      "summary": {
+        "status": "ok",
+        "passed": "16",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "3.88"
+      },
+      "observedTestLines": {
+        "ok": 16,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/coordination.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/coordination-97b67355ebe6fe4b)",
+      "summary": {
+        "status": "ok",
+        "passed": "6",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.01"
+      },
+      "observedTestLines": {
+        "ok": 6,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/execution.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/execution-4508ef213014663a)",
+      "summary": {
+        "status": "ok",
+        "passed": "10",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.51"
+      },
+      "observedTestLines": {
+        "ok": 10,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/managed_workspace.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/managed_workspace-5df6018ffb7e56a9)",
+      "summary": {
+        "status": "FAILED",
+        "passed": "5",
+        "failed": "5",
+        "ignored": "1",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "1.82"
+      },
+      "observedTestLines": {
+        "ok": 5,
+        "FAILED": 0,
+        "ignored": 1
+      },
+      "failures": [
+        "changed_enrollment_revision_fences_existing_handles_before_repository_effects",
+        "completed_receipts_reopen_actual_baseline_without_repeating_effects_or_replacing_identity",
+        "interrupted_materialization_observes_baseline_or_absence_without_replay_or_early_unfencing",
+        "mounted_handle_creates_independent_repositories_from_one_captured_baseline",
+        "occupied_paths_wrong_snapshot_and_directory_replacement_never_overwrite_output"
+      ],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/native_transport.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/native_transport-ca743a8278b56259)",
+      "summary": {
+        "status": "ok",
+        "passed": "31",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "23.12"
+      },
+      "observedTestLines": {
+        "ok": 31,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/persistence.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/persistence-3258a742b7d89f98)",
+      "summary": {
+        "status": "ok",
+        "passed": "6",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.16"
+      },
+      "observedTestLines": {
+        "ok": 6,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/plans.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/plans-8eddc15bf6583fff)",
+      "summary": {
+        "status": "ok",
+        "passed": "29",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "1.53"
+      },
+      "observedTestLines": {
+        "ok": 29,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/project_diff_desktop.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/project_diff_desktop-d05a888fdcba832f)",
+      "summary": {
+        "status": "ok",
+        "passed": "3",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.13"
+      },
+      "observedTestLines": {
+        "ok": 3,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/qualification_canary_contract.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_canary_contract-b14246993fc6075a)",
+      "summary": {
+        "status": "ok",
+        "passed": "1",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.12"
+      },
+      "observedTestLines": {
+        "ok": 1,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/qualification_fixture_contract.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_fixture_contract-1285835768c06c39)",
+      "summary": {
+        "status": "ok",
+        "passed": "1",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.00"
+      },
+      "observedTestLines": {
+        "ok": 1,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/supervisor_context_delivery.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/supervisor_context_delivery-9c4b9388363e7020)",
+      "summary": {
+        "status": "ok",
+        "passed": "10",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "1.24"
+      },
+      "observedTestLines": {
+        "ok": 10,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/supervisor_execution.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/supervisor_execution-945eeb9f93ecd638)",
+      "summary": {
+        "status": "ok",
+        "passed": "11",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.81"
+      },
+      "observedTestLines": {
+        "ok": 11,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/workspace_observation.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/workspace_observation-25b67b491d0b43a5)",
+      "summary": {
+        "status": "ok",
+        "passed": "27",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "11.50"
+      },
+      "observedTestLines": {
+        "ok": 27,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/workspace_storage.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/workspace_storage-05c99298f8bc7202)",
+      "summary": {
+        "status": "ok",
+        "passed": "13",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "1.24"
+      },
+      "observedTestLines": {
+        "ok": 9,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_providers-d1a3e3acf8ab8ce6)",
+      "summary": {
+        "status": "FAILED",
+        "passed": "151",
+        "failed": "2",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "12.67"
+      },
+      "observedTestLines": {
+        "ok": 151,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::helper_exit_keeps_original_port_reserved_without_desktop_descriptor",
+        "ordinary_runtime_owner::endpoint_fileport_probe::tests::ordinary_fileport_is_socket_capability_not_inert_provider_custody"
+      ],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/codex_named_permissions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codex_named_permissions-a1115cff9e37fbb6)",
+      "summary": {
+        "status": "ok",
+        "passed": "11",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.01"
+      },
+      "observedTestLines": {
+        "ok": 11,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/codex_supervisor_reads.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codex_supervisor_reads-4b0e20654b8e92f1)",
+      "summary": {
+        "status": "ok",
+        "passed": "17",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.13"
+      },
+      "observedTestLines": {
+        "ok": 17,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/codex_worker_context_reads.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codex_worker_context_reads-6c40d0fe83644265)",
+      "summary": {
+        "status": "ok",
+        "passed": "11",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.13"
+      },
+      "observedTestLines": {
+        "ok": 11,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/session_input_answers.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/session_input_answers-6f79b96125c74db5)",
+      "summary": {
+        "status": "ok",
+        "passed": "10",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.02"
+      },
+      "observedTestLines": {
+        "ok": 10,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/session_questions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/session_questions-ccc634a0dce69588)",
+      "summary": {
+        "status": "ok",
+        "passed": "6",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.01"
+      },
+      "observedTestLines": {
+        "ok": 6,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/sessions.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/sessions-6d1ade66056c6797)",
+      "summary": {
+        "status": "ok",
+        "passed": "28",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.21"
+      },
+      "observedTestLines": {
+        "ok": 28,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_runner-2282172bbdce13db)",
+      "summary": {
+        "status": "ok",
+        "passed": "50",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.07"
+      },
+      "observedTestLines": {
+        "ok": 50,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running unittests src/main.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_runner-b3b8058a02d7e908)",
+      "summary": {
+        "status": "ok",
+        "passed": "0",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.00"
+      },
+      "observedTestLines": {
+        "ok": 0,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/anchored.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/anchored-6e92e782ae9b61b7)",
+      "summary": {
+        "status": "ok",
+        "passed": "5",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.47"
+      },
+      "observedTestLines": {
+        "ok": 5,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/client.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/client-723c467fc8559d17)",
+      "summary": {
+        "status": "ok",
+        "passed": "15",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "29.16"
+      },
+      "observedTestLines": {
+        "ok": 15,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/duplex.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/duplex-83c1214525995637)",
+      "summary": {
+        "status": "ok",
+        "passed": "6",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "1.65"
+      },
+      "observedTestLines": {
+        "ok": 6,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/egress_canary.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/egress_canary-d720a425810a7e9c)",
+      "summary": {
+        "status": "FAILED",
+        "passed": "0",
+        "failed": "2",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.09"
+      },
+      "observedTestLines": {
+        "ok": 0,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [
+        "distinct_loopback_guard_requires_successful_positive_controls_before_route_denials",
+        "genuine_local_positive_controls_repeat_every_route_after_self_exec"
+      ],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/egress_canary_v2.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/egress_canary_v2-d4041798044f8074)",
+      "summary": {
+        "status": "FAILED",
+        "passed": "1",
+        "failed": "1",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.09"
+      },
+      "observedTestLines": {
+        "ok": 1,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [
+        "coordinator_guard_requires_reachable_same_port_ipv4_before_restricting_every_epoch"
+      ],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/qualification_canary.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_canary-e4ffe0208d3c8953)",
+      "summary": {
+        "status": "ok",
+        "passed": "4",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.10"
+      },
+      "observedTestLines": {
+        "ok": 4,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/qualification_experiment_protocol.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/qualification_experiment_protocol-163e0fe5fe4b2955)",
+      "summary": {
+        "status": "ok",
+        "passed": "9",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.11"
+      },
+      "observedTestLines": {
+        "ok": 9,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/runtime_probe_protocol.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/runtime_probe_protocol-9f30177011a32996)",
+      "summary": {
+        "status": "ok",
+        "passed": "8",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.01"
+      },
+      "observedTestLines": {
+        "ok": 8,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/startup_canary.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/startup_canary-aa62f6a3eadba6f8)",
+      "summary": {
+        "status": "ok",
+        "passed": "2",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.08"
+      },
+      "observedTestLines": {
+        "ok": 2,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running tests/watchdog.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/watchdog-2bfb705a5b64ebd4)",
+      "summary": {
+        "status": "ok",
+        "passed": "14",
+        "failed": "0",
+        "ignored": "1",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "4.18"
+      },
+      "observedTestLines": {
+        "ok": 14,
+        "FAILED": 0,
+        "ignored": 1
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-d890ba51e74a548d)",
+      "summary": {
+        "status": "FAILED",
+        "passed": "979",
+        "failed": "3",
+        "ignored": "6",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "556.29"
+      },
+      "observedTestLines": {
+        "ok": 955,
+        "FAILED": 0,
+        "ignored": 6
+      },
+      "failures": [
+        "commit_engine::execution_receipts::tests::faults_during_p_private_source_q_and_before_commit_rollback_everything",
+        "commit_engine::execution_receipts::tests::footprint_tests::footprint_failure_rolls_back_primary_companions_and_q_together",
+        "commit_engine::execution_receipts::tests::multi_original_transaction_cannot_publish_partial_continuity"
+      ],
+      "aborted": false
+    },
+    {
+      "target": "Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_workspace-7042d485f6b96ccc)",
+      "summary": {
+        "status": "ok",
+        "passed": "401",
+        "failed": "0",
+        "ignored": "2",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "149.43"
+      },
+      "observedTestLines": {
+        "ok": 391,
+        "FAILED": 0,
+        "ignored": 2
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Doc-tests codeswitch_desktop",
+      "summary": {
+        "status": "ok",
+        "passed": "0",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.00"
+      },
+      "observedTestLines": {
+        "ok": 0,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Doc-tests codeswitch_orchestrator",
+      "summary": {
+        "status": "ok",
+        "passed": "9",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "2.13"
+      },
+      "observedTestLines": {
+        "ok": 0,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Doc-tests codeswitch_providers",
+      "summary": {
+        "status": "ok",
+        "passed": "0",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.00"
+      },
+      "observedTestLines": {
+        "ok": 0,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Doc-tests codeswitch_runner",
+      "summary": {
+        "status": "ok",
+        "passed": "0",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.00"
+      },
+      "observedTestLines": {
+        "ok": 0,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Doc-tests codeswitch_storage",
+      "summary": {
+        "status": "ok",
+        "passed": "4",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.65"
+      },
+      "observedTestLines": {
+        "ok": 0,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    },
+    {
+      "target": "Doc-tests codeswitch_workspace",
+      "summary": {
+        "status": "ok",
+        "passed": "4",
+        "failed": "0",
+        "ignored": "0",
+        "measured": "0",
+        "filtered": "0",
+        "seconds": "0.65"
+      },
+      "observedTestLines": {
+        "ok": 0,
+        "FAILED": 0,
+        "ignored": 0
+      },
+      "failures": [],
+      "aborted": false
+    }
+  ],
+  "completedCounts": {
+    "passed": 4339,
+    "failed": 140,
+    "ignored": 13
+  },
+  "abortedDesktop": {
+    "counts": {
+      "ok": 1109,
+      "FAILED": 40,
+      "ignored": 10,
+      "aborted/unsettled": 1
+    },
+    "targetHasNoFinalSummary": true
+  }
+}

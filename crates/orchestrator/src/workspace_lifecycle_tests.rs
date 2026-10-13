@@ -474,6 +474,7 @@ fn install_legacy_uncertainty(f: &Fixture) -> (Uuid, LifecycleTarget) {
     };
     let record = LifecycleRecord {
         revision: 1,
+        inventory_version: None,
         operation_id: id,
         target: target.clone(),
         kind: LifecycleKind::Mount,
@@ -488,6 +489,7 @@ fn install_legacy_uncertainty(f: &Fixture) -> (Uuid, LifecycleTarget) {
         claim_id: Uuid::new_v4(),
         request_digest: "b".repeat(64),
     };
+    assert!(value(&record).unwrap().get("inventoryVersion").is_none());
     let mut state = WorkspaceLifecycleSnapshot {
         revision: 1,
         ..Default::default()
@@ -1071,4 +1073,183 @@ fn a_legacy_state_hint_cannot_rewrite_a_known_read_only_origin_as_mutating() {
     assert_eq!(record.origin, original);
     assert_eq!(record.phase, LifecyclePhase::Settled);
     assert!(!record.requires_quiescence);
+}
+
+#[test]
+fn first_owned_operation_keeps_original_project_after_repository_changes() {
+    let f = Fixture::new();
+    let allocation = synthetic_allocation(&f);
+    let name = format!(
+        "workspace.managed.repository.v1:{}",
+        allocation.binding.workspace_id
+    );
+    let body = serde_json::json!({"snapshot":{"revision":1,"binding":allocation.binding}});
+    f.store
+        .commit_with_inventory(
+            &name,
+            0,
+            "repository-first",
+            &body,
+            &[NewEvent::new(
+                "application:managed-workspaces",
+                "workspace.repository.observed",
+                serde_json::json!({"workspaceRecord":name,"revision":1,"executionEligible":false}),
+            )],
+            &[],
+            &[],
+            &CommitInventory::project(&allocation.binding.project_id, 1),
+        )
+        .unwrap();
+    let service = WorkspaceLifecycleService::new(&f.store);
+    let request = LifecycleRequest {
+        command_id: "owned-operation".into(),
+        expected_revision: 1,
+        target: LifecycleTarget::Workspace {
+            workspace_id: allocation.binding.workspace_id,
+        },
+        kind: LifecycleKind::Prepare,
+        operation_digest: "b".repeat(64),
+    };
+    let permit = service.begin(&f.session, &request).unwrap();
+    let first = f
+        .store
+        .read_workspace_lifecycle_original_inventory(permit.operation_id(), &request.command_id)
+        .unwrap()
+        .unwrap();
+    let inventory = first.inventory.unwrap();
+    assert_eq!(
+        inventory.primary.ownership,
+        InventoryOwnership::project(&allocation.binding.project_id)
+    );
+    assert_eq!(
+        inventory.companions[KEY].ownership,
+        application_attribution().ownership
+    );
+    let changed = Uuid::new_v4().to_string();
+    let body = serde_json::json!({"snapshot":{"revision":2,"binding":{"workspaceId":allocation.binding.workspace_id,"projectId":changed}}});
+    f.store
+        .commit_with_inventory(
+            &name,
+            1,
+            "repository-other-project",
+            &body,
+            &[],
+            &[],
+            &[],
+            &CommitInventory::project(&changed, 0),
+        )
+        .unwrap();
+    let operation = permit.operation_id();
+    permit.perform(|_| Ok(((), true, "c".repeat(64)))).unwrap();
+    let current = f
+        .store
+        .authenticated_latest_projection(&operation_key(operation))
+        .unwrap()
+        .unwrap();
+    assert_eq!(current.ownership, inventory.primary.ownership);
+    assert_eq!(current.projection["inventoryVersion"], serde_json::json!(1));
+    let original = f
+        .store
+        .read_workspace_lifecycle_original_inventory(operation, &request.command_id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(original.inventory, Some(inventory));
+}
+
+#[test]
+fn shared_allocation_registry_keeps_sixty_five_projects_without_project_cap() {
+    let f = Fixture::new();
+    let template = synthetic_allocation(&f);
+    let mut state = WorkspaceLifecycleSnapshot {
+        revision: 2,
+        ..Default::default()
+    };
+    for _ in 0..65 {
+        let mut allocation = template.clone();
+        allocation.binding.workspace_id = Uuid::new_v4();
+        allocation.binding.project_id = Uuid::new_v4().to_string();
+        state
+            .allocations
+            .insert(allocation.binding.workspace_id, allocation);
+    }
+    let inventory = aggregate_inventory(&state).unwrap();
+    assert_eq!(
+        inventory.primary.ownership,
+        application_attribution().ownership
+    );
+    assert_eq!(inventory.primary.resources.len(), 65);
+    assert!(inventory.events[0].resources.is_empty());
+    f.store
+        .commit_with_inventory(
+            KEY,
+            1,
+            "sixty-five-projects",
+            &value(&state).unwrap(),
+            &[event("allocationRegistered", &state.revision).unwrap()],
+            &[],
+            &[],
+            &inventory,
+        )
+        .unwrap();
+    assert_eq!(
+        WorkspaceLifecycleService::new(&f.store)
+            .snapshot()
+            .unwrap()
+            .allocations
+            .len(),
+        65
+    );
+    assert_eq!(
+        f.store
+            .authenticated_command_projection(KEY, "sixty-five-projects")
+            .unwrap()
+            .unwrap()
+            .ownership,
+        application_attribution().ownership
+    );
+}
+
+#[test]
+fn every_actual_serialized_origin_kind_authenticates_its_first_inventory() {
+    for kind in 0..3 {
+        let f = Fixture::new();
+        let legacy = if kind == 2 {
+            Some(install_legacy_uncertainty(&f))
+        } else {
+            None
+        };
+        let service = WorkspaceLifecycleService::new(&f.store);
+        let mut request = f.request(if kind == 0 {
+            LifecycleKind::Mount
+        } else {
+            LifecycleKind::RecoverMount
+        });
+        if let Some((_, target)) = &legacy {
+            request.target = target.clone();
+        }
+        let permit = match legacy {
+            Some((id, _)) => service.begin_recovery(&f.session, &request, id),
+            None => service.begin(&f.session, &request),
+        }
+        .unwrap();
+        let actual = service.operation(permit.operation_id()).unwrap().unwrap();
+        let encoded = value(&actual).unwrap();
+        assert_eq!(encoded["inventoryVersion"], serde_json::json!(1));
+        if kind == 0 {
+            assert_eq!(encoded["origin"]["commandId"], request.command_id);
+        } else {
+            assert_eq!(encoded["origin"]["command_id"], request.command_id);
+        }
+        let first = f
+            .store
+            .read_workspace_lifecycle_original_inventory(permit.operation_id(), &request.command_id)
+            .unwrap()
+            .unwrap();
+        assert_eq!(first.evidence.projection, encoded);
+        assert_eq!(
+            first.inventory.unwrap().primary.ownership,
+            application_attribution().ownership
+        );
+        drop(permit); // No callback, settlement or resumed authority.
+    }
 }

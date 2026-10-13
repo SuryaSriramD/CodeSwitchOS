@@ -1,0 +1,22 @@
+[
+  {
+    "path": "apps/desktop/src/learning-memory.test.tsx",
+    "sha256": "0a97e651092f302b94788ccf3d076b9b34cb2adf30d2153cfc546085067bf79f"
+  },
+  {
+    "path": "apps/desktop/src/features/learning/LearningEvaluation.test.tsx",
+    "sha256": "5dbeec40c5c9647fa9bf0e288806abcbaf4d26e4358e3c85cea569b1a8326fc9"
+  },
+  {
+    "path": "apps/desktop/src/features/learning/evaluation-preparation-owner.ts",
+    "sha256": "c18dfbcd9706eef93f554ad04b691dfe5579ace031e49f8256e4aeae406c8999"
+  },
+  {
+    "path": "apps/desktop/src/features/learning/LearningEvaluation.tsx",
+    "sha256": "f95a226394a8c823faabe6f4eb9837abe30776e3332ac6a77b2bc983b410b05a"
+  },
+  {
+    "path": "apps/desktop/src/features/learning/evaluation-preparation-owner.test.ts",
+    "sha256": "c22cba2a17b8e5b6919de00950576e32c731293082831595847c2056f38bdee3"
+  }
+]

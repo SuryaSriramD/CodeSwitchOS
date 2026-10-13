@@ -1,0 +1,12 @@
+[
+  {
+    "path": "apps/desktop/src-tauri/src/learning_evaluation.rs",
+    "before": "c447053e64975a37229aa472b7b008fdc400941a288a179c76c4b230069b0a24",
+    "after": "5116ab990394b1e76e9249c4868af5410bdff94e59288f5dd5ae4a91611047f7"
+  },
+  {
+    "path": "apps/desktop/src-tauri/src/lib.rs",
+    "before": "b29b6bcdb760934ffa4d9beefa957a37a902233e9dc6fdb3a60bf4d8df7adcde",
+    "after": "c00ed8a5a0324be2555af242f2936b6f1fd34cec57725859449f43c5237bf55c"
+  }
+]

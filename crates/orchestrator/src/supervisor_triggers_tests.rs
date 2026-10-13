@@ -828,6 +828,27 @@ fn encrypted_reopen_preserves_attempt_history_without_resending_or_restoring_sel
         .begin_core(&id(), execution.snapshot().unwrap().revision)
         .unwrap()
         .session;
+    // Cold current proof belongs to this database connection. Inspection does
+    // not reconstruct the old review selection, permit or live owner.
+    {
+        let gate = reopened.dispatch_guard().unwrap();
+        let mut current = reopened
+            .prepare_native_namespace_current_with_dispatch(
+                &gate,
+                codeswitch_storage::NativeNamespaceSelection::Admission,
+            )
+            .unwrap()
+            .unwrap();
+        for _ in 0..4096 {
+            if current.progress().complete {
+                break;
+            }
+            reopened
+                .advance_native_namespace_current_with_dispatch(&gate, &mut current)
+                .unwrap();
+        }
+        assert!(current.progress().complete);
+    }
     let view = SupervisorTriggerService::new(&reopened)
         .view(&trigger.trigger_id)
         .unwrap()

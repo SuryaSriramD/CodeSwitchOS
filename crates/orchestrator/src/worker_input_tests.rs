@@ -42,6 +42,12 @@ impl Case {
                 },
             )
             .unwrap();
+        drop(service);
+        // The real project registration used another Store allocation. Recheck
+        // these original native sources before fixture policy setup, never in
+        // revision() or after any test's deliberate corruption/legacy writes.
+        assert!(f.admission().snapshot().is_err());
+        f.refresh_current();
         f.project = opened.project_id;
         f.team = Uuid::new_v4();
         f.plan(PlanOperation::Register {

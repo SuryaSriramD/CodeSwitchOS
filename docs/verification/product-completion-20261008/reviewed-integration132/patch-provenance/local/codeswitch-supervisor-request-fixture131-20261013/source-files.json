@@ -1,0 +1,12 @@
+[
+  {
+    "path": "crates/orchestrator/src/supervisor_request_tests.rs",
+    "before": "9433ccf77ec5fc964b3673f9f811f87978bd1bbf2e7198685eedc974439235a0",
+    "after": "ec38a586b702b87270cc5a8b86234c3c41db45d715dfd797c13e666be4049d67"
+  },
+  {
+    "path": "crates/orchestrator/src/supervisor_triggers_tests.rs",
+    "before": "c14b8615ca9324b328a692fad5794d496b20835368a7d429df3475edf8542b80",
+    "after": "e8a1e27890f7066701751a20446e568861c421d0e8a668335bcd3a1ca2e42023"
+  }
+]

@@ -1,0 +1,41 @@
+{
+  "rootBase": "d32d142e13c89af9b81c370fa968b667c8dca41b",
+  "patchSha256": "c893ede71b00db2063a561fe729078b4e371b1868d5915bfac00c87098bc13fd",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/tool_approvals.rs",
+      "beforeSha256": "c2bda6ca1e70b811fa09d48c6f9ff7075b5a33e73099bd99c43925d896e1ff7b",
+      "afterSha256": "c9780d5c468a9ce80924e9f9c19821cb5d344eafde376024819ab5e76da005e5",
+      "beforeBytes": 76846,
+      "afterBytes": 79520
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "beforeSha256": "240533d7ad602b655250da20fdfc78c0f2a744c22d62ab80f7eca40a63e61deb",
+      "afterSha256": "383138c4fd0aeaeeb351b905fbc53dd0f0f45543fe818230efe83e2e52989d14",
+      "beforeBytes": 85521,
+      "afterBytes": 91507
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "beforeSha256": "3dabd046b47df00159eef85f10506cf64d26d24cf191fab9d3c358f18733998f",
+      "afterSha256": "c206dbb7fa75a13f42e11ea56d5ed274cbab194d914d3b1dc9f3d5bb24a649c3",
+      "beforeBytes": 42458,
+      "afterBytes": 42526
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_tool_approval.rs",
+      "beforeSha256": null,
+      "afterSha256": "d60071b268c24d4d8883a788244afc34d22b51c91e172cad96ee26c1c107d813",
+      "beforeBytes": 0,
+      "afterBytes": 11074
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_tool_approval_tests.rs",
+      "beforeSha256": null,
+      "afterSha256": "6710b8e311c7ab212877feb0a2b143a563378a792205e5757951589bc62c7276",
+      "beforeBytes": 0,
+      "afterBytes": 11629
+    }
+  ]
+}

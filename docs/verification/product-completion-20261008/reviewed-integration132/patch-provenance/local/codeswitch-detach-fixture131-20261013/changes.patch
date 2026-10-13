@@ -1,0 +1,97 @@
+--- a/crates/orchestrator/src/managed_workspace_detach_tests.rs
++++ b/crates/orchestrator/src/managed_workspace_detach_tests.rs
+@@ -46,6 +46,17 @@
+             .unwrap()
+             .unwrap();
+         assert_eq!(mount.snapshot.phase, MountPhase::Intent);
++        // This companion is current only between the intent and final publication.
++        // Observe it at the actual external-call boundary, before the final write.
++        let command = mount.active_command.as_deref().unwrap();
++        assert_current_detach_companion(
++            &store,
++            command,
++            &detach_intent_id(command),
++            self.volume_id,
++            1,
++            mount.snapshot.revision,
++        );
+         let registry = WorkspaceLifecycleService::new(&store).snapshot().unwrap();
+         let active = registry.active.values().next().unwrap();
+         assert_eq!(
+@@ -229,6 +240,39 @@
+         id
+     }
+ }
++fn assert_current_detach_companion(
++    store: &Store,
++    command: &str,
++    original: &str,
++    volume: Uuid,
++    revision: u64,
++    mount_revision: u64,
++) {
++    let primary = store
++        .authenticated_command_projection(&detach_key(command), original)
++        .unwrap()
++        .unwrap();
++    let application = InventoryOwnership {
++        application: true,
++        projects: vec![],
++    };
++    assert_eq!(primary.ownership, application);
++    assert_eq!(primary.result.revision, revision);
++    let gate = store.dispatch_guard().unwrap();
++    let companion = store
++        .authenticated_projection_from_original_primary(
++            &gate,
++            &detach_key(command),
++            original,
++            &mount_key(volume),
++        )
++        .unwrap();
++    assert_eq!(companion.projection().revision, mount_revision);
++    assert_eq!(companion.ownership(), &application);
++    assert_eq!(companion.original().projection, primary.projection);
++    assert_eq!(companion.original().result, primary.result);
++    assert_eq!(companion.original().ownership, primary.ownership);
++}
+ #[test]
+ fn consuming_detach_journals_before_io_preserves_dirty_files_and_returns_read_only_history() {
+     let f = Fixture::new();
+@@ -261,20 +305,26 @@
+             .unwrap();
+         assert_eq!(primary.ownership, application);
+         assert_eq!(primary.result.revision, revision);
++    }
++    assert_current_detach_companion(
++        &f.store,
++        &command.command_id,
++        &command.command_id,
++        command.volume_id,
++        2,
++        command.expected_mount_revision + 2,
++    );
++    {
+         let gate = f.store.dispatch_guard().unwrap();
+-        let companion = f
+-            .store
+-            .authenticated_projection_from_original_primary(
++        assert!(matches!(
++            f.store.authenticated_projection_from_original_primary(
+                 &gate,
+                 &detach_key(&command.command_id),
+-                &original,
++                &detach_intent_id(&command.command_id),
+                 &mount_key(command.volume_id),
+-            )
+-            .unwrap();
+-        assert_eq!(companion.ownership(), &application);
+-        assert_eq!(companion.original().projection, primary.projection);
+-        assert_eq!(companion.original().result, primary.result);
+-        assert_eq!(companion.original().ownership, primary.ownership);
++            ),
++            Err(codeswitch_storage::Error::IntegrityFailed)
++        ));
+     }
+     assert_eq!(f.calls.load(Ordering::Acquire), 1);
+     assert_eq!(

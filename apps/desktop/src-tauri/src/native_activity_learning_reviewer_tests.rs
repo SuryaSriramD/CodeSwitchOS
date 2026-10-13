@@ -55,16 +55,23 @@ impl Fixture {
         }
     }
     fn count(&self) -> i64 {
-        rusqlite::Connection::open(
+        let database = rusqlite::Connection::open_with_flags(
             self.runtime
                 .lock()
                 .unwrap()
                 .application_directory
                 .join("state.db"),
+            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
         )
-        .unwrap()
-        .query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
-        .unwrap()
+        .unwrap();
+        // Sources::new opens this exact database with [71; 32]. Count the
+        // encrypted original through a read-only connection using that key.
+        database
+            .pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
+            .unwrap();
+        database
+            .query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
+            .unwrap()
     }
     fn task(&self) -> Arc<Task> {
         prepare(&self.activity, &self.runtime, self.project, Uuid::new_v4()).unwrap()

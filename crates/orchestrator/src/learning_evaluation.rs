@@ -29,6 +29,9 @@ pub use context::{
     LearningContextItem, LearningContextManifest, LearningContextMode, PreparedLearningContext,
 };
 pub use current::LearningContextInspection;
+#[path = "learning_evaluation_preparation.rs"]
+mod preparation;
+pub use preparation::{LearningEvaluationPreparationControl, LearningEvaluationPreparationOutcome};
 
 fn fail(e: impl std::fmt::Display) -> Error {
     Error::Persistence(e.to_string())
@@ -204,7 +207,7 @@ struct Ledger {
     #[serde(skip)]
     loaded_digest: Option<String>,
 }
-#[derive(Clone, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PrepareLearningEvaluation {
     pub id: Uuid,
@@ -505,6 +508,26 @@ impl CoordinatorService {
         request: &PrepareLearningEvaluation,
         parent: &Path,
     ) -> Result<LearningEvaluationView> {
+        self.prepare_learning_evaluation_inner(session, blobs, request, parent, None)
+            .map(|outcome| outcome.view)
+    }
+    fn prepare_learning_evaluation_inner(
+        &self,
+        session: &CoreSession,
+        blobs: &BlobStore,
+        request: &PrepareLearningEvaluation,
+        parent: &Path,
+        control: Option<&LearningEvaluationPreparationControl>,
+    ) -> Result<LearningEvaluationPreparationOutcome> {
+        if let Some(original) =
+            self.inspect_learning_evaluation_preparation_original(session, request)?
+        {
+            return Ok(LearningEvaluationPreparationOutcome {
+                view: original,
+                history_only: true,
+            });
+        }
+        preparation::check(control)?;
         let project = request.candidate.project_id;
         if request.id.is_nil()
             || request.objective.trim().is_empty()
@@ -521,7 +544,13 @@ impl CoordinatorService {
                 && previous.view.objective == request.objective
                 && previous.view.provider == request.provider
             {
-                return Ok(previous.view.clone());
+                return self
+                    .inspect_learning_evaluation_preparation_original(session, request)?
+                    .ok_or_else(|| invalid("Original evaluation changed before recovery."))
+                    .map(|view| LearningEvaluationPreparationOutcome {
+                        view,
+                        history_only: true,
+                    });
             }
             return Err(invalid(
                 "Evaluation identity was reused with different inputs.",
@@ -619,6 +648,7 @@ impl CoordinatorService {
             original: original.binding.clone(),
             outputs: [None, None],
         });
+        preparation::check(control)?;
         save_with_prepared_context(
             self,
             session,
@@ -628,11 +658,13 @@ impl CoordinatorService {
             Some((&active_context, blobs)),
         )?;
         let result = (|| {
+            preparation::check(control)?;
             let writer =
                 self.reserve_working_copy_writer(session, &original.binding, Uuid::new_v4())?;
             let baseline = capture_baseline(&original.root, limits()).map_err(fail);
             self.finish_direct_chat_writer(session, &writer, true)?;
             let baseline = baseline?;
+            preparation::check(control)?;
             let digest = baseline.snapshot().capture_digest().map_err(fail)?;
             let copies = self.materialize_project_agent_copies(
                 session,
@@ -646,6 +678,9 @@ impl CoordinatorService {
             for (arm, copy) in r.view.arms.iter_mut().zip(copies) {
                 arm.working_copy = Some(copy.binding);
             }
+            // Keep actual returned copy identities even if negative control
+            // arrived while the bounded native filesystem operation ran.
+            preparation::check(control)?;
             r.view.review_digest = review_digest(r)?;
             r.view.phase = "prepared".into();
             r.view.message="Review the exact task and checks. Running this comparison uses two provider turns; account cost and quota are set by the provider. No improvement or promotion is implied.".into();
@@ -659,7 +694,10 @@ impl CoordinatorService {
             return Err(error);
         }
         save(self, session, project, &mut ledger)?;
-        Ok(record(&ledger, request.id)?.view.clone())
+        Ok(LearningEvaluationPreparationOutcome {
+            view: record(&ledger, request.id)?.view.clone(),
+            history_only: false,
+        })
     }
     pub fn mark_learning_run_unavailable(
         &self,

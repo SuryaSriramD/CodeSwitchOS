@@ -1,0 +1,12 @@
+{
+  "files": [
+    {
+      "path": "crates/orchestrator/src/managed_workspace_detach_tests.rs",
+      "before": "45045dbfb299ff8cdae7c8cd5b336dd8de13ddaec3512c6c6828a9b81a2d5b5d",
+      "after": "a7c7254cc67400bc5dab0dc466973b9c1ed00e3bbb5876b64b70b25063b51c54"
+    }
+  ],
+  "patchSha256": "182968f30580dd99c5018a21cec725c2c875e2d15f86119342faab04692b547a",
+  "nativeTestsRun": false,
+  "peerReview": "git_completion: source clear"
+}

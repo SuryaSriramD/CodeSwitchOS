@@ -1763,6 +1763,9 @@ fn plan_revocation_cannot_commit_between_the_transport_claim_and_submission() {
         .unwrap();
     revoker.join().unwrap();
     assert_eq!(stopped.snapshot.status, TeamPlanStatus::Stopped);
+    // The revoker committed through another connection. Reinspect the actual
+    // original Store before the final read; the guarded submission has ended.
+    provider_fixture::warm_store(&f.store);
     assert_eq!(
         f.admission().snapshot().unwrap().attempts[&request.dispatch_id].state,
         AdmissionState::Claimed

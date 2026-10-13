@@ -1166,3 +1166,10 @@ pub use provider_context::ProviderContextKind;
 #[path = "execution_receipts_qualification.rs"]
 mod qualification;
 pub use qualification::NativeQualificationOriginal;
+
+#[path = "execution_receipts_tool_approval.rs"]
+mod tool_approval;
+
+#[path = "execution_receipts_lifecycle.rs"]
+mod lifecycle;
+pub use lifecycle::WorkspaceLifecycleOriginal;

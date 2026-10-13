@@ -1,0 +1,217 @@
+--- a/crates/storage/src/namespace_initialization.rs
++++ b/crates/storage/src/namespace_initialization.rs
+@@ -561,13 +561,15 @@
+         if result.duplicate {
+             return Err(Error::IntegrityFailed);
+         }
+-        if matches!(
++        let memory_activation_published = if matches!(
+             run.selection,
+             NativeNamespaceSelection::LearningMemoryControl { .. }
+         ) {
+             let control = serde_json::from_value(value.clone())?;
+-            memory_activation::publish(&tx, &self.key, &control, observer)?;
+-        }
++            memory_activation::publish(&tx, &self.key, &control, observer)?
++        } else {
++            false
++        };
+         if let Some(authority) = &provider {
+             provider_connections::publish(
+                 &tx, &self.key, &command, 1, value, guards, authority, observer,
+@@ -576,7 +578,12 @@
+         budget.charge(0)?;
+         observer(observation::CommitBoundary::BeforeCommit)?;
+         tx.commit()?;
+-        self.seed_namespace_current_after_initialization(&c, run, &command);
++        self.seed_namespace_current_after_initialization(
++            &c,
++            run,
++            &command,
++            memory_activation_published,
++        );
+         observer(observation::CommitBoundary::Committed)?;
+         Ok(NativeNamespaceReceipt {
+             original: run.original,
+--- a/crates/storage/src/namespace_current.rs
++++ b/crates/storage/src/namespace_current.rs
+@@ -658,6 +658,7 @@
+         c: &Connection,
+         run: &NativeNamespaceCensus,
+         command: &str,
++        memory_activation_published: bool,
+     ) {
+         let Ok(mut cache) = self.namespace_current.lock() else {
+             return;
+@@ -673,8 +674,26 @@
+                 return Err(Error::IntegrityFailed);
+             }
+             let mut b = Budget::new();
++            if memory_activation_published
++                && !matches!(
++                    run.selection,
++                    NativeNamespaceSelection::LearningMemoryControl { .. }
++                )
++            {
++                return Err(Error::IntegrityFailed);
++            }
++            // First memory publication commits exactly two protected originals
++            // in this order. Both belong to the consumed census transaction;
++            // omitting the compatibility original invalidates the entire cut.
++            let commands = if memory_activation_published {
++                vec![command, super::memory_activation::COMMAND]
++            } else {
++                vec![command]
++            };
+             let appended =
+-                namespace::append(c, &self.key, &run.scan.cut(), command, &mut |n| b.charge(n))?;
++                namespace::append_batch(c, &self.key, &run.scan.cut(), &commands, &mut |n| {
++                    b.charge(n)
++                })?;
+             let selected = run.selection.selected()?;
+             let write = appended
+                 .writes
+--- a/crates/storage/src/namespace_memory_activation.rs
++++ b/crates/storage/src/namespace_memory_activation.rs
+@@ -3,7 +3,7 @@
+ //! restored receipt, or historical control grants inference authority.
+ use super::*;
+ pub(super) const KEY: &str = "learning.memory.controls-activation.v1";
+-const COMMAND: &str = "learning-memory-controls:v1:activation";
++pub(super) const COMMAND: &str = "learning-memory-controls:v1:activation";
+ const FORMAT: &str = "conversation_admission";
+ #[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
+ #[serde(rename_all = "camelCase", deny_unknown_fields)]
+--- a/crates/storage/src/namespace_learning_memory_tests.rs
++++ b/crates/storage/src/namespace_learning_memory_tests.rs
+@@ -764,3 +764,130 @@
+         .provider_connections_current_activated_with_dispatch(&gate)
+         .is_err());
+ }
++
++#[test]
++fn first_memory_activation_preserves_completed_sources_and_seeds_only_the_inspected_namespace() {
++    for lose_commit_reply in [false, true] {
++        let f = Fixture::new();
++        let selections = [
++            NativeNamespaceSelection::LearningProposal {
++                project: f.record.project,
++                proposal: f.record.proposal,
++            },
++            NativeNamespaceSelection::LearningEvaluation {
++                project: f.record.project,
++            },
++        ];
++        let prior: Vec<_> = selections
++            .iter()
++            .map(|selected| {
++                f.store
++                    .read_native_namespace_current(selected.clone())
++                    .unwrap()
++                    .unwrap()
++            })
++            .collect();
++        let mut owner = f.census();
++        let before = f.counts();
++        let gate = f.store.dispatch_guard().unwrap();
++        let outcome = f.store.initialize_native_namespace(
++            &gate,
++            &mut owner,
++            &serde_json::to_value(&f.record).unwrap(),
++            &f.record.guards,
++            &mut |boundary| {
++                if lose_commit_reply && boundary == observation::CommitBoundary::Committed {
++                    Err(Error::InvalidInput)
++                } else {
++                    Ok(())
++                }
++            },
++        );
++        assert_eq!(outcome.is_err(), lose_commit_reply);
++        assert!(owner.consumed);
++        assert!(f
++            .store
++            .learning_memory_controls_activated_with_dispatch(&gate)
++            .unwrap());
++        assert_eq!(
++            f.counts().0,
++            before.0 + 6,
++            "each public original also retains its private footprint and ordered proof"
++        );
++        let control_command = selection(f.record.project, f.record.proposal)
++            .command(f.record.original)
++            .unwrap();
++        let public_originals: u64 = f
++            .store
++            .lock()
++            .unwrap()
++            .query_row(
++                "SELECT count(*) FROM commands WHERE command_id IN (?1,?2)",
++                [
++                    control_command.as_str(),
++                    super::super::memory_activation::COMMAND,
++                ],
++                |row| row.get(0),
++            )
++            .unwrap();
++        assert_eq!(
++            public_originals, 2,
++            "both exact public originals exist once"
++        );
++        for (selected, expected) in selections.iter().zip(&prior) {
++            assert_eq!(
++                f.store
++                    .read_native_namespace_current_with_dispatch(&gate, selected.clone())
++                    .unwrap()
++                    .as_ref(),
++                Some(expected),
++                "the completed source proof survives without a new scan"
++            );
++        }
++        let selected = selection(f.record.project, f.record.proposal);
++        assert_eq!(
++            f.store
++                .read_native_namespace_current_with_dispatch(&gate, selected.clone())
++                .unwrap()
++                .unwrap()
++                .value,
++            serde_json::to_value(&f.record).unwrap()
++        );
++        let settled_counts = f.counts();
++        assert!(f
++            .store
++            .initialize_learning_memory_control_with_dispatch(&gate, &mut owner, &f.record)
++            .is_err());
++        assert_eq!(
++            f.store
++                .read_learning_memory_control_original_with_dispatch(
++                    &gate,
++                    f.record.project,
++                    f.record.proposal,
++                    f.record.original
++                )
++                .unwrap(),
++            Some(f.record.clone())
++        );
++        assert_eq!(f.counts(), settled_counts);
++        drop(gate);
++        // Neither opening retained history nor a positive original receipt can
++        // reconstruct the consumed census or its private current proof.
++        let cold = Store::open(f._directory.path().join("projects.db"), &KEY).unwrap();
++        let cold_gate = cold.dispatch_guard().unwrap();
++        assert_eq!(
++            cold.read_learning_memory_control_original_with_dispatch(
++                &cold_gate,
++                f.record.project,
++                f.record.proposal,
++                f.record.original
++            )
++            .unwrap(),
++            Some(f.record.clone())
++        );
++        assert!(matches!(
++            cold.read_native_namespace_current_with_dispatch(&cold_gate, selected),
++            Err(Error::RequestClaimArchiveUnavailable)
++        ));
++    }
++}

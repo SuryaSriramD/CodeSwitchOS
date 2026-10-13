@@ -1,9 +1,9 @@
 use super::*;
 use crate::{chat_evidence::*, connections::ProviderSubmissionBinding, Actor, Command, Operation};
-use codeswitch_storage::Store;
 use std::cell::Cell;
 struct Fixture {
     dir: tempfile::TempDir,
+    _provider_lock: codeswitch_storage::RetainedApplicationLock,
     service: CoordinatorService,
     session: CoreSession,
     blobs: BlobStore,
@@ -11,13 +11,21 @@ struct Fixture {
 }
 impl Fixture {
     fn new() -> Self {
-        let dir = tempfile::tempdir().unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::Builder::new()
+            .permissions(std::fs::Permissions::from_mode(0o700))
+            .tempdir()
+            .unwrap();
         let root = dir.path().join("project");
         std::fs::create_dir(&root).unwrap();
-        let service = crate::runtime_policy::tests::fixture_service(
-            Store::open(dir.path().join("state.db"), &[81; 32]).unwrap(),
-        );
-        let session = service.begin_execution_lifecycle().unwrap();
+        let (service, session, provider_lock) =
+            crate::connections::current::tests::fixture_service(dir.path(), &[81; 32]);
+        service
+            .install_runtime_policy(
+                Uuid::new_v4(),
+                &crate::runtime_policy::tests::sign(crate::runtime_policy::tests::payload(1, true)),
+            )
+            .unwrap();
         let state = service
             .execute(Command {
                 command_id: Uuid::new_v4().to_string(),
@@ -32,6 +40,7 @@ impl Fixture {
         let blobs = BlobStore::open(dir.path().join("blobs"), &[81; 32]).unwrap();
         Self {
             dir,
+            _provider_lock: provider_lock,
             service,
             session,
             blobs,
@@ -118,7 +127,7 @@ impl Fixture {
             .unwrap()
     }
     fn db(&self) -> rusqlite::Connection {
-        let db = rusqlite::Connection::open(self.dir.path().join("state.db")).unwrap();
+        let db = rusqlite::Connection::open(self.dir.path().join("projects.db")).unwrap();
         db.pragma_update(None, "key", format!("x'{}'", "51".repeat(32)))
             .unwrap();
         db.pragma_update(None, "foreign_keys", "OFF").unwrap();

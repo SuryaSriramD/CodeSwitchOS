@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /private/tmp/codeswitch-evaluation-ui132-20261013/test-workspace/apps/desktop
+
+
+ Test Files  3 passed (3)
+      Tests  33 passed (33)
+   Start at  18:48:57
+   Duration  44.49s (transform 254ms, setup 11.35s, import 333ms, tests 1.76s, environment 28.98s)
+

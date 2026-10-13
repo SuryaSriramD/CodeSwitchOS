@@ -304,20 +304,13 @@ fn saved_disconnect_blocks_both_native_evaluation_arms_before_claiming_their_gra
     };
     let candidate = fixture.stage(None);
     fixture.approve_check();
-    let evaluation = native
-        .service
-        .prepare_learning_evaluation(
-            &native.session,
-            &native.blobs,
-            &PrepareLearningEvaluation {
-                id: Uuid::new_v4(),
-                candidate,
-                objective: "Compare the fixture task".into(),
-                provider: codeswitch_orchestrator::Provider::Codex,
-            },
-            &f._temp.path().join("evaluation-copies"),
-        )
-        .unwrap();
+    let preparation = f.evaluation_preparation();
+    let evaluation = preparation.prepare(PrepareLearningEvaluation {
+        id: Uuid::new_v4(),
+        candidate,
+        objective: "Compare the fixture task".into(),
+        provider: codeswitch_orchestrator::Provider::Codex,
+    });
     disconnect(&f);
     for arm in [EvaluationArm::Baseline, EvaluationArm::Candidate] {
         let grant = native

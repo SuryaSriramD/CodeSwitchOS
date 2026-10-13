@@ -12,7 +12,13 @@ use codeswitch_orchestrator::{
         OrdinaryStartupProgress as Startup,
     },
 };
-use std::thread::JoinHandle;
+use std::{
+    future::Future,
+    pin::Pin,
+    sync::mpsc,
+    task::{Context, Poll, Waker},
+    thread::JoinHandle,
+};
 
 #[path = "direct_chat_archive_profile_consent.rs"]
 pub(in crate::direct_chat) mod profile_consent;
@@ -65,7 +71,11 @@ pub(super) struct Worker {
     launch: Option<PreparedLaunch>,
     bytes: usize,
     phase: Phase,
-    join: Option<JoinHandle<()>>,
+    join: Option<Arc<OriginalWorkerJoin>>,
+    observer: Option<tauri::async_runtime::JoinHandle<()>>,
+    // Retain a failed runtime observer result; status must not destroy an
+    // arbitrary panic payload while the pending ledger is locked.
+    observer_failure: Option<tauri::Error>,
     joined: bool,
     profile_consent: Option<profile_consent::RetainedConsent>,
     // Reading native output consumes it. Retain the exact batch before any
@@ -73,6 +83,71 @@ pub(super) struct Worker {
     #[cfg(test)]
     output: Option<OrdinaryStartupOutput>,
     retained_output: Option<NativeOrdinaryOutputBatch>,
+}
+struct OriginalWorkerJoin {
+    key: PendingKey,
+    control: NativeOrdinarySendControl,
+    handle: Mutex<Option<JoinHandle<()>>>,
+    native_joined: AtomicBool,
+    native_succeeded: AtomicBool,
+}
+impl OriginalWorkerJoin {
+    fn join_original(&self) {
+        let original = {
+            let mut handle = self.handle.lock().unwrap_or_else(|p| p.into_inner());
+            handle.take()
+        };
+        let Some(original) = original else { return };
+        let joined = original.join();
+        self.native_succeeded
+            .store(joined.is_ok(), Ordering::Release);
+        self.native_joined.store(true, Ordering::Release);
+        // Neither the pending ledger nor a native/source mutex spans the OS
+        // join or destruction of its possible arbitrary panic payload.
+        drop(joined);
+    }
+}
+impl Worker {
+    pub(super) fn retained_bytes(&self) -> usize {
+        self.bytes
+    }
+    pub(super) fn matches_original(
+        &self,
+        key: PendingKey,
+        control: &NativeOrdinarySendControl,
+    ) -> bool {
+        self.identity == *control.identity()
+            && self.control.is_same_original(control)
+            && self
+                .join
+                .as_ref()
+                .is_none_or(|owner| owner.key == key && owner.control.is_same_original(control))
+    }
+    fn observe_join(&mut self, key: PendingKey) -> Result<()> {
+        let Some(owner) = &self.join else {
+            checked(self.observer.is_none() && !self.joined)?;
+            return Ok(());
+        };
+        checked(owner.key == key && owner.control.is_same_original(&self.control))?;
+        let Some(observer) = self.observer.as_mut() else {
+            return Ok(());
+        };
+        let mut context = Context::from_waker(Waker::noop());
+        if let Poll::Ready(result) = Pin::new(observer).poll(&mut context) {
+            self.observer = None;
+            match result {
+                Ok(()) => {
+                    self.joined = owner.native_joined.load(Ordering::Acquire)
+                        && owner.native_succeeded.load(Ordering::Acquire);
+                }
+                Err(error) => self.observer_failure = Some(error),
+            }
+            if !self.joined {
+                self.phase = Phase::RecoveryRequired;
+            }
+        }
+        Ok(())
+    }
 }
 struct Active(Arc<Lifecycle>);
 impl Active {
@@ -104,15 +179,7 @@ impl PendingPublications {
             checked(
                 worker.identity == *control.identity() && worker.control.is_same_original(&control),
             )?;
-            // The native thread has ended before join; no active worker can
-            // wait on this ledger while the observer joins it.
-            if worker.join.as_ref().is_some_and(JoinHandle::is_finished) {
-                let joined = worker.join.take().ok_or(INVALID)?.join();
-                worker.joined = joined.is_ok();
-                if !worker.joined {
-                    worker.phase = Phase::RecoveryRequired;
-                }
-            }
+            worker.observe_join(key)?;
         }
         let message = match self.workers.get(&key).map(|worker| worker.phase) {
             Some(Phase::ProfileAuthorization) => "Review the provider profile before starting this message.",
@@ -157,6 +224,8 @@ impl PendingPublications {
                 bytes,
                 phase: Phase::SpawnAttempted,
                 join: None,
+                observer: None,
+                observer_failure: None,
                 joined: false,
                 profile_consent: None,
                 #[cfg(test)]
@@ -300,13 +369,20 @@ impl ChatService {
         let control = pending.workers.get(&key).ok_or(INVALID)?.control.clone();
         let chat = Arc::clone(self);
         let active = Active::retain(&self.lifecycle);
-        // Hold the actual ledger through spawn and join retention. The new
-        // worker's first action acquires it, so no native effect can run first.
+        // Retain both actual handles before releasing the original thread.
+        // The observer joins independently of pending/source/ledger locks.
+        let (release, wait) = mpsc::channel();
+        #[cfg(test)]
+        let cleanup = tests::take_cleanup();
         match std::thread::Builder::new()
             .name("archive-original-startup".into())
             .spawn(move || {
                 let _active = active;
                 let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    wait.recv()
+                        .map_err(|_| "Original startup was not released")?;
+                    #[cfg(test)]
+                    tests::install_cleanup(cleanup);
                     chat.run_archive_worker(key, &control)
                 }));
                 if !matches!(result, Ok(Ok(()))) {
@@ -318,9 +394,23 @@ impl ChatService {
                     }
                 }
             }) {
-            Ok(join) => {
-                pending.workers.get_mut(&key).ok_or(INVALID)?.join = Some(join);
-                Ok(())
+            Ok(handle) => {
+                let worker = pending.workers.get_mut(&key).ok_or(INVALID)?;
+                let original = Arc::new(OriginalWorkerJoin {
+                    key,
+                    control: worker.control.clone(),
+                    handle: Mutex::new(Some(handle)),
+                    native_joined: AtomicBool::new(false),
+                    native_succeeded: AtomicBool::new(false),
+                });
+                worker.join = Some(Arc::clone(&original));
+                worker.observer = Some(tauri::async_runtime::spawn_blocking(move || {
+                    original.join_original();
+                }));
+                drop(pending);
+                release
+                    .send(())
+                    .map_err(|_| "Original startup release is unresolved.".into())
             }
             Err(_) => {
                 pending.set_worker_phase(key, Phase::RecoveryRequired)?;

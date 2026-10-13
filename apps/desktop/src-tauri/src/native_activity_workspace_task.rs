@@ -3,7 +3,10 @@
 use super::{resources::Resources, *};
 use crate::workspace_executor::{Controls, WorkspaceExecutor};
 use codeswitch_orchestrator::workspace_jobs::WorkspacePreparationView;
-use std::sync::{atomic::Ordering, mpsc, Weak};
+use std::sync::{
+    atomic::{AtomicU8, Ordering},
+    mpsc, Weak,
+};
 
 struct TaskState {
     handle: Option<std::thread::JoinHandle<()>>,
@@ -24,6 +27,8 @@ pub(crate) struct Task {
     executor: Arc<WorkspaceExecutor>,
     controls: Controls,
     state: Mutex<TaskState>,
+    // Actual OS join survives metadata contention and panic-payload cleanup.
+    native_join: AtomicU8,
 }
 pub(crate) struct Admission {
     task: Arc<Task>,
@@ -94,6 +99,7 @@ impl Ticket {
             resources: Arc::clone(resources),
             executor: Arc::clone(executor),
             controls: controls.clone(),
+            native_join: AtomicU8::new(0),
             state: Mutex::new(TaskState {
                 handle: None,
                 attached: false,
@@ -315,6 +321,28 @@ impl Task {
         next(&mut inner)?;
         Ok(())
     }
+    fn finish_native_join(&self, state: &mut TaskState, inner: &mut Inner) -> Result<()> {
+        let joined = match self.native_join.load(Ordering::Acquire) {
+            0 if state.joined.is_none() => return Ok(()),
+            1 => true,
+            2 => false,
+            _ => return Err(UNAVAILABLE.into()),
+        };
+        if !state.attached || state.handle.is_some() {
+            return Err(UNAVAILABLE.into());
+        }
+        if !state.joining && state.joined == Some(joined) {
+            return Ok(());
+        }
+        if !state.joining || state.joined.is_some() {
+            return Err(UNAVAILABLE.into());
+        }
+        self.exact(inner)?;
+        next(inner)?;
+        state.joining = false;
+        state.joined = Some(joined);
+        Ok(())
+    }
     fn observe(&self, join: bool) -> Result<TaskView> {
         // Only task -> ledger nesting. No activity mutex spans a task wait,
         // callback, process poll, or native blocking runtime operation.
@@ -322,25 +350,34 @@ impl Task {
         let owner = self.owner.upgrade().ok_or(UNAVAILABLE)?;
         let mut inner = owner.lock()?;
         self.exact(&inner)?;
+        self.finish_native_join(&mut state, &mut inner)?;
         if join && state.handle.as_ref().is_some_and(|h| h.is_finished()) {
             // is_finished does not replace join or thread teardown. Move the
             // actual handle out while marking this observation unknown; no
             // activity/task lock may span OS join or final thread cleanup.
+            next(&mut inner)?;
             let handle = state.handle.take().ok_or(UNAVAILABLE)?;
             state.joining = true;
-            next(&mut inner)?;
             drop(inner);
             drop(state);
-            let joined = handle.join().is_ok();
+            let outcome = handle.join();
+            self.native_join
+                .compare_exchange(
+                    0,
+                    if outcome.is_ok() { 1 } else { 2 },
+                    Ordering::Release,
+                    Ordering::Relaxed,
+                )
+                .map_err(|_| UNAVAILABLE)?;
+            // A panic payload can itself block or panic on destruction. The
+            // original OS join is already retained before that arbitrary code.
+            drop(outcome);
+            #[cfg(test)]
+            tests::after_native_join();
             state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
             inner = owner.lock()?;
             self.exact(&inner)?;
-            if !state.joining || state.handle.is_some() || state.joined.is_some() {
-                return Err(UNAVAILABLE.into());
-            }
-            next(&mut inner)?;
-            state.joining = false;
-            state.joined = Some(joined);
+            self.finish_native_join(&mut state, &mut inner)?;
         }
         let entry = inner
             .entries

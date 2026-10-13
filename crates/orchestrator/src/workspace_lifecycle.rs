@@ -9,7 +9,9 @@ use crate::{
     Error, Result,
 };
 use codeswitch_storage::{
-    NewEvent, ProjectionGuard, ProjectionUpdate, Store, WorkspaceLifecycleGuard,
+    CommitInventory, InventoryAttribution, InventoryOwnership, InventoryResource,
+    InventoryResourceKind, NewEvent, ProjectionGuard, ProjectionUpdate, Store,
+    WorkspaceLifecycleGuard,
 };
 use codeswitch_workspace::VolumeOperationOptions;
 use serde::{Deserialize, Serialize};
@@ -108,6 +110,10 @@ pub struct LifecycleRequest {
 #[serde(rename_all = "camelCase")]
 pub struct LifecycleRecord {
     pub revision: u64,
+    /// Authenticated first-original ownership declaration; absent legacy bytes
+    /// remain shared/protected. This is not execution or cleanup authority.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub inventory_version: Option<u8>,
     pub operation_id: Uuid,
     pub target: LifecycleTarget,
     pub kind: LifecycleKind,
@@ -167,7 +173,8 @@ impl<'a> WorkspaceLifecycleService<'a> {
             return Ok(None);
         };
         let record: LifecycleRecord = serde_json::from_value(stored.value).map_err(persistence)?;
-        if record.revision != stored.revision
+        if record.inventory_version.is_some_and(|version| version != 1)
+            || record.revision != stored.revision
             || record.operation_id != id
             || record.claim_id.is_nil()
             || !valid_hash(&record.request_digest)
@@ -245,13 +252,15 @@ impl<'a> WorkspaceLifecycleService<'a> {
             .insert(allocation.binding.workspace_id, allocation);
         state.revision = next_revision(state.revision)?;
         self.store
-            .commit_guarded(
+            .commit_with_inventory(
                 KEY,
                 expected_revision,
                 command_id,
                 &value(&state)?,
                 &[event("allocationRegistered", &state.revision)?],
+                &[],
                 &guards,
+                &aggregate_inventory(&state)?,
             )
             .map_err(persistence)?;
         Ok(state)
@@ -359,14 +368,16 @@ impl<'a> WorkspaceLifecycleService<'a> {
         state.revision = next_revision(state.revision)?;
         let guards = crate::worker_repository_input::unique_guards(guards)?;
         self.store
-            .commit_guarded_with_dispatch(
+            .commit_with_inventory_with_dispatch(
                 &gate,
                 KEY,
                 expected_revision,
                 command_id,
                 &value(&state)?,
                 &[event("allocationRegistered", &state.revision)?],
+                &[],
                 &guards,
+                &aggregate_inventory(&state)?,
             )
             .map_err(persistence)?;
         Ok(state)
@@ -488,6 +499,11 @@ impl<'a> WorkspaceLifecycleService<'a> {
         let quarantined = origin.is_quarantined();
         let record = LifecycleRecord {
             revision: next_revision(old_revision)?,
+            inventory_version: if existing.as_ref().is_some_and(|old| old.origin.is_some()) {
+                existing.as_ref().and_then(|old| old.inventory_version)
+            } else {
+                Some(1)
+            },
             operation_id,
             target: request.target.clone(),
             kind: request.kind,
@@ -547,8 +563,14 @@ impl<'a> WorkspaceLifecycleService<'a> {
             key: execution::KEY.into(),
             expected_revision: execution.revision,
         });
+        let attribution = if existing.as_ref().is_some_and(|old| old.origin.is_some()) {
+            original_attribution(self.store, &record)?
+        } else {
+            fresh_attribution(self.store, &record)?
+        };
+        let inventory = operation_inventory(&record, attribution, &state, &updates)?;
         self.store
-            .commit_with_updates(
+            .commit_with_inventory(
                 &operation_key(operation_id),
                 old_revision,
                 &request.command_id,
@@ -556,6 +578,7 @@ impl<'a> WorkspaceLifecycleService<'a> {
                 &[event("lifecycleIntent", &record)?],
                 &updates,
                 &guards,
+                &inventory,
             )
             .map_err(persistence)?;
         Ok(LifecyclePermit {
@@ -873,8 +896,14 @@ impl LifecyclePermit<'_> {
                 expected_revision: state.revision,
             });
         }
+        let inventory = operation_inventory(
+            &record,
+            original_attribution(self.store, &record)?,
+            &state,
+            &updates,
+        )?;
         self.store
-            .commit_with_updates(
+            .commit_with_inventory(
                 &operation_key(record.operation_id),
                 previous,
                 &format!(
@@ -885,10 +914,192 @@ impl LifecyclePermit<'_> {
                 &[event("lifecycleObserved", &record)?],
                 &updates,
                 &guards,
+                &inventory,
             )
             .map_err(persistence)?;
         Ok(())
     }
+}
+
+fn application_attribution() -> InventoryAttribution {
+    InventoryAttribution {
+        ownership: InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        resources: vec![],
+    }
+}
+fn native_reference(identity: String) -> InventoryResource {
+    InventoryResource {
+        kind: InventoryResourceKind::ManagedResource,
+        identity,
+        bytes: None,
+    }
+}
+// The global registry spans up to 256 allocations. It remains application-owned
+// and protected; project ownership's 64-project limit must not constrain it.
+fn aggregate_attribution(state: &WorkspaceLifecycleSnapshot) -> Result<InventoryAttribution> {
+    if state.allocations.len() > MAX_ALLOCATIONS {
+        return Err(integrity());
+    }
+    let mut attribution = application_attribution();
+    for (id, allocation) in &state.allocations {
+        if id.is_nil() || allocation.binding.workspace_id != *id {
+            return Err(integrity());
+        }
+        attribution.resources.push(native_reference(format!(
+            "workspace.managed.repository.v1:{id}"
+        )));
+    }
+    Ok(attribution)
+}
+fn aggregate_inventory(state: &WorkspaceLifecycleSnapshot) -> Result<CommitInventory> {
+    let attribution = aggregate_attribution(state)?;
+    Ok(CommitInventory {
+        primary: attribution.clone(),
+        command: attribution,
+        events: vec![application_attribution()],
+        companions: Default::default(),
+    })
+}
+fn shared_operation_attribution(record: &LifecycleRecord) -> InventoryAttribution {
+    let mut attribution = application_attribution();
+    let target = match record.target {
+        LifecycleTarget::Workspace { workspace_id } => {
+            format!("workspace.managed.repository.v1:{workspace_id}")
+        }
+        LifecycleTarget::Volume { volume_id } => format!("workspace.storage.volume.v1:{volume_id}"),
+    };
+    attribution.resources.push(native_reference(target));
+    if let Some(LifecycleOrigin::Mutation(origin)) = &record.origin {
+        for reference in &origin.target_records {
+            if !attribution
+                .resources
+                .iter()
+                .any(|r| r.identity == reference.key)
+            {
+                attribution
+                    .resources
+                    .push(native_reference(reference.key.clone()));
+            }
+        }
+    }
+    attribution
+}
+fn fresh_attribution(store: &Store, record: &LifecycleRecord) -> Result<InventoryAttribution> {
+    let mut attribution = shared_operation_attribution(record);
+    let (LifecycleTarget::Workspace { workspace_id }, Some(LifecycleOrigin::Mutation(origin))) =
+        (&record.target, &record.origin)
+    else {
+        return Ok(attribution);
+    };
+    let name = format!("workspace.managed.repository.v1:{workspace_id}");
+    let Some(reference) = origin.target_records.iter().find(|r| r.key == name) else {
+        return Ok(attribution);
+    };
+    // The locator alone proves nothing. Only an authenticated exact original
+    // matching the retained first-target revision and digest supplies scope.
+    let original = match store.authenticated_latest_projection(&name) {
+        Ok(Some(original)) => original,
+        Ok(None) | Err(codeswitch_storage::Error::IntegrityFailed) => return Ok(attribution),
+        Err(error) => return Err(persistence(error)),
+    };
+    if original.result.revision != reference.revision
+        || digest(&original.projection)? != reference.digest
+    {
+        return Ok(attribution);
+    }
+    attribution.ownership = store
+        .read_workspace_lifecycle_repository_origin(
+            *workspace_id,
+            &original.command_id,
+            reference.revision,
+            &reference.digest,
+        )
+        .map_err(persistence)?;
+    Ok(attribution)
+}
+fn original_attribution(store: &Store, record: &LifecycleRecord) -> Result<InventoryAttribution> {
+    let command = match record.origin.as_ref().ok_or_else(integrity)? {
+        LifecycleOrigin::Mutation(origin) => &origin.command_id,
+        LifecycleOrigin::LegacyQuarantined { command_id, .. }
+        | LifecycleOrigin::ObservationOnly { command_id, .. } => command_id,
+    };
+    let original = store
+        .read_workspace_lifecycle_original_inventory(record.operation_id, command)
+        .map_err(persistence)?
+        .ok_or_else(integrity)?;
+    let first: LifecycleRecord =
+        serde_json::from_value(original.evidence.projection).map_err(persistence)?;
+    if first.origin != record.origin
+        || first.target != record.target
+        || first.inventory_version != record.inventory_version
+    {
+        return Err(integrity());
+    }
+    match original.inventory {
+        Some(inventory) => {
+            let mut expected = shared_operation_attribution(&first);
+            expected.ownership = inventory.primary.ownership.clone();
+            if inventory.primary != expected
+                || (expected.ownership.application && !expected.ownership.projects.is_empty())
+                || (!expected.ownership.application && expected.ownership.projects.len() != 1)
+                || (matches!(first.target, LifecycleTarget::Volume { .. })
+                    && !expected.ownership.application)
+            {
+                return Err(integrity());
+            }
+            Ok(expected)
+        }
+        None if record.inventory_version.is_none() => Ok(shared_operation_attribution(&first)),
+        None => Err(integrity()),
+    }
+}
+fn operation_inventory(
+    record: &LifecycleRecord,
+    attribution: InventoryAttribution,
+    state: &WorkspaceLifecycleSnapshot,
+    updates: &[ProjectionUpdate],
+) -> Result<CommitInventory> {
+    let mut inventory = CommitInventory {
+        primary: attribution.clone(),
+        command: attribution.clone(),
+        events: vec![attribution.clone()],
+        companions: Default::default(),
+    };
+    for update in updates {
+        let owner = if update.key == KEY {
+            aggregate_attribution(state)?
+        } else if update.key == operation_key(record.operation_id)
+            || update.key == format!("workspace.lifecycle-origin.v1.{}", record.operation_id)
+        {
+            attribution.clone()
+        } else {
+            let binding: ServiceCommandBinding =
+                serde_json::from_value(update.value.clone()).map_err(persistence)?;
+            if update.key != service_binding_key(&binding.outer_command_id)
+                || binding.operation_id != record.operation_id
+                || binding.target != record.target
+            {
+                return Err(integrity());
+            }
+            let identity = match binding.target {
+                LifecycleTarget::Workspace { workspace_id } => {
+                    format!("workspace.managed.repository.v1:{workspace_id}")
+                }
+                LifecycleTarget::Volume { volume_id } => {
+                    format!("workspace.storage.volume.v1:{volume_id}")
+                }
+            };
+            InventoryAttribution {
+                ownership: attribution.ownership.clone(),
+                resources: vec![native_reference(identity)],
+            }
+        };
+        inventory.companions.insert(update.key.clone(), owner);
+    }
+    Ok(inventory)
 }
 
 /// Stable metadata correlation for one trusted service command; it is never a replay permit.

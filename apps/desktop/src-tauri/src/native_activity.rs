@@ -77,6 +77,9 @@ pub(crate) mod external_history;
 pub(crate) mod external_publication;
 #[path = "native_activity_github_publication_workflow.rs"]
 pub(crate) mod github_publication_workflow;
+#[allow(dead_code)] // Native owner is integrated by the explicit evaluation IPC adapter.
+#[path = "native_activity_learning_evaluation_prepare.rs"]
+pub(crate) mod learning_evaluation_prepare;
 #[path = "native_activity_learning_memory.rs"]
 pub(crate) mod learning_memory;
 // No IPC start or genuine restricted qualifier issuer is installed yet.
@@ -98,6 +101,7 @@ type Result<T> = std::result::Result<T, String>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Family {
+    LearningEvaluationPrepare,
     ProviderConnections,
     LearningReview,
     LearningReviewer,
@@ -162,6 +166,7 @@ pub(crate) struct Entry {
 }
 
 struct Inner {
+    learning_evaluation_preparations: BTreeMap<Uuid, Arc<learning_evaluation_prepare::Task>>,
     provider_connection_tasks: BTreeMap<Uuid, Arc<provider_connections::Task>>,
     learning_review_tasks: BTreeMap<Uuid, Arc<learning_review::Task>>,
     learning_reviewer_tasks: BTreeMap<Uuid, Arc<learning_reviewer::Task>>,
@@ -207,6 +212,7 @@ struct Inner {
 /// Created once by native app setup, before startup and independent auth brokers.
 /// This is not a global path map and has no serialized or restart constructor.
 pub(crate) struct NativeActivity {
+    learning_evaluation_prepare_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     provider_connection_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     learning_review_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     learning_reviewer_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
@@ -266,6 +272,7 @@ impl NativeActivity {
             provider_connection_controls: Mutex::new(BTreeMap::new()),
             learning_review_controls: Mutex::new(BTreeMap::new()),
             learning_reviewer_controls: Mutex::new(BTreeMap::new()),
+            learning_evaluation_prepare_controls: Mutex::new(BTreeMap::new()),
             github_issue_controls: Mutex::new(BTreeMap::new()),
             external_publication_controls: Mutex::new(BTreeMap::new()),
             external_history_controls: Mutex::new(BTreeMap::new()),
@@ -280,6 +287,7 @@ impl NativeActivity {
                 provider_connection_tasks: BTreeMap::new(),
                 learning_review_tasks: BTreeMap::new(),
                 learning_reviewer_tasks: BTreeMap::new(),
+                learning_evaluation_preparations: BTreeMap::new(),
                 github_issue_tasks: BTreeMap::new(),
                 external_publication_tasks: BTreeMap::new(),
                 external_publication_retired: std::collections::VecDeque::new(),
@@ -327,8 +335,10 @@ impl NativeActivity {
 
     pub(crate) fn admit(self: &Arc<Self>, family: Family, original: Uuid) -> Result<Ticket> {
         let mut inner = self.lock()?;
-        if matches!(family, Family::ScmRead | Family::LearningReviewer)
-            || original.is_nil()
+        if matches!(
+            family,
+            Family::ScmRead | Family::LearningReviewer | Family::LearningEvaluationPrepare
+        ) || original.is_nil()
             || inner.capture.is_some()
             || inner.entries.len() >= LIMIT
             || inner.entries.contains_key(&(family, original))

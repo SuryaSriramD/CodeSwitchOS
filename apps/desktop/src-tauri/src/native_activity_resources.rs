@@ -8,6 +8,10 @@ use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scope {
+    LearningEvaluationPrepare {
+        project: Uuid,
+        evaluation: Uuid,
+    },
     LearningReviewer {
         original: Uuid,
         project: Uuid,
@@ -174,6 +178,13 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (
+                Self::LearningEvaluationPrepare {
+                    project,
+                    evaluation,
+                },
+                Family::LearningEvaluationPrepare,
+            ) => !project.is_nil() && !evaluation.is_nil(),
             (
                 Self::LearningReviewer {
                     original,
@@ -423,6 +434,46 @@ impl Resources {
         }))
     }
 
+    pub(super) fn learning_evaluation_prepare(
+        runtime: &crate::DesktopRuntime,
+        project: Uuid,
+        evaluation: Uuid,
+    ) -> Result<Arc<Self>> {
+        let scope = Scope::LearningEvaluationPrepare {
+            project,
+            evaluation,
+        };
+        if !scope.matches(Family::LearningEvaluationPrepare) {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(Arc::new(Self {
+            release_identity: std::sync::OnceLock::new(),
+            release_download: std::sync::OnceLock::new(),
+            service: Arc::clone(&runtime.service),
+            session: Arc::clone(&runtime.execution_session),
+            _blobs: Arc::clone(&runtime.blobs),
+            _application_lock: runtime
+                ._application_lock
+                .try_clone()
+                .map_err(|_| UNAVAILABLE)?,
+            _scope: scope,
+            archive_publications: std::sync::OnceLock::new(),
+            archive_source_census: std::sync::OnceLock::new(),
+            archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
+        }))
+    }
+
+    pub(super) fn learning_evaluation_prepare_matches(
+        &self,
+        project: Uuid,
+        evaluation: Uuid,
+    ) -> bool {
+        self._scope
+            == Scope::LearningEvaluationPrepare {
+                project,
+                evaluation,
+            }
+    }
     pub(super) fn learning_reviewer(
         runtime: &crate::DesktopRuntime,
         original: Uuid,

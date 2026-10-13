@@ -1,0 +1,564 @@
+diff --git a/apps/desktop/src/features/learning/LearningEvaluation.test.tsx b/apps/desktop/src/features/learning/LearningEvaluation.test.tsx
+--- a/apps/desktop/src/features/learning/LearningEvaluation.test.tsx
++++ b/apps/desktop/src/features/learning/LearningEvaluation.test.tsx
+@@ -1,13 +1,106 @@
+-import {render,screen,fireEvent,waitFor} from '@testing-library/react';
+-import {describe,it,expect,vi} from 'vitest';
+-import {LearningEvaluation} from './LearningEvaluation';
+-const candidate={projectId:'project-1',proposalId:'proposal-1',version:1,candidateDigest:'candidate-digest'};
+-const active={revision:4,selected:null,canRollback:false};
+-const prepared={id:'evaluation-1',projectId:'project-1',candidate,title:'A useful instruction',objective:'Verify output',provider:'codex',reviewDigest:'exact-review',baselineDigest:'immutable-baseline',frozenContextDigest:'frozen',baselineContext:'Shared frozen instructions',candidateContext:'Only the candidate gets this instruction',checks:[{title:'Output check',program:'/bin/sh',args:['-c','test -f result.txt'],relativeCwd:'.',timeoutMs:5000}],arms:['baseline','candidate'].map(arm=>({arm,phase:'prepared',runId:`run-${arm}`,runtime:null,model:null,output:'',outputDigest:null,checks:[]})),phase:'prepared',message:'Review exact inputs'};
+-describe('explicit learning evaluation',()=>{
+- it('separates preparation, reviewed execution, actual checks, promotion and rollback',async()=>{let views:any[]=[];let selected:any=null;const call=vi.fn(async(command:string,args:any)=>{if(command==='get_learning_evaluations')return{evaluations:views,active};if(command==='prepare_learning_evaluation'){views=[prepared];return prepared;}if(command==='run_learning_evaluation'){expect(args.request.expectedDigest).toBe('exact-review');views=[{...prepared,phase:'awaitingChecks',arms:prepared.arms.map(a=>({...a,phase:'completed',runtime:'provider-1',model:'same-model',output:'actual provider response'}))}];return{evaluations:views,active};}if(command==='run_learning_evaluation_checks'){views=[{...views[0],phase:'evaluated',message:'Actual comparison evidence'}];return{evaluations:views,active};}if(command==='promote_learning_evaluation'){selected={evaluationId:'evaluation-1',candidate,context:prepared.candidateContext};return{revision:5,selected,canRollback:true};}if(command==='rollback_learning_evaluation'){expect(args.request.expectedRevision).toBe(5);return{revision:6,selected:null,canRollback:false};}throw Error(command);});render(<LearningEvaluation projectId="project-1" candidate={candidate} call={call as any}/>);await waitFor(()=>expect(call).toHaveBeenCalledWith('get_learning_evaluations',expect.anything()));fireEvent.change(screen.getByLabelText('Evaluation task'),{target:{value:'Verify output'}});fireEvent.click(screen.getByText('Prepare comparison'));await screen.findByText('Review exact inputs');expect(screen.getByText('Run paired evaluation')).toBeDisabled();expect(call.mock.calls.some(([c])=>c==='run_learning_evaluation')).toBe(false);fireEvent.click(screen.getByLabelText('I reviewed the candidate, baseline, task, provider and two-run scope.'));fireEvent.click(screen.getByText('Run paired evaluation'));fireEvent.click(await screen.findByText('Run reviewed checks on both outputs'));await screen.findByText('Actual comparison evidence');expect(screen.getByText('Promote reviewed candidate')).toBeDisabled();expect(call.mock.calls.some(([c])=>c==='promote_learning_evaluation')).toBe(false);fireEvent.click(screen.getByLabelText('I reviewed both outputs and choose this exact candidate for future project turns.'));fireEvent.click(screen.getByText('Promote reviewed candidate'));await waitFor(()=>expect(screen.getByText('Roll back previous selection')).not.toBeDisabled());fireEvent.click(screen.getByText('Roll back previous selection'));await waitFor(()=>expect(screen.getByText('Roll back previous selection')).toBeDisabled());});
+- it('rejects crossed-project catalog replies and never offers promotion for inconclusive runs',async()=>{const call=vi.fn().mockResolvedValueOnce({evaluations:[{...prepared,projectId:'foreign'}],active}).mockResolvedValue({evaluations:[{...prepared,phase:'inconclusive',message:'Model not observed'}],active});render(<LearningEvaluation projectId="project-1" candidate={candidate} call={call as any}/>);expect(await screen.findByRole('alert')).toHaveTextContent('does not match this project');fireEvent.click(screen.getByText('Refresh evaluations'));await screen.findByRole('option',{name:/inconclusive/});fireEvent.change(screen.getByLabelText('Saved learning evaluation'),{target:{value:'evaluation-1'}});expect(screen.queryByText('Promote reviewed candidate')).not.toBeInTheDocument();});
+- it('discards a late prepare reply after switching projects',async()=>{let resolve!:(value:any)=>void;const call=vi.fn((command:string)=>command==='prepare_learning_evaluation'?new Promise(r=>{resolve=r}):Promise.resolve({evaluations:[],active}));const ui=render(<LearningEvaluation projectId="project-1" candidate={candidate} call={call as any}/>);fireEvent.change(screen.getByLabelText('Evaluation task'),{target:{value:'Verify output'}});fireEvent.click(screen.getByText('Prepare comparison'));await waitFor(()=>expect(resolve).toBeDefined());ui.rerender(<LearningEvaluation projectId="project-2" candidate={{...candidate,projectId:'project-2'}} call={call as any}/>);resolve(prepared);await waitFor(()=>expect(screen.getByLabelText('Evaluation task')).toHaveValue(''));expect(screen.queryByText('Review exact inputs')).not.toBeInTheDocument();});
+- it('opens only broker-receipt conversations with their exact project and conversation IDs',async()=>{const detail=vi.fn();const listener=(event:Event)=>detail((event as CustomEvent).detail);window.addEventListener('codeswitch-open-conversation',listener);try{const call=vi.fn().mockResolvedValue({evaluations:[{...prepared,phase:'running',arms:[{...prepared.arms[0],phase:'running',conversationId:'actual-broker-conversation'},{...prepared.arms[1],phase:'prepared',conversationId:null}]}],active});render(<LearningEvaluation projectId="project-1" candidate={candidate} call={call as any}/>);await screen.findByRole('option',{name:/running/});fireEvent.change(screen.getByLabelText('Saved learning evaluation'),{target:{value:'evaluation-1'}});fireEvent.click(screen.getByRole('button',{name:'Open baseline conversation'}));expect(detail).toHaveBeenCalledWith({projectId:'project-1',conversationId:'actual-broker-conversation'});expect(screen.queryByRole('button',{name:'Open candidate conversation'})).not.toBeInTheDocument();}finally{window.removeEventListener('codeswitch-open-conversation',listener);}});
+-
++import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
++import { describe, it, expect, vi } from 'vitest';
++import { LearningEvaluation, type Evaluation } from './LearningEvaluation';
++import type { PreparationRequest, PreparationView } from './evaluation-preparation-owner';
++const candidate = { projectId: 'project-1', proposalId: 'proposal-1', version: 1, candidateDigest: 'candidate-digest' };
++const active = { revision: 4, selected: null, canRollback: false };
++const prepared: Evaluation = { id: 'evaluation-1', projectId: 'project-1', candidate, title: 'A useful instruction', objective: 'Verify output', provider: 'codex', reviewDigest: 'exact-review', baselineDigest: 'immutable-baseline', frozenContextDigest: 'frozen', baselineContext: 'Shared frozen instructions', candidateContext: 'Only the candidate gets this instruction', checks: [{ title: 'Output check', program: '/bin/sh', args: ['-c', 'test -f result.txt'], relativeCwd: '.', timeoutMs: 5000 }], arms: (['baseline', 'candidate'] as const).map(arm => ({ arm, phase: 'prepared', runId: `run-${arm}`, runtime: null, model: null, output: '', outputDigest: null, checks: [] })), phase: 'prepared', message: 'Review exact inputs' };
++const request = (): PreparationRequest => ({ id: crypto.randomUUID(), candidate, objective: prepared.objective, provider: 'codex' });
++function pending(r: PreparationRequest): PreparationView { return { requestId: r.id, project: r.candidate.projectId, request: r, stopped: false, returned: false, joined: false, recoveryRequired: false, historyOnly: false, result: null, error: null }; }
++function done(r: PreparationRequest, historyOnly = false): PreparationView { return { ...pending(r), returned: true, joined: true, historyOnly, result: { ...prepared, id: r.id, candidate: r.candidate, projectId: r.candidate.projectId, objective: r.objective, provider: r.provider } }; }
++function deferred<T>() { let resolve!: (v: T) => void; const promise = new Promise<T>(r => { resolve = r; }); return { promise, resolve }; }
++async function start() { fireEvent.change(screen.getByLabelText('Evaluation task'), { target: { value: 'Verify output' } }); await waitFor(() => expect(screen.getByRole('button', { name: 'Prepare comparison' })).not.toBeDisabled()); fireEvent.click(screen.getByRole('button', { name: 'Prepare comparison' })); }
++describe('explicit learning evaluation', () => {
++  it('separates retained preparation, reviewed execution, actual checks, promotion and rollback', async () => {
++    let views: Evaluation[] = [], original!: PreparationRequest;
++    const call = vi.fn(async (command: string, args?: Record<string, unknown>) => {
++      if (command === 'learning_evaluation_preparation_tasks') return [];
++      if (command === 'get_learning_evaluations') return { evaluations: views, active };
++      if (command === 'submit_learning_evaluation_preparation') { original = args!.request as PreparationRequest; const v = done(original); views = [v.result!]; return v; }
++      if (command === 'run_learning_evaluation') { expect(args!.request).toEqual({ projectId: candidate.projectId, id: original.id, expectedDigest: 'exact-review' }); views = [{ ...views[0], phase: 'awaitingChecks', arms: prepared.arms.map(a => ({ ...a, phase: 'completed', runtime: 'provider-1', model: 'same-model', output: 'actual provider response' })) }]; return { evaluations: views, active }; }
++      if (command === 'run_learning_evaluation_checks') { views = [{ ...views[0], phase: 'evaluated', message: 'Actual comparison evidence' }]; return { evaluations: views, active }; }
++      if (command === 'promote_learning_evaluation') return { revision: 5, selected: { evaluationId: original.id, candidate, context: prepared.candidateContext }, canRollback: true };
++      if (command === 'rollback_learning_evaluation') { expect(args!.request).toEqual({ projectId: 'project-1', expectedRevision: 5 }); return { revision: 6, selected: null, canRollback: false }; }
++      throw Error(command);
++    });
++    render(<LearningEvaluation projectId="project-1" candidate={candidate} call={call as never}/>); await start();
++    await screen.findByText('Review exact inputs'); expect(screen.getByText('Run paired evaluation')).toBeDisabled(); expect(call.mock.calls.some(([c]) => c === 'run_learning_evaluation')).toBe(false);
++    fireEvent.click(screen.getByLabelText('I reviewed the candidate, baseline, task, provider and two-run scope.')); fireEvent.click(screen.getByText('Run paired evaluation'));
++    fireEvent.click(await screen.findByText('Run reviewed checks on both outputs')); await screen.findByText('Actual comparison evidence');
++    expect(screen.getByText('Promote reviewed candidate')).toBeDisabled(); expect(call.mock.calls.some(([c]) => c === 'promote_learning_evaluation')).toBe(false);
++    fireEvent.click(screen.getByLabelText('I reviewed both outputs and choose this exact candidate for future project turns.')); fireEvent.click(screen.getByText('Promote reviewed candidate'));
++    await waitFor(() => expect(screen.getByText('Roll back previous selection')).not.toBeDisabled()); fireEvent.click(screen.getByText('Roll back previous selection')); await waitFor(() => expect(screen.getByText('Roll back previous selection')).toBeDisabled());
++    expect(call.mock.calls.some(([c]) => c === 'prepare_learning_evaluation')).toBe(false);
++  });
++  it('rejects crossed-project catalogue replies and never offers promotion for inconclusive runs', async () => {
++    let reads = 0;
++    const call = vi.fn(async (command: string) => command === 'learning_evaluation_preparation_tasks' ? [] : { evaluations: [++reads === 1 ? { ...prepared, projectId: 'foreign' } : { ...prepared, phase: 'inconclusive', message: 'Model not observed' }], active });
++    render(<LearningEvaluation projectId="project-1" candidate={candidate} call={call as never}/>); expect(await screen.findByRole('alert')).toHaveTextContent('does not match this project'); fireEvent.click(screen.getByText('Refresh evaluations')); await screen.findByRole('option', { name: /inconclusive/ }); fireEvent.change(screen.getByLabelText('Saved learning evaluation'), { target: { value: 'evaluation-1' } }); expect(screen.queryByText('Promote reviewed candidate')).not.toBeInTheDocument();
++  });
++  it('retains a late preparation for its original project without presenting it after navigation', async () => {
++    const reply = deferred<PreparationView>(); let original!: PreparationRequest;
++    const call = vi.fn((command: string, args?: Record<string, unknown>) => {
++      if (command === 'learning_evaluation_preparation_tasks') return Promise.resolve([]);
++      if (command === 'submit_learning_evaluation_preparation') { original = args!.request as PreparationRequest; return reply.promise; }
++      return Promise.resolve({ evaluations: [], active });
++    });
++    const ui = render(<LearningEvaluation projectId="project-1" candidate={candidate} call={call as never}/>); await start(); await waitFor(() => expect(original).toBeDefined());
++    ui.rerender(<LearningEvaluation projectId="project-2" candidate={{ ...candidate, projectId: 'project-2' }} call={call as never}/>);
++    await act(async () => { reply.resolve(done(original)); }); expect(screen.queryByText('Review exact inputs')).not.toBeInTheDocument(); expect(screen.getByLabelText('Evaluation task')).toHaveValue('');
++    ui.rerender(<LearningEvaluation projectId="project-1" candidate={candidate} call={call as never}/>); await screen.findByText('Review exact inputs');
++    expect(call.mock.calls.filter(([c]) => c === 'submit_learning_evaluation_preparation')).toHaveLength(1);
++  });
++  it('opens only broker-receipt conversations with their exact project and conversation IDs', async () => {
++    const detail = vi.fn(); const listener = (event: Event) => detail((event as CustomEvent).detail); window.addEventListener('codeswitch-open-conversation', listener);
++    try {
++      const call = vi.fn(async (command: string) => command === 'learning_evaluation_preparation_tasks' ? [] : { evaluations: [{ ...prepared, phase: 'running', arms: [{ ...prepared.arms[0], phase: 'running', conversationId: 'actual-broker-conversation' }, { ...prepared.arms[1], phase: 'prepared', conversationId: null }] }], active });
++      render(<LearningEvaluation projectId="project-1" candidate={candidate} call={call as never}/>); await screen.findByRole('option', { name: /running/ }); fireEvent.change(screen.getByLabelText('Saved learning evaluation'), { target: { value: 'evaluation-1' } }); fireEvent.click(screen.getByRole('button', { name: 'Open baseline conversation' })); expect(detail).toHaveBeenCalledWith({ projectId: 'project-1', conversationId: 'actual-broker-conversation' }); expect(screen.queryByRole('button', { name: 'Open candidate conversation' })).not.toBeInTheDocument();
++    } finally { window.removeEventListener('codeswitch-open-conversation', listener); }
++  });
++  it('polls the same original independently of a permanently pending submit reply', async () => {
++    let original!: PreparationRequest;
++    const call = vi.fn((command: string, args?: Record<string, unknown>) => {
++      if (command === 'learning_evaluation_preparation_tasks') return Promise.resolve([]);
++      if (command === 'get_learning_evaluations') return Promise.resolve({ evaluations: [], active });
++      if (command === 'submit_learning_evaluation_preparation') { original = args!.request as PreparationRequest; return new Promise(() => {}); }
++      if (command === 'learning_evaluation_preparation_status') { expect(args).toEqual({ requestId: original.id }); return Promise.resolve(done(original)); }
++      throw Error(command);
++    });
++    render(<LearningEvaluation projectId="project-1" candidate={candidate} call={call as never}/>); await start(); await screen.findByText('Review exact inputs', {}, { timeout: 3000 });
++    expect(call.mock.calls.filter(([c]) => c === 'submit_learning_evaluation_preparation')).toHaveLength(1);
++  });
++  it('keeps predecessor status and Stop ports through source replacement and remount', async () => {
++    const original = request(); const first = vi.fn(async (command: string, args?: Record<string, unknown>) => {
++      if (command === 'learning_evaluation_preparation_tasks') return [pending(original)];
++      if (command === 'get_learning_evaluations') return { evaluations: [], active };
++      expect(args).toEqual({ requestId: original.id }); if (command === 'learning_evaluation_preparation_status') return pending(original); if (command === 'stop_learning_evaluation_preparation') return; throw Error(command);
++    });
++    const second = vi.fn(async (command: string) => command === 'learning_evaluation_preparation_tasks' ? [] : { evaluations: [], active });
++    const ui = render(<LearningEvaluation projectId="project-1" candidate={candidate} call={first as never}/>); await screen.findByText(`Request: ${original.id}`);
++    ui.rerender(<LearningEvaluation projectId="project-1" candidate={candidate} call={second as never}/>); await screen.findByText(/previous connection/); ui.unmount();
++    render(<LearningEvaluation projectId="project-1" candidate={candidate} call={second as never}/>); await screen.findByText(`Request: ${original.id}`);
++    fireEvent.click(screen.getByText('Inspect original preparation')); await waitFor(() => expect(first).toHaveBeenCalledWith('learning_evaluation_preparation_status', { requestId: original.id })); fireEvent.click(screen.getByText('Stop preparation')); await waitFor(() => expect(first).toHaveBeenCalledWith('stop_learning_evaluation_preparation', { requestId: original.id }));
++    expect(second.mock.calls.every(([c]) => c === 'get_learning_evaluations' || c === 'learning_evaluation_preparation_tasks')).toBe(true);
++    fireEvent.change(screen.getByLabelText('Evaluation task'), { target: { value: 'Another task' } }); expect(screen.getByText('Prepare comparison')).toBeDisabled();
++  });
++  it('keeps actual preparation completion over an older preparing catalogue and preserves later running history', async () => {
++    const original = request(), initial = deferred<unknown>(); let reads = 0;
++    const call = vi.fn(async (command: string) => {
++      if (command === 'learning_evaluation_preparation_tasks') return [done(original)];
++      if (command === 'get_learning_evaluations') return ++reads === 1 ? initial.promise : { evaluations: [{ ...done(original).result!, phase: 'running', message: 'Later running receipt' }], active };
++      throw Error(command);
++    });
++    render(<LearningEvaluation projectId="project-1" candidate={candidate} call={call as never}/>); await screen.findByText('Review exact inputs');
++    await act(async () => { initial.resolve({ evaluations: [{ ...done(original).result!, phase: 'preparing', message: 'Old preparation intent' }], active }); });
++    expect(screen.getByText('Run paired evaluation')).toBeDisabled(); expect(screen.queryByText('Old preparation intent')).toBeNull();
++    fireEvent.click(screen.getByText('Refresh evaluations')); await screen.findByText('Later running receipt'); expect(screen.queryByText('Run paired evaluation')).toBeNull();
++  });
++  it('shows history-only provenance separately and requires the independent saved-catalogue route for execution controls', async () => {
++    const original = request(); let exposeCatalogue = false;
++    const call = vi.fn(async (command: string) => command === 'learning_evaluation_preparation_tasks' ? [done(original, true)] : { evaluations: exposeCatalogue ? [done(original).result!] : [], active });
++    render(<LearningEvaluation projectId="project-1" candidate={candidate} call={call as never}/>); await screen.findByText('Authenticated historical evaluation snapshot');
++    expect(screen.queryByRole('option', { name: /A useful instruction/ })).toBeNull(); expect(screen.queryByText('Run paired evaluation')).toBeNull();
++    exposeCatalogue = true; fireEvent.click(screen.getByText('Refresh evaluations')); await screen.findByRole('option', { name: /A useful instruction/ }); fireEvent.change(screen.getByLabelText('Saved learning evaluation'), { target: { value: original.id } });
++    expect(screen.getByText('Run paired evaluation')).toBeDisabled(); expect(call.mock.calls.some(([c]) => c === 'submit_learning_evaluation_preparation' || c === 'run_learning_evaluation')).toBe(false);
++  });
+ });
+diff --git a/apps/desktop/src/features/learning/LearningEvaluation.tsx b/apps/desktop/src/features/learning/LearningEvaluation.tsx
+--- a/apps/desktop/src/features/learning/LearningEvaluation.tsx
++++ b/apps/desktop/src/features/learning/LearningEvaluation.tsx
+@@ -1,26 +1,39 @@
+-import {useEffect,useRef,useState} from 'react';
++import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
++import {preparationOwner,type EvaluationCall} from './evaluation-preparation-owner';
+ import {invoke} from '@tauri-apps/api/core';
+ import type {LearningCandidateRef} from '@codeswitchos/shared';
+ import './learning-evaluation.css';
+ interface Check {title:string;program:string;args:string[];relativeCwd:string;timeoutMs:number;}
+ interface Arm {arm:'baseline'|'candidate';phase:string;runId:string;conversationId?:string|null;runtime:string|null;model:string|null;output:string;outputDigest:string|null;checks:{checkId:string;title:string;passed:boolean;exitCode:number|null;output:string}[];}
+-interface Evaluation {id:string;projectId:string;candidate:LearningCandidateRef;title:string;objective:string;provider:'codex'|'claude';reviewDigest:string;baselineDigest:string;frozenContextDigest:string;baselineContext:string;candidateContext:string;checks:Check[];arms:Arm[];phase:string;message:string;}
++export interface Evaluation {id:string;projectId:string;candidate:LearningCandidateRef;title:string;objective:string;provider:'codex'|'claude';reviewDigest:string;baselineDigest:string;frozenContextDigest:string;baselineContext:string;candidateContext:string;checks:Check[];arms:Arm[];phase:string;message:string;}
+ interface Active {revision:number;selected:{evaluationId:string;candidate:LearningCandidateRef;context:string}|null;canRollback:boolean;}
+ interface Catalog {evaluations:Evaluation[];active:Active;}
+-type Call=<T>(command:string,args:{request:unknown})=>Promise<T>;
++type Call=EvaluationCall;
+ function valid(value:Catalog,project:string){if(!value||!Array.isArray(value.evaluations)||value.evaluations.length>32||!value.active||!Number.isSafeInteger(value.active.revision)||value.evaluations.some(v=>v.projectId!==project||v.candidate.projectId!==project||v.arms.length!==2))throw Error('Learning evaluation reply does not match this project.');return value;}
+ export function LearningEvaluation({projectId,candidate,call=invoke,beforePrepare}:{projectId:string;candidate:LearningCandidateRef;call?:Call;beforePrepare?:()=>Promise<void>}){
+  const[catalog,setCatalog]=useState<Catalog>({evaluations:[],active:{revision:0,selected:null,canRollback:false}}),[selected,setSelected]=useState(''),[objective,setObjective]=useState(''),[provider,setProvider]=useState<'codex'|'claude'>('codex'),[reviewed,setReviewed]=useState(false),[promoteReviewed,setPromoteReviewed]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null);
++ const preparation=preparationOwner(call);const previousPreparation=useRef(preparation);preparation.retainPrevious(previousPreparation.current);previousPreparation.current=preparation;const preparationRevision=useSyncExternalStore(preparation.subscribe,preparation.snapshot,preparation.snapshot);
++ const preparations=preparation.forProject(projectId);const unresolved=preparations.some(t=>!t.view?.joined||t.view.recoveryRequired||t.integrityFailed);
++ const delivered=useRef(new Set<string>());
+  const epoch=useRef(0),currentCall=useRef(call);currentCall.current=call;
+- const view=catalog.evaluations.find(v=>v.id===selected);const running=catalog.evaluations.some(v=>v.phase==='running'||v.phase==='checking');
+- useEffect(()=>{const generation=++epoch.current;setSelected('');setCatalog({evaluations:[],active:{revision:0,selected:null,canRollback:false}});setReviewed(false);setPromoteReviewed(false);setError(null);setBusy(false);setObjective('');const load=async()=>{try{const next=valid(await currentCall.current<Catalog>('get_learning_evaluations',{request:{projectId}}),projectId);if(epoch.current===generation)setCatalog(next);}catch(e){if(epoch.current===generation)setError(String(e));}};void load();return()=>{epoch.current++;};},[projectId,candidate.proposalId,candidate.version,candidate.candidateDigest]);
++ useEffect(()=>{void preparation.discover();},[preparation,projectId]);
++ useEffect(()=>{const timer=window.setInterval(()=>{for(const task of preparation.forProject(projectId)){if(!task.view?.joined&&!task.polling)void task.owner.inspect(task.request.id);}},1000);return()=>clearInterval(timer);},[preparation,projectId]);
++ const evaluations=[...catalog.evaluations];for(const task of preparations){const result=task.owner===preparation&&!task.integrityFailed&&!task.stopRequested&&!task.view?.stopped&&!task.view?.recoveryRequired&&!task.view?.historyOnly?task.view?.result:null;if(!result)continue;const i=evaluations.findIndex(v=>v.id===result.id);if(i<0)evaluations.unshift(result);else if(evaluations[i].phase==='preparing'&&result.phase!=='preparing')evaluations[i]=result;}
++ const view=evaluations.find(v=>v.id===selected);const running=evaluations.some(v=>v.phase==='running'||v.phase==='checking');
++ useEffect(()=>{const generation=++epoch.current;setSelected('');setCatalog({evaluations:[],active:{revision:0,selected:null,canRollback:false}});setReviewed(false);setPromoteReviewed(false);setError(null);setBusy(false);setObjective('');delivered.current.clear();const load=async()=>{try{const next=valid(await currentCall.current<Catalog>('get_learning_evaluations',{request:{projectId}}),projectId);if(epoch.current===generation)setCatalog(next);}catch(e){if(epoch.current===generation)setError(String(e));}};void load();return()=>{epoch.current++;};},[projectId,candidate.proposalId,candidate.version,candidate.candidateDigest,call]);
++ useEffect(()=>{for(const task of preparation.forProject(projectId)){const next=task.owner===preparation&&!task.integrityFailed&&!task.stopRequested&&!task.view?.stopped&&!task.view?.recoveryRequired&&!task.view?.historyOnly?task.view?.result:null;if(!next||delivered.current.has(next.id))continue;delivered.current.add(next.id);if(next.candidate.proposalId===candidate.proposalId&&next.candidate.version===candidate.version&&next.candidate.candidateDigest===candidate.candidateDigest){setSelected(next.id);setReviewed(false);setPromoteReviewed(false);}}},[preparation,preparationRevision,projectId,candidate.proposalId,candidate.version,candidate.candidateDigest]);
+  useEffect(()=>{if(!running)return;const generation=epoch.current;let inflight=false;const timer=window.setInterval(()=>{if(inflight)return;inflight=true;void currentCall.current<Catalog>('get_learning_evaluations',{request:{projectId}}).then(v=>{if(generation===epoch.current)setCatalog(valid(v,projectId));}).catch(e=>{if(generation===epoch.current)setError(String(e));}).finally(()=>{inflight=false;});},2000);return()=>clearInterval(timer);},[projectId,running]);
+  async function refresh(){const generation=epoch.current;const value=valid(await currentCall.current<Catalog>('get_learning_evaluations',{request:{projectId}}),projectId);if(generation===epoch.current)setCatalog(value);}
+  async function perform(action:()=>Promise<void>){const generation=epoch.current;setBusy(true);setError(null);try{await action();}catch(e){if(generation===epoch.current){setError(e instanceof Error?e.message:String(e));await refresh().catch(()=>{});}}finally{if(generation===epoch.current)setBusy(false);}}
+  const request=view?{projectId,id:view.id,expectedDigest:view.reviewDigest}:null;
+  return <section className="learning-evaluation" aria-label="Evaluate and promote learning"><h3>Evaluate and promote</h3><p>Compare this exact proposal with the current project instructions using the same task in two independent copies. Original project files stay in place.</p>{error&&<p role="alert">{error}</p>}
+- <div className="learning-evaluation-form"><label>Evaluation task<textarea value={objective} maxLength={16384} disabled={busy} onChange={e=>setObjective(e.target.value)} placeholder="Describe a small task and what a useful result looks like."/></label><label>Provider<select value={provider} disabled={busy} onChange={e=>setProvider(e.target.value as 'codex'|'claude')}><option value="codex">Codex</option><option value="claude">Claude Code</option></select></label><button disabled={busy||!objective.trim()} onClick={()=>void perform(async()=>{const generation=epoch.current;await beforePrepare?.();if(generation!==epoch.current)return;const next=await currentCall.current<Evaluation>('prepare_learning_evaluation',{request:{id:crypto.randomUUID(),candidate,objective,provider}});if(generation!==epoch.current)return;valid({evaluations:[next],active:catalog.active},projectId);setCatalog(old=>({...old,evaluations:[next,...old.evaluations.filter(v=>v.id!==next.id)]}));setSelected(next.id);setReviewed(false);setPromoteReviewed(false);})}>Prepare comparison</button></div>
+- <label>Saved evaluation<select aria-label="Saved learning evaluation" value={selected} disabled={busy} onChange={e=>{setSelected(e.target.value);setReviewed(false);setPromoteReviewed(false);}}><option value="">Choose an evaluation</option>{catalog.evaluations.map(v=><option key={v.id} value={v.id}>{v.title} · {v.phase}</option>)}</select></label><button disabled={busy} onClick={()=>void perform(refresh)}>Refresh evaluations</button>
++ <div className="learning-evaluation-form"><label>Evaluation task<textarea value={objective} maxLength={16384} disabled={busy} onChange={e=>setObjective(e.target.value)} placeholder="Describe a small task and what a useful result looks like."/></label><label>Provider<select value={provider} disabled={busy} onChange={e=>setProvider(e.target.value as 'codex'|'claude')}><option value="codex">Codex</option><option value="claude">Claude Code</option></select></label><button disabled={busy||!objective.trim()||!preparation.canStart(projectId)} onClick={()=>void perform(async()=>{const generation=epoch.current;const selectedCall=currentCall.current;await beforePrepare?.();if(generation!==epoch.current||selectedCall!==currentCall.current)return;preparation.start({candidate,objective,provider});})}>Prepare comparison</button></div>
++ {preparation.error&&<p role="alert">{preparation.error}</p>}
++ {(preparation.error||!preparation.discovered)&&<button disabled={preparation.discovering} onClick={()=>void preparation.discover()}>Refresh preparation history</button>}
++ {preparations.filter(t=>!t.view?.joined||t.view.recoveryRequired||t.view.historyOnly||t.owner!==preparation||t.integrityFailed||t.error).map(task=><section key={`${task.owner.sourceId}:${task.request.id}`} aria-label="Original evaluation preparation"><p role="status">{task.view?.joined?'The original preparation has finished. Review its retained outcome.':task.stopRequested||task.view?.stopped?'Stop requested; waiting for the original preparation to settle.':'Preparing the original comparison. Its status remains available after navigation.'}</p><p>Request: {task.request.id}</p>{task.owner!==preparation&&<p>This request belongs to the previous connection. Its original recovery controls remain available.</p>}{task.view?.historyOnly&&<details><summary>Authenticated historical evaluation snapshot</summary><p>This is the existing evaluation state captured during recovery. It is not a newly prepared comparison. Refresh saved evaluations to inspect current records.</p><p>{task.view.result?.title} · {task.view.result?.phase}</p><p>{task.view.result?.objective}</p><pre>{task.view.result?.message}</pre></details>}{task.error&&<p role="alert">{task.error}</p>}<button disabled={task.polling} onClick={()=>void task.owner.inspect(task.request.id)}>Inspect original preparation</button>{!task.view?.joined&&<><button disabled={task.submitting||task.polling||task.stopRequested||task.integrityFailed} onClick={()=>task.owner.recover(task.request.id)}>Recover original request</button><button disabled={task.stopping||task.view?.stopped} onClick={()=>task.owner.stop(task.request.id)}>Stop preparation</button></>}</section>)}
++ {preparation.capacityReached&&<p>Retained preparation capacity is full. Existing requests remain available for inspection.</p>}
++ {unresolved&&<p>The original request must settle before another comparison is prepared.</p>}
++ <label>Saved evaluation<select aria-label="Saved learning evaluation" value={selected} disabled={busy} onChange={e=>{setSelected(e.target.value);setReviewed(false);setPromoteReviewed(false);}}><option value="">Choose an evaluation</option>{evaluations.map(v=><option key={v.id} value={v.id}>{v.title} · {v.phase}</option>)}</select></label><button disabled={busy} onClick={()=>void perform(refresh)}>Refresh evaluations</button>
+  {view&&<><p role="status">{view.message}</p><dl><dt>Task</dt><dd>{view.objective}</dd><dt>Provider</dt><dd>{view.provider} · installed account model; actual model and runtime are recorded for each arm</dd><dt>Candidate</dt><dd>Version {view.candidate.version} · {view.candidate.candidateDigest}</dd><dt>Source baseline</dt><dd>{view.baselineDigest}</dd></dl><details><summary>Exact context comparison</summary><h4>Shared frozen context</h4><pre>{view.baselineContext}</pre><h4>Added only to the candidate arm</h4><pre>{view.candidateContext}</pre></details><h4>Reviewed checks</h4><ul>{view.checks.map((check,i)=><li key={i}>{check.title}: <code>{check.program} {check.args.join(' ')}</code> · {check.relativeCwd} · {check.timeoutMs/1000}s timeout</li>)}</ul>
+  {view.phase==='prepared'&&<div className="learning-evaluation-actions"><p>This starts two provider turns with your signed-in account, followed by the listed checks when requested. Exact cost and quota are provider-controlled. Helpers, live peer updates and session reuse are disabled for comparison.</p><label><input type="checkbox" checked={reviewed} onChange={e=>setReviewed(e.target.checked)}/>I reviewed the candidate, baseline, task, provider and two-run scope.</label><button disabled={busy||!reviewed} onClick={()=>void perform(async()=>{const generation=epoch.current;const next=valid(await currentCall.current<Catalog>('run_learning_evaluation',{request}),projectId);if(generation===epoch.current)setCatalog(next);})}>Run paired evaluation</button></div>}
+  <div className="learning-evaluation-arms">{view.arms.map(arm=><section key={arm.arm} aria-label={`${arm.arm} evaluation result`}><h4>{arm.arm==='baseline'?'Baseline':'Candidate'} · {arm.phase}</h4><p>Runtime: {arm.runtime??'Not observed'} · Model: {arm.model??'Not observed'}</p>{arm.conversationId&&<button type="button" onClick={()=>window.dispatchEvent(new CustomEvent('codeswitch-open-conversation',{detail:{projectId,conversationId:arm.conversationId}}))}>Open {arm.arm} conversation</button>}{arm.phase==='running'&&<p>Open this conversation to answer provider approval or input requests.</p>}<pre>{arm.output||'No provider output captured yet.'}</pre>{arm.checks.map(c=><details key={c.checkId}><summary>{c.title} · {c.passed?'passed':'failed'} · exit {c.exitCode??'unavailable'}</summary><pre>{c.output}</pre></details>)}</section>)}</div>
+diff --git a/apps/desktop/src/features/learning/evaluation-preparation-owner.test.ts b/apps/desktop/src/features/learning/evaluation-preparation-owner.test.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/desktop/src/features/learning/evaluation-preparation-owner.test.ts
+@@ -0,0 +1,164 @@
++import { describe, expect, it, vi } from 'vitest';
++import { PreparationOwner, validatePreparation, type EvaluationCall, type PreparationRequest, type PreparationView } from './evaluation-preparation-owner';
++import type { Evaluation } from './LearningEvaluation';
++const id = (n: number) => `00000000-0000-4000-8000-${n.toString().padStart(12, '0')}`;
++const candidate = { projectId: id(1), proposalId: id(2), version: 1, candidateDigest: 'a'.repeat(64) };
++const input = { candidate, objective: 'Verify the original output', provider: 'codex' as const };
++function pending(request: PreparationRequest): PreparationView { return { requestId: request.id, project: candidate.projectId, request, stopped: false, returned: false, joined: false, recoveryRequired: false, historyOnly: false, result: null, error: null }; }
++function done(request: PreparationRequest): PreparationView {
++  const result: Evaluation = { id: request.id, projectId: candidate.projectId, candidate, objective: request.objective, provider: request.provider, title: 'Fixture', phase: 'prepared', message: 'Review exact inputs', reviewDigest: 'b'.repeat(64), baselineDigest: 'c'.repeat(64), frozenContextDigest: 'd'.repeat(64), baselineContext: 'Original', candidateContext: 'Candidate', checks: [], arms: (['baseline', 'candidate'] as const).map((arm, index) => ({ arm, runId: id(10 + index), phase: 'prepared', runtime: null, model: null, output: '', outputDigest: null, checks: [] })) };
++  return { ...pending(request), returned: true, joined: true, result };
++}
++function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(r => { resolve = r; }); return { promise, resolve }; }
++const tick = () => new Promise<void>(resolve => setTimeout(resolve, 0));
++describe('retained evaluation preparation', () => {
++  it('keeps a lost submission reply on the same original and recovers using status without resubmission', async () => {
++    let original!: PreparationRequest;
++    const call = vi.fn(async (name: string, args?: Record<string, unknown>) => {
++      if (name === 'learning_evaluation_preparation_tasks') return [];
++      if (name === 'submit_learning_evaluation_preparation') { original = args!.request as PreparationRequest; throw Error('lost reply'); }
++      if (name === 'learning_evaluation_preparation_status') { expect(args).toEqual({ requestId: original.id }); return done(original); }
++      throw Error(name);
++    });
++    const owner = new PreparationOwner(call as EvaluationCall); await owner.discover();
++    const task = owner.start(input); await tick();
++    expect(owner.canStart(candidate.projectId)).toBe(false);
++    expect(() => owner.start(input)).toThrow();
++    await owner.inspect(task.request.id);
++    expect(task.view?.result?.id).toBe(original.id);
++    expect(call.mock.calls.filter(([name]) => name === 'submit_learning_evaluation_preparation')).toHaveLength(1);
++  });
++  it('discovers originals across renderer remount and never treats missing catalogue entries as permission to replace them', async () => {
++    const original = { ...input, id: id(20) }; let catalogue = [pending(original)];
++    const call = vi.fn(async () => catalogue);
++    const owner = new PreparationOwner(call as EvaluationCall); await owner.discover();
++    expect(owner.forProject(candidate.projectId)[0].request).toEqual(original);
++    expect(owner.canStart(candidate.projectId)).toBe(false);
++    catalogue = []; await owner.discover();
++    expect(owner.tasks.has(original.id)).toBe(true);
++    expect(owner.canStart(candidate.projectId)).toBe(false);
++    expect(call.mock.calls).toHaveLength(2);
++  });
++  it('preserves the original negative Stop port during a pending submission and does not infer settlement', async () => {
++    const reply = deferred<PreparationView>(); let original!: PreparationRequest;
++    const call = vi.fn(async (name: string, args?: Record<string, unknown>) => {
++      if (name === 'learning_evaluation_preparation_tasks') return [];
++      if (name === 'submit_learning_evaluation_preparation') { original = args!.request as PreparationRequest; return reply.promise; }
++      if (name === 'stop_learning_evaluation_preparation') { expect(args).toEqual({ requestId: original.id }); return; }
++      throw Error(name);
++    });
++    const owner = new PreparationOwner(call as EvaluationCall); await owner.discover();
++    const task = owner.start(input); owner.stop(task.request.id); await tick();
++    expect(task.stopRequested).toBe(true); expect(owner.canStart(candidate.projectId)).toBe(false);
++    reply.resolve({ ...pending(original), stopped: true }); await tick();
++    expect(task.view?.stopped).toBe(true); expect(task.view?.joined).toBe(false);
++    expect(owner.canStart(candidate.projectId)).toBe(false);
++  });
++  it('rejects foreign originals, changed payloads, pre-join output and an empty claimed terminal result', () => {
++    const r = { ...input, id: id(21) }, v = done(r);
++    for (const bad of [ { ...v, requestId: id(22) }, { ...v, project: id(23) }, { ...v, request: { ...r, objective: 'Changed' } }, { ...v, joined: false }, { ...v, result: null }, { ...v, result: { ...v.result, id: id(24) } } ]) expect(() => validatePreparation(bad, r)).toThrow();
++  });
++  it('keeps a joined result when an older pending status arrives and rejects a changed terminal body', async () => {
++    const r = { ...input, id: id(25) }; let status = pending(r);
++    const call = vi.fn(async (name: string) => name === 'learning_evaluation_preparation_tasks' ? [done(r)] : status);
++    const owner = new PreparationOwner(call as EvaluationCall); await owner.discover();
++    const original = owner.tasks.get(r.id)!.view!;
++    await owner.inspect(r.id); expect(owner.tasks.get(r.id)!.view).toEqual(original);
++    status = { ...done(r), result: { ...done(r).result!, candidateContext: 'Replaced' } };
++    await owner.inspect(r.id); expect(owner.tasks.get(r.id)!.view).toEqual(original);
++  });
++  it('keeps original ports separate when the invocation source changes', async () => {
++    const first = vi.fn(async () => [pending({ ...input, id: id(26) })]);
++    const second = vi.fn(async () => []);
++    const a = new PreparationOwner(first as EvaluationCall), b = new PreparationOwner(second as EvaluationCall);
++    await a.discover(); await b.discover(); b.retainPrevious(a); b.forProject(candidate.projectId)[0].owner.stop(id(26)); await tick();
++    expect(second).toHaveBeenCalledTimes(1);
++    expect(first).toHaveBeenLastCalledWith('stop_learning_evaluation_preparation', { requestId: id(26) });
++    expect(a.canStart(candidate.projectId)).toBe(false); expect(b.canStart(candidate.projectId)).toBe(false);
++  });
++
++  it('observes completed status while the original submit promise never returns', async () => {
++    let original!: PreparationRequest;
++    const call = vi.fn((name: string, args?: Record<string, unknown>) => {
++      if (name === 'learning_evaluation_preparation_tasks') return Promise.resolve([]);
++      if (name === 'submit_learning_evaluation_preparation') { original = args!.request as PreparationRequest; return new Promise(() => {}); }
++      if (name === 'learning_evaluation_preparation_status') return Promise.resolve(done(original));
++      throw Error(name);
++    });
++    const owner = new PreparationOwner(call as EvaluationCall); await owner.discover();
++    const task = owner.start(input); await tick();
++    expect(task.submitting).toBe(true); await owner.inspect(task.request.id);
++    expect(task.view?.joined).toBe(true); expect(owner.canStart(candidate.projectId)).toBe(true);
++    expect(call.mock.calls.filter(([name]) => name === 'submit_learning_evaluation_preparation')).toHaveLength(1);
++  });
++  it('replays only the requested negative Stop once after the same original admission is observed', async () => {
++    const submit = deferred<PreparationView>(), firstStop = deferred<unknown>(); let original!: PreparationRequest, stops = 0;
++    const call = vi.fn((name: string, args?: Record<string, unknown>) => {
++      if (name === 'learning_evaluation_preparation_tasks') return Promise.resolve([]);
++      if (name === 'submit_learning_evaluation_preparation') { original = args!.request as PreparationRequest; return submit.promise; }
++      if (name === 'stop_learning_evaluation_preparation') { expect(args).toEqual({ requestId: original.id }); return ++stops === 1 ? firstStop.promise : Promise.resolve(); }
++      if (name === 'learning_evaluation_preparation_status') return Promise.resolve(pending(original));
++      throw Error(name);
++    });
++    const owner = new PreparationOwner(call as EvaluationCall); await owner.discover();
++    const task = owner.start(input); owner.stop(task.request.id); await tick();
++    await owner.inspect(task.request.id); expect(stops).toBe(1);
++    firstStop.resolve(undefined); await tick(); await tick(); expect(stops).toBe(2);
++    submit.resolve(pending(original)); await tick(); await owner.inspect(task.request.id); expect(stops).toBe(2);
++    owner.recover(task.request.id); await tick();
++    expect(call.mock.calls.filter(([name]) => name === 'submit_learning_evaluation_preparation')).toHaveLength(1);
++  });
++  it('retains bounded originals when disjoint catalogue replies would exceed eight', async () => {
++    let views = Array.from({ length: 8 }, (_, i) => pending({ ...input, id: id(100 + i) }));
++    const owner = new PreparationOwner((async () => views) as EvaluationCall); await owner.discover();
++    views = [pending({ ...input, id: id(200) })]; await owner.discover();
++    expect(owner.tasks.size).toBe(8); expect(owner.tasks.has(id(200))).toBe(false); expect(owner.discovered).toBe(false);
++    const replacement = new PreparationOwner((async () => views) as EvaluationCall); replacement.retainPrevious(owner); await replacement.discover();
++    expect(replacement.tasks.size).toBe(0); expect(replacement.forProject(candidate.projectId)).toHaveLength(8); expect(replacement.canStart(candidate.projectId)).toBe(false);
++  });
++  it('keeps the exact terminal body but blocks new work after conflicting or malformed evidence', async () => {
++    const r = { ...input, id: id(210) }; let status: unknown = { ...done(r), historyOnly: true };
++    const owner = new PreparationOwner((async (name: string) => name === 'learning_evaluation_preparation_tasks' ? [done(r)] : status) as EvaluationCall);
++    await owner.discover(); const task = owner.tasks.get(r.id)!;
++    await owner.inspect(r.id); expect(task.integrityFailed).toBe(true); expect(task.view?.historyOnly).toBe(false); expect(owner.canStart(candidate.projectId)).toBe(false);
++    status = done(r); await owner.inspect(r.id); expect(task.integrityFailed).toBe(true); expect(owner.canStart(candidate.projectId)).toBe(false);
++  });
++  it('retains status and Stop recovery when a source port throws synchronously', async () => {
++    let original!: PreparationRequest;
++    const call = vi.fn((name: string, args?: Record<string, unknown>) => {
++      if (name === 'learning_evaluation_preparation_tasks') return Promise.resolve([]);
++      if (name === 'submit_learning_evaluation_preparation') { original = args!.request as PreparationRequest; throw Error('synchronous source loss'); }
++      if (name === 'stop_learning_evaluation_preparation') throw Error('synchronous negative reply loss');
++      if (name === 'learning_evaluation_preparation_status') return Promise.resolve({ ...pending(original), stopped: true });
++      throw Error(name);
++    });
++    const owner = new PreparationOwner(call as EvaluationCall); await owner.discover(); const task = owner.start(input); await tick();
++    expect(task.submitting).toBe(false); owner.stop(task.request.id); await tick(); expect(task.stopping).toBe(false);
++    await owner.inspect(task.request.id); expect(task.view?.stopped).toBe(true); expect(task.view?.joined).toBe(false); expect(owner.canStart(candidate.projectId)).toBe(false);
++  });
++  it('requires exact historical provenance and caps the complete native result before retention', () => {
++    const r = { ...input, id: id(220) }, historical = { ...done(r), historyOnly: true };
++    expect(validatePreparation(historical, r).historyOnly).toBe(true);
++    const { historyOnly: _omitted, ...missing } = done(r);
++    expect(() => validatePreparation(missing, r)).toThrow();
++    expect(() => validatePreparation({ ...pending(r), historyOnly: true }, r)).toThrow();
++    expect(() => validatePreparation({ ...historical, result: { ...historical.result, extraRetainedBytes: 'x'.repeat(1024 * 1024) } }, r)).toThrow();
++  });
++
++  it('accepts an exact native 1 MiB result and rejects one byte beyond it', () => {
++    const r = { ...input, id: id(230) }, v = done(r);
++    const result = { ...v.result!, reservedMetadata: { nullValue: null, flag: true, flags: [false, true, null] }, padding: '' };
++    const size = new TextEncoder().encode(JSON.stringify(result)).length;
++    result.padding = 'x'.repeat(1024 * 1024 - size);
++    expect(new TextEncoder().encode(JSON.stringify(result)).length).toBe(1024 * 1024);
++    expect(() => validatePreparation({ ...v, result }, r)).not.toThrow();
++    result.padding += 'x'; expect(() => validatePreparation({ ...v, result }, r)).toThrow();
++  });
++  it('keeps new preparations disabled while a historical original is running or awaiting checks', async () => {
++    for (const phase of ['running', 'awaitingChecks', 'recoveryRequired', 'inconclusive']) {
++      const r = { ...input, id: crypto.randomUUID() }, v = done(r);
++      const owner = new PreparationOwner((async () => [{ ...v, historyOnly: true, result: { ...v.result!, phase } }]) as EvaluationCall);
++      await owner.discover(); expect(owner.canStart(candidate.projectId)).toBe(false);
++    }
++  });
++});
+diff --git a/apps/desktop/src/features/learning/evaluation-preparation-owner.ts b/apps/desktop/src/features/learning/evaluation-preparation-owner.ts
+new file mode 100644
+--- /dev/null
++++ b/apps/desktop/src/features/learning/evaluation-preparation-owner.ts
+@@ -0,0 +1,198 @@
++import type { LearningCandidateRef } from '@codeswitchos/shared';
++import type { Evaluation } from './LearningEvaluation';
++
++export type EvaluationCall = <T>(command: string, args?: Record<string, unknown>) => Promise<T>;
++export interface PreparationRequest { id: string; candidate: LearningCandidateRef; objective: string; provider: 'codex' | 'claude' }
++export interface PreparationView {
++  requestId: string; project: string; request: PreparationRequest;
++  stopped: boolean; returned: boolean; joined: boolean; recoveryRequired: boolean; historyOnly: boolean;
++  result: Evaluation | null; error: string | null;
++}
++export interface PreparationTask {
++  owner: PreparationOwner; integrityFailed: boolean; stopAfterAdmission: boolean; request: PreparationRequest; view: PreparationView | null; error: string | null;
++  submitting: boolean; polling: boolean; stopping: boolean; stopRequested: boolean;
++}
++const unavailable = 'The original preparation is unresolved. Inspect its status before preparing another comparison.';
++const object = (value: unknown): Record<string, unknown> => {
++  if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error(unavailable);
++  return value as Record<string, unknown>;
++};
++const text = (value: unknown, max: number): value is string => typeof value === 'string' && new TextEncoder().encode(value).length <= max;
++const uuid = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value) && value !== '00000000-0000-0000-0000-000000000000';
++function candidate(value: unknown): LearningCandidateRef {
++  const v = object(value);
++  if (!text(v.projectId, 256) || !v.projectId || !text(v.proposalId, 256) || !v.proposalId || !Number.isSafeInteger(v.version) || Number(v.version) < 1 || !text(v.candidateDigest, 256) || !v.candidateDigest) throw Error(unavailable);
++  return { projectId: v.projectId, proposalId: v.proposalId, version: Number(v.version), candidateDigest: v.candidateDigest };
++}
++const sameCandidate = (a: LearningCandidateRef, b: LearningCandidateRef) => a.projectId === b.projectId && a.proposalId === b.proposalId && a.version === b.version && a.candidateDigest === b.candidateDigest;
++function request(value: unknown): PreparationRequest {
++  const v = object(value);
++  if (!uuid(v.id) || !text(v.objective, 16384) || !v.objective.trim() || !['codex', 'claude'].includes(String(v.provider))) throw Error(unavailable);
++  return { id: v.id, candidate: candidate(v.candidate), objective: v.objective, provider: v.provider as 'codex' | 'claude' };
++}
++const sameRequest = (a: PreparationRequest, b: PreparationRequest) => a.id === b.id && sameCandidate(a.candidate, b.candidate) && a.objective === b.objective && a.provider === b.provider;
++// Bound the complete native JSON before cloning it, including fields unused by
++// this view. A native result has a fixed 1 MiB wire bound; an envelope also holds
++// its original request. Traversal avoids serializing an unbounded object first.
++function boundedJson(value: unknown, limit: number) {
++  let bytes = 0, nodes = 0;
++  const seen = new Set<object>();
++  const charge = (n: number) => { bytes += n; if (bytes > limit) throw Error(unavailable); };
++  const walk = (v: unknown, depth: number) => {
++    if (++nodes > limit || depth > 64) throw Error(unavailable);
++    if (v === null) { charge(4); return; }
++    if (typeof v === 'boolean') { charge(v ? 4 : 5); return; }
++    if (typeof v === 'number') { if (!Number.isFinite(v)) throw Error(unavailable); charge(String(v).length); return; }
++    if (typeof v === 'string') {
++      if (v.length > limit || new TextEncoder().encode(v).length > limit) throw Error(unavailable);
++      charge(new TextEncoder().encode(JSON.stringify(v)).length); return;
++    }
++    if (!v || typeof v !== 'object' || seen.has(v)) throw Error(unavailable);
++    seen.add(v); charge(2);
++    if (Array.isArray(v)) {
++      if (v.length > limit) throw Error(unavailable);
++      for (let index = 0; index < v.length; index++) { if (index > 0) charge(1); walk(v[index], depth + 1); }
++    } else {
++      let first = true;
++      for (const key in v) {
++        if (!Object.prototype.hasOwnProperty.call(v, key)) continue;
++        if (!first) charge(1); first = false;
++        walk(key, depth + 1); charge(1); walk((v as Record<string, unknown>)[key], depth + 1);
++      }
++    }
++    seen.delete(v);
++  };
++  walk(value, 0);
++}
++export function validatePreparation(value: unknown, expected?: PreparationRequest): PreparationView {
++  boundedJson(value, 1024 * 1024 + 128 * 1024);
++  const v = object(value), r = request(v.request);
++  if (v.requestId !== r.id || v.project !== r.candidate.projectId || (expected && !sameRequest(r, expected))
++    || ['stopped', 'returned', 'joined', 'recoveryRequired', 'historyOnly'].some(k => typeof v[k] !== 'boolean')
++    || (v.joined && !v.returned) || (v.historyOnly && (!v.joined || v.result === null || v.error !== null)) || (v.error !== null && !text(v.error, 16384))
++    || (!v.joined && v.result !== null) || (v.result !== null && v.error !== null)
++    || (v.joined && (v.result === null) === (v.error === null))) throw Error(unavailable);
++  if (v.result !== null) {
++    boundedJson(v.result, 1024 * 1024);
++    const result = object(v.result);
++    if (result.id !== r.id || result.projectId !== r.candidate.projectId || !sameCandidate(candidate(result.candidate), r.candidate)
++      || result.objective !== r.objective || result.provider !== r.provider || !text(result.title, 16384)
++      || !text(result.phase, 128) || !text(result.message, 16384) || !text(result.reviewDigest, 256)
++      || !text(result.baselineDigest, 256) || !text(result.frozenContextDigest, 256)
++      || !text(result.baselineContext, 65536) || !text(result.candidateContext, 32768)
++      || !Array.isArray(result.checks) || result.checks.length > 64 || !Array.isArray(result.arms) || result.arms.length !== 2) throw Error(unavailable);
++    for (const check of result.checks) {
++      const c = object(check);
++      if (!text(c.title, 16384) || !text(c.program, 4096) || !text(c.relativeCwd, 4096) || !Array.isArray(c.args) || c.args.length > 128 || c.args.some(a => !text(a, 16384)) || !Number.isSafeInteger(c.timeoutMs) || Number(c.timeoutMs) < 1) throw Error(unavailable);
++    }
++    for (const [index, arm] of result.arms.entries()) {
++      const a = object(arm);
++      if (a.arm !== ['baseline', 'candidate'][index] || !text(a.runId, 256) || !text(a.phase, 128) || !text(a.output, 2 * 1024 * 1024) || !Array.isArray(a.checks) || a.checks.length > 64
++        || (a.runtime !== null && !text(a.runtime, 16384)) || (a.model !== null && !text(a.model, 16384))
++        || (a.outputDigest !== null && !text(a.outputDigest, 256)) || (a.conversationId != null && !text(a.conversationId, 256))) throw Error(unavailable);
++      for (const item of a.checks) {
++        const c = object(item);
++        if (!text(c.checkId, 256) || !text(c.title, 16384) || typeof c.passed !== 'boolean' || (c.exitCode !== null && !Number.isSafeInteger(c.exitCode)) || !text(c.output, 2 * 1024 * 1024)) throw Error(unavailable);
++      }
++    }
++  }
++  return structuredClone(value) as PreparationView;
++}
++const owners = new WeakMap<EvaluationCall, PreparationOwner>();
++let revision = 0, ownerSequence = 0;
++const listeners = new Set<() => void>();
++export function preparationOwner(call: EvaluationCall) {
++  let owner = owners.get(call);
++  if (!owner) { owner = new PreparationOwner(call); owners.set(call, owner); }
++  return owner;
++}
++export class PreparationOwner {
++  readonly sourceId = ++ownerSequence;
++  readonly tasks = new Map<string, PreparationTask>();
++  discovering = false;
++  discovered = false;
++  error: string | null = null;
++  private predecessors = new Set<PreparationOwner>();
++  constructor(private readonly call: EvaluationCall) {}
++  subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
++  snapshot = () => revision;
++  private changed() { revision++; listeners.forEach(fn => fn()); }
++  retainPrevious(owner: PreparationOwner) {
++    // Keep only sources that actually retain originals; flatten replacements so
++    // repeated adapter changes do not create an unbounded chain of empty owners.
++    for (const task of owner.allTasks()) if (task.owner !== this) this.predecessors.add(task.owner);
++  }
++  private allTasks() {
++    const seen = new Set<PreparationOwner>(), pending: PreparationOwner[] = [this], tasks: PreparationTask[] = [];
++    while (pending.length) { const owner = pending.pop()!; if (seen.has(owner)) continue; seen.add(owner); tasks.push(...owner.tasks.values()); pending.push(...owner.predecessors); }
++    return tasks;
++  }
++  forProject(project: string) { return this.allTasks().filter(t => t.request.candidate.projectId === project); }
++  get capacityReached() { return this.allTasks().length >= 8; }
++  canStart(project: string) { return this.discovered && !this.discovering && !this.capacityReached && this.forProject(project).every(t => t.view?.joined && !t.view.recoveryRequired && t.view.result !== null && ['prepared', 'evaluated'].includes(t.view.result.phase) && !t.integrityFailed && !t.polling && !t.stopping); }
++  async discover() {
++    if (this.discovering) return;
++    this.discovering = true; this.changed();
++    try {
++      const values = await this.call<unknown>('learning_evaluation_preparation_tasks');
++      if (!Array.isArray(values) || values.length > 8) throw Error(unavailable);
++      const views = values.map(v => validatePreparation(v));
++      if (new Set(views.map(v => v.requestId)).size !== views.length || this.allTasks().length + views.filter(v => !this.tasks.has(v.requestId)).length > 8) throw Error(unavailable);
++      for (const v of views) {
++        const known = this.tasks.get(v.requestId);
++        if (known && !sameRequest(known.request, v.request)) throw Error(unavailable);
++      }
++      for (const v of views) {
++        let task = this.tasks.get(v.requestId);
++        if (!task) { task = this.make(v.request); this.tasks.set(v.requestId, task); }
++        this.accept(task, v);
++      }
++      // Missing originals remain retained; an empty catalogue is never proof
++      // that a previously submitted request can be replaced.
++      this.discovered = true; this.error = null;
++    } catch { this.error = 'Preparation history is unavailable. Refresh it before starting another comparison.'; this.discovered = false; }
++    finally { this.discovering = false; this.changed(); }
++  }
++  private make(r: PreparationRequest): PreparationTask { return { owner: this, integrityFailed: false, stopAfterAdmission: false, request: structuredClone(r), view: null, error: null, submitting: false, polling: false, stopping: false, stopRequested: false }; }
++  start(input: Omit<PreparationRequest, 'id'>) {
++    if (!this.canStart(input.candidate.projectId)) throw Error(unavailable);
++    const r = request({ ...input, id: crypto.randomUUID() }), task = this.make(r);
++    this.tasks.set(r.id, task); this.submit(task); return task;
++  }
++  private accept(task: PreparationTask, input: unknown) {
++    try {
++    const next = validatePreparation(input, task.request), old = task.view;
++    if (old?.joined && !next.joined) return;
++    if (old?.returned && !next.returned) return;
++    if (old?.stopped && !next.stopped) return;
++    if (old?.joined && (JSON.stringify(old.result) !== JSON.stringify(next.result) || old.error !== next.error || old.recoveryRequired !== next.recoveryRequired || old.historyOnly !== next.historyOnly)) throw Error(unavailable);
++    task.view = next; if (next.joined) task.submitting = false; if (!task.integrityFailed) task.error = next.error; this.changed(); this.repeatQueuedStop(task);
++    } catch (error) { task.integrityFailed = true; task.error = 'The original preparation returned conflicting or invalid evidence. It remains retained for recovery.'; this.changed(); throw error; }
++  }
++  private submit(task: PreparationTask) {
++    if (task.submitting || task.polling || task.view?.joined || task.stopRequested || task.integrityFailed) return;
++    task.submitting = true; this.changed();
++    void Promise.resolve().then(() => this.call('submit_learning_evaluation_preparation', { request: structuredClone(task.request) }))
++      .then(v => this.accept(task, v)).catch(() => { if (!task.view?.joined && !task.integrityFailed) task.error = unavailable; })
++      .finally(() => { task.submitting = false; this.changed(); });
++  }
++  recover(id: string) { const task = this.tasks.get(id); if (task) this.submit(task); }
++  async inspect(id: string) {
++    const task = this.tasks.get(id); if (!task || task.polling) return;
++    task.polling = true; this.changed();
++    try { this.accept(task, await this.call('learning_evaluation_preparation_status', { requestId: id })); }
++    catch { if (!task.view?.joined && !task.integrityFailed) task.error = unavailable; }
++    finally { task.polling = false; this.changed(); }
++  }
++  private repeatQueuedStop(task: PreparationTask) {
++    if (task.stopAfterAdmission && task.view && !task.stopping) {
++      task.stopAfterAdmission = false;
++      if (!task.view.stopped && !task.view.joined) this.stop(task.request.id);
++    }
++  }
++  stop(id: string) {
++    const task = this.tasks.get(id); if (!task || task.stopping || task.view?.joined) return;
++    task.stopRequested = true; task.stopAfterAdmission ||= task.view === null; task.stopping = true; this.changed();
++    void Promise.resolve().then(() => this.call('stop_learning_evaluation_preparation', { requestId: id })).catch(() => { if (!task.integrityFailed) task.error = 'Stop is unconfirmed. The original preparation remains retained.'; }).finally(() => { task.stopping = false; this.changed(); this.repeatQueuedStop(task); });
++  }
++}
+diff --git a/apps/desktop/src/learning-memory.test.tsx b/apps/desktop/src/learning-memory.test.tsx
+--- a/apps/desktop/src/learning-memory.test.tsx
++++ b/apps/desktop/src/learning-memory.test.tsx
+@@ -96,12 +96,12 @@
+  });
+  it("warms exact native sources before the evaluation preparation call", async () => {
+   const warm = deferred<void>(); const beforePrepare = vi.fn(() => warm.promise);
+-  const call = vi.fn(async (command: string) => { if (command === 'get_learning_evaluations') return { evaluations: [], active: { revision: 1, selected: null, canRollback: false } }; throw Error('intent held'); });
++  const call = vi.fn(async (command: string) => { if (command === 'get_learning_evaluations') return { evaluations: [], active: { revision: 1, selected: null, canRollback: false } }; if (command === 'learning_evaluation_preparation_tasks') return []; throw Error('intent held'); });
+   render(<LearningEvaluation projectId={project.id} candidate={candidate} call={call as never} beforePrepare={beforePrepare}/>);
+-  fireEvent.change(screen.getByLabelText('Evaluation task'), { target: { value: 'Test exact memory' } }); fireEvent.click(screen.getByRole('button', { name: 'Prepare comparison' }));
+-  expect(beforePrepare).toHaveBeenCalledTimes(1); expect(call.mock.calls.some(([c]) => c === 'prepare_learning_evaluation')).toBe(false);
++  fireEvent.change(screen.getByLabelText('Evaluation task'), { target: { value: 'Test exact memory' } }); await waitFor(() => expect(screen.getByRole('button', { name: 'Prepare comparison' })).not.toBeDisabled()); fireEvent.click(screen.getByRole('button', { name: 'Prepare comparison' }));
++  expect(beforePrepare).toHaveBeenCalledTimes(1); expect(call.mock.calls.some(([c]) => c === 'submit_learning_evaluation_preparation')).toBe(false);
+   await act(async () => { warm.resolve(); });
+-  await waitFor(() => expect(call.mock.calls.some(([c]) => c === 'prepare_learning_evaluation')).toBe(true));
++  await waitFor(() => expect(call.mock.calls.some(([c]) => c === 'submit_learning_evaluation_preparation')).toBe(true));
+  });
+  it("maps native commands exactly and has no browser inference fallback", async () => {
+   const invoke = vi.fn(async (_command: string, _args?: Record<string, unknown>) => undefined), bridge = createLearningMemoryApi(invoke as never), r = request();

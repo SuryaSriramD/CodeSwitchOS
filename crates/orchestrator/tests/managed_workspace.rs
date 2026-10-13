@@ -327,7 +327,7 @@ impl Harness {
             actor: Actor::User,
             binding: WorkspaceBinding {
                 workspace_id: Uuid::new_v4(),
-                project_id: "fixture-project".into(),
+                project_id: "cd1c24bf-77ef-4a76-b26d-d89b8d01fa6e".into(),
                 assignment_id: (kind == WorkspaceKind::Worker).then(|| Uuid::new_v4().to_string()),
                 kind,
             },
@@ -877,7 +877,7 @@ fn native_managed_apfs_repositories_roundtrip() {
         actor: Actor::User,
         binding: WorkspaceBinding {
             workspace_id: Uuid::new_v4(),
-            project_id: "native-fixture".into(),
+            project_id: "4f62d595-26f9-41d3-819c-1d9723dc60cf".into(),
             assignment_id: (kind == WorkspaceKind::Worker).then(|| Uuid::new_v4().to_string()),
             kind,
         },

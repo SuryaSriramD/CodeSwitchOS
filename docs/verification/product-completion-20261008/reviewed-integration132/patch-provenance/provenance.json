@@ -1,0 +1,226 @@
+[
+  {
+    "name": "tool-approval",
+    "sha256": "c893ede71b00db2063a561fe729078b4e371b1868d5915bfac00c87098bc13fd",
+    "sourceCommit": "c636c39f",
+    "originalPath": "docs/verification/product-completion-20261008/tool-approval-inventory-20261013/changes.patch",
+    "archivedPatch": "patches/tool-approval.patch"
+  },
+  {
+    "name": "lifecycle",
+    "sha256": "694618e29c9ffe0fb2fb1aef0052c0a38b31b57e548872d61643d8e6f83b752a",
+    "sourceCommit": "1435601d",
+    "originalPath": "docs/verification/lifecycle-inventory129-20261013/lifecycle-inventory.patch",
+    "archivedPatch": "patches/lifecycle.patch"
+  },
+  {
+    "name": "managed-fixtures",
+    "sha256": "e0ee601fc930765008e355e4647013bce724d8dc65671336dce4aee7e0a39986",
+    "sourceCommit": "1435601d",
+    "originalPath": "docs/verification/managed-workspace-fixtures129-20261013/changes.patch",
+    "archivedPatch": "patches/managed-fixtures.patch"
+  },
+  {
+    "name": "volume",
+    "sha256": "af224c24a63d0f1ea9e5832627bb0fbbd6c8721c525c9017b2db2d3ee7795acd",
+    "sourceCommit": null,
+    "originalPath": "/private/tmp/codeswitch-volume-inventory129-20261013/changes.patch",
+    "archivedPatch": "patches/volume.patch"
+  },
+  {
+    "name": "join",
+    "sha256": "ab326c0c360051c49f9553eaa4de3d276472765ff8c088bbe193ccf7800bba36",
+    "sourceCommit": "c19e505e",
+    "originalPath": "docs/verification/product-completion-20261008/archive-worker-join131-20261013.patch",
+    "archivedPatch": "patches/join.patch"
+  },
+  {
+    "name": "transport-fixture",
+    "sha256": "9511636945e879111b242561ddf450ddc9b6c3f6e01bd2550c005785b5a58198",
+    "sourceCommit": "7417eb1c",
+    "originalPath": "docs/verification/transport-fixture131-20261013/changes.patch",
+    "archivedPatch": "patches/transport-fixture.patch"
+  },
+  {
+    "name": "reviewer-key",
+    "sha256": "c666f82b19d008930fdf0ea717fc7faf526ede1a1f23e25945cfb39c3111a277",
+    "sourceCommit": "682eb97d",
+    "originalPath": "docs/verification/reviewer-key131-20261013/changes.patch",
+    "archivedPatch": "patches/reviewer-key.patch"
+  },
+  {
+    "name": "foreground",
+    "sha256": "f7f67e2e161691e30028106164d2c501453fb2c1e854d4ca43395b85d15b1608",
+    "sourceCommit": "a6248955",
+    "originalPath": "docs/verification/product-completion-20261008/reviewer-foreground131-20261013.patch",
+    "archivedPatch": "patches/foreground.patch"
+  },
+  {
+    "name": "supervisor-fixture",
+    "sha256": "58a297d34332fa80f843ad3f46926a5f31955ed2ee6038d9dd53d508f9d7fe09",
+    "sourceCommit": "8a872c0b",
+    "originalPath": "docs/verification/supervisor-observation-fixture131-20261013/changes.patch",
+    "archivedPatch": "patches/supervisor-fixture.patch"
+  },
+  {
+    "name": "inference-fixture",
+    "sha256": "6ddc8400dfc0cad9706717c9213e23406c7df2d857d1fc16daa759293820cad8",
+    "sourceCommit": "8a872c0b",
+    "originalPath": "docs/verification/inference-fixture131-20261013/changes.patch",
+    "archivedPatch": "patches/inference-fixture.patch"
+  },
+  {
+    "name": "native-join",
+    "sha256": "0118f9f518936b1ffd69b11b5ef00d158e1e74007f235f1dc06626de8a14c2c8",
+    "sourceCommit": "905795e4",
+    "originalPath": "docs/verification/product-completion-20261008/native-join131-20261013/changes.patch",
+    "archivedPatch": "patches/native-join.patch"
+  },
+  {
+    "name": "startup-fixture",
+    "sha256": "ecf86e4962c30e900cb7b26aff70bb4cc046440e2d5204751674d081be8411bc",
+    "sourceCommit": "905795e4",
+    "originalPath": "docs/verification/product-completion-20261008/startup-publication-fixture131-20261013/changes.patch",
+    "archivedPatch": "patches/startup-fixture.patch"
+  },
+  {
+    "name": "workflow-fixture",
+    "sha256": "8e57372887b4bbfec8fd078059021e7457e88ad337c910b83b19204a8d787e4d",
+    "sourceCommit": "905795e4",
+    "originalPath": "docs/verification/product-completion-20261008/workflow-admission-fixture131-20261013/changes.patch",
+    "archivedPatch": "patches/workflow-fixture.patch"
+  },
+  {
+    "name": "http-fixture",
+    "sha256": "8c53f9f08dca424a78931ec774a2ee0105972c4bea551dec94c50cb893fab47d",
+    "sourceCommit": "d0a0f113",
+    "originalPath": "docs/verification/product-completion-20261008/publication-http-runtime131-20261013/changes.patch",
+    "archivedPatch": "patches/http-fixture.patch"
+  },
+  {
+    "name": "evaluation-lifecycle-fixture",
+    "sha256": "4168c87534f1df3e3548ab5d0fca9186f36b29d62fb8e254760c4f60abc1e778",
+    "sourceCommit": "14058975",
+    "originalPath": "docs/verification/product-completion-20261008/evaluation-lifecycle-fixture131-20261013/changes.patch",
+    "archivedPatch": "patches/evaluation-lifecycle-fixture.patch"
+  },
+  {
+    "name": "provider-inspection-bound",
+    "sha256": "44a0b5ee555da3a518f04848af6e15b399518035bf0a5166b350e730c784ad6f",
+    "sourceCommit": "14058975",
+    "originalPath": "docs/verification/product-completion-20261008/provider-inspection-bound131-20261013/changes.patch",
+    "archivedPatch": "patches/provider-inspection-bound.patch"
+  },
+  {
+    "name": "evaluation-preparation",
+    "sha256": "08f0101bd27b01d13866ee6ed156cce3f3cd7e7cd41e1d9282f437167a781b55",
+    "sourceCommit": "131f8909",
+    "originalPath": "docs/verification/product-completion-20261008/evaluation-preparation131-20261013.patch",
+    "archivedPatch": "patches/evaluation-preparation.patch"
+  },
+  {
+    "name": "evaluation-preparation-ipc",
+    "sha256": "a44efd3cf4ffec00b35649774c935481e2a6abb81070632ec510acd6c4558839",
+    "sourceCommit": null,
+    "originalPath": "/private/tmp/codeswitch-evaluation-ipc132-20261013/changes.patch",
+    "archivedPatch": "patches/evaluation-preparation-ipc.patch"
+  },
+  {
+    "name": "evaluation-preparation-ui",
+    "sha256": "cdde35e4a0f316da20dc3e15f2f318904f95c359f516311daed423fb78a256af",
+    "sourceCommit": null,
+    "originalPath": "/private/tmp/codeswitch-evaluation-ui132-20261013/changes.patch",
+    "archivedPatch": "patches/evaluation-preparation-ui.patch"
+  },
+  {
+    "name": "native-dispatch-fixtures",
+    "sha256": "1778c6b8cae75b1d8d2a8183187492534146e6cc933a28bc4a69c437638da6ae",
+    "sourceCommit": "62f2f63d",
+    "originalPath": "docs/verification/product-completion-20261008/native-dispatch-fixture131-20261013/changes.patch",
+    "archivedPatch": "patches/native-dispatch-fixtures.patch"
+  },
+  {
+    "name": "output-inspection",
+    "sha256": "0a25e89771f6d705d7da4ed24b0b42c522c16a4196e9e58a3ac40021a967d302",
+    "sourceCommit": "7031084a",
+    "originalPath": "docs/verification/product-completion-20261008/output-inspection131-20261013.patch",
+    "archivedPatch": "patches/output-inspection.patch"
+  },
+  {
+    "name": "supervisor-selection-fixture",
+    "sha256": "2168012701b453f24ee14470594980c3fd9ab324dd1131ab3adb5b0bdb67f7cc",
+    "sourceCommit": null,
+    "originalPath": "/private/tmp/codeswitch-supervisor-selection-fixture131-20261013/changes.patch",
+    "archivedPatch": "patches/supervisor-selection-fixture.patch"
+  },
+  {
+    "name": "artifact-provider-fixture",
+    "sha256": "624bfc096bd1b15390e360b2cc412f4b3cdf21b3ae419d4f916a3738d64b4e28",
+    "sourceCommit": null,
+    "originalPath": "/private/tmp/codeswitch-artifact-provider-fixture131-20261013/changes.patch",
+    "archivedPatch": "patches/artifact-provider-fixture.patch"
+  },
+  {
+    "name": "supervisor-request-fixture",
+    "sha256": "5932a16e9943b3a32dcc765fd1b1c5a5e6c29753c07e5b55ea10a053579d0b23",
+    "sourceCommit": null,
+    "originalPath": "/private/tmp/codeswitch-supervisor-request-fixture131-20261013/changes.patch",
+    "archivedPatch": "patches/supervisor-request-fixture.patch"
+  },
+  {
+    "name": "recall-fixture",
+    "sha256": "02d9a6bb23f6c3a4e539588d0bc1535da462942a84f888ef06f33da5f28a0725",
+    "sourceCommit": null,
+    "originalPath": "/private/tmp/codeswitch-recall-fixture131-20261013/changes.patch",
+    "archivedPatch": "patches/recall-fixture.patch"
+  },
+  {
+    "name": "empty-profile-policy",
+    "sha256": "81defc22dac771c4e4aa2cdb687a73861050ea5c9a76705cb0a5f372b5d4f9fc",
+    "sourceCommit": null,
+    "originalPath": "/private/tmp/codeswitch-empty-profile-policy131-20261013/changes.patch",
+    "archivedPatch": "patches/empty-profile-policy.patch"
+  },
+  {
+    "name": "detach-fixture",
+    "sha256": "182968f30580dd99c5018a21cec725c2c875e2d15f86119342faab04692b547a",
+    "sourceCommit": null,
+    "originalPath": "/private/tmp/codeswitch-detach-fixture131-20261013/changes.patch",
+    "archivedPatch": "patches/detach-fixture.patch"
+  },
+  {
+    "name": "memory-activation-current",
+    "sha256": "baf055a9b0e28b15bd42b1b34b15ccef4567f4568f25263436739652e7dfc3c7",
+    "sourceCommit": null,
+    "originalPath": "/private/tmp/codeswitch-memory-activation-current132-20261013/changes.patch",
+    "archivedPatch": "patches/memory-activation-current.patch"
+  },
+  {
+    "name": "worker-race-fixture",
+    "sha256": "4891d2d335e4c8c45fd94b65b21be09fda1f9587a49e323628884786b8ee6730",
+    "sourceCommit": null,
+    "originalPath": "/private/tmp/codeswitch-worker-race-fixture131-20261013/changes.patch",
+    "archivedPatch": "patches/worker-race-fixture.patch"
+  },
+  {
+    "name": "evaluation-legacy-omission-fixture",
+    "sha256": "b2d7ba236ed2f11cb92c6c68032382bf0f7c5f5cd4567f7663a8e20ce504642a",
+    "sourceCommit": null,
+    "originalPath": "/private/tmp/codeswitch-evaluation-legacy-omission-fixture131-20261013/changes.patch",
+    "archivedPatch": "patches/evaluation-legacy-omission-fixture.patch"
+  },
+  {
+    "name": "worker-tool-scope-fixture",
+    "sha256": "0353f87fec056ad9560d3bca006a541fcb077baeaef2524aa1e17c34e4ab4bb4",
+    "sourceCommit": null,
+    "originalPath": "/private/tmp/codeswitch-worker-tool-scope131-20261013/changes.patch",
+    "archivedPatch": "patches/worker-tool-scope-fixture.patch"
+  },
+  {
+    "name": "managed-preflight-fixture",
+    "sha256": "9239423c5c9333fa4979553300dbcabfbf03398c992b69d7c850e3305ccdceab",
+    "sourceCommit": null,
+    "originalPath": "/private/tmp/codeswitch-managed-preflight-fixture131-20261013/changes.patch",
+    "archivedPatch": "patches/managed-preflight-fixture.patch"
+  }
+]

@@ -223,8 +223,18 @@ fn bounded_complete_original_http_body_and_peer_are_required() {
     ] {
         let (address,thread,count)=server(response, !success);let client=local_client();
         let request=client.get(format!("http://{address}/original")).build().unwrap();
-        let result=runtime.block_on(exchange(client,request,address));
-        thread.join().unwrap();assert_eq!(count.load(Ordering::SeqCst),1);assert_eq!(result.is_ok(),success);
+        let result = runtime.block_on(async {
+            let result = exchange(client, request, address).await;
+            // Reqwest's original connection task must remain polled until the
+            // server observes EOF. Retain and join this same server, under the
+            // server's unchanged absolute three-second deadline.
+            tokio::task::spawn_blocking(move || thread.join())
+                .await
+                .unwrap()
+                .unwrap();
+            result
+        });
+        assert_eq!(count.load(Ordering::SeqCst),1);assert_eq!(result.is_ok(),success);
     }
     let (address,thread,_)=server(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}".to_vec(), true);
     let client = local_client();
@@ -232,10 +242,15 @@ fn bounded_complete_original_http_body_and_peer_are_required() {
         .get(format!("http://{address}/original"))
         .build()
         .unwrap();
-    assert!(runtime
-        .block_on(exchange(client, request, "127.0.0.2:443".parse().unwrap()))
-        .is_err());
-    thread.join().unwrap();
+    runtime.block_on(async {
+        assert!(exchange(client, request, "127.0.0.2:443".parse().unwrap())
+            .await
+            .is_err());
+        tokio::task::spawn_blocking(move || thread.join())
+            .await
+            .unwrap()
+            .unwrap();
+    });
 }
 #[test]
 fn lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected() {
@@ -288,8 +303,11 @@ fn lost_handoff_reply_keeps_exact_child_and_second_start_is_rejected() {
         .await
         .unwrap();
         join_child(&slot).unwrap();
+        tokio::task::spawn_blocking(move || thread.join())
+            .await
+            .unwrap()
+            .unwrap();
     });
-    thread.join().unwrap();
     assert_eq!(count.load(Ordering::SeqCst), 1);
     let state = slot.state.lock().unwrap();
     let ExchangeState::Joined(Some(response)) = &*state else {

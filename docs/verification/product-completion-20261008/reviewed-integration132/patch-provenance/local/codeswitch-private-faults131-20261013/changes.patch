@@ -1,0 +1,290 @@
+--- a/crates/storage/src/execution_receipts_tests.rs
++++ b/crates/storage/src/execution_receipts_tests.rs
+@@ -17,6 +17,48 @@
+         .unwrap()
+         .query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| r.get(0))
+         .unwrap()
++}
++// These private writes deliberately do not notify the public CommitBoundary
++// observer. A connection-local SQL fault reaches the actual protected write
++// without changing that public callback contract or adding a production hook.
++const PRIVATE_PROJECTION_FAULT: &str = "injected exact continuity projection fault";
++fn install_private_projection_fault(c: &Connection, key: &str) {
++    let key = key.replace('\'', "''");
++    c.execute_batch(&format!(
++        "CREATE TEMP TRIGGER continuity_private_projection_fault
++         BEFORE INSERT ON main.projections WHEN NEW.projection_key='{key}'
++         BEGIN SELECT RAISE(ABORT, '{PRIVATE_PROJECTION_FAULT}'); END;"
++    ))
++    .unwrap();
++}
++fn assert_private_projection_fault(result: Result<CommitResult>) {
++    assert!(matches!(
++        result,
++        Err(Error::Database(rusqlite::Error::SqliteFailure(_, Some(message))))
++            if message == PRIVATE_PROJECTION_FAULT
++    ));
++}
++fn assert_no_private_projection_fault(c: &Connection) {
++    let triggers: u64 = c.query_row(
++        "SELECT COUNT(*) FROM sqlite_temp_master WHERE type='trigger' AND name='continuity_private_projection_fault'",
++        [], |r| r.get(0),
++    ).unwrap();
++    assert_eq!(triggers, 0);
++}
++fn continuity_row_counts(store: &Store) -> Vec<(&'static str, u64)> {
++    [
++        "commands",
++        "events",
++        "projections",
++        "outbox",
++        "event_search",
++        "data_inventory_records",
++        "data_inventory_commits",
++        "data_inventory_references",
++    ]
++    .into_iter()
++    .map(|table| (table, count(store, table)))
++    .collect()
+ }
+ fn changed(store: &Store, command: &str, revision: u64) -> CommitResult {
+     store
+@@ -369,40 +411,74 @@
+ }
+ #[test]
+ fn faults_during_p_private_source_q_and_before_commit_rollback_everything() {
+-    for failure in 1..=4 {
++    use observation::CommitBoundary::{BeforeCommit, ProjectionStaged};
++    for (public_fault, private_key) in [
++        (Some(ProjectionStaged), None),
++        (None, Some(footprint::key("crash"))),
++        (None, Some(content_key("crash"))),
++        (None, Some(HEAD.to_owned())),
++        (Some(BeforeCommit), None),
++    ] {
+         let (_dir, store) = fixture();
++        let before = continuity_row_counts(&store);
++        if let Some(key) = &private_key {
++            install_private_projection_fault(&store.lock().unwrap(), key);
++        }
+         let mut projections = 0;
+-        let result = store.commit_observed(
+-            EXECUTION,
+-            0,
+-            "crash",
+-            &json!({"generation":1}),
+-            &[NewEvent::new(PROJECT, "changed", json!({}))],
+-            &[],
+-            &[],
+-            |point| {
+-                if point == observation::CommitBoundary::ProjectionStaged {
++        let value = json!({"generation":1});
++        let events = [NewEvent::new(PROJECT, "changed", json!({}))];
++        let result =
++            store.commit_observed(EXECUTION, 0, "crash", &value, &events, &[], &[], |point| {
++                if point == ProjectionStaged {
+                     projections += 1;
+                 }
+-                if (failure <= 3
+-                    && point == observation::CommitBoundary::ProjectionStaged
+-                    && projections == failure)
+-                    || (failure == 4 && point == observation::CommitBoundary::BeforeCommit)
+-                {
++                if Some(point) == public_fault {
+                     Err(Error::IntegrityFailed)
+                 } else {
+                     Ok(())
+                 }
+-            },
+-        );
+-        assert!(result.is_err());
++            });
++        if private_key.is_some() {
++            assert_private_projection_fault(result);
++        } else {
++            assert!(matches!(result, Err(Error::IntegrityFailed)));
++        }
++        // Only the caller's original projection uses the public observer.
++        assert_eq!(projections, 1);
+         assert_eq!(count(&store, "commands"), 1);
+         assert_eq!(count(&store, "events"), 0);
+         assert_eq!(count(&store, "projections"), 1);
++        assert_eq!(continuity_row_counts(&store), before);
++        let rolled_back = observe(&store);
+         assert_eq!(
+-            observe(&store).classification(),
++            rolled_back.classification(),
+             ExecutionContinuityClassification::FreshComplete
+         );
++        assert!(rolled_back.transitions().is_empty());
++        if private_key.is_some() {
++            store
++                .lock()
++                .unwrap()
++                .execute_batch("DROP TRIGGER temp.continuity_private_projection_fault;")
++                .unwrap();
++        }
++        assert_no_private_projection_fault(&store.lock().unwrap());
++        // The identical original succeeds once the precise injected fault is
++        // removed; an unrelated SQL or recipe failure cannot satisfy the test.
++        let saved = store
++            .commit(EXECUTION, 0, "crash", &value, &events)
++            .unwrap();
++        assert!(!saved.duplicate);
++        assert_eq!(observe(&store).transitions().len(), 1);
++        let c = store.lock().unwrap();
++        for command in [
++            "crash".to_owned(),
++            footprint::command("crash"),
++            content_command("crash"),
++            receipt_command("crash"),
++        ] {
++            assert!(original(&c, &command).unwrap().is_some());
++        }
+     }
+ }
+ #[test]
+@@ -861,6 +937,7 @@
+ #[test]
+ fn multi_original_transaction_cannot_publish_partial_continuity() {
+     let (_dir, store) = fixture();
++    let before = continuity_row_counts(&store);
+     {
+         let mut c = store.lock().unwrap();
+         let tx = c.transaction().unwrap();
+@@ -871,24 +948,54 @@
+         let second =
+             PreparedCommit::new("second", 0, "batch-second", &value, &[], &[], &[], None, 0)
+                 .unwrap();
++        // Fail the second original's actual Q upsert, after the first complete
++        // P/private/Q chain and the second P/footprint have already been staged.
++        install_private_projection_fault(&tx, HEAD);
+         let mut staged = 0;
+-        assert!(second
+-            .apply(&tx, &KEY, &mut |point| {
+-                if point == observation::CommitBoundary::ProjectionStaged {
+-                    staged += 1;
+-                }
+-                if staged == 2 {
+-                    Err(Error::IntegrityFailed)
+-                } else {
+-                    Ok(())
+-                }
+-            })
+-            .is_err());
++        assert_private_projection_fault(second.apply(&tx, &KEY, &mut |point| {
++            if point == observation::CommitBoundary::ProjectionStaged {
++                staged += 1;
++            }
++            Ok(())
++        }));
++        assert_eq!(staged, 1);
++        for command in [
++            "batch-first".to_owned(),
++            receipt_command("batch-first"),
++            "batch-second".to_owned(),
++            footprint::command("batch-second"),
++        ] {
++            assert!(original(&tx, &command).unwrap().is_some());
++        }
++        assert!(original(&tx, &receipt_command("batch-second"))
++            .unwrap()
++            .is_none());
+         // Dropping the one caller-owned transaction rolls back both original P
+         // records and all Q/source records, including the earlier successful P.
+     }
+     assert_eq!(count(&store, "commands"), 1);
++    assert_eq!(continuity_row_counts(&store), before);
+     assert!(observe(&store).transitions().is_empty());
++    assert_no_private_projection_fault(&store.lock().unwrap());
++    // The transaction-scoped trigger also rolls back. The same two originals
++    // can now be committed together without manufacturing a fresh identity.
++    {
++        let mut c = store.lock().unwrap();
++        let tx = c.transaction().unwrap();
++        let value = json!({});
++        for (key, command) in [("first", "batch-first"), ("second", "batch-second")] {
++            let prepared =
++                PreparedCommit::new(key, 0, command, &value, &[], &[], &[], None, 0).unwrap();
++            assert!(
++                !prepared
++                    .apply(&tx, &KEY, &mut |_| Ok(()))
++                    .unwrap()
++                    .duplicate
++            );
++        }
++        tx.commit().unwrap();
++    }
++    assert_eq!(observe(&store).transitions().len(), 2);
+ }
+ #[test]
+ fn occupied_q_and_legacy_orphan_commitments_survive_loss_of_original_locators() {
+--- a/crates/storage/src/execution_receipts_footprint_tests.rs
++++ b/crates/storage/src/execution_receipts_footprint_tests.rs
+@@ -217,28 +217,55 @@
+ #[test]
+ fn footprint_failure_rolls_back_primary_companions_and_q_together() {
+     let (_dir, store) = fixture();
++    let before = continuity_row_counts(&store);
+     let updates = companions();
+     let mut c = store.lock().unwrap();
+     let tx = c.transaction().unwrap();
+     let value = json!({});
+     let p = PreparedCommit::new("notes", 0, "fault", &value, &[], &updates, &[], None, 0).unwrap();
++    install_private_projection_fault(&tx, &footprint::key("fault"));
+     let mut stages = 0;
+-    assert!(p
+-        .apply(&tx, &KEY, &mut |boundary| {
+-            if boundary == observation::CommitBoundary::ProjectionStaged {
+-                stages += 1;
+-                if stages == 4 {
+-                    return Err(Error::InvalidInput);
+-                }
+-            }
+-            Ok(())
+-        })
+-        .is_err());
++    assert_private_projection_fault(p.apply(&tx, &KEY, &mut |boundary| {
++        if boundary == observation::CommitBoundary::ProjectionStaged {
++            stages += 1;
++        }
++        Ok(())
++    }));
++    assert_eq!(stages, 1 + updates.len());
++    assert!(original(&tx, "fault").unwrap().is_some());
++    for update in &updates {
++        let staged: bool = tx
++            .query_row(
++                "SELECT EXISTS(SELECT 1 FROM projections WHERE projection_key=?1)",
++                [&update.key],
++                |r| r.get(0),
++            )
++            .unwrap();
++        assert!(staged);
++    }
++    assert!(original(&tx, &footprint::command("fault"))
++        .unwrap()
++        .is_none());
++    assert!(original(&tx, &receipt_command("fault")).unwrap().is_none());
+     drop(tx);
+     drop(c);
+     assert_eq!(count(&store, "commands"), 1);
+     assert_eq!(count(&store, "projections"), 1);
++    assert_eq!(continuity_row_counts(&store), before);
+     assert!(observe(&store).transitions().is_empty());
++    assert_no_private_projection_fault(&store.lock().unwrap());
++    assert!(
++        !store
++            .commit_with_updates("notes", 0, "fault", &value, &[], &updates, &[])
++            .unwrap()
++            .duplicate
++    );
++    let saved = observe(&store);
++    assert_eq!(saved.transitions().len(), 1);
++    assert_eq!(
++        saved.transitions()[0].original().projection_writes().len(),
++        1 + updates.len()
++    );
+ }
+ #[test]
+ fn bounded_wide_unchanged_footprint_is_quoted_and_overwide_refuses_without_writes() {

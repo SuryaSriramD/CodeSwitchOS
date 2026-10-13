@@ -561,13 +561,15 @@ impl Store {
         if result.duplicate {
             return Err(Error::IntegrityFailed);
         }
-        if matches!(
+        let memory_activation_published = if matches!(
             run.selection,
             NativeNamespaceSelection::LearningMemoryControl { .. }
         ) {
             let control = serde_json::from_value(value.clone())?;
-            memory_activation::publish(&tx, &self.key, &control, observer)?;
-        }
+            memory_activation::publish(&tx, &self.key, &control, observer)?
+        } else {
+            false
+        };
         if let Some(authority) = &provider {
             provider_connections::publish(
                 &tx, &self.key, &command, 1, value, guards, authority, observer,
@@ -576,7 +578,12 @@ impl Store {
         budget.charge(0)?;
         observer(observation::CommitBoundary::BeforeCommit)?;
         tx.commit()?;
-        self.seed_namespace_current_after_initialization(&c, run, &command);
+        self.seed_namespace_current_after_initialization(
+            &c,
+            run,
+            &command,
+            memory_activation_published,
+        );
         observer(observation::CommitBoundary::Committed)?;
         Ok(NativeNamespaceReceipt {
             original: run.original,

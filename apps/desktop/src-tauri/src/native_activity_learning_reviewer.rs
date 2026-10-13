@@ -218,6 +218,9 @@ impl Task {
         let current = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
         let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
         self.exact(&current, &inner, true)?;
+        {
+            let _priority = self.priority(&activity, &inner)?;
+        }
         let mut native = self.native.try_lock().map_err(|_| UNAVAILABLE)?;
         let mut slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
         if slot.started || native.registration.is_some() || native.process.is_some() {
@@ -301,6 +304,20 @@ impl Task {
         }
         Ok(())
     }
+    fn priority<'a>(
+        &self,
+        activity: &Arc<NativeActivity>,
+        inner: &'a Inner,
+    ) -> Result<archive_publications::ReviewerPriority<'a>> {
+        archive_publications::reviewer_priority(
+            activity,
+            inner,
+            self.resources.service(),
+            self.resources.session(),
+            self.resources.blobs(),
+            self.resources.application_lock(),
+        )
+    }
     fn live(&self) -> Result<()> {
         self.live_at(Instant::now())
     }
@@ -315,7 +332,9 @@ impl Task {
         let current = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
         let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
         let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
-        self.exact(&current, &inner, true)
+        self.exact(&current, &inner, true)?;
+        let _priority = self.priority(&activity, &inner)?;
+        Ok(())
     }
     fn run(self: Arc<Self>, wait: mpsc::Receiver<()>) {
         // The process stays in the retained Task even if this fixed worker
@@ -395,6 +414,7 @@ impl Task {
             {
                 let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
                 self.exact(&current, &inner, true)?;
+                let _priority = self.priority(&activity, &inner)?;
             }
             // Reservation runs without the activity lock. Any newly queued
             // foreground owner subsequently prevents actual launch/input; this
@@ -431,6 +451,7 @@ impl Task {
             let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
             let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
             self.exact(&current, &inner, true)?;
+            let _priority = self.priority(&activity, &inner)?;
             launch.execute().map_err(|e| e.to_string())?;
         }
         loop {
@@ -453,6 +474,7 @@ impl Task {
                 let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
                 let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
                 self.exact(&current, &inner, true)?;
+                let _priority = self.priority(&activity, &inner)?;
                 input.execute().map_err(|e| e.to_string())?;
             }
             self.observe_process(native);
@@ -529,7 +551,11 @@ fn foreground(inner: &Inner) -> bool {
     inner.entries.values().any(|entry| {
         matches!(
             entry.family,
-            Family::Worker | Family::Supervisor | Family::Experiment | Family::GithubIssueTask
+            Family::Worker
+                | Family::Supervisor
+                | Family::Experiment
+                | Family::GithubIssueTask
+                | Family::LearningEvaluationPrepare
         )
     })
 }

@@ -76,6 +76,9 @@ impl Desktop {
         fixture.team = selected.team_id;
         fixture.conversation = selected.conversation_id;
         fixture.supervisor = selected.supervisor_id;
+        // The separate service committed real project/selection records. Warm
+        // this original Store only after those successful setup transactions.
+        fixture.refresh_current();
         fixture.setting(AdmissionSetting::SetProjectPolicy(ProjectAdmissionPolicy {
             project_id: project,
             revision: 1,
@@ -132,6 +135,9 @@ impl Desktop {
             .unwrap()
             .team
             .unwrap();
+        // Draft/approval setup also committed through the second Store. Keep
+        // current-proof preparation outside every later corruption/read oracle.
+        fixture.refresh_current();
         Self {
             fixture,
             service,

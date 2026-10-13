@@ -100,7 +100,11 @@ fn fixed_projection(
     command: &str,
     b: &mut Budget,
 ) -> Result<Projection> {
-    execution_receipts::charge_inventoried_fixed(c, name, command, &mut |n| b.charge(n))?;
+    // The activation and each exact transport receipt are historical originals.
+    // Later valid provider/native evidence may own this shared mutable head.
+    // Precharge the original without requiring its primary to remain current;
+    // the inventory and protected P/Q/private checks below remain mandatory.
+    original_companion::charge_original(c, name, command, &mut |n| b.charge(n))?;
     let proof = inventory::authenticated_command_projection_in(c, name, command)?
         .ok_or(Error::IntegrityFailed)?;
     let projection = Projection {

@@ -96,12 +96,12 @@ describe("memory original ownership", () => {
  });
  it("warms exact native sources before the evaluation preparation call", async () => {
   const warm = deferred<void>(); const beforePrepare = vi.fn(() => warm.promise);
-  const call = vi.fn(async (command: string) => { if (command === 'get_learning_evaluations') return { evaluations: [], active: { revision: 1, selected: null, canRollback: false } }; throw Error('intent held'); });
+  const call = vi.fn(async (command: string) => { if (command === 'get_learning_evaluations') return { evaluations: [], active: { revision: 1, selected: null, canRollback: false } }; if (command === 'learning_evaluation_preparation_tasks') return []; throw Error('intent held'); });
   render(<LearningEvaluation projectId={project.id} candidate={candidate} call={call as never} beforePrepare={beforePrepare}/>);
-  fireEvent.change(screen.getByLabelText('Evaluation task'), { target: { value: 'Test exact memory' } }); fireEvent.click(screen.getByRole('button', { name: 'Prepare comparison' }));
-  expect(beforePrepare).toHaveBeenCalledTimes(1); expect(call.mock.calls.some(([c]) => c === 'prepare_learning_evaluation')).toBe(false);
+  fireEvent.change(screen.getByLabelText('Evaluation task'), { target: { value: 'Test exact memory' } }); await waitFor(() => expect(screen.getByRole('button', { name: 'Prepare comparison' })).not.toBeDisabled()); fireEvent.click(screen.getByRole('button', { name: 'Prepare comparison' }));
+  expect(beforePrepare).toHaveBeenCalledTimes(1); expect(call.mock.calls.some(([c]) => c === 'submit_learning_evaluation_preparation')).toBe(false);
   await act(async () => { warm.resolve(); });
-  await waitFor(() => expect(call.mock.calls.some(([c]) => c === 'prepare_learning_evaluation')).toBe(true));
+  await waitFor(() => expect(call.mock.calls.some(([c]) => c === 'submit_learning_evaluation_preparation')).toBe(true));
  });
  it("maps native commands exactly and has no browser inference fallback", async () => {
   const invoke = vi.fn(async (_command: string, _args?: Record<string, unknown>) => undefined), bridge = createLearningMemoryApi(invoke as never), r = request();

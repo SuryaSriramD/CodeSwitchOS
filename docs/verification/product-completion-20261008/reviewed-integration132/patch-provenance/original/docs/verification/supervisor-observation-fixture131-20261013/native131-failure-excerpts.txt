@@ -1,0 +1,3 @@
+thread 'admission::supervisor_read_tools::tests::stop_core_restart_replacement_and_policy_or_profile_changes_fence_reads' (7044504) panicked at crates/orchestrator/src/connections_current_tests.rs:71:14:
+called `Result::unwrap()` on an `Err` value: Persistence("storage integrity check failed")
+FAILED

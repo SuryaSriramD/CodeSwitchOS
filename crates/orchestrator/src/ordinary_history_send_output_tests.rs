@@ -1052,6 +1052,28 @@ fn output_inspection_authenticates_selected_children_and_reports_missing_receipt
         );
     }
     let before = codec_fixture_command_count(&f);
+    // The selected child's provider evidence advanced the same conversation
+    // head. Inspection must authenticate the earlier native original without
+    // requiring that immutable receipt to own today's mutable head.
+    let transport = f
+        .owner
+        .startup
+        .as_ref()
+        .unwrap()
+        .output_evidence
+        .as_ref()
+        .unwrap();
+    let transport_request = transport.request.as_ref().unwrap();
+    let transport_receipt = transport.receipt.as_ref().unwrap();
+    let current = f
+        .service
+        .store
+        .load_projection(&crate::chat_evidence::head_key(
+            transport_request.identity.conversation_id,
+        ))
+        .unwrap()
+        .unwrap();
+    assert!(current.revision > transport_receipt.revision);
     let report = f
         .service
         .inspect_native_ordinary_output_batch(&f.session, &f.owner, &batch, &[&child])

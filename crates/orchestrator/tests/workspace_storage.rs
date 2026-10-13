@@ -706,3 +706,155 @@ fn invalid_or_cancelled_helper_options_do_not_enroll_a_key() {
     assert!(service.snapshot(command.operation_id()).unwrap().is_none());
     assert!(harness.fake.state.lock().unwrap().key_calls.is_empty());
 }
+
+fn volume_original_commands(command: &str) -> Vec<String> {
+    use sha2::{Digest, Sha256};
+    let digest = format!("{:x}", Sha256::digest(command.as_bytes()));
+    ["admission", "key-ready", "create-intent"]
+        .iter()
+        .map(|stage| format!("_workspace-storage:{digest}:{stage}"))
+        .chain(std::iter::once(command.to_owned()))
+        .collect()
+}
+#[test]
+fn all_volume_originals_are_application_owned_without_claiming_physical_cleanup() {
+    use codeswitch_storage::{InventoryOwnership, InventoryResourceKind};
+    let harness = Harness::new();
+    let id = Uuid::new_v4();
+    let command = provision(id);
+    let snapshot = harness.execute(&command).unwrap();
+    let store = Store::open(&harness.database, &DATABASE_KEY).unwrap();
+    let key = format!("workspace.storage.volume.v1:{id}");
+    let owner = InventoryOwnership {
+        application: true,
+        projects: vec![],
+    };
+    for (index, original) in volume_original_commands(&command.command_id)
+        .iter()
+        .enumerate()
+    {
+        let proof = store
+            .authenticated_command_projection(&key, original)
+            .unwrap()
+            .unwrap();
+        assert_eq!(proof.ownership, owner);
+        assert_eq!(proof.result.revision, index as u64 + 1);
+        let evidence = store
+            .load_command_evidence(&key, original)
+            .unwrap()
+            .unwrap();
+        assert_eq!(evidence.events.len(), 1);
+        assert_eq!(
+            store.event_ownership(evidence.events[0].sequence).unwrap(),
+            Some(owner.clone())
+        );
+    }
+    let project = Uuid::new_v4().to_string();
+    let before = store.project_deletion_inventory(&project).unwrap();
+    let volume = before
+        .resources
+        .iter()
+        .find(|r| {
+            r.resource.kind == InventoryResourceKind::ManagedResource && r.resource.identity == key
+        })
+        .unwrap();
+    assert!(volume.referenced_by_application);
+    assert!(volume.referenced_by_projects.is_empty());
+    assert_eq!(volume.resource.bytes, None);
+    assert!(!volume.physical_state_verified);
+    assert!(!before.confirmation_available);
+    assert_eq!(harness.execute(&command).unwrap(), snapshot);
+    assert_eq!(store.project_deletion_inventory(&project).unwrap(), before);
+    let state = harness.fake.state.lock().unwrap();
+    assert_eq!(state.create_calls, 1);
+    assert_eq!(state.generations, 1);
+}
+
+#[test]
+fn exact_legacy_volume_receipt_recovers_without_inventory_retrofit_or_repeating_effects() {
+    use codeswitch_storage::NewEvent;
+    let harness = Harness::new();
+    let id = Uuid::new_v4();
+    let command = provision(id);
+    let snapshot = harness.execute(&command).unwrap();
+    let source = Store::open(&harness.database, &DATABASE_KEY).unwrap();
+    let legacy = Store::open(harness._temporary.path().join("legacy.db"), &DATABASE_KEY).unwrap();
+    let core = codeswitch_orchestrator::execution::ExecutionAuthority::new(&legacy)
+        .begin_core("legacy-volume-core", 0)
+        .unwrap()
+        .session;
+    let key = format!("workspace.storage.volume.v1:{id}");
+    for (index, original) in volume_original_commands(&command.command_id)
+        .iter()
+        .enumerate()
+    {
+        let evidence = source
+            .load_command_evidence(&key, original)
+            .unwrap()
+            .unwrap();
+        let events = evidence
+            .events
+            .iter()
+            .map(|event| NewEvent::new(&event.project_id, &event.kind, event.payload.clone()))
+            .collect::<Vec<_>>();
+        legacy
+            .commit(&key, index as u64, original, &evidence.projection, &events)
+            .unwrap();
+    }
+    let project = Uuid::new_v4().to_string();
+    let before = legacy.project_deletion_inventory(&project).unwrap();
+    let original = legacy
+        .load_command_evidence(&key, &command.command_id)
+        .unwrap()
+        .unwrap();
+    let inventory = legacy.project_deletion_inventory(&project).unwrap();
+    let entry = inventory
+        .records
+        .iter()
+        .find(|r| {
+            r.kind == codeswitch_storage::InventoryRecordKind::Command && r.id == command.command_id
+        })
+        .unwrap();
+    assert_eq!(entry.ownership, None);
+    assert_eq!(
+        entry.disposition,
+        codeswitch_storage::InventoryDisposition::Unmapped
+    );
+    let service = WorkspaceStorageService::with_backends(
+        &legacy,
+        &harness.root,
+        harness.fake.clone(),
+        harness.fake.clone(),
+    )
+    .unwrap();
+    assert_eq!(
+        service
+            .execute(&core, &command, &VolumeOperationOptions::default())
+            .unwrap(),
+        snapshot
+    );
+    assert_eq!(
+        legacy
+            .load_command_evidence(&key, &command.command_id)
+            .unwrap()
+            .unwrap(),
+        original
+    );
+    assert_eq!(legacy.project_deletion_inventory(&project).unwrap(), before);
+    let inventory = legacy.project_deletion_inventory(&project).unwrap();
+    let entry = inventory
+        .records
+        .iter()
+        .find(|r| {
+            r.kind == codeswitch_storage::InventoryRecordKind::Command && r.id == command.command_id
+        })
+        .unwrap();
+    assert_eq!(entry.ownership, None);
+    assert_eq!(
+        entry.disposition,
+        codeswitch_storage::InventoryDisposition::Unmapped
+    );
+    let state = harness.fake.state.lock().unwrap();
+    assert_eq!(state.create_calls, 1);
+    assert_eq!(state.generations, 1);
+}

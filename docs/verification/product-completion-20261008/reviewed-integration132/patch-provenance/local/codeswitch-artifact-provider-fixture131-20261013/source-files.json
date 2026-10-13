@@ -1,0 +1,7 @@
+[
+  {
+    "path": "crates/orchestrator/src/worker_artifact/tests.rs",
+    "before": "e41efd0637f5a619c8b30bddd83a497c895cd30f5ce6514d0eb3ef372baa1290",
+    "after": "517d8d4937b04c766e3b8ee7dd4698d3100f9bc24b93bf6d6612d22f11c78d92"
+  }
+]

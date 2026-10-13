@@ -764,3 +764,130 @@ fn memory_publication_cannot_promote_a_provider_bit_without_its_protected_activa
         .provider_connections_current_activated_with_dispatch(&gate)
         .is_err());
 }
+
+#[test]
+fn first_memory_activation_preserves_completed_sources_and_seeds_only_the_inspected_namespace() {
+    for lose_commit_reply in [false, true] {
+        let f = Fixture::new();
+        let selections = [
+            NativeNamespaceSelection::LearningProposal {
+                project: f.record.project,
+                proposal: f.record.proposal,
+            },
+            NativeNamespaceSelection::LearningEvaluation {
+                project: f.record.project,
+            },
+        ];
+        let prior: Vec<_> = selections
+            .iter()
+            .map(|selected| {
+                f.store
+                    .read_native_namespace_current(selected.clone())
+                    .unwrap()
+                    .unwrap()
+            })
+            .collect();
+        let mut owner = f.census();
+        let before = f.counts();
+        let gate = f.store.dispatch_guard().unwrap();
+        let outcome = f.store.initialize_native_namespace(
+            &gate,
+            &mut owner,
+            &serde_json::to_value(&f.record).unwrap(),
+            &f.record.guards,
+            &mut |boundary| {
+                if lose_commit_reply && boundary == observation::CommitBoundary::Committed {
+                    Err(Error::InvalidInput)
+                } else {
+                    Ok(())
+                }
+            },
+        );
+        assert_eq!(outcome.is_err(), lose_commit_reply);
+        assert!(owner.consumed);
+        assert!(f
+            .store
+            .learning_memory_controls_activated_with_dispatch(&gate)
+            .unwrap());
+        assert_eq!(
+            f.counts().0,
+            before.0 + 6,
+            "each public original also retains its private footprint and ordered proof"
+        );
+        let control_command = selection(f.record.project, f.record.proposal)
+            .command(f.record.original)
+            .unwrap();
+        let public_originals: u64 = f
+            .store
+            .lock()
+            .unwrap()
+            .query_row(
+                "SELECT count(*) FROM commands WHERE command_id IN (?1,?2)",
+                [
+                    control_command.as_str(),
+                    super::super::memory_activation::COMMAND,
+                ],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(
+            public_originals, 2,
+            "both exact public originals exist once"
+        );
+        for (selected, expected) in selections.iter().zip(&prior) {
+            assert_eq!(
+                f.store
+                    .read_native_namespace_current_with_dispatch(&gate, selected.clone())
+                    .unwrap()
+                    .as_ref(),
+                Some(expected),
+                "the completed source proof survives without a new scan"
+            );
+        }
+        let selected = selection(f.record.project, f.record.proposal);
+        assert_eq!(
+            f.store
+                .read_native_namespace_current_with_dispatch(&gate, selected.clone())
+                .unwrap()
+                .unwrap()
+                .value,
+            serde_json::to_value(&f.record).unwrap()
+        );
+        let settled_counts = f.counts();
+        assert!(f
+            .store
+            .initialize_learning_memory_control_with_dispatch(&gate, &mut owner, &f.record)
+            .is_err());
+        assert_eq!(
+            f.store
+                .read_learning_memory_control_original_with_dispatch(
+                    &gate,
+                    f.record.project,
+                    f.record.proposal,
+                    f.record.original
+                )
+                .unwrap(),
+            Some(f.record.clone())
+        );
+        assert_eq!(f.counts(), settled_counts);
+        drop(gate);
+        // Neither opening retained history nor a positive original receipt can
+        // reconstruct the consumed census or its private current proof.
+        let cold = Store::open(f._directory.path().join("projects.db"), &KEY).unwrap();
+        let cold_gate = cold.dispatch_guard().unwrap();
+        assert_eq!(
+            cold.read_learning_memory_control_original_with_dispatch(
+                &cold_gate,
+                f.record.project,
+                f.record.proposal,
+                f.record.original
+            )
+            .unwrap(),
+            Some(f.record.clone())
+        );
+        assert!(matches!(
+            cold.read_native_namespace_current_with_dispatch(&cold_gate, selected),
+            Err(Error::RequestClaimArchiveUnavailable)
+        ));
+    }
+}

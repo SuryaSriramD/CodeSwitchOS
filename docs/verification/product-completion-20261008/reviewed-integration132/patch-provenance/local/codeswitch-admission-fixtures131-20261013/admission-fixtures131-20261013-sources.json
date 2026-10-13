@@ -1,0 +1,16 @@
+{
+  "base": "36d4479dc4e784d945a5f1ab88cc376e46a08703",
+  "files": [
+    {
+      "path": "crates/orchestrator/tests/admission/startup_recovery.rs",
+      "baseSha256": "fb13442968f5db65bad6f64aba16bcfe364df60983d8a03c4b85f1a0a1f26021",
+      "sourceSha256": "c8d7bdb21a8418e12de04c3ca3815e091e915579f69aaf10b30608649d8b7b48"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "baseSha256": "240533d7ad602b655250da20fdfc78c0f2a744c22d62ab80f7eca40a63e61deb",
+      "sourceSha256": "e0e9fc55104a91633f11d164bf7df6e34d081ab5dc2398e265b07e44db75a0cd"
+    }
+  ],
+  "nativeTests": "not run; parent owns Cargo"
+}

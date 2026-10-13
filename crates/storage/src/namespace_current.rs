@@ -658,6 +658,7 @@ impl Store {
         c: &Connection,
         run: &NativeNamespaceCensus,
         command: &str,
+        memory_activation_published: bool,
     ) {
         let Ok(mut cache) = self.namespace_current.lock() else {
             return;
@@ -673,8 +674,26 @@ impl Store {
                 return Err(Error::IntegrityFailed);
             }
             let mut b = Budget::new();
+            if memory_activation_published
+                && !matches!(
+                    run.selection,
+                    NativeNamespaceSelection::LearningMemoryControl { .. }
+                )
+            {
+                return Err(Error::IntegrityFailed);
+            }
+            // First memory publication commits exactly two protected originals
+            // in this order. Both belong to the consumed census transaction;
+            // omitting the compatibility original invalidates the entire cut.
+            let commands = if memory_activation_published {
+                vec![command, super::memory_activation::COMMAND]
+            } else {
+                vec![command]
+            };
             let appended =
-                namespace::append(c, &self.key, &run.scan.cut(), command, &mut |n| b.charge(n))?;
+                namespace::append_batch(c, &self.key, &run.scan.cut(), &commands, &mut |n| {
+                    b.charge(n)
+                })?;
             let selected = run.selection.selected()?;
             let write = appended
                 .writes

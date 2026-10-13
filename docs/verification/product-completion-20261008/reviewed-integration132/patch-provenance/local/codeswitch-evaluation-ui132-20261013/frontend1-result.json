@@ -1,0 +1,37 @@
+{
+  "scope": "isolated scratch development validation; native131 concurrent; no timing qualification",
+  "results": [
+    {
+      "name": "typecheck",
+      "command": [
+        "nice",
+        "-n",
+        "10",
+        "node",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "exitCode": 2,
+      "durationSeconds": 37.503,
+      "logSha256": "d7f86378c076c31866b10da5514d2e0f53599fb30fd021c0224e2f5154256b7c"
+    },
+    {
+      "name": "tests",
+      "command": [
+        "nice",
+        "-n",
+        "10",
+        "node",
+        "/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop/node_modules/vitest/vitest.mjs",
+        "run",
+        "--maxWorkers=1",
+        "src/features/learning/evaluation-preparation-owner.test.ts",
+        "src/features/learning/LearningEvaluation.test.tsx",
+        "src/learning-memory.test.tsx"
+      ],
+      "exitCode": 0,
+      "durationSeconds": 50.209,
+      "logSha256": "aa74740c29712d42d913d7315c803a175a6510fa4290deeb1cdb1a523f927d96"
+    }
+  ]
+}

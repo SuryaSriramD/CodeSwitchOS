@@ -1,0 +1,39 @@
+--- a/crates/orchestrator/src/worker_tool_scope_tests.rs
++++ b/crates/orchestrator/src/worker_tool_scope_tests.rs
+@@ -12,12 +12,13 @@
+ use std::{cell::Cell, fs, os::unix::fs::PermissionsExt, path::PathBuf};
+ const KEY: [u8; 32] = [19; 32];
+ struct Fixture {
+-    _temp: tempfile::TempDir,
+     service: CoordinatorService,
+     session: CoreSession,
+     root: PathBuf,
+     database: PathBuf,
+     requests: Vec<PrepareAssignmentWorkspaceRequest>,
++    _provider_lock: codeswitch_storage::RetainedApplicationLock,
++    _temp: tempfile::TempDir,
+ }
+ impl Fixture {
+     fn new() -> Self {
+@@ -27,9 +28,10 @@
+         fs::create_dir(&source).unwrap();
+         git2::Repository::init(&source).unwrap();
+         fs::write(source.join("app.txt"), "original captured bytes\n").unwrap();
+-        let database = temp.path().join("store.db");
+-        let service = CoordinatorService::new(Store::open(&database, &KEY).unwrap());
+-        let session = service.begin_execution_lifecycle().unwrap();
++        let database = temp.path().join("projects.db");
++        let (mut service, session, provider_lock) =
++            crate::connections::current::tests::fixture_service(temp.path(), &KEY);
++        service.runtime_policy_trust = crate::runtime_policy::PRODUCTION_TRUST;
+         crate::admission::initialization::initialize_fixture(&service, &session);
+         let blobs = BlobStore::open(temp.path().join("blobs"), &KEY).unwrap();
+         let snapshot = service
+@@ -137,6 +139,7 @@
+             })
+             .collect();
+         Self {
++            _provider_lock: provider_lock,
+             root: temp.path().join("volumes"),
+             _temp: temp,
+             service,

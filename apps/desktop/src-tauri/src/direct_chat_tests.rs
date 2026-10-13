@@ -1773,6 +1773,79 @@ fn legacy_conversation_migration_is_idempotent_codex_history_without_provider_ru
     validate_journal(&journal).unwrap();
 }
 
+// A real retained preparation owner built from this fixture's exact native
+// backend. It performs its own bounded current inspections; no proof is injected.
+struct EvaluationPreparationFixture {
+    activity: Arc<crate::native_activity::NativeActivity>,
+    runtime: Arc<Mutex<crate::DesktopRuntime>>,
+}
+impl Fixture {
+    fn evaluation_preparation(&self) -> EvaluationPreparationFixture {
+        let native = &self.service.backend;
+        EvaluationPreparationFixture {
+            activity: crate::native_activity::NativeActivity::new(),
+            runtime: Arc::new(Mutex::new(crate::DesktopRuntime {
+                service: Arc::clone(&native.service),
+                execution_session: Arc::clone(&native.session),
+                blobs: Arc::clone(&native.blobs),
+                capture_busy: Arc::new(std::sync::atomic::AtomicBool::new(false)),
+                capture_state: Arc::new(
+                    Mutex::new(crate::project_capture::CaptureState::default()),
+                ),
+                recovery: crate::recovery::RecoveryJob::new(),
+                _inbox_owner: None,
+                application_directory: self._temp.path().canonicalize().unwrap(),
+                workspace_root: native.workspace_root.clone(),
+                _application_ownership: None,
+                _application_lock: native._application_lock.try_clone().unwrap(),
+            })),
+        }
+    }
+}
+impl EvaluationPreparationFixture {
+    fn submit(
+        &self,
+        request: codeswitch_orchestrator::learning_evaluation::PrepareLearningEvaluation,
+    ) -> crate::native_activity::learning_evaluation_prepare::View {
+        use crate::native_activity::learning_evaluation_prepare as preparation;
+        let id = request.id;
+        // Lost immediate publication is recovered only through this original's
+        // status. This helper never resubmits after the initial call.
+        let submitted = preparation::submit(&self.activity, &self.runtime, request);
+        let deadline = Instant::now() + Duration::from_secs(120);
+        if let Ok(view) = submitted {
+            if view.joined {
+                return view;
+            }
+        }
+        loop {
+            if let Ok(view) = preparation::status(&self.activity, id) {
+                if view.joined {
+                    assert!(view.returned);
+                    return view;
+                }
+            }
+            assert!(
+                Instant::now() < deadline,
+                "original evaluation preparation did not join"
+            );
+            std::thread::sleep(Duration::from_millis(2));
+        }
+    }
+    fn prepare(
+        &self,
+        request: codeswitch_orchestrator::learning_evaluation::PrepareLearningEvaluation,
+    ) -> codeswitch_orchestrator::learning_evaluation::LearningEvaluationView {
+        let view = self.submit(request);
+        assert!(
+            !view.history_only && !view.stopped,
+            "unexpected historical or stopped preparation"
+        );
+        assert!(view.error.is_none(), "{:?}", view.error);
+        view.result.expect("joined preparation result")
+    }
+}
+
 mod evaluation_admission_tests {
     use super::*;
     use codeswitch_orchestrator::{
@@ -1943,6 +2016,95 @@ mod evaluation_admission_tests {
         }
     }
     #[test]
+    fn actual_native_preparation_joins_scans_and_copies_then_recovers_exact_original_and_cold_history(
+    ) {
+        let f = Fixture::with_provider_current("context");
+        init_git(&f.root);
+        let native = &f.service.backend;
+        let learning = LearningFixture {
+            service: &native.service,
+            session: &native.session,
+            blobs: &native.blobs,
+            project: f.project.parse().unwrap(),
+        };
+        let candidate = learning.stage(None);
+        learning.approve_check();
+        let request = PrepareLearningEvaluation {
+            id: Uuid::new_v4(),
+            candidate,
+            objective: "Prepare actual retained comparison".into(),
+            provider: codeswitch_orchestrator::Provider::Codex,
+        };
+        let preparation = f.evaluation_preparation();
+        let first = preparation.submit(request.clone());
+        assert!(first.returned && first.joined && !first.history_only && !first.stopped);
+        assert!(first.error.is_none(), "{:?}", first.error);
+        let result = first.result.as_ref().expect("actual prepared copies");
+        assert_eq!(result.phase, "prepared");
+        assert_eq!(result.arms.len(), 2);
+        let roots: std::collections::BTreeSet<_> = result
+            .arms
+            .iter()
+            .map(|arm| {
+                native
+                    .service
+                    .verify_working_copy(&native.session, arm.working_copy.as_ref().unwrap())
+                    .unwrap()
+            })
+            .collect();
+        assert_eq!(roots.len(), 2);
+        for root in &roots {
+            assert!(root.join("README.md").is_file());
+        }
+        let parent = native.workspace_root.join("learning-evaluations/copies");
+        let copies = || {
+            std::fs::read_dir(&parent)
+                .unwrap()
+                .map(|entry| entry.unwrap().file_name())
+                .collect::<std::collections::BTreeSet<_>>()
+        };
+        let count = || {
+            let c = rusqlite::Connection::open_with_flags(
+                f._temp.path().join("projects.db"),
+                rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+            )
+            .unwrap();
+            c.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
+                .unwrap();
+            c.query_row("SELECT count(*) FROM commands", [], |row| {
+                row.get::<_, i64>(0)
+            })
+            .unwrap()
+        };
+        let before = (count(), copies());
+        let duplicate = preparation.submit(request.clone());
+        assert!(!duplicate.history_only);
+        assert_eq!(
+            serde_json::to_value(&duplicate.result).unwrap(),
+            serde_json::to_value(&first.result).unwrap()
+        );
+        assert_eq!(
+            crate::native_activity::learning_evaluation_prepare::tasks(&preparation.activity)
+                .unwrap()
+                .len(),
+            1
+        );
+        assert_eq!((count(), copies()), before);
+        // A separate empty native task catalogue simulates cold metadata
+        // recovery only. The original live owner remains retained above.
+        let cold = f.evaluation_preparation();
+        let recovered = cold.submit(request);
+        assert!(recovered.returned && recovered.joined && recovered.history_only);
+        assert!(recovered.error.is_none(), "{:?}", recovered.error);
+        assert_eq!(
+            serde_json::to_value(&recovered.result).unwrap(),
+            serde_json::to_value(&first.result).unwrap()
+        );
+        assert_eq!((count(), copies()), before);
+        assert!(!f.root.join("calls").exists());
+    }
+
+    #[test]
     fn paired_native_grants_deliver_frozen_context_capture_model_and_never_replay() {
         let f = Fixture::with_provider_current("context");
         init_git(&f.root);
@@ -1955,21 +2117,14 @@ mod evaluation_admission_tests {
         };
         let candidate = fixture.stage(None);
         fixture.approve_check();
+        let preparation = f.evaluation_preparation();
         let prepare = || {
-            native
-                .service
-                .prepare_learning_evaluation(
-                    &native.session,
-                    &native.blobs,
-                    &PrepareLearningEvaluation {
-                        id: Uuid::new_v4(),
-                        candidate: candidate.clone(),
-                        objective: "Compare the fixture task.".into(),
-                        provider: codeswitch_orchestrator::Provider::Codex,
-                    },
-                    &f._temp.path().join("evaluation-copies"),
-                )
-                .unwrap()
+            preparation.prepare(PrepareLearningEvaluation {
+                id: Uuid::new_v4(),
+                candidate: candidate.clone(),
+                objective: "Compare the fixture task.".into(),
+                provider: codeswitch_orchestrator::Provider::Codex,
+            })
         };
         let original_head = fs::read(f.root.join(".git/HEAD")).unwrap();
         let original_index = fs::read(f.root.join(".git/index")).unwrap();

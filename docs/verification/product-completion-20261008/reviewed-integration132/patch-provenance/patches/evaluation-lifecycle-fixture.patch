@@ -1,0 +1,65 @@
+--- a/crates/orchestrator/src/learning_evaluation_lifecycle_tests.rs
++++ b/crates/orchestrator/src/learning_evaluation_lifecycle_tests.rs
+@@ -31,10 +31,13 @@
+ #[test]
+ fn every_evaluation_ledger_write_obeys_deleting_and_deleted_fences() {
+     let f = Fixture::new();
++    // The same bounded native inspection used before actual preparation; no
++    // public ledger or archive marker is substituted for protected currentness.
++    assert!(super::memory_controls::inspect(&f).progress().complete);
+     let mut ledger = load(&f.service, &f.session, f.project).unwrap();
+     save(&f.service, &f.session, f.project, &mut ledger).unwrap();
+-    // This is deliberately a legacy uninventoried ledger. Authenticate its
+-    // original command bytes without inventing project ownership for it.
++    // A fresh evaluation write now owns its exact project resources. Preserve
++    // that authenticated original across both negative lifecycle fences.
+     let original = f
+         .service
+         .store
+@@ -47,11 +50,19 @@
+         .load_command_evidence(&key(f.project), &original)
+         .unwrap()
+         .unwrap();
+-    assert!(f
++    let owned = f
+         .service
+         .store
+         .authenticated_latest_projection(&key(f.project))
+-        .is_err());
++        .unwrap()
++        .unwrap();
++    assert_eq!(owned.command_id, original);
++    assert_eq!(owned.projection, prior.projection);
++    assert_eq!(owned.result.revision, prior.result.revision);
++    assert_eq!(
++        owned.ownership,
++        codeswitch_storage::InventoryOwnership::project(f.project.to_string())
++    );
+     for state in [
+         ProjectLifecycleState::Deleting,
+         ProjectLifecycleState::Deleted,
+@@ -74,6 +85,16 @@
+             .unwrap()
+             .unwrap();
+         assert_eq!(after, prior);
++        let after_owned = f
++            .service
++            .store
++            .authenticated_latest_projection(&key(f.project))
++            .unwrap()
++            .unwrap();
++        assert_eq!(after_owned.command_id, owned.command_id);
++        assert_eq!(after_owned.projection, owned.projection);
++        assert_eq!(after_owned.result, owned.result);
++        assert_eq!(after_owned.ownership, owned.ownership);
+         let projection = f
+             .service
+             .store
+@@ -92,6 +113,7 @@
+ #[test]
+ fn evaluation_output_generation_binding_still_refuses_changed_active_generation() {
+     let f = Fixture::new();
++    assert!(super::memory_controls::inspect(&f).progress().complete);
+     let mut ledger = load(&f.service, &f.session, f.project).unwrap();
+     fence(&f, ProjectLifecycleState::Active);
+     assert!(

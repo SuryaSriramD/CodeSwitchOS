@@ -66,11 +66,18 @@ pub(crate) fn warm(service: &CoordinatorService, session: &CoreSession) {
         if current.progress().complete {
             return;
         }
-        service
+        if service
             .advance_provider_connection_inspection(session, &mut current)
-            .unwrap();
+            .unwrap()
+            .complete
+        {
+            return;
+        }
     }
-    panic!("provider current proof did not complete");
+    panic!(
+        "provider current proof did not complete within 1000 original pages: {:?}",
+        current.progress()
+    );
 }
 fn directory() -> tempfile::TempDir {
     use std::os::unix::fs::PermissionsExt;

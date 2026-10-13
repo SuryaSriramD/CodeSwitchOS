@@ -1,0 +1,21 @@
+{
+  "base": "36d4479d",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_output_tests.rs",
+      "baseSha256": "8c4957fc2197c946ba8bb02fbca1f238c2e8f7539d6b2de04f7a7f99f9b530ea",
+      "sourceSha256": "4018948b9cd359be3063f52a49b3f7317a2ac4987ddfb44be51358a01aa45398"
+    },
+    {
+      "path": "crates/storage/src/canonical_chat_evidence.rs",
+      "baseSha256": "e014ca9c86ef62a7b498a51a4806c2bd80d7f1b1a0724ae8f703f22f97927b27",
+      "sourceSha256": "0afede98847473284d3caa062b5b776b63508ff1dbcc80693877657ebe9bdcd4"
+    },
+    {
+      "path": "crates/storage/src/canonical_chat_evidence_tests.rs",
+      "baseSha256": "86ebadb10c7aacecd52c95d2547f4cc26755e597726530923caf79d8ee89e4eb",
+      "sourceSha256": "3ea0d85000ee9abafd105b3853053c2d73173a223e9e9b9a9e8530792830c884"
+    }
+  ],
+  "nativeTests": "not run; parent owns Cargo"
+}

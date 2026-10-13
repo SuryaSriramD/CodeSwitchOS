@@ -1,0 +1,115 @@
+--- a/crates/orchestrator/tests/admission/managed.rs
++++ b/crates/orchestrator/tests/admission/managed.rs
+@@ -1026,7 +1026,9 @@
+                 resume: resume_rx,
+                 completed: observed_progress.clone(),
+             });
+-            let other = Store::open(f.path(), &KEY).unwrap();
++            // The actual app producer retains this Store. A second connection
++            // has a distinct current proof and is covered separately below.
++            let other = &f.store;
+             let session = f.session.clone();
+             let profile_id = p.profile_id;
+             let mut actual_writes = 0;
+@@ -1034,17 +1036,9 @@
+                 let mutation = threads.spawn(move || {
+                     entered_rx.recv_timeout(Duration::from_secs(5)).unwrap();
+                     // This commit must finish while native observation is paused.
+-                    other
+-                        .commit(
+-                            "preflight.unrelated",
+-                            0,
+-                            &id(),
+-                            &serde_json::json!({"revision":1}),
+-                            &[],
+-                        )
+-                        .unwrap();
++                    commit_preflight_progress(other, "preflight.unrelated");
+                     if revoke {
+-                        let service = policy_fixture::admission(&other);
++                        let service = policy_fixture::admission(other);
+                         service
+                             .update_setting(
+                                 &session,
+@@ -1103,3 +1097,69 @@
+         }
+     }
+ }
++
++fn commit_preflight_progress(store: &Store, key: &str) {
++    let attribution = codeswitch_storage::InventoryAttribution {
++        ownership: codeswitch_storage::InventoryOwnership {
++            application: true,
++            projects: vec![],
++        },
++        resources: vec![],
++    };
++    store
++        .commit_with_inventory(
++            key,
++            0,
++            &id(),
++            &serde_json::json!({"revision":1}),
++            &[],
++            &[],
++            &[],
++            &codeswitch_storage::CommitInventory {
++                primary: attribution.clone(),
++                command: attribution,
++                companions: Default::default(),
++                events: vec![],
++            },
++        )
++        .unwrap();
++}
++
++#[test]
++fn independent_store_progress_cannot_reuse_a_prepared_stores_current_proof_or_transport_permit() {
++    let f = Fixture::new(ChargeExposure::SubscriptionOnly, 2);
++    let h = ManagedHarness::new(&f);
++    let volume = h.volume();
++    let workspace = h.prepare(&volume);
++    let prepared = h.run(&workspace);
++    let wrapper = h.wrapper(&workspace);
++    let request = f.request(&prepared);
++    let frame = h.frame(&wrapper, &prepared, &request);
++    let receipt = wrapper.admit(&f.session, &request, &frame).unwrap();
++    let other = Store::open(f.path(), &KEY).unwrap();
++    commit_preflight_progress(&other, "preflight.independent");
++    let mut writes = 0;
++    assert!(wrapper
++        .submit_once(&f.session, receipt.permit.unwrap(), &frame, |_| {
++            writes += 1;
++            Ok(())
++        })
++        .is_err());
++    assert_eq!(writes, 0);
++    assert!(
++        f.admission().snapshot().is_err(),
++        "the foreign commit cannot supply this Store's current proof"
++    );
++    // This is a real bounded read on the original Store, not a replay of the
++    // already consumed permit. The reservation remains the original one.
++    provider_fixture::warm_store(&f.store);
++    let history = f.admission().snapshot().unwrap();
++    assert_eq!(history.attempts.len(), 1);
++    assert_eq!(
++        history.attempts[&request.dispatch_id].state,
++        AdmissionState::Reserved
++    );
++    let duplicate = wrapper.admit(&f.session, &request, &frame).unwrap();
++    assert!(duplicate.duplicate && duplicate.permit.is_none());
++    assert_eq!(writes, 0);
++}
+--- a/crates/orchestrator/tests/admission.rs
++++ b/crates/orchestrator/tests/admission.rs
+@@ -1763,6 +1763,9 @@
+         .unwrap();
+     revoker.join().unwrap();
+     assert_eq!(stopped.snapshot.status, TeamPlanStatus::Stopped);
++    // The revoker committed through another connection. Reinspect the actual
++    // original Store before the final read; the guarded submission has ended.
++    provider_fixture::warm_store(&f.store);
+     assert_eq!(
+         f.admission().snapshot().unwrap().attempts[&request.dispatch_id].state,
+         AdmissionState::Claimed

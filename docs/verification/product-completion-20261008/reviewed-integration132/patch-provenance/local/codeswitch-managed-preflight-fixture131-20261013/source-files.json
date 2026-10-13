@@ -1,0 +1,12 @@
+[
+  {
+    "path": "crates/orchestrator/tests/admission/managed.rs",
+    "before": "a4d0d1c888bfdbddbc7a64ec7eef61a5ba651b9cff305d3b872c4191f99731fa",
+    "after": "9c6ceadd15cfa274518f41608ab9cf9d12535ab4f47056c1f6c9789f32eb0cd1"
+  },
+  {
+    "path": "crates/orchestrator/tests/admission.rs",
+    "before": "a7405c7367caa39529351c3f4494b10018a207588663b013d196deee885ca884",
+    "after": "26d7d0edad874ec205c1e1c011e5cccbc0ed9a2b4aa9c6f92d8a1b98cdaf811b"
+  }
+]

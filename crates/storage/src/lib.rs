@@ -66,7 +66,7 @@ pub use commit_engine::execution_receipts::{
     ExecutionContinuityAnchorKind, ExecutionContinuityClassification,
     ExecutionContinuityObservation, ExecutionContinuityOriginal,
     ExecutionContinuityProjectionWrite, ExecutionContinuityTransition, NativeQualificationOriginal,
-    ProviderContextKind, EXECUTION_CONTINUITY_FORMAT,
+    ProviderContextKind, WorkspaceLifecycleOriginal, EXECUTION_CONTINUITY_FORMAT,
 };
 pub use creation::FreshStoreCreation;
 pub use dispatch_gate::{DispatchGuard, WorkspaceLifecycleGuard};

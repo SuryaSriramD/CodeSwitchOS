@@ -1,0 +1,772 @@
+{
+  "source": "36d4479dc4e784d945a5f1ab88cc376e46a08703",
+  "patches": [
+    {
+      "name": "tool-approval",
+      "commit": "c636c39f",
+      "path": "docs/verification/product-completion-20261008/tool-approval-inventory-20261013/changes.patch",
+      "sha256": "c893ede71b00db2063a561fe729078b4e371b1868d5915bfac00c87098bc13fd",
+      "files": [
+        "crates/orchestrator/src/tool_approvals.rs",
+        "crates/orchestrator/tests/admission/tool_approvals.rs",
+        "crates/storage/src/execution_receipts.rs",
+        "crates/storage/src/execution_receipts_tool_approval.rs",
+        "crates/storage/src/execution_receipts_tool_approval_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "lifecycle",
+      "commit": "1435601d",
+      "path": "docs/verification/lifecycle-inventory129-20261013/lifecycle-inventory.patch",
+      "sha256": "694618e29c9ffe0fb2fb1aef0052c0a38b31b57e548872d61643d8e6f83b752a",
+      "files": [
+        "crates/orchestrator/src/workspace_lifecycle.rs",
+        "crates/orchestrator/src/workspace_lifecycle_recovery.rs",
+        "crates/orchestrator/src/workspace_lifecycle_tests.rs",
+        "crates/storage/src/execution_receipts.rs",
+        "crates/storage/src/execution_receipts_lifecycle.rs",
+        "crates/storage/src/execution_receipts_lifecycle_tests.rs",
+        "crates/storage/src/lib.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "managed-fixtures",
+      "commit": "1435601d",
+      "path": "docs/verification/managed-workspace-fixtures129-20261013/changes.patch",
+      "sha256": "e0ee601fc930765008e355e4647013bce724d8dc65671336dce4aee7e0a39986",
+      "files": [
+        "crates/orchestrator/tests/managed_workspace.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "volume",
+      "commit": null,
+      "path": "/private/tmp/codeswitch-volume-inventory129-20261013/changes.patch",
+      "sha256": "af224c24a63d0f1ea9e5832627bb0fbbd6c8721c525c9017b2db2d3ee7795acd",
+      "files": [
+        "crates/orchestrator/src/workspace_storage.rs",
+        "crates/orchestrator/tests/workspace_storage.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "join",
+      "commit": "c19e505e",
+      "path": "docs/verification/product-completion-20261008/archive-worker-join131-20261013.patch",
+      "sha256": "ab326c0c360051c49f9553eaa4de3d276472765ff8c088bbe193ccf7800bba36",
+      "files": [
+        "apps/desktop/src-tauri/src/direct_chat_archive_worker.rs",
+        "apps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "transport-fixture",
+      "commit": "7417eb1c",
+      "path": "docs/verification/transport-fixture131-20261013/changes.patch",
+      "sha256": "9511636945e879111b242561ddf450ddc9b6c3f6e01bd2550c005785b5a58198",
+      "files": [
+        "apps/desktop/src-tauri/src/direct_chat_connection.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "reviewer-key",
+      "commit": "682eb97d",
+      "path": "docs/verification/reviewer-key131-20261013/changes.patch",
+      "sha256": "c666f82b19d008930fdf0ea717fc7faf526ede1a1f23e25945cfb39c3111a277",
+      "files": [
+        "apps/desktop/src-tauri/src/native_activity_learning_reviewer_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "foreground",
+      "commit": "a6248955",
+      "path": "docs/verification/product-completion-20261008/reviewer-foreground131-20261013.patch",
+      "sha256": "f7f67e2e161691e30028106164d2c501453fb2c1e854d4ca43395b85d15b1608",
+      "files": [
+        "apps/desktop/src-tauri/src/direct_chat_archive_activity.rs",
+        "apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs",
+        "apps/desktop/src-tauri/src/direct_chat_archive_worker.rs",
+        "apps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs",
+        "apps/desktop/src-tauri/src/native_activity_archive_publications.rs",
+        "apps/desktop/src-tauri/src/native_activity_learning_reviewer.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "supervisor-fixture",
+      "commit": "8a872c0b",
+      "path": "docs/verification/supervisor-observation-fixture131-20261013/changes.patch",
+      "sha256": "58a297d34332fa80f843ad3f46926a5f31955ed2ee6038d9dd53d508f9d7fe09",
+      "files": [
+        "crates/orchestrator/src/supervisor_instructions_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "inference-fixture",
+      "commit": "8a872c0b",
+      "path": "docs/verification/inference-fixture131-20261013/changes.patch",
+      "sha256": "6ddc8400dfc0cad9706717c9213e23406c7df2d857d1fc16daa759293820cad8",
+      "files": [
+        "crates/orchestrator/src/execution_inference_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "native-join",
+      "commit": "905795e4",
+      "path": "docs/verification/product-completion-20261008/native-join131-20261013/changes.patch",
+      "sha256": "0118f9f518936b1ffd69b11b5ef00d158e1e74007f235f1dc06626de8a14c2c8",
+      "files": [
+        "apps/desktop/src-tauri/src/native_activity_scm_task.rs",
+        "apps/desktop/src-tauri/src/native_activity_scm_task_tests.rs",
+        "apps/desktop/src-tauri/src/native_activity_workspace_task.rs",
+        "apps/desktop/src-tauri/src/native_activity_workspace_task_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "startup-fixture",
+      "commit": "905795e4",
+      "path": "docs/verification/product-completion-20261008/startup-publication-fixture131-20261013/changes.patch",
+      "sha256": "ecf86e4962c30e900cb7b26aff70bb4cc046440e2d5204751674d081be8411bc",
+      "files": [
+        "apps/desktop/src-tauri/src/native_activity_startup_worker_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "workflow-fixture",
+      "commit": "905795e4",
+      "path": "docs/verification/product-completion-20261008/workflow-admission-fixture131-20261013/changes.patch",
+      "sha256": "8e57372887b4bbfec8fd078059021e7457e88ad337c910b83b19204a8d787e4d",
+      "files": [
+        "apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "http-fixture",
+      "commit": "d0a0f113",
+      "path": "docs/verification/product-completion-20261008/publication-http-runtime131-20261013/changes.patch",
+      "sha256": "8c53f9f08dca424a78931ec774a2ee0105972c4bea551dec94c50cb893fab47d",
+      "files": [
+        "crates/orchestrator/src/external_connections_publication_http_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "evaluation-lifecycle-fixture",
+      "commit": "14058975",
+      "path": "docs/verification/product-completion-20261008/evaluation-lifecycle-fixture131-20261013/changes.patch",
+      "sha256": "4168c87534f1df3e3548ab5d0fca9186f36b29d62fb8e254760c4f60abc1e778",
+      "files": [
+        "crates/orchestrator/src/learning_evaluation_lifecycle_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "provider-inspection-bound",
+      "commit": "14058975",
+      "path": "docs/verification/product-completion-20261008/provider-inspection-bound131-20261013/changes.patch",
+      "sha256": "44a0b5ee555da3a518f04848af6e15b399518035bf0a5166b350e730c784ad6f",
+      "files": [
+        "crates/orchestrator/src/connections_current_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "evaluation-preparation",
+      "commit": "131f8909",
+      "path": "docs/verification/product-completion-20261008/evaluation-preparation131-20261013.patch",
+      "sha256": "08f0101bd27b01d13866ee6ed156cce3f3cd7e7cd41e1d9282f437167a781b55",
+      "files": [
+        "apps/desktop/src-tauri/src/direct_chat_connection_tests.rs",
+        "apps/desktop/src-tauri/src/direct_chat_tests.rs",
+        "apps/desktop/src-tauri/src/native_activity.rs",
+        "apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare.rs",
+        "apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare_tests.rs",
+        "apps/desktop/src-tauri/src/native_activity_learning_reviewer.rs",
+        "apps/desktop/src-tauri/src/native_activity_resources.rs",
+        "crates/orchestrator/src/learning_evaluation.rs",
+        "crates/orchestrator/src/learning_evaluation_preparation.rs",
+        "crates/orchestrator/src/learning_evaluation_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "evaluation-preparation-ipc",
+      "commit": null,
+      "path": "/private/tmp/codeswitch-evaluation-ipc132-20261013/changes.patch",
+      "sha256": "a44efd3cf4ffec00b35649774c935481e2a6abb81070632ec510acd6c4558839",
+      "files": [
+        "apps/desktop/src-tauri/src/learning_evaluation.rs",
+        "apps/desktop/src-tauri/src/lib.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "evaluation-preparation-ui",
+      "commit": null,
+      "path": "/private/tmp/codeswitch-evaluation-ui132-20261013/changes.patch",
+      "sha256": "cdde35e4a0f316da20dc3e15f2f318904f95c359f516311daed423fb78a256af",
+      "files": [
+        "apps/desktop/src/features/learning/LearningEvaluation.test.tsx",
+        "apps/desktop/src/features/learning/LearningEvaluation.tsx",
+        "apps/desktop/src/features/learning/evaluation-preparation-owner.test.ts",
+        "apps/desktop/src/features/learning/evaluation-preparation-owner.ts",
+        "apps/desktop/src/learning-memory.test.tsx"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "native-dispatch-fixtures",
+      "commit": "62f2f63d",
+      "path": "docs/verification/product-completion-20261008/native-dispatch-fixture131-20261013/changes.patch",
+      "sha256": "1778c6b8cae75b1d8d2a8183187492534146e6cc933a28bc4a69c437638da6ae",
+      "files": [
+        "crates/orchestrator/src/native_dispatch_inventory_tests.rs",
+        "crates/orchestrator/src/worker_input_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "output-inspection",
+      "commit": "7031084a",
+      "path": "docs/verification/product-completion-20261008/output-inspection131-20261013.patch",
+      "sha256": "0a25e89771f6d705d7da4ed24b0b42c522c16a4196e9e58a3ac40021a967d302",
+      "files": [
+        "crates/orchestrator/src/ordinary_history_send_output_tests.rs",
+        "crates/storage/src/canonical_chat_evidence.rs",
+        "crates/storage/src/canonical_chat_evidence_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "supervisor-selection-fixture",
+      "commit": null,
+      "path": "/private/tmp/codeswitch-supervisor-selection-fixture131-20261013/changes.patch",
+      "sha256": "2168012701b453f24ee14470594980c3fd9ab324dd1131ab3adb5b0bdb67f7cc",
+      "files": [
+        "crates/orchestrator/src/supervisor_review_selection_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "artifact-provider-fixture",
+      "commit": null,
+      "path": "/private/tmp/codeswitch-artifact-provider-fixture131-20261013/changes.patch",
+      "sha256": "624bfc096bd1b15390e360b2cc412f4b3cdf21b3ae419d4f916a3738d64b4e28",
+      "files": [
+        "crates/orchestrator/src/worker_artifact/tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "supervisor-request-fixture",
+      "commit": null,
+      "path": "/private/tmp/codeswitch-supervisor-request-fixture131-20261013/changes.patch",
+      "sha256": "5932a16e9943b3a32dcc765fd1b1c5a5e6c29753c07e5b55ea10a053579d0b23",
+      "files": [
+        "crates/orchestrator/src/supervisor_request_tests.rs",
+        "crates/orchestrator/src/supervisor_triggers_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "recall-fixture",
+      "commit": null,
+      "path": "/private/tmp/codeswitch-recall-fixture131-20261013/changes.patch",
+      "sha256": "02d9a6bb23f6c3a4e539588d0bc1535da462942a84f888ef06f33da5f28a0725",
+      "files": [
+        "crates/orchestrator/src/recall_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "empty-profile-policy",
+      "commit": null,
+      "path": "/private/tmp/codeswitch-empty-profile-policy131-20261013/changes.patch",
+      "sha256": "81defc22dac771c4e4aa2cdb687a73861050ea5c9a76705cb0a5f372b5d4f9fc",
+      "files": [
+        "crates/orchestrator/src/admission.rs",
+        "crates/orchestrator/src/admission_policy_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "detach-fixture",
+      "commit": null,
+      "path": "/private/tmp/codeswitch-detach-fixture131-20261013/changes.patch",
+      "sha256": "182968f30580dd99c5018a21cec725c2c875e2d15f86119342faab04692b547a",
+      "files": [
+        "crates/orchestrator/src/managed_workspace_detach_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "memory-activation-current",
+      "commit": null,
+      "path": "/private/tmp/codeswitch-memory-activation-current132-20261013/changes.patch",
+      "sha256": "baf055a9b0e28b15bd42b1b34b15ccef4567f4568f25263436739652e7dfc3c7",
+      "files": [
+        "crates/storage/src/namespace_initialization.rs",
+        "crates/storage/src/namespace_current.rs",
+        "crates/storage/src/namespace_memory_activation.rs",
+        "crates/storage/src/namespace_learning_memory_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "worker-race-fixture",
+      "commit": null,
+      "path": "/private/tmp/codeswitch-worker-race-fixture131-20261013/changes.patch",
+      "sha256": "4891d2d335e4c8c45fd94b65b21be09fda1f9587a49e323628884786b8ee6730",
+      "files": [
+        "crates/orchestrator/src/worker_request_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "evaluation-legacy-omission-fixture",
+      "commit": null,
+      "path": "/private/tmp/codeswitch-evaluation-legacy-omission-fixture131-20261013/changes.patch",
+      "sha256": "b2d7ba236ed2f11cb92c6c68032382bf0f7c5f5cd4567f7663a8e20ce504642a",
+      "files": [
+        "crates/orchestrator/src/learning_evaluation_publication_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "worker-tool-scope-fixture",
+      "commit": null,
+      "path": "/private/tmp/codeswitch-worker-tool-scope131-20261013/changes.patch",
+      "sha256": "0353f87fec056ad9560d3bca006a541fcb077baeaef2524aa1e17c34e4ab4bb4",
+      "files": [
+        "crates/orchestrator/src/worker_tool_scope_tests.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "managed-preflight-fixture",
+      "commit": null,
+      "path": "/private/tmp/codeswitch-managed-preflight-fixture131-20261013/changes.patch",
+      "sha256": "9239423c5c9333fa4979553300dbcabfbf03398c992b69d7c850e3305ccdceab",
+      "files": [
+        "crates/orchestrator/tests/admission/managed.rs",
+        "crates/orchestrator/tests/admission.rs"
+      ],
+      "applied": "temporary overlay only"
+    },
+    {
+      "name": "admission-fixtures",
+      "commit": "5a925a56",
+      "path": "/private/tmp/codeswitch-admission-fixtures131-20261013/admission-fixtures131-20261013.patch",
+      "sha256": "2cb01af25140cbf67ad6602ad03670ffbf9b1ba4c68139dc78f1129b3641d307",
+      "files": [
+        "crates/orchestrator/tests/admission/startup_recovery.rs",
+        "crates/orchestrator/tests/admission/tool_approvals.rs"
+      ],
+      "applied": "temporary overlay and root after stable131",
+      "merge": "tool_approvals.rs combines earlier production-original fixture revision repair with explicit second-Store setup inspections; disjoint patch hunks"
+    },
+    {
+      "name": "storage-private-faults",
+      "commit": null,
+      "path": "/private/tmp/codeswitch-private-faults131-20261013/changes.patch",
+      "sha256": "6b3d3009c6cb25a4c6bffece0b467af02f7dcbec064023b20e0f43401977f699",
+      "files": [
+        "crates/storage/src/execution_receipts_tests.rs",
+        "crates/storage/src/execution_receipts_footprint_tests.rs"
+      ],
+      "applied": "temporary overlay and root after stable131"
+    }
+  ],
+  "files": [
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_activity.rs",
+      "before": "20ef545e99ca9a5768408aaa86a1a903cfd9c90fc64ff16c8823cd93564ce052",
+      "after": "bdc55173e027a133139cc74f5e9d2368575ee63edc0dc438acbc951cb36a1f03"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs",
+      "before": "6358d5bf0c1c4a31e1bc794c7da1f5ff8bbe598cabbe7fa58d8af427c572b33e",
+      "after": "b30dc913beab89288557ca1391c05da71dd238c42faffb863c94eff823c95203"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_worker.rs",
+      "before": "343117968ecf8cdcc6f8b6ac92f3e67986ecc3c80dcdb3361f48c083cea03368",
+      "after": "b9fd136974cb5f51c3c9ca8ae562dbcc0c5d87c1c347dcbcc2c4577e11c0d4e3"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs",
+      "before": "fbadd5f550ce46bb68c302b2d5b5a89638bdbf51542636b4da5f8b86d4b7d218",
+      "after": "a3737e4ba3a5e0d0f4c9ae0c4e0e504b5b12c37b918b66c6ad53d775ef31ef88"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_connection.rs",
+      "before": "3e3ddd3c53b795dc35b6016fca404948014cc46ee5a97cb505d6c17724cddd32",
+      "after": "6997c4fca0122d42aaf18430bb785543425f86c48399ff7a0dce443d55c2f443"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_connection_tests.rs",
+      "before": "5efd4e15b24e9137f595fa7ad9bb8fc386331af4b7012ae8e5dda66d15a793fa",
+      "after": "febad676418fd0a79494e34bba42e210638b8e8b4e3bab6612705e92cd14bc4e"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/direct_chat_tests.rs",
+      "before": "388ea0e2db4d391d6a7ea8c9250b9aaad2b97ad9951fb07860df73646a46dba6",
+      "after": "b2f93371c6c783e412b074818581e801bfd7e56ae16405955fa5c0247bc91884"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/learning_evaluation.rs",
+      "before": "c447053e64975a37229aa472b7b008fdc400941a288a179c76c4b230069b0a24",
+      "after": "5116ab990394b1e76e9249c4868af5410bdff94e59288f5dd5ae4a91611047f7"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "before": "b29b6bcdb760934ffa4d9beefa957a37a902233e9dc6fdb3a60bf4d8df7adcde",
+      "after": "c00ed8a5a0324be2555af242f2936b6f1fd34cec57725859449f43c5237bf55c"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity.rs",
+      "before": "c76db42419c9f06f952b0e8a6f465bfd50b54e1d09e66a2c863a6b0b50058a32",
+      "after": "656ab3324165c20de39f1b529f57107b68dd4c83ce925f602b1e631139b8310a"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_archive_publications.rs",
+      "before": "a4392f297d9dfd078b058cf6e07eb13a944e69f368aea7dda67c45b727135842",
+      "after": "7775d2e210e337527b4035bb10feb9c853906bace2f60034fdfa132bec5b89af"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs",
+      "before": "2a3f644332843b19de1c60a00682727fa6f053a6ccb90036ef893ab0e1a8415a",
+      "after": "b21800d8b388330aacbdb3d2a29172d90da8bb967d8dc2a6aa8a7d111702b9cf"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare.rs",
+      "before": null,
+      "after": "39d1eac78ddec1220fd4810aa7c471d5c36bd52b958c5b64080c89f3d83e91b5"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_evaluation_prepare_tests.rs",
+      "before": null,
+      "after": "c07a34d2c2267bbc9651e4e0fe130ecdde2e8d194e880ec633a07b1540fd63ae"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_reviewer.rs",
+      "before": "61debf975c2591fc4fc4fe577be6fff115f4b2b2edfd972d59b8eafe8f17fef3",
+      "after": "73b81ac8b89e4b56a5c0be293aef2b7dc7f793796e7f6909e17da50b61300120"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_learning_reviewer_tests.rs",
+      "before": "c7a1bc9c348256c1cbbd785a69d376689fc4bc8a0bf5e609a4a0e67a06c91a67",
+      "after": "0ccee103d0dc8751f9b60be2df6186126672d4dfe9fc3e5afa1d9ab7ffff2ea1"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_resources.rs",
+      "before": "ac58ba9e7e36292a0492d26bf9d7d94296e97d8fc202686ecc90893a8e636c5e",
+      "after": "958d5c8a612ce311b09d850c86d9cca3249ab05bbffa462898dc94d3639eab12"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_task.rs",
+      "before": "04bdfe8025aa3617e82650b38f9168f03168c2ce55c027b7f00c2a013dc3c02f",
+      "after": "8e9527f39f9727791c8f4a16694bd2aded4e625b7cbd91b77884afff68ebc696"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_scm_task_tests.rs",
+      "before": "2fb4495fa806f15380a680c1d6633db951e47a8db364aba0ed8ffa7ee5e2d0ae",
+      "after": "c2e0edbebb338c5ec511db6ccf0c78c19665e70f96d34fb6fbb22afd132e2b42"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_startup_worker_tests.rs",
+      "before": "aeb66728f84fb0d079a8cf775ee2476bf4807d2d59316e3ee9069513b4510cdb",
+      "after": "deab489a11cdfcf17498b8a65cb12cb11940ed6b2ea47ebfd1f820c6b102a1f6"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_workspace_task.rs",
+      "before": "9d7df82b5810db3c08be3a5f233cf7185601cab9a59d682d342602e7199959d1",
+      "after": "8bb8417416317b04ffbec55fd3938b74b184df990c089afa7c08d219ac30ec2b"
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_workspace_task_tests.rs",
+      "before": "60a0d1018eb995385c56138e62eac0c333e2fe19d29fbf55d0f4daf3268e0c16",
+      "after": "8bf62ae766a98daf26a2dedededc871b1a604a093afcc79504f13d4a43964f55"
+    },
+    {
+      "path": "apps/desktop/src/features/learning/LearningEvaluation.test.tsx",
+      "before": "505d69ef5efd93657429c42def49e51a80d36330755850e797aea6452206f1bf",
+      "after": "5dbeec40c5c9647fa9bf0e288806abcbaf4d26e4358e3c85cea569b1a8326fc9"
+    },
+    {
+      "path": "apps/desktop/src/features/learning/LearningEvaluation.tsx",
+      "before": "b830005a97f4e6a4ac6bebd82d8e834bf1a18993d071354512fe90e8d7835adb",
+      "after": "f95a226394a8c823faabe6f4eb9837abe30776e3332ac6a77b2bc983b410b05a"
+    },
+    {
+      "path": "apps/desktop/src/features/learning/evaluation-preparation-owner.test.ts",
+      "before": null,
+      "after": "c22cba2a17b8e5b6919de00950576e32c731293082831595847c2056f38bdee3"
+    },
+    {
+      "path": "apps/desktop/src/features/learning/evaluation-preparation-owner.ts",
+      "before": null,
+      "after": "c18dfbcd9706eef93f554ad04b691dfe5579ace031e49f8256e4aeae406c8999"
+    },
+    {
+      "path": "apps/desktop/src/learning-memory.test.tsx",
+      "before": "7d719a9c3ced65afc2f550d436541444dcd0773785afce2078c92d19d5e5a28d",
+      "after": "0a97e651092f302b94788ccf3d076b9b34cb2adf30d2153cfc546085067bf79f"
+    },
+    {
+      "path": "crates/orchestrator/src/admission.rs",
+      "before": "7edc017a15f960d42312811e09a8a363edec1e50511a3e57831da76a2deca629",
+      "after": "16c2ef02572d0c5678618e966d7a7b9fc7f59dfee7ce3627eb98b34ec713d09c"
+    },
+    {
+      "path": "crates/orchestrator/src/admission_policy_tests.rs",
+      "before": null,
+      "after": "2848145bedf885ffa576683d505e126fd4dfe1d6a4b0794ee05d22a207884d83"
+    },
+    {
+      "path": "crates/orchestrator/src/connections_current_tests.rs",
+      "before": "67b3aae693d1deb086352e5386ae2998237cee8589a0c30e1932e74e10ca1e99",
+      "after": "b75f5b152d7323dd0da9534c805e3931e7b7a0f56d2a11f4c66d13a681e5634b"
+    },
+    {
+      "path": "crates/orchestrator/src/execution_inference_tests.rs",
+      "before": "dd1a9b078b93e3d78582a162ab14ea114b88e97090314970ce4287cb14041849",
+      "after": "cc46d015cfce87383948dbc753c8845913904604f382f65a28ab828b9b982f09"
+    },
+    {
+      "path": "crates/orchestrator/src/external_connections_publication_http_tests.rs",
+      "before": "6d49021b551dcea8c5a82fdb5cf4cd382ece8dac7cb19da194e9887321dac690",
+      "after": "6986824f4ca4479facecc9f6d3b01e78ab622a8ed6231a50aaa503f7ba07ef68"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_evaluation.rs",
+      "before": "8c2ba88fd48e93a1f10c6e6f542bac5c8a78ec6a02f7395d896c6941882aae0a",
+      "after": "63d0058d7bcf4c78e0f0ffd4bdaaba5cd639fd90cedbffeee482134b70f3c89b"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_evaluation_lifecycle_tests.rs",
+      "before": "7071b299e7ffff6c597dad16acd59a6193e628dbf8035954c197fb8b93ddeabc",
+      "after": "b51a014a23eed22d0f5d1e4122ad8ef75dc21a0a3d42f1180a947db90a1d1dc4"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_evaluation_preparation.rs",
+      "before": null,
+      "after": "662a3abc4ed66a5e6473d3389221dfab9fe47fc845a9e8ef1ab400b112ee4375"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_evaluation_publication_tests.rs",
+      "before": "ac94d32ff4629bde598ab8d2b060f67b23e15e490e0b997df905d86359bfd315",
+      "after": "210ea556b4b6343fc642fe41fdbc24339bffe1d28537405b1a781dfffed6d20f"
+    },
+    {
+      "path": "crates/orchestrator/src/learning_evaluation_tests.rs",
+      "before": "1a85faec330da5c1531171a0a20f1f9a321a7b0f787228a07b3bd555d1617e9c",
+      "after": "2898c30a7f1ce8fc6b211beb8bf8e20cf16381456a606a60de3d626969cc9268"
+    },
+    {
+      "path": "crates/orchestrator/src/managed_workspace_detach_tests.rs",
+      "before": "45045dbfb299ff8cdae7c8cd5b336dd8de13ddaec3512c6c6828a9b81a2d5b5d",
+      "after": "a7c7254cc67400bc5dab0dc466973b9c1ed00e3bbb5876b64b70b25063b51c54"
+    },
+    {
+      "path": "crates/orchestrator/src/native_dispatch_inventory_tests.rs",
+      "before": "8f62a648cb9cd6144ee180bd2bf25d5acd4319fe1ae3d74556d7a283d1770dfa",
+      "after": "1c9cb7d1a315f8f7006cd5be0d164fe56acab1e4419aa7b7036ca0a56a013536"
+    },
+    {
+      "path": "crates/orchestrator/src/ordinary_history_send_output_tests.rs",
+      "before": "8c4957fc2197c946ba8bb02fbca1f238c2e8f7539d6b2de04f7a7f99f9b530ea",
+      "after": "4018948b9cd359be3063f52a49b3f7317a2ac4987ddfb44be51358a01aa45398"
+    },
+    {
+      "path": "crates/orchestrator/src/recall_tests.rs",
+      "before": "16a22fab402e2c2030f55c2171527a694228b86ef1551e78296e0bcf2f7821c4",
+      "after": "f421131c745f7f602c2eed435864b13d745ca61a8238ed52f093075e99a554ae"
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_instructions_tests.rs",
+      "before": "43fd74db6310c01106dd87864a89aa87c563e49322c091342505207f52957968",
+      "after": "ec3239b3e9a14bb73d82b030fa048fecf832e27ecdbeff942c4a2f506591f153"
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_request_tests.rs",
+      "before": "9433ccf77ec5fc964b3673f9f811f87978bd1bbf2e7198685eedc974439235a0",
+      "after": "ec38a586b702b87270cc5a8b86234c3c41db45d715dfd797c13e666be4049d67"
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_review_selection_tests.rs",
+      "before": "cfb8e1454008dc499aaa0aed338a1bcfde38c4da22402a9f0e91b5721b3a8d75",
+      "after": "a4eaed7e021893b63dd3c829acdd0066f5b408b52f6fe070d4cffc5ee18cadc8"
+    },
+    {
+      "path": "crates/orchestrator/src/supervisor_triggers_tests.rs",
+      "before": "c14b8615ca9324b328a692fad5794d496b20835368a7d429df3475edf8542b80",
+      "after": "e8a1e27890f7066701751a20446e568861c421d0e8a668335bcd3a1ca2e42023"
+    },
+    {
+      "path": "crates/orchestrator/src/tool_approvals.rs",
+      "before": "c2bda6ca1e70b811fa09d48c6f9ff7075b5a33e73099bd99c43925d896e1ff7b",
+      "after": "c9780d5c468a9ce80924e9f9c19821cb5d344eafde376024819ab5e76da005e5"
+    },
+    {
+      "path": "crates/orchestrator/src/worker_artifact/tests.rs",
+      "before": "e41efd0637f5a619c8b30bddd83a497c895cd30f5ce6514d0eb3ef372baa1290",
+      "after": "517d8d4937b04c766e3b8ee7dd4698d3100f9bc24b93bf6d6612d22f11c78d92"
+    },
+    {
+      "path": "crates/orchestrator/src/worker_input_tests.rs",
+      "before": "f1289ac6f2dc31977bc3805eb2304f7917e42273940ca763fcc3ceda74d8dffe",
+      "after": "a159feff49709145878e6c3a4e490a12a62cf3966ea3ec63dff56567b1ef3d06"
+    },
+    {
+      "path": "crates/orchestrator/src/worker_request_tests.rs",
+      "before": "701109eb132c3f4e6162ddb379e9ce0d09d495ac16472d73f892a8b32c522380",
+      "after": "92ab8e30bca3281c7c1b9c8ae0c7f5152da18f1d70744c1617a322652a829023"
+    },
+    {
+      "path": "crates/orchestrator/src/worker_tool_scope_tests.rs",
+      "before": "0feed823a9aa6b6e06322063dac71b029923468e31b6b754d992b520a40c883e",
+      "after": "6cda98c797b8211dde670aeda811c04720af886523077aadeac48dc12b22fbfd"
+    },
+    {
+      "path": "crates/orchestrator/src/workspace_lifecycle.rs",
+      "before": "8861c838d03a277f072739ee3951d9a17093291a99aa2d3bfa895990f883fc75",
+      "after": "18e4c55dfe97f25c21d4868e9cce6817d91565d9135fa484ad1bed8e15917089"
+    },
+    {
+      "path": "crates/orchestrator/src/workspace_lifecycle_recovery.rs",
+      "before": "27fc116fcf4f1a6d29f8feaeebb75718b903a992ff7c01f6285405ff33b6de0f",
+      "after": "3c8cadd1ceed8c6eea3911246d14541db5c6dc79134ba117faba1c6c0a116a8b"
+    },
+    {
+      "path": "crates/orchestrator/src/workspace_lifecycle_tests.rs",
+      "before": "19dacec31a8aedbe4b132bb5de4e988e4008e7ae3c904a53b45e3c1eb6ba4a44",
+      "after": "02a61a1936a54f5e0d458cdbdcea24cc04d3ae8175c48ac55eb25492d87b7a9e"
+    },
+    {
+      "path": "crates/orchestrator/src/workspace_storage.rs",
+      "before": "363ec85d35994007740a9e679d62b8039ced712a7ed6dbb09b0da841e9cee424",
+      "after": "5ff4322db2e6430e34ed5edf6705e8e07076fd062261763ac78db1f5731b6247"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission.rs",
+      "before": "a7405c7367caa39529351c3f4494b10018a207588663b013d196deee885ca884",
+      "after": "26d7d0edad874ec205c1e1c011e5cccbc0ed9a2b4aa9c6f92d8a1b98cdaf811b"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/managed.rs",
+      "before": "a4d0d1c888bfdbddbc7a64ec7eef61a5ba651b9cff305d3b872c4191f99731fa",
+      "after": "9c6ceadd15cfa274518f41608ab9cf9d12535ab4f47056c1f6c9789f32eb0cd1"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/startup_recovery.rs",
+      "before": "fb13442968f5db65bad6f64aba16bcfe364df60983d8a03c4b85f1a0a1f26021",
+      "after": "c8d7bdb21a8418e12de04c3ca3815e091e915579f69aaf10b30608649d8b7b48"
+    },
+    {
+      "path": "crates/orchestrator/tests/admission/tool_approvals.rs",
+      "before": "240533d7ad602b655250da20fdfc78c0f2a744c22d62ab80f7eca40a63e61deb",
+      "after": "e0d14c20c9c8cc71da510d78fed21fb614e3afbfdb2e2161d73541bee8f4a509"
+    },
+    {
+      "path": "crates/orchestrator/tests/managed_workspace.rs",
+      "before": "cfcc1c75cce9e89c8fbd98bd66ff595237e25991b46bba8505e795c27334679e",
+      "after": "31fef5919d4ba7bd0cbb028766ec24c031a0f3cb2ae32d21a637a6b281a3aebb"
+    },
+    {
+      "path": "crates/orchestrator/tests/workspace_storage.rs",
+      "before": "8884dd5c006cce24a4cf0c697c28d325f6d9b84dd760ce6969d7eaa7538dd7c7",
+      "after": "291738b8fe167a8b35fd4e189800b1a4781a7f527b1a9da46967bbff365036a7"
+    },
+    {
+      "path": "crates/storage/src/canonical_chat_evidence.rs",
+      "before": "e014ca9c86ef62a7b498a51a4806c2bd80d7f1b1a0724ae8f703f22f97927b27",
+      "after": "0afede98847473284d3caa062b5b776b63508ff1dbcc80693877657ebe9bdcd4"
+    },
+    {
+      "path": "crates/storage/src/canonical_chat_evidence_tests.rs",
+      "before": "86ebadb10c7aacecd52c95d2547f4cc26755e597726530923caf79d8ee89e4eb",
+      "after": "3ea0d85000ee9abafd105b3853053c2d73173a223e9e9b9a9e8530792830c884"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "before": "3dabd046b47df00159eef85f10506cf64d26d24cf191fab9d3c358f18733998f",
+      "after": "5f705ffa3727ab77c72e00407379d73c0af80ef4d9c1abb280b40c1840696fe4"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_footprint_tests.rs",
+      "before": "a02b3f43e67d51f24b655ac6ba742df525f4e137404b75b43b4886ec5eecaf49",
+      "after": "691f31ab6b06b192ebf0ed4d6c176d9d59de2c85e63a5e7325edc2eaeac6d2b6"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_lifecycle.rs",
+      "before": null,
+      "after": "07ed5179c35df0fe39690a26d2945aca89cf7d5d5dbd55da0880f6983c915aa2"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_lifecycle_tests.rs",
+      "before": null,
+      "after": "b57ae4f58bbd5c4f432557a78fdda63e16197be0219e637130e650ce6d545568"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_tests.rs",
+      "before": "55d1d39bb66450f921d3edf77dc9312dadc6c99091b5eee3f0f3b1469c25b7cd",
+      "after": "a32bc6b66aa2a3d021eda53aef99b42dc4ee15a36f34561e041b8eee581fdf27"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_tool_approval.rs",
+      "before": null,
+      "after": "d60071b268c24d4d8883a788244afc34d22b51c91e172cad96ee26c1c107d813"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_tool_approval_tests.rs",
+      "before": null,
+      "after": "6710b8e311c7ab212877feb0a2b143a563378a792205e5757951589bc62c7276"
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "before": "3dcbf2b7a4b08fc65f84a9795d80353409722895823ee4d27bc0ca10c34efc02",
+      "after": "96bb7b727c504c4aa74f7e3aea3dd8519f60f69f977e5d4c8816e003f4300673"
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "before": "de70a5eb369f9ee890aebf8c6391a67404b41c220d58d558d0461143fdcf4c0a",
+      "after": "4e9896e709ad57ed33d8ee1a01af39c1882292811e221f898f4043b159db5689"
+    },
+    {
+      "path": "crates/storage/src/namespace_initialization.rs",
+      "before": "74e8fc5f08f41f94d982e40b2bc08911d1dc25ed6bcd6dd7c2db1157c401aa5e",
+      "after": "62ca171e4e558f54427cb7db40a7d1e361aa8b7f40233ccbf56dad717ab1f0d0"
+    },
+    {
+      "path": "crates/storage/src/namespace_learning_memory_tests.rs",
+      "before": "8f6aac6c120a535de4fed5a5a2e39e91aaa1571c699fd949aab98d41880bcef8",
+      "after": "576acc067e0d1b7cfa16437186e75f45db9ac985f237bcd23051ace7f4b2f354"
+    },
+    {
+      "path": "crates/storage/src/namespace_memory_activation.rs",
+      "before": "d50427869d46bf979b13cd71f279f1c447e77eb1be0b3a75c8a3aedfd25a49ba",
+      "after": "bf9e417950881285f806850c6b981ecc24f94cf504f5a997d4b469eb13378830"
+    }
+  ],
+  "merge": "execution_receipts.rs combines both independently reviewed module declarations; no source module omitted",
+  "validation": "All patches independently source reviewed; combined formatting and exact source hashes checked. Native and full application validation pending.",
+  "integration": {
+    "rootSourceBaseline": "36d4479dc4e784d945a5f1ab88cc376e46a08703",
+    "appliedAt": "2026-10-13T14:31:52.602036+00:00",
+    "rootBeforeAndAfterChecked": true,
+    "nativeQualification": "pending",
+    "scope": "Reviewed repairs and evaluation preparation lifecycle. Separate experiment, artifact-check and coordinator features are not included."
+  }
+}

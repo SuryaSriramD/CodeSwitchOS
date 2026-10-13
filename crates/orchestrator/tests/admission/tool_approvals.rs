@@ -536,6 +536,40 @@ fn legacy_exact_policy_serialization_and_command_receipt_digest_remain_compatibl
         )
         .unwrap()
     };
+    // Retain an actual pre-inventory original, using its unchanged old recipe.
+    // This is historical test evidence, not a newly qualified production owner.
+    let legacy_ceiling = ToolPolicyCeiling {
+        revision: 1,
+        project_id: f.project,
+        profile_id: p.profile_id,
+        profile_hash: p.protocol_profile.digest(),
+        admission_policy_revision: f.policy_revision(),
+        effect_digests: BTreeSet::from([effect.digest().unwrap()]),
+        evidence_id: evidence,
+        expires_at_ms: expires,
+        workspace_capabilities: None,
+    };
+    let legacy = json!({"revision":1,"lastCommandDigest":expected,
+        "entries":{(format!("{}:{}",f.project,p.profile_id)):legacy_ceiling}});
+    f.store
+        .commit_guarded(
+            "native.tool.policies.v1",
+            0,
+            &command_id,
+            &legacy,
+            &[codeswitch_storage::NewEvent::new(
+                f.project.to_string(),
+                "toolPolicyQualified",
+                json!({"profileId":p.profile_id,"revision":1}),
+            )],
+            &[],
+        )
+        .unwrap();
+    let original = f
+        .store
+        .load_command_evidence("native.tool.policies.v1", &command_id)
+        .unwrap()
+        .unwrap();
     let ceiling =
         record_qualified_policy(&f.store, &f.session, &command_id, 0, observation()).unwrap();
     let encoded = serde_json::to_value(&ceiling).unwrap();
@@ -558,6 +592,18 @@ fn legacy_exact_policy_serialization_and_command_receipt_digest_remain_compatibl
             .revision,
         ceiling.revision
     );
+    assert_eq!(
+        f.store
+            .load_command_evidence("native.tool.policies.v1", &command_id)
+            .unwrap()
+            .unwrap(),
+        original
+    );
+    assert!(matches!(
+        f.store
+            .authenticated_command_projection("native.tool.policies.v1", &command_id),
+        Err(codeswitch_storage::Error::IntegrityFailed)
+    ));
 }
 
 #[test]
@@ -691,7 +737,15 @@ fn user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_ou
     let live = service
         .inspect(&protocol, &approval, Duration::from_secs(20))
         .unwrap();
-    let observed = service.observe(&id(), &protocol, &live).unwrap();
+    let observation_id = id();
+    let observed = service.observe(&observation_id, &protocol, &live).unwrap();
+    assert_tool_original_ownership(
+        &f.store,
+        &format!("native.tool.requests.v1:{}", request.dispatch_id),
+        &observation_id,
+        f.project,
+        false,
+    );
     let stored = serde_json::to_string(&observed).unwrap();
     assert!(!stored.contains("userScope")); // Both new optional fields preserve legacy observation bytes.
     assert!(!stored.contains("fixtureapproval0123456789"));
@@ -722,6 +776,18 @@ fn user_approve_once_requires_existing_exact_ceiling_and_commits_one_decision_ou
         )
         .is_err());
     qualify(&f, &p, "echo synthetic approval", 1);
+    let policy_command = f
+        .store
+        .latest_command_id("native.tool.policies.v1")
+        .unwrap()
+        .unwrap();
+    assert_tool_original_ownership(
+        &f.store,
+        "native.tool.policies.v1",
+        &policy_command,
+        f.project,
+        true,
+    );
     assert!(service
         .decide(
             &id(),
@@ -1014,9 +1080,17 @@ fn restarted_core_interrupts_requests_and_never_remints_claim_or_replays_respons
     assert!(service
         .claim_response(&command, &protocol, &live, &frame)
         .is_err());
-    let repaired = recover_fenced_requests(&f.store, &fresh, request.dispatch_id, &id())
+    let recovery_id = id();
+    let repaired = recover_fenced_requests(&f.store, &fresh, request.dispatch_id, &recovery_id)
         .unwrap()
         .unwrap();
+    assert_tool_original_ownership(
+        &f.store,
+        &format!("native.tool.requests.v1:{}", request.dispatch_id),
+        &recovery_id,
+        f.project,
+        false,
+    );
     assert_eq!(
         repaired.requests[&live.id()].validity,
         RequestValidity::Interrupted
@@ -1520,6 +1594,11 @@ pub(super) fn scoped_fixture(exposure: ChargeExposure, capacity: u32) -> Fixture
             },
         )
         .unwrap();
+    // The independent setup service published the real project/team/plan.
+    // This retained Store must inspect that source before new policy work.
+    drop(service);
+    assert!(f.admission().snapshot().is_err());
+    provider_fixture::warm_store(&f.store);
     let mut policy = f.admission().snapshot().unwrap().policies[&f.project].clone();
     f.project = project;
     f.conversation = selection.conversation_id;
@@ -1584,6 +1663,11 @@ pub(super) fn scope_job(
             root,
         )
         .unwrap();
+    // Baseline and assignment setup used another connection. Finish genuine
+    // current inspection before the caller creates its native profile/attempt.
+    drop(service);
+    assert!(f.admission().snapshot().is_err());
+    provider_fixture::warm_store(&f.store);
     (job, captured)
 }
 pub(super) fn save_scope(
@@ -1611,7 +1695,7 @@ pub(super) fn save_scope(
             },
         )
         .unwrap();
-    service
+    let receipt = service
         .worker_tool_scope()
         .set_user(
             &f.session,
@@ -1639,7 +1723,14 @@ pub(super) fn save_scope(
                 },
             },
         )
-        .unwrap()
+        .unwrap();
+    // Only this first explicit scope publication is setup for later positive
+    // qualification. The separate change_scope revocation/drift helper never
+    // refreshes the original Store's proof.
+    drop(service);
+    assert!(f.admission().snapshot().is_err());
+    provider_fixture::warm_store(&f.store);
+    receipt
 }
 fn change_scope(
     f: &Fixture,
@@ -2296,4 +2387,108 @@ fn mismatched_original_user_decision_proof_refuses_prepare_and_claim_without_new
 #[test]
 fn later_genuine_user_scope_cannot_be_substituted_into_an_older_immutable_decision() {
     original_decision_proof_refusal("later_scope");
+}
+
+fn assert_tool_original_ownership(
+    store: &Store,
+    key: &str,
+    command: &str,
+    project: Uuid,
+    application: bool,
+) {
+    let original = store
+        .authenticated_command_projection(key, command)
+        .unwrap()
+        .unwrap();
+    let owner = codeswitch_storage::InventoryOwnership {
+        application,
+        projects: if application {
+            vec![]
+        } else {
+            vec![project.to_string()]
+        },
+    };
+    assert_eq!(original.ownership, owner);
+    assert_eq!(
+        store.projection_revision_with_ownership(key).unwrap(),
+        Some((original.result.revision, owner))
+    );
+    let evidence = store.load_command_evidence(key, command).unwrap().unwrap();
+    assert_eq!(evidence.events.len(), 1);
+    assert_eq!(
+        store.event_ownership(evidence.events[0].sequence).unwrap(),
+        Some(codeswitch_storage::InventoryOwnership::project(
+            project.to_string()
+        ))
+    );
+}
+
+#[test]
+fn forged_tool_request_project_never_becomes_fresh_or_recovery_inventory() {
+    let f = Fixture::tool_scoped(ChargeExposure::SubscriptionOnly, 2);
+    let h = ManagedHarness::new_tool_scoped(&f);
+    let volume = h.volume();
+    let workspace = h.prepare(&volume);
+    let (command, policy, _) = synthetic_command(&f, workspace.root(), "hang");
+    let p = h.run_with_launch(&workspace, &command, &policy);
+    let managed = h.wrapper(&workspace);
+    let request = f.request(&p);
+    let (protocol, approval) = pending(&f, &p, &managed, &request);
+    let service = ToolApprovalService::new(&managed, &f.session, request.dispatch_id);
+    let live = service
+        .inspect(&protocol, &approval, Duration::from_secs(20))
+        .unwrap();
+    let observation = id();
+    let original = service.observe(&observation, &protocol, &live).unwrap();
+    let key = format!("native.tool.requests.v1:{}", request.dispatch_id);
+    let database = rusqlite::Connection::open(f.path()).unwrap();
+    database
+        .pragma_update(None, "key", format!("x'{}'", "61".repeat(32)))
+        .unwrap();
+    let count = || {
+        database
+            .query_row("SELECT COUNT(*) FROM commands", [], |r| r.get::<_, u64>(0))
+            .unwrap()
+    };
+    let mut forged = serde_json::to_value(&original).unwrap();
+    forged["attempt"]["projectId"] = json!(Uuid::new_v4());
+    assert_eq!(
+        database
+            .execute(
+                "UPDATE projections SET value_json=?1 WHERE projection_key=?2",
+                rusqlite::params![serde_json::to_string(&forged).unwrap(), key]
+            )
+            .unwrap(),
+        1
+    );
+    let before = count();
+    // The exact retained original remains historical; it does not lend the
+    // altered current row a new project attribution or response claim.
+    assert_eq!(
+        f.store
+            .read_native_tool_request_original(request.dispatch_id, &observation)
+            .unwrap()
+            .unwrap()
+            .projection,
+        serde_json::to_value(&original).unwrap()
+    );
+    assert!(service.invalidate(&id(), &live, false).is_err());
+    assert_eq!(count(), before);
+    let fresh = ExecutionAuthority::new(&f.store)
+        .begin_core(
+            &id(),
+            ExecutionAuthority::new(&f.store)
+                .snapshot()
+                .unwrap()
+                .revision,
+        )
+        .unwrap()
+        .session;
+    let before = count();
+    assert!(recover_fenced_requests(&f.store, &fresh, request.dispatch_id, &id()).is_err());
+    assert_eq!(count(), before);
+    assert_eq!(
+        f.store.load_projection(&key).unwrap().unwrap().value,
+        forged
+    );
 }

@@ -310,3 +310,122 @@ fn format_two_without_its_protected_original_is_unavailable() {
     drop(store);
     assert!(Store::open(dir.path().join("store.db"), &TEST_KEY).is_err());
 }
+
+#[test]
+fn historical_native_originals_survive_later_evidence_heads_and_cold_open_without_writes() {
+    let (dir, store, native) = fixture();
+    let first = native.publish(&store, &mut |_| Ok(())).unwrap();
+    let project = native.head["receipt"]["projectId"].as_str().unwrap();
+    let later_id = Uuid::new_v4();
+    let later_command = format!("ordinary-chat.evidence:{later_id}");
+    let mut later_head = native.head.clone();
+    later_head["format"] = json!(1);
+    later_head["receipt"]["commandId"] = json!(later_id);
+    let later_event = NewEvent::new(
+        project,
+        "ordinaryChatEvidence",
+        json!({"format":1,"commandId":later_id,"identity":{"projectId":project,"conversationId":native.head["receipt"]["conversationId"]},"data":{"kind":"providerNotification","method":"turn/started"},"raw":{"status":"omitted","reason":"storage history fixture"}}),
+    );
+    let later = store
+        .commit_with_inventory(
+            &native.name,
+            first.revision,
+            &later_command,
+            &later_head,
+            &[later_event],
+            &[],
+            &native.guards,
+            &CommitInventory::project(project, 1),
+        )
+        .unwrap();
+    assert_eq!(later.revision, first.revision + 1);
+    let second_id = Uuid::new_v4();
+    let second_command = format!("ordinary-chat.evidence:{second_id}");
+    let mut second_head = native.head.clone();
+    second_head["receipt"]["commandId"] = json!(second_id);
+    let mut second_payload = native.events[0].payload.clone();
+    second_payload["commandId"] = json!(second_id);
+    let second_event = NewEvent::new(project, "ordinaryChatEvidence", second_payload);
+    let second = {
+        let gate = store.dispatch_guard().unwrap();
+        store
+            .commit_native_transport_evidence_with_dispatch(
+                &gate,
+                &native.name,
+                later.revision,
+                &second_command,
+                &second_head,
+                &[second_event],
+                &native.guards,
+                &native.attribution,
+            )
+            .unwrap()
+    };
+    assert_eq!(second.revision, later.revision + 1);
+    let before = counts(&store);
+    drop(store);
+    let reopened = Store::open(dir.path().join("store.db"), &TEST_KEY).unwrap();
+    let current = reopened.load_projection(&native.name).unwrap().unwrap();
+    assert_eq!(current.revision, second.revision);
+    assert_eq!(current.value, second_head);
+    for (command, revision, value) in [
+        (&native.command, first.revision, &native.head),
+        (&second_command, second.revision, &second_head),
+    ] {
+        reopened
+            .authenticate_native_transport_evidence(
+                &native.name,
+                command,
+                &Projection {
+                    revision,
+                    value: value.clone(),
+                },
+            )
+            .unwrap();
+    }
+    assert_eq!(verify(&reopened.lock().unwrap(), &TEST_KEY).unwrap(), 2);
+    let duplicate = native.publish(&reopened, &mut |_| Ok(())).unwrap();
+    assert!(duplicate.duplicate);
+    assert_eq!(duplicate.revision, first.revision);
+    assert_eq!(duplicate.first_sequence, first.first_sequence);
+    assert_eq!(duplicate.last_sequence, first.last_sequence);
+    assert_eq!(
+        reopened
+            .load_projection(&native.name)
+            .unwrap()
+            .unwrap()
+            .value,
+        second_head
+    );
+    assert_eq!(counts(&reopened), before);
+
+    // A healthy later head cannot replace the first activation-bound private
+    // original. Preserve the actual deletion and zero-repair/read-only oracle.
+    let c = reopened.lock().unwrap();
+    c.pragma_update(None, "foreign_keys", "OFF").unwrap();
+    let footprint = format!(
+        "execution-continuity:footprint:v1:{:x}",
+        Sha256::digest(native.command.as_bytes())
+    );
+    assert_eq!(
+        c.execute("DELETE FROM commands WHERE command_id=?1", [footprint])
+            .unwrap(),
+        1
+    );
+    drop(c);
+    let damaged = counts(&reopened);
+    assert!(reopened
+        .authenticate_native_transport_evidence(
+            &native.name,
+            &native.command,
+            &Projection {
+                revision: first.revision,
+                value: native.head.clone()
+            }
+        )
+        .is_err());
+    assert!(verify(&reopened.lock().unwrap(), &TEST_KEY).is_err());
+    assert_eq!(counts(&reopened), damaged);
+    drop(reopened);
+    assert!(Store::open(dir.path().join("store.db"), &TEST_KEY).is_err());
+}

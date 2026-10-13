@@ -1,0 +1,115 @@
+{
+  "format": 1,
+  "baseRevision": "36d4479dc4e784d945a5f1ab88cc376e46a08703",
+  "scope": "Five UI source/test files only; root IPC/native implementation separate.",
+  "files": [
+    {
+      "path": "apps/desktop/src/features/learning/LearningEvaluation.test.tsx",
+      "before": {
+        "present": true,
+        "bytes": 6366,
+        "sha256": "505d69ef5efd93657429c42def49e51a80d36330755850e797aea6452206f1bf"
+      },
+      "after": {
+        "bytes": 14297,
+        "sha256": "5dbeec40c5c9647fa9bf0e288806abcbaf4d26e4358e3c85cea569b1a8326fc9"
+      },
+      "matchesFrontend2": true
+    },
+    {
+      "path": "apps/desktop/src/features/learning/LearningEvaluation.tsx",
+      "before": {
+        "present": true,
+        "bytes": 10141,
+        "sha256": "b830005a97f4e6a4ac6bebd82d8e834bf1a18993d071354512fe90e8d7835adb"
+      },
+      "after": {
+        "bytes": 14011,
+        "sha256": "f95a226394a8c823faabe6f4eb9837abe30776e3332ac6a77b2bc983b410b05a"
+      },
+      "matchesFrontend2": true
+    },
+    {
+      "path": "apps/desktop/src/features/learning/evaluation-preparation-owner.test.ts",
+      "before": {
+        "present": false,
+        "bytes": 0,
+        "sha256": null
+      },
+      "after": {
+        "bytes": 13611,
+        "sha256": "c22cba2a17b8e5b6919de00950576e32c731293082831595847c2056f38bdee3"
+      },
+      "matchesFrontend2": true
+    },
+    {
+      "path": "apps/desktop/src/features/learning/evaluation-preparation-owner.ts",
+      "before": {
+        "present": false,
+        "bytes": 0,
+        "sha256": null
+      },
+      "after": {
+        "bytes": 13698,
+        "sha256": "c18dfbcd9706eef93f554ad04b691dfe5579ace031e49f8256e4aeae406c8999"
+      },
+      "matchesFrontend2": true
+    },
+    {
+      "path": "apps/desktop/src/learning-memory.test.tsx",
+      "before": {
+        "present": true,
+        "bytes": 11139,
+        "sha256": "7d719a9c3ced65afc2f550d436541444dcd0773785afce2078c92d19d5e5a28d"
+      },
+      "after": {
+        "bytes": 11337,
+        "sha256": "0a97e651092f302b94788ccf3d076b9b34cb2adf30d2153cfc546085067bf79f"
+      },
+      "matchesFrontend2": true
+    }
+  ],
+  "patchSha256": "cdde35e4a0f316da20dc3e15f2f318904f95c359f516311daed423fb78a256af",
+  "testEvidence": [
+    {
+      "path": "frontend-source-before.json",
+      "bytes": 1072,
+      "sha256": "04a3cafc86214cd93570922c6b3ad91b24dc00b6a0055b9a1d2a69085bc76c7f"
+    },
+    {
+      "path": "frontend1-result.json",
+      "bytes": 1076,
+      "sha256": "86c4836c2871d6d3947bab4bcfe319eb8f91f0f30a735d9f20f64257bd05a53e"
+    },
+    {
+      "path": "frontend1-typecheck.log",
+      "bytes": 1354,
+      "sha256": "d7f86378c076c31866b10da5514d2e0f53599fb30fd021c0224e2f5154256b7c"
+    },
+    {
+      "path": "frontend1-tests.log",
+      "bytes": 314,
+      "sha256": "aa74740c29712d42d913d7315c803a175a6510fa4290deeb1cdb1a523f927d96"
+    },
+    {
+      "path": "frontend2-source-before.json",
+      "bytes": 830,
+      "sha256": "1b4986ee74c90516730a254b8dc56949fddd0b36f2a4fc758a415adcabd0ad7b"
+    },
+    {
+      "path": "frontend2-result.json",
+      "bytes": 988,
+      "sha256": "660b44e9437291e12f65e8793919805de0a554350c6a144ed879f03fa27b3e2c"
+    },
+    {
+      "path": "frontend2-typecheck.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "frontend2-tests.log",
+      "bytes": 271,
+      "sha256": "e1c3a4dd8382f55a2be51092bef78efc3c5e6dbc125a9bcba8c1116130f9e0e9"
+    }
+  ]
+}

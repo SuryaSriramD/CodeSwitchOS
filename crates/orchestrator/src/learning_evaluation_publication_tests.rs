@@ -156,6 +156,19 @@ fn fresh_output_and_ledger_records_are_attributed_and_shared_resources_stay_cons
     f.complete(&view, EvaluationArm::Baseline, Some("fixture-model"));
     let observed = inspect(&f, view.id).unwrap();
     assert_eq!(observed.state, LearningOutputPublicationState::Linked);
+    // Current producers attribute all fresh fixture records. Keep an actual
+    // unowned legacy record to exercise the existing conservative omission
+    // assertion, without removing ownership from any current publication.
+    f.service
+        .store
+        .commit(
+            "fixture.legacy-unowned-evaluation-metadata",
+            0,
+            "fixture-legacy-unowned-evaluation-metadata",
+            &serde_json::json!({"legacy":true}),
+            &[],
+        )
+        .unwrap();
     let inventory = f
         .service
         .store

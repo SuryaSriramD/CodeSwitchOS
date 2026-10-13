@@ -237,3 +237,111 @@ impl Collection {
         Ok(observed.empty)
     }
 }
+
+/// Native guards retained through the fixed reviewer outbound action. Producers
+/// use pending -> activity; this reverse observation only uses try_lock, so a
+/// queued producer always causes refusal instead of a wait under the ledger.
+#[must_use]
+pub(super) struct ReviewerPriority<'a> {
+    _pending: Vec<std::sync::MutexGuard<'a, ArchivePendingPublications>>,
+}
+pub(super) fn reviewer_priority<'a>(
+    activity: &Arc<NativeActivity>,
+    inner: &'a Inner,
+    service: &Arc<CoordinatorService>,
+    session: &Arc<CoreSession>,
+    blobs: &Arc<BlobStore>,
+    locks: &ApplicationLockLease,
+) -> Result<ReviewerPriority<'a>> {
+    if inner.capture.is_some() || inner.entries.len() > LIMIT || inner.resources.len() > LIMIT {
+        return Err(UNAVAILABLE.into());
+    }
+    for (key, resource) in &inner.resources {
+        if key.0 != Family::ArchivePublications
+            && (resource.archive_publications.get().is_some()
+                || resource
+                    .archive_publications_ready
+                    .load(std::sync::atomic::Ordering::Acquire))
+        {
+            return Err(UNAVAILABLE.into());
+        }
+    }
+    // Reverse custody matters: a surviving resource is never omitted merely
+    // because its public activity entry is missing.
+    for key in inner
+        .resources
+        .keys()
+        .filter(|(family, _)| *family == Family::ArchivePublications)
+    {
+        if !inner.entries.contains_key(key) {
+            return Err(UNAVAILABLE.into());
+        }
+    }
+    let mut held = Vec::new();
+    for (key, entry) in inner
+        .entries
+        .iter()
+        .filter(|((family, _), _)| *family == Family::ArchivePublications)
+    {
+        let resources = inner.resources.get(key).ok_or(UNAVAILABLE)?;
+        if entry.family != key.0
+            || entry.original != key.1
+            || entry.state != State::Held
+            || !entry.attempted
+            || !resources
+                .archive_publications_ready
+                .load(std::sync::atomic::Ordering::Acquire)
+            || !Arc::ptr_eq(resources.service(), service)
+            || !Arc::ptr_eq(resources.session(), session)
+            || !Arc::ptr_eq(resources.blobs(), blobs)
+        {
+            return Err(UNAVAILABLE.into());
+        }
+        runtime_inspection::same_leases(resources.application_lock(), locks)?;
+        let pending = resources.archive_publications.get().ok_or(UNAVAILABLE)?;
+        let guard = pending.try_lock().map_err(|_| UNAVAILABLE)?;
+        runtime_inspection::same_leases(
+            guard.reviewer_application_lock(),
+            resources.application_lock(),
+        )?;
+        let link = Link {
+            owner: Arc::downgrade(activity),
+            resources: Arc::downgrade(resources),
+            original: entry.original,
+            generation: entry.generation,
+        };
+        if !guard.activity_matches(&link, service, session, blobs) || guard.reviewer_foreground()? {
+            return Err(UNAVAILABLE.into());
+        }
+        held.push(guard);
+    }
+    Ok(ReviewerPriority { _pending: held })
+}
+#[cfg(test)]
+pub(crate) fn test_reviewer_priority(
+    activity: &Arc<NativeActivity>,
+    service: &Arc<CoordinatorService>,
+    session: &Arc<CoreSession>,
+    blobs: &Arc<BlobStore>,
+    locks: &ApplicationLockLease,
+) -> Result<()> {
+    let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+    let held = reviewer_priority(activity, &inner, service, session, blobs, locks)?;
+    for resources in inner
+        .resources
+        .values()
+        .filter(|resources| resources.archive_publications.get().is_some())
+    {
+        if resources
+            .archive_publications
+            .get()
+            .unwrap()
+            .try_lock()
+            .is_ok()
+        {
+            return Err(UNAVAILABLE.into());
+        }
+    }
+    drop(held);
+    Ok(())
+}

@@ -565,14 +565,28 @@ fn native_admission_claim_remains_a_blocker_after_recorded_runner_close_until_re
     admitted.attempts.insert(dispatch, attempt.clone());
     // Synthetic original admission metadata only; no profile grant, permit,
     // runner, transport, input or inference is created by this fixture.
-    f.store.commit_with_updates(crate::admission::KEY, 0, "original-admission", &serde_json::to_value(&admitted).unwrap(), &[
+    let application = codeswitch_storage::InventoryAttribution {
+        ownership: codeswitch_storage::InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        resources: vec![],
+    };
+    let project = codeswitch_storage::InventoryAttribution::project(attempt.project_id.to_string());
+    let original_inventory = codeswitch_storage::CommitInventory {
+        primary: application.clone(),
+        command: application.clone(),
+        events: vec![application.clone(), project.clone()],
+        companions: BTreeMap::from([(KEY.into(), application.clone())]),
+    };
+    f.store.commit_with_inventory(crate::admission::KEY, 0, "original-admission", &serde_json::to_value(&admitted).unwrap(), &[
         NewEvent::new(EVENTS, "executionAuthorityChanged", json!({"coreGeneration":f.core.generation(),"operation":{"type":"markSupervisorDispatched","run_id":run.id,"generation":run.generation,"action_id":action,"dispatch_id":dispatch}})),
         NewEvent::new(attempt.project_id.to_string(), "inferenceAdmitted", json!({"dispatchId":dispatch,"subject":attempt.subject,"contextHash":attempt.context_hash})),
-    ], &[ProjectionUpdate { key: KEY.into(), expected_revision: revision, value: serde_json::to_value(StoredExecution { snapshot: execution, digest: "a".repeat(64) }).unwrap() }], &[]).unwrap();
+    ], &[ProjectionUpdate { key: KEY.into(), expected_revision: revision, value: serde_json::to_value(StoredExecution { snapshot: execution, digest: "a".repeat(64) }).unwrap() }], &[], &original_inventory).unwrap();
     admitted.revision = 2;
     admitted.attempts.get_mut(&dispatch).unwrap().state = AdmissionState::Claimed;
     f.store
-        .commit(
+        .commit_with_inventory(
             crate::admission::KEY,
             1,
             &format!("admission-claim-{dispatch}"),
@@ -582,6 +596,14 @@ fn native_admission_claim_remains_a_blocker_after_recorded_runner_close_until_re
                 "transportSubmissionClaimed",
                 json!({"dispatchId":dispatch,"coreGeneration":f.core.generation()}),
             )],
+            &[],
+            &[],
+            &codeswitch_storage::CommitInventory {
+                primary: application.clone(),
+                command: application,
+                events: vec![project],
+                companions: BTreeMap::new(),
+            },
         )
         .unwrap();
     assert_eq!(
@@ -622,6 +644,29 @@ fn native_admission_claim_remains_a_blocker_after_recorded_runner_close_until_re
         f.observe().unwrap().reservations()[0].state,
         InferenceReservationState::RecoveryRequired
     );
+    // Reconciliation consumes a current authenticated snapshot. Collect that
+    // proof from these exact retained originals only after the independent
+    // recorded runner close; it does not recreate a submission permit.
+    {
+        let gate = f.store.dispatch_guard().unwrap();
+        let mut current = f
+            .store
+            .prepare_native_namespace_current_with_dispatch(
+                &gate,
+                codeswitch_storage::NativeNamespaceSelection::Admission,
+            )
+            .unwrap()
+            .unwrap();
+        for _ in 0..1000 {
+            if current.progress().complete {
+                break;
+            }
+            f.store
+                .advance_native_namespace_current_with_dispatch(&gate, &mut current)
+                .unwrap();
+        }
+        assert!(current.progress().complete);
+    }
     crate::admission::AdmissionService::new(&f.store)
         .reconcile_reservation(&f.core, "original-admission-reconcile", 2, dispatch)
         .unwrap();

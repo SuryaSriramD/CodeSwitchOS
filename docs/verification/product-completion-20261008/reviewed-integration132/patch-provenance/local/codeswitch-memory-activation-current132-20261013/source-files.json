@@ -1,0 +1,22 @@
+[
+  {
+    "path": "crates/storage/src/namespace_initialization.rs",
+    "before": "74e8fc5f08f41f94d982e40b2bc08911d1dc25ed6bcd6dd7c2db1157c401aa5e",
+    "after": "62ca171e4e558f54427cb7db40a7d1e361aa8b7f40233ccbf56dad717ab1f0d0"
+  },
+  {
+    "path": "crates/storage/src/namespace_current.rs",
+    "before": "de70a5eb369f9ee890aebf8c6391a67404b41c220d58d558d0461143fdcf4c0a",
+    "after": "4e9896e709ad57ed33d8ee1a01af39c1882292811e221f898f4043b159db5689"
+  },
+  {
+    "path": "crates/storage/src/namespace_memory_activation.rs",
+    "before": "d50427869d46bf979b13cd71f279f1c447e77eb1be0b3a75c8a3aedfd25a49ba",
+    "after": "bf9e417950881285f806850c6b981ecc24f94cf504f5a997d4b469eb13378830"
+  },
+  {
+    "path": "crates/storage/src/namespace_learning_memory_tests.rs",
+    "before": "8f6aac6c120a535de4fed5a5a2e39e91aaa1571c699fd949aab98d41880bcef8",
+    "after": "576acc067e0d1b7cfa16437186e75f45db9ac985f237bcd23051ace7f4b2f354"
+  }
+]

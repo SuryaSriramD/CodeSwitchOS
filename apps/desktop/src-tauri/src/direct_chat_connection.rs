@@ -13,7 +13,14 @@ pub(crate) struct ConnectionFence {
     blobs: Option<Arc<codeswitch_storage::BlobStore>>,
     recall: Option<Arc<codeswitch_orchestrator::recall::PreparedRecallContext>>,
     #[cfg(test)]
-    _fixture: Option<Arc<tempfile::TempDir>>,
+    _fixture: Option<Arc<SyntheticConnectionOwner>>,
+}
+#[cfg(test)]
+struct SyntheticConnectionOwner {
+    // The genuine startup lease and selected Store/Core remain alive until the
+    // last cloned fixture fence ends; directory cleanup follows native custody.
+    _native: crate::runtime_policy_fixture::ProviderCurrentFixture,
+    _directory: tempfile::TempDir,
 }
 impl std::fmt::Debug for ConnectionFence {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -164,15 +171,15 @@ impl ConnectionFence {
     /// Explicit synthetic process fixture: uses the same durable signed-policy
     /// and measured-file checks as native writes, with a test-only keyring.
     pub fn synthetic_fixture(tools: &Tools, root: &Path, provider: ChatProvider) -> Result<Self> {
-        let directory = Arc::new(tempfile::tempdir().map_err(|e| e.to_string())?);
-        let store = codeswitch_storage::Store::open(directory.path().join("policy.db"), &[93; 32])
+        use std::os::unix::fs::PermissionsExt;
+        let directory = tempfile::Builder::new()
+            .permissions(std::fs::Permissions::from_mode(0o700))
+            .tempdir()
             .map_err(|e| e.to_string())?;
-        let service = Arc::new(crate::runtime_policy_fixture::coordinator(store));
-        let session = Arc::new(
-            service
-                .begin_execution_lifecycle()
-                .map_err(|e| e.to_string())?,
-        );
+        let native =
+            crate::runtime_policy_fixture::provider_current_backend(directory.path(), &[93; 32]);
+        let service = Arc::clone(&native.service);
+        let session = Arc::clone(&native.session);
         let snapshot = service
             .execute(codeswitch_orchestrator::Command {
                 command_id: Uuid::new_v4().to_string(),
@@ -197,6 +204,13 @@ impl ConnectionFence {
             .map_err(|_| "Fixture executable unavailable")?;
         let measured = codeswitch_providers::qualification::measure_runtime_file(&runtime)
             .map_err(|e| e.to_string())?;
+        // This is setup-only real bounded proof after the fixture project
+        // publication. Outbound writes retain their cheap original checks.
+        crate::runtime_policy_fixture::warm_provider_current(
+            &service,
+            &session,
+            &native._application_lock,
+        );
         let binding = service
             .prepare_provider_submission(
                 &session,
@@ -214,7 +228,10 @@ impl ConnectionFence {
             learning: None,
             recall: None,
             blobs: None,
-            _fixture: Some(directory),
+            _fixture: Some(Arc::new(SyntheticConnectionOwner {
+                _native: native,
+                _directory: directory,
+            })),
         })
     }
 }

@@ -800,12 +800,13 @@ impl<'a> AdmissionService<'a> {
                             .policies
                             .get(&policy.project_id)
                             .map_or(1, |p| p.revision.saturating_add(1))
-                    || policy.allowed_profiles.is_empty()
                     || policy.allowed_profiles.len() > 64
                     || policy.allowed_profiles.iter().any(Uuid::is_nil)
                 {
                     return Err(invalid("Policy identity/revision/profiles are invalid"));
                 }
+                // An empty allowlist is a finite deny-all policy. Explicit profile
+                // authorization can later add only its approved exact template.
                 validate_limits(policy.max_active_attempts, policy.max_total_attempts)?;
                 next.policies.insert(policy.project_id, policy);
             }
@@ -2404,3 +2405,7 @@ fn admission_inventory(events: Vec<InventoryAttribution>) -> CommitInventory {
         companions: BTreeMap::new(),
     }
 }
+
+#[cfg(test)]
+#[path = "admission_policy_tests.rs"]
+mod policy_tests;

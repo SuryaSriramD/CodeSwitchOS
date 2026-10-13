@@ -1,0 +1,22 @@
+--- a/crates/orchestrator/src/learning_evaluation_publication_tests.rs
++++ b/crates/orchestrator/src/learning_evaluation_publication_tests.rs
+@@ -156,6 +156,19 @@
+     f.complete(&view, EvaluationArm::Baseline, Some("fixture-model"));
+     let observed = inspect(&f, view.id).unwrap();
+     assert_eq!(observed.state, LearningOutputPublicationState::Linked);
++    // Current producers attribute all fresh fixture records. Keep an actual
++    // unowned legacy record to exercise the existing conservative omission
++    // assertion, without removing ownership from any current publication.
++    f.service
++        .store
++        .commit(
++            "fixture.legacy-unowned-evaluation-metadata",
++            0,
++            "fixture-legacy-unowned-evaluation-metadata",
++            &serde_json::json!({"legacy":true}),
++            &[],
++        )
++        .unwrap();
+     let inventory = f
+         .service
+         .store

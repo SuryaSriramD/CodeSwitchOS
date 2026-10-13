@@ -954,7 +954,13 @@ fn producer_guards_plan_and_profile_changes_before_reserve_and_action() {
                                 )
                                 .unwrap();
                         } else {
-                            let admission = AdmissionService::new(&store);
+                            let service = CoordinatorService::new(store);
+                            // This independent racing connection must authenticate
+                            // current admission before making the real revocation.
+                            crate::admission::initialization::inspect_current_fixture(
+                                &service, &session,
+                            );
+                            let admission = AdmissionService::new(&service.store);
                             admission
                                 .update_setting(
                                     &session,
@@ -1661,7 +1667,13 @@ fn worker_history_preserves_interrupted_intent_and_original_identity_without_new
                     stage,
                     Box::new(move || {
                         let store = Store::open(path, &KEY).unwrap();
-                        let admission = AdmissionService::new(&store);
+                        let service = CoordinatorService::new(store);
+                        // This independent racing connection must authenticate
+                        // current admission before making the real revocation.
+                        crate::admission::initialization::inspect_current_fixture(
+                            &service, &session,
+                        );
+                        let admission = AdmissionService::new(&service.store);
                         admission
                             .update_setting(
                                 &session,

@@ -3,7 +3,7 @@
 //! restored receipt, or historical control grants inference authority.
 use super::*;
 pub(super) const KEY: &str = "learning.memory.controls-activation.v1";
-const COMMAND: &str = "learning-memory-controls:v1:activation";
+pub(super) const COMMAND: &str = "learning-memory-controls:v1:activation";
 const FORMAT: &str = "conversation_admission";
 #[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

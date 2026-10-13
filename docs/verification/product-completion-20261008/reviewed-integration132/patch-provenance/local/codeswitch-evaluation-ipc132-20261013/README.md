@@ -1,0 +1,3 @@
+Evaluation preparation IPC integration
+
+The four submit/status/tasks/Stop commands use the same retained native preparation. The compatibility command can return only a joined live result; pending and history-only replies direct callers to original status. Catalogue inspection no longer marks a preparing evaluation interrupted; shutdown requests negative Stop through the retained family. Native worker implementation and UI are separate reviewed artifacts. Git specialist reviewed signatures and ownership on 13 October 2026. Formatting passed; no compile or native test has run. Root source remains unchanged.

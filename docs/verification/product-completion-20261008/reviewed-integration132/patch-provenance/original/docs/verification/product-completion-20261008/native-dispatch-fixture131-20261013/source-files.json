@@ -1,0 +1,21 @@
+{
+  "base_revision": "36d4479dc4e784d945a5f1ab88cc376e46a08703",
+  "patch_sha256": "1778c6b8cae75b1d8d2a8183187492534146e6cc933a28bc4a69c437638da6ae",
+  "files": [
+    {
+      "path": "crates/orchestrator/src/native_dispatch_inventory_tests.rs",
+      "before_sha256": "8f62a648cb9cd6144ee180bd2bf25d5acd4319fe1ae3d74556d7a283d1770dfa",
+      "after_sha256": "1c9cb7d1a315f8f7006cd5be0d164fe56acab1e4419aa7b7036ca0a56a013536"
+    },
+    {
+      "path": "crates/orchestrator/src/worker_input_tests.rs",
+      "before_sha256": "f1289ac6f2dc31977bc3805eb2304f7917e42273940ca763fcc3ceda74d8dffe",
+      "after_sha256": "a159feff49709145878e6c3a4e490a12a62cf3966ea3ec63dff56567b1ef3d06"
+    }
+  ],
+  "validation": {
+    "rustfmt": "passed",
+    "peer_review": "Git specialist source review clear",
+    "native": "not run; root owns Cargo"
+  }
+}

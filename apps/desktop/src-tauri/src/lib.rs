@@ -1359,6 +1359,10 @@ pub fn run() {
             codex_demo::start_codex_demo,
             codex_demo::stop_codex_demo,
             learning_evaluation::prepare_learning_evaluation,
+            learning_evaluation::submit_learning_evaluation_preparation,
+            learning_evaluation::learning_evaluation_preparation_status,
+            learning_evaluation::learning_evaluation_preparation_tasks,
+            learning_evaluation::stop_learning_evaluation_preparation,
             learning_evaluation::get_learning_evaluations,
             learning_evaluation::run_learning_evaluation,
             learning_evaluation::stop_learning_evaluation,
@@ -1620,6 +1624,7 @@ pub fn run() {
                 app.state::<Arc<direct_chat::ClaudeLoginBroker>>().shutdown();
                 app.state::<Arc<direct_chat::CodexLoginBroker>>().shutdown();
                 learning_evaluation::stop_all_learning_checks();
+                native_activity::learning_evaluation_prepare::stop_all(&app.state::<DesktopState>().native_activity);
                 native_activity::provider_connections::stop_all(&app.state::<DesktopState>().native_activity);
                 native_activity::learning_memory::stop_all(&app.state::<DesktopState>().native_activity);
                 native_activity::learning_review::stop_all(&app.state::<DesktopState>().native_activity);

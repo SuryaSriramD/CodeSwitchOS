@@ -1,0 +1,3 @@
+Native131 exact profile-consent tests fail while creating a finite project policy with no approved profiles. SetProjectPolicy incorrectly forbids that deny-all state. Accept an empty allowlist while preserving project/revision/64-profile/non-nil/user and finite-limit validation. Admission still requires exact membership; an empty list cannot create any permit. New tests verify actual prepared current Supervisor denial, original policy replay, unchanged attempts and retained validation. Existing exact profile consent tests cover explicit addition and separate unknown-charge approval. No qualifier, inference, migration, new project grant or approval bypass. Source review/native execution pending.
+
+Independent peer source review clear; native execution remains pending.

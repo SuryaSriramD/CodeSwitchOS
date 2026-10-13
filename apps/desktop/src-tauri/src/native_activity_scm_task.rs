@@ -9,7 +9,10 @@ use codeswitch_orchestrator::source_control::{
 use std::{
     future::Future,
     pin::Pin,
-    sync::{mpsc, Weak},
+    sync::{
+        atomic::{AtomicU8, Ordering},
+        mpsc, Weak,
+    },
     task::{Context, Poll, Waker},
     thread::JoinHandle,
 };
@@ -46,6 +49,8 @@ pub(crate) struct Task {
     native: Mutex<Native>,
     inspections: Mutex<Vec<Arc<inspection::Read>>>,
     state: Mutex<StateSlot>,
+    // Actual OS join survives metadata contention and panic-payload cleanup.
+    native_join: AtomicU8,
     #[cfg(test)]
     after_prepare: Mutex<Option<Box<dyn FnOnce() + Send>>>,
 }
@@ -122,6 +127,7 @@ impl Task {
                 completion: None,
                 persistence: None,
             }),
+            native_join: AtomicU8::new(0),
             state: Mutex::new(StateSlot {
                 handle: None,
                 attached: false,
@@ -385,31 +391,62 @@ impl Task {
         }
         result
     }
+    fn finish_native_join(&self, state: &mut StateSlot, inner: &mut Inner) -> Result<()> {
+        let joined = match self.native_join.load(Ordering::Acquire) {
+            0 if state.joined.is_none() => return Ok(()),
+            1 => true,
+            2 => false,
+            _ => return Err(UNAVAILABLE.into()),
+        };
+        if !state.attached || state.handle.is_some() {
+            return Err(UNAVAILABLE.into());
+        }
+        if !state.joining && state.joined == Some(joined) {
+            return Ok(());
+        }
+        if !state.joining || state.joined.is_some() {
+            return Err(UNAVAILABLE.into());
+        }
+        self.exact(inner)?;
+        next(inner)?;
+        state.joining = false;
+        state.joined = Some(joined);
+        Ok(())
+    }
     fn observe(&self, join: bool) -> Result<TaskView> {
         let inspections = inspection::observe(self, join)?;
         let mut state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
         let owner = self.owner.upgrade().ok_or(UNAVAILABLE)?;
         let mut inner = owner.lock()?;
         self.exact(&inner)?;
+        self.finish_native_join(&mut state, &mut inner)?;
         if state.joining {
             return Err(UNAVAILABLE.into());
         }
         if join && state.handle.as_ref().is_some_and(|h| h.is_finished()) {
+            next(&mut inner)?;
             let handle = state.handle.take().ok_or(UNAVAILABLE)?;
             state.joining = true;
-            next(&mut inner)?;
             drop(inner);
             drop(state);
-            let joined = handle.join().is_ok();
+            let outcome = handle.join();
+            self.native_join
+                .compare_exchange(
+                    0,
+                    if outcome.is_ok() { 1 } else { 2 },
+                    Ordering::Release,
+                    Ordering::Relaxed,
+                )
+                .map_err(|_| UNAVAILABLE)?;
+            // A panic payload can itself block or panic on destruction. The
+            // original OS join is already retained before that arbitrary code.
+            drop(outcome);
+            #[cfg(test)]
+            tests::after_native_join();
             state = self.state.try_lock().map_err(|_| UNAVAILABLE)?;
             inner = owner.lock()?;
             self.exact(&inner)?;
-            if !state.joining || state.handle.is_some() || state.joined.is_some() {
-                return Err(UNAVAILABLE.into());
-            }
-            next(&mut inner)?;
-            state.joining = false;
-            state.joined = Some(joined);
+            self.finish_native_join(&mut state, &mut inner)?;
         }
         Ok(TaskView {
             inspections,

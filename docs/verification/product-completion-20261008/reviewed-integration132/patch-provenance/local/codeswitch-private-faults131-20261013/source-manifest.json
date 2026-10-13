@@ -1,0 +1,21 @@
+{
+  "artifact": "storage-private-faults-native131",
+  "patch_sha256": "6b3d3009c6cb25a4c6bffece0b467af02f7dcbec064023b20e0f43401977f699",
+  "files": [
+    {
+      "path": "crates/storage/src/execution_receipts_tests.rs",
+      "before_sha256": "55d1d39bb66450f921d3edf77dc9312dadc6c99091b5eee3f0f3b1469c25b7cd",
+      "after_sha256": "a32bc6b66aa2a3d021eda53aef99b42dc4ee15a36f34561e041b8eee581fdf27"
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_footprint_tests.rs",
+      "before_sha256": "a02b3f43e67d51f24b655ac6ba742df525f4e137404b75b43b4886ec5eecaf49",
+      "after_sha256": "691f31ab6b06b192ebf0ed4d6c176d9d59de2c85e63a5e7325edc2eaeac6d2b6"
+    }
+  ],
+  "validation": {
+    "rustfmt": "passed",
+    "peer_source_review": "git_completion clear; no native run",
+    "cargo": "not run; root owns central qualification"
+  }
+}

@@ -1,0 +1,394 @@
+diff --git a/apps/desktop/src-tauri/src/direct_chat_archive_activity.rs b/apps/desktop/src-tauri/src/direct_chat_archive_activity.rs
+index f554971..f0d118a 100644
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_activity.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_activity.rs
+@@ -73,6 +73,46 @@ impl PendingPublications {
+             && Arc::ptr_eq(&self.backend.session, session)
+             && Arc::ptr_eq(&self.backend.blobs, blobs)
+     }
++    pub(crate) fn reviewer_application_lock(
++        &self,
++    ) -> &crate::application_lock::ApplicationLockLease {
++        &self.backend._application_lock
++    }
++    /// Restricted foreground observation only. Every live Send and every
++    /// remaining original worker blocks background inference, including a
++    /// stopped or joined worker. Metadata recipes alone grant no process scope.
++    pub(crate) fn reviewer_foreground(&self) -> Result<bool> {
++        checked(self.originals.entries.len() <= MAX_PENDING && self.workers.len() <= MAX_PENDING)?;
++        let mut bytes = 0usize;
++        let mut foreground = false;
++        for (scope, publication) in &self.originals.entries {
++            let key = publication.key();
++            checked(*scope == key.scope())?;
++            checked(
++                ![key.project, key.conversation, key.request, key.attempt]
++                    .iter()
++                    .any(Uuid::is_nil),
++            )?;
++            bytes = bytes
++                .checked_add(publication.retained_bytes())
++                .ok_or(INVALID)?;
++            foreground |= matches!(publication, Publication::Send(_));
++        }
++        for (key, worker) in &self.workers {
++            let Some(Publication::Send(send)) = self.originals.entries.get(&key.scope()) else {
++                return Err(INVALID.into());
++            };
++            let control = send.cancellation_control();
++            checked(
++                PendingKey::from_original(send.identity(), send.identity().request_id) == *key
++                    && worker.matches_original(*key, &control),
++            )?;
++            bytes = bytes.checked_add(worker.retained_bytes()).ok_or(INVALID)?;
++            foreground = true;
++        }
++        checked(bytes == self.originals.retained_bytes && bytes <= MAX_BODY_BYTES)?;
++        Ok(foreground)
++    }
+     pub(crate) fn activity_snapshot(&self) -> PendingSnapshot {
+         PendingSnapshot {
+             originals: self
+diff --git a/apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs b/apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs
+index 84caa9a..b7a9c05 100644
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_activity_tests.rs
+@@ -389,3 +389,100 @@ fn foreign_original_cannot_install_an_existing_pending_container() {
+     let collection = activity.collect().unwrap();
+     assert!(collection.observe_archive_publications().is_err());
+ }
++
++fn priority(f: &store_fixture::Fixture, activity: &Arc<NativeActivity>) -> Result<()> {
++    let backend = &f.chat.backend;
++    native::test_reviewer_priority(
++        activity,
++        &backend.service,
++        &backend.session,
++        &backend.blobs,
++        &backend._application_lock,
++    )
++}
++#[test]
++fn reviewer_priority_excludes_actual_queued_pre_core_send_and_stopped_original() {
++    let f = store_fixture::Fixture::with_provider_current();
++    let activity = NativeActivity::new();
++    let (pending, _owner) = tracked(&f, &activity);
++    assert!(priority(&f, &activity).is_ok());
++    let before = super::super::send_tests::count(&f);
++    let consumed = super::super::send_tests::consumed(&f, super::super::send_tests::input(&f));
++    let key = pending.lock().unwrap().retain_send(consumed).unwrap();
++    assert!(priority(&f, &activity).is_err());
++    let control = pending.lock().unwrap().send_control(key).unwrap();
++    control.request_stop();
++    assert!(control.requested());
++    assert!(priority(&f, &activity).is_err());
++    assert_eq!(
++        pending
++            .lock()
++            .unwrap()
++            .send_owner(key)
++            .unwrap()
++            .disposition(),
++        codeswitch_orchestrator::ordinary_history::OrdinarySendDisposition::Prepared
++    );
++    assert_eq!(super::super::send_tests::count(&f), before);
++}
++#[test]
++fn reviewer_priority_holds_exact_idle_metadata_container_without_claiming_it_settled() {
++    let f = store_fixture::Fixture::new();
++    let activity = NativeActivity::new();
++    let (pending, _owner) = tracked(&f, &activity);
++    let key = pending.lock().unwrap().retain(update(&f)).unwrap();
++    let before = super::super::send_tests::count(&f);
++    assert!(priority(&f, &activity).is_ok());
++    let p = pending.lock().unwrap();
++    assert_eq!(p.originals.entries.len(), 1);
++    assert_eq!(p.originals.entries[&key.scope()].key(), key);
++    assert!(!p.activity_snapshot().is_empty());
++    assert_eq!(super::super::send_tests::count(&f), before);
++}
++#[test]
++fn reviewer_priority_refuses_pending_contention_original_link_replacement_and_lost_owner() {
++    let f = store_fixture::Fixture::new();
++    let activity = NativeActivity::new();
++    let (pending, owner) = tracked(&f, &activity);
++    let (_other, other) = tracked(&f, &activity);
++    let mut held = pending.lock().unwrap();
++    assert!(priority(&f, &activity).is_err());
++    let foreign = native::Admission::retain(
++        &NativeActivity::new(),
++        Uuid::new_v4(),
++        &f.chat.backend.service,
++        &f.chat.backend.session,
++        &f.chat.backend.blobs,
++        &f.chat.backend._application_lock,
++    )
++    .unwrap();
++    let original = std::mem::replace(&mut held.activity, Binding::Original(foreign.link()));
++    drop(held);
++    assert!(priority(&f, &activity).is_err());
++    pending.lock().unwrap().activity = original;
++    assert!(priority(&f, &activity).is_ok());
++    drop(other);
++    assert!(priority(&f, &activity).is_err());
++    drop(owner);
++    assert!(priority(&f, &activity).is_err());
++}
++#[test]
++fn reviewer_priority_refuses_unfinished_native_startup_and_missing_original_container() {
++    let f = store_fixture::Fixture::new();
++    let activity = NativeActivity::new();
++    let (_pending, owner) =
++        PendingPublications::tracked(&f.chat.backend, &activity, Uuid::new_v4()).unwrap();
++    assert!(priority(&f, &activity).is_err());
++    owner.startup_complete().unwrap();
++    assert!(priority(&f, &activity).is_ok());
++    let _missing = native::Admission::retain(
++        &activity,
++        Uuid::new_v4(),
++        &f.chat.backend.service,
++        &f.chat.backend.session,
++        &f.chat.backend.blobs,
++        &f.chat.backend._application_lock,
++    )
++    .unwrap();
++    assert!(priority(&f, &activity).is_err());
++}
+diff --git a/apps/desktop/src-tauri/src/direct_chat_archive_worker.rs b/apps/desktop/src-tauri/src/direct_chat_archive_worker.rs
+index d6abfc7..fba995a 100644
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_worker.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_worker.rs
+@@ -108,6 +108,21 @@ impl OriginalWorkerJoin {
+     }
+ }
+ impl Worker {
++    pub(super) fn retained_bytes(&self) -> usize {
++        self.bytes
++    }
++    pub(super) fn matches_original(
++        &self,
++        key: PendingKey,
++        control: &NativeOrdinarySendControl,
++    ) -> bool {
++        self.identity == *control.identity()
++            && self.control.is_same_original(control)
++            && self
++                .join
++                .as_ref()
++                .is_none_or(|owner| owner.key == key && owner.control.is_same_original(control))
++    }
+     fn observe_join(&mut self, key: PendingKey) -> Result<()> {
+         let Some(owner) = &self.join else {
+             checked(self.observer.is_none() && !self.joined)?;
+diff --git a/apps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs b/apps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs
+index 7faff72..76c970a 100644
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs
+@@ -369,3 +369,21 @@ fn actual_original_join_does_not_wait_for_pending_publication_ledger() {
+     ));
+     assert_eq!(count(dir.path()), before);
+ }
++
++#[test]
++fn reviewer_priority_retains_stopped_worker_and_rejects_missing_original_send() {
++    let fixture = Fixture::with_provider_current();
++    let project = fixture.identity.project_id;
++    let (chat, dir) = fixture.into_cached();
++    let (key, _) = retained(&chat, project);
++    let before = count(dir.path());
++    let mut pending = chat.pending_publications.lock().unwrap();
++    pending.retain_worker(key, None).unwrap();
++    pending.send_control(key).unwrap().request_stop();
++    assert!(pending.reviewer_foreground().unwrap());
++    let original = pending.originals.entries.remove(&key.scope()).unwrap();
++    assert!(pending.reviewer_foreground().is_err());
++    pending.originals.entries.insert(key.scope(), original);
++    assert!(pending.reviewer_foreground().unwrap());
++    assert_eq!(count(dir.path()), before);
++}
+diff --git a/apps/desktop/src-tauri/src/native_activity_archive_publications.rs b/apps/desktop/src-tauri/src/native_activity_archive_publications.rs
+index c25466e..effd8bb 100644
+--- a/apps/desktop/src-tauri/src/native_activity_archive_publications.rs
++++ b/apps/desktop/src-tauri/src/native_activity_archive_publications.rs
+@@ -237,3 +237,111 @@ impl Collection {
+         Ok(observed.empty)
+     }
+ }
++
++/// Native guards retained through the fixed reviewer outbound action. Producers
++/// use pending -> activity; this reverse observation only uses try_lock, so a
++/// queued producer always causes refusal instead of a wait under the ledger.
++#[must_use]
++pub(super) struct ReviewerPriority<'a> {
++    _pending: Vec<std::sync::MutexGuard<'a, ArchivePendingPublications>>,
++}
++pub(super) fn reviewer_priority<'a>(
++    activity: &Arc<NativeActivity>,
++    inner: &'a Inner,
++    service: &Arc<CoordinatorService>,
++    session: &Arc<CoreSession>,
++    blobs: &Arc<BlobStore>,
++    locks: &ApplicationLockLease,
++) -> Result<ReviewerPriority<'a>> {
++    if inner.capture.is_some() || inner.entries.len() > LIMIT || inner.resources.len() > LIMIT {
++        return Err(UNAVAILABLE.into());
++    }
++    for (key, resource) in &inner.resources {
++        if key.0 != Family::ArchivePublications
++            && (resource.archive_publications.get().is_some()
++                || resource
++                    .archive_publications_ready
++                    .load(std::sync::atomic::Ordering::Acquire))
++        {
++            return Err(UNAVAILABLE.into());
++        }
++    }
++    // Reverse custody matters: a surviving resource is never omitted merely
++    // because its public activity entry is missing.
++    for key in inner
++        .resources
++        .keys()
++        .filter(|(family, _)| *family == Family::ArchivePublications)
++    {
++        if !inner.entries.contains_key(key) {
++            return Err(UNAVAILABLE.into());
++        }
++    }
++    let mut held = Vec::new();
++    for (key, entry) in inner
++        .entries
++        .iter()
++        .filter(|((family, _), _)| *family == Family::ArchivePublications)
++    {
++        let resources = inner.resources.get(key).ok_or(UNAVAILABLE)?;
++        if entry.family != key.0
++            || entry.original != key.1
++            || entry.state != State::Held
++            || !entry.attempted
++            || !resources
++                .archive_publications_ready
++                .load(std::sync::atomic::Ordering::Acquire)
++            || !Arc::ptr_eq(resources.service(), service)
++            || !Arc::ptr_eq(resources.session(), session)
++            || !Arc::ptr_eq(resources.blobs(), blobs)
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        runtime_inspection::same_leases(resources.application_lock(), locks)?;
++        let pending = resources.archive_publications.get().ok_or(UNAVAILABLE)?;
++        let guard = pending.try_lock().map_err(|_| UNAVAILABLE)?;
++        runtime_inspection::same_leases(
++            guard.reviewer_application_lock(),
++            resources.application_lock(),
++        )?;
++        let link = Link {
++            owner: Arc::downgrade(activity),
++            resources: Arc::downgrade(resources),
++            original: entry.original,
++            generation: entry.generation,
++        };
++        if !guard.activity_matches(&link, service, session, blobs) || guard.reviewer_foreground()? {
++            return Err(UNAVAILABLE.into());
++        }
++        held.push(guard);
++    }
++    Ok(ReviewerPriority { _pending: held })
++}
++#[cfg(test)]
++pub(crate) fn test_reviewer_priority(
++    activity: &Arc<NativeActivity>,
++    service: &Arc<CoordinatorService>,
++    session: &Arc<CoreSession>,
++    blobs: &Arc<BlobStore>,
++    locks: &ApplicationLockLease,
++) -> Result<()> {
++    let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++    let held = reviewer_priority(activity, &inner, service, session, blobs, locks)?;
++    for resources in inner
++        .resources
++        .values()
++        .filter(|resources| resources.archive_publications.get().is_some())
++    {
++        if resources
++            .archive_publications
++            .get()
++            .unwrap()
++            .try_lock()
++            .is_ok()
++        {
++            return Err(UNAVAILABLE.into());
++        }
++    }
++    drop(held);
++    Ok(())
++}
+diff --git a/apps/desktop/src-tauri/src/native_activity_learning_reviewer.rs b/apps/desktop/src-tauri/src/native_activity_learning_reviewer.rs
+index 5da7229..74b6aa0 100644
+--- a/apps/desktop/src-tauri/src/native_activity_learning_reviewer.rs
++++ b/apps/desktop/src-tauri/src/native_activity_learning_reviewer.rs
+@@ -218,6 +218,9 @@ impl Task {
+         let current = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
+         let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+         self.exact(&current, &inner, true)?;
++        {
++            let _priority = self.priority(&activity, &inner)?;
++        }
+         let mut native = self.native.try_lock().map_err(|_| UNAVAILABLE)?;
+         let mut slot = self.slot.try_lock().map_err(|_| UNAVAILABLE)?;
+         if slot.started || native.registration.is_some() || native.process.is_some() {
+@@ -301,6 +304,20 @@ impl Task {
+         }
+         Ok(())
+     }
++    fn priority<'a>(
++        &self,
++        activity: &Arc<NativeActivity>,
++        inner: &'a Inner,
++    ) -> Result<archive_publications::ReviewerPriority<'a>> {
++        archive_publications::reviewer_priority(
++            activity,
++            inner,
++            self.resources.service(),
++            self.resources.session(),
++            self.resources.blobs(),
++            self.resources.application_lock(),
++        )
++    }
+     fn live(&self) -> Result<()> {
+         self.live_at(Instant::now())
+     }
+@@ -315,7 +332,9 @@ impl Task {
+         let current = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
+         let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
+         let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+-        self.exact(&current, &inner, true)
++        self.exact(&current, &inner, true)?;
++        let _priority = self.priority(&activity, &inner)?;
++        Ok(())
+     }
+     fn run(self: Arc<Self>, wait: mpsc::Receiver<()>) {
+         // The process stays in the retained Task even if this fixed worker
+@@ -395,6 +414,7 @@ impl Task {
+             {
+                 let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+                 self.exact(&current, &inner, true)?;
++                let _priority = self.priority(&activity, &inner)?;
+             }
+             // Reservation runs without the activity lock. Any newly queued
+             // foreground owner subsequently prevents actual launch/input; this
+@@ -431,6 +451,7 @@ impl Task {
+             let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
+             let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+             self.exact(&current, &inner, true)?;
++            let _priority = self.priority(&activity, &inner)?;
+             launch.execute().map_err(|e| e.to_string())?;
+         }
+         loop {
+@@ -453,6 +474,7 @@ impl Task {
+                 let activity = self.activity.upgrade().ok_or(UNAVAILABLE)?;
+                 let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
+                 self.exact(&current, &inner, true)?;
++                let _priority = self.priority(&activity, &inner)?;
+                 input.execute().map_err(|e| e.to_string())?;
+             }
+             self.observe_process(native);

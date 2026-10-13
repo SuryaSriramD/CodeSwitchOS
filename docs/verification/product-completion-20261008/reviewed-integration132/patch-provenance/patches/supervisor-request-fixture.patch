@@ -1,0 +1,76 @@
+--- a/crates/orchestrator/src/supervisor_request_tests.rs
++++ b/crates/orchestrator/src/supervisor_request_tests.rs
+@@ -94,23 +94,20 @@
+             ProjectAdmissionPolicy,
+         },
+         plan_desktop::CreateProductionTeamRequest,
+-        Actor, Command, Operation,
++        Actor,
+     };
+     let mut f = Fixture::new();
+-    let app = f
+-        .service
+-        .execute(Command {
+-            command_id: "actual-project".into(),
+-            expected_revision: 0,
+-            actor: Actor::User,
+-            operation: Operation::CreateProject {
+-                name: "Synthetic supervisor".into(),
+-                root_path: f.launch.profile.cwd().display().to_string(),
+-            },
+-        })
+-        .unwrap();
+-    f.target.project_id = app.project.unwrap().id.parse().unwrap();
++    // The shared qualification fixture already creates this exact real project.
++    // Reusing it preserves its ownership; a second CreateProject is invalid.
++    let project = f.service.snapshot().unwrap().project.unwrap();
++    assert_eq!(project.id.parse::<Uuid>().unwrap(), f.target.project_id);
++    assert_eq!(
++        project.root_path,
++        f.launch.profile.cwd().display().to_string()
++    );
+     let admission = AdmissionService::new(&f.service.store);
++    let policy_revision = admission.snapshot().unwrap().policies[&f.target.project_id].revision + 1;
++    f.target.policy_revision = policy_revision;
+     admission
+         .update_setting(
+             &f.session,
+@@ -119,7 +116,7 @@
+             &Actor::User,
+             AdmissionSetting::SetProjectPolicy(ProjectAdmissionPolicy {
+                 project_id: f.target.project_id,
+-                revision: 1,
++                revision: policy_revision,
+                 allowed_profiles: [f.target.profile_id].into(),
+                 allow_unattended: false,
+                 max_active_attempts: 2,
+--- a/crates/orchestrator/src/supervisor_triggers_tests.rs
++++ b/crates/orchestrator/src/supervisor_triggers_tests.rs
+@@ -828,6 +828,27 @@
+         .begin_core(&id(), execution.snapshot().unwrap().revision)
+         .unwrap()
+         .session;
++    // Cold current proof belongs to this database connection. Inspection does
++    // not reconstruct the old review selection, permit or live owner.
++    {
++        let gate = reopened.dispatch_guard().unwrap();
++        let mut current = reopened
++            .prepare_native_namespace_current_with_dispatch(
++                &gate,
++                codeswitch_storage::NativeNamespaceSelection::Admission,
++            )
++            .unwrap()
++            .unwrap();
++        for _ in 0..4096 {
++            if current.progress().complete {
++                break;
++            }
++            reopened
++                .advance_native_namespace_current_with_dispatch(&gate, &mut current)
++                .unwrap();
++        }
++        assert!(current.progress().complete);
++    }
+     let view = SupervisorTriggerService::new(&reopened)
+         .view(&trigger.trigger_id)
+         .unwrap()

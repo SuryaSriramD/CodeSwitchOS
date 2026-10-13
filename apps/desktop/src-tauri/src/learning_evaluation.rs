@@ -1,5 +1,8 @@
 //! Explicit paired evaluations reuse direct chat's native provider owner.
-use crate::{direct_chat::DirectChatBroker, DesktopRuntime, DesktopState};
+use crate::{
+    direct_chat::DirectChatBroker, native_activity::learning_evaluation_prepare as preparation,
+    DesktopRuntime, DesktopState,
+};
 use codeswitch_orchestrator::{
     execution::CoreSession, learning_evaluation::*, service::CoordinatorService,
 };
@@ -181,23 +184,51 @@ fn reconcile(
     }
     Ok(())
 }
+// Retain legacy callers on the same native original. A pending/lost reply never
+// starts an independent worker, and cold history cannot manufacture preparation.
 #[tauri::command]
-pub async fn prepare_learning_evaluation(
+pub fn prepare_learning_evaluation(
     state: State<'_, DesktopState>,
     request: PrepareLearningEvaluation,
 ) -> Result<LearningEvaluationView, String> {
     let runtime = state.startup.runtime()?;
-    tauri::async_runtime::spawn_blocking(move || {
-        let _gate = GATE
-            .lock()
-            .map_err(|_| "Evaluation admission unavailable")?;
-        let h = handles(&runtime)?;
-        h.service
-            .prepare_learning_evaluation(&h.session, &h.blobs, &request, &h.parent.join("copies"))
-            .map_err(error)
-    })
-    .await
-    .map_err(error)?
+    let view = preparation::submit(&state.native_activity, &runtime, request)?;
+    if view.joined && !view.history_only {
+        return view.result.ok_or_else(|| {
+            view.error.unwrap_or_else(|| {
+                "The original preparation requires recovery. Inspect its retained status.".into()
+            })
+        });
+    }
+    Err("Inspect the original evaluation preparation using its request identity; no replacement was started.".into())
+}
+#[tauri::command]
+pub(crate) fn submit_learning_evaluation_preparation(
+    state: State<'_, DesktopState>,
+    request: PrepareLearningEvaluation,
+) -> Result<preparation::View, String> {
+    let runtime = state.startup.runtime()?;
+    preparation::submit(&state.native_activity, &runtime, request)
+}
+#[tauri::command]
+pub(crate) fn learning_evaluation_preparation_status(
+    state: State<'_, DesktopState>,
+    request_id: Uuid,
+) -> Result<preparation::View, String> {
+    preparation::status(&state.native_activity, request_id)
+}
+#[tauri::command]
+pub(crate) fn learning_evaluation_preparation_tasks(
+    state: State<'_, DesktopState>,
+) -> Result<Vec<preparation::View>, String> {
+    preparation::tasks(&state.native_activity)
+}
+#[tauri::command]
+pub(crate) fn stop_learning_evaluation_preparation(
+    state: State<'_, DesktopState>,
+    request_id: Uuid,
+) -> Result<(), String> {
+    preparation::stop(&state.native_activity, request_id)
 }
 #[tauri::command]
 pub async fn get_learning_evaluations(
@@ -235,11 +266,9 @@ pub async fn get_learning_evaluations(
                         .mark_learning_evaluation_interrupted(&h.session, view.project_id, view.id)
                         .map_err(error)?;
                 }
-            } else if view.phase == "preparing" {
-                h.service
-                    .mark_learning_evaluation_interrupted(&h.session, view.project_id, view.id)
-                    .map_err(error)?;
-            } else {
+            } else if view.phase != "preparing" {
+                // A catalogue read cannot infer that an original preparation
+                // worker has stopped. Its native task owns Stop and settlement.
                 reconcile(&h, &runtime, &broker, &view)?;
             }
         }

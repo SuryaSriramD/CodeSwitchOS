@@ -547,3 +547,194 @@ mod memory_controls;
 
 #[path = "learning_memory_export_tests.rs"]
 mod memory_export;
+
+fn preparation_original_count(f: &Fixture) -> i64 {
+    let c = rusqlite::Connection::open_with_flags(
+        &f.database_path,
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+    )
+    .unwrap();
+    c.pragma_update(None, "key", format!("x'{}'", "51".repeat(32)))
+        .unwrap();
+    c.query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
+        .unwrap()
+}
+fn preparation_request(f: &Fixture) -> PrepareLearningEvaluation {
+    PrepareLearningEvaluation {
+        id: Uuid::new_v4(),
+        candidate: f.candidate.clone(),
+        objective: "A bounded preparation task".into(),
+        provider: Provider::Codex,
+    }
+}
+#[test]
+fn stopped_or_expired_preparation_has_no_fresh_writes_or_copies() {
+    use std::sync::{atomic::AtomicBool, Arc};
+    use std::time::{Duration, Instant};
+    let f = Fixture::new();
+    let request = preparation_request(&f);
+    let before = preparation_original_count(&f);
+    for (stopped, deadline) in [
+        (true, Instant::now() + Duration::from_secs(120)),
+        (false, Instant::now()),
+    ] {
+        let control =
+            LearningEvaluationPreparationControl::new(Arc::new(AtomicBool::new(stopped)), deadline)
+                .unwrap();
+        assert!(f
+            .service
+            .prepare_learning_evaluation_controlled(
+                &f.session,
+                &f.blobs,
+                &request,
+                &f.dir.path().join("never-created-copies"),
+                &control
+            )
+            .is_err());
+        assert!(!f.dir.path().join("never-created-copies").exists());
+        assert_eq!(preparation_original_count(&f), before);
+    }
+}
+#[test]
+fn exact_preparation_history_recovers_before_stop_without_new_inspection_or_copy() {
+    use std::sync::{atomic::AtomicBool, Arc};
+    let f = Fixture::new();
+    let view = f.prepare();
+    let request = PrepareLearningEvaluation {
+        id: view.id,
+        candidate: view.candidate.clone(),
+        objective: view.objective.clone(),
+        provider: view.provider,
+    };
+    let before = preparation_original_count(&f);
+    let control = LearningEvaluationPreparationControl::new(
+        Arc::new(AtomicBool::new(true)),
+        std::time::Instant::now(),
+    )
+    .unwrap();
+    let recovered = f
+        .service
+        .prepare_learning_evaluation_controlled(
+            &f.session,
+            &f.blobs,
+            &request,
+            &f.dir.path().join("wrong-new-copy-path"),
+            &control,
+        )
+        .unwrap();
+    assert_eq!(
+        serde_json::to_value(&recovered.view).unwrap(),
+        serde_json::to_value(view).unwrap()
+    );
+    assert!(recovered.history_only);
+    assert!(!f.dir.path().join("wrong-new-copy-path").exists());
+    let mut changed = request;
+    changed.objective.push('!');
+    assert!(f
+        .service
+        .inspect_learning_evaluation_preparation_original(&f.session, &changed)
+        .is_err());
+    assert_eq!(preparation_original_count(&f), before);
+}
+#[test]
+fn preparation_historical_reader_rejects_modified_public_ledger_without_new_writes() {
+    let f = Fixture::new();
+    let view = f.prepare();
+    let request = PrepareLearningEvaluation {
+        id: view.id,
+        candidate: view.candidate.clone(),
+        objective: view.objective.clone(),
+        provider: view.provider,
+    };
+    let before = preparation_original_count(&f);
+    let c = rusqlite::Connection::open(&f.database_path).unwrap();
+    c.pragma_update(None, "key", format!("x'{}'", "51".repeat(32)))
+        .unwrap();
+    let encoded: String = c
+        .query_row(
+            "SELECT value_json FROM projections WHERE projection_key=?1",
+            [key(f.project)],
+            |r| r.get(0),
+        )
+        .unwrap();
+    let mut ledger: serde_json::Value = serde_json::from_str(&encoded).unwrap();
+    let record = ledger["records"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|r| r["view"]["id"] == view.id.to_string())
+        .unwrap();
+    record["view"]["objective"] = serde_json::json!("forged original objective");
+    assert_eq!(
+        c.execute(
+            "UPDATE projections SET value_json=?1 WHERE projection_key=?2",
+            rusqlite::params![serde_json::to_string(&ledger).unwrap(), key(f.project)]
+        )
+        .unwrap(),
+        1
+    );
+    drop(c);
+    assert!(f
+        .service
+        .inspect_learning_evaluation_preparation_original(&f.session, &request)
+        .is_err());
+    assert_eq!(preparation_original_count(&f), before);
+}
+
+#[test]
+fn later_phase_preparation_recovery_is_history_only_without_a_second_copy_or_claim() {
+    use std::sync::{atomic::AtomicBool, Arc};
+    let f = Fixture::new();
+    let view = f.prepare();
+    let grant = f
+        .service
+        .evaluation_run_grant(&f.session, f.project, view.id, EvaluationArm::Baseline)
+        .unwrap();
+    f.service
+        .claim_evaluation_grant(&f.session, &grant)
+        .unwrap();
+    f.service
+        .mark_learning_run_unavailable(&f.session, f.project, view.id, EvaluationArm::Baseline)
+        .unwrap();
+    let original = f
+        .service
+        .learning_evaluations(&f.session, f.project)
+        .unwrap()
+        .into_iter()
+        .find(|v| v.id == view.id)
+        .unwrap();
+    assert_eq!(original.phase, "recoveryRequired");
+    let before = preparation_original_count(&f);
+    let request = PrepareLearningEvaluation {
+        id: view.id,
+        candidate: view.candidate,
+        objective: view.objective,
+        provider: view.provider,
+    };
+    let control = LearningEvaluationPreparationControl::new(
+        Arc::new(AtomicBool::new(true)),
+        std::time::Instant::now(),
+    )
+    .unwrap();
+    let recovered = f
+        .service
+        .prepare_learning_evaluation_controlled(
+            &f.session,
+            &f.blobs,
+            &request,
+            &f.dir.path().join("never-recreated"),
+            &control,
+        )
+        .unwrap();
+    assert!(recovered.history_only);
+    assert_eq!(
+        serde_json::to_value(recovered.view).unwrap(),
+        serde_json::to_value(original).unwrap()
+    );
+    assert!(f
+        .service
+        .claim_evaluation_grant(&f.session, &grant)
+        .is_err());
+    assert!(!f.dir.path().join("never-recreated").exists());
+    assert_eq!(preparation_original_count(&f), before);
+}

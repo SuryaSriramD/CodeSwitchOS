@@ -220,25 +220,39 @@ impl WorkspaceLifecycleService<'_> {
             record: record.clone(),
         };
         let key = cancellation_key(&command.command_id);
-        let result = self.store.commit_with_updates(
+        let updates = [
+            ProjectionUpdate {
+                key: operation_key(operation.operation_id),
+                expected_revision: command.expected_operation_revision,
+                value: value(&operation)?,
+            },
+            ProjectionUpdate {
+                key: KEY.into(),
+                expected_revision: command.expected_lifecycle_revision,
+                value: value(&registry)?,
+            },
+        ];
+        let mut inventory = operation_inventory(
+            &operation,
+            original_attribution(self.store, &operation)?,
+            &registry,
+            &updates,
+        )?;
+        // The cancellation body contains the operation identity, while its
+        // operation companion retains the full original target lineage.
+        let resources = vec![native_reference(operation_key(operation.operation_id))];
+        inventory.primary.resources = resources.clone();
+        inventory.command.resources = resources.clone();
+        inventory.events[0].resources = resources;
+        let result = self.store.commit_with_inventory(
             &key,
             0,
             &command.command_id,
             &value(&stored)?,
             &[event("lifecycleUnstartedCancelled", &stored)?],
-            &[
-                ProjectionUpdate {
-                    key: operation_key(operation.operation_id),
-                    expected_revision: command.expected_operation_revision,
-                    value: value(&operation)?,
-                },
-                ProjectionUpdate {
-                    key: KEY.into(),
-                    expected_revision: command.expected_lifecycle_revision,
-                    value: value(&registry)?,
-                },
-            ],
+            &updates,
             &guards,
+            &inventory,
         );
         if let Err(error) = result {
             if let Some(receipt) = cancellation_receipt(self.store, command)? {

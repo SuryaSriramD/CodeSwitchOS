@@ -1100,8 +1100,26 @@ impl Fixture {
             previous_digest = native.last_observation_digest.clone();
             let key = format!("native.dispatch.v1.{run}.{action}");
             let command = format!("native-observation.{dispatch}.{revision}");
-            self.store.commit(&key, revision - 1, &command, &value(&native).unwrap(), &[NewEvent::new(self.project.to_string(), "nativeDispatchObserved",
-                serde_json::json!({"runId":run,"actionId":action,"dispatchId":dispatch,"revision":revision,"kind":kind,"evidenceKind":"observed","simulation":false,"payload":detail}))]).unwrap();
+            // These are explicit synthetic observations. Their fixed project
+            // attribution matches the actual native observation publisher, so
+            // later cold source scans do not mistake fixture rows for legacy
+            // unowned evidence. This grants no process or qualification fact.
+            self.store
+                .commit_with_inventory(
+                    &key,
+                    revision - 1,
+                    &command,
+                    &value(&native).unwrap(),
+                    &[NewEvent::new(
+                        self.project.to_string(),
+                        "nativeDispatchObserved",
+                        serde_json::json!({"runId":run,"actionId":action,"dispatchId":dispatch,"revision":revision,"kind":kind,"evidenceKind":"observed","simulation":false,"payload":detail}),
+                    )],
+                    &[],
+                    &[],
+                    &codeswitch_storage::CommitInventory::project(&self.project.to_string(), 1),
+                )
+                .unwrap();
             let proof = self
                 .store
                 .load_command_evidence(&key, &command)

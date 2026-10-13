@@ -1,0 +1,1110 @@
+--- a/crates/orchestrator/src/workspace_lifecycle.rs
++++ b/crates/orchestrator/src/workspace_lifecycle.rs
+@@ -9,7 +9,9 @@
+     Error, Result,
+ };
+ use codeswitch_storage::{
+-    NewEvent, ProjectionGuard, ProjectionUpdate, Store, WorkspaceLifecycleGuard,
++    CommitInventory, InventoryAttribution, InventoryOwnership, InventoryResource,
++    InventoryResourceKind, NewEvent, ProjectionGuard, ProjectionUpdate, Store,
++    WorkspaceLifecycleGuard,
+ };
+ use codeswitch_workspace::VolumeOperationOptions;
+ use serde::{Deserialize, Serialize};
+@@ -108,6 +110,10 @@
+ #[serde(rename_all = "camelCase")]
+ pub struct LifecycleRecord {
+     pub revision: u64,
++    /// Authenticated first-original ownership declaration; absent legacy bytes
++    /// remain shared/protected. This is not execution or cleanup authority.
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub inventory_version: Option<u8>,
+     pub operation_id: Uuid,
+     pub target: LifecycleTarget,
+     pub kind: LifecycleKind,
+@@ -167,7 +173,8 @@
+             return Ok(None);
+         };
+         let record: LifecycleRecord = serde_json::from_value(stored.value).map_err(persistence)?;
+-        if record.revision != stored.revision
++        if record.inventory_version.is_some_and(|version| version != 1)
++            || record.revision != stored.revision
+             || record.operation_id != id
+             || record.claim_id.is_nil()
+             || !valid_hash(&record.request_digest)
+@@ -245,13 +252,15 @@
+             .insert(allocation.binding.workspace_id, allocation);
+         state.revision = next_revision(state.revision)?;
+         self.store
+-            .commit_guarded(
++            .commit_with_inventory(
+                 KEY,
+                 expected_revision,
+                 command_id,
+                 &value(&state)?,
+                 &[event("allocationRegistered", &state.revision)?],
++                &[],
+                 &guards,
++                &aggregate_inventory(&state)?,
+             )
+             .map_err(persistence)?;
+         Ok(state)
+@@ -359,14 +368,16 @@
+         state.revision = next_revision(state.revision)?;
+         let guards = crate::worker_repository_input::unique_guards(guards)?;
+         self.store
+-            .commit_guarded_with_dispatch(
++            .commit_with_inventory_with_dispatch(
+                 &gate,
+                 KEY,
+                 expected_revision,
+                 command_id,
+                 &value(&state)?,
+                 &[event("allocationRegistered", &state.revision)?],
++                &[],
+                 &guards,
++                &aggregate_inventory(&state)?,
+             )
+             .map_err(persistence)?;
+         Ok(state)
+@@ -488,6 +499,11 @@
+         let quarantined = origin.is_quarantined();
+         let record = LifecycleRecord {
+             revision: next_revision(old_revision)?,
++            inventory_version: if existing.as_ref().is_some_and(|old| old.origin.is_some()) {
++                existing.as_ref().and_then(|old| old.inventory_version)
++            } else {
++                Some(1)
++            },
+             operation_id,
+             target: request.target.clone(),
+             kind: request.kind,
+@@ -547,8 +563,14 @@
+             key: execution::KEY.into(),
+             expected_revision: execution.revision,
+         });
++        let attribution = if existing.as_ref().is_some_and(|old| old.origin.is_some()) {
++            original_attribution(self.store, &record)?
++        } else {
++            fresh_attribution(self.store, &record)?
++        };
++        let inventory = operation_inventory(&record, attribution, &state, &updates)?;
+         self.store
+-            .commit_with_updates(
++            .commit_with_inventory(
+                 &operation_key(operation_id),
+                 old_revision,
+                 &request.command_id,
+@@ -556,6 +578,7 @@
+                 &[event("lifecycleIntent", &record)?],
+                 &updates,
+                 &guards,
++                &inventory,
+             )
+             .map_err(persistence)?;
+         Ok(LifecyclePermit {
+@@ -873,8 +896,14 @@
+                 expected_revision: state.revision,
+             });
+         }
++        let inventory = operation_inventory(
++            &record,
++            original_attribution(self.store, &record)?,
++            &state,
++            &updates,
++        )?;
+         self.store
+-            .commit_with_updates(
++            .commit_with_inventory(
+                 &operation_key(record.operation_id),
+                 previous,
+                 &format!(
+@@ -885,12 +914,194 @@
+                 &[event("lifecycleObserved", &record)?],
+                 &updates,
+                 &guards,
++                &inventory,
+             )
+             .map_err(persistence)?;
+         Ok(())
+     }
+ }
+ 
++fn application_attribution() -> InventoryAttribution {
++    InventoryAttribution {
++        ownership: InventoryOwnership {
++            application: true,
++            projects: vec![],
++        },
++        resources: vec![],
++    }
++}
++fn native_reference(identity: String) -> InventoryResource {
++    InventoryResource {
++        kind: InventoryResourceKind::ManagedResource,
++        identity,
++        bytes: None,
++    }
++}
++// The global registry spans up to 256 allocations. It remains application-owned
++// and protected; project ownership's 64-project limit must not constrain it.
++fn aggregate_attribution(state: &WorkspaceLifecycleSnapshot) -> Result<InventoryAttribution> {
++    if state.allocations.len() > MAX_ALLOCATIONS {
++        return Err(integrity());
++    }
++    let mut attribution = application_attribution();
++    for (id, allocation) in &state.allocations {
++        if id.is_nil() || allocation.binding.workspace_id != *id {
++            return Err(integrity());
++        }
++        attribution.resources.push(native_reference(format!(
++            "workspace.managed.repository.v1:{id}"
++        )));
++    }
++    Ok(attribution)
++}
++fn aggregate_inventory(state: &WorkspaceLifecycleSnapshot) -> Result<CommitInventory> {
++    let attribution = aggregate_attribution(state)?;
++    Ok(CommitInventory {
++        primary: attribution.clone(),
++        command: attribution,
++        events: vec![application_attribution()],
++        companions: Default::default(),
++    })
++}
++fn shared_operation_attribution(record: &LifecycleRecord) -> InventoryAttribution {
++    let mut attribution = application_attribution();
++    let target = match record.target {
++        LifecycleTarget::Workspace { workspace_id } => {
++            format!("workspace.managed.repository.v1:{workspace_id}")
++        }
++        LifecycleTarget::Volume { volume_id } => format!("workspace.storage.volume.v1:{volume_id}"),
++    };
++    attribution.resources.push(native_reference(target));
++    if let Some(LifecycleOrigin::Mutation(origin)) = &record.origin {
++        for reference in &origin.target_records {
++            if !attribution
++                .resources
++                .iter()
++                .any(|r| r.identity == reference.key)
++            {
++                attribution
++                    .resources
++                    .push(native_reference(reference.key.clone()));
++            }
++        }
++    }
++    attribution
++}
++fn fresh_attribution(store: &Store, record: &LifecycleRecord) -> Result<InventoryAttribution> {
++    let mut attribution = shared_operation_attribution(record);
++    let (LifecycleTarget::Workspace { workspace_id }, Some(LifecycleOrigin::Mutation(origin))) =
++        (&record.target, &record.origin)
++    else {
++        return Ok(attribution);
++    };
++    let name = format!("workspace.managed.repository.v1:{workspace_id}");
++    let Some(reference) = origin.target_records.iter().find(|r| r.key == name) else {
++        return Ok(attribution);
++    };
++    // The locator alone proves nothing. Only an authenticated exact original
++    // matching the retained first-target revision and digest supplies scope.
++    let original = match store.authenticated_latest_projection(&name) {
++        Ok(Some(original)) => original,
++        Ok(None) | Err(codeswitch_storage::Error::IntegrityFailed) => return Ok(attribution),
++        Err(error) => return Err(persistence(error)),
++    };
++    if original.result.revision != reference.revision
++        || digest(&original.projection)? != reference.digest
++    {
++        return Ok(attribution);
++    }
++    attribution.ownership = store
++        .read_workspace_lifecycle_repository_origin(
++            *workspace_id,
++            &original.command_id,
++            reference.revision,
++            &reference.digest,
++        )
++        .map_err(persistence)?;
++    Ok(attribution)
++}
++fn original_attribution(store: &Store, record: &LifecycleRecord) -> Result<InventoryAttribution> {
++    let command = match record.origin.as_ref().ok_or_else(integrity)? {
++        LifecycleOrigin::Mutation(origin) => &origin.command_id,
++        LifecycleOrigin::LegacyQuarantined { command_id, .. }
++        | LifecycleOrigin::ObservationOnly { command_id, .. } => command_id,
++    };
++    let original = store
++        .read_workspace_lifecycle_original_inventory(record.operation_id, command)
++        .map_err(persistence)?
++        .ok_or_else(integrity)?;
++    let first: LifecycleRecord =
++        serde_json::from_value(original.evidence.projection).map_err(persistence)?;
++    if first.origin != record.origin
++        || first.target != record.target
++        || first.inventory_version != record.inventory_version
++    {
++        return Err(integrity());
++    }
++    match original.inventory {
++        Some(inventory) => {
++            let mut expected = shared_operation_attribution(&first);
++            expected.ownership = inventory.primary.ownership.clone();
++            if inventory.primary != expected
++                || (expected.ownership.application && !expected.ownership.projects.is_empty())
++                || (!expected.ownership.application && expected.ownership.projects.len() != 1)
++                || (matches!(first.target, LifecycleTarget::Volume { .. })
++                    && !expected.ownership.application)
++            {
++                return Err(integrity());
++            }
++            Ok(expected)
++        }
++        None if record.inventory_version.is_none() => Ok(shared_operation_attribution(&first)),
++        None => Err(integrity()),
++    }
++}
++fn operation_inventory(
++    record: &LifecycleRecord,
++    attribution: InventoryAttribution,
++    state: &WorkspaceLifecycleSnapshot,
++    updates: &[ProjectionUpdate],
++) -> Result<CommitInventory> {
++    let mut inventory = CommitInventory {
++        primary: attribution.clone(),
++        command: attribution.clone(),
++        events: vec![attribution.clone()],
++        companions: Default::default(),
++    };
++    for update in updates {
++        let owner = if update.key == KEY {
++            aggregate_attribution(state)?
++        } else if update.key == operation_key(record.operation_id)
++            || update.key == format!("workspace.lifecycle-origin.v1.{}", record.operation_id)
++        {
++            attribution.clone()
++        } else {
++            let binding: ServiceCommandBinding =
++                serde_json::from_value(update.value.clone()).map_err(persistence)?;
++            if update.key != service_binding_key(&binding.outer_command_id)
++                || binding.operation_id != record.operation_id
++                || binding.target != record.target
++            {
++                return Err(integrity());
++            }
++            let identity = match binding.target {
++                LifecycleTarget::Workspace { workspace_id } => {
++                    format!("workspace.managed.repository.v1:{workspace_id}")
++                }
++                LifecycleTarget::Volume { volume_id } => {
++                    format!("workspace.storage.volume.v1:{volume_id}")
++                }
++            };
++            InventoryAttribution {
++                ownership: attribution.ownership.clone(),
++                resources: vec![native_reference(identity)],
++            }
++        };
++        inventory.companions.insert(update.key.clone(), owner);
++    }
++    Ok(inventory)
++}
++
+ /// Stable metadata correlation for one trusted service command; it is never a replay permit.
+ #[derive(Debug, Clone, Serialize, Deserialize)]
+ #[serde(rename_all = "camelCase")]
+--- a/crates/orchestrator/src/workspace_lifecycle_recovery.rs
++++ b/crates/orchestrator/src/workspace_lifecycle_recovery.rs
+@@ -220,25 +220,39 @@
+             record: record.clone(),
+         };
+         let key = cancellation_key(&command.command_id);
+-        let result = self.store.commit_with_updates(
++        let updates = [
++            ProjectionUpdate {
++                key: operation_key(operation.operation_id),
++                expected_revision: command.expected_operation_revision,
++                value: value(&operation)?,
++            },
++            ProjectionUpdate {
++                key: KEY.into(),
++                expected_revision: command.expected_lifecycle_revision,
++                value: value(&registry)?,
++            },
++        ];
++        let mut inventory = operation_inventory(
++            &operation,
++            original_attribution(self.store, &operation)?,
++            &registry,
++            &updates,
++        )?;
++        // The cancellation body contains the operation identity, while its
++        // operation companion retains the full original target lineage.
++        let resources = vec![native_reference(operation_key(operation.operation_id))];
++        inventory.primary.resources = resources.clone();
++        inventory.command.resources = resources.clone();
++        inventory.events[0].resources = resources;
++        let result = self.store.commit_with_inventory(
+             &key,
+             0,
+             &command.command_id,
+             &value(&stored)?,
+             &[event("lifecycleUnstartedCancelled", &stored)?],
+-            &[
+-                ProjectionUpdate {
+-                    key: operation_key(operation.operation_id),
+-                    expected_revision: command.expected_operation_revision,
+-                    value: value(&operation)?,
+-                },
+-                ProjectionUpdate {
+-                    key: KEY.into(),
+-                    expected_revision: command.expected_lifecycle_revision,
+-                    value: value(&registry)?,
+-                },
+-            ],
++            &updates,
+             &guards,
++            &inventory,
+         );
+         if let Err(error) = result {
+             if let Some(receipt) = cancellation_receipt(self.store, command)? {
+--- a/crates/orchestrator/src/workspace_lifecycle_tests.rs
++++ b/crates/orchestrator/src/workspace_lifecycle_tests.rs
+@@ -474,6 +474,7 @@
+     };
+     let record = LifecycleRecord {
+         revision: 1,
++        inventory_version: None,
+         operation_id: id,
+         target: target.clone(),
+         kind: LifecycleKind::Mount,
+@@ -488,6 +489,7 @@
+         claim_id: Uuid::new_v4(),
+         request_digest: "b".repeat(64),
+     };
++    assert!(value(&record).unwrap().get("inventoryVersion").is_none());
+     let mut state = WorkspaceLifecycleSnapshot {
+         revision: 1,
+         ..Default::default()
+@@ -1071,4 +1073,183 @@
+     assert_eq!(record.origin, original);
+     assert_eq!(record.phase, LifecyclePhase::Settled);
+     assert!(!record.requires_quiescence);
++}
++
++#[test]
++fn first_owned_operation_keeps_original_project_after_repository_changes() {
++    let f = Fixture::new();
++    let allocation = synthetic_allocation(&f);
++    let name = format!(
++        "workspace.managed.repository.v1:{}",
++        allocation.binding.workspace_id
++    );
++    let body = serde_json::json!({"snapshot":{"revision":1,"binding":allocation.binding}});
++    f.store
++        .commit_with_inventory(
++            &name,
++            0,
++            "repository-first",
++            &body,
++            &[NewEvent::new(
++                "application:managed-workspaces",
++                "workspace.repository.observed",
++                serde_json::json!({"workspaceRecord":name,"revision":1,"executionEligible":false}),
++            )],
++            &[],
++            &[],
++            &CommitInventory::project(&allocation.binding.project_id, 1),
++        )
++        .unwrap();
++    let service = WorkspaceLifecycleService::new(&f.store);
++    let request = LifecycleRequest {
++        command_id: "owned-operation".into(),
++        expected_revision: 1,
++        target: LifecycleTarget::Workspace {
++            workspace_id: allocation.binding.workspace_id,
++        },
++        kind: LifecycleKind::Prepare,
++        operation_digest: "b".repeat(64),
++    };
++    let permit = service.begin(&f.session, &request).unwrap();
++    let first = f
++        .store
++        .read_workspace_lifecycle_original_inventory(permit.operation_id(), &request.command_id)
++        .unwrap()
++        .unwrap();
++    let inventory = first.inventory.unwrap();
++    assert_eq!(
++        inventory.primary.ownership,
++        InventoryOwnership::project(&allocation.binding.project_id)
++    );
++    assert_eq!(
++        inventory.companions[KEY].ownership,
++        application_attribution().ownership
++    );
++    let changed = Uuid::new_v4().to_string();
++    let body = serde_json::json!({"snapshot":{"revision":2,"binding":{"workspaceId":allocation.binding.workspace_id,"projectId":changed}}});
++    f.store
++        .commit_with_inventory(
++            &name,
++            1,
++            "repository-other-project",
++            &body,
++            &[],
++            &[],
++            &[],
++            &CommitInventory::project(&changed, 0),
++        )
++        .unwrap();
++    let operation = permit.operation_id();
++    permit.perform(|_| Ok(((), true, "c".repeat(64)))).unwrap();
++    let current = f
++        .store
++        .authenticated_latest_projection(&operation_key(operation))
++        .unwrap()
++        .unwrap();
++    assert_eq!(current.ownership, inventory.primary.ownership);
++    assert_eq!(current.projection["inventoryVersion"], serde_json::json!(1));
++    let original = f
++        .store
++        .read_workspace_lifecycle_original_inventory(operation, &request.command_id)
++        .unwrap()
++        .unwrap();
++    assert_eq!(original.inventory, Some(inventory));
+ }
++
++#[test]
++fn shared_allocation_registry_keeps_sixty_five_projects_without_project_cap() {
++    let f = Fixture::new();
++    let template = synthetic_allocation(&f);
++    let mut state = WorkspaceLifecycleSnapshot {
++        revision: 2,
++        ..Default::default()
++    };
++    for _ in 0..65 {
++        let mut allocation = template.clone();
++        allocation.binding.workspace_id = Uuid::new_v4();
++        allocation.binding.project_id = Uuid::new_v4().to_string();
++        state
++            .allocations
++            .insert(allocation.binding.workspace_id, allocation);
++    }
++    let inventory = aggregate_inventory(&state).unwrap();
++    assert_eq!(
++        inventory.primary.ownership,
++        application_attribution().ownership
++    );
++    assert_eq!(inventory.primary.resources.len(), 65);
++    assert!(inventory.events[0].resources.is_empty());
++    f.store
++        .commit_with_inventory(
++            KEY,
++            1,
++            "sixty-five-projects",
++            &value(&state).unwrap(),
++            &[event("allocationRegistered", &state.revision).unwrap()],
++            &[],
++            &[],
++            &inventory,
++        )
++        .unwrap();
++    assert_eq!(
++        WorkspaceLifecycleService::new(&f.store)
++            .snapshot()
++            .unwrap()
++            .allocations
++            .len(),
++        65
++    );
++    assert_eq!(
++        f.store
++            .authenticated_command_projection(KEY, "sixty-five-projects")
++            .unwrap()
++            .unwrap()
++            .ownership,
++        application_attribution().ownership
++    );
++}
++
++#[test]
++fn every_actual_serialized_origin_kind_authenticates_its_first_inventory() {
++    for kind in 0..3 {
++        let f = Fixture::new();
++        let legacy = if kind == 2 {
++            Some(install_legacy_uncertainty(&f))
++        } else {
++            None
++        };
++        let service = WorkspaceLifecycleService::new(&f.store);
++        let mut request = f.request(if kind == 0 {
++            LifecycleKind::Mount
++        } else {
++            LifecycleKind::RecoverMount
++        });
++        if let Some((_, target)) = &legacy {
++            request.target = target.clone();
++        }
++        let permit = match legacy {
++            Some((id, _)) => service.begin_recovery(&f.session, &request, id),
++            None => service.begin(&f.session, &request),
++        }
++        .unwrap();
++        let actual = service.operation(permit.operation_id()).unwrap().unwrap();
++        let encoded = value(&actual).unwrap();
++        assert_eq!(encoded["inventoryVersion"], serde_json::json!(1));
++        if kind == 0 {
++            assert_eq!(encoded["origin"]["commandId"], request.command_id);
++        } else {
++            assert_eq!(encoded["origin"]["command_id"], request.command_id);
++        }
++        let first = f
++            .store
++            .read_workspace_lifecycle_original_inventory(permit.operation_id(), &request.command_id)
++            .unwrap()
++            .unwrap();
++        assert_eq!(first.evidence.projection, encoded);
++        assert_eq!(
++            first.inventory.unwrap().primary.ownership,
++            application_attribution().ownership
++        );
++        drop(permit); // No callback, settlement or resumed authority.
++    }
++}
+--- a/crates/storage/src/execution_receipts.rs
++++ b/crates/storage/src/execution_receipts.rs
+@@ -1166,3 +1166,7 @@
+ #[path = "execution_receipts_qualification.rs"]
+ mod qualification;
+ pub use qualification::NativeQualificationOriginal;
++
++#[path = "execution_receipts_lifecycle.rs"]
++mod lifecycle;
++pub use lifecycle::WorkspaceLifecycleOriginal;
+--- /dev/null
++++ b/crates/storage/src/execution_receipts_lifecycle.rs
+@@ -0,0 +1,293 @@
++//! Fixed first lifecycle originals. The protected original marker distinguishes
++//! unchanged legacy shared history from declared ownership that must remain intact.
++use super::*;
++
++pub struct WorkspaceLifecycleOriginal {
++    pub evidence: CommandEvidence,
++    /// None is only an authenticated unmarked legacy original. It does not prove project scope.
++    pub inventory: Option<CommitInventory>,
++}
++
++impl Store {
++    /// Authenticate one exact first lifecycle P/Q/private original and
++    /// its one native event. No mutable head, new write or dispatch guard is
++    /// acquired: callers may already own the actual Store dispatch gate.
++    pub fn read_workspace_lifecycle_original_inventory(
++        &self,
++        operation: Uuid,
++        command: &str,
++    ) -> Result<Option<WorkspaceLifecycleOriginal>> {
++        validate_id(command)?;
++        if operation.is_nil() {
++            return Err(Error::InvalidInput);
++        }
++        let name = format!("workspace.lifecycle-operation.v1.{operation}");
++        let at = std::time::Instant::now();
++        let mut spent = 0usize;
++        let mut charge = |n: usize| {
++            spent = spent.checked_add(n).ok_or(Error::InvalidInput)?;
++            if spent > 8 * 1024 * 1024 || at.elapsed() > Duration::from_secs(5) {
++                return Err(Error::InvalidInput);
++            }
++            evidence_read_budget::charge(n).map_err(Into::into)
++        };
++        let mut c = self.lock()?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        charge(512)?;
++        let lengths: Option<(usize, usize, usize, usize, usize)> = tx.query_row(
++            "SELECT length(CAST(projection_key AS BLOB)),length(CAST(request_hash AS BLOB)),length(CAST(result_json AS BLOB)),length(CAST(projection_json AS BLOB)),length(CAST(recorded_at AS BLOB)) FROM commands WHERE command_id=?1",
++            [command], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?)),
++        ).optional()?;
++        let Some(lengths) = lengths else {
++            if command_evidence_present(&tx, command, &mut charge)? {
++                return Err(Error::IntegrityFailed);
++            }
++            tx.commit()?;
++            return Ok(None);
++        };
++        if lengths.0 > 256
++            || lengths.1 > 64
++            || lengths.2 > 1024
++            || lengths.3 > 256 * 1024
++            || lengths.4 > 128
++        {
++            return Err(Error::InvalidInput);
++        }
++        charge(lengths.0 + lengths.1 + lengths.2 + lengths.3 + lengths.4 + command.len())?;
++        // Public legacy originals have no inventory. Precharge bounded bytes,
++        // then authenticate their unchanged protected fingerprint and content.
++        let result: CommitResult = serde_json::from_str(&tx.query_row(
++            "SELECT result_json FROM commands WHERE command_id=?1",
++            [command],
++            |r| bounded(r, 0, 1024),
++        )?)?;
++        let sequence = result.first_sequence.ok_or(Error::IntegrityFailed)?;
++        if result.revision == 0
++            || result.duplicate
++            || sequence == 0
++            || result.last_sequence != Some(sequence)
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        charge(512)?;
++        let event_bytes: usize = tx.query_row(
++            "SELECT length(CAST(payload_json AS BLOB)) FROM events WHERE sequence=?1",
++            [sequence],
++            |r| r.get(0),
++        )?;
++        if event_bytes > 256 * 1024 {
++            return Err(Error::InvalidInput);
++        }
++        charge(event_bytes + 1024)?;
++        let original =
++            original_charged(&tx, command, &mut charge)?.ok_or(Error::IntegrityFailed)?;
++        if original.key != name || original.events.len() != 1 {
++            return Err(Error::IntegrityFailed);
++        }
++        let projection = Projection {
++            revision: result.revision,
++            value: serde_json::from_str(&original.projection_json)?,
++        };
++        let expected_id = operation.to_string();
++        let event = &original.events[0].0;
++        let value = &projection.value;
++        // Internally tagged legacy struct variants did not rename their fields;
++        // Mutation wraps a separately camelCase struct. Preserve exact bytes.
++        let (origin_id, origin_command) =
++            match value.pointer("/origin/status").and_then(Value::as_str) {
++                Some("mutation") => ("/origin/operationId", "/origin/commandId"),
++                Some("observationOnly" | "legacyQuarantined") => {
++                    ("/origin/operation_id", "/origin/command_id")
++                }
++                _ => return Err(Error::IntegrityFailed),
++            };
++        if value.get("operationId").and_then(Value::as_str) != Some(expected_id.as_str())
++            || value.get("revision").and_then(Value::as_u64) != Some(result.revision)
++            || value.get("phase").and_then(Value::as_str) != Some("intent")
++            || value.pointer(origin_id).and_then(Value::as_str) != Some(expected_id.as_str())
++            || value.pointer(origin_command).and_then(Value::as_str) != Some(command)
++            || value.pointer("/origin/target") != value.get("target")
++            || event.project_id != "application:workspace"
++            || event.kind != "lifecycleIntent"
++            || event.payload != projection.value
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        let declared = match value.get("inventoryVersion") {
++            None => false,
++            Some(version) if version.as_u64() == Some(1) => true,
++            _ => return Err(Error::IntegrityFailed),
++        };
++        original_companion::authenticate_primary(
++            &tx,
++            &self.key,
++            &name,
++            command,
++            &projection,
++            &mut charge,
++        )?;
++        let inventoried: bool = tx.query_row(
++            "SELECT EXISTS(SELECT 1 FROM data_inventory_commits WHERE command_id=?1) OR EXISTS(SELECT 1 FROM data_inventory_records WHERE origin_command_id=?1)",
++            [command], |r| r.get(0),
++        )?;
++        if inventoried != declared {
++            return Err(Error::IntegrityFailed);
++        }
++        let inventory = if declared {
++            charge(256 * 1024)?;
++            let saved: CommitInventory = serde_json::from_str(&tx.query_row(
++                "SELECT inventory_json FROM data_inventory_commits WHERE command_id=?1",
++                [command],
++                |r| bounded(r, 0, 256 * 1024),
++            )?)?;
++            if saved.events.len() != 1
++                || saved.command != saved.primary
++                || saved.events[0] != saved.primary
++            {
++                return Err(Error::IntegrityFailed);
++            }
++            // This authenticates the complete original inventory/fingerprint,
++            // including historical companion bindings, and command/event refs.
++            inventory::census_relations::authenticate(
++                &tx,
++                InventoryRecordKind::Command,
++                command,
++                command,
++                &mut charge,
++            )?;
++            inventory::census_relations::authenticate(
++                &tx,
++                InventoryRecordKind::Event,
++                &sequence.to_string(),
++                command,
++                &mut charge,
++            )?;
++            Some(saved)
++        } else {
++            None
++        };
++        charge(0)?;
++        let evidence = CommandEvidence {
++            projection: projection.value,
++            result,
++            events: original
++                .events
++                .into_iter()
++                .map(|(event, _)| event)
++                .collect(),
++        };
++        tx.commit()?;
++        Ok(Some(WorkspaceLifecycleOriginal {
++            evidence,
++            inventory,
++        }))
++    }
++}
++
++impl Store {
++    /// Fixed historical repository source for lifecycle attribution. This reads
++    /// the selected original only; it never supplies current/writer authority.
++    pub fn read_workspace_lifecycle_repository_origin(
++        &self,
++        workspace: Uuid,
++        command: &str,
++        revision: u64,
++        expected_digest: &str,
++    ) -> Result<InventoryOwnership> {
++        validate_id(command)?;
++        if workspace.is_nil() || revision == 0 || !hash(expected_digest) {
++            return Err(Error::InvalidInput);
++        }
++        let name = format!("workspace.managed.repository.v1:{workspace}");
++        let started = std::time::Instant::now();
++        let mut spent = 0usize;
++        let mut charge = |n: usize| {
++            spent = spent.checked_add(n).ok_or(Error::InvalidInput)?;
++            if spent > 8 * 1024 * 1024 || started.elapsed() > Duration::from_secs(5) {
++                return Err(Error::InvalidInput);
++            }
++            evidence_read_budget::charge(n).map_err(Into::into)
++        };
++        let mut c = self.lock()?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        original_companion::charge_original(&tx, &name, command, &mut charge)?;
++        let proof = inventory::authenticated_command_projection_in(&tx, &name, command)?
++            .ok_or(Error::IntegrityFailed)?;
++        let project = proof
++            .projection
++            .pointer("/snapshot/binding/projectId")
++            .and_then(Value::as_str)
++            .ok_or(Error::IntegrityFailed)?;
++        let project_id = Uuid::parse_str(project).map_err(|_| Error::IntegrityFailed)?;
++        if proof.result.revision != revision
++            || project_id.is_nil()
++            || project_id.to_string() != project
++            || proof.ownership != InventoryOwnership::project(project)
++            || proof
++                .projection
++                .pointer("/snapshot/binding/workspaceId")
++                .and_then(Value::as_str)
++                != Some(workspace.to_string().as_str())
++            || proof
++                .projection
++                .pointer("/snapshot/revision")
++                .and_then(Value::as_u64)
++                != Some(revision)
++            || format!(
++                "{:x}",
++                Sha256::digest(serde_json::to_vec(&proof.projection)?)
++            ) != expected_digest
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        let projection = Projection {
++            revision,
++            value: proof.projection,
++        };
++        original_companion::authenticate_primary(
++            &tx,
++            &self.key,
++            &name,
++            command,
++            &projection,
++            &mut charge,
++        )?;
++        let original =
++            original_charged(&tx, command, &mut charge)?.ok_or(Error::IntegrityFailed)?;
++        if original.events.len() != 1 {
++            return Err(Error::IntegrityFailed);
++        }
++        let event = &original.events[0].0;
++        if event.project_id != "application:managed-workspaces"
++            || !matches!(
++                event.kind.as_str(),
++                "workspace.repository.intent" | "workspace.repository.observed"
++            )
++            || event.payload
++                != serde_json::json!({"workspaceRecord":name,"revision":revision,"executionEligible":false})
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        inventory::census_relations::authenticate(
++            &tx,
++            InventoryRecordKind::Command,
++            command,
++            command,
++            &mut charge,
++        )?;
++        inventory::census_relations::authenticate(
++            &tx,
++            InventoryRecordKind::Event,
++            &event.sequence.to_string(),
++            command,
++            &mut charge,
++        )?;
++        charge(0)?;
++        tx.commit()?;
++        Ok(proof.ownership)
++    }
++}
++
++#[cfg(test)]
++#[path = "execution_receipts_lifecycle_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/crates/storage/src/execution_receipts_lifecycle_tests.rs
+@@ -0,0 +1,217 @@
++//! Real protected first originals; none of these records conveys a lifecycle permit.
++use super::*;
++use serde_json::json;
++struct Fixture {
++    _dir: tempfile::TempDir,
++    store: Store,
++    id: Uuid,
++}
++impl Fixture {
++    fn new() -> Self {
++        let dir = tempfile::tempdir().unwrap();
++        let store = Store::open(dir.path().join("lifecycle.db"), &[163; 32]).unwrap();
++        Self {
++            _dir: dir,
++            store,
++            id: Uuid::new_v4(),
++        }
++    }
++    fn name(&self) -> String {
++        format!("workspace.lifecycle-operation.v1.{}", self.id)
++    }
++    fn write(&self, marker: Option<u8>, owned: bool) -> Value {
++        let target = json!({"kind":"volume","volumeId":Uuid::new_v4()});
++        let mut value = json!({"revision":1,"operationId":self.id,"phase":"intent","target":target,
++            "origin":{"status":"observationOnly","command_id":"first-intent","operation_id":self.id,"target":target}});
++        if let Some(marker) = marker {
++            value["inventoryVersion"] = json!(marker);
++        }
++        let events = [NewEvent::new(
++            "application:workspace",
++            "lifecycleIntent",
++            value.clone(),
++        )];
++        if owned {
++            let a = InventoryAttribution {
++                ownership: application(),
++                resources: vec![],
++            };
++            self.store
++                .commit_with_inventory(
++                    &self.name(),
++                    0,
++                    "first-intent",
++                    &value,
++                    &events,
++                    &[],
++                    &[],
++                    &CommitInventory {
++                        primary: a.clone(),
++                        command: a.clone(),
++                        events: vec![a],
++                        companions: Default::default(),
++                    },
++                )
++                .unwrap();
++        } else {
++            self.store
++                .commit_guarded(&self.name(), 0, "first-intent", &value, &events, &[])
++                .unwrap();
++        }
++        value
++    }
++    fn read(&self) -> Result<Option<WorkspaceLifecycleOriginal>> {
++        self.store
++            .read_workspace_lifecycle_original_inventory(self.id, "first-intent")
++    }
++}
++#[test]
++fn exact_first_inventory_remains_historical_after_later_head() {
++    let f = Fixture::new();
++    let first = f.write(Some(1), true);
++    let before = f.read().unwrap().unwrap();
++    assert!(before.inventory.is_some());
++    let mut next = first.clone();
++    next["revision"] = json!(2);
++    next["phase"] = json!("started");
++    f.store
++        .commit_guarded(&f.name(), 1, "later-phase", &next, &[], &[])
++        .unwrap();
++    let after = f.read().unwrap().unwrap();
++    assert_eq!(after.evidence, before.evidence);
++    assert_eq!(after.inventory, before.inventory);
++    assert_eq!(after.evidence.projection, first);
++    assert!(f
++        .store
++        .read_workspace_lifecycle_original_inventory(Uuid::new_v4(), "first-intent")
++        .is_err());
++}
++#[test]
++fn legacy_absence_stays_original_shared_history_without_retrofit() {
++    let f = Fixture::new();
++    let value = f.write(None, false);
++    let bytes = serde_json::to_vec(&value).unwrap();
++    let before = f
++        .store
++        .load_command_evidence(&f.name(), "first-intent")
++        .unwrap()
++        .unwrap();
++    let result = f.read().unwrap().unwrap();
++    assert!(result.inventory.is_none());
++    assert!(result.evidence.projection.get("inventoryVersion").is_none());
++    assert_eq!(
++        serde_json::to_vec(&result.evidence.projection).unwrap(),
++        bytes
++    );
++    assert_eq!(result.evidence, before);
++    assert!(matches!(
++        f.store
++            .authenticated_command_projection(&f.name(), "first-intent"),
++        Err(Error::IntegrityFailed)
++    ));
++}
++#[test]
++fn unknown_or_missing_declared_inventory_never_downgrades_to_legacy() {
++    for damage in 0..4 {
++        let f = Fixture::new();
++        f.write(Some(if damage == 3 { 2 } else { 1 }), true);
++        if damage != 3 {
++            let c = f.store.lock().unwrap();
++            match damage {
++                0 => {
++                    c.execute("UPDATE data_inventory_commits SET inventory_json='{}' WHERE command_id='first-intent'",[]).unwrap();
++                }
++                1 => {
++                    c.execute("DELETE FROM data_inventory_references WHERE (record_kind,record_id) IN (SELECT record_kind,record_id FROM data_inventory_records WHERE origin_command_id='first-intent')",[]).unwrap();
++                    c.execute(
++                        "DELETE FROM data_inventory_records WHERE origin_command_id='first-intent'",
++                        [],
++                    )
++                    .unwrap();
++                    c.execute(
++                        "DELETE FROM data_inventory_commits WHERE command_id='first-intent'",
++                        [],
++                    )
++                    .unwrap();
++                }
++                2 => {
++                    c.execute(
++                        "UPDATE commands SET request_hash='damaged' WHERE command_id=?1",
++                        [receipt_command("first-intent")],
++                    )
++                    .unwrap();
++                }
++                _ => unreachable!(),
++            }
++        }
++        let before: u64 = f
++            .store
++            .lock()
++            .unwrap()
++            .query_row("SELECT total_changes()", [], |r| r.get(0))
++            .unwrap();
++        assert!(f.read().is_err(), "damage={damage}");
++        let after: u64 = f
++            .store
++            .lock()
++            .unwrap()
++            .query_row("SELECT total_changes()", [], |r| r.get(0))
++            .unwrap();
++        assert_eq!(before, after);
++    }
++}
++
++#[test]
++fn repository_attribution_requires_exact_protected_original_source() {
++    let f = Fixture::new();
++    let workspace = Uuid::new_v4();
++    let project = Uuid::new_v4();
++    let name = format!("workspace.managed.repository.v1:{workspace}");
++    let body =
++        json!({"snapshot":{"revision":1,"binding":{"workspaceId":workspace,"projectId":project}}});
++    f.store
++        .commit_with_inventory(
++            &name,
++            0,
++            "repository-source",
++            &body,
++            &[NewEvent::new(
++                "application:managed-workspaces",
++                "workspace.repository.observed",
++                json!({"workspaceRecord":name,"revision":1,"executionEligible":false}),
++            )],
++            &[],
++            &[],
++            &CommitInventory::project(&project.to_string(), 1),
++        )
++        .unwrap();
++    let digest = format!("{:x}", Sha256::digest(serde_json::to_vec(&body).unwrap()));
++    assert_eq!(
++        f.store
++            .read_workspace_lifecycle_repository_origin(workspace, "repository-source", 1, &digest)
++            .unwrap(),
++        InventoryOwnership::project(project.to_string())
++    );
++    assert!(f
++        .store
++        .read_workspace_lifecycle_repository_origin(workspace, "repository-source", 2, &digest)
++        .is_err());
++    f.store
++        .lock()
++        .unwrap()
++        .execute(
++            "UPDATE commands SET request_hash='damaged' WHERE command_id=?1",
++            [receipt_command("repository-source")],
++        )
++        .unwrap();
++    // Public ownership remains intact, but it must not stand in for Q/private proof.
++    assert!(f
++        .store
++        .authenticated_command_projection(&name, "repository-source")
++        .unwrap()
++        .is_some());
++    assert!(f
++        .store
++        .read_workspace_lifecycle_repository_origin(workspace, "repository-source", 1, &digest)
++        .is_err());
++}
+--- a/crates/storage/src/lib.rs
++++ b/crates/storage/src/lib.rs
+@@ -66,7 +66,7 @@
+     ExecutionContinuityAnchorKind, ExecutionContinuityClassification,
+     ExecutionContinuityObservation, ExecutionContinuityOriginal,
+     ExecutionContinuityProjectionWrite, ExecutionContinuityTransition, NativeQualificationOriginal,
+-    ProviderContextKind, EXECUTION_CONTINUITY_FORMAT,
++    ProviderContextKind, WorkspaceLifecycleOriginal, EXECUTION_CONTINUITY_FORMAT,
+ };
+ pub use creation::FreshStoreCreation;
+ pub use dispatch_gate::{DispatchGuard, WorkspaceLifecycleGuard};

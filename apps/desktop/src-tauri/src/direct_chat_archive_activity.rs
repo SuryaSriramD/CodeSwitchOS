@@ -73,6 +73,46 @@ impl PendingPublications {
             && Arc::ptr_eq(&self.backend.session, session)
             && Arc::ptr_eq(&self.backend.blobs, blobs)
     }
+    pub(crate) fn reviewer_application_lock(
+        &self,
+    ) -> &crate::application_lock::ApplicationLockLease {
+        &self.backend._application_lock
+    }
+    /// Restricted foreground observation only. Every live Send and every
+    /// remaining original worker blocks background inference, including a
+    /// stopped or joined worker. Metadata recipes alone grant no process scope.
+    pub(crate) fn reviewer_foreground(&self) -> Result<bool> {
+        checked(self.originals.entries.len() <= MAX_PENDING && self.workers.len() <= MAX_PENDING)?;
+        let mut bytes = 0usize;
+        let mut foreground = false;
+        for (scope, publication) in &self.originals.entries {
+            let key = publication.key();
+            checked(*scope == key.scope())?;
+            checked(
+                ![key.project, key.conversation, key.request, key.attempt]
+                    .iter()
+                    .any(Uuid::is_nil),
+            )?;
+            bytes = bytes
+                .checked_add(publication.retained_bytes())
+                .ok_or(INVALID)?;
+            foreground |= matches!(publication, Publication::Send(_));
+        }
+        for (key, worker) in &self.workers {
+            let Some(Publication::Send(send)) = self.originals.entries.get(&key.scope()) else {
+                return Err(INVALID.into());
+            };
+            let control = send.cancellation_control();
+            checked(
+                PendingKey::from_original(send.identity(), send.identity().request_id) == *key
+                    && worker.matches_original(*key, &control),
+            )?;
+            bytes = bytes.checked_add(worker.retained_bytes()).ok_or(INVALID)?;
+            foreground = true;
+        }
+        checked(bytes == self.originals.retained_bytes && bytes <= MAX_BODY_BYTES)?;
+        Ok(foreground)
+    }
     pub(crate) fn activity_snapshot(&self) -> PendingSnapshot {
         PendingSnapshot {
             originals: self

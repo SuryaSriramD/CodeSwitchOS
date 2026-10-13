@@ -37,6 +37,42 @@ fn finish(service: &StartupRecoveryService<'_>, session: &CoreSession) -> Startu
     }
     panic!("bounded fixture failed to complete");
 }
+// The two independent Stores must inspect their own source after peer writes.
+// Preserve one exact saga command across an unavailable-current response; a
+// retry can recover that original or observe a later peer checkpoint, never
+// manufacture another identity for an uncertain transition.
+fn finish_after_current_inspection(store: &Store, session: &CoreSession) -> StartupRecoveryView {
+    let service = StartupRecoveryService::new(store);
+    let mut original = None;
+    for _ in 0..200 {
+        if original.is_none() {
+            let view = service.status(session).unwrap();
+            original = Some(RecoveryStepCommand {
+                command_id: id(),
+                expected_revision: view.revision,
+            });
+        }
+        provider_fixture::warm_store(store);
+        match service.step(session, original.as_ref().unwrap()) {
+            Ok(view) => {
+                original = None;
+                if matches!(
+                    view.phase,
+                    RecoveryPhase::Complete | RecoveryPhase::NeedsAttention
+                ) {
+                    return view;
+                }
+            }
+            Err(Error::Persistence(error))
+                if error
+                    == codeswitch_storage::Error::RequestClaimArchiveUnavailable.to_string() => {}
+            Err(error) => {
+                panic!("original startup step failed after current inspection: {error:?}")
+            }
+        }
+    }
+    panic!("bounded fixture failed to complete with original current inspections");
+}
 fn restart(f: &Fixture) -> CoreSession {
     let authority = ExecutionAuthority::new(&f.store);
     authority
@@ -102,7 +138,9 @@ fn journal(f: &Fixture, p: &Prepared, padding: usize) -> Uuid {
             "{:x}",
             Sha256::digest(serde_json::to_vec(&(kind, &payload, &*record)).unwrap())
         );
-        f.store.commit(&key, expected, &format!("native-observation.{}.{}", request.dispatch_id, record.revision), &serde_json::to_value(&*record).unwrap(), &[NewEvent::new(f.project.to_string(), "nativeDispatchObserved", json!({"dispatchId":request.dispatch_id,"runId":p.subject.run_id(),"actionId":p.subject.action_id(),"revision":record.revision,"kind":kind,"evidenceKind":"observed","simulation":false,"payload":payload}))]).unwrap();
+        // Explicit synthetic historical observations carry the exact project
+        // metadata recipe; they mint no native owner, grant, or settled effect.
+        f.store.commit_with_inventory(&key, expected, &format!("native-observation.{}.{}", request.dispatch_id, record.revision), &serde_json::to_value(&*record).unwrap(), &[NewEvent::new(f.project.to_string(), "nativeDispatchObserved", json!({"dispatchId":request.dispatch_id,"runId":p.subject.run_id(),"actionId":p.subject.action_id(),"revision":record.revision,"kind":kind,"evidenceKind":"observed","simulation":false,"payload":payload}))], &[], &[], &codeswitch_storage::CommitInventory::project(&f.project.to_string(),1)).unwrap();
     };
     observe(&mut native, "dispatchPrepared", json!({}));
     for _ in 0..padding {
@@ -156,13 +194,23 @@ fn old_approval(f: &Fixture, dispatch: Uuid) -> String {
         },
     };
     let key = format!("native.tool.requests.v1:{dispatch}");
+    // This is an explicit old synthetic request snapshot, not a live callback.
+    // Use the fixed one-event request recipe so recovery authenticates its
+    // protected original and project without a permissive test-only reader.
     f.store
-        .commit(
+        .commit_with_inventory(
             &key,
             0,
             &id(),
             &serde_json::to_value(snapshot).unwrap(),
+            &[NewEvent::new(
+                f.project.to_string(),
+                "toolResponseClaimed",
+                json!({"dispatchId":dispatch,"revision":1}),
+            )],
             &[],
+            &[],
+            &codeswitch_storage::CommitInventory::project(&f.project.to_string(), 1),
         )
         .unwrap();
     key
@@ -273,6 +321,11 @@ fn interrupt_approvals_before_context_then_recover_child_commit_without_schedule
         serde_json::to_value(ExecutionAuthority::new(&f.store).snapshot().unwrap()).unwrap(),
         authority_before
     );
+    // The restarted owner wrote through another connection. Only the final
+    // positive metadata read is refreshed; original ACK recovery above stays
+    // first and all admission counters must remain byte-identical.
+    assert!(f.admission().snapshot().is_err());
+    provider_fixture::warm_store(&f.store);
     assert_eq!(
         serde_json::to_value(f.admission().snapshot().unwrap()).unwrap(),
         admission_before
@@ -374,7 +427,7 @@ fn separate_store_owners_converge_without_duplicate_historical_facts() {
             .iter()
             .map(|store| {
                 let session = &session;
-                scope.spawn(move || finish(&StartupRecoveryService::new(store), session))
+                scope.spawn(move || finish_after_current_inspection(store, session))
             })
             .collect::<Vec<_>>();
         for thread in threads {

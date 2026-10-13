@@ -1,0 +1,30 @@
+--- a/crates/orchestrator/src/native_dispatch_inventory_tests.rs
++++ b/crates/orchestrator/src/native_dispatch_inventory_tests.rs
+@@ -90,6 +90,12 @@
+                 },
+             )
+             .unwrap();
++        drop(service);
++        // The real project registration used another Store allocation. Recheck
++        // these original native sources before fixture policy setup, never in
++        // revision() or after any test's deliberate corruption/legacy writes.
++        assert!(f.admission().snapshot().is_err());
++        f.refresh_current();
+         f.project = opened.project_id;
+         f.team = Uuid::new_v4();
+         f.plan(PlanOperation::Register {
+--- a/crates/orchestrator/src/worker_input_tests.rs
++++ b/crates/orchestrator/src/worker_input_tests.rs
+@@ -42,6 +42,12 @@
+                 },
+             )
+             .unwrap();
++        drop(service);
++        // The real project registration used another Store allocation. Recheck
++        // these original native sources before fixture policy setup, never in
++        // revision() or after any test's deliberate corruption/legacy writes.
++        assert!(f.admission().snapshot().is_err());
++        f.refresh_current();
+         f.project = opened.project_id;
+         f.team = Uuid::new_v4();
+         f.plan(PlanOperation::Register {

@@ -1,0 +1,37 @@
+--- a/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_github_publication_workflow_tests.rs
+@@ -44,7 +44,33 @@
+             source_digest: "a".repeat(64),
+         },
+     };
+-    let task = retain(activity, selection.clone()).unwrap();
++    // The retained grant preview can briefly own the ledger. A refusal before
++    // insertion has no workflow task or effect; observe that exact absence
++    // before retrying this same source selection, under one finite bound.
++    let deadline = Instant::now() + Duration::from_secs(5);
++    let task = loop {
++        match retain(activity, selection.clone()) {
++            Ok(task) => break task,
++            Err(_) => {
++                let inner = activity.inner.lock().unwrap();
++                assert!(inner.github_publication_workflow_tasks.is_empty());
++                assert!(!inner
++                    .entries
++                    .keys()
++                    .any(|(family, _)| *family == Family::GithubPublicationWorkflow));
++                assert!(!inner
++                    .resources
++                    .keys()
++                    .any(|(family, _)| *family == Family::GithubPublicationWorkflow));
++                drop(inner);
++                assert!(
++                    Instant::now() < deadline,
++                    "original workflow admission stayed unavailable"
++                );
++                std::thread::yield_now();
++            }
++        }
++    };
+     (task, selection)
+ }
+ fn finish(task: &Arc<Task>) {

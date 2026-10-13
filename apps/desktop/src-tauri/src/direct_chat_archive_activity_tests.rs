@@ -389,3 +389,100 @@ fn foreign_original_cannot_install_an_existing_pending_container() {
     let collection = activity.collect().unwrap();
     assert!(collection.observe_archive_publications().is_err());
 }
+
+fn priority(f: &store_fixture::Fixture, activity: &Arc<NativeActivity>) -> Result<()> {
+    let backend = &f.chat.backend;
+    native::test_reviewer_priority(
+        activity,
+        &backend.service,
+        &backend.session,
+        &backend.blobs,
+        &backend._application_lock,
+    )
+}
+#[test]
+fn reviewer_priority_excludes_actual_queued_pre_core_send_and_stopped_original() {
+    let f = store_fixture::Fixture::with_provider_current();
+    let activity = NativeActivity::new();
+    let (pending, _owner) = tracked(&f, &activity);
+    assert!(priority(&f, &activity).is_ok());
+    let before = super::super::send_tests::count(&f);
+    let consumed = super::super::send_tests::consumed(&f, super::super::send_tests::input(&f));
+    let key = pending.lock().unwrap().retain_send(consumed).unwrap();
+    assert!(priority(&f, &activity).is_err());
+    let control = pending.lock().unwrap().send_control(key).unwrap();
+    control.request_stop();
+    assert!(control.requested());
+    assert!(priority(&f, &activity).is_err());
+    assert_eq!(
+        pending
+            .lock()
+            .unwrap()
+            .send_owner(key)
+            .unwrap()
+            .disposition(),
+        codeswitch_orchestrator::ordinary_history::OrdinarySendDisposition::Prepared
+    );
+    assert_eq!(super::super::send_tests::count(&f), before);
+}
+#[test]
+fn reviewer_priority_holds_exact_idle_metadata_container_without_claiming_it_settled() {
+    let f = store_fixture::Fixture::new();
+    let activity = NativeActivity::new();
+    let (pending, _owner) = tracked(&f, &activity);
+    let key = pending.lock().unwrap().retain(update(&f)).unwrap();
+    let before = super::super::send_tests::count(&f);
+    assert!(priority(&f, &activity).is_ok());
+    let p = pending.lock().unwrap();
+    assert_eq!(p.originals.entries.len(), 1);
+    assert_eq!(p.originals.entries[&key.scope()].key(), key);
+    assert!(!p.activity_snapshot().is_empty());
+    assert_eq!(super::super::send_tests::count(&f), before);
+}
+#[test]
+fn reviewer_priority_refuses_pending_contention_original_link_replacement_and_lost_owner() {
+    let f = store_fixture::Fixture::new();
+    let activity = NativeActivity::new();
+    let (pending, owner) = tracked(&f, &activity);
+    let (_other, other) = tracked(&f, &activity);
+    let mut held = pending.lock().unwrap();
+    assert!(priority(&f, &activity).is_err());
+    let foreign = native::Admission::retain(
+        &NativeActivity::new(),
+        Uuid::new_v4(),
+        &f.chat.backend.service,
+        &f.chat.backend.session,
+        &f.chat.backend.blobs,
+        &f.chat.backend._application_lock,
+    )
+    .unwrap();
+    let original = std::mem::replace(&mut held.activity, Binding::Original(foreign.link()));
+    drop(held);
+    assert!(priority(&f, &activity).is_err());
+    pending.lock().unwrap().activity = original;
+    assert!(priority(&f, &activity).is_ok());
+    drop(other);
+    assert!(priority(&f, &activity).is_err());
+    drop(owner);
+    assert!(priority(&f, &activity).is_err());
+}
+#[test]
+fn reviewer_priority_refuses_unfinished_native_startup_and_missing_original_container() {
+    let f = store_fixture::Fixture::new();
+    let activity = NativeActivity::new();
+    let (_pending, owner) =
+        PendingPublications::tracked(&f.chat.backend, &activity, Uuid::new_v4()).unwrap();
+    assert!(priority(&f, &activity).is_err());
+    owner.startup_complete().unwrap();
+    assert!(priority(&f, &activity).is_ok());
+    let _missing = native::Admission::retain(
+        &activity,
+        Uuid::new_v4(),
+        &f.chat.backend.service,
+        &f.chat.backend.session,
+        &f.chat.backend.blobs,
+        &f.chat.backend._application_lock,
+    )
+    .unwrap();
+    assert!(priority(&f, &activity).is_err());
+}
