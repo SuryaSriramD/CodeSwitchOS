@@ -47,7 +47,7 @@ fn fixture(state: RequestState, answered: bool) -> (Fixture, ReplyRequest) {
     (f, request)
 }
 fn counts(f: &Fixture) -> (u64, u64, u64) {
-    let c = rusqlite::Connection::open(f.temp.path().join("state.db")).unwrap();
+    let c = rusqlite::Connection::open(f.database_path()).unwrap();
     c.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
         .unwrap();
     c.query_row("SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM events),(SELECT count(*) FROM projections)", [], |row| Ok((row.get(0)?,row.get(1)?,row.get(2)?))).unwrap()
@@ -173,7 +173,7 @@ fn deletion_and_revoked_core_refuse_send_and_reply_without_legacy_access() {
 fn missing_protected_original_refuses_even_when_exact_turn_and_legacy_body_survive() {
     let (f, request) = fixture(RequestState::Resolved, true);
     f.retain_legacy_fallback(false);
-    let c = rusqlite::Connection::open(f.temp.path().join("state.db")).unwrap();
+    let c = rusqlite::Connection::open(f.database_path()).unwrap();
     c.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
         .unwrap();
     c.pragma_update(None, "foreign_keys", false).unwrap();
@@ -217,7 +217,7 @@ fn missing_protected_original_refuses_even_when_exact_turn_and_legacy_body_survi
 }
 #[test]
 fn retained_original_stop_precedes_unavailable_startup_after_send_recovery_refuses() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let b = &f.chat.backend;
     let owner = Backend {
         service: Arc::clone(&b.service),
@@ -280,7 +280,7 @@ fn retained_original_stop_precedes_unavailable_startup_after_send_recovery_refus
 fn damaged_archive_mode_never_invokes_legacy_fallback() {
     let (f, request) = fixture(RequestState::Resolved, true);
     let send_request = submit(&f);
-    let c = rusqlite::Connection::open(f.temp.path().join("state.db")).unwrap();
+    let c = rusqlite::Connection::open(f.database_path()).unwrap();
     c.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
         .unwrap();
     assert_eq!(

@@ -50,7 +50,7 @@ fn counts(f: &Fixture) -> (u64, u64, u64) {
     c.query_row("SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM events),(SELECT count(*) FROM projections)", [], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap()
 }
 fn db(f: &Fixture) -> rusqlite::Connection {
-    let c = rusqlite::Connection::open(f.temp.path().join("state.db")).unwrap();
+    let c = rusqlite::Connection::open(f.database_path()).unwrap();
     c.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
         .unwrap();
     c
@@ -366,7 +366,7 @@ fn damaged_mode_and_wrong_stored_source_never_open_or_prepare_legacy() {
 }
 #[test]
 fn actual_archive_service_keeps_internal_original_stop_and_no_effects_before_qualification() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let activity = NativeActivity::new();
     let broker = DirectChatBroker::with_activity(Arc::clone(&activity));
     let chat = opened(&f, &broker);

@@ -370,7 +370,7 @@ if MODE.startswith('tail-') or MODE in ('forced-after-completion','nonzero-after
 
 #[test]
 fn native_followup_resumes_exact_session_and_retains_receipt() {
-    let f = Fixture::new("success");
+    let f = Fixture::with_provider_current("success");
     let request = f.request("Add a friendly greeting", None);
     let started = f
         .service
@@ -426,14 +426,14 @@ fn native_followup_resumes_exact_session_and_retains_receipt() {
         .iter()
         .all(|r| r.delivery.as_ref().is_some_and(|d| d.state
             == codeswitch_orchestrator::project_activity::DeliveryState::ProviderAcknowledged)));
-    assert!(!fs::read(f._temp.path().join("state.db"))
+    assert!(!fs::read(f._temp.path().join("projects.db"))
         .unwrap()
         .windows(12)
         .any(|b| b == b"Make it shor"));
 }
 #[test]
 fn concurrent_duplicate_send_launches_one_native_turn() {
-    let f = Fixture::new("success");
+    let f = Fixture::with_provider_current("success");
     let request = f.request("Once", None);
     let barrier = Arc::new(std::sync::Barrier::new(3));
     let threads = (0..2)
@@ -461,7 +461,7 @@ fn concurrent_duplicate_send_launches_one_native_turn() {
 }
 #[test]
 fn changed_provider_or_prompt_cannot_reuse_a_receipt() {
-    let f = Fixture::new("success");
+    let f = Fixture::with_provider_current("success");
     let request = f.request("First", None);
     let c = f
         .service
@@ -479,7 +479,7 @@ fn changed_provider_or_prompt_cannot_reuse_a_receipt() {
 }
 #[test]
 fn inline_permission_exact_answer_is_sent_once() {
-    let f = Fixture::new("approval");
+    let f = Fixture::with_provider_current("approval");
     let c = f.start("Run check");
     let c = f.await_request(&c.id);
     let r = &c.turns[0].requests[0];
@@ -509,7 +509,7 @@ fn inline_permission_exact_answer_is_sent_once() {
 }
 #[test]
 fn inline_question_requires_all_original_questions() {
-    let f = Fixture::new("question");
+    let f = Fixture::with_provider_current("question");
     let c = f.start("Ask me");
     let c = f.await_request(&c.id);
     let mut reply = ReplyRequest {
@@ -531,7 +531,7 @@ fn inline_question_requires_all_original_questions() {
 }
 #[test]
 fn stop_expires_requests_and_only_targets_the_original_turn() {
-    let f = Fixture::new("approval");
+    let f = Fixture::with_provider_current("approval");
     let c = f.start("Wait");
     let c = f.await_request(&c.id);
     assert!(f
@@ -558,7 +558,7 @@ fn stop_expires_requests_and_only_targets_the_original_turn() {
 }
 #[test]
 fn malformed_after_submission_retains_uncertain_ownership() {
-    let f = Fixture::new("malformed");
+    let f = Fixture::with_provider_current("malformed");
     let c = f.start("Change code");
     assert_eq!(f.wait(&c.id).turns[0].phase, Phase::Interrupted);
     assert!(f
@@ -570,7 +570,7 @@ fn malformed_after_submission_retains_uncertain_ownership() {
 }
 #[test]
 fn signed_out_preflight_never_creates_a_turn() {
-    let f = Fixture::new("signedout");
+    let f = Fixture::with_provider_current("signedout");
     let v = f.service.send(f.request("Hi", None)).unwrap();
     assert!(!v.signed_in);
     assert!(v.conversation.is_none());
@@ -578,7 +578,7 @@ fn signed_out_preflight_never_creates_a_turn() {
 }
 #[test]
 fn same_conversation_cannot_admit_another_turn() {
-    let f = Fixture::new("hold");
+    let f = Fixture::with_provider_current("hold");
     let c = f.start("Wait");
     let v = f
         .service
@@ -591,7 +591,7 @@ fn same_conversation_cannot_admit_another_turn() {
 }
 #[test]
 fn native_session_is_fenced_after_account_or_folder_change() {
-    let f = Fixture::new("success");
+    let f = Fixture::with_provider_current("success");
     let c = f.start("Hello");
     let c = f.wait(&c.id);
     let session = c.native_session.unwrap();
@@ -607,7 +607,7 @@ fn native_session_is_fenced_after_account_or_folder_change() {
 }
 #[test]
 fn legacy_journal_defaults_to_codex_and_recovery_does_not_replay() {
-    let f = Fixture::new("success");
+    let f = Fixture::with_provider_current("success");
     let c = f.start("Save");
     f.wait(&c.id);
     {
@@ -627,10 +627,8 @@ fn legacy_journal_defaults_to_codex_and_recovery_does_not_replay() {
         Backend {
             service: Arc::clone(&f.service.backend.service),
             session: Arc::clone(&f.service.backend.session),
-            _application_lock: File::open(f._temp.path().join("application.lock"))
-                .unwrap()
-                .into(),
-            workspace_root: f._temp.path().join("workspaces"),
+            _application_lock: f.service.backend._application_lock.try_clone().unwrap(),
+            workspace_root: f.service.backend.workspace_root.clone(),
             blobs: Arc::clone(&f.service.backend.blobs),
         },
         f.service.tools.clone(),
@@ -653,7 +651,7 @@ fn legacy_journal_defaults_to_codex_and_recovery_does_not_replay() {
 }
 #[test]
 fn quit_is_bounded_and_stops_the_retained_process() {
-    let f = Fixture::new("hold");
+    let f = Fixture::with_provider_current("hold");
     let c = f.start("Working");
     f.until(|| f.root.join("owned-pid").exists().then_some(()));
     let pid = fs::read_to_string(f.root.join("owned-pid"))
@@ -674,7 +672,7 @@ fn quit_is_bounded_and_stops_the_retained_process() {
 }
 #[test]
 fn unavailable_folder_preserves_saved_history() {
-    let f = Fixture::new("success");
+    let f = Fixture::with_provider_current("success");
     let c = f.start("Save");
     f.wait(&c.id);
     fs::rename(&f.root, f._temp.path().join("moved")).unwrap();
@@ -846,7 +844,7 @@ fn login_invalidation_serializes_model_discovery_without_reversing_inspection_lo
 
 #[test]
 fn claude_profile_uses_host_permissions_without_customizations() {
-    let f = Fixture::new("success");
+    let f = Fixture::with_provider_current("success");
     let bin = f._temp.path().join(".local/bin");
     fs::create_dir_all(&bin).unwrap();
     let path = bin.join("claude");
@@ -910,7 +908,7 @@ fn init_git(root: &std::path::Path) {
 }
 #[test]
 fn independent_chats_keep_distinct_processes_and_frozen_working_copies() {
-    let f = Fixture::held("hold");
+    let f = Fixture::held_with_provider_current("hold");
     init_git(&f.root);
     let first = f.start("First independent task");
     f.until(|| f.root.join("owned-pid").exists().then_some(()));
@@ -950,7 +948,7 @@ fn independent_chats_keep_distinct_processes_and_frozen_working_copies() {
 }
 #[test]
 fn native_context_tools_are_scoped_and_streamed_messages_are_not_duplicated() {
-    let f = Fixture::new("context");
+    let f = Fixture::with_provider_current("context");
     let c = f.start("Read shared context");
     let done = f.wait(&c.id);
     assert_eq!(done.turns[0].phase, Phase::Completed);
@@ -968,7 +966,7 @@ fn native_context_tools_are_scoped_and_streamed_messages_are_not_duplicated() {
         .collect::<Vec<_>>();
     assert_eq!(messages.len(), 1);
     assert_eq!(messages[0].text, "A streamed answer.");
-    let bad = Fixture::new("context-wrong-scope");
+    let bad = Fixture::with_provider_current("context-wrong-scope");
     let c = bad.start("Attempt alternate project");
     assert_eq!(bad.wait(&c.id).turns[0].phase, Phase::Completed);
     let answer: serde_json::Value =
@@ -985,7 +983,7 @@ fn installed_codex_edits_checks_resumes_after_reopen_and_stops() {
         std::env::var("CODESWITCH_VERIFY_LIVE_CODEX").as_deref(),
         Ok("1")
     );
-    let mut f = Fixture::new("unused");
+    let mut f = Fixture::with_provider_current("unused");
     init_git(&f.root);
     Arc::get_mut(&mut f.service).unwrap().tools = Tools::discover();
     let wait = |service: &Arc<ChatService>, id: &str| {
@@ -1058,10 +1056,8 @@ fn installed_codex_edits_checks_resumes_after_reopen_and_stops() {
             Backend {
                 service: Arc::clone(&f.service.backend.service),
                 session: Arc::clone(&f.service.backend.session),
-                _application_lock: File::open(f._temp.path().join("application.lock"))
-                    .unwrap()
-                    .into(),
-                workspace_root: f._temp.path().join("workspaces"),
+                _application_lock: f.service.backend._application_lock.try_clone().unwrap(),
+                workspace_root: f.service.backend.workspace_root.clone(),
                 blobs: Arc::clone(&f.service.backend.blobs),
             },
             Tools::discover(),
@@ -1139,7 +1135,7 @@ fn installed_codex_edits_checks_resumes_after_reopen_and_stops() {
 
 #[test]
 fn proposals_launch_once_and_parent_stop_cancels_only_its_helpers() {
-    let f = Fixture::held("proposal");
+    let f = Fixture::held_with_provider_current("proposal");
     init_git(&f.root);
     let mut request = f.request("Parent delegate fixture", None);
     request.parallel_enabled = true;
@@ -1252,7 +1248,7 @@ fn proposals_launch_once_and_parent_stop_cancels_only_its_helpers() {
 #[test]
 fn shared_updates_are_steered_at_boundaries_and_rejections_are_not_acknowledgments() {
     for mode in ["boundary", "boundary-reject"] {
-        let f = Fixture::new(mode);
+        let f = Fixture::with_provider_current(mode);
         let c = f.start("Long running task");
         f.until(||{let activity=f.service.backend.service.project_activity(&f.service.backend.session,uuid(&f.project).unwrap()).unwrap();activity.runs[0].delivery.as_ref().filter(|d|d.state==codeswitch_orchestrator::project_activity::DeliveryState::ProviderAcknowledged).map(|_|())});
         let sequence = f
@@ -1329,7 +1325,7 @@ fn installed_codex_acknowledges_an_automatic_context_boundary() {
 
 #[test]
 fn cross_provider_checkpoint_retains_review_but_never_promotes_group_cleanup_to_authority() {
-    let f = Fixture::new("success");
+    let f = Fixture::with_provider_current("success");
     init_git(&f.root);
     let source = f.start("Preserve this product decision");
     let source = f.wait(&source.id);
@@ -1524,7 +1520,7 @@ fn approve_skill(
 }
 #[test]
 fn skill_instruction_delivery_requires_exact_approval_and_is_per_turn() {
-    let f = Fixture::new("success");
+    let f = Fixture::with_provider_current("success");
     let reference = import_conversation_skill(&f);
     let mut request = f.request("Review code", None);
     request.selected_skill = Some(reference.clone());
@@ -1570,7 +1566,7 @@ fn skill_instruction_delivery_requires_exact_approval_and_is_per_turn() {
 }
 #[test]
 fn queued_skill_invocation_checks_revocation_before_native_launch() {
-    let f = Fixture::held("hold");
+    let f = Fixture::held_with_provider_current("hold");
     init_git(&f.root);
     let reference = import_conversation_skill(&f);
     approve_skill(&f, &reference, true);
@@ -1614,7 +1610,7 @@ fn installed_independent_conversations_share_context_without_enabling_delegation
         std::env::var("CODESWITCH_VERIFY_LIVE_CODEX").as_deref(),
         Ok("1")
     );
-    let mut f = Fixture::new("unused");
+    let mut f = Fixture::with_provider_current("unused");
     init_git(&f.root);
     Arc::get_mut(&mut f.service).unwrap().tools = Tools::discover();
     let first=f.start("In this disposable Git fixture, create alpha.txt with exact text ALPHA and run a Python assertion checking it. Then run /bin/sleep 8 in the foreground. Read shared project activity once and include the latest shared decision marker in your final response if supplied. Do not change any other files, use network, commit, or start helper agents.");
@@ -1953,7 +1949,7 @@ mod evaluation_admission_tests {
     }
     #[test]
     fn paired_native_grants_deliver_frozen_context_capture_model_and_never_replay() {
-        let f = Fixture::new("context");
+        let f = Fixture::with_provider_current("context");
         init_git(&f.root);
         let native = &f.service.backend;
         let fixture = LearningFixture {
@@ -2161,7 +2157,7 @@ mod evaluation_admission_tests {
 
 #[test]
 fn selected_models_efforts_are_retained_sent_and_reset_on_resume() {
-    let f = Fixture::new("complete");
+    let f = Fixture::with_provider_current("complete");
     let selection = ModelSettings {
         model: Some("fixture-model".into()),
         effort: Some("high".into()),
@@ -2223,7 +2219,7 @@ fn selected_models_efforts_are_retained_sent_and_reset_on_resume() {
 }
 #[test]
 fn catalogue_does_not_start_providers_and_model_discovery_is_shared_across_projects() {
-    let f = Fixture::new("complete");
+    let f = Fixture::with_provider_current("complete");
     let catalogue = f
         .service
         .catalogue(models::CatalogueRequest {
@@ -2272,7 +2268,7 @@ fn installed_selected_model_edit_check_and_default_reset_after_reopen() {
         std::env::var("CODESWITCH_VERIFY_LIVE_CODEX").as_deref(),
         Ok("1")
     );
-    let mut f = Fixture::new("unused");
+    let mut f = Fixture::with_provider_current("unused");
     init_git(&f.root);
     Arc::get_mut(&mut f.service).unwrap().tools = Tools::discover();
     let wait = |service: &Arc<ChatService>, id: &str| {
@@ -2332,10 +2328,8 @@ fn installed_selected_model_edit_check_and_default_reset_after_reopen() {
             Backend {
                 service: Arc::clone(&f.service.backend.service),
                 session: Arc::clone(&f.service.backend.session),
-                _application_lock: File::open(f._temp.path().join("application.lock"))
-                    .unwrap()
-                    .into(),
-                workspace_root: f._temp.path().join("workspaces"),
+                _application_lock: f.service.backend._application_lock.try_clone().unwrap(),
+                workspace_root: f.service.backend.workspace_root.clone(),
                 blobs: Arc::clone(&f.service.backend.blobs),
             },
             Tools::discover(),

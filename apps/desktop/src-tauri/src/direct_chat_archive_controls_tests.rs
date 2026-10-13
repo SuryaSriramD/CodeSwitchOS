@@ -69,7 +69,7 @@ fn request(id: &RequestIdentity) -> StopRequest {
 }
 #[test]
 fn registered_original_stop_precedes_native_effects_and_is_not_reset_by_retry() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let (key, id) = retain(&f);
     let observed = f
         .chat
@@ -93,7 +93,7 @@ fn registered_original_stop_precedes_native_effects_and_is_not_reset_by_retry() 
 }
 #[test]
 fn cancellation_does_not_wait_for_pending_cache_inner_or_broker_service_locks() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let (key, id) = retain(&f);
     publish(&f, key);
     let broker = DirectChatBroker {
@@ -125,7 +125,7 @@ fn cancellation_does_not_wait_for_pending_cache_inner_or_broker_service_locks() 
 }
 #[test]
 fn deletion_revoked_core_and_missing_body_cannot_remove_retained_negative_control() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let (key, id) = retain(&f);
     publish(&f, key);
     f.revoke_lifecycle();
@@ -144,7 +144,7 @@ fn deletion_revoked_core_and_missing_body_cannot_remove_retained_negative_contro
 }
 #[test]
 fn body_failure_during_attachment_keeps_stop_registered_before_any_cache_read() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let (key, id) = retain(&f);
     publish(&f, key);
     let b = &f.chat.backend;
@@ -185,7 +185,7 @@ fn body_failure_during_attachment_keeps_stop_registered_before_any_cache_read() 
 }
 #[test]
 fn scope_mismatch_and_restarted_registry_do_not_adopt_original_by_ids() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let (key, id) = retain(&f);
     let mut foreign = request(&id);
     foreign.project_id = Uuid::new_v4().to_string();
@@ -223,7 +223,7 @@ fn scope_mismatch_and_restarted_registry_do_not_adopt_original_by_ids() {
 }
 #[test]
 fn shutdown_signals_all_originals_without_body_or_pending_access() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let (key, id) = retain(&f);
     let _pending = f.chat.pending_publications.lock().unwrap();
     f.chat.lifecycle.shutdown();
@@ -242,7 +242,7 @@ fn shutdown_signals_all_originals_without_body_or_pending_access() {
 
 #[test]
 fn original_stop_never_invokes_startup_and_absent_control_cannot_open_activated_legacy() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let (_, id) = retain(&f);
     let route = stop_before_runtime(&f.chat.lifecycle.archive_controls, &request(&id), || {
         panic!("Startup/runtime lookup must not precede original cancellation")

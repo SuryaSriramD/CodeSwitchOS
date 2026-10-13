@@ -53,7 +53,7 @@ fn preparation_and_unknown_submission_do_not_inspect_runtime_or_create_work() {
 
 #[test]
 fn lost_successful_reply_recovers_original_without_another_inference() {
-    let f = Fixture::new("success");
+    let f = Fixture::with_provider_current("success");
     let registry = Mutex::new(PreparedIntents::default());
     let prepared = prepare(&f, &registry);
     let original = f
@@ -79,7 +79,7 @@ fn lost_successful_reply_recovers_original_without_another_inference() {
 
 #[test]
 fn live_signed_out_refusal_is_bound_and_its_consumed_handle_cannot_restart() {
-    let f = Fixture::new("signedout");
+    let f = Fixture::with_provider_current("signedout");
     let registry = Mutex::new(PreparedIntents::default());
     let prepared = prepare(&f, &registry);
     let refused = f
@@ -100,7 +100,7 @@ fn live_signed_out_refusal_is_bound_and_its_consumed_handle_cannot_restart() {
 
 #[test]
 fn persistence_failure_after_writer_reservation_is_never_live_non_admission() {
-    let f = Fixture::new("success");
+    let f = Fixture::with_provider_current("success");
     let registry = Mutex::new(PreparedIntents::default());
     let prepared = prepare(&f, &registry);
     f.service

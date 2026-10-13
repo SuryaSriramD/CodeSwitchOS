@@ -210,7 +210,7 @@ fn codex_final_drain_errors_and_synthetic_status_keep_original_writer_fenced() {
         "hold-inline-error",
         "hold-tool-after-terminal",
     ] {
-        let fixture = Fixture::held(mode);
+        let fixture = Fixture::held_with_provider_current(mode);
         let request = fixture.request("Retain original final evidence", None);
         let started = fixture
             .service

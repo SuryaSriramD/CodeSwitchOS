@@ -48,9 +48,7 @@ pub(super) fn consumed(
         .unwrap()
 }
 pub(super) fn count(f: &Fixture) -> u64 {
-    let b = &f.chat.backend;
-    let db = b.workspace_root.parent().unwrap().join("state.db");
-    let c = rusqlite::Connection::open(db).unwrap();
+    let c = rusqlite::Connection::open(f.database_path()).unwrap();
     c.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
         .unwrap();
     c.query_row("SELECT count(*) FROM commands", [], |row| row.get(0))
@@ -68,7 +66,7 @@ pub(super) fn publish(pending: &mut PendingPublications, key: PendingKey) {
 }
 #[test]
 fn actual_pending_ledger_keeps_original_fresh_custody_across_repeated_outer_requests() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let original = consumed(&f, input(&f));
     let mut pending = f.chat.pending_publications.lock().unwrap();
     let before = count(&f);
@@ -120,7 +118,7 @@ fn actual_pending_ledger_keeps_original_fresh_custody_across_repeated_outer_requ
 }
 #[test]
 fn shared_capacity_refuses_a_send_before_start_receipt_or_native_reservation() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let before = count(&f);
     let mut pending = f.chat.pending_publications.lock().unwrap();
     for _ in 0..MAX_PENDING {
@@ -149,7 +147,7 @@ fn shared_capacity_refuses_a_send_before_start_receipt_or_native_reservation() {
 }
 #[test]
 fn failed_reservation_retains_original_stage_and_does_not_retry_after_competitor_finishes() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let b = &f.chat.backend;
     let copy = b
         .service
@@ -179,7 +177,7 @@ fn failed_reservation_retains_original_stage_and_does_not_retry_after_competitor
 #[test]
 fn original_closing_or_core_replacement_fences_retained_send_before_next_effect() {
     for change_core in [false, true] {
-        let f = Fixture::new();
+        let f = Fixture::with_provider_current();
         let mut pending = f.chat.pending_publications.lock().unwrap();
         let key = pending.retain_send(consumed(&f, input(&f))).unwrap();
         assert_eq!(pending.advance_send(key).unwrap(), D::OriginRetained);
@@ -196,7 +194,7 @@ fn original_closing_or_core_replacement_fences_retained_send_before_next_effect(
 }
 #[test]
 fn existing_held_body_and_automatic_copy_never_fall_back_to_a_new_blank_conversation() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let before = count(&f);
     let mut pending = f.chat.pending_publications.lock().unwrap();
     let mut existing = input(&f);
@@ -210,7 +208,7 @@ fn existing_held_body_and_automatic_copy_never_fall_back_to_a_new_blank_conversa
 }
 #[test]
 fn restart_or_dropped_pending_custody_cannot_reconstruct_fresh_or_release_original_writer() {
-    let f = Fixture::new();
+    let f = Fixture::with_provider_current();
     let b = &f.chat.backend;
     let mut pending = PendingPublications::new(b).unwrap();
     let key = pending.retain_send(consumed(&f, input(&f))).unwrap();

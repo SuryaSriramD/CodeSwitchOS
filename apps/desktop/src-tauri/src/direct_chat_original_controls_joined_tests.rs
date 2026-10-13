@@ -10,7 +10,7 @@ fn broker(f: &Fixture) -> DirectChatBroker {
 }
 #[test]
 fn actual_send_stop_skips_startup_core_body_and_locked_inner_after_revocation() {
-    let f = Fixture::held("hold");
+    let f = Fixture::held_with_provider_current("hold");
     let conversation = f.start("Original negative control");
     let turn = conversation.turns[0].id.clone();
     f.until(|| f.root.join("owned-pid").exists().then_some(()));
@@ -67,7 +67,7 @@ fn actual_send_stop_skips_startup_core_body_and_locked_inner_after_revocation() 
 }
 #[test]
 fn actual_send_direct_stop_ignores_terminal_text_and_keeps_native_owner_until_cleanup() {
-    let f = Fixture::held("hold");
+    let f = Fixture::held_with_provider_current("hold");
     let conversation = f.start("Original terminal body is not settlement");
     f.until(|| f.root.join("owned-pid").exists().then_some(()));
     let turn = &conversation.turns[0];

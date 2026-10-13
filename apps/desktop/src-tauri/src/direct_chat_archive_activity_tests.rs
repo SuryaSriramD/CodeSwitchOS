@@ -86,7 +86,7 @@ fn lost_actual_commit_ack_retains_exact_recipe_then_recovers_without_second_tran
 }
 #[test]
 fn ledger_retains_actual_send_writer_and_negative_control_after_service_owner_loss() {
-    let f = store_fixture::Fixture::new();
+    let f = store_fixture::Fixture::with_provider_current();
     let activity = NativeActivity::new();
     let (pending, owner) = tracked(&f, &activity);
     let consumed = super::super::send_tests::consumed(&f, super::super::send_tests::input(&f));

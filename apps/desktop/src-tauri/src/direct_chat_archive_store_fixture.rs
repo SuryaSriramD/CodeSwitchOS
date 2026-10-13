@@ -532,7 +532,7 @@ impl Fixture {
             provider: ChatProvider::Codex,
         }
     }
-    fn database_path(&self) -> &std::path::Path {
+    pub(super) fn database_path(&self) -> &std::path::Path {
         &self.database
     }
     pub(super) fn remove_exact_projection(&self, key: &str) {

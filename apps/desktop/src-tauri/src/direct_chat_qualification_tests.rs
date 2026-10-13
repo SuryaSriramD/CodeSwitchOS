@@ -43,10 +43,8 @@ fn reopen(f: &Fixture) -> Arc<ChatService> {
             Backend {
                 service: Arc::clone(&f.service.backend.service),
                 session: Arc::clone(&f.service.backend.session),
-                _application_lock: File::open(f._temp.path().join("application.lock"))
-                    .unwrap()
-                    .into(),
-                workspace_root: f._temp.path().join("workspaces"),
+                _application_lock: f.service.backend._application_lock.try_clone().unwrap(),
+                workspace_root: f.service.backend.workspace_root.clone(),
                 blobs: Arc::clone(&f.service.backend.blobs),
             },
             Tools::discover(),
@@ -160,7 +158,7 @@ fn installed_helpers_integrate_reviewed_results_preserving_user_edits() {
         std::env::var("CODESWITCH_VERIFY_LIVE_CODEX").as_deref(),
         Ok("1")
     );
-    let mut f = Fixture::new("unused");
+    let mut f = Fixture::with_provider_current("unused");
     init_git(&f.root);
     fs::write(
         f.root.join("README.md"),
@@ -460,7 +458,7 @@ fn installed_paired_learning_has_actual_checks_reviewed_promotion_and_rollback()
         std::env::var("CODESWITCH_VERIFY_LIVE_CODEX").as_deref(),
         Ok("1")
     );
-    let mut f = Fixture::new("unused");
+    let mut f = Fixture::with_provider_current("unused");
     init_git(&f.root);
     Arc::get_mut(&mut f.service).unwrap().tools = Tools::discover();
     let native = &f.service.backend;
