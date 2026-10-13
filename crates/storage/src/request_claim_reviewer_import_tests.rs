@@ -344,6 +344,10 @@ fn new_format_two_job_and_global_leaf_commit_together_and_generic_bypass_refuses
         .commit_with_inventory(&name, 0, &job.to_string(), &body, &[], &[], &guards, &owner)
         .is_err());
     assert_eq!(f.counts(), before);
+    warm_native_current(
+        &f.store,
+        crate::NativeNamespaceSelection::LearningReviewSettings { project: f.project },
+    );
     let gate = f.store.dispatch_guard().unwrap();
     let first = f
         .store
@@ -958,6 +962,10 @@ fn reviewer_queue_native_commits_and_original_duplicates_preserve_completed_curr
             )
             .unwrap();
         warm_native_current(&f.store, selection.clone());
+        warm_native_current(
+            &f.store,
+            crate::NativeNamespaceSelection::LearningReviewSettings { project: f.project },
+        );
         let digest = "d".repeat(64);
         let job = queue_id(f.project, &digest);
         let name = format!("learning.review.job.v1.{job}");
@@ -1184,3 +1192,98 @@ fn protected_reviewer_attempt_cannot_be_reset_by_older_valid_public_job_or_sched
 
 #[path = "request_claim_reviewer_crash_tests.rs"]
 mod reservation_campaign;
+
+#[test]
+fn format_two_current_disable_refuses_new_job_but_preserves_exact_old_queue_ack() {
+    let f = Fixture::new(1);
+    let mut namespace = f.census();
+    assert!(f.finish(&mut namespace).namespace_ready);
+    let settings = format!("learning.review.settings.v1.{}", f.project);
+    let selection = crate::NativeNamespaceSelection::LearningReviewSettings { project: f.project };
+    warm_native_current(&f.store, selection.clone());
+    let digest = "e".repeat(64);
+    let job = queue_id(f.project, &digest);
+    let name = format!("learning.review.job.v1.{job}");
+    let body = value(f.project, job, &digest);
+    let guards = [
+        ProjectionGuard {
+            key: format!("project.lifecycle.v1.{}", f.project),
+            expected_revision: 0,
+        },
+        ProjectionGuard {
+            key: settings.clone(),
+            expected_revision: 1,
+        },
+    ];
+    let inventory = CommitInventory::project(&f.project.to_string(), 0);
+    let gate = f.store.dispatch_guard().unwrap();
+    let first = f
+        .store
+        .commit_reviewer_job_with_dispatch(
+            &gate,
+            f.project,
+            &name,
+            0,
+            job,
+            &body,
+            &[],
+            &guards,
+            &inventory,
+        )
+        .unwrap();
+    assert!(!first.duplicate);
+    drop(gate);
+    f.store
+        .commit_with_inventory(
+            &settings,
+            1,
+            &Uuid::new_v4().to_string(),
+            &json!({"format":1,"project":f.project,"revision":2,"enabled":false}),
+            &[],
+            &[],
+            &[],
+            &inventory,
+        )
+        .unwrap();
+    warm_native_current(&f.store, selection);
+    let other_digest = "f".repeat(64);
+    let other_job = queue_id(f.project, &other_digest);
+    let mut other = value(f.project, other_job, &other_digest);
+    other["settingsRevision"] = json!(2);
+    let mut current_guards = guards.clone();
+    current_guards[1].expected_revision = 2;
+    let before = f.counts();
+    let gate = f.store.dispatch_guard().unwrap();
+    assert!(f
+        .store
+        .commit_reviewer_job_with_dispatch(
+            &gate,
+            f.project,
+            &format!("learning.review.job.v1.{other_job}"),
+            0,
+            other_job,
+            &other,
+            &[],
+            &current_guards,
+            &inventory
+        )
+        .is_err());
+    assert_eq!(f.counts(), before);
+    let original = f
+        .store
+        .commit_reviewer_job_with_dispatch(
+            &gate,
+            f.project,
+            &name,
+            0,
+            job,
+            &body,
+            &[],
+            &guards,
+            &inventory,
+        )
+        .unwrap();
+    assert!(original.duplicate);
+    assert_eq!(original.revision, first.revision);
+    assert_eq!(f.counts(), before);
+}

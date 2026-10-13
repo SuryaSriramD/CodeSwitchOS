@@ -1,0 +1,939 @@
+{
+  "root": "659276952d596a5191c4f250e305ff7412a567ee",
+  "kind": "lexical direct call inventory, excluding named test files and inline test modules; not a compiler call graph",
+  "call_count": 133,
+  "file_count": 69,
+  "calls": [
+    {
+      "file": "crates/orchestrator/src/artifact_check_request_preparation.rs",
+      "line": 47,
+      "nearest_function": "prepare_user",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(store, project)?;",
+      "sha256": "4b5f6c9fd9c67bfec61352c61eb88546aee06cdf40163899a9a87c6f77f2c08f"
+    },
+    {
+      "file": "crates/orchestrator/src/artifact_check_request_preparation.rs",
+      "line": 125,
+      "nearest_function": "source_current",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(",
+      "sha256": "4b5f6c9fd9c67bfec61352c61eb88546aee06cdf40163899a9a87c6f77f2c08f"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_evaluation_preparation.rs",
+      "line": 60,
+      "nearest_function": "inspect_learning_evaluation_preparation_original",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, request.candidate.project_id)?;",
+      "sha256": "662a3abc4ed66a5e6473d3389221dfab9fe47fc845a9e8ef1ab400b112ee4375"
+    },
+    {
+      "file": "crates/orchestrator/src/ordinary_history_send_startup.rs",
+      "line": 258,
+      "nearest_function": "prepare_startup_recipe",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(",
+      "sha256": "64ce6dac1c9b0efc1e91822e3f7fdc802a7cb2ac5ddf510e5b8cf8f0c7d783f1"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_review_native.rs",
+      "line": 507,
+      "nearest_function": "verify",
+      "source": "crate::project_lifecycle::active_project_fence(&self.service.store, self.job.project)?;",
+      "sha256": "43729313a9886faef6b4ff8e6de45f2238b3da6c8c3a0a53ae97c42bb39f6831"
+    },
+    {
+      "file": "crates/orchestrator/src/external_connections_issue_task.rs",
+      "line": 170,
+      "nearest_function": "prepare",
+      "source": "let lifecycle = active_project_fence(&service.store, self.selection.project)?;",
+      "sha256": "a0939366265d3f18083c845e3a6bcd121dd81af83d7e0924718997b5335e1101"
+    },
+    {
+      "file": "crates/orchestrator/src/external_connections_issue_task.rs",
+      "line": 478,
+      "nearest_function": "require_current",
+      "source": "let lifecycle = active_project_fence(&service.store, record.view.project)?;",
+      "sha256": "a0939366265d3f18083c845e3a6bcd121dd81af83d7e0924718997b5335e1101"
+    },
+    {
+      "file": "crates/orchestrator/src/external_connections_issue_task.rs",
+      "line": 599,
+      "nearest_function": "publish_github_issue_task_record",
+      "source": "let lifecycle = active_project_fence(&self.store, project)?;",
+      "sha256": "a0939366265d3f18083c845e3a6bcd121dd81af83d7e0924718997b5335e1101"
+    },
+    {
+      "file": "crates/orchestrator/src/external_connections_issue_task.rs",
+      "line": 654,
+      "nearest_function": "read_page",
+      "source": "let lifecycle = active_project_fence(&service.store, project)?;",
+      "sha256": "a0939366265d3f18083c845e3a6bcd121dd81af83d7e0924718997b5335e1101"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_context_current.rs",
+      "line": 38,
+      "nearest_function": "prepare_learning_context_inspection",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;",
+      "sha256": "ec248d53a29b44b6f35801a8b34d5c7b23dbc098573add32da6add7fd0f2da63"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_context_current.rs",
+      "line": 87,
+      "nearest_function": "advance_learning_context_inspection",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, owner.project)?;",
+      "sha256": "ec248d53a29b44b6f35801a8b34d5c7b23dbc098573add32da6add7fd0f2da63"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_memory.rs",
+      "line": 121,
+      "nearest_function": "exact_scope",
+      "source": "crate::project_lifecycle::active_project_fence(&service.store, scope.expected_project_id)?;",
+      "sha256": "af168325b9df1e3b8f6a74316e75a97ead88b5d4d8255892a125a3e07bfe7c66"
+    },
+    {
+      "file": "crates/orchestrator/src/external_connections_publication_workflow.rs",
+      "line": 1003,
+      "nearest_function": "publish_github_publication_record",
+      "source": "let lifecycle = active_project_fence(&self.store, project)?;",
+      "sha256": "b02a05f13f28579e3764fdb8fdfa15a646f042990fcee34de66612152854384f"
+    },
+    {
+      "file": "crates/orchestrator/src/ordinary_history_send_origin.rs",
+      "line": 330,
+      "nearest_function": "validate_send_owner",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(",
+      "sha256": "8755f4caa1502c7eb91054c3ab99ac0f8afdee59ea3e630293e1dfc0479331e4"
+    },
+    {
+      "file": "crates/orchestrator/src/ordinary_history_send_origin.rs",
+      "line": 478,
+      "nearest_function": "retain_send_stage_with_dispatch",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;",
+      "sha256": "8755f4caa1502c7eb91054c3ab99ac0f8afdee59ea3e630293e1dfc0479331e4"
+    },
+    {
+      "file": "crates/orchestrator/src/external_connections_publication_checks.rs",
+      "line": 78,
+      "nearest_function": "source_guards",
+      "source": "let lifecycle = active_project_fence(&service.store, project)?;",
+      "sha256": "6ec29a63d22721dcb8637b2aec4e2d8044b7435aae0a208642c9d58eccdc8477"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_native_checkpoint.rs",
+      "line": 118,
+      "nearest_function": "resolve",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;",
+      "sha256": "f795752afd9b6f291550b6f94c2fad1d194d4c378929d3e45aa93859f232d8d6"
+    },
+    {
+      "file": "crates/orchestrator/src/external_connections_publication_grant.rs",
+      "line": 443,
+      "nearest_function": "capture",
+      "source": "let lifecycle = active_project_fence(&service.store, request.project)?;",
+      "sha256": "a333d9d008a3f5486e9b3840abe0b9e65f03d9b7594896f44a8b22b07691bb12"
+    },
+    {
+      "file": "crates/orchestrator/src/external_connections_publication_grant.rs",
+      "line": 714,
+      "nearest_function": "prepare_revocation",
+      "source": "let lifecycle = active_project_fence(&self.source.service.store, self.record.project)?;",
+      "sha256": "a333d9d008a3f5486e9b3840abe0b9e65f03d9b7594896f44a8b22b07691bb12"
+    },
+    {
+      "file": "crates/orchestrator/src/external_connections_publication_grant.rs",
+      "line": 936,
+      "nearest_function": "negative_guards",
+      "source": "let lifecycle = active_project_fence(&self.service.store, self.record.project)?;",
+      "sha256": "a333d9d008a3f5486e9b3840abe0b9e65f03d9b7594896f44a8b22b07691bb12"
+    },
+    {
+      "file": "crates/orchestrator/src/external_connections_publication.rs",
+      "line": 156,
+      "nearest_function": "prepare",
+      "source": "let lifecycle = active_project_fence(&service.store, request.project)?;",
+      "sha256": "2aa22a90bf28dd3086376e971663adc22301c54b9a596f7ed7e184b1b684d2f7"
+    },
+    {
+      "file": "crates/orchestrator/src/external_connections_publication.rs",
+      "line": 287,
+      "nearest_function": "commit",
+      "source": "let lifecycle = active_project_fence(&self.service.store, self.record.preview.project)?;",
+      "sha256": "2aa22a90bf28dd3086376e971663adc22301c54b9a596f7ed7e184b1b684d2f7"
+    },
+    {
+      "file": "crates/orchestrator/src/external_connections_history.rs",
+      "line": 261,
+      "nearest_function": "publish_external_history",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, project)?;",
+      "sha256": "a930939e414ac37a43b222349f63c493e4f901fa3ac8b2ea943b112b4613a0dd"
+    },
+    {
+      "file": "crates/orchestrator/src/reviewer_admission.rs",
+      "line": 238,
+      "nearest_function": "reserve_learning_review_attempt_with_dispatch",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, subject.project_id)?;",
+      "sha256": "64056f6caed0da1ceea4ef3c46ba126e135f14fcc1882e2b9e7072d1fe614d4c"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_review.rs",
+      "line": 305,
+      "nearest_function": "registered",
+      "source": "crate::project_lifecycle::active_project_fence(&service.store, project)?.projection_guard,",
+      "sha256": "b1ed11890a633dc6a0f12eb9c52db061155355b41641765640b45e7a1c236e55"
+    },
+    {
+      "file": "crates/orchestrator/src/external_connections_broker.rs",
+      "line": 778,
+      "nearest_function": "external_action_history",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, project)?;",
+      "sha256": "ec2f17b148f470d52451ed466a4fb3b8825ea93fe015599ea5b4b12760e1bc18"
+    },
+    {
+      "file": "crates/orchestrator/src/external_connections_broker.rs",
+      "line": 816,
+      "nearest_function": "inspect_external_action",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, project)?;",
+      "sha256": "ec2f17b148f470d52451ed466a4fb3b8825ea93fe015599ea5b4b12760e1bc18"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_evaluation_context.rs",
+      "line": 216,
+      "nearest_function": "snapshot_in_budget",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;",
+      "sha256": "9c18e07f8bfc4d6e61ce11eaa550409f5d70b5f6d6af47a61c6a4a4ed563c0c4"
+    },
+    {
+      "file": "crates/orchestrator/src/external_connections_grant.rs",
+      "line": 437,
+      "nearest_function": "capture",
+      "source": "let lifecycle = active_project_fence(&service.store, request.project)?;",
+      "sha256": "957faf7431c62f9238989d65b7c1a2944aa5a9401fb9567bef114d905afe0a86"
+    },
+    {
+      "file": "crates/orchestrator/src/external_connections_grant.rs",
+      "line": 656,
+      "nearest_function": "negative_receipt_guards",
+      "source": "let lifecycle = active_project_fence(&self.service.store, self.record.project)?;",
+      "sha256": "957faf7431c62f9238989d65b7c1a2944aa5a9401fb9567bef114d905afe0a86"
+    },
+    {
+      "file": "crates/orchestrator/src/ordinary_history_evaluation_read.rs",
+      "line": 33,
+      "nearest_function": "scope",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;",
+      "sha256": "1119537be6102d22676ec50a7217ca4b7ea9a23765f08c79f6d559617094ae29"
+    },
+    {
+      "file": "crates/orchestrator/src/integration_application_review_access.rs",
+      "line": 28,
+      "nearest_function": "publish_application_review_content",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(store, request.project_id)?;",
+      "sha256": "63ab264df87469c980fb30abaf6fd078c21e0289b98335f2c42f8d25416b7845"
+    },
+    {
+      "file": "crates/orchestrator/src/integration_application_review_access.rs",
+      "line": 36,
+      "nearest_function": "publish_application_review_content",
+      "source": "let after = crate::project_lifecycle::active_project_fence(store, request.project_id)?;",
+      "sha256": "63ab264df87469c980fb30abaf6fd078c21e0289b98335f2c42f8d25416b7845"
+    },
+    {
+      "file": "crates/orchestrator/src/ordinary_history_auxiliary_read.rs",
+      "line": 23,
+      "nearest_function": "scope",
+      "source": "let lifecycle = active_project_fence(&service.store, project)?;",
+      "sha256": "d23797a80aac5c36b0e765099e5404db7af63e56533204af36585a4f4e9b1f5b"
+    },
+    {
+      "file": "crates/orchestrator/src/direct_chat_ide_input.rs",
+      "line": 168,
+      "nearest_function": "prepare_ide_service_input",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, binding.project_id)?;",
+      "sha256": "c0bf3a8e7252ea64b26ed49964905e6ab2729969057846a026551408844cae33"
+    },
+    {
+      "file": "crates/orchestrator/src/direct_chat_ide_input.rs",
+      "line": 194,
+      "nearest_function": "validate",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(",
+      "sha256": "c0bf3a8e7252ea64b26ed49964905e6ab2729969057846a026551408844cae33"
+    },
+    {
+      "file": "crates/orchestrator/src/skills_export_history.rs",
+      "line": 63,
+      "nearest_function": "scope",
+      "source": "let lifecycle = project_lifecycle_snapshot(&service.store, project)?;",
+      "sha256": "893c20e389a5cbe75060da41680f121259ab8e6b185bd1a9ff40622dcdd712d3"
+    },
+    {
+      "file": "crates/orchestrator/src/native_process_evidence_access.rs",
+      "line": 38,
+      "nearest_function": "read",
+      "source": "lifecycle: active_project_fence(&service.store, project)?,",
+      "sha256": "85860f48628afb62cb7c4085a7792da0b2cf55dfb9d6e1092ac6f2ab2e1cecc3"
+    },
+    {
+      "file": "crates/orchestrator/src/ordinary_history_checkpoint_search.rs",
+      "line": 91,
+      "nearest_function": "search_ordinary_history_checkpoints",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, project_id)?;",
+      "sha256": "5c860ff09ad23679d0dc42e4a24bcf434839f732a6d7ec12632e48822be2ba3f"
+    },
+    {
+      "file": "crates/orchestrator/src/ordinary_history_checkpoint_search.rs",
+      "line": 213,
+      "nearest_function": "search_ordinary_history_checkpoints",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, project_id)?;",
+      "sha256": "5c860ff09ad23679d0dc42e4a24bcf434839f732a6d7ec12632e48822be2ba3f"
+    },
+    {
+      "file": "crates/orchestrator/src/workspace_jobs_creation.rs",
+      "line": 91,
+      "nearest_function": "create_original_workspace_in",
+      "source": "let lifecycle = active_project_fence(&self.store, request.selection.expected_project_id)?;",
+      "sha256": "675bf1d16c02e296ee8ba912f0558eaa4d38091c5585656258ccd3118ab5024e"
+    },
+    {
+      "file": "crates/orchestrator/src/workspace_jobs_creation.rs",
+      "line": 142,
+      "nearest_function": "consume_for_launch",
+      "source": "let lifecycle = active_project_fence(&service.store, self.original.view.project_id)?;",
+      "sha256": "675bf1d16c02e296ee8ba912f0558eaa4d38091c5585656258ccd3118ab5024e"
+    },
+    {
+      "file": "crates/orchestrator/src/project_lifecycle_materialization.rs",
+      "line": 23,
+      "nearest_function": "capture",
+      "source": "let original = active_project_fence(&coordinator.store, project)?;",
+      "sha256": "1a48df99a4f2630789effc6a688b5edc39964e77a5e8cf87e605b5b540224a21"
+    },
+    {
+      "file": "crates/orchestrator/src/project_lifecycle_materialization.rs",
+      "line": 56,
+      "nearest_function": "enter_dispatch",
+      "source": "let now = active_project_fence(&self.coordinator.store, self.project)?;",
+      "sha256": "1a48df99a4f2630789effc6a688b5edc39964e77a5e8cf87e605b5b540224a21"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_native_evidence.rs",
+      "line": 171,
+      "nearest_function": "resolve",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;",
+      "sha256": "8604d83d5675e4d312a48b41fb55e7262334150a42bf605d310a8124783a96fa"
+    },
+    {
+      "file": "crates/orchestrator/src/conversation_runtime_profile.rs",
+      "line": 104,
+      "nearest_function": "validate_retained_conversation_identity",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;",
+      "sha256": "b92246fc839621a6e44dad60f3a9573d39585ff78f996b4c5db8e6c4e82a8411"
+    },
+    {
+      "file": "crates/orchestrator/src/ordinary_history_send_observation.rs",
+      "line": 221,
+      "nearest_function": "publish_ordinary_history_send_observation",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(",
+      "sha256": "a79aa475845b772547be901a412876487f176c50bdecb1711297ca43bb952ae0"
+    },
+    {
+      "file": "crates/orchestrator/src/integration_check_evidence.rs",
+      "line": 215,
+      "nearest_function": "scope",
+      "source": "Ok(active_project_fence(&service.store, project)?.generation)",
+      "sha256": "cd600764f45e9f191a8d0582635914a0d42fc092c7f18bed271547b7b278b3dd"
+    },
+    {
+      "file": "crates/orchestrator/src/capture_archive/lifecycle.rs",
+      "line": 22,
+      "nearest_function": "capture",
+      "source": "let fence = active_project_fence(service.store, project)?;",
+      "sha256": "aff9bc458718c0455f68d84d014aaaf311470dd918f98c41d295c2990a37218d"
+    },
+    {
+      "file": "crates/orchestrator/src/capture_archive/lifecycle.rs",
+      "line": 40,
+      "nearest_function": "check",
+      "source": "let current = active_project_fence(service.store, project)?;",
+      "sha256": "aff9bc458718c0455f68d84d014aaaf311470dd918f98c41d295c2990a37218d"
+    },
+    {
+      "file": "crates/orchestrator/src/capture_archive/journal.rs",
+      "line": 403,
+      "nearest_function": "interrupt_journal",
+      "source": "let lifecycle = crate::project_lifecycle::project_lifecycle_snapshot(",
+      "sha256": "6937a537ef1f10c94df44d9eaa5cc2f63bfd6b51b5d7b97572c85e6dfa27586c"
+    },
+    {
+      "file": "crates/orchestrator/src/service.rs",
+      "line": 287,
+      "nearest_function": "execute_with_dispatch",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, id)?;",
+      "sha256": "ee9f8a59625b36868aa4f69bf2e044190b1c93a0eff72ce3ca583bcb933b4c25"
+    },
+    {
+      "file": "crates/orchestrator/src/artifact_check_requests.rs",
+      "line": 268,
+      "nearest_function": "request_user_in",
+      "source": ".push(crate::project_lifecycle::active_project_fence(store, project)?.projection_guard);",
+      "sha256": "4b7da81f60340c5d43aa24c30b8873e54c4d517fdd5d37724b3350caf8914aa8"
+    },
+    {
+      "file": "crates/orchestrator/src/validation_workspace.rs",
+      "line": 396,
+      "nearest_function": "reserve",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(",
+      "sha256": "0818b2a13190dc6572ddc2cd52eebe0fd95389c2ba149e59166a36d2257fa813"
+    },
+    {
+      "file": "crates/orchestrator/src/validation_workspace.rs",
+      "line": 638,
+      "nearest_function": "current_binding",
+      "source": "let current = crate::project_lifecycle::active_project_fence(",
+      "sha256": "0818b2a13190dc6572ddc2cd52eebe0fd95389c2ba149e59166a36d2257fa813"
+    },
+    {
+      "file": "crates/orchestrator/src/learning.rs",
+      "line": 82,
+      "nearest_function": "prepare_user",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(",
+      "sha256": "d72fafafe1628e15a403d150864e68d38621520ae8560987f7e55fdd6f3bd755"
+    },
+    {
+      "file": "crates/orchestrator/src/learning.rs",
+      "line": 659,
+      "nearest_function": "selected",
+      "source": "crate::project_lifecycle::active_project_fence(&service.store, scope.expected_project_id)?",
+      "sha256": "d72fafafe1628e15a403d150864e68d38621520ae8560987f7e55fdd6f3bd755"
+    },
+    {
+      "file": "crates/orchestrator/src/learning.rs",
+      "line": 665,
+      "nearest_function": "recheck_lifecycle",
+      "source": "let current = crate::project_lifecycle::active_project_fence(",
+      "sha256": "d72fafafe1628e15a403d150864e68d38621520ae8560987f7e55fdd6f3bd755"
+    },
+    {
+      "file": "crates/orchestrator/src/project_history.rs",
+      "line": 231,
+      "nearest_function": "import_project_history",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, head.project_id)?;",
+      "sha256": "30ef3e5ae324641a0ff32ba63d7628042ba63c4a63dc884741955e246683bc7a"
+    },
+    {
+      "file": "crates/orchestrator/src/project_history.rs",
+      "line": 303,
+      "nearest_function": "select_project_history_context",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(",
+      "sha256": "30ef3e5ae324641a0ff32ba63d7628042ba63c4a63dc884741955e246683bc7a"
+    },
+    {
+      "file": "crates/orchestrator/src/project_history.rs",
+      "line": 758,
+      "nearest_function": "active_selected",
+      "source": "crate::project_lifecycle::active_project_fence(&service.store, project)?.projection_guard,",
+      "sha256": "30ef3e5ae324641a0ff32ba63d7628042ba63c4a63dc884741955e246683bc7a"
+    },
+    {
+      "file": "crates/orchestrator/src/skills.rs",
+      "line": 184,
+      "nearest_function": "commit_import",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(",
+      "sha256": "7fc268a78ea91e8b174b6bae4abd3421f0780a66678ecd645184cd1766984e71"
+    },
+    {
+      "file": "crates/orchestrator/src/skills.rs",
+      "line": 257,
+      "nearest_function": "commit_import",
+      "source": "let current_lifecycle = crate::project_lifecycle::active_project_fence(",
+      "sha256": "7fc268a78ea91e8b174b6bae4abd3421f0780a66678ecd645184cd1766984e71"
+    },
+    {
+      "file": "crates/orchestrator/src/skills.rs",
+      "line": 308,
+      "nearest_function": "change_scope",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(",
+      "sha256": "7fc268a78ea91e8b174b6bae4abd3421f0780a66678ecd645184cd1766984e71"
+    },
+    {
+      "file": "crates/orchestrator/src/skills.rs",
+      "line": 567,
+      "nearest_function": "active_selected",
+      "source": "crate::project_lifecycle::active_project_fence(&service.store, scope.expected_project_id)?;",
+      "sha256": "7fc268a78ea91e8b174b6bae4abd3421f0780a66678ecd645184cd1766984e71"
+    },
+    {
+      "file": "crates/orchestrator/src/native_process_evidence.rs",
+      "line": 191,
+      "nearest_function": "prepare_native_process",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, request.project_id)?;",
+      "sha256": "765d7a12aa3f6d9c9a324e432d132f335d2a147a83329c49826261b43dc45971"
+    },
+    {
+      "file": "crates/orchestrator/src/native_process_evidence.rs",
+      "line": 324,
+      "nearest_function": "append_native_process_observation",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, request.project_id)?;",
+      "sha256": "765d7a12aa3f6d9c9a324e432d132f335d2a147a83329c49826261b43dc45971"
+    },
+    {
+      "file": "crates/orchestrator/src/conversation_enrollment.rs",
+      "line": 242,
+      "nearest_function": "enroll_conversation_policy",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;",
+      "sha256": "55e31ff8805e45a79271fb3b43d79a5e1893df9d92ccd143c6051d97ff53ea44"
+    },
+    {
+      "file": "crates/orchestrator/src/conversation_admission.rs",
+      "line": 337,
+      "nearest_function": "conversation_owner",
+      "source": "let fence = crate::project_lifecycle::active_project_fence(&self.store, project)?;",
+      "sha256": "b328374b06fcdb249323342eb5b7c65702e6c2b1b1cecb550ea431b1800d20a3"
+    },
+    {
+      "file": "crates/orchestrator/src/conversation_admission.rs",
+      "line": 439,
+      "nearest_function": "admit_conversation",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;",
+      "sha256": "b328374b06fcdb249323342eb5b7c65702e6c2b1b1cecb550ea431b1800d20a3"
+    },
+    {
+      "file": "crates/orchestrator/src/conversation_admission.rs",
+      "line": 694,
+      "nearest_function": "with_conversation_dispatch",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;",
+      "sha256": "b328374b06fcdb249323342eb5b7c65702e6c2b1b1cecb550ea431b1800d20a3"
+    },
+    {
+      "file": "crates/orchestrator/src/conversation_admission.rs",
+      "line": 907,
+      "nearest_function": "conversation_project_generation",
+      "source": "Ok(crate::project_lifecycle::active_project_fence(&self.store, project)?.generation)",
+      "sha256": "b328374b06fcdb249323342eb5b7c65702e6c2b1b1cecb550ea431b1800d20a3"
+    },
+    {
+      "file": "crates/orchestrator/src/file_operation_evidence.rs",
+      "line": 107,
+      "nearest_function": "scope",
+      "source": "Ok(crate::project_lifecycle::active_project_fence(&service.store, project)?.generation)",
+      "sha256": "e5dcf035a7f49e35376d54fbafff20885fc1086115e9b79d91bbabff94b4995c"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_evaluation_publication.rs",
+      "line": 163,
+      "nearest_function": "registered",
+      "source": "let lifecycle = active_project_fence(&service.store, project)?;",
+      "sha256": "f7947a17c6fb4e1a7f4fcd3c2399b5ea5a71447a299164b3bab55c94abf52384"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_evaluation_publication.rs",
+      "line": 492,
+      "nearest_function": "publish",
+      "source": "lifecycle_generation: active_project_fence(&service.store, grant.project_id)?",
+      "sha256": "f7947a17c6fb4e1a7f4fcd3c2399b5ea5a71447a299164b3bab55c94abf52384"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_evaluation_publication.rs",
+      "line": 528,
+      "nearest_function": "publish",
+      "source": "if active_project_fence(&service.store, grant.project_id)?.generation",
+      "sha256": "f7947a17c6fb4e1a7f4fcd3c2399b5ea5a71447a299164b3bab55c94abf52384"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_evaluation_publication.rs",
+      "line": 609,
+      "nearest_function": "inspect_learning_output_publication",
+      "source": "if active_project_fence(&self.store, project)?.generation != e.lifecycle_generation {",
+      "sha256": "f7947a17c6fb4e1a7f4fcd3c2399b5ea5a71447a299164b3bab55c94abf52384"
+    },
+    {
+      "file": "crates/orchestrator/src/provider_submission.rs",
+      "line": 147,
+      "nearest_function": "prepare_provider_submission",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;",
+      "sha256": "2d27801fa29dc94f682fa13d41a4416ad8923ab8925d391080a1c1dcc79c11f4"
+    },
+    {
+      "file": "crates/orchestrator/src/provider_submission.rs",
+      "line": 365,
+      "nearest_function": "with_provider_submission_context",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, binding.provenance.project)?;",
+      "sha256": "2d27801fa29dc94f682fa13d41a4416ad8923ab8925d391080a1c1dcc79c11f4"
+    },
+    {
+      "file": "crates/orchestrator/src/conversation_spending.rs",
+      "line": 147,
+      "nearest_function": "approve_conversation_usage",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;",
+      "sha256": "91f20b721e76410bb84b54a625208c3d946d9e75fca1f319f689697ead034ee8"
+    },
+    {
+      "file": "crates/orchestrator/src/conversation_profile_authorization.rs",
+      "line": 278,
+      "nearest_function": "authorize_conversation_profile_with_dispatch",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;",
+      "sha256": "4526f55af9f8d0ac8248ef1467e101f097ae8adea7e952aa6265004e366910db"
+    },
+    {
+      "file": "crates/orchestrator/src/conversation_profile_authorization.rs",
+      "line": 363,
+      "nearest_function": "conversation_consent_owner",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, project)?;",
+      "sha256": "4526f55af9f8d0ac8248ef1467e101f097ae8adea7e952aa6265004e366910db"
+    },
+    {
+      "file": "crates/orchestrator/src/file_operations.rs",
+      "line": 159,
+      "nearest_function": "perform_file_entry_reply",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, request.project_id)?;",
+      "sha256": "f4a8f60b8fc561c902545ec9d45a8e6a9e5d2881ff080cac084d37c02a4fba00"
+    },
+    {
+      "file": "crates/orchestrator/src/file_operations.rs",
+      "line": 170,
+      "nearest_function": "perform_file_entry_reply",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, request.project_id)?;",
+      "sha256": "f4a8f60b8fc561c902545ec9d45a8e6a9e5d2881ff080cac084d37c02a4fba00"
+    },
+    {
+      "file": "crates/orchestrator/src/file_operations.rs",
+      "line": 273,
+      "nearest_function": "perform_file_entry_reply",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, request.project_id)?;",
+      "sha256": "f4a8f60b8fc561c902545ec9d45a8e6a9e5d2881ff080cac084d37c02a4fba00"
+    },
+    {
+      "file": "crates/orchestrator/src/file_operations.rs",
+      "line": 349,
+      "nearest_function": "inspect_file_entry",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, project)?;",
+      "sha256": "f4a8f60b8fc561c902545ec9d45a8e6a9e5d2881ff080cac084d37c02a4fba00"
+    },
+    {
+      "file": "crates/orchestrator/src/file_operations.rs",
+      "line": 361,
+      "nearest_function": "latest_file_entry",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, binding.project_id)?;",
+      "sha256": "f4a8f60b8fc561c902545ec9d45a8e6a9e5d2881ff080cac084d37c02a4fba00"
+    },
+    {
+      "file": "crates/orchestrator/src/file_operations.rs",
+      "line": 590,
+      "nearest_function": "commit",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;",
+      "sha256": "f4a8f60b8fc561c902545ec9d45a8e6a9e5d2881ff080cac084d37c02a4fba00"
+    },
+    {
+      "file": "crates/orchestrator/src/ordinary_history.rs",
+      "line": 138,
+      "nearest_function": "ordinary_history_scope",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, *project)?;",
+      "sha256": "bfca3b11622f381226ca98bb972842bf90c46c60f020e805a5388a1baa9136d4"
+    },
+    {
+      "file": "crates/orchestrator/src/project_activity.rs",
+      "line": 272,
+      "nearest_function": "register_project_run",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, project_id)?;",
+      "sha256": "765c3ba1f83ccc14793e13a3c5c2c4f93814bb1fd4fd4f27dc6bd352faf7f11f"
+    },
+    {
+      "file": "crates/orchestrator/src/project_activity.rs",
+      "line": 374,
+      "nearest_function": "try_start_project_run",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, handle.project_id)?;",
+      "sha256": "765c3ba1f83ccc14793e13a3c5c2c4f93814bb1fd4fd4f27dc6bd352faf7f11f"
+    },
+    {
+      "file": "crates/orchestrator/src/project_activity.rs",
+      "line": 872,
+      "nearest_function": "mutate_project",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;",
+      "sha256": "765c3ba1f83ccc14793e13a3c5c2c4f93814bb1fd4fd4f27dc6bd352faf7f11f"
+    },
+    {
+      "file": "crates/orchestrator/src/project_activity.rs",
+      "line": 940,
+      "nearest_function": "mutate_with_dispatch",
+      "source": "let guard = crate::project_lifecycle::active_project_fence(&service.store, project)?",
+      "sha256": "765c3ba1f83ccc14793e13a3c5c2c4f93814bb1fd4fd4f27dc6bd352faf7f11f"
+    },
+    {
+      "file": "crates/orchestrator/src/working_copy.rs",
+      "line": 352,
+      "nearest_function": "materialize_project_agent_copies",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, original.project_id)?;",
+      "sha256": "d8a36024d71324f0d81a2500321701f4e3665c3821cbe0975e7258ea4807adab"
+    },
+    {
+      "file": "crates/orchestrator/src/working_copy.rs",
+      "line": 576,
+      "nearest_function": "store_baseline_with_original_lifecycle",
+      "source": "None => crate::project_lifecycle::active_project_fence(&service.store, project_id)?,",
+      "sha256": "d8a36024d71324f0d81a2500321701f4e3665c3821cbe0975e7258ea4807adab"
+    },
+    {
+      "file": "crates/orchestrator/src/working_copy.rs",
+      "line": 650,
+      "nearest_function": "require_baseline_lifecycle",
+      "source": "let current = crate::project_lifecycle::active_project_fence(&service.store, project_id)?;",
+      "sha256": "d8a36024d71324f0d81a2500321701f4e3665c3821cbe0975e7258ea4807adab"
+    },
+    {
+      "file": "crates/orchestrator/src/working_copy.rs",
+      "line": 751,
+      "nearest_function": "update_copies_with_dispatch",
+      "source": "crate::project_lifecycle::active_project_fence(&service.store, project)?",
+      "sha256": "d8a36024d71324f0d81a2500321701f4e3665c3821cbe0975e7258ea4807adab"
+    },
+    {
+      "file": "crates/orchestrator/src/direct_chat.rs",
+      "line": 157,
+      "nearest_function": "with_bound_file_write",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, binding.project_id)?;",
+      "sha256": "3ff46cfe9c46fbcac0dc30c8cd749dc91d7e150d870b564130b25dbb0c76f42f"
+    },
+    {
+      "file": "crates/orchestrator/src/direct_chat.rs",
+      "line": 344,
+      "nearest_function": "reserve_workspace_writer",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, project_id)?;",
+      "sha256": "3ff46cfe9c46fbcac0dc30c8cd749dc91d7e150d870b564130b25dbb0c76f42f"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_evidence.rs",
+      "line": 285,
+      "nearest_function": "append_chat_evidence_with_dispatch",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(",
+      "sha256": "9fb5b6fc7c3126a41c40478d3beb28705a9027a4db980af9c6eae934efa7f164"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_evidence.rs",
+      "line": 479,
+      "nearest_function": "chat_evidence_receipt",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, project_id)?;",
+      "sha256": "9fb5b6fc7c3126a41c40478d3beb28705a9027a4db980af9c6eae934efa7f164"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_evidence.rs",
+      "line": 498,
+      "nearest_function": "chat_evidence_revision",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, project_id)?;",
+      "sha256": "9fb5b6fc7c3126a41c40478d3beb28705a9027a4db980af9c6eae934efa7f164"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_evidence.rs",
+      "line": 529,
+      "nearest_function": "read_chat_raw_evidence",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, project_id)?;",
+      "sha256": "9fb5b6fc7c3126a41c40478d3beb28705a9027a4db980af9c6eae934efa7f164"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_evidence.rs",
+      "line": 570,
+      "nearest_function": "read_chat_evidence",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, project_id)?;",
+      "sha256": "9fb5b6fc7c3126a41c40478d3beb28705a9027a4db980af9c6eae934efa7f164"
+    },
+    {
+      "file": "crates/orchestrator/src/project_lifecycle.rs",
+      "line": 49,
+      "nearest_function": "active_project_fence",
+      "source": "let snapshot = project_lifecycle_snapshot(store, project_id)?;",
+      "sha256": "0e1571a5016fc9b96d3aea4113b42576c474da27b811bb9bcbdd5c0fa8a15f81"
+    },
+    {
+      "file": "crates/orchestrator/src/recall.rs",
+      "line": 253,
+      "nearest_function": "snapshot",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;",
+      "sha256": "78649426b0c7fcffead7aa0d80f27dcea2dcf5d82defb8496657125d904e3e15"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_evaluation_checks.rs",
+      "line": 15,
+      "nearest_function": "begin_learning_evaluation_checks",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, project)?",
+      "sha256": "a8ba11f385336cecad4b9a996e993c4cc46f2287b675a115fad93b2ed6148206"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_evaluation.rs",
+      "line": 290,
+      "nearest_function": "save_with_prepared_context",
+      "source": "let lifecycle = crate::project_lifecycle::active_project_fence(&service.store, project)?;",
+      "sha256": "63d0058d7bcf4c78e0f0ffd4bdaaba5cd639fd90cedbffeee482134b70f3c89b"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_evaluation.rs",
+      "line": 388,
+      "nearest_function": "with_active_context",
+      "source": "crate::project_lifecycle::active_project_fence(&service.store, project)?",
+      "sha256": "63d0058d7bcf4c78e0f0ffd4bdaaba5cd639fd90cedbffeee482134b70f3c89b"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_evaluation.rs",
+      "line": 393,
+      "nearest_function": "with_active_context",
+      "source": "let current = crate::project_lifecycle::active_project_fence(&service.store, project)?;",
+      "sha256": "63d0058d7bcf4c78e0f0ffd4bdaaba5cd639fd90cedbffeee482134b70f3c89b"
+    },
+    {
+      "file": "crates/orchestrator/src/learning_evaluation.rs",
+      "line": 490,
+      "nearest_function": "candidate_context",
+      "source": "crate::project_lifecycle::active_project_fence(&service.store, reference.project_id)?;",
+      "sha256": "63d0058d7bcf4c78e0f0ffd4bdaaba5cd639fd90cedbffeee482134b70f3c89b"
+    },
+    {
+      "file": "crates/orchestrator/src/skills_conversation.rs",
+      "line": 37,
+      "nearest_function": "prepare_conversation_skill",
+      "source": "crate::project_lifecycle::active_project_fence(store, project)?;",
+      "sha256": "7b907c2879d9f0d3c967192de72d7c343ef14b42b84075a2f12781a2c9dd14ab"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_evidence_outbox.rs",
+      "line": 122,
+      "nearest_function": "authenticate_chat_evidence_delivery_with_dispatch",
+      "source": "require_active(&project_lifecycle_snapshot(",
+      "sha256": "f54cf5da84b9b8097458c38646bf9c51cf20bd7e364c378328b015e4e5bf2160"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_evidence_outbox.rs",
+      "line": 166,
+      "nearest_function": "read_ordered_chat_observations",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, first.project_id)?;",
+      "sha256": "f54cf5da84b9b8097458c38646bf9c51cf20bd7e364c378328b015e4e5bf2160"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_evidence_outbox.rs",
+      "line": 243,
+      "nearest_function": "stage_chat_evidence",
+      "source": "let lifecycle = project_lifecycle_snapshot(&self.store, stage.identity.project_id)?;",
+      "sha256": "f54cf5da84b9b8097458c38646bf9c51cf20bd7e364c378328b015e4e5bf2160"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_evidence_outbox.rs",
+      "line": 351,
+      "nearest_function": "chat_evidence_delivery",
+      "source": "require_active(&project_lifecycle_snapshot(",
+      "sha256": "f54cf5da84b9b8097458c38646bf9c51cf20bd7e364c378328b015e4e5bf2160"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_evidence_outbox.rs",
+      "line": 551,
+      "nearest_function": "prepare",
+      "source": "let lifecycle = project_lifecycle_snapshot(&service.store, stage.identity.project_id)?;",
+      "sha256": "f54cf5da84b9b8097458c38646bf9c51cf20bd7e364c378328b015e4e5bf2160"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_evidence_backfill.rs",
+      "line": 193,
+      "nearest_function": "backfill_chat_evidence_step",
+      "source": "crate::project_lifecycle::project_lifecycle_snapshot(&self.store, project)?;",
+      "sha256": "363eee04d9220e6c571741dc8746d457472ad9281fc87e2c7c49506da1273808"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_evidence_query.rs",
+      "line": 250,
+      "nearest_function": "read_scope",
+      "source": "lifecycle: active_project_fence(&service.store, project)?,",
+      "sha256": "68187716ba6e56f353016e845cc3b17b12ecf65b3b217ca295323967d7618779"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_export/memory.rs",
+      "line": 329,
+      "nearest_function": "prepare_memory_export_preview",
+      "source": "let lifecycle = active_project_fence(&self.store, request.project_id)?;",
+      "sha256": "2e4db7fda28dcf3f1e07ddca027aa46a1b756db59319dcd1b6d52c815b19fbfd"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_export/memory.rs",
+      "line": 559,
+      "nearest_function": "recheck",
+      "source": "let lifecycle = active_project_fence(&service.store, record.project_id)?;",
+      "sha256": "2e4db7fda28dcf3f1e07ddca027aa46a1b756db59319dcd1b6d52c815b19fbfd"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_export/memory.rs",
+      "line": 713,
+      "nearest_function": "advance_memory_export_inspection",
+      "source": "active_project_fence(&self.store, owner.project)?;",
+      "sha256": "2e4db7fda28dcf3f1e07ddca027aa46a1b756db59319dcd1b6d52c815b19fbfd"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_export/checkpoints.rs",
+      "line": 338,
+      "nearest_function": "prepare_checkpoint_export_preview",
+      "source": "let lifecycle = active_project_fence(&self.store, request.project_id)?;",
+      "sha256": "672494e4136e9b7232feba5267c529fb2ed6e3fc8a16e0c1a4ca4a809bab027c"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_export/state.rs",
+      "line": 115,
+      "nearest_function": "chat_export_context",
+      "source": "let lifecycle = project_lifecycle_snapshot(&self.store, request.project_id)?;",
+      "sha256": "d9ff5f1e532a19ce2e984b9ab09df678c34066d33a897f99f3714e5f8b831eff"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_export/state.rs",
+      "line": 145,
+      "nearest_function": "list_chat_exports",
+      "source": "let lifecycle = project_lifecycle_snapshot(&self.store, request.project_id)?;",
+      "sha256": "d9ff5f1e532a19ce2e984b9ab09df678c34066d33a897f99f3714e5f8b831eff"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_export/state.rs",
+      "line": 228,
+      "nearest_function": "prepare_chat_export_preview",
+      "source": "let lifecycle = active_project_fence(&self.store, request.project_id)?;",
+      "sha256": "d9ff5f1e532a19ce2e984b9ab09df678c34066d33a897f99f3714e5f8b831eff"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_export/state.rs",
+      "line": 308,
+      "nearest_function": "prepare_chat_export_save_inner",
+      "source": "let lifecycle = active_project_fence(&self.store, request.project_id)?;",
+      "sha256": "d9ff5f1e532a19ce2e984b9ab09df678c34066d33a897f99f3714e5f8b831eff"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_export/state.rs",
+      "line": 443,
+      "nearest_function": "cancel_chat_export",
+      "source": "let lifecycle = project_lifecycle_snapshot(&self.store, record.project_id)?;",
+      "sha256": "d9ff5f1e532a19ce2e984b9ab09df678c34066d33a897f99f3714e5f8b831eff"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_export/state.rs",
+      "line": 556,
+      "nearest_function": "checked_work",
+      "source": "let lifecycle = active_project_fence(&service.store, record.project_id)?;",
+      "sha256": "d9ff5f1e532a19ce2e984b9ab09df678c34066d33a897f99f3714e5f8b831eff"
+    },
+    {
+      "file": "crates/orchestrator/src/chat_export/output.rs",
+      "line": 84,
+      "nearest_function": "finish_chat_export_work",
+      "source": "let lifecycle = project_lifecycle_snapshot(&self.store, record.project_id)?;",
+      "sha256": "e607566393b76f2ef671443ce6235fc3cb49a5baa3abf599f78aedd7243674fb"
+    },
+    {
+      "file": "crates/orchestrator/src/source_control/content_reads.rs",
+      "line": 75,
+      "nearest_function": "capture_with_dispatch",
+      "source": "lifecycle: active_project_fence(&service.store, scope.expected_project_id)?,",
+      "sha256": "02828da40b4891c25bf98f3485e9f7c66477cfc253d9c2123f2bc6f271704b2b"
+    },
+    {
+      "file": "crates/orchestrator/src/source_control/completion.rs",
+      "line": 141,
+      "nearest_function": "persist_source_control_completion",
+      "source": "crate::project_lifecycle::active_project_fence(&self.store, terminal.view.project_id)?;",
+      "sha256": "beed78c01de8bc9c2c1b46b1559cd0bd28d2407865a55e45f33797f7972a4179"
+    },
+    {
+      "file": "crates/orchestrator/src/source_control/reconciliation.rs",
+      "line": 27,
+      "nearest_function": "reconcile_source_control_operation",
+      "source": "let lifecycle = project_lifecycle_snapshot(&self.store, original.view.project_id)?;",
+      "sha256": "b7d3d80bd40adb7e925469afcfbee2f4ff35e5dc8a9dda2b587ae07a9956564c"
+    }
+  ]
+}

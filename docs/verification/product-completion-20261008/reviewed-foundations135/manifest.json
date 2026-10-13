@@ -1,0 +1,41 @@
+{
+  "base": "659276952d596a5191c4f250e305ff7412a567ee",
+  "packages": [
+    {
+      "name": "lifecycle-storage",
+      "patch": "docs/verification/product-completion-20261008/reviewed-foundations135/lifecycle-storage/changes.patch",
+      "sha256": "d02cf8bb9e00a72ab1a63286fb037398fa812c1b5af199a2660bc0059b8fb2ab",
+      "files": [
+        "crates/storage/src/lib.rs",
+        "crates/storage/src/namespace_current.rs",
+        "crates/storage/src/namespace_initialization.rs",
+        "crates/storage/src/namespace_project_lifecycle.rs",
+        "crates/storage/src/namespace_project_lifecycle_tests.rs"
+      ]
+    },
+    {
+      "name": "lifecycle-owner",
+      "patch": "docs/verification/product-completion-20261008/reviewed-foundations135/lifecycle-owner/project-lifecycle-owner135-20261013.patch",
+      "sha256": "98f4a3c36ab39a985eccaaa3add1b3478fe1952726b3067be4b56464af1a4ec6",
+      "files": [
+        "crates/orchestrator/src/project_lifecycle.rs",
+        "crates/orchestrator/src/project_lifecycle_current.rs",
+        "crates/orchestrator/src/project_lifecycle_current_tests.rs"
+      ]
+    },
+    {
+      "name": "reviewer-current-opt-in",
+      "patch": "docs/verification/product-completion-20261008/reviewed-foundations135/reviewer-current-opt-in/changes.patch",
+      "sha256": "fdc5774b8f5e9c8a812728a6f58457ad17e7f9ee22e05d7769397c9dca9d8a20",
+      "files": [
+        "crates/orchestrator/src/learning_review_tests.rs",
+        "crates/orchestrator/src/native_process_evidence_tests.rs",
+        "crates/storage/src/request_claim_reviewer_import_tests.rs",
+        "crates/storage/src/request_claim_reviewer_queue.rs",
+        "crates/storage/src/request_claim_reviewer_queue_settings_tests.rs"
+      ]
+    }
+  ],
+  "scope": "Protected lifecycle inspection and retained metadata owner only; central lifecycle reader/callers unchanged. Fresh reviewer queue publication requires actual current opt-in; no inference or trigger activation.",
+  "native": "pending"
+}

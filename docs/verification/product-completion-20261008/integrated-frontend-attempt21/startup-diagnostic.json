@@ -1,0 +1,7 @@
+{
+  "sourceRevision": "659276952d596a5191c4f250e305ff7412a567ee",
+  "scope": "One-second read-only stack sample of owned Vitest worker during delayed reporting; no process interrupted or environment changed",
+  "sampleFile": "codeswitch-ui21-worker-sample.txt",
+  "sha256": "54b6430301a8693c6fbb65f35e862a407f11cd05447955ad18a689da705021ee",
+  "observation": "Sampled main-thread module evaluation spent substantial samples in synchronous libuv file reads; successive process-tree observations showed new worker PIDs. No pass/fail conclusion from this observation."
+}

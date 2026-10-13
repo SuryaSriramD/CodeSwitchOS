@@ -863,3 +863,64 @@ fn original_request_lookup_after_restart_is_history_only_and_does_not_create_rec
     assert_eq!(history.receipt.revision, 1);
     assert!(history.observations.is_empty());
 }
+
+#[test]
+fn unavailable_current_opt_in_never_undoes_original_native_process_evidence() {
+    use crate::learning::LearningScope;
+    use crate::learning_review::{ReviewQueueRequest, ReviewSettingsRequest};
+    let f = Fixture::new();
+    let project = f.request.project_id;
+    f.service
+        .set_learning_review_settings(
+            &f.session,
+            &ReviewSettingsRequest {
+                scope: LearningScope {
+                    expected_project_id: project,
+                    expected_project_revision: f.request.original_project_revision,
+                },
+                command_id: Uuid::new_v4(),
+                expected_revision: 1,
+                enabled: true,
+            },
+        )
+        .unwrap();
+    // Deliberately do not warm the current opt-in proof. This tests the real
+    // automatic evidence hook's failure isolation, not a process or reviewer.
+    let batch = f.prepare();
+    let input = f.input(
+        &batch.receipt,
+        NativeProcessData::LaunchNotStarted {
+            detail: "Original launch was never entered".into(),
+        },
+    );
+    let receipt = f
+        .service
+        .append_native_launcher_observation(&f.session, &input)
+        .unwrap();
+    assert_eq!(receipt.revision, 2);
+    let original = f
+        .service
+        .append_native_launcher_observation(&f.session, &input)
+        .unwrap();
+    assert!(original.duplicate);
+    assert_eq!(original.command_id, receipt.command_id);
+    let history = f.history(&receipt);
+    assert_eq!(history.observations.len(), 1);
+    assert_eq!(history.observations[0].event_id, input.event_id);
+    assert_eq!(history.observations[0].descendant_settlement, "unverified");
+    let queue = f
+        .service
+        .learning_review_queue(
+            &f.session,
+            &ReviewQueueRequest {
+                project,
+                after: 0,
+                upper_bound: None,
+                limit: 1,
+            },
+        )
+        .unwrap();
+    assert!(queue.jobs.is_empty());
+    assert_eq!(queue.quota_remaining, Some(3));
+    assert!(!queue.execution_available);
+}

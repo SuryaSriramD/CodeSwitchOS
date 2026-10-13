@@ -124,7 +124,62 @@ pub(super) fn prospective_root(
         },
     })
 }
+// A known original alone permits only this fixed historical result. It never
+// refreshes current opt-in, quota, a runtime or an inference claim.
+fn original_queue_receipt(
+    c: &Connection,
+    key: &[u8; 32],
+    project: Uuid,
+    value: &Value,
+    prepared: &commit_engine::PreparedCommit<'_>,
+    budget: &mut reviewer_namespace::Budget,
+) -> Result<Option<CommitResult>> {
+    let name = prepared.key;
+    let command = prepared.command_id;
+    if !execution_receipts::command_evidence_present(c, command, &mut |n| budget.charge(n))? {
+        return Ok(None);
+    }
+    original_companion::charge_original(c, name, command, &mut |n| budget.charge(n))?;
+    let proof = inventory::authenticated_command_projection_in(c, name, command)?
+        .ok_or(Error::IntegrityFailed)?;
+    if proof.projection != *value
+        || proof.ownership != InventoryOwnership::project(project.to_string())
+    {
+        return Err(Error::IdempotencyConflict);
+    }
+    execution_receipts::authenticate_guarded_witness_charged(c, key, prepared, &mut |n| {
+        budget.charge(n)
+    })?;
+    budget.charge(0)?;
+    let mut receipt = proof.result;
+    receipt.duplicate = true;
+    Ok(Some(receipt))
+}
 impl Store {
+    /// A saved enabled row is insufficient: only the actual completed native
+    /// current proof may permit a fresh job, inside this Immediate transaction.
+    fn require_reviewer_enqueue_settings_in(
+        &self,
+        c: &Connection,
+        project: Uuid,
+        value: &Value,
+        guards: &[ProjectionGuard],
+        budget: &mut reviewer_namespace::Budget,
+    ) -> Result<()> {
+        let selected = NativeNamespaceSelection::LearningReviewSettings { project };
+        let current =
+            self.require_native_namespace_current_in(c, selected, &mut |n| budget.charge(n))?;
+        let name = format!("learning.review.settings.v1.{project}");
+        if current.value.get("enabled").and_then(Value::as_bool) != Some(true)
+            || value.get("settingsRevision").and_then(Value::as_u64) != Some(current.revision)
+            || !guards
+                .iter()
+                .any(|g| g.key == name && g.expected_revision == current.revision)
+        {
+            return Err(Error::RequestClaimArchiveUnavailable);
+        }
+        Ok(())
+    }
     /// Commit a job birth and its typed global occupancy in one transaction.
     /// Existing jobs support cancellation only until the separate reservation
     /// publisher is installed. This API returns metadata, never Fresh authority.
@@ -176,6 +231,26 @@ impl Store {
                 Some(inventory),
                 0,
             )?;
+            let mut budget = reviewer_namespace::Budget::new();
+            // Exact historical recovery precedes new opt-in requirements. The
+            // original recipe includes its saved guards; current heads do not
+            // replace those original inputs or authorize a second publication.
+            if let Some(receipt) =
+                original_queue_receipt(&tx, &self.key, project, value, &prepared, &mut budget)?
+            {
+                tx.commit()?;
+                return Ok(receipt);
+            }
+            if revision == 0 {
+                self.require_reviewer_enqueue_settings_in(
+                    &tx,
+                    project,
+                    value,
+                    guards,
+                    &mut budget,
+                )?;
+            }
+            budget.charge(0)?;
             let receipt = prepared.apply(&tx, &self.key, &mut |_| Ok(()))?;
             tx.commit()?;
             if !receipt.duplicate {
@@ -252,6 +327,7 @@ impl Store {
             {
                 return Err(Error::IntegrityFailed);
             }
+            self.require_reviewer_enqueue_settings_in(&tx, project, value, guards, &mut budget)?;
             let claim = prospective_root(root, &leaf, proof, &self.key)?;
             events.push(claim.root_event()?);
             inventory.events.push(InventoryAttribution {
@@ -338,3 +414,7 @@ impl Store {
         Ok(receipt)
     }
 }
+
+#[cfg(test)]
+#[path = "request_claim_reviewer_queue_settings_tests.rs"]
+mod settings_tests;

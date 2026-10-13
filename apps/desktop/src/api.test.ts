@@ -1,13 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { webcrypto } from "node:crypto";
+import type { SimulationCommandView, SimulationRequest } from "@codeswitchos/shared";
 import { createCoordinatorApi } from "./api";
+import { simulationOwner, simulationRequestDigest } from "./simulation-command-owner";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(), isTauri: vi.fn() }));
 
 beforeEach(() => {
+  vi.stubGlobal("crypto", webcrypto);
   vi.mocked(invoke).mockReset();
   vi.mocked(isTauri).mockReturnValue(true);
 });
+afterEach(() => vi.unstubAllGlobals());
 
 describe("native IPC boundary", () => {
   it("marshals tool scope reads changes and recovery with only the exact request wrapper", async () => {
@@ -333,23 +338,61 @@ describe("native IPC boundary", () => {
   });
 
   it("binds each user mutation to a revision and a distinct command identity", async () => {
-    vi.mocked(invoke).mockResolvedValue({});
+    const replies = new Map<string, SimulationCommandView>();
+    const requests: SimulationRequest[] = [];
+    vi.mocked(invoke).mockImplementation(async (command, args) => {
+      if (command === "submit_simulation_command") {
+        const { request } = args as { request: SimulationRequest };
+        expect(replies.has(request.commandId)).toBe(false);
+        requests.push(structuredClone(request));
+        const reply: SimulationCommandView = {
+          requestId: request.commandId,
+          requestDigest: await simulationRequestDigest(request),
+          returned: true, joined: true, stopped: false, recoveryRequired: false,
+          publication: crypto.randomUUID(), error: null,
+          snapshot: {
+            revision: request.expectedRevision + 1, mode: "simulation", storage: "encrypted",
+            project: { id: "12345678-1234-4123-8123-123456789abc", name: "Project", rootPath: "/tmp/project", createdAt: "2026-10-13T00:00:00Z" },
+            team: null, events: [], deliveries: [], capabilities: [],
+          },
+        };
+        replies.set(request.commandId, reply);
+        return reply;
+      }
+      const { commandId, publication } = args as { commandId: string; publication?: string };
+      const reply = replies.get(commandId);
+      if (!reply) throw Error("Original simulation command is not admitted.");
+      if (command === "simulation_command_status") return reply;
+      if (command === "acknowledge_simulation_command") {
+        expect(publication).toBe(reply.publication);
+        return;
+      }
+      throw Error(`Unexpected simulation command: ${command}`);
+    });
     const api = createCoordinatorApi();
-    await api.confirmPlan(17);
-    await api.advanceSimulation(18);
-    const confirm = vi.mocked(invoke).mock.calls[0];
-    const advance = vi.mocked(invoke).mock.calls[1];
-    expect(confirm).toEqual([
-      "confirm_plan",
-      { expectedRevision: 17, commandId: expect.any(String) },
+    const owner = simulationOwner(api);
+    expect((await api.confirmPlan(17)).revision).toBe(18);
+    await owner.acknowledge();
+    expect(vi.mocked(invoke).mock.calls.some(([command]) => command === "acknowledge_simulation_command")).toBe(false);
+    await expect(api.advanceSimulation(18)).rejects.toThrow(/original simulation command/);
+    expect(requests).toHaveLength(1);
+    owner.incorporate(owner.task!);
+    await owner.acknowledge();
+    expect(owner.retained).toBe(false);
+    expect((await api.advanceSimulation(18)).revision).toBe(19);
+    owner.incorporate(owner.task!);
+    await owner.acknowledge();
+    expect(owner.retained).toBe(false);
+    expect(requests).toEqual([
+      { commandId: expect.any(String), expectedRevision: 17, operation: { type: "confirmPlan" } },
+      { commandId: expect.any(String), expectedRevision: 18, operation: { type: "advanceSimulation" } },
     ]);
-    expect(advance).toEqual([
-      "advance_simulation",
-      { expectedRevision: 18, commandId: expect.any(String) },
-    ]);
-    expect((confirm[1] as { commandId: string }).commandId).not.toEqual(
-      (advance[1] as { commandId: string }).commandId,
-    );
+    expect(requests[0].commandId).not.toBe(requests[1].commandId);
+    expect(vi.mocked(invoke).mock.calls.filter(([command]) => command === "submit_simulation_command"))
+      .toEqual(requests.map(request => ["submit_simulation_command", { request }]));
+    expect(vi.mocked(invoke).mock.calls.filter(([command]) => command === "acknowledge_simulation_command"))
+      .toEqual(requests.map(request => ["acknowledge_simulation_command", { commandId: request.commandId, publication: replies.get(request.commandId)!.publication }]));
+    expect(vi.mocked(invoke).mock.calls.every(([command]) => ["submit_simulation_command", "simulation_command_status", "acknowledge_simulation_command"].includes(command))).toBe(true);
   });
 
   it("propagates native failure and never silently switches to browser fixtures", async () => {

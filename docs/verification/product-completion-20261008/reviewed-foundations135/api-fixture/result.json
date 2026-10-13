@@ -1,0 +1,17 @@
+{
+  "sourceBase": "659276952d596a5191c4f250e305ff7412a567ee",
+  "changedFile": "apps/desktop/src/api.test.ts",
+  "sha256": "e1cfff92882313a343924db566cfcafa2745bd2352a3e717cc0582682dcf3363",
+  "focused": {
+    "command": "pnpm --filter @codeswitchos/desktop test src/api.test.ts src/SimulationRecovery.test.tsx src/SupportPanel.test.tsx",
+    "exitCode": 0,
+    "passed": 44,
+    "files": 3
+  },
+  "typecheck": {
+    "command": "pnpm typecheck",
+    "exitCode": 0
+  },
+  "sourceReview": "git_completion clear; fixture-only original request/digest/incorporation/ACK regression; production unchanged",
+  "fullApplication": "pending"
+}

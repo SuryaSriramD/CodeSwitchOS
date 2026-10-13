@@ -5,18 +5,51 @@ pub(crate) use super::stamp;
 use super::*;
 use crate::commit_engine::execution_receipts::census_range::RangeCut;
 use std::collections::BTreeMap;
+#[path = "namespace_project_lifecycle.rs"]
+mod lifecycle;
+pub use lifecycle::{
+    NativeProjectLifecycleInspection, NativeProjectLifecycleRead, NativeProjectLifecycleState,
+};
 const MAX_CACHED: usize = 64;
 #[derive(Default)]
 pub(crate) struct Cache {
     stamp: Option<(u64, u64)>,
     cut: Option<RangeCut>,
     entries: BTreeMap<String, namespace::Binding>,
+    // Exact selected key -> reserved bootstrap key, issued only by the closed
+    // lifecycle full scan. Shares the positive cache's cut, stamp and capacity.
+    lifecycle_absent: BTreeMap<String, String>,
 }
 impl Cache {
     fn invalidate(&mut self) {
         self.stamp = None;
         self.cut = None;
         self.entries.clear();
+        self.lifecycle_absent.clear();
+    }
+    fn make_room(&mut self, selected: &str) -> Result<()> {
+        if self.entries.contains_key(selected) || self.lifecycle_absent.contains_key(selected) {
+            return Ok(());
+        }
+        if self.entries.len() + self.lifecycle_absent.len() >= MAX_CACHED {
+            if let Some(first) = self.lifecycle_absent.keys().next().cloned() {
+                self.lifecycle_absent.remove(&first);
+            } else {
+                let first = self
+                    .entries
+                    .keys()
+                    .find(|v| v.as_str() != "execution.admission.v1")
+                    .or_else(|| self.entries.keys().next())
+                    .cloned()
+                    .ok_or(Error::IntegrityFailed)?;
+                self.entries.remove(&first);
+            }
+        }
+        Ok(())
+    }
+    fn selected_write(&mut self, written: &str) {
+        self.lifecycle_absent
+            .retain(|selected, bootstrap| selected != written && bootstrap != written);
     }
 }
 pub struct NativeNamespaceCurrent {
@@ -59,7 +92,9 @@ fn candidate(
     let Some((revision, length)) = metadata else {
         return Ok(None);
     };
-    if length > MAX_COMMIT_BYTES {
+    if length > MAX_COMMIT_BYTES
+        || (matches!(selection, NativeNamespaceSelection::ProjectLifecycle { .. }) && length > 1024)
+    {
         return Err(Error::InvalidInput);
     }
     charge(length)?;
@@ -78,6 +113,17 @@ fn candidate(
         namespace::authenticate_selected(c, key, selected, &projection, &original, charge)?;
     authenticate_version_companion(c, key, selected, &projection, &original, charge)?;
     authenticate_reviewer_selection(c, selection, selected, &projection, charge)?;
+    if let NativeNamespaceSelection::ProjectLifecycle { project } = selection {
+        lifecycle::authenticate_candidate(
+            c,
+            *project,
+            selected,
+            &projection,
+            &original,
+            &binding,
+            charge,
+        )?;
+    }
     if let NativeNamespaceSelection::ArtifactCheckRequests { project } = selection {
         let ids =
             execution_receipts::artifact_checks::index_ids(&projection.value, projection.revision)?;
@@ -375,20 +421,9 @@ impl Store {
             if cache.stamp != Some(owner.stamp) {
                 cache.invalidate();
             }
-            if cache.entries.len() >= MAX_CACHED
-                && !cache.entries.contains_key(&owner.selection.selected()?)
-            {
-                // Only native read acceleration is evicted. A later use must
-                // recollect the full bounded proof; history/authority persists.
-                let first = cache
-                    .entries
-                    .keys()
-                    .find(|v| v.as_str() != "execution.admission.v1")
-                    .or_else(|| cache.entries.keys().next())
-                    .cloned()
-                    .ok_or(Error::IntegrityFailed)?;
-                cache.entries.remove(&first);
-            }
+            let selected = owner.selection.selected()?;
+            cache.make_room(&selected)?;
+            cache.lifecycle_absent.remove(&selected);
             cache.stamp = Some(owner.stamp);
             cache.cut = Some(scan.cut());
             cache
@@ -763,6 +798,7 @@ impl Store {
             let appended =
                 namespace::append_batch(c, &self.key, previous, commands, &mut |n| b.charge(n))?;
             for write in appended.writes {
+                cache.selected_write(&write.key);
                 if let Some(known) = cache.entries.get_mut(&write.key) {
                     if known.revision != write.before {
                         return Err(Error::IntegrityFailed);
@@ -826,7 +862,7 @@ impl Store {
             let selected = run.selection.selected()?;
             let write = appended
                 .writes
-                .into_iter()
+                .iter()
                 .find(|write| write.key == selected)
                 .ok_or(Error::IntegrityFailed)?;
             if write.before != 0 || write.binding.revision != 1 {
@@ -841,19 +877,14 @@ impl Store {
             if cache.stamp != Some(run.stamp) || cache.cut.as_ref() != Some(&run.scan.cut()) {
                 cache.invalidate();
             }
-            if cache.entries.len() >= MAX_CACHED && !cache.entries.contains_key(&selected) {
-                let first = cache
-                    .entries
-                    .keys()
-                    .find(|v| v.as_str() != "execution.admission.v1")
-                    .or_else(|| cache.entries.keys().next())
-                    .cloned()
-                    .ok_or(Error::IntegrityFailed)?;
-                cache.entries.remove(&first);
+            for applied in &appended.writes {
+                cache.selected_write(&applied.key);
             }
+            cache.make_room(&selected)?;
+            cache.lifecycle_absent.remove(&selected);
             cache.stamp = Some(after);
             cache.cut = Some(appended.cut);
-            cache.entries.insert(selected, write.binding);
+            cache.entries.insert(selected, write.binding.clone());
             Ok(())
         })();
         if result.is_err() {

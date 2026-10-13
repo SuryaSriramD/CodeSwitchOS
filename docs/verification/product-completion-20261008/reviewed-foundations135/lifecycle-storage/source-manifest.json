@@ -1,0 +1,41 @@
+{
+  "artifact": "project-lifecycle134",
+  "baseFuture": "/private/tmp/codeswitch-feature133-review-20261013/source",
+  "baseManifest": "/private/tmp/codeswitch-feature133-review-20261013/manifest.json",
+  "rootSource": "cfbb0bdcb620c56dbf5819e82ed45a13e32fe126",
+  "patchSha256": "d02cf8bb9e00a72ab1a63286fb037398fa812c1b5af199a2660bc0059b8fb2ab",
+  "files": [
+    {
+      "path": "crates/storage/src/lib.rs",
+      "before": "f5ca209428460f6a492fdc510fd06caf61fe25d8b882c5abeb6e82b8e2bb3294",
+      "after": "40287145870c6c6d2d2ea70d6453dfe21872f5663cc88f11dce31b2664a7ebb5",
+      "baseSource": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/storage/src/lib.rs"
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "before": "5ae21bf6919135752edc8d203b7c50977668e0040cbe1f8ac3af2faf7a73c9ce",
+      "after": "a377e51ed5c2f7738ff3c2b95cd63d69f9f9b8641a2c26ea0407dc23d7cbb331",
+      "baseSource": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/storage/src/namespace_current.rs"
+    },
+    {
+      "path": "crates/storage/src/namespace_initialization.rs",
+      "before": "46f42eec0b6ad9c6b3e804e434d747e283ab1b58f50f43907aceb23d4bf4af8d",
+      "after": "1d92962df3d008d43949cc16b2ef1fd5816e7a776a7bedcdf0c0e904e18c40c2",
+      "baseSource": "/private/tmp/codeswitch-feature133-review-20261013/source/crates/storage/src/namespace_initialization.rs"
+    },
+    {
+      "path": "crates/storage/src/namespace_project_lifecycle.rs",
+      "before": null,
+      "after": "a5c43227611f965f431169145f445faa217cbb2b289169f45da47bdc21a8e8b6",
+      "baseSource": null
+    },
+    {
+      "path": "crates/storage/src/namespace_project_lifecycle_tests.rs",
+      "before": null,
+      "after": "809415284df083658b1347f49386921ac38e921c75eb16702032feea3d01c56b",
+      "baseSource": null
+    }
+  ],
+  "nativeTestsRun": false,
+  "sourceReview": "git_completion clear; Connections design-only clear"
+}

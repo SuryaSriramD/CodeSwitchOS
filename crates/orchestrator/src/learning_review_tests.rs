@@ -47,7 +47,8 @@ impl Fixture {
         }
     }
     fn enable(&self) -> ReviewSettings {
-        self.service
+        let settings = self
+            .service
             .set_learning_review_settings(
                 &self.core,
                 &ReviewSettingsRequest {
@@ -57,7 +58,36 @@ impl Fixture {
                     enabled: true,
                 },
             )
+            .unwrap();
+        let gate = self.service.store.dispatch_guard().unwrap();
+        let mut owner = self
+            .service
+            .store
+            .prepare_native_namespace_current_with_dispatch(
+                &gate,
+                codeswitch_storage::NativeNamespaceSelection::LearningReviewSettings {
+                    project: self.project,
+                },
+            )
             .unwrap()
+            .unwrap();
+        let mut complete = owner.progress().complete;
+        for _ in 0..1000 {
+            if complete {
+                break;
+            }
+            complete = self
+                .service
+                .store
+                .advance_native_namespace_current_with_dispatch(&gate, &mut owner)
+                .unwrap()
+                .complete;
+        }
+        assert!(
+            complete,
+            "genuine current opt-in inspection did not complete"
+        );
+        settings
     }
     fn page(&self, after: u64, upper_bound: Option<u64>, limit: usize) -> ReviewQueue {
         self.service

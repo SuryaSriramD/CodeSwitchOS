@@ -100,6 +100,10 @@ pub fn project_lifecycle_snapshot(
     })
 }
 
+#[path = "project_lifecycle_current.rs"]
+mod current;
+pub use current::ProjectLifecycleInspection;
+
 #[path = "project_lifecycle_materialization.rs"]
 pub(crate) mod materialization;
 

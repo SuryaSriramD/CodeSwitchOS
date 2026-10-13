@@ -13,6 +13,10 @@ const MAX_VALUE: usize = 64 * 1024;
 #[serde(tag = "domain", rename_all = "kebab-case")]
 pub enum NativeNamespaceSelection {
     Admission,
+    /// Read-only lifecycle inspection; never an initializer or deletion capability.
+    ProjectLifecycle {
+        project: Uuid,
+    },
     /// Current simulation metadata only; no initializer or execution grant.
     DesktopActiveProject,
     /// Fixed project index and all original request publications; no empty bootstrap.
@@ -69,6 +73,7 @@ impl NativeNamespaceSelection {
     fn domain(&self) -> &'static str {
         match self {
             Self::Admission => "admission",
+            Self::ProjectLifecycle { .. } => "project-lifecycle-current",
             Self::DesktopActiveProject => "desktop-active-project-current",
             Self::ArtifactCheckRequests { .. } => "artifact-check-requests",
             Self::ProviderConnections => "provider-connections",
@@ -88,6 +93,12 @@ impl NativeNamespaceSelection {
     fn selected(&self) -> Result<String> {
         match self {
             Self::Admission => Ok("execution.admission.v1".into()),
+            Self::ProjectLifecycle { project } => {
+                if project.is_nil() {
+                    return Err(Error::InvalidInput);
+                }
+                Ok(format!("project.lifecycle.v1.{project}"))
+            }
             Self::DesktopActiveProject => Ok("desktop.active-project.v1".into()),
             Self::ArtifactCheckRequests { project } => {
                 if project.is_nil() {
@@ -192,7 +203,8 @@ impl NativeNamespaceSelection {
             Self::GitHubPublicationGrant { .. } => {
                 format!("github-publication-grant:v1:{original}:record:1")
             }
-            Self::DesktopActiveProject
+            Self::ProjectLifecycle { .. }
+            | Self::DesktopActiveProject
             | Self::ArtifactCheckRequests { .. }
             | Self::CanonicalChatEvidence { .. }
             | Self::LearningEvaluation { .. }
@@ -212,7 +224,8 @@ impl NativeNamespaceSelection {
             | Self::ProviderConnections
             | Self::DesktopActiveProject
             | Self::LearningReviewScheduler => app(),
-            Self::ArtifactCheckRequests { project }
+            Self::ProjectLifecycle { project }
+            | Self::ArtifactCheckRequests { project }
             | Self::ExternalReadGrant { project, .. }
             | Self::GitHubPublicationGrant { project, .. }
             | Self::LearningMemoryControl { project, .. }
@@ -353,7 +366,8 @@ impl Store {
         }
         if matches!(
             selection,
-            NativeNamespaceSelection::DesktopActiveProject
+            NativeNamespaceSelection::ProjectLifecycle { .. }
+                | NativeNamespaceSelection::DesktopActiveProject
                 | NativeNamespaceSelection::CanonicalChatEvidence { .. }
                 | NativeNamespaceSelection::LearningEvaluation { .. }
                 | NativeNamespaceSelection::LearningProposal { .. }
@@ -660,6 +674,7 @@ fn valid_rights(selection: &NativeNamespaceSelection, value: Option<&Value>) -> 
             &["draftPullRequest", "newBranch"]
         }
         NativeNamespaceSelection::Admission
+        | NativeNamespaceSelection::ProjectLifecycle { .. }
         | NativeNamespaceSelection::DesktopActiveProject
         | NativeNamespaceSelection::ArtifactCheckRequests { .. }
         | NativeNamespaceSelection::ProviderConnections
@@ -714,7 +729,8 @@ impl Store {
         self.validate_dispatch_guard(gate)?;
         if matches!(
             selection,
-            NativeNamespaceSelection::DesktopActiveProject
+            NativeNamespaceSelection::ProjectLifecycle { .. }
+                | NativeNamespaceSelection::DesktopActiveProject
                 | NativeNamespaceSelection::LearningMemoryControl { .. }
                 | NativeNamespaceSelection::ArtifactCheckRequests { .. }
                 | NativeNamespaceSelection::CanonicalChatEvidence { .. }

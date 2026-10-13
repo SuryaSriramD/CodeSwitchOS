@@ -1,0 +1,163 @@
+{
+  "command": [
+    "pnpm",
+    "check"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ pnpm test:packaging && pnpm typecheck && pnpm test && pnpm test:ide-services && pnpm build
+$ node --test scripts/runner-packaging.test.mjs scripts/release-evidence.test.mjs scripts/qualification-run.test.mjs scripts/editor-host.test.mjs scripts/native-environment.test.mjs scripts/release-archive-preflight.test.mjs scripts/release-compatibility.test.mjs scripts/release-candidate.test.mjs scripts/release-identity.test.mjs scripts/continuation-benchmark.test.mjs scripts/crash-campaign.test.mjs scripts/mixed-performance.test.mjs
+✔ fixed suite is counterbalanced with explicit partial work and four conflict runs (5.71175ms)
+✔ every trusted fixture starts with passing completed work and failing unfinished work; its reference satisfies unchanged checks (4209.695625ms)
+✔ prepared outputs are distinct, private, unfinished and contain no reference implementation (410.238834ms)
+✔ fixed campaign selection retains exact single-test and non-default counts (1.612708ms)
+✔ Explorer crash evidence requires original effects, zero redispatch and exact writer-release boundaries (2.314625ms)
+✔ copied native plans must name the exact original child, seed, bounds and capture schedule (0.307458ms)
+✔ test-harness-prefixed evidence discovery never accepts absent or duplicate originals (0.076208ms)
+✔ receipt coverage rejects inflated totals, wrong seeds, duplicate identities and missing boundaries (0.427625ms)
+✔ cold recovery cannot be inferred from a process exit or repeated claimed totals (0.190833ms)
+✔ native struct receipts match summary maps regardless of JSON object key order (5.245583ms)
+✔ receipt equality still rejects changed values, types, missing fields and unreported fields (0.408541ms)
+✔ reviewer crash receipts require atomic original, quota, slot and history-only cold recovery (5.771625ms)
+✔ primary RPC retains the real port and relays unchanged buffers with transfer lists (3.843666ms)
+✔ opaque parent origins normalize outbound addressing without weakening admission (0.574375ms)
+✔ RPC permits a full 8 MiB frame, then fails closed on an oversized frame (0.396417ms)
+✔ RPC byte-rate is shared across directions and never drops or delays excess frames (0.370959ms)
+✔ RPC frame rate uses a rolling second and admits new frames only after expiry (18.883334ms)
+✔ unexpected structured RPC data or extra transferred ports closes the boundary (0.266708ms)
+✔ ordinary controls remain limited to 512 KiB independently of RPC (0.562584ms)
+✔ trusted initialization preserves the Map and its transferred ports (0.173041ms)
+✔ nested worker ports are preserved while duplicate IDs fail closed (0.120833ms)
+✔ shutdown fences ports and handlers before ACK and ignores queued worker creation (0.153208ms)
+✔ shutdown before bootstrap is acknowledged and permanently prevents bootstrap revival (0.183583ms)
+✔ foreign windows cannot bootstrap or stop the host and pagehide stops everything (0.319292ms)
+✔ additional primary ports cannot bypass the proxy or revive a stopped host (0.172ms)
+✔ generated artifacts match pinned bootstrap and exact inline-script CSP hash (282.641667ms)
+✔ a trusted stop remains available when the control traffic budget is saturated (2.031ms)
+✔ malformed bootstrap and queued nested ports are closed without worker revival (0.361667ms)
+✔ real MessageChannels transfer and detach binary RPC frames in both directions (34.613334ms)
+✔ auditor recomputes all 735 original rows without making a build qualification claim (7.757083ms)
+✔ missing, duplicate, erroneous, changed and reordered sample identities fail (16.87225ms)
+✔ smaller workloads, relaxed budgets and unsupported gates never qualify (17.399625ms)
+✔ strict threshold equality fails even when the process would exit successfully (2.0035ms)
+✔ artifact must be the exact optimized Cargo example with successful build evidence (1.166875ms)
+✔ runtime debug evidence cannot pass optimized identity and source checks (0.489875ms)
+✔ independent checkouts use separate stable caches, including nested invocation and path aliases (9.907792ms)
+✔ explicit target/toolchain environment is retained without changing the caller (0.273ms)
+✔ non-macOS builds keep Cargo default target selection (0.116708ms)
+✔ only known, distinct suites are selected; serial native includes desktop and retains all failures (0.856833ms)
+✔ minimum-compiler compilation is an explicit locked suite with no inferred test pass (0.657875ms)
+✔ native selection requires completed passing cases; empty, missing and ignored-only output fail (77.765209ms)
+✔ mixed Rust targets retain all passed and ignored counts without treating empty targets as acceptance (25.19425ms)
+✔ failed native summaries or unsafe counts cannot pass even when the child claims success (34.77275ms)
+✔ a genuine passing native summary never overrides process failure or interruption (16.468458ms)
+✔ records all independent results, hashes logs, and refuses to overwrite a prior attempt (15.58025ms)
+✔ source drift stops subsequent commands and prevents passing qualification (18.382875ms)
+✔ interruption cannot become success even if the child reports exit zero (17.441542ms)
+✔ signal before startup runs no command and records explicit not-run results (10.254ms)
+✔ preserves in-progress evidence if recorder fails before a completed result (10.443833ms)
+✔ rejects source paths and parent symlink redirection before executing (6.137667ms)
+✔ actual child records stdout/stderr, nonzero exit and startup failure without a shell (103.42175ms)
+✔ plain bundle compatibility is read-only and never publication authority (12.231ms)
+✔ links are rejected rather than silently copied or omitted (11.529458ms)
+✔ traversal, alternate roots, Unicode and unrepresentable USTAR names are rejected (0.436834ms)
+✔ actual candidate packs deterministic plain USTAR and exact unsigned handoff, never publication authority (137.017917ms)
+✔ USTAR long names use bounded prefix fields and unsupported names never truncate (0.279917ms)
+✔ file links and case aliases are refused without output reservation (67.564458ms)
+✔ changed original file content leaves a partial exclusive archive and cannot retry/adopt it (45.726375ms)
+✔ lost successful reply recovers only read-only unsigned status and never overwrites the original destination (75.157209ms)
+✔ stale passive resource, changed source and changed evidence references refuse before output effects (46.848667ms)
+✔ exact schema2 byte order matches the shared native fixture and metadata cannot smuggle credentials or unsafe numbers (1.170292ms)
+✔ candidate channel and sequence must match the exact pre-sign bundle identity (51.321208ms)
+✔ output inside the bundle is refused and incomplete or forged status never grants execution (10.141ms)
+✔ passive binary parser binds independent app/helper UUIDs and explicit unsupported activation (3.040208ms)
+✔ v11 exact protocol set refuses older, incomplete and unknown future helpers (1.954875ms)
+✔ architecture, load-command, range and section bounds fail closed before large allocations (1.350334ms)
+✔ missing/duplicate identities and foreign capability sections are rejected (0.624541ms)
+✔ unknown flags, reserved bytes, versions and active ordinary claims are not accepted (0.552166ms)
+✔ exclusive resource generation matches actual artifacts and reset removes stale claims (34.272792ms)
+✔ symlink/hardlink artifacts never become packaging compatibility inputs (7.47275ms)
+✔ missing binary never silently reuses a previously generated resource (20.630292ms)
+✔ request-index support is explicit; legacy schema and helper cannot supply it (0.801792ms)
+✔ resource format distinguishes explicit canonical and request readers from legacy unknown support (43.247917ms)
+✔ canonical evidence readers require V3 and exact native masks on each binary (0.687583ms)
+✔ memory-aware admission readers require V4 with no inference from older capability fields (0.713333ms)
+✔ provider-current combinations require explicit V4 application reader bits (0.373583ms)
+✔ evidence detects modified, deleted and untracked source while excluding generated and documentation changes (1969.366417ms)
+✔ source-scoped discovery retains every source category including untracked wire fixtures and lock files (1038.768709ms)
+✔ evidence records symbolic link identity without reading its target (1704.457041ms)
+✔ schema 2 captures exact checkout, lockfiles, and declared and observed tools without remote credentials (879.449541ms)
+✔ branch and commit changes invalidate captured identity even when source bytes are unchanged (1844.655417ms)
+✔ staged identity and renamed paths are captured without line-oriented Git parsing (1214.474792ms)
+✔ lockfile and Rust toolchain changes invalidate the source content digest (1952.280042ms)
+✔ shared wire fixtures invalidate evidence while prose and metadata sidecars do not (2646.354584ms)
+✔ both source captures and their provenance are validated before comparison (1355.959541ms)
+✔ historical schema-1 snapshots retain source-only semantics but cannot issue new attestations (915.806125ms)
+✔ check validation requires real scope and evidence shape, without imposing suite counts (1.031542ms)
+✔ manifest verification rehashes receipts and optionally the exact application (412.562291ms)
+✔ missing, changed and uncaptured receipt files cannot substantiate manifest checks (413.771458ms)
+✔ receipt symlinks cannot escape the repository or substitute for a captured regular file (400.645583ms)
+✔ installed acceptance cannot be carried from a different candidate and signature evidence is mandatory (408.627167ms)
+✔ schema-1 manifests remain verifiable with explicit historical limitations (452.435916ms)
+✔ CLI attests an ad-hoc signed fixture and keeps unperformed installed acceptance explicit (2432.778375ms)
+✔ packaging identity agrees with native fixture but never includes rollout or authority (7.218792ms)
+✔ explicit descriptor rejects inferred channels, unsafe sequence and mismatched binaries (0.428417ms)
+✔ development preparation and explicit reset remove any stale release identity (24.650875ms)
+✔ ordinary native test or development resource discovery never rewrites an existing release identity (12.229875ms)
+✔ failed explicit binary preparation preserves only the unprovisioned placeholder (17.043333ms)
+✔ actual passive parser and explicit producer match the shared resource bytes (24.649458ms)
+✔ descriptor is bounded regular no-follow input, with no alias or directory reads (14.50675ms)
+✔ scoped native owner tests prepare their watchdog independently of desktop staging (1.421458ms)
+✔ only desktop compilation prepares the helper; test-program arguments have no authority (0.108667ms)
+✔ workspace, desktop package identities and globs cannot bypass staging (0.079792ms)
+✔ runner target is explicit and its output never aliases the staged executable (0.712708ms)
+✔ Cargo target-directory precedence remains relative to invocation directory (0.083959ms)
+✔ Tauri debug and release, Cargo shorthand and bench choose the matching profile (0.176375ms)
+✔ explicit target forms and toolchain select the helper without shell interpolation (0.122041ms)
+✔ unsupported target/profile and ambiguous Tauri pass-through fail before staging (0.154042ms)
+✔ atomic staging records the copied bytes and avoids replacing an identical helper (28.489709ms)
+✔ invalid source preserves the last staged helper and rejects a symlink source (3.1645ms)
+✔ destination symlink is replaced without changing its referent (12.155959ms)
+✔ unsafe staging directory and failed replacement leave no temporary files (7.876334ms)
+✔ interrupted preparation cannot continue after a child exits successfully (911.934083ms)
+ℹ tests 113
+ℹ suites 0
+ℹ pass 113
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20314.847208
+$ pnpm --filter @codeswitchos/desktop typecheck
+$ tsc --noEmit
+$ pnpm --filter @codeswitchos/desktop test
+$ vitest run
+
+ RUN  v4.1.11 /Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop
+
+ ❯ src/api.test.ts (21 tests | 1 failed) 13ms
+     × binds each user mutation to a revision and a distinct command identity 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api.test.ts > native IPC boundary > binds each user mutation to a revision and a distinct command identity
+Error: Simulation reply does not match the original command.
+ ❯ src/simulation-command-owner.ts:122:86
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 226 passed (227)
+      Tests  1 failed | 3006 passed | 1 skipped (3008)
+   Start at  21:36:37
+   Duration  694.25s (transform 20.18s, setup 277.31s, import 117.99s, tests 144.61s, environment 782.87s)
+
+/Volumes/HD-B1/HD-Projects/CodeSwitchOS/apps/desktop:
+[ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL] @codeswitchos/desktop@0.1.0 test: `vitest run`
+Exit status 1
+[ELIFECYCLE] Test failed. See above for more details.
+[ELIFECYCLE] Command failed with exit code 1.

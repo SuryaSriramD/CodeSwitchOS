@@ -1,0 +1,627 @@
+--- a/crates/orchestrator/src/learning_review_tests.rs
++++ b/crates/orchestrator/src/learning_review_tests.rs
+@@ -47,7 +47,8 @@
+         }
+     }
+     fn enable(&self) -> ReviewSettings {
+-        self.service
++        let settings = self
++            .service
+             .set_learning_review_settings(
+                 &self.core,
+                 &ReviewSettingsRequest {
+@@ -57,7 +58,36 @@
+                     enabled: true,
+                 },
+             )
++            .unwrap();
++        let gate = self.service.store.dispatch_guard().unwrap();
++        let mut owner = self
++            .service
++            .store
++            .prepare_native_namespace_current_with_dispatch(
++                &gate,
++                codeswitch_storage::NativeNamespaceSelection::LearningReviewSettings {
++                    project: self.project,
++                },
++            )
+             .unwrap()
++            .unwrap();
++        let mut complete = owner.progress().complete;
++        for _ in 0..1000 {
++            if complete {
++                break;
++            }
++            complete = self
++                .service
++                .store
++                .advance_native_namespace_current_with_dispatch(&gate, &mut owner)
++                .unwrap()
++                .complete;
++        }
++        assert!(
++            complete,
++            "genuine current opt-in inspection did not complete"
++        );
++        settings
+     }
+     fn page(&self, after: u64, upper_bound: Option<u64>, limit: usize) -> ReviewQueue {
+         self.service
+--- a/crates/orchestrator/src/native_process_evidence_tests.rs
++++ b/crates/orchestrator/src/native_process_evidence_tests.rs
+@@ -863,3 +863,64 @@
+     assert_eq!(history.receipt.revision, 1);
+     assert!(history.observations.is_empty());
+ }
++
++#[test]
++fn unavailable_current_opt_in_never_undoes_original_native_process_evidence() {
++    use crate::learning::LearningScope;
++    use crate::learning_review::{ReviewQueueRequest, ReviewSettingsRequest};
++    let f = Fixture::new();
++    let project = f.request.project_id;
++    f.service
++        .set_learning_review_settings(
++            &f.session,
++            &ReviewSettingsRequest {
++                scope: LearningScope {
++                    expected_project_id: project,
++                    expected_project_revision: f.request.original_project_revision,
++                },
++                command_id: Uuid::new_v4(),
++                expected_revision: 1,
++                enabled: true,
++            },
++        )
++        .unwrap();
++    // Deliberately do not warm the current opt-in proof. This tests the real
++    // automatic evidence hook's failure isolation, not a process or reviewer.
++    let batch = f.prepare();
++    let input = f.input(
++        &batch.receipt,
++        NativeProcessData::LaunchNotStarted {
++            detail: "Original launch was never entered".into(),
++        },
++    );
++    let receipt = f
++        .service
++        .append_native_launcher_observation(&f.session, &input)
++        .unwrap();
++    assert_eq!(receipt.revision, 2);
++    let original = f
++        .service
++        .append_native_launcher_observation(&f.session, &input)
++        .unwrap();
++    assert!(original.duplicate);
++    assert_eq!(original.command_id, receipt.command_id);
++    let history = f.history(&receipt);
++    assert_eq!(history.observations.len(), 1);
++    assert_eq!(history.observations[0].event_id, input.event_id);
++    assert_eq!(history.observations[0].descendant_settlement, "unverified");
++    let queue = f
++        .service
++        .learning_review_queue(
++            &f.session,
++            &ReviewQueueRequest {
++                project,
++                after: 0,
++                upper_bound: None,
++                limit: 1,
++            },
++        )
++        .unwrap();
++    assert!(queue.jobs.is_empty());
++    assert_eq!(queue.quota_remaining, Some(3));
++    assert!(!queue.execution_available);
++}
+--- a/crates/storage/src/request_claim_reviewer_import_tests.rs
++++ b/crates/storage/src/request_claim_reviewer_import_tests.rs
+@@ -344,6 +344,10 @@
+         .commit_with_inventory(&name, 0, &job.to_string(), &body, &[], &[], &guards, &owner)
+         .is_err());
+     assert_eq!(f.counts(), before);
++    warm_native_current(
++        &f.store,
++        crate::NativeNamespaceSelection::LearningReviewSettings { project: f.project },
++    );
+     let gate = f.store.dispatch_guard().unwrap();
+     let first = f
+         .store
+@@ -958,6 +962,10 @@
+             )
+             .unwrap();
+         warm_native_current(&f.store, selection.clone());
++        warm_native_current(
++            &f.store,
++            crate::NativeNamespaceSelection::LearningReviewSettings { project: f.project },
++        );
+         let digest = "d".repeat(64);
+         let job = queue_id(f.project, &digest);
+         let name = format!("learning.review.job.v1.{job}");
+@@ -1184,3 +1192,98 @@
+ 
+ #[path = "request_claim_reviewer_crash_tests.rs"]
+ mod reservation_campaign;
++
++#[test]
++fn format_two_current_disable_refuses_new_job_but_preserves_exact_old_queue_ack() {
++    let f = Fixture::new(1);
++    let mut namespace = f.census();
++    assert!(f.finish(&mut namespace).namespace_ready);
++    let settings = format!("learning.review.settings.v1.{}", f.project);
++    let selection = crate::NativeNamespaceSelection::LearningReviewSettings { project: f.project };
++    warm_native_current(&f.store, selection.clone());
++    let digest = "e".repeat(64);
++    let job = queue_id(f.project, &digest);
++    let name = format!("learning.review.job.v1.{job}");
++    let body = value(f.project, job, &digest);
++    let guards = [
++        ProjectionGuard {
++            key: format!("project.lifecycle.v1.{}", f.project),
++            expected_revision: 0,
++        },
++        ProjectionGuard {
++            key: settings.clone(),
++            expected_revision: 1,
++        },
++    ];
++    let inventory = CommitInventory::project(&f.project.to_string(), 0);
++    let gate = f.store.dispatch_guard().unwrap();
++    let first = f
++        .store
++        .commit_reviewer_job_with_dispatch(
++            &gate,
++            f.project,
++            &name,
++            0,
++            job,
++            &body,
++            &[],
++            &guards,
++            &inventory,
++        )
++        .unwrap();
++    assert!(!first.duplicate);
++    drop(gate);
++    f.store
++        .commit_with_inventory(
++            &settings,
++            1,
++            &Uuid::new_v4().to_string(),
++            &json!({"format":1,"project":f.project,"revision":2,"enabled":false}),
++            &[],
++            &[],
++            &[],
++            &inventory,
++        )
++        .unwrap();
++    warm_native_current(&f.store, selection);
++    let other_digest = "f".repeat(64);
++    let other_job = queue_id(f.project, &other_digest);
++    let mut other = value(f.project, other_job, &other_digest);
++    other["settingsRevision"] = json!(2);
++    let mut current_guards = guards.clone();
++    current_guards[1].expected_revision = 2;
++    let before = f.counts();
++    let gate = f.store.dispatch_guard().unwrap();
++    assert!(f
++        .store
++        .commit_reviewer_job_with_dispatch(
++            &gate,
++            f.project,
++            &format!("learning.review.job.v1.{other_job}"),
++            0,
++            other_job,
++            &other,
++            &[],
++            &current_guards,
++            &inventory
++        )
++        .is_err());
++    assert_eq!(f.counts(), before);
++    let original = f
++        .store
++        .commit_reviewer_job_with_dispatch(
++            &gate,
++            f.project,
++            &name,
++            0,
++            job,
++            &body,
++            &[],
++            &guards,
++            &inventory,
++        )
++        .unwrap();
++    assert!(original.duplicate);
++    assert_eq!(original.revision, first.revision);
++    assert_eq!(f.counts(), before);
++}
+--- a/crates/storage/src/request_claim_reviewer_queue.rs
++++ b/crates/storage/src/request_claim_reviewer_queue.rs
+@@ -124,7 +124,62 @@
+         },
+     })
+ }
++// A known original alone permits only this fixed historical result. It never
++// refreshes current opt-in, quota, a runtime or an inference claim.
++fn original_queue_receipt(
++    c: &Connection,
++    key: &[u8; 32],
++    project: Uuid,
++    value: &Value,
++    prepared: &commit_engine::PreparedCommit<'_>,
++    budget: &mut reviewer_namespace::Budget,
++) -> Result<Option<CommitResult>> {
++    let name = prepared.key;
++    let command = prepared.command_id;
++    if !execution_receipts::command_evidence_present(c, command, &mut |n| budget.charge(n))? {
++        return Ok(None);
++    }
++    original_companion::charge_original(c, name, command, &mut |n| budget.charge(n))?;
++    let proof = inventory::authenticated_command_projection_in(c, name, command)?
++        .ok_or(Error::IntegrityFailed)?;
++    if proof.projection != *value
++        || proof.ownership != InventoryOwnership::project(project.to_string())
++    {
++        return Err(Error::IdempotencyConflict);
++    }
++    execution_receipts::authenticate_guarded_witness_charged(c, key, prepared, &mut |n| {
++        budget.charge(n)
++    })?;
++    budget.charge(0)?;
++    let mut receipt = proof.result;
++    receipt.duplicate = true;
++    Ok(Some(receipt))
++}
+ impl Store {
++    /// A saved enabled row is insufficient: only the actual completed native
++    /// current proof may permit a fresh job, inside this Immediate transaction.
++    fn require_reviewer_enqueue_settings_in(
++        &self,
++        c: &Connection,
++        project: Uuid,
++        value: &Value,
++        guards: &[ProjectionGuard],
++        budget: &mut reviewer_namespace::Budget,
++    ) -> Result<()> {
++        let selected = NativeNamespaceSelection::LearningReviewSettings { project };
++        let current =
++            self.require_native_namespace_current_in(c, selected, &mut |n| budget.charge(n))?;
++        let name = format!("learning.review.settings.v1.{project}");
++        if current.value.get("enabled").and_then(Value::as_bool) != Some(true)
++            || value.get("settingsRevision").and_then(Value::as_u64) != Some(current.revision)
++            || !guards
++                .iter()
++                .any(|g| g.key == name && g.expected_revision == current.revision)
++        {
++            return Err(Error::RequestClaimArchiveUnavailable);
++        }
++        Ok(())
++    }
+     /// Commit a job birth and its typed global occupancy in one transaction.
+     /// Existing jobs support cancellation only until the separate reservation
+     /// publisher is installed. This API returns metadata, never Fresh authority.
+@@ -176,6 +231,26 @@
+                 Some(inventory),
+                 0,
+             )?;
++            let mut budget = reviewer_namespace::Budget::new();
++            // Exact historical recovery precedes new opt-in requirements. The
++            // original recipe includes its saved guards; current heads do not
++            // replace those original inputs or authorize a second publication.
++            if let Some(receipt) =
++                original_queue_receipt(&tx, &self.key, project, value, &prepared, &mut budget)?
++            {
++                tx.commit()?;
++                return Ok(receipt);
++            }
++            if revision == 0 {
++                self.require_reviewer_enqueue_settings_in(
++                    &tx,
++                    project,
++                    value,
++                    guards,
++                    &mut budget,
++                )?;
++            }
++            budget.charge(0)?;
+             let receipt = prepared.apply(&tx, &self.key, &mut |_| Ok(()))?;
+             tx.commit()?;
+             if !receipt.duplicate {
+@@ -252,6 +327,7 @@
+             {
+                 return Err(Error::IntegrityFailed);
+             }
++            self.require_reviewer_enqueue_settings_in(&tx, project, value, guards, &mut budget)?;
+             let claim = prospective_root(root, &leaf, proof, &self.key)?;
+             events.push(claim.root_event()?);
+             inventory.events.push(InventoryAttribution {
+@@ -338,3 +414,7 @@
+         Ok(receipt)
+     }
+ }
++
++#[cfg(test)]
++#[path = "request_claim_reviewer_queue_settings_tests.rs"]
++mod settings_tests;
+--- /dev/null
++++ b/crates/storage/src/request_claim_reviewer_queue_settings_tests.rs
+@@ -0,0 +1,277 @@
++use super::*;
++use serde_json::json;
++
++struct Fixture {
++    _dir: tempfile::TempDir,
++    store: Store,
++    project: Uuid,
++    setting: String,
++}
++impl Fixture {
++    fn new() -> Self {
++        let dir = tempfile::tempdir().unwrap();
++        let store = Store::open(dir.path().join("settings.db"), &[177; 32]).unwrap();
++        let project = Uuid::new_v4();
++        let setting = format!("learning.review.settings.v1.{project}");
++        let f = Self {
++            _dir: dir,
++            store,
++            project,
++            setting,
++        };
++        f.settings(0, true);
++        f
++    }
++    fn settings(&self, revision: u64, enabled: bool) -> String {
++        let command = Uuid::new_v4().to_string();
++        self.store
++            .commit_with_inventory(
++                &self.setting,
++                revision,
++                &command,
++                &json!({"format":1,"project":self.project,"revision":revision+1,"enabled":enabled}),
++                &[],
++                &[],
++                &[],
++                &CommitInventory::project(&self.project.to_string(), 0),
++            )
++            .unwrap();
++        command
++    }
++    fn warm(&self) -> Result<()> {
++        let gate = self.store.dispatch_guard()?;
++        let mut current = self
++            .store
++            .prepare_native_namespace_current_with_dispatch(
++                &gate,
++                NativeNamespaceSelection::LearningReviewSettings {
++                    project: self.project,
++                },
++            )?
++            .ok_or(Error::IntegrityFailed)?;
++        let mut complete = current.progress().complete;
++        for _ in 0..1000 {
++            if complete {
++                return Ok(());
++            }
++            complete = self
++                .store
++                .advance_native_namespace_current_with_dispatch(&gate, &mut current)?
++                .complete;
++        }
++        if complete {
++            Ok(())
++        } else {
++            Err(Error::InvalidInput)
++        }
++    }
++    fn body(&self, digit: char, settings: u64) -> Value {
++        let digest = digit.to_string().repeat(64);
++        json!({"format":1,"original":queue_id(self.project,&digest),"project":self.project,
++            "revision":1,"sequence":0,"lifecycleGeneration":0,"settingsRevision":settings,
++            "queuedAtMs":1,"evidenceDigest":digest,"evidence":{"redactedContext":"Original native fixture observation"},
++            "phase":"queued","attempts":0,"deadlineSeconds":120,"executionAvailable":false})
++    }
++    fn publish(&self, body: &Value) -> Result<CommitResult> {
++        let job = uuid(body["original"].as_str().unwrap()).unwrap();
++        let gate = self.store.dispatch_guard()?;
++        self.store.commit_reviewer_job_with_dispatch(
++            &gate,
++            self.project,
++            &format!("learning.review.job.v1.{job}"),
++            0,
++            job,
++            body,
++            &[],
++            &[ProjectionGuard {
++                key: self.setting.clone(),
++                expected_revision: body["settingsRevision"].as_u64().unwrap(),
++            }],
++            &CommitInventory::project(&self.project.to_string(), 0),
++        )
++    }
++    fn counts(&self) -> (u64, u64, u64, u64) {
++        self.store.lock().unwrap().query_row(
++            "SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM events),(SELECT count(*) FROM request_claim_roots),(SELECT count(*) FROM projections WHERE projection_key LIKE 'learning.review.quota.v1.%' OR projection_key='learning.review.scheduler.v1')",
++            [],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?)),
++        ).unwrap()
++    }
++}
++#[test]
++fn fresh_jobs_need_actual_current_enabled_settings_and_do_not_reserve_attempts() {
++    let f = Fixture::new();
++    let body = f.body('a', 1);
++    let before = f.counts();
++    assert!(
++        f.publish(&body).is_err(),
++        "authentic but uninspected enabled is insufficient"
++    );
++    assert_eq!(f.counts(), before);
++    f.warm().unwrap();
++    let first = f.publish(&body).unwrap();
++    assert!(!first.duplicate);
++    let after = f.counts();
++    assert_eq!(after.1, before.1);
++    assert_eq!(after.2, before.2);
++    assert_eq!(
++        after.3, before.3,
++        "enqueue never creates quota or scheduler ownership"
++    );
++    assert_eq!(body["attempts"], 0);
++    assert_eq!(body["executionAvailable"], false);
++    f.settings(1, false);
++    let disabled = f.body('b', 2);
++    let before = f.counts();
++    assert!(f.publish(&disabled).is_err());
++    assert_eq!(f.counts(), before);
++    let original = f.publish(&body).unwrap();
++    assert!(
++        original.duplicate,
++        "historical ACK survives later disabled settings"
++    );
++    assert_eq!(original.revision, first.revision);
++    assert_eq!(f.counts(), before);
++    let mut changed = body;
++    changed["evidence"]["redactedContext"] = json!("Changed original input");
++    assert!(f.publish(&changed).is_err());
++    assert_eq!(f.counts(), before);
++}
++#[test]
++fn format_one_fresh_cancellation_is_not_mistaken_for_an_existing_command() {
++    let f = Fixture::new();
++    f.warm().unwrap();
++    let mut body = f.body('c', 1);
++    f.publish(&body).unwrap();
++    f.settings(1, false);
++    body["revision"] = json!(2);
++    body["phase"] = json!("cancelled");
++    let job = uuid(body["original"].as_str().unwrap()).unwrap();
++    let command = Uuid::new_v4();
++    let gate = f.store.dispatch_guard().unwrap();
++    let first = f
++        .store
++        .commit_reviewer_job_with_dispatch(
++            &gate,
++            f.project,
++            &format!("learning.review.job.v1.{job}"),
++            1,
++            command,
++            &body,
++            &[],
++            &[],
++            &CommitInventory::project(&f.project.to_string(), 0),
++        )
++        .unwrap();
++    assert!(!first.duplicate);
++    let before = f.counts();
++    let duplicate = f
++        .store
++        .commit_reviewer_job_with_dispatch(
++            &gate,
++            f.project,
++            &format!("learning.review.job.v1.{job}"),
++            1,
++            command,
++            &body,
++            &[],
++            &[],
++            &CommitInventory::project(&f.project.to_string(), 0),
++        )
++        .unwrap();
++    assert!(duplicate.duplicate);
++    assert_eq!(f.counts(), before);
++}
++#[test]
++fn coherent_old_enabled_public_head_cannot_override_a_protected_later_disable() {
++    let f = Fixture::new();
++    f.warm().unwrap();
++    let old = f.store.load_projection(&f.setting).unwrap().unwrap();
++    let attribution:(String,String,String) = f.store.lock().unwrap().query_row(
++        "SELECT origin_command_id,content_hash,ownership_json FROM data_inventory_records WHERE record_kind='projection' AND record_id=?1",
++        [&f.setting],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)),
++    ).unwrap();
++    let later = f.settings(1, false);
++    {
++        let c = f.store.lock().unwrap();
++        c.pragma_update(None, "foreign_keys", false).unwrap();
++        assert_eq!(
++            c.execute("DELETE FROM commands WHERE command_id=?1", [&later])
++                .unwrap(),
++            1
++        );
++        c.execute(
++            "UPDATE projections SET revision=?1,value_json=?2 WHERE projection_key=?3",
++            params![
++                old.revision,
++                serde_json::to_string(&old.value).unwrap(),
++                f.setting
++            ],
++        )
++        .unwrap();
++        c.execute("UPDATE data_inventory_records SET origin_command_id=?1,content_hash=?2,ownership_json=?3 WHERE record_kind='projection' AND record_id=?4",
++            params![attribution.0,attribution.1,attribution.2,f.setting]).unwrap();
++        assert!(
++            execution_receipts::command_evidence_present(&c, &later, &mut |_| Ok(())).unwrap(),
++            "later private original must survive the public rollback"
++        );
++    }
++    let gate = f.store.dispatch_guard().unwrap();
++    let historical = f
++        .store
++        .read_learning_review_projection_with_dispatch(&gate, f.project, &f.setting)
++        .unwrap()
++        .unwrap();
++    assert_eq!(
++        historical, old,
++        "old exact original still authenticates as history"
++    );
++    drop(gate);
++    let before = f.counts();
++    assert!(f.publish(&f.body('d', 1)).is_err());
++    assert!(
++        f.warm().is_err(),
++        "full protected inspection cannot certify the old public head"
++    );
++    assert!(f.publish(&f.body('e', 1)).is_err());
++    assert_eq!(f.counts(), before);
++}
++#[test]
++fn missing_settings_locator_or_original_receipt_never_mints_a_job() {
++    for original in [false, true] {
++        let f = Fixture::new();
++        f.warm().unwrap();
++        let old = f.body('f', 1);
++        f.publish(&old).unwrap();
++        {
++            let c = f.store.lock().unwrap();
++            c.pragma_update(None, "foreign_keys", false).unwrap();
++            if original {
++                let job = old["original"].as_str().unwrap();
++                assert_eq!(
++                    c.execute("DELETE FROM commands WHERE command_id=?1", [job])
++                        .unwrap(),
++                    1
++                );
++            } else {
++                assert_eq!(
++                    c.execute(
++                        "DELETE FROM projections WHERE projection_key=?1",
++                        [&f.setting]
++                    )
++                    .unwrap(),
++                    1
++                );
++                c.execute("DELETE FROM commands WHERE projection_key=?1", [&f.setting])
++                    .unwrap();
++            }
++        }
++        let before = f.counts();
++        assert!(f.publish(&f.body('a', 1)).is_err());
++        if original {
++            assert!(f.publish(&old).is_err());
++        } else {
++            assert!(f.publish(&old).unwrap().duplicate);
++        }
++        assert_eq!(f.counts(), before);
++    }
++}
