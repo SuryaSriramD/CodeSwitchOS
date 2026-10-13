@@ -352,7 +352,15 @@ impl CoordinatorService {
             expected_revision: lifecycle.revision,
         });
         let index = serde_json::json!({"probeId":request.probe_id,"jobId":request.job_id});
-        let result = self.store.commit_with_updates(
+        let mut inventory = crate::runtime_probe::probe_inventory(
+            auth.job.project_id,
+            auth.job.workspace_id,
+            None,
+        )?;
+        inventory
+            .companions
+            .insert(job_key(request.job_id), inventory.primary.clone());
+        let result = self.store.commit_with_inventory(
             &key(request.probe_id),
             0,
             &request.command_id.to_string(),
@@ -364,6 +372,7 @@ impl CoordinatorService {
                 value: index,
             }],
             &guards,
+            &inventory,
         );
         let fresh = result.as_ref().is_ok_and(|r| !r.duplicate);
         #[cfg(test)]
@@ -484,13 +493,20 @@ impl CoordinatorService {
         if auth.stop_command.is_none() {
             auth.revision = 2;
             auth.stop_command = Some(request.command_id);
-            let committed = self.store.commit_guarded(
+            let inventory = crate::runtime_probe::probe_inventory(
+                auth.job.project_id,
+                auth.job.workspace_id,
+                None,
+            )?;
+            let committed = self.store.commit_with_inventory(
                 &key(request.probe_id),
                 1,
                 &request.command_id.to_string(),
                 &value(&auth)?,
                 &[event(&auth)?],
+                &[],
                 &[guard],
+                &inventory,
             );
             let saved = read(self, request.probe_id)?.ok_or_else(invalid)?;
             if saved.stop_command != Some(request.command_id) {

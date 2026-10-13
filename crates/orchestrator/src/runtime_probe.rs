@@ -27,7 +27,10 @@ use codeswitch_runner::{
     RunnerScope, RuntimeProbePurpose, StopReason, StreamObservation,
     RUNTIME_PROBE_PROTOCOL_VERSION,
 };
-use codeswitch_storage::{DispatchGuard, NewEvent, ProjectionGuard, Store};
+use codeswitch_storage::{
+    CommitInventory, DispatchGuard, InventoryResource, InventoryResourceKind, NewEvent,
+    ProjectionGuard, Store,
+};
 use codeswitch_workspace::VolumeOperationOptions;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -292,13 +295,16 @@ impl CoordinatorService {
             execution_available: false,
             coverage: COVERAGE.into(),
         };
-        let result = self.store.commit_guarded(
+        let inventory = record_inventory(&record)?;
+        let result = self.store.commit_with_inventory(
             &key(record.probe_id),
             0,
             &record.command_id,
             &value(&record)?,
             &[event(&record)?],
+            &[],
             &guards,
+            &inventory,
         );
         let fresh = result.as_ref().is_ok_and(|r| !r.duplicate);
         if !fresh {
@@ -766,14 +772,17 @@ impl RuntimeProbeOwner<'_, '_> {
             }
             let pending = self.pending_commit.as_ref().ok_or_else(invalid)?;
             let encoded = value(pending)?;
-            let result = store.commit_guarded_with_dispatch(
+            let inventory = record_inventory(pending)?;
+            let result = store.commit_with_inventory_with_dispatch(
                 gate,
                 &key(pending.probe_id),
                 self.persisted_revision,
                 &pending.last_command,
                 &encoded,
                 &[event(pending)?],
+                &[],
                 guards,
+                &inventory,
             );
             #[cfg(test)]
             if lose_transition_reply() {
@@ -1043,6 +1052,49 @@ thread_local! { static LOSE_TRANSITION_REPLY: std::cell::Cell<bool> = const { st
 fn lose_transition_reply() -> bool {
     LOSE_TRANSITION_REPLY.with(|c| c.replace(false))
 }
+
+// Logical native references only. These existing record keys contain no file
+// paths and do not establish physical reachability, deletion or probe authority.
+pub(crate) fn probe_inventory(
+    project: Uuid,
+    workspace: Uuid,
+    volume: Option<Uuid>,
+) -> Result<CommitInventory> {
+    if project.is_nil() || workspace.is_nil() || volume.is_some_and(|id| id.is_nil()) {
+        return Err(invalid());
+    }
+    let mut inventory = CommitInventory::project(&project.to_string(), 1);
+    let mut resources = vec![InventoryResource {
+        kind: InventoryResourceKind::ManagedResource,
+        identity: format!("workspace.managed.repository.v1:{workspace}"),
+        bytes: None,
+    }];
+    if let Some(volume) = volume {
+        resources.push(InventoryResource {
+            kind: InventoryResourceKind::ManagedResource,
+            identity: format!("workspace.storage.volume.v1:{volume}"),
+            bytes: None,
+        });
+    }
+    inventory.primary.resources = resources.clone();
+    inventory.command.resources = resources.clone();
+    inventory.events[0].resources = resources;
+    Ok(inventory)
+}
+fn record_inventory(record: &RuntimeProbeRecord) -> Result<CommitInventory> {
+    let binding = &record.binding;
+    if binding.workspace.project_id != binding.job.project_id.to_string()
+        || binding.workspace.workspace_id != binding.job.workspace_id
+    {
+        return Err(invalid());
+    }
+    probe_inventory(
+        binding.job.project_id,
+        binding.workspace.workspace_id,
+        Some(binding.volume_id),
+    )
+}
+
 #[cfg(test)]
 #[path = "runtime_probe_tests.rs"]
 pub(crate) mod tests;

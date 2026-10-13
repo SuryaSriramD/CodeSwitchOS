@@ -126,6 +126,7 @@ fn explicit_native_probe_needs_no_inference_policy_and_keeps_the_workspace_fence
             serde_json::to_value(AdmissionService::new(&f.service.store).snapshot().unwrap())
                 .unwrap();
         let prepared = plan(&f, &request, &launch);
+        assert_authorization_owned(&f.service, request.probe_id);
         let mut owner = prepared
             .prepare(
                 &f.service,
@@ -205,6 +206,7 @@ fn original_stop_receipt_prevents_launch_and_cannot_alias_the_start_command() {
             .stop_managed_runtime_probe(&f.session, &stop)
             .unwrap();
         assert_eq!(saved.stop_command_id, Some(stop.command_id));
+        assert_authorization_owned(&f.service, request.probe_id);
         assert_eq!(
             f.service
                 .stop_managed_runtime_probe(&f.session, &stop)
@@ -479,4 +481,49 @@ fn orphaned_original_receipts_and_low_level_records_never_advertise_absent_inten
             Some(value)
         );
     }
+}
+
+fn assert_authorization_owned(service: &CoordinatorService, id: Uuid) {
+    let auth = read(service, id).unwrap().unwrap();
+    let command = auth
+        .stop_command
+        .unwrap_or(auth.request.command_id)
+        .to_string();
+    let proof = service
+        .store
+        .authenticated_command_projection(&key(id), &command)
+        .unwrap()
+        .unwrap();
+    let ownership =
+        codeswitch_storage::InventoryOwnership::project(auth.job.project_id.to_string());
+    assert_eq!(proof.ownership, ownership);
+    assert_eq!(proof.projection, value(&auth).unwrap());
+    let original = service
+        .store
+        .load_command_evidence(&key(id), &command)
+        .unwrap()
+        .unwrap();
+    assert_eq!(original.events.len(), 1);
+    assert_eq!(
+        service
+            .store
+            .event_ownership(original.events[0].sequence)
+            .unwrap(),
+        Some(ownership.clone())
+    );
+    let gate = service.store.dispatch_guard().unwrap();
+    let companion = service
+        .store
+        .authenticated_projection_from_original_primary(
+            &gate,
+            &key(id),
+            &auth.request.command_id.to_string(),
+            &job_key(auth.job.job_id),
+        )
+        .unwrap();
+    assert_eq!(companion.ownership(), &ownership);
+    assert_eq!(
+        companion.original().command_id,
+        auth.request.command_id.to_string()
+    );
 }

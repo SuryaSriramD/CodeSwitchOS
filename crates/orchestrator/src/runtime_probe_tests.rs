@@ -321,6 +321,7 @@ fn managed_fixed_probe_records_actual_receipts_without_model_authority_or_lifecy
             )
             .unwrap();
         assert!(!marker.exists());
+        assert_probe_owned(&f.service.store, &preparation.record);
         // Legacy callers retain the original request digest and omit the new
         // optional purpose authorization entirely from their persisted bytes.
         assert_eq!(
@@ -345,6 +346,7 @@ fn managed_fixed_probe_records_actual_receipts_without_model_authority_or_lifecy
         finish(&mut owner);
         let record = owner.record().clone();
         assert_eq!(record.phase, RuntimeProbePhase::Observed);
+        assert_probe_owned(&f.service.store, &record);
         assert!(record.fault.is_none(), "{record:?}");
         assert_eq!(record.writes.len(), 5);
         assert_eq!(record.responses.len(), 4);
@@ -822,4 +824,46 @@ fn current_policy_change_after_initialize_blocks_all_later_provider_frames() {
         assert!(frames(&marker).len() <= 1);
         assert_fenced(&f, owner.record());
     });
+}
+
+fn assert_probe_owned(store: &Store, record: &RuntimeProbeRecord) {
+    let primary = key(record.probe_id);
+    let original = store
+        .authenticated_command_projection(&primary, &record.last_command)
+        .unwrap()
+        .unwrap();
+    let project = record.binding.job.project_id.to_string();
+    let ownership = codeswitch_storage::InventoryOwnership::project(&project);
+    assert_eq!(original.ownership, ownership);
+    assert_eq!(original.projection, value(record).unwrap());
+    let original = store
+        .load_command_evidence(&primary, &record.last_command)
+        .unwrap()
+        .unwrap();
+    assert_eq!(original.events.len(), 1);
+    assert_eq!(
+        store.event_ownership(original.events[0].sequence).unwrap(),
+        Some(ownership)
+    );
+    let inventory = store.project_deletion_inventory(&project).unwrap();
+    for identity in [
+        format!(
+            "workspace.managed.repository.v1:{}",
+            record.binding.workspace.workspace_id
+        ),
+        format!("workspace.storage.volume.v1:{}", record.binding.volume_id),
+    ] {
+        let resource = inventory
+            .resources
+            .iter()
+            .find(|r| r.resource.identity == identity)
+            .unwrap();
+        assert_eq!(
+            resource.resource.kind,
+            codeswitch_storage::InventoryResourceKind::ManagedResource
+        );
+        assert_eq!(resource.resource.bytes, None);
+        assert!(resource.referenced_by_projects.contains(&project));
+        assert!(!resource.physical_state_verified);
+    }
 }
