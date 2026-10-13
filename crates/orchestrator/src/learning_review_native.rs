@@ -35,6 +35,50 @@ fn stopped(stop: &AtomicBool, deadline: Instant) -> Result<()> {
         Ok(())
     }
 }
+/// Closed held-Store boundary for the actual retained reviewer. The guard is
+/// not exposed, and no caller callback or substituted input can execute here.
+pub struct LearningReviewerDispatch<'store> {
+    service: &'store CoordinatorService,
+    gate: DispatchGuard<'store>,
+}
+impl CoordinatorService {
+    pub fn learning_reviewer_dispatch(&self) -> Result<LearningReviewerDispatch<'_>> {
+        Ok(LearningReviewerDispatch {
+            service: self,
+            gate: self.store.dispatch_guard().map_err(fail)?,
+        })
+    }
+}
+impl<'store> LearningReviewerDispatch<'store> {
+    pub fn reserve(
+        &self,
+        owner: &mut LearningReviewerPreparation,
+        registration: QualifiedReviewerRegistration,
+    ) -> Result<NativeLearningReview> {
+        if !std::ptr::eq(self.service, owner.service.as_ref()) {
+            return Err(unavailable());
+        }
+        owner.reserve_with_dispatch(&self.gate, registration)
+    }
+    pub fn prepare_launch<'owner, 'gate>(
+        &'gate self,
+        owner: &'owner mut NativeLearningReview,
+    ) -> Result<PreparedReviewerLaunch<'owner, 'gate, 'store>> {
+        if !std::ptr::eq(self.service, owner.service.as_ref()) {
+            return Err(unavailable());
+        }
+        owner.prepare_launch_with_dispatch(&self.gate)
+    }
+    pub fn prepare_write<'owner, 'gate>(
+        &'gate self,
+        owner: &'owner mut NativeLearningReview,
+    ) -> Result<PreparedReviewerWrite<'owner, 'gate, 'store>> {
+        if !std::ptr::eq(self.service, owner.service.as_ref()) {
+            return Err(unavailable());
+        }
+        owner.prepare_write_with_dispatch(&self.gate)
+    }
+}
 /// Native owner of bounded source collection. Every advance prepares one exact
 /// current namespace or advances one original page; no Store guard is retained.
 pub struct LearningReviewerPreparation {
@@ -134,16 +178,30 @@ impl LearningReviewerPreparation {
         &mut self,
         registration: QualifiedReviewerRegistration,
     ) -> Result<NativeLearningReview> {
+        let service = Arc::clone(&self.service);
+        let gate = service.store.dispatch_guard().map_err(fail)?;
+        self.reserve_with_dispatch(&gate, registration)
+    }
+    /// Fixed reservation under the caller's already-held native Store gate.
+    /// The desktop must validate its actual resources before this one-use call.
+    pub fn reserve_with_dispatch(
+        &mut self,
+        gate: &DispatchGuard<'_>,
+        registration: QualifiedReviewerRegistration,
+    ) -> Result<NativeLearningReview> {
+        self.service
+            .store
+            .validate_dispatch_guard(gate)
+            .map_err(fail)?;
         stopped(&self.stop, self.deadline)?;
         if !self.ready() || registration.project_id() != self.project {
             return Err(unavailable());
         }
         self.consumed = true;
-        let gate = self.service.store.dispatch_guard().map_err(fail)?;
         let qualifier = QualificationService::new(&self.service.store);
         qualifier.validate_reviewer_registration(&self.session, &registration)?;
-        let job = read_job(&self.service, &gate, self.project, self.job)?;
-        let settings = settings(&self.service, &gate, self.project)?.ok_or_else(unavailable)?;
+        let job = read_job(&self.service, gate, self.project, self.job)?;
+        let settings = settings(&self.service, gate, self.project)?.ok_or_else(unavailable)?;
         let subject = LearningReview {
             project_id: self.project,
             job_id: self.job,
@@ -158,7 +216,7 @@ impl LearningReviewerPreparation {
         let reserved = self.service.reserve_learning_review_attempt_with_dispatch(
             &self.session,
             &subject,
-            &gate,
+            gate,
         )?;
         let ReviewerAttemptReservation::Fresh { claim, job, .. } = reserved else {
             return Err(unavailable());
@@ -170,7 +228,7 @@ impl LearningReviewerPreparation {
         {
             return Err(unavailable());
         }
-        let sources = FrozenSources::capture(&self.service, &self.session, &gate, &identity, &job)?;
+        let sources = FrozenSources::capture(&self.service, &self.session, gate, &identity, &job)?;
         let ready = qualifier.inspect(&self.session, registration.reference().id)?;
         let directory = HeldAdmissionDirectory::hold(&ready.record.binding.working_directory)?;
         let input = format!("{INPUT_PREFIX}{}", job.evidence.redacted_context);
@@ -246,7 +304,7 @@ impl LearningReviewerPreparation {
             output: None,
             completion_stop: false,
         };
-        owner.persist(&gate, SubmissionPhase::Claimed)?;
+        owner.persist(gate, SubmissionPhase::Claimed)?;
         Ok(owner)
     }
 }
@@ -549,6 +607,26 @@ impl NativeLearningReview {
 }
 
 impl NativeLearningReview {
+    pub fn matches_native_sources(
+        &self,
+        service: &Arc<CoordinatorService>,
+        session: &Arc<CoreSession>,
+        project: Uuid,
+        job: Uuid,
+        stop: &Arc<AtomicBool>,
+    ) -> bool {
+        Arc::ptr_eq(&self.service, service)
+            && Arc::ptr_eq(&self.session, session)
+            && Arc::ptr_eq(&self.stop, stop)
+            && self.job.project == project
+            && self.job.original == job
+    }
+    /// Negative control only. It never publishes settlement or recycles quota.
+    pub fn cancel_original(&mut self) {
+        self.stop.store(true, Ordering::Release);
+        self.failed = true;
+        self.stop_original();
+    }
     pub fn attempt_id(&self) -> Uuid {
         self.record.attempt
     }
@@ -565,22 +643,43 @@ impl NativeLearningReview {
     /// The caller retains this owner before invoking launch. A failed launch or
     /// attachment leaves its actual original runner in this same object.
     pub fn launch_once(&mut self) -> Result<()> {
+        let service = Arc::clone(&self.service);
+        let gate = service.store.dispatch_guard().map_err(fail)?;
+        self.prepare_launch_with_dispatch(&gate)?.execute()
+    }
+    pub fn prepare_launch_with_dispatch<'owner, 'gate, 'store>(
+        &'owner mut self,
+        gate: &'gate DispatchGuard<'store>,
+    ) -> Result<PreparedReviewerLaunch<'owner, 'gate, 'store>> {
+        self.service
+            .store
+            .validate_dispatch_guard(gate)
+            .map_err(fail)?;
         if self.launched || self.failed || self.runner.is_some() || self.transport.is_some() {
             return Err(unavailable());
         }
         self.launched = true;
-        let result = self.launch_claimed();
-        if result.is_err() {
+        let result = (|| {
+            self.persist(gate, SubmissionPhase::SetupStarted)?;
+            self.verify(gate)?;
+            stopped(&self.stop, self.deadline)
+        })();
+        if let Err(error) = result {
             self.failed = true;
             self.stop_original();
+            return Err(error);
         }
-        result
+        Ok(PreparedReviewerLaunch {
+            owner: self,
+            gate,
+            consumed: false,
+        })
     }
-    fn launch_claimed(&mut self) -> Result<()> {
-        let service = Arc::clone(&self.service);
-        let gate = service.store.dispatch_guard().map_err(fail)?;
-        self.persist(&gate, SubmissionPhase::SetupStarted)?;
-        self.verify(&gate)?;
+    fn launch_prepared(&mut self, gate: &DispatchGuard<'_>) -> Result<()> {
+        self.service
+            .store
+            .validate_dispatch_guard(gate)
+            .map_err(fail)?;
         stopped(&self.stop, self.deadline)?;
         let launched = RunnerClient::launch_anchored_retained(
             &self.registration.launch().helper_path,
@@ -595,7 +694,6 @@ impl NativeLearningReview {
                 return Err(unavailable());
             }
         }
-        drop(gate);
         let protocol = match CodexSession::new(self.registration.launch().profile.clone()) {
             Ok(p) => p,
             Err(_) => {
@@ -674,21 +772,31 @@ impl NativeLearningReview {
     /// One bounded original poll/write step. No caller-supplied bytes or tools.
     /// Stop is an independent atomic flag; no Store guard survives this call.
     pub fn tick(&mut self) -> Result<()> {
+        if self.poll_original()? {
+            let service = Arc::clone(&self.service);
+            let gate = service.store.dispatch_guard().map_err(fail)?;
+            self.prepare_write_with_dispatch(&gate)?.execute()?;
+        }
+        Ok(())
+    }
+    /// Read/reduce only, apart from cancellation-only controls. Positive input
+    /// needs the separate one-use prepared write under the same native gate.
+    pub fn poll_original(&mut self) -> Result<bool> {
         if self.terminal {
             return if self.failed {
                 Err(unavailable())
             } else {
-                Ok(())
+                Ok(false)
             };
         }
-        let result = self.tick_original();
+        let result = self.poll_native();
         if result.is_err() {
             self.failed = true;
             self.stop_original();
         }
         result
     }
-    fn tick_original(&mut self) -> Result<()> {
+    fn poll_native(&mut self) -> Result<bool> {
         if !self.launched || self.terminal {
             return Err(unavailable());
         }
@@ -768,10 +876,10 @@ impl NativeLearningReview {
             let service = Arc::clone(&self.service);
             let gate = service.store.dispatch_guard().map_err(fail)?;
             self.persist(&gate, SubmissionPhase::Joined)?;
-            return Ok(());
+            return Ok(false);
         }
         if self.completion_stop {
-            return Ok(());
+            return Ok(false);
         }
         if let Some(output) = &self.output {
             if let Some(proposal) = output.complete()? {
@@ -782,24 +890,61 @@ impl NativeLearningReview {
                     .ok_or_else(unavailable)?
                     .finish_reviewer_output()
                     .map_err(fail)?;
-                return Ok(());
+                return Ok(false);
             }
         }
         if self.handshake_step < 3 && self.written && self.response {
             self.handshake_step += 1;
             self.queue_next()?;
         }
-        let service = Arc::clone(&self.service);
-        let gate = service.store.dispatch_guard().map_err(fail)?;
-        self.verify(&gate)?;
-        if self.handshake_step == 3 && self.record.phase == SubmissionPhase::SetupStarted {
-            // This one-use claim is durable before any turn byte can be handed
-            // to the helper. Backpressure cannot produce a second attempt.
-            self.persist(&gate, SubmissionPhase::InputAttempted)?;
-        }
-        let frame = self.frame.as_ref().ok_or_else(unavailable)?;
-        let digest = frame.digest();
-        let operation = frame.operation();
+        Ok(true)
+    }
+    pub fn prepare_write_with_dispatch<'owner, 'gate, 'store>(
+        &'owner mut self,
+        gate: &'gate DispatchGuard<'store>,
+    ) -> Result<PreparedReviewerWrite<'owner, 'gate, 'store>> {
+        self.service
+            .store
+            .validate_dispatch_guard(gate)
+            .map_err(fail)?;
+        let result = (|| {
+            if !self.launched || self.failed || self.terminal || self.completion_stop {
+                return Err(unavailable());
+            }
+            self.verify(gate)?;
+            if self.handshake_step == 3 && self.record.phase == SubmissionPhase::SetupStarted {
+                // The one-use intent precedes the first actual turn byte.
+                self.persist(gate, SubmissionPhase::InputAttempted)?;
+            }
+            let frame = self.frame.as_ref().ok_or_else(unavailable)?;
+            Ok((frame.digest(), frame.operation()))
+        })();
+        let (digest, operation) = match result {
+            Ok(value) => value,
+            Err(error) => {
+                self.failed = true;
+                self.stop_original();
+                return Err(error);
+            }
+        };
+        Ok(PreparedReviewerWrite {
+            owner: self,
+            gate,
+            digest,
+            operation,
+            consumed: false,
+        })
+    }
+    fn write_prepared(
+        &mut self,
+        gate: &DispatchGuard<'_>,
+        digest: &str,
+        operation: OutboundOperation,
+    ) -> Result<()> {
+        self.service
+            .store
+            .validate_dispatch_guard(gate)
+            .map_err(fail)?;
         let deadline = self.deadline;
         let stop = &self.stop;
         let launch_digest = &self.record.launch_digest;
@@ -847,6 +992,62 @@ impl NativeLearningReview {
                 Ok(())
             }
             _ => Err(unavailable()),
+        }
+    }
+}
+
+/// Only the fixed original helper launch can consume this held native boundary.
+/// Dropping it spends the original and preserves unknown ownership.
+pub struct PreparedReviewerLaunch<'owner, 'gate, 'store> {
+    owner: &'owner mut NativeLearningReview,
+    gate: &'gate DispatchGuard<'store>,
+    consumed: bool,
+}
+impl PreparedReviewerLaunch<'_, '_, '_> {
+    pub fn execute(mut self) -> Result<()> {
+        self.consumed = true;
+        let result = self.owner.launch_prepared(self.gate);
+        if result.is_err() {
+            self.owner.failed = true;
+            self.owner.stop_original();
+        }
+        result
+    }
+}
+impl Drop for PreparedReviewerLaunch<'_, '_, '_> {
+    fn drop(&mut self) {
+        if !self.consumed {
+            self.owner.failed = true;
+            self.owner.stop_original();
+        }
+    }
+}
+/// Exact already-queued protocol chunk only; callers cannot replace the bytes.
+pub struct PreparedReviewerWrite<'owner, 'gate, 'store> {
+    owner: &'owner mut NativeLearningReview,
+    gate: &'gate DispatchGuard<'store>,
+    digest: String,
+    operation: OutboundOperation,
+    consumed: bool,
+}
+impl PreparedReviewerWrite<'_, '_, '_> {
+    pub fn execute(mut self) -> Result<()> {
+        self.consumed = true;
+        let result = self
+            .owner
+            .write_prepared(self.gate, &self.digest, self.operation);
+        if result.is_err() {
+            self.owner.failed = true;
+            self.owner.stop_original();
+        }
+        result
+    }
+}
+impl Drop for PreparedReviewerWrite<'_, '_, '_> {
+    fn drop(&mut self) {
+        if !self.consumed {
+            self.owner.failed = true;
+            self.owner.stop_original();
         }
     }
 }

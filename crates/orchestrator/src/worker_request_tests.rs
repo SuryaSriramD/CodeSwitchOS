@@ -603,6 +603,12 @@ fn producer_pins_plan_workspace_context_and_exact_retry_without_inference() {
             )
             .unwrap();
         assert_eq!(prepared.view().job_id, job);
+        assert_worker_request_owned(
+            &f.service.store,
+            job,
+            &command.command_id,
+            prepared.view().project_id,
+        );
         assert_eq!(
             prepared.view().workspace_id,
             workspace.binding().workspace_id
@@ -1223,6 +1229,27 @@ fn complete_job_producer_native_confirmation_path_writes_exactly_one_synthetic_t
         .unwrap()
         .unwrap();
         assert!(saved.input_written && saved.provider_accepted && saved.terminal.is_some());
+        for (primary, original) in [
+            (
+                format!("worker.turn.review.v1:{}", prepared.view().dispatch_id),
+                format!("worker-turn-review.{}", prepared.view().dispatch_id),
+            ),
+            (
+                format!(
+                    "worker.turn.confirmation.v1:{}",
+                    prepared.view().dispatch_id
+                ),
+                format!("worker-turn-confirm.{}", prepared.view().dispatch_id),
+            ),
+        ] {
+            assert_original_project_owned(
+                &f.service.store,
+                &primary,
+                &original,
+                prepared.view().project_id,
+            );
+        }
+
         let shared = TeamContextService::new(&f.service.store)
             .snapshot(prepared.view().run_id, prepared.view().action_id)
             .unwrap()
@@ -1833,4 +1860,41 @@ fn worker_history_review_without_consent_expires_and_stays_read_only_after_resta
         state
     );
     assert!(!f._temp.path().join("native-turns").exists());
+}
+
+fn assert_original_project_owned(store: &Store, primary: &str, command: &str, project: Uuid) {
+    let proof = store
+        .authenticated_command_projection(primary, command)
+        .unwrap()
+        .unwrap();
+    let owner = codeswitch_storage::InventoryOwnership::project(project.to_string());
+    assert_eq!(proof.ownership, owner);
+    let original = store
+        .load_command_evidence(primary, command)
+        .unwrap()
+        .unwrap();
+    assert_eq!(original.events.len(), 1);
+    assert_eq!(
+        store.event_ownership(original.events[0].sequence).unwrap(),
+        Some(owner)
+    );
+}
+fn assert_worker_request_owned(store: &Store, job: Uuid, command: &str, project: Uuid) {
+    for stage in ["intent", "ready"] {
+        assert_original_project_owned(store, &key(job), &child(job, stage), project);
+    }
+    let gate = store.dispatch_guard().unwrap();
+    let proof = store
+        .authenticated_projection_from_original_primary(
+            &gate,
+            &key(job),
+            &child(job, "intent"),
+            &command_key(command),
+        )
+        .unwrap();
+    assert_eq!(
+        proof.ownership(),
+        &codeswitch_storage::InventoryOwnership::project(project.to_string())
+    );
+    assert_eq!(proof.original().command_id, child(job, "intent"));
 }

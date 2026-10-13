@@ -8,6 +8,11 @@ use sha2::{Digest, Sha256};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Scope {
+    LearningReviewer {
+        original: Uuid,
+        project: Uuid,
+        job: Uuid,
+    },
     ProviderConnections {
         original: Uuid,
     },
@@ -169,6 +174,14 @@ impl Scope {
     }
     fn matches(&self, family: Family) -> bool {
         match (self, family) {
+            (
+                Self::LearningReviewer {
+                    original,
+                    project,
+                    job,
+                },
+                Family::LearningReviewer,
+            ) => !original.is_nil() && !project.is_nil() && !job.is_nil(),
             (Self::ProviderConnections { original }, Family::ProviderConnections) => {
                 !original.is_nil()
             }
@@ -408,6 +421,51 @@ impl Resources {
             archive_source_census: std::sync::OnceLock::new(),
             archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
         }))
+    }
+
+    pub(super) fn learning_reviewer(
+        runtime: &crate::DesktopRuntime,
+        original: Uuid,
+        project: Uuid,
+        job: Uuid,
+    ) -> Result<Arc<Self>> {
+        let scope = Scope::LearningReviewer {
+            original,
+            project,
+            job,
+        };
+        if !scope.matches(Family::LearningReviewer) {
+            return Err(UNAVAILABLE.into());
+        }
+        Ok(Arc::new(Self {
+            release_identity: std::sync::OnceLock::new(),
+            release_download: std::sync::OnceLock::new(),
+            service: Arc::clone(&runtime.service),
+            session: Arc::clone(&runtime.execution_session),
+            _blobs: Arc::clone(&runtime.blobs),
+            _application_lock: runtime
+                ._application_lock
+                .try_clone()
+                .map_err(|_| UNAVAILABLE)?,
+            _scope: scope,
+            archive_publications: std::sync::OnceLock::new(),
+            archive_source_census: std::sync::OnceLock::new(),
+            archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
+        }))
+    }
+
+    pub(super) fn learning_reviewer_matches(
+        &self,
+        original: Uuid,
+        project: Uuid,
+        job: Uuid,
+    ) -> bool {
+        self._scope
+            == Scope::LearningReviewer {
+                original,
+                project,
+                job,
+            }
     }
 
     pub(super) fn learning_review(

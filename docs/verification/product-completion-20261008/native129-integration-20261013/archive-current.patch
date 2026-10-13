@@ -1,0 +1,160 @@
+--- a/crates/orchestrator/src/ordinary_history_send_startup_tests.rs
++++ b/crates/orchestrator/src/ordinary_history_send_startup_tests.rs
+@@ -144,6 +144,11 @@
+                 },
+             )
+             .unwrap();
++        // The actual expected-blob publication must preserve the already
++        // completed provider proof; this is a read, never a fixture refresh.
++        service
++            .inspect_current_provider_connections(&session)
++            .unwrap();
+         let mut owner = service
+             .prepare_ordinary_history_send(&session, append, &copy.binding, &copy.root)
+             .unwrap();
+@@ -159,6 +164,9 @@
+                     .unwrap(),
+                 expected
+             );
++            service
++                .inspect_current_provider_connections(&session)
++                .unwrap();
+         }
+         let observation = ConnectionObservation {
+             provider,
+--- a/crates/storage/src/canonical_chat_evidence.rs
++++ b/crates/storage/src/canonical_chat_evidence.rs
+@@ -367,7 +367,11 @@
+         observer(observation::CommitBoundary::BeforeCommit)?;
+         tx.commit()?;
+         if !result.duplicate {
+-            self.advance_namespace_cache_after_native_commit(&c, before, command);
++            if version == 1 {
++                self.advance_namespace_cache_after_native_batch(&c, before, &[command, ACTIVATION]);
++            } else {
++                self.advance_namespace_cache_after_native_commit(&c, before, command);
++            }
+         }
+         observer(observation::CommitBoundary::Committed)?;
+         Ok(result)
+--- a/crates/storage/src/ordinary_archive_auxiliary_origins.rs
++++ b/crates/storage/src/ordinary_archive_auxiliary_origins.rs
+@@ -693,6 +693,7 @@
+         blobs.validate_application_key(&self.key)?;
+         intent.census.authenticate(self)?;
+         let mut c = self.lock()?;
++        let before = crate::namespace_initialization::stamp(&c)?;
+         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+         observer(observation::CommitBoundary::TransactionOpened)?;
+         if let Some(old) = receipt(&tx, &self.key, &intent.origin)? {
+@@ -743,6 +744,8 @@
+         let saved = receipt(&tx, &self.key, &origin)?.ok_or(Error::IntegrityFailed)?;
+         observer(observation::CommitBoundary::BeforeCommit)?;
+         tx.commit()?;
++        let originals: Vec<_> = writes.iter().map(|write| write.command_id).collect();
++        self.advance_namespace_cache_after_native_batch(&c, before, &originals);
+         observer(observation::CommitBoundary::Committed)?;
+         Ok(result(
+             &origin,
+--- a/crates/storage/src/ordinary_archive_blob_intent.rs
++++ b/crates/storage/src/ordinary_archive_blob_intent.rs
+@@ -294,6 +294,7 @@
+             return Err(Error::InvalidInput);
+         }
+         let mut connection = self.lock()?;
++        let before = crate::namespace_initialization::stamp(&connection)?;
+         let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+         self.validate_archive_intent_in(&tx, native)?;
+         request_claims::active_lifecycle(&tx, lifecycle)?;
+@@ -338,10 +339,11 @@
+         validate(&record)?;
+         let name = key(record.identity.project_id, record.identity.request_id);
+         let original = command(record.identity.project_id, record.identity.request_id);
+-        if let Some((prior, _)) = read_in(&tx, &self.key, &name, &original)? {
++        let published = if let Some((prior, _)) = read_in(&tx, &self.key, &name, &original)? {
+             if prior != record {
+                 return Err(Error::IdempotencyConflict);
+             }
++            false
+         } else {
+             let value = serde_json::to_value(&record)?;
+             let events = [event(&record, &value)];
+@@ -350,11 +352,15 @@
+             if commit.apply(&tx, &self.key, &mut |_| Ok(()))?.duplicate {
+                 return Err(Error::IntegrityFailed);
+             }
+-        }
++            true
++        };
+         if read_in(&tx, &self.key, &name, &original)?.is_none() {
+             return Err(Error::IntegrityFailed);
+         }
+         tx.commit()?;
++        if published {
++            self.advance_namespace_cache_after_native_commit(&connection, before, &original);
++        }
+         Ok(())
+     }
+ }
+--- a/crates/storage/src/ordinary_archive_mutation_blob_intent.rs
++++ b/crates/storage/src/ordinary_archive_mutation_blob_intent.rs
+@@ -349,6 +349,7 @@
+         let id = &original.identity;
+         let digest = inputs_digest(id.project_id, publication, id.request_id, changes, guards)?;
+         let mut c = self.lock()?;
++        let before = crate::namespace_initialization::stamp(&c)?;
+         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+         if activation(&tx)?.epoch != epoch
+             || metadata_in(&tx, &self.key, id.project_id, id.request_id)?.as_ref() != Some(original)
+@@ -411,10 +412,12 @@
+         validate(&record)?;
+         let name = key(id.project_id, publication);
+         let original_command = command(id.project_id, publication);
+-        if let Some((prior, _)) = read_in(&tx, &self.key, &name, &original_command)? {
++        let published = if let Some((prior, _)) = read_in(&tx, &self.key, &name, &original_command)?
++        {
+             if prior != record {
+                 return Err(Error::IdempotencyConflict);
+             }
++            false
+         } else {
+             let value = serde_json::to_value(&record)?;
+             let events = [event(&record, &value)];
+@@ -430,11 +433,15 @@
+             if commit.apply(&tx, &self.key, &mut |_| Ok(()))?.duplicate {
+                 return Err(Error::IntegrityFailed);
+             }
+-        }
++            true
++        };
+         if read_in(&tx, &self.key, &name, &original_command)?.is_none() {
+             return Err(Error::IntegrityFailed);
+         }
+         tx.commit()?;
++        if published {
++            self.advance_namespace_cache_after_native_commit(&c, before, &original_command);
++        }
+         Ok(())
+     }
+ }
+--- a/crates/storage/src/ordinary_archive_settlement.rs
++++ b/crates/storage/src/ordinary_archive_settlement.rs
+@@ -241,6 +241,7 @@
+             .map_err(|_| Error::IntegrityFailed)?;
+         let inputs_digest = intent.digest()?;
+         let mut c = self.lock()?;
++        let before = crate::namespace_initialization::stamp(&c)?;
+         let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+         observer(observation::CommitBoundary::TransactionOpened)?;
+         if let Some((saved, receipt)) = original(&tx, intent.publication)? {
+@@ -350,6 +351,10 @@
+         index::publish(&tx, &changes, &batch.binding)?;
+         observer(observation::CommitBoundary::BeforeCommit)?;
+         tx.commit()?;
++        let originals: Vec<_> = std::iter::once(parent.command_id)
++            .chain(children.iter().map(|child| child.command_id))
++            .collect();
++        self.advance_namespace_cache_after_native_batch(&c, before, &originals);
+         observer(observation::CommitBoundary::Committed)?;
+         Ok(ArchivePublicationReceipt {
+             publication_id: intent.publication,

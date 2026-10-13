@@ -202,6 +202,34 @@ fn actual_planning_producer_seals_context_without_writer_or_model_dispatch() {
     assert!(state.runs.is_empty());
     assert_eq!(state.supervisor_runs.len(), 1);
     assert!(!prepared.view().execution_available);
+    for stage in ["intent", "prepared"] {
+        let primary = key(prepared.view().request_id);
+        let original = child(prepared.view().request_id, stage);
+        let proof = f
+            .service
+            .store
+            .authenticated_command_projection(&primary, &original)
+            .unwrap()
+            .unwrap();
+        let owner =
+            codeswitch_storage::InventoryOwnership::project(prepared.view().project_id.to_string());
+        assert_eq!(proof.ownership, owner);
+        let receipt = f
+            .service
+            .store
+            .load_command_evidence(&primary, &original)
+            .unwrap()
+            .unwrap();
+        assert_eq!(receipt.events.len(), 1);
+        assert_eq!(
+            f.service
+                .store
+                .event_ownership(receipt.events[0].sequence)
+                .unwrap(),
+            Some(owner)
+        );
+    }
+
     assert!(AdmissionService::new(&f.service.store)
         .snapshot()
         .unwrap()

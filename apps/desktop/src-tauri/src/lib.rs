@@ -1623,6 +1623,7 @@ pub fn run() {
                 native_activity::provider_connections::stop_all(&app.state::<DesktopState>().native_activity);
                 native_activity::learning_memory::stop_all(&app.state::<DesktopState>().native_activity);
                 native_activity::learning_review::stop_all(&app.state::<DesktopState>().native_activity);
+                native_activity::learning_reviewer::stop_all(&app.state::<DesktopState>().native_activity);
                 peer_integration::stop_all_checks();
                 app.state::<Arc<ide_workspace::IdeWorkspaceBroker>>().shutdown();
                 app.state::<Arc<ide_workspace::IdeServiceBroker>>().shutdown();

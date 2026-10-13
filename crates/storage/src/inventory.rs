@@ -252,6 +252,36 @@ impl Store {
             |_| Ok(()),
         )
     }
+    /// Harness-only inventory instrumentation through the actual common commit.
+    /// An error at Committed is a lost reply; this never authorizes dispatch.
+    #[cfg(feature = "fault-injection")]
+    #[allow(clippy::too_many_arguments)]
+    pub fn commit_with_inventory_and_observer(
+        &self,
+        key: &str,
+        expected_revision: u64,
+        command_id: &str,
+        projection: &Value,
+        events: &[NewEvent],
+        updates: &[ProjectionUpdate],
+        guards: &[ProjectionGuard],
+        inventory: &CommitInventory,
+        observer: impl FnMut(crate::CommitBoundary) -> Result<()>,
+    ) -> Result<CommitResult> {
+        let gate = self.dispatch_guard()?;
+        self.commit_observed_with_inventory(
+            &gate,
+            key,
+            expected_revision,
+            command_id,
+            projection,
+            events,
+            updates,
+            guards,
+            Some(inventory),
+            observer,
+        )
+    }
     /// Authenticate one projection's current owner and revision without decoding
     /// its content. Unknown/stale mappings fail closed. This is metadata only,
     /// not permission to erase data or a physical-resource cleanup certificate.

@@ -15,7 +15,9 @@ use crate::{
     },
     Error, Result,
 };
-use codeswitch_storage::{NewEvent, ProjectionGuard, Store};
+use codeswitch_storage::{
+    CommitInventory, InventoryAttribution, InventoryOwnership, NewEvent, ProjectionGuard, Store,
+};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
@@ -220,7 +222,7 @@ impl<'a> StartupRecoveryService<'a> {
             .ok_or_else(|| invalid("Recovery revision exhausted"))?;
         next.command_id = command.command_id.clone();
         next.command_digest = command_digest.clone();
-        let result = self.store.commit_guarded(
+        let result = self.store.commit_with_inventory(
             KEY,
             revision,
             &command.command_id,
@@ -234,7 +236,14 @@ impl<'a> StartupRecoveryService<'a> {
                     "workerHistory": next.last_worker_history
                 }),
             )],
+            &[],
             &guards,
+            &CommitInventory {
+                primary: recovery_attribution(),
+                companions: Default::default(),
+                command: recovery_attribution(),
+                events: vec![recovery_attribution()],
+            },
         );
         match result {
             Ok(_) => {
@@ -806,3 +815,19 @@ fn invalid(message: &str) -> Error {
 fn persist(error: impl std::fmt::Display) -> Error {
     Error::Persistence(error.to_string())
 }
+
+// One shared application saga may retain recovery metadata for several projects.
+// This conservative ownership grants no project deletion or effect settlement.
+fn recovery_attribution() -> InventoryAttribution {
+    InventoryAttribution {
+        ownership: InventoryOwnership {
+            application: true,
+            projects: vec![],
+        },
+        resources: vec![],
+    }
+}
+
+#[cfg(test)]
+#[path = "startup_recovery_inventory_tests.rs"]
+mod inventory_tests;

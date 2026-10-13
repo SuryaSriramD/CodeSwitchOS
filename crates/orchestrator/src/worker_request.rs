@@ -24,7 +24,7 @@ use crate::{
     Error, Result,
 };
 use codeswitch_providers::{ConnectionAuthMode, InferenceMode, ProviderKind};
-use codeswitch_storage::{NewEvent, ProjectionGuard, ProjectionUpdate};
+use codeswitch_storage::{CommitInventory, NewEvent, ProjectionGuard, ProjectionUpdate};
 use codeswitch_workspace::VolumeOperationOptions;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -678,7 +678,12 @@ impl CoordinatorService {
         } else {
             vec![]
         };
-        let result = self.store.commit_with_updates(
+        let mut inventory = CommitInventory::project(&record.view.project_id.to_string(), 1);
+        inventory.companions = updates
+            .iter()
+            .map(|update| (update.key.clone(), inventory.primary.clone()))
+            .collect();
+        let result = self.store.commit_with_inventory(
             &key(record.command.job_id),
             record.revision - 1,
             &command,
@@ -690,6 +695,7 @@ impl CoordinatorService {
             )],
             &updates,
             guards,
+            &inventory,
         );
         if let Err(error) = result {
             if self

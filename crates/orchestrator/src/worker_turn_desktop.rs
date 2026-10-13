@@ -13,7 +13,7 @@ use crate::{
     Actor, Error, Result,
 };
 use codeswitch_providers::{ChargeExposure, ProviderKind};
-use codeswitch_storage::{redact_text, NewEvent, ProjectionGuard, Store};
+use codeswitch_storage::{redact_text, CommitInventory, NewEvent, ProjectionGuard, Store};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
@@ -736,7 +736,7 @@ fn persist_review(store: &Store, session: &CoreSession, review: &ReviewRecord) -
         return Err(unavailable());
     }
     let result = store
-        .commit_guarded(
+        .commit_with_inventory(
             &key,
             0,
             &format!("worker-turn-review.{}", review.view.dispatch_id),
@@ -746,10 +746,12 @@ fn persist_review(store: &Store, session: &CoreSession, review: &ReviewRecord) -
                 "workerTurnReviewPrepared",
                 value.clone(),
             )],
+            &[],
             &[ProjectionGuard {
                 key: crate::execution::KEY.into(),
                 expected_revision: execution.revision,
             }],
+            &CommitInventory::project(&review.view.project_id.to_string(), 1),
         )
         .map_err(persistence)?;
     if result.duplicate {
@@ -805,7 +807,7 @@ fn apply_confirmation(
     let key = confirmation_key(input.dispatch_id);
     let command = format!("worker-turn-confirm.{}", input.dispatch_id);
     let value = serde_json::to_value(&record).map_err(persistence)?;
-    if let Err(error) = store.commit_guarded(
+    if let Err(error) = store.commit_with_inventory(
         &key,
         0,
         &command,
@@ -815,10 +817,12 @@ fn apply_confirmation(
             "workerTurnConfirmationPrepared",
             value.clone(),
         )],
+        &[],
         &[ProjectionGuard {
             key: crate::execution::KEY.into(),
             expected_revision: execution.revision,
         }],
+        &CommitInventory::project(&review.view.project_id.to_string(), 1),
     ) {
         // Same live call can recognize its exact committed response after an
         // acknowledgment loss; a different intent cannot replace these bytes.

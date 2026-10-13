@@ -26,7 +26,10 @@ mod native;
 #[path = "learning_review_native_result.rs"]
 mod native_result;
 pub use metadata::{ReviewMetadataOperation, ReviewMetadataResult, ReviewMetadataSubmission};
-pub use native::{LearningReviewerPreparation, NativeLearningReview, SubmissionPhase};
+pub use native::{
+    LearningReviewerDispatch, LearningReviewerPreparation, NativeLearningReview,
+    PreparedReviewerLaunch, PreparedReviewerWrite, SubmissionPhase,
+};
 const FORMAT: u32 = 1;
 const PAGE: u64 = 64;
 const MAX_REV: u64 = 9_007_199_254_740_991;

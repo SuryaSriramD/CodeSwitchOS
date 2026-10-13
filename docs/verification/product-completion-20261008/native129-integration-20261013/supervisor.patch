@@ -1,0 +1,191 @@
+--- a/crates/orchestrator/src/supervisor_instructions.rs
++++ b/crates/orchestrator/src/supervisor_instructions.rs
+@@ -17,7 +17,8 @@
+     Error, Result,
+ };
+ use codeswitch_storage::{
+-    redact_text, CommandEvidence, NewEvent, ProjectionGuard, ProjectionUpdate, Store,
++    redact_text, CommandEvidence, CommitInventory, NewEvent, ProjectionGuard, ProjectionUpdate,
++    Store,
+ };
+ use serde::{Deserialize, Serialize};
+ use sha2::{Digest, Sha256};
+@@ -441,6 +442,7 @@
+         let mut instructions = Vec::new();
+         for proposal in &command.instructions {
+             if !recipients.recipients.contains(&proposal.target)
++                || proposal.target.project_id != command.supervisor.project_id
+                 || proposal.target.role != InboxRole::Worker
+                 || proposal.target.parent_agent_id != Some(command.supervisor.agent_id)
+                 || proposal.target.parent_generation != Some(command.supervisor.generation)
+@@ -575,7 +577,13 @@
+                 value(i).expect("serializable instruction"),
+             )
+         }));
+-        let result = self.store.commit_with_updates(
++        let mut inventory =
++            CommitInventory::project(&record.supervisor.project_id.to_string(), events.len());
++        inventory.companions = updates
++            .iter()
++            .map(|update| (update.key.clone(), inventory.primary.clone()))
++            .collect();
++        let result = self.store.commit_with_inventory(
+             &decision_key(record.decision_id),
+             0,
+             &record.command_id,
+@@ -604,6 +612,7 @@
+                     expected_revision: source.context_revision,
+                 },
+             ],
++            &inventory,
+         );
+         current_core(self.store, session)?;
+         match result {
+@@ -864,7 +873,7 @@
+             started_after: start,
+         });
+         let encoded = value(&head)?;
+-        let result = self.store.commit_guarded(
++        let result = self.store.commit_with_inventory(
+             &key,
+             expected_revision,
+             &command,
+@@ -874,6 +883,7 @@
+                 "supervisorDecisionPrefixAdvanced",
+                 encoded.clone(),
+             )],
++            &[],
+             &[
+                 ProjectionGuard {
+                     key: execution::KEY.into(),
+@@ -884,6 +894,7 @@
+                     expected_revision: recipients.team_revision,
+                 },
+             ],
++            &CommitInventory::project(&recipient.project_id.to_string(), 1),
+         );
+         current_core(self.store, session)?;
+         if let Some(original) = self.prefix_receipt(recipient, &command, expected_revision)? {
+--- a/crates/orchestrator/src/supervisor_instructions_tests.rs
++++ b/crates/orchestrator/src/supervisor_instructions_tests.rs
+@@ -1140,6 +1140,8 @@
+         .record_decision(&f.session, &command)
+         .unwrap();
+     assert!(!receipt.duplicate);
++    assert_decision_owned(&f.store, &receipt.record);
++
+     assert_eq!(receipt.record.progress.decided_through, 1);
+     assert_eq!(receipt.record.instructions.len(), 1);
+     let instruction = &receipt.record.instructions[0];
+@@ -1472,6 +1474,7 @@
+             let session = f.session.clone();
+             std::thread::spawn(move || {
+                 let store = Store::open(path, &KEY).unwrap();
++                inspect_current_decision_sources(&store);
+                 barrier.wait();
+                 SupervisorInstructionService::new(&store)
+                     .record_decision(&session, &c)
+@@ -1547,6 +1550,25 @@
+         .instruction_service()
+         .reconcile_progress(&f.session, &last.unwrap(), result.record.progress.revision)
+         .unwrap();
++    let head = f
++        .store
++        .authenticated_latest_projection(&head_key(&c.supervisor).unwrap())
++        .unwrap()
++        .unwrap();
++    assert_eq!(
++        head.ownership,
++        codeswitch_storage::InventoryOwnership::project(f.project.to_string())
++    );
++    let prefix = f
++        .store
++        .load_command_evidence(&head_key(&c.supervisor).unwrap(), &head.command_id)
++        .unwrap()
++        .unwrap();
++    assert_eq!(prefix.events.len(), 1);
++    assert_eq!(
++        f.store.event_ownership(prefix.events[0].sequence).unwrap(),
++        Some(head.ownership)
++    );
+     assert_eq!(next.decided_through, 75);
+     assert!(!next.has_more);
+     assert_eq!(
+@@ -1691,3 +1713,77 @@
+         .unwrap()
+         .is_none());
+ }
++
++fn assert_decision_owned(store: &Store, record: &SupervisorDecisionRecord) {
++    let primary = decision_key(record.decision_id);
++    let owner =
++        codeswitch_storage::InventoryOwnership::project(record.supervisor.project_id.to_string());
++    let original = store
++        .authenticated_command_projection(&primary, &record.command_id)
++        .unwrap()
++        .unwrap();
++    assert_eq!(original.ownership, owner);
++    assert_eq!(original.projection, value(record).unwrap());
++    let mut companions = vec![
++        head_key(&record.supervisor).unwrap(),
++        source_key(&record.source),
++    ];
++    companions.extend(
++        record
++            .evidence
++            .iter()
++            .map(|e| fact_key(&record.supervisor, e.sequence).unwrap()),
++    );
++    for instruction in &record.instructions {
++        companions.extend([
++            instruction_key(instruction.instruction_id),
++            instruction_position_key(&instruction.target, instruction.sequence).unwrap(),
++            instruction_head_key(&instruction.target).unwrap(),
++        ]);
++    }
++    let gate = store.dispatch_guard().unwrap();
++    for companion in companions {
++        let proof = store
++            .authenticated_projection_from_original_primary(
++                &gate,
++                &primary,
++                &record.command_id,
++                &companion,
++            )
++            .unwrap();
++        assert_eq!(proof.ownership(), &owner);
++        assert_eq!(proof.original().command_id, record.command_id);
++    }
++    let evidence = store
++        .load_command_evidence(&primary, &record.command_id)
++        .unwrap()
++        .unwrap();
++    assert_eq!(evidence.events.len(), record.instructions.len() + 1);
++    for event in evidence.events {
++        assert_eq!(
++            store.event_ownership(event.sequence).unwrap(),
++            Some(owner.clone())
++        );
++    }
++}
++fn inspect_current_decision_sources(store: &Store) {
++    let gate = store.dispatch_guard().unwrap();
++    for selection in [
++        codeswitch_storage::NativeNamespaceSelection::ProviderConnections,
++        codeswitch_storage::NativeNamespaceSelection::Admission,
++    ] {
++        let mut original = store
++            .prepare_native_namespace_current_with_dispatch(&gate, selection)
++            .unwrap()
++            .unwrap();
++        for _ in 0..1000 {
++            if original.progress().complete {
++                break;
++            }
++            store
++                .advance_native_namespace_current_with_dispatch(&gate, &mut original)
++                .unwrap();
++        }
++        assert!(original.progress().complete);
++    }
++}

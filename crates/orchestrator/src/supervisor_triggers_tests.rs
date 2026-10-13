@@ -159,6 +159,8 @@ fn coalescing_uses_structured_sources_only_and_never_consumes_decisions_or_admis
         .coalesce(&f.session, &req)
         .unwrap();
     let created = result.created.unwrap();
+    assert_scan_owned(&f.store, &req, &created);
+
     assert_eq!(
         created
             .evidence
@@ -1421,4 +1423,53 @@ fn waiting_user_input_creates_one_scoped_review_trigger_without_answer_or_decisi
         f.store.replay(&f.project.to_string(), 0, 1000).unwrap(),
         events
     );
+}
+
+fn assert_scan_owned(
+    store: &Store,
+    request: &CoalesceSupervisorTriggers,
+    trigger: &SupervisorTriggerRecord,
+) {
+    let primary = scan_key(&request.recipient).unwrap();
+    let owner =
+        codeswitch_storage::InventoryOwnership::project(request.recipient.project_id.to_string());
+    let original = store
+        .authenticated_command_projection(&primary, &request.command_id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(original.ownership, owner);
+    let receipt = store
+        .load_command_evidence(&primary, &request.command_id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(receipt.events.len(), 2);
+    for event in receipt.events {
+        assert_eq!(
+            store.event_ownership(event.sequence).unwrap(),
+            Some(owner.clone())
+        );
+    }
+    let mut companions = vec![
+        trigger_key(&trigger.trigger_id),
+        position_key(&request.recipient, trigger.ordinal).unwrap(),
+    ];
+    companions.extend(
+        trigger
+            .evidence
+            .iter()
+            .map(|entry| membership_key(&request.recipient, entry.sequence).unwrap()),
+    );
+    let gate = store.dispatch_guard().unwrap();
+    for key in companions {
+        let proof = store
+            .authenticated_projection_from_original_primary(
+                &gate,
+                &primary,
+                &request.command_id,
+                &key,
+            )
+            .unwrap();
+        assert_eq!(proof.ownership(), &owner);
+        assert_eq!(proof.original().command_id, request.command_id);
+    }
 }

@@ -22,7 +22,7 @@ use crate::{
     Error, Result,
 };
 use codeswitch_providers::InferenceMode;
-use codeswitch_storage::{NewEvent, ProjectionGuard, Store};
+use codeswitch_storage::{CommitInventory, NewEvent, ProjectionGuard, Store};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
@@ -527,7 +527,7 @@ fn commit_record(
 ) -> Result<()> {
     let serialized = value(record)?;
     let command = child(record.view.request_id, stage);
-    let result = store.commit_guarded(
+    let result = store.commit_with_inventory(
         &key(record.view.request_id),
         record.revision - 1,
         &command,
@@ -537,7 +537,9 @@ fn commit_record(
             "supervisorRequestPrepared",
             serialized.clone(),
         )],
+        &[],
         guards,
+        &CommitInventory::project(&record.view.project_id.to_string(), 1),
     );
     if let Err(error) = result {
         if store

@@ -19,7 +19,8 @@ use crate::{
 };
 use codeswitch_providers::{EventBody, NormalizedEvent};
 use codeswitch_storage::{
-    redact_text, CommandEvidence, NewEvent, ProjectionGuard, ProjectionUpdate, Store,
+    redact_text, CommandEvidence, CommitInventory, NewEvent, ProjectionGuard, ProjectionUpdate,
+    Store,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -448,8 +449,14 @@ impl<'a> SupervisorTriggerService<'a> {
                 value(trigger)?,
             ));
         }
+        let mut inventory =
+            CommitInventory::project(&request.recipient.project_id.to_string(), events.len());
+        inventory.companions = updates
+            .iter()
+            .map(|update| (update.key.clone(), inventory.primary.clone()))
+            .collect();
         #[cfg(test)]
-        let result = self.store.commit_with_updates_and_observer(
+        let result = self.store.commit_with_inventory_and_observer(
             &key,
             old.revision,
             &request.command_id,
@@ -464,10 +471,11 @@ impl<'a> SupervisorTriggerService<'a> {
                     expected_revision: execution.revision,
                 },
             ],
+            &inventory,
             tests::scan_commit_boundary,
         );
         #[cfg(not(test))]
-        let result = self.store.commit_with_updates(
+        let result = self.store.commit_with_inventory(
             &key,
             old.revision,
             &request.command_id,
@@ -482,6 +490,7 @@ impl<'a> SupervisorTriggerService<'a> {
                     expected_revision: execution.revision,
                 },
             ],
+            &inventory,
         );
         core(self.store, session)?;
         if let Some(saved) = self.original_scan(&request.recipient, &request.command_id)? {

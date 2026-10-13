@@ -79,8 +79,12 @@ pub(crate) mod external_publication;
 pub(crate) mod github_publication_workflow;
 #[path = "native_activity_learning_memory.rs"]
 pub(crate) mod learning_memory;
+// No IPC start or genuine restricted qualifier issuer is installed yet.
 #[path = "native_activity_learning_review.rs"]
 pub(crate) mod learning_review;
+#[allow(dead_code)]
+#[path = "native_activity_learning_reviewer.rs"]
+pub(crate) mod learning_reviewer;
 
 #[path = "native_activity_github_issue_task.rs"]
 pub(crate) mod github_issue_task;
@@ -96,6 +100,7 @@ type Result<T> = std::result::Result<T, String>;
 pub(crate) enum Family {
     ProviderConnections,
     LearningReview,
+    LearningReviewer,
     GithubIssueTask,
     ExternalPublication,
     ExternalHistory,
@@ -159,6 +164,7 @@ pub(crate) struct Entry {
 struct Inner {
     provider_connection_tasks: BTreeMap<Uuid, Arc<provider_connections::Task>>,
     learning_review_tasks: BTreeMap<Uuid, Arc<learning_review::Task>>,
+    learning_reviewer_tasks: BTreeMap<Uuid, Arc<learning_reviewer::Task>>,
     github_issue_tasks: BTreeMap<Uuid, Arc<github_issue_task::Task>>,
     external_publication_tasks: BTreeMap<Uuid, Arc<external_publication::Task>>,
     external_publication_retired: std::collections::VecDeque<external_publication::View>,
@@ -203,6 +209,7 @@ struct Inner {
 pub(crate) struct NativeActivity {
     provider_connection_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     learning_review_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+    learning_reviewer_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     github_issue_controls: Mutex<BTreeMap<Uuid, codeswitch_workspace::VolumeCancellation>>,
     external_publication_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
     external_history_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
@@ -258,6 +265,7 @@ impl NativeActivity {
         Arc::new(Self {
             provider_connection_controls: Mutex::new(BTreeMap::new()),
             learning_review_controls: Mutex::new(BTreeMap::new()),
+            learning_reviewer_controls: Mutex::new(BTreeMap::new()),
             github_issue_controls: Mutex::new(BTreeMap::new()),
             external_publication_controls: Mutex::new(BTreeMap::new()),
             external_history_controls: Mutex::new(BTreeMap::new()),
@@ -271,6 +279,7 @@ impl NativeActivity {
             inner: Mutex::new(Inner {
                 provider_connection_tasks: BTreeMap::new(),
                 learning_review_tasks: BTreeMap::new(),
+                learning_reviewer_tasks: BTreeMap::new(),
                 github_issue_tasks: BTreeMap::new(),
                 external_publication_tasks: BTreeMap::new(),
                 external_publication_retired: std::collections::VecDeque::new(),
@@ -318,7 +327,7 @@ impl NativeActivity {
 
     pub(crate) fn admit(self: &Arc<Self>, family: Family, original: Uuid) -> Result<Ticket> {
         let mut inner = self.lock()?;
-        if family == Family::ScmRead
+        if matches!(family, Family::ScmRead | Family::LearningReviewer)
             || original.is_nil()
             || inner.capture.is_some()
             || inner.entries.len() >= LIMIT
