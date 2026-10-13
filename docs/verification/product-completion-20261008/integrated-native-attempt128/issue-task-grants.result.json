@@ -1,0 +1,28 @@
+{
+  "name": "issue-task-grants",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "external_connections::grant::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:48:31.259Z",
+  "finishedAt": "2026-10-13T10:49:30.934Z",
+  "durationMs": 59675,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "84f9a4086754e0ffb97153b52b7c8d5f49972cd18c5a024594f2bfe63e6afa32",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

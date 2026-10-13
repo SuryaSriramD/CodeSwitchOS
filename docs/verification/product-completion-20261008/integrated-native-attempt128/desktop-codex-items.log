@@ -1,0 +1,33 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::provider::codex_item::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 2 tests
+test direct_chat::provider::codex_item::tests::completed_claims_preserve_absent_and_negative_command_status ... ok
+test direct_chat::provider::codex_item::tests::completed_text_and_files_keep_existing_projection_without_tool_dispatch ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1445 filtered out; finished in 0.00s
+

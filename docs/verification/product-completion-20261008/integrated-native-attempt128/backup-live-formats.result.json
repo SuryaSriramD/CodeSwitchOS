@@ -1,0 +1,28 @@
+{
+  "name": "backup-live-formats",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "backup::live_source::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:27:07.866Z",
+  "finishedAt": "2026-10-13T10:27:11.126Z",
+  "durationMs": 3259,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "55b92f45a41f9160363e5bd6370c4794b260ff290195c3735b80b8195a74b63c",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

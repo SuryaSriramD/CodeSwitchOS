@@ -1,0 +1,44 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "native_transport",
+    "reviewer::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.28s
+     Running tests/native_transport.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/native_transport-dc4205eef544c0ca)
+
+running 2 tests
+test reviewer::restricted_completion_stop_does_not_discard_partial_or_tool_tail ... 
+thread 'reviewer::restricted_completion_stop_does_not_discard_partial_or_tool_tail' (6822423) panicked at crates/orchestrator/tests/native_transport/reviewer.rs:144:50:
+called `Result::unwrap()` on an `Err` value: BindingMismatch
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test reviewer::restricted_transport_retains_actual_terminal_after_typed_result_without_writer_scope ... ok
+
+failures:
+
+failures:
+    reviewer::restricted_completion_stop_does_not_discard_partial_or_tool_tail
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 1.48s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --test native_transport`

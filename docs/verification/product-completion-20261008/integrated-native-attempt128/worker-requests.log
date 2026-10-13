@@ -1,0 +1,61 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "worker_request::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.68s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 11 tests
+test worker_request::tests::complete_job_producer_native_confirmation_path_writes_exactly_one_synthetic_turn ... ok
+test worker_request::tests::producer_guards_plan_and_profile_changes_before_reserve_and_action ... 
+thread 'worker_request::tests::producer_guards_plan_and_profile_changes_before_reserve_and_action' (6851493) panicked at crates/orchestrator/src/worker_request_tests.rs:956:58:
+called `Result::unwrap()` on an `Err` value: Persistence("ordinary-request archive has not completed its authenticated cutover")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'worker_request::tests::producer_guards_plan_and_profile_changes_before_reserve_and_action' (6851493) panicked at crates/orchestrator/src/worker_request_tests.rs:570:6:
+called `Result::unwrap()` on an `Err` value: InvalidState("Workspace owner was interrupted; reconciliation is required")
+FAILED
+test worker_request::tests::producer_history_rejects_projection_replacement_and_renderer_authority ... ok
+test worker_request::tests::producer_pins_plan_workspace_context_and_exact_retry_without_inference ... ok
+test worker_request::tests::producer_rejects_replaced_shared_snapshot_before_native_setup ... ok
+test worker_request::tests::producer_rejects_unqualified_configuration_before_reservation_or_intent ... ok
+test worker_request::tests::producer_restart_does_not_reconstruct_an_eligible_request ... ok
+test worker_request::tests::producer_settles_original_sealed_context_after_partial_commit_without_new_grants ... ok
+test worker_request::tests::worker_history_bounds_scope_cursor_and_malformed_records_without_controls ... ok
+test worker_request::tests::worker_history_preserves_interrupted_intent_and_original_identity_without_new_reservation ... 
+thread 'worker_request::tests::worker_history_preserves_interrupted_intent_and_original_identity_without_new_reservation' (6852285) panicked at crates/orchestrator/src/worker_request_tests.rs:1631:54:
+called `Result::unwrap()` on an `Err` value: Persistence("ordinary-request archive has not completed its authenticated cutover")
+
+thread 'worker_request::tests::worker_history_preserves_interrupted_intent_and_original_identity_without_new_reservation' (6852285) panicked at crates/orchestrator/src/worker_request_tests.rs:570:6:
+called `Result::unwrap()` on an `Err` value: InvalidState("Workspace owner was interrupted; reconciliation is required")
+FAILED
+test worker_request::tests::worker_history_review_without_consent_expires_and_stays_read_only_after_restart ... ok
+
+failures:
+
+failures:
+    worker_request::tests::producer_guards_plan_and_profile_changes_before_reserve_and_action
+    worker_request::tests::worker_history_preserves_interrupted_intent_and_original_identity_without_new_reservation
+
+test result: FAILED. 9 passed; 2 failed; 0 ignored; 0 measured; 2374 filtered out; finished in 30.19s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

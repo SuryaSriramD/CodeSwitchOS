@@ -1,0 +1,38 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "learning_evaluation::tests::memory_controls",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+   Compiling codeswitch-storage v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/storage)
+   Compiling codeswitch-runner v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/runner)
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 46s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 4 tests
+test learning_evaluation::tests::memory_controls::changed_selection_after_preparation_refuses_memory_write ... ok
+test learning_evaluation::tests::memory_controls::exact_promoted_memory_controls_keep_evaluation_lineage_and_support_versioned_rollback ... ok
+test learning_evaluation::tests::memory_controls::new_evaluation_saves_keep_current_owned_resource_evidence_and_refuse_raw_base_repair ... ok
+test learning_evaluation::tests::memory_controls::restrictive_control_has_original_recovery_and_does_not_enable_unevaluated_memory ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 2381 filtered out; finished in 163.71s
+

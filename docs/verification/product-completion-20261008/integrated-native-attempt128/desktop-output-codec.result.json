@@ -1,0 +1,28 @@
+{
+  "name": "desktop-output-codec",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::output_codec::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:49:35.358Z",
+  "finishedAt": "2026-10-13T10:49:37.468Z",
+  "durationMs": 2110,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "b9cea3f778ddc49944cb49758f1e596dc445a9368674d262e7ec65b6be80e30e",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

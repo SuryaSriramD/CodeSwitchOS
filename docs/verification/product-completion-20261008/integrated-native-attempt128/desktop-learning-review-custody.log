@@ -1,0 +1,61 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::learning_review::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.34s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 11 tests
+test native_activity::learning_review::tests::altered_original_request_and_poisoned_reply_never_release_retained_resources ... 
+thread '<unnamed>' (6850261) panicked at apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs:313:9:
+poison original publication
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test native_activity::learning_review::tests::exact_original_thread_is_retained_and_receipt_requires_join_and_publication_consumption ... ok
+test native_activity::learning_review::tests::independent_stop_remains_available_with_runtime_store_and_activity_locks_held ... ok
+test native_activity::learning_review::tests::joined_result_survives_activity_contention_and_exact_resources_are_required_for_ack ... ok
+test native_activity::learning_review::tests::lifecycle_and_capture_fences_reject_original_queued_metadata_writes ... ok
+test native_activity::learning_review::tests::missing_task_with_any_surviving_custody_cannot_acknowledge_as_absent ... ok
+test native_activity::learning_review::tests::original_tls_cleanup_keeps_status_list_stop_responsive_and_blocks_retirement ... ok
+test native_activity::learning_review::tests::panic_payload_cleanup_holds_original_without_holding_reply_or_stop_locks ... 
+thread 'learning-review-metadata-8dc43d5c-a0d9-4382-90c0-a0daaf0fd507' (6850308) panicked at apps/desktop/src-tauri/src/native_activity_learning_review.rs:296:29:
+Box<dyn Any>
+
+thread 'learning-review-metadata-8dc43d5c-a0d9-4382-90c0-a0daaf0fd507' (6850308) panicked at apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs:138:9:
+fixture panic payload destructor
+ok
+test native_activity::learning_review::tests::queued_runtime_service_core_blob_and_lease_replacements_never_adopt_new_sources ... ok
+test native_activity::learning_review::tests::reply_observer_contention_cannot_abort_original_metadata_execution ... ok
+test native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement ... 
+thread 'native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement' (6850325) panicked at apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs:241:5:
+assertion failed: status(&f.activity, request.request_id).is_err()
+FAILED
+
+failures:
+
+failures:
+    native_activity::learning_review::tests::stop_of_actual_store_blocked_original_prevents_metadata_write_without_replacement
+
+test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 1436 filtered out; finished in 0.61s
+
+error: test failed, to rerun pass `-p codeswitch-desktop --lib`

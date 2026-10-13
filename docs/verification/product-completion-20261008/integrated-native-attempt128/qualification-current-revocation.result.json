@@ -1,0 +1,28 @@
+{
+  "name": "qualification-current-revocation",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "valid_old_public_qualification_cannot_hide_protected_revocation",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:54:35.773Z",
+  "finishedAt": "2026-10-13T10:54:36.127Z",
+  "durationMs": 353,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "0684c2000a65c62ec5bd25d50599c7524c288fe1e38017e31570ffe062761656",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

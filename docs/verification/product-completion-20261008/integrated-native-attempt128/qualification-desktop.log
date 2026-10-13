@@ -1,0 +1,55 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "qualification_desktop::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 7 tests
+test qualification_desktop::tests::empty_partial_scan_retains_a_cursor_and_finds_later_worker_evidence ... 
+thread 'qualification_desktop::tests::empty_partial_scan_retains_a_cursor_and_finds_later_worker_evidence' (6817464) panicked at crates/orchestrator/src/qualification_desktop_tests.rs:206:44:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test qualification_desktop::tests::forged_projection_does_not_become_history ... ok
+test qualification_desktop::tests::history_filters_worker_job_and_authenticates_cursor_bounds_scope_and_core ... 
+thread 'qualification_desktop::tests::history_filters_worker_job_and_authenticates_cursor_bounds_scope_and_core' (6817616) panicked at crates/orchestrator/src/qualification_desktop_tests.rs:206:44:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test qualification_desktop::tests::measured_and_revoked_history_is_authenticated_sanitized_and_non_enrolling ... 
+thread 'qualification_desktop::tests::measured_and_revoked_history_is_authenticated_sanitized_and_non_enrolling' (6817666) panicked at crates/orchestrator/src/qualification_desktop_tests.rs:546:14:
+called `Result::unwrap()` on an `Err` value: Persistence("ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test qualification_desktop::tests::no_evidence_read_is_bounded_current_and_has_no_writes ... ok
+test qualification_desktop::tests::renderer_request_rejects_measurement_or_enrollment_fields ... ok
+test qualification_desktop::tests::stopped_team_cannot_be_read_as_the_current_worker_selection ... ok
+
+failures:
+
+failures:
+    qualification_desktop::tests::empty_partial_scan_retains_a_cursor_and_finds_later_worker_evidence
+    qualification_desktop::tests::history_filters_worker_job_and_authenticates_cursor_bounds_scope_and_core
+    qualification_desktop::tests::measured_and_revoked_history_is_authenticated_sanitized_and_non_enrolling
+
+test result: FAILED. 4 passed; 3 failed; 0 ignored; 0 measured; 2378 filtered out; finished in 6.51s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

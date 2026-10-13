@@ -1,0 +1,28 @@
+{
+  "name": "desktop-memory-custody",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::learning_memory::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:30:51.466Z",
+  "finishedAt": "2026-10-13T10:30:53.843Z",
+  "durationMs": 2376,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "0414b80fc48b048ccbbc21fe406294bac07465fbcf1303e7168f3b2f5fc636a6",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

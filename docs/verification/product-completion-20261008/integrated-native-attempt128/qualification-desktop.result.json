@@ -1,0 +1,28 @@
+{
+  "name": "qualification-desktop",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "qualification_desktop::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:55:17.324Z",
+  "finishedAt": "2026-10-13T10:55:24.286Z",
+  "durationMs": 6962,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "354c7de377e20d40c2c2ea75dacbd8a9059fcb0e803b7e77f5510eb46ba5b187",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

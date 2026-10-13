@@ -1,0 +1,49 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::tests::codex_stop_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.46s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 6 tests
+test direct_chat::tests::codex_stop_tests::codex_stop_before_original_turn_ack_keeps_uncertain_writer_and_never_replays ... ok
+test direct_chat::tests::codex_stop_tests::codex_stop_reconciles_completed_turn_racing_interrupt_rejection ... ok
+test direct_chat::tests::codex_stop_tests::codex_stop_rejection_missing_terminal_and_synthetic_exit_remain_uncertain ... Stop case stop-command-rejected: starting
+Stop case stop-command-rejected: admitted; waiting for child start
+Stop case stop-command-rejected: Stop requested; waiting for outcome
+Stop case stop-command-rejected: uncertain ownership confirmed
+Stop case stop-command-no-terminal: starting
+Stop case stop-command-no-terminal: admitted; waiting for child start
+Stop case stop-command-no-terminal: Stop requested; waiting for outcome
+Stop case stop-command-no-terminal: uncertain ownership confirmed
+Stop case stop-command-synthetic: starting
+Stop case stop-command-synthetic: admitted; waiting for child start
+Stop case stop-command-synthetic: Stop requested; waiting for outcome
+Stop case stop-command-synthetic: uncertain ownership confirmed
+ok
+test direct_chat::tests::codex_stop_tests::codex_stop_retains_unknown_commands_and_cannot_reactivate_after_broker_reopen ... ok
+test direct_chat::tests::codex_stop_tests::codex_stop_terminates_owned_command_before_releasing_writer ... ok
+test direct_chat::tests::codex_stop_tests::codex_stop_waits_for_late_interrupt_ack_without_relisting ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1441 filtered out; finished in 38.44s
+

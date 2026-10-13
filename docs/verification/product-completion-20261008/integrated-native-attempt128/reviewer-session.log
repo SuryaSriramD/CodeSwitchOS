@@ -1,0 +1,32 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-providers",
+    "--lib",
+    "session::reviewer::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+   Compiling codeswitch-providers v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/providers)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.32s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_providers-9c59a650770eb83f)
+
+running 3 tests
+test session::reviewer::tests::fixed_reviewer_protocol_uses_never_ephemeral_and_typed_output_without_changing_ordinary_bytes ... ok
+test session::reviewer::tests::proposal_is_bounded_and_cannot_add_tools_or_authority ... ok
+test session::reviewer::tests::reviewer_rejects_relaxed_start_settings_and_duplicate_response_keys ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 150 filtered out; finished in 0.00s
+

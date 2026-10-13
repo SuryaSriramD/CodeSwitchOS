@@ -1,0 +1,28 @@
+{
+  "name": "memory-controls",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "learning_evaluation::tests::memory_controls",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:30:53.847Z",
+  "finishedAt": "2026-10-13T10:35:26.259Z",
+  "durationMs": 272414,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "633d3c7bab5e5e507b780271e907e7176dd9c58087b60aa8396920c1f121acd3",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

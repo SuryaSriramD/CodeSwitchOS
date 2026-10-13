@@ -1,0 +1,28 @@
+{
+  "name": "reviewer-submission-history",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "execution_receipts::learning_review::submission_tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:56:12.184Z",
+  "finishedAt": "2026-10-13T10:56:12.680Z",
+  "durationMs": 495,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "4ca3b8aeca77856fb44f38ca6f53d053fed3a362f93b6f7236246288c47a4f0e",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

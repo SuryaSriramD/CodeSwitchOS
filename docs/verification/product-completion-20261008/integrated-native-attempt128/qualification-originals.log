@@ -1,0 +1,32 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "execution_receipts::qualification::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 4 tests
+test commit_engine::execution_receipts::qualification::tests::actual_owned_original_and_event_survive_revocation_without_head_substitution ... ok
+test commit_engine::execution_receipts::qualification::tests::changed_same_public_record_and_event_cannot_replace_protected_original ... ok
+test commit_engine::execution_receipts::qualification::tests::genuine_legacy_original_stays_historical_after_new_owned_revocation ... ok
+test commit_engine::execution_receipts::qualification::tests::original_missing_public_private_or_changed_event_never_repairs_or_becomes_unused ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 969 filtered out; finished in 0.24s
+

@@ -1,0 +1,28 @@
+{
+  "name": "provider-current-activation",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "namespace_initialization::provider_connections::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:55:24.290Z",
+  "finishedAt": "2026-10-13T10:55:29.674Z",
+  "durationMs": 5383,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "3e21e329b36230986aa195ca764dc14f9faa2f7d7d234bb3ee774bd92e2b8544",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

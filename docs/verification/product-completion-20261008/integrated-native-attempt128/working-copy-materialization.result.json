@@ -1,0 +1,28 @@
+{
+  "name": "working-copy-materialization",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "working_copy::materialization::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:53:40.261Z",
+  "finishedAt": "2026-10-13T10:53:49.003Z",
+  "durationMs": 8742,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "3de908491a6f4a291f16803a4c7ebeb642ff9b60b489e1a36772f5021a6ce8f9",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

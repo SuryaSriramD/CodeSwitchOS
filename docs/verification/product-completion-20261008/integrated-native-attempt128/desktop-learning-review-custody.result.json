@@ -1,0 +1,28 @@
+{
+  "name": "desktop-learning-review-custody",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::learning_review::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T11:05:09.734Z",
+  "finishedAt": "2026-10-13T11:05:11.647Z",
+  "durationMs": 1913,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "c2a41776dbb497584e92a6349c08e98ebff1b5b98336d588c7c85ce582ff4100",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

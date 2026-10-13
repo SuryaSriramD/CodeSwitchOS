@@ -1,0 +1,94 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "namespace_initialization::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 48 tests
+test namespace_initialization::memory::tests::activated_memory_format_is_verified_in_the_actual_keyed_upgrade_package ... ok
+test namespace_initialization::memory::tests::first_control_activates_old_reader_refusal_and_missing_original_or_downgrade_is_rejected ... ok
+test namespace_initialization::memory::tests::first_memory_activation_crashes_are_atomic_and_lost_reply_recovers_only_original ... ok
+test namespace_initialization::memory::tests::fixed_memory_original_versions_and_duplicate_are_metadata_only ... ok
+test namespace_initialization::memory::tests::immutable_control_version_cannot_be_replaced_or_rolled_back_across_candidate_versions ... ok
+test namespace_initialization::memory::tests::memory_initialization_binds_exact_stage_selection_and_complete_absence ... ok
+test namespace_initialization::memory::tests::memory_publication_cannot_promote_a_provider_bit_without_its_protected_activation ... ok
+test namespace_initialization::memory::tests::protected_original_survives_public_head_loss_without_reinitialization ... ok
+test namespace_initialization::memory::tests::provider_and_memory_activation_orders_authenticate_both_witnesses_and_format_four ... ok
+test namespace_initialization::memory::tests::unsupported_memory_marker_or_generic_activation_write_cannot_activate ... ok
+test namespace_initialization::provider_connections::fresh::tests::existing_empty_reopen_and_nonempty_creation_cannot_derive_new_backup_exemption ... ok
+test namespace_initialization::provider_connections::fresh::tests::lost_reply_cold_recovery_reads_only_original_and_partial_publication_is_atomic ... ok
+test namespace_initialization::provider_connections::fresh::tests::missing_original_private_witness_cannot_be_replaced_by_public_startup_shapes ... ok
+test namespace_initialization::provider_connections::fresh::tests::only_actual_creation_exact_cohort_core_and_empty_physical_store_skip_recovery_backup ... ok
+test namespace_initialization::provider_connections::fresh::tests::unrelated_original_blob_drift_wrong_core_and_replaced_directory_spend_fresh_attempt_without_writes ... ok
+test namespace_initialization::provider_connections::tests::activated_provider_writes_require_fixed_current_transaction_and_keep_original_retry ... ok
+test namespace_initialization::provider_connections::tests::backup_cannot_be_substituted_by_foreign_store_or_used_after_an_actual_source_write ... ok
+test namespace_initialization::provider_connections::tests::current_provider_read_refuses_outside_write_after_its_snapshot ... ok
+test namespace_initialization::provider_connections::tests::downgrade_missing_fixed_head_and_missing_original_witness_refuse_store_open ... ok
+test namespace_initialization::provider_connections::tests::fixed_initializer_faults_never_split_registry_activation_and_marker_and_lost_ack_is_historical ... ok
+test namespace_initialization::provider_connections::tests::generic_fixed_activation_and_provider_initializer_cannot_mint_reserved_authority ... ok
+test namespace_initialization::provider_connections::tests::live_backup_empty_initializer_activates_atomically_and_cold_history_does_not_warm_current ... ok
+test namespace_initialization::provider_connections::tests::original_backup_and_census_do_not_adopt_missing_selected_history_or_stale_public_head ... ok
+test namespace_initialization::provider_connections::tests::owned_existing_registry_requires_complete_current_proof_and_keeps_history_original ... 
+thread 'namespace_initialization::provider_connections::tests::owned_existing_registry_requires_complete_current_proof_and_keeps_history_original' (6700023) panicked at crates/storage/src/namespace_provider_connections_tests.rs:98:14:
+called `Result::unwrap()` on an `Err` value: InvalidInput
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test namespace_initialization::tests::actual_full_census_initializes_only_empty_admission_and_cold_original_readback ... ok
+test namespace_initialization::tests::both_exact_grant_domains_consume_proof_in_first_fixed_original_and_keep_body_bytes ... ok
+test namespace_initialization::tests::canonical_current_proof_is_project_scoped_even_when_conversation_key_matches ... ok
+test namespace_initialization::tests::cold_current_owner_is_interrupted_by_change_and_cannot_be_restarted ... ok
+test namespace_initialization::tests::current_cache_follows_committed_lost_ack_and_requires_reproof_after_rollback ... ok
+test namespace_initialization::tests::current_cache_seeds_and_tracks_only_actual_native_primary_and_companion_successors ... ok
+test namespace_initialization::tests::current_proof_is_not_restored_and_cold_pages_write_nothing ... ok
+test namespace_initialization::tests::deleted_all_public_prior_primary_or_companion_keeps_namespace_unavailable ... ok
+test namespace_initialization::tests::first_grant_seed_preserves_other_proofs_only_on_the_same_complete_source_cut ... ok
+test namespace_initialization::tests::generic_reserved_companion_writes_are_refused_and_original_loss_never_reinitializes ... ok
+test namespace_initialization::tests::grant_first_write_rejects_foreign_unsorted_duplicate_rights_and_changed_original ... ok
+test namespace_initialization::tests::incomplete_cross_store_wrong_domain_and_any_intervening_writer_cannot_initialize ... ok
+test namespace_initialization::tests::interrupted_atomic_publication_and_lost_commit_reply_keep_one_original ... ok
+test namespace_initialization::tests::later_primary_revisions_keep_exact_initialization_original_readable ... ok
+test namespace_initialization::tests::learning_current_only_selectors_cannot_initialize_and_proposal_requires_its_original_version ... ok
+test namespace_initialization::tests::memory_control_census_counts_only_its_exact_head_and_version_namespace ... ok
+test namespace_initialization::tests::memory_control_current_is_exact_and_advances_only_actual_native_head_writes ... ok
+test namespace_initialization::tests::native_qualification_current_is_project_scoped_and_has_no_initializer ... 
+thread 'namespace_initialization::tests::native_qualification_current_is_project_scoped_and_has_no_initializer' (6700195) panicked at crates/storage/src/namespace_initialization_tests.rs:1621:69:
+called `Result::unwrap()` on an `Err` value: DispatchBusy
+FAILED
+test namespace_initialization::tests::older_valid_positive_head_cannot_hide_deleted_newer_primary_or_companion_original ... ok
+test namespace_initialization::tests::reviewer_current_only_selectors_require_exact_project_and_native_complete_proof ... ok
+test namespace_initialization::tests::truncated_q_tail_cannot_hide_retained_private_survivor_even_after_row_relocation ... ok
+test namespace_initialization::tests::unknown_same_connection_and_external_changes_require_complete_revalidation ... ok
+test namespace_initialization::tests::unprotected_survivor_or_private_witness_damage_cannot_complete ... ok
+test namespace_initialization::tests::valid_old_public_qualification_cannot_hide_protected_revocation ... 
+thread 'namespace_initialization::tests::valid_old_public_qualification_cannot_hide_protected_revocation' (6700557) panicked at crates/storage/src/namespace_initialization_tests.rs:1671:10:
+called `Result::unwrap()` on an `Err` value: IntegrityFailed
+FAILED
+
+failures:
+
+failures:
+    namespace_initialization::provider_connections::tests::owned_existing_registry_requires_complete_current_proof_and_keeps_history_original
+    namespace_initialization::tests::native_qualification_current_is_project_scoped_and_has_no_initializer
+    namespace_initialization::tests::valid_old_public_qualification_cannot_hide_protected_revocation
+
+test result: FAILED. 45 passed; 3 failed; 0 ignored; 0 measured; 925 filtered out; finished in 36.49s
+
+error: test failed, to rerun pass `-p codeswitch-storage --lib`

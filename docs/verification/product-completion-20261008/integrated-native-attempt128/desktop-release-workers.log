@@ -1,0 +1,83 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "release_update_broker::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 36 tests
+test release_update_broker::cleanup_tests::cleanup_request_never_waits_for_verifier_status_or_thread_mutex ... ok
+test release_update_broker::cleanup_tests::poisoned_missing_verifier_stays_negative_and_cannot_remint_cleanup_work ... 
+thread 'release_update_broker::cleanup_tests::poisoned_missing_verifier_stays_negative_and_cannot_remint_cleanup_work' (6714405) panicked at apps/desktop/src-tauri/src/release_update_cleanup_tests.rs:100:9:
+fixture lost original verifier handoff
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test release_update_broker::cleanup_tests::repeated_stop_keeps_same_original_without_constructing_missing_verifier_or_worker ... ok
+test release_update_broker::download::preparation::tests::actual_worker_panic_cannot_leave_preparation_displayed_as_running_or_fresh ... 
+thread '<unnamed>' (6714409) panicked at apps/desktop/src-tauri/src/release_update_preparation_tests.rs:206:35:
+disposable original worker panic
+ok
+test release_update_broker::download::preparation::tests::lost_enqueue_is_spent_even_after_a_channel_becomes_available ... ok
+test release_update_broker::download::preparation::tests::preparation_failure_preserves_frozen_transfer_and_foreign_observation_never_verifies ... ok
+test release_update_broker::download::preparation::tests::preparation_request_before_native_download_and_foreign_id_cannot_extract_runtime ... ok
+test release_update_broker::download::preparation::tests::repeated_prepare_click_only_enqueues_one_original_and_keeps_download_receipt ... ok
+test release_update_broker::download::preparation::tests::wrong_receipt_or_negative_stop_never_enqueues_a_preparation ... ok
+test release_update_broker::download::tests::collection_blocks_download_before_poisoned_runtime_and_does_not_remint_after_reopen ... 
+thread 'release_update_broker::download::tests::collection_blocks_download_before_poisoned_runtime_and_does_not_remint_after_reopen' (6714432) panicked at apps/desktop/src-tauri/src/release_update_download_tests.rs:109:9:
+disposable poisoned runtime
+ok
+test release_update_broker::download::tests::dropped_controller_keeps_original_download_and_has_no_ledger_resource_cycle ... ok
+test release_update_broker::download::tests::foreign_resource_snapshot_cannot_bind_original_identity_to_a_new_download ... ok
+test release_update_broker::download::tests::missing_verification_spends_one_original_download_without_runtime_or_activity ... ok
+test release_update_broker::download::tests::refused_actual_worker_joins_once_but_keeps_original_resources_and_no_transport_receipt ... ok
+test release_update_broker::download::tests::stop_is_original_only_and_remains_immediate_during_runtime_extraction ... ok
+test release_update_broker::download::tests::terminal_display_without_original_thread_cannot_restart_or_claim_join ... ok
+test release_update_broker::download::worker_custody_tests::actual_download_handle_is_installed_before_latch_and_missing_identity_never_transfers ... ok
+test release_update_broker::download::worker_custody_tests::collection_between_download_registration_and_start_refuses_without_transfer ... ok
+test release_update_broker::download::worker_custody_tests::download_join_releases_thread_and_outer_broker_during_actual_tls_teardown ... ok
+test release_update_broker::planning::tests::actually_joined_unprovisioned_verification_still_cannot_plan_or_reenroll ... ok
+test release_update_broker::planning::tests::readonly_plan_before_begin_does_not_register_or_start_an_owner ... ok
+test release_update_broker::planning::tests::saved_verification_phase_cannot_replace_the_original_thread_or_verifier ... ok
+test release_update_broker::planning::tests::stop_after_join_retains_original_and_never_mints_a_new_planning_owner ... ok
+test release_update_broker::tests::actual_worker_panic_is_joined_but_poison_keeps_original_slot_and_no_positive_view ... 
+thread '<unnamed>' (6714465) panicked at apps/desktop/src-tauri/src/release_update_broker_tests.rs:185:13:
+fixture lost worker
+ok
+test release_update_broker::tests::collection_refuses_before_accessing_poisoned_runtime_and_lost_start_cannot_remint ... 
+thread 'release_update_broker::tests::collection_refuses_before_accessing_poisoned_runtime_and_lost_start_cannot_remint' (6714466) panicked at apps/desktop/src-tauri/src/release_update_broker_tests.rs:88:9:
+fixture native runtime unavailable
+ok
+test release_update_broker::tests::default_publisher_refusal_joins_original_thread_but_never_retires_or_restarts_scope ... ok
+test release_update_broker::tests::dropped_controller_keeps_same_native_slot_in_ledger_and_another_uuid_cannot_bypass ... ok
+test release_update_broker::tests::original_stop_is_available_before_worker_setup_and_never_changes_request_identity ... ok
+test release_update_broker::tests::setup_native_uuid_and_foreign_stop_do_not_create_activity_or_authority ... ok
+test release_update_broker::tests::stop_acknowledges_while_original_begin_waits_on_locked_runtime ... ok
+test release_update_broker::tests::terminal_metadata_without_original_thread_never_substitutes_for_join_or_restarts ... ok
+test release_update_broker::worker::tests::actual_identity_handle_is_installed_before_latch_and_verification ... ok
+test release_update_broker::worker::tests::actual_join_outcome_survives_metadata_contention_without_second_observer ... ok
+test release_update_broker::worker::tests::collection_between_identity_registration_and_start_refuses_without_verification ... ok
+test release_update_broker::worker::tests::identity_join_releases_thread_and_broker_mutexes_during_actual_tls_teardown ... ok
+test release_update_broker::worker::tests::lost_or_inflight_join_never_infers_completed_original ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 1411 filtered out; finished in 0.49s
+

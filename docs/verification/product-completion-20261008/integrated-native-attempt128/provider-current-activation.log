@@ -1,0 +1,47 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "namespace_initialization::provider_connections::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 9 tests
+test namespace_initialization::provider_connections::tests::activated_provider_writes_require_fixed_current_transaction_and_keep_original_retry ... ok
+test namespace_initialization::provider_connections::tests::backup_cannot_be_substituted_by_foreign_store_or_used_after_an_actual_source_write ... ok
+test namespace_initialization::provider_connections::tests::current_provider_read_refuses_outside_write_after_its_snapshot ... ok
+test namespace_initialization::provider_connections::tests::downgrade_missing_fixed_head_and_missing_original_witness_refuse_store_open ... ok
+test namespace_initialization::provider_connections::tests::fixed_initializer_faults_never_split_registry_activation_and_marker_and_lost_ack_is_historical ... ok
+test namespace_initialization::provider_connections::tests::generic_fixed_activation_and_provider_initializer_cannot_mint_reserved_authority ... ok
+test namespace_initialization::provider_connections::tests::live_backup_empty_initializer_activates_atomically_and_cold_history_does_not_warm_current ... ok
+test namespace_initialization::provider_connections::tests::original_backup_and_census_do_not_adopt_missing_selected_history_or_stale_public_head ... ok
+test namespace_initialization::provider_connections::tests::owned_existing_registry_requires_complete_current_proof_and_keeps_history_original ... 
+thread 'namespace_initialization::provider_connections::tests::owned_existing_registry_requires_complete_current_proof_and_keeps_history_original' (6818800) panicked at crates/storage/src/namespace_provider_connections_tests.rs:98:14:
+called `Result::unwrap()` on an `Err` value: InvalidInput
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    namespace_initialization::provider_connections::tests::owned_existing_registry_requires_complete_current_proof_and_keeps_history_original
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 964 filtered out; finished in 5.13s
+
+error: test failed, to rerun pass `-p codeswitch-storage --lib`

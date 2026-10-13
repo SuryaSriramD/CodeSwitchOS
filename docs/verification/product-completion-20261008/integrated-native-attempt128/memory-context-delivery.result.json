@@ -1,0 +1,28 @@
+{
+  "name": "memory-context-delivery",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "learning_evaluation::tests::context_delivery",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:35:26.310Z",
+  "finishedAt": "2026-10-13T10:42:51.058Z",
+  "durationMs": 444751,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "961a548f22db4b672cdb99deea263fe45c83d58d2ecf4f7cac527914b6b19159",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

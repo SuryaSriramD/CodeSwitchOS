@@ -1,0 +1,35 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::github_publication_workflow::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 4 tests
+test native_activity::github_publication_workflow::tests::actual_original_worker_precedes_release_and_stop_is_independent_of_native_waits ... ok
+test native_activity::github_publication_workflow::tests::actual_tls_join_never_blocks_status_stop_or_original_slot ... ok
+test native_activity::github_publication_workflow::tests::original_preparation_retry_and_stop_cannot_manufacture_qualification ... ok
+test native_activity::github_publication_workflow::tests::replaced_original_resource_entry_never_publishes_or_retires_another_owner ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1443 filtered out; finished in 0.09s
+

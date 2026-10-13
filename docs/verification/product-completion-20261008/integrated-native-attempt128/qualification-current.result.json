@@ -1,0 +1,28 @@
+{
+  "name": "qualification-current",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "qualification_current",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:54:30.322Z",
+  "finishedAt": "2026-10-13T10:54:35.763Z",
+  "durationMs": 5441,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "3210830759f555571a322ddb67f5b8329103865a9f5fc9c87edd95daf1765c52",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

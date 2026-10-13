@@ -1,0 +1,31 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "execution_receipts::learning_review::submission_tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 3 tests
+test commit_engine::execution_receipts::learning_review::submission_tests::submission_original_private_receipt_damage_is_not_valid_history_or_unused ... ok
+test commit_engine::execution_receipts::learning_review::submission_tests::submission_original_survives_later_head_and_missing_public_original_refuses ... ok
+test commit_engine::execution_receipts::learning_review::submission_tests::submission_payload_revision_mismatch_refuses_without_publishing_a_repair ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 970 filtered out; finished in 0.14s
+

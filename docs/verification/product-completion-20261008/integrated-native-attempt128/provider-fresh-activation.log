@@ -1,0 +1,33 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "namespace_initialization::provider_connections::fresh::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 5 tests
+test namespace_initialization::provider_connections::fresh::tests::existing_empty_reopen_and_nonempty_creation_cannot_derive_new_backup_exemption ... ok
+test namespace_initialization::provider_connections::fresh::tests::lost_reply_cold_recovery_reads_only_original_and_partial_publication_is_atomic ... ok
+test namespace_initialization::provider_connections::fresh::tests::missing_original_private_witness_cannot_be_replaced_by_public_startup_shapes ... ok
+test namespace_initialization::provider_connections::fresh::tests::only_actual_creation_exact_cohort_core_and_empty_physical_store_skip_recovery_backup ... ok
+test namespace_initialization::provider_connections::fresh::tests::unrelated_original_blob_drift_wrong_core_and_replaced_directory_spend_fresh_attempt_without_writes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 968 filtered out; finished in 4.68s
+

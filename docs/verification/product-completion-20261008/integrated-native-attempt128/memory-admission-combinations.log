@@ -1,0 +1,38 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "namespace_initialization::memory::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 10 tests
+test namespace_initialization::memory::tests::activated_memory_format_is_verified_in_the_actual_keyed_upgrade_package ... ok
+test namespace_initialization::memory::tests::first_control_activates_old_reader_refusal_and_missing_original_or_downgrade_is_rejected ... ok
+test namespace_initialization::memory::tests::first_memory_activation_crashes_are_atomic_and_lost_reply_recovers_only_original ... ok
+test namespace_initialization::memory::tests::fixed_memory_original_versions_and_duplicate_are_metadata_only ... ok
+test namespace_initialization::memory::tests::immutable_control_version_cannot_be_replaced_or_rolled_back_across_candidate_versions ... ok
+test namespace_initialization::memory::tests::memory_initialization_binds_exact_stage_selection_and_complete_absence ... ok
+test namespace_initialization::memory::tests::memory_publication_cannot_promote_a_provider_bit_without_its_protected_activation ... ok
+test namespace_initialization::memory::tests::protected_original_survives_public_head_loss_without_reinitialization ... ok
+test namespace_initialization::memory::tests::provider_and_memory_activation_orders_authenticate_both_witnesses_and_format_four ... ok
+test namespace_initialization::memory::tests::unsupported_memory_marker_or_generic_activation_write_cannot_activate ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 963 filtered out; finished in 19.96s
+

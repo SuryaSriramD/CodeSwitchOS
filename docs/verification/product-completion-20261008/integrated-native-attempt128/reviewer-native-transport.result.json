@@ -1,0 +1,29 @@
+{
+  "name": "reviewer-native-transport",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "native_transport",
+    "reviewer::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:56:16.274Z",
+  "finishedAt": "2026-10-13T10:56:21.137Z",
+  "durationMs": 4862,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "81818782274bda299cc2fc51b16f8aa8b1e69067e158b0fe0d26a6ccf4926a12",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

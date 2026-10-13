@@ -1,0 +1,28 @@
+{
+  "name": "reviewer-protocol10",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--lib",
+    "reviewer_v10_has_distinct_originals_no_writer_identity_and_fixed_deadline",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:55:55.524Z",
+  "finishedAt": "2026-10-13T10:56:06.596Z",
+  "durationMs": 11072,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "38e1c51eb6c209346cff011640a55d617c49e1ad8cb381ed644963e1226208a7",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

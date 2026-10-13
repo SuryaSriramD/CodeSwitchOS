@@ -1,0 +1,39 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "valid_old_public_qualification_cannot_hide_protected_revocation",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 1 test
+test namespace_initialization::tests::valid_old_public_qualification_cannot_hide_protected_revocation ... 
+thread 'namespace_initialization::tests::valid_old_public_qualification_cannot_hide_protected_revocation' (6816177) panicked at crates/storage/src/namespace_initialization_tests.rs:1671:10:
+called `Result::unwrap()` on an `Err` value: IntegrityFailed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    namespace_initialization::tests::valid_old_public_qualification_cannot_hide_protected_revocation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 972 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p codeswitch-storage --lib`

@@ -1,0 +1,28 @@
+{
+  "name": "release-identity",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "release_update::installed_identity_resource::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:47:15.901Z",
+  "finishedAt": "2026-10-13T10:47:16.322Z",
+  "durationMs": 420,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "aed99fa4400d24ba0aa9c0fbdeb116272c63e65771ffc63f7d49e4c4ae2afd46",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

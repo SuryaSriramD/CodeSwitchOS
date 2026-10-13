@@ -1,0 +1,37 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "connections",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.85s
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.94s
+     Running tests/connections.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/connections-e0e929d02a5ff38d)
+
+running 6 tests
+test account_replacement_preserves_old_binding_evidence_and_disconnect_is_app_only ... ok
+test both_provider_bindings_remain_separate ... ok
+test concurrent_identical_commands_across_store_handles_return_one_receipt ... ok
+test connecting_does_not_create_project_history_or_enable_execution ... ok
+test preview_identity_version_authentication_and_freshness_are_rechecked ... ok
+test stale_nonuser_and_duplicate_requests_cannot_rebind_accounts ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.38s
+

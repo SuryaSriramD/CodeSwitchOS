@@ -1,0 +1,44 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::evaluation::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.43s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 13 tests
+test direct_chat::archive_codec::evaluation::read_tests::actual_evaluation_inspection_uses_no_legacy_or_pending_lock_and_writes_nothing ... ok
+test direct_chat::archive_codec::evaluation::read_tests::bodyless_evaluation_retains_selector_but_never_capture_or_new_owner ... ok
+test direct_chat::archive_codec::evaluation::read_tests::fully_projected_evaluation_status_is_withheld_if_original_body_disappears ... ok
+test direct_chat::archive_codec::evaluation::read_tests::projected_evaluation_status_does_not_survive_source_header_loss ... ok
+test direct_chat::archive_codec::evaluation::tests::altered_requested_settings_delegation_copy_and_prompt_cannot_match_original_evaluation ... ok
+test direct_chat::archive_codec::evaluation::tests::exact_terminal_original_is_observation_only_and_does_not_open_a_legacy_service ... ok
+test direct_chat::archive_codec::evaluation::tests::first_identity_and_full_ordinal_counter_are_required_even_for_one_visible_turn ... ok
+test direct_chat::archive_codec::evaluation::tests::missing_active_and_latest_discovery_is_not_an_empty_or_missing_evaluation ... ok
+test direct_chat::archive_codec::evaluation::tests::missing_original_body_keeps_exact_locator_and_held_identity_without_legacy_fallback ... ok
+test direct_chat::archive_codec::evaluation::tests::reconstructed_grant_neither_marks_missing_body_unavailable_nor_captures_terminal_body ... ok
+test direct_chat::archive_codec::evaluation::tests::redacted_or_retained_input_never_becomes_an_evaluation_receipt ... ok
+test direct_chat::archive_codec::evaluation::tests::unused_historical_request_is_recovery_only_and_access_revocation_still_refuses ... ok
+test direct_chat::archive_codec::evaluation::tests::wrong_run_copy_provider_or_immutable_input_remains_recovery_with_owner_retained ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 1434 filtered out; finished in 22.33s
+

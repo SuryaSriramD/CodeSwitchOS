@@ -1,0 +1,28 @@
+{
+  "name": "native-startup-custody",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::startup_worker::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:27:11.635Z",
+  "finishedAt": "2026-10-13T10:30:01.587Z",
+  "durationMs": 169953,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "39fe512e5cad94f17e388e6327e0c106c4b48946f9c7af05b1da3420960a2643",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

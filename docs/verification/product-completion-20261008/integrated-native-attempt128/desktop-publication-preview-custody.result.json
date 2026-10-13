@@ -1,0 +1,28 @@
+{
+  "name": "desktop-publication-preview-custody",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::external_publication::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T11:05:11.650Z",
+  "finishedAt": "2026-10-13T11:05:12.407Z",
+  "durationMs": 756,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "ef8a365e017df8f2a2724e011439b88f4a12184c0b9b1f7ff4bb13de5bdaca39",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

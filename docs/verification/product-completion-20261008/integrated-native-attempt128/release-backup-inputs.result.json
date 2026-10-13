@@ -1,0 +1,28 @@
+{
+  "name": "release-backup-inputs",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "release_update::bundle::preservation::inputs::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:47:15.424Z",
+  "finishedAt": "2026-10-13T10:47:15.896Z",
+  "durationMs": 471,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "3b2147d5954588a66d60d1106558999e443ca3d3b01e0a3da32873f2d169933a",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

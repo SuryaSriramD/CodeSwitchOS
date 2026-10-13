@@ -1,0 +1,35 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "startup::admission::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 4 tests
+test startup::admission::tests::actual_startup_initializes_once_and_lost_reply_reads_only_original ... ok
+test startup::admission::tests::cold_native_startup_proves_existing_admission_without_another_initialization ... ok
+test startup::admission::tests::stop_after_actual_persistence_never_publishes_ready_or_repeats_initialization ... ok
+test startup::admission::tests::stopped_startup_never_starts_census_or_reconstructs_empty_policy ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1443 filtered out; finished in 1.01s
+

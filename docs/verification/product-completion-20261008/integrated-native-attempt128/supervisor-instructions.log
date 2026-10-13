@@ -1,0 +1,62 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "supervisor_instructions::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.88s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.72s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 12 tests
+test supervisor_instructions::tests::accepted_failed_review_is_explicitly_reselected_after_delivery_and_decided_once ... ok
+test supervisor_instructions::tests::changing_account_or_policy_after_review_fences_new_proposals ... 
+thread 'supervisor_instructions::tests::changing_account_or_policy_after_review_fences_new_proposals' (6853409) panicked at crates/orchestrator/src/connections_current_tests.rs:71:14:
+called `Result::unwrap()` on an `Err` value: Persistence("storage integrity check failed")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record ... 
+thread '<unnamed>' (6853660) panicked at crates/orchestrator/src/supervisor_instructions_tests.rs:1478:22:
+called `Result::unwrap()` on an `Err` value: Persistence("ordinary-request archive has not completed its authenticated cutover")
+
+thread '<unnamed>' (6853661) panicked at crates/orchestrator/src/supervisor_instructions_tests.rs:1478:22:
+called `Result::unwrap()` on an `Err` value: Persistence("ordinary-request archive has not completed its authenticated cutover")
+
+thread 'supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record' (6853482) panicked at crates/orchestrator/src/supervisor_instructions_tests.rs:1484:27:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+FAILED
+test supervisor_instructions::tests::encrypted_reopen_keeps_history_but_new_core_cannot_reuse_source_authority ... ok
+test supervisor_instructions::tests::exact_retry_preserves_original_receipt_and_successful_action_is_single_use ... ok
+test supervisor_instructions::tests::failed_unknown_not_executed_unclaimed_or_included_only_reviews_cannot_decide ... ok
+test supervisor_instructions::tests::large_decided_backlog_advances_in_bounded_bookkeeping_without_model_decisions ... ok
+test supervisor_instructions::tests::no_change_decides_only_named_delivered_events_and_never_skips_a_gap ... ok
+test supervisor_instructions::tests::overwritten_decision_instruction_and_progress_projections_fail_authentication ... ok
+test supervisor_instructions::tests::parent_plan_target_scope_and_bounded_input_checks_reject_without_writes ... ok
+test supervisor_instructions::tests::redaction_precedes_instruction_storage_events_and_idempotency ... ok
+test supervisor_instructions::tests::successful_review_records_only_scoped_pending_proposals_and_separate_decisions ... ok
+
+failures:
+
+failures:
+    supervisor_instructions::tests::changing_account_or_policy_after_review_fences_new_proposals
+    supervisor_instructions::tests::concurrent_exact_decision_commands_commit_one_original_record
+
+test result: FAILED. 10 passed; 2 failed; 0 ignored; 0 measured; 2373 filtered out; finished in 59.80s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

@@ -1,0 +1,28 @@
+{
+  "name": "qualification-supervisor",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "qualification::supervisor_tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:55:04.162Z",
+  "finishedAt": "2026-10-13T10:55:17.318Z",
+  "durationMs": 13155,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "bfc54803cee2b5efced21e774bc9de048fbc22a8f41b0ca31694d7cfb6d5f8a8",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

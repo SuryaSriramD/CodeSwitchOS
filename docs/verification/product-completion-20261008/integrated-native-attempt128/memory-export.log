@@ -1,0 +1,36 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "learning_evaluation::tests::memory_export",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 6 tests
+test learning_evaluation::tests::memory_export::active_export_requires_native_current_selection_proof_before_memory_activation ... ok
+test learning_evaluation::tests::memory_export::actual_memory_preview_separates_active_text_and_exact_historical_control_and_replays_original_only ... ok
+test learning_evaluation::tests::memory_export::changed_inline_original_page_and_wrong_control_version_cannot_create_save ... ok
+test learning_evaluation::tests::memory_export::control_drift_refuses_new_save_but_does_not_replay_or_replace_original_preview ... ok
+test learning_evaluation::tests::memory_export::lifecycle_change_cannot_save_a_frozen_memory_preview ... ok
+test learning_evaluation::tests::memory_export::source_blob_loss_refuses_preview_bound_save_without_substituting_new_context ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 2379 filtered out; finished in 234.77s
+

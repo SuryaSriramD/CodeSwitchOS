@@ -1,0 +1,50 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "capture_archive",
+    "inventory::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.34s
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.36s
+     Running tests/capture_archive.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/capture_archive-ffa31a08681d2b86)
+
+running 18 tests
+test inventory::discarded_final_ack_reopens_exact_mapping_without_source_access_or_new_writes ... ok
+test inventory::exact_legacy_publication_retry_remains_unmapped_and_does_not_reselect_or_reread ... ok
+test inventory::fabricated_pending_head_without_original_intent_receipt_cannot_be_new_owned_progress ... ok
+test inventory::fenced_publication_retains_stage_references_without_final_selection_or_receipt ... ok
+test inventory::final_commit_owns_exact_capture_selection_journal_event_and_original_commands ... ok
+test inventory::intent_owns_original_project_rows_but_pending_index_is_application_owned ... ok
+test inventory::legacy_incomplete_intent_maps_only_new_interruption_and_never_recaptures ... ok
+test inventory::legacy_staged_archive_is_retained_but_missing_original_lifecycle_refuses_publication ... ok
+test inventory::missing_legacy_staged_blob_retains_references_in_new_interruption_without_backfill ... ok
+test inventory::modified_intent_head_is_not_used_to_attribute_a_new_stage_or_interruption ... ok
+test inventory::modified_staged_head_cannot_publish_or_reclassify_its_copied_archive ... ok
+test inventory::new_capture_after_legacy_selection_maps_only_new_records ... ok
+test inventory::ordinary_project_revision_and_catalog_navigation_both_supply_authenticated_source ... ok
+test inventory::selected_capture_with_no_original_publication_event_cannot_seed_new_owned_intent ... ok
+test inventory::shaped_current_project_without_original_domain_events_cannot_acquire_ownership ... ok
+test inventory::substituted_selected_publication_rejects_new_intent_even_at_matching_selection_revision ... ok
+test inventory::supersession_and_repeated_archive_retain_exact_old_and_shared_chunk_references ... ok
+test inventory::unbound_legacy_negative_recovery_preserves_deletion_and_refuses_unknown_lifecycle ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 2.04s
+

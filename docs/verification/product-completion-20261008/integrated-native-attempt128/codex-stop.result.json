@@ -1,0 +1,28 @@
+{
+  "name": "codex-stop",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::tests::codex_stop_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:42:51.102Z",
+  "finishedAt": "2026-10-13T10:43:31.160Z",
+  "durationMs": 40057,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "fa2958c9424881dfecb0732ad0cf0a012691bdc5b010e6a7b033285f5d872ff1",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

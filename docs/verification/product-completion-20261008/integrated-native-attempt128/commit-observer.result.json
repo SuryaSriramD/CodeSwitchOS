@@ -1,0 +1,30 @@
+{
+  "name": "commit-observer",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "observer_compatibility_and_post_commit_errors_preserve_durable_receipts",
+    "--features",
+    "fault-injection",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:26:29.908Z",
+  "finishedAt": "2026-10-13T10:27:07.844Z",
+  "durationMs": 37936,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "b514190b16ea44ab3a1e1e8cdfa9e0609492aa532ffed46bfcb8919ce3eddb9f",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

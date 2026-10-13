@@ -1,0 +1,55 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "qualification::supervisor_tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 9 tests
+test qualification::supervisor_tests::complete_synthetic_supervisor_coverage_cannot_enroll_or_register ... 
+thread 'qualification::supervisor_tests::complete_synthetic_supervisor_coverage_cannot_enroll_or_register' (6817173) panicked at crates/orchestrator/src/qualification_supervisor_tests.rs:395:5:
+assertion `left == right` failed
+  left: [Synthetic, CurrentInspectionUnavailable, ProviderInspectionUnavailable, AdmissionInspectionUnavailable]
+ right: [Synthetic, CurrentInspectionUnavailable]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test qualification::supervisor_tests::disabled_surface_declarations_do_not_reduce_supervisor_gate_requirements ... ok
+test qualification::supervisor_tests::fake_registration_from_file_only_record_still_fails_validation ... ok
+test qualification::supervisor_tests::historical_supervisor_build_observations_remain_readable_and_synthetic ... ok
+test qualification::supervisor_tests::restricted_supervisor_requires_every_gate_except_native_build_tools ... ok
+test qualification::supervisor_tests::supervisor_file_measurement_cannot_enroll_or_register_an_active_run ... 
+thread 'qualification::supervisor_tests::supervisor_file_measurement_cannot_enroll_or_register_an_active_run' (6817288) panicked at crates/orchestrator/src/qualification_supervisor_tests.rs:222:10:
+called `Result::unwrap()` on an `Err` value: Persistence("ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test qualification::supervisor_tests::supervisor_legacy_job_is_inert_measurement_metadata ... ok
+test qualification::supervisor_tests::supervisor_measurement_retry_and_reopen_preserve_original_evidence ... ok
+test qualification::supervisor_tests::worker_and_writable_supervisor_keep_native_build_requirement ... ok
+
+failures:
+
+failures:
+    qualification::supervisor_tests::complete_synthetic_supervisor_coverage_cannot_enroll_or_register
+    qualification::supervisor_tests::supervisor_file_measurement_cannot_enroll_or_register_an_active_run
+
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 2376 filtered out; finished in 11.77s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

@@ -1,0 +1,36 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "working_copy::materialization::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 6 tests
+test working_copy::materialization::tests::actual_copy_baseline_and_catalogue_close_a_later_native_namespace_cut ... ok
+test working_copy::materialization::tests::actual_copy_retains_its_original_owner_and_issues_fresh_registration_only_once ... ok
+test working_copy::materialization::tests::deletion_at_second_real_chunk_keeps_partial_descriptor_and_original_creating_intent ... ok
+test working_copy::materialization::tests::fenced_project_cannot_create_even_the_native_parent ... ok
+test working_copy::materialization::tests::original_copy_intent_replacement_fences_the_next_actual_chunk ... ok
+test working_copy::materialization::tests::replacement_core_during_actual_writes_keeps_original_uncertainty ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 2379 filtered out; finished in 8.25s
+

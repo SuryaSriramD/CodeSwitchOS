@@ -1,0 +1,169 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 71 tests
+test direct_chat::tests::catalogue_does_not_start_providers_and_model_discovery_is_shared_across_projects ... ok
+test direct_chat::tests::changed_provider_or_prompt_cannot_reuse_a_receipt ... ok
+test direct_chat::tests::check_results_require_recognized_native_command_and_do_not_parse_model_claims ... ok
+test direct_chat::tests::claude_login_invalidates_signed_out_cache_without_reprobing_codex ... ok
+test direct_chat::tests::claude_profile_uses_host_permissions_without_customizations ... ok
+test direct_chat::tests::codex_drain_tests::codex_final_drain_completes_a_frame_split_across_transport_close ... 
+thread 'direct_chat::tests::codex_drain_tests::codex_final_drain_completes_a_frame_split_across_transport_close' (6823909) panicked at apps/desktop/src-tauri/src/direct_chat_codex_drain_tests.rs:41:6:
+called `Result::unwrap()` on an `Err` value: "Persistence failed: Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test direct_chat::tests::codex_drain_tests::codex_final_drain_errors_and_synthetic_status_keep_original_writer_fenced ... ok
+test direct_chat::tests::codex_drain_tests::codex_final_drain_never_dispatches_a_closing_tool_request ... 
+thread 'direct_chat::tests::codex_drain_tests::codex_final_drain_never_dispatches_a_closing_tool_request' (6824703) panicked at apps/desktop/src-tauri/src/direct_chat_codex_drain_tests.rs:41:6:
+called `Result::unwrap()` on an `Err` value: "Persistence failed: Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover"
+FAILED
+test direct_chat::tests::codex_drain_tests::codex_final_drain_retains_more_than_one_poll_quota_before_normalization ... 
+thread 'direct_chat::tests::codex_drain_tests::codex_final_drain_retains_more_than_one_poll_quota_before_normalization' (6824708) panicked at apps/desktop/src-tauri/src/direct_chat_codex_drain_tests.rs:41:6:
+called `Result::unwrap()` on an `Err` value: "Persistence failed: Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover"
+FAILED
+test direct_chat::tests::codex_drain_tests::codex_final_drain_retention_failure_cannot_publish_normalized_evidence ... 
+thread 'direct_chat::tests::codex_drain_tests::codex_final_drain_retention_failure_cannot_publish_normalized_evidence' (6824728) panicked at apps/desktop/src-tauri/src/direct_chat_codex_drain_tests.rs:313:6:
+called `Result::unwrap()` on an `Err` value: "Persistence failed: Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover"
+FAILED
+test direct_chat::tests::codex_drain_tests::codex_stop_window_never_dispatches_a_queued_helper_request ... 
+thread 'direct_chat::tests::codex_drain_tests::codex_stop_window_never_dispatches_a_queued_helper_request' (6824729) panicked at apps/desktop/src-tauri/src/direct_chat_codex_drain_tests.rs:350:10:
+called `Result::unwrap()` on an `Err` value: "Persistence failed: Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover"
+FAILED
+test direct_chat::tests::codex_drain_tests::expected_sigterm_preserves_independently_confirmed_turn_and_command_completion ... 
+thread 'direct_chat::tests::codex_drain_tests::expected_sigterm_preserves_independently_confirmed_turn_and_command_completion' (6824733) panicked at apps/desktop/src-tauri/src/direct_chat_codex_drain_tests.rs:41:6:
+called `Result::unwrap()` on an `Err` value: "Persistence failed: Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover"
+FAILED
+test direct_chat::tests::codex_drain_tests::forced_shutdown_retains_completed_facts_without_settling_the_original_turn ... 
+thread 'direct_chat::tests::codex_drain_tests::forced_shutdown_retains_completed_facts_without_settling_the_original_turn' (6824739) panicked at apps/desktop/src-tauri/src/direct_chat_codex_drain_tests.rs:41:6:
+called `Result::unwrap()` on an `Err` value: "Persistence failed: Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover"
+FAILED
+test direct_chat::tests::codex_drain_tests::nonzero_shutdown_retains_completed_facts_without_settling_the_original_turn ... 
+thread 'direct_chat::tests::codex_drain_tests::nonzero_shutdown_retains_completed_facts_without_settling_the_original_turn' (6824742) panicked at apps/desktop/src-tauri/src/direct_chat_codex_drain_tests.rs:41:6:
+called `Result::unwrap()` on an `Err` value: "Persistence failed: Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover"
+FAILED
+test direct_chat::tests::codex_stop_tests::codex_stop_before_original_turn_ack_keeps_uncertain_writer_and_never_replays ... ok
+test direct_chat::tests::codex_stop_tests::codex_stop_reconciles_completed_turn_racing_interrupt_rejection ... ok
+test direct_chat::tests::codex_stop_tests::codex_stop_rejection_missing_terminal_and_synthetic_exit_remain_uncertain ... Stop case stop-command-rejected: starting
+Stop case stop-command-rejected: admitted; waiting for child start
+Stop case stop-command-rejected: Stop requested; waiting for outcome
+Stop case stop-command-rejected: uncertain ownership confirmed
+Stop case stop-command-no-terminal: starting
+Stop case stop-command-no-terminal: admitted; waiting for child start
+Stop case stop-command-no-terminal: Stop requested; waiting for outcome
+Stop case stop-command-no-terminal: uncertain ownership confirmed
+Stop case stop-command-synthetic: starting
+Stop case stop-command-synthetic: admitted; waiting for child start
+Stop case stop-command-synthetic: Stop requested; waiting for outcome
+Stop case stop-command-synthetic: uncertain ownership confirmed
+ok
+test direct_chat::tests::codex_stop_tests::codex_stop_retains_unknown_commands_and_cannot_reactivate_after_broker_reopen ... ok
+test direct_chat::tests::codex_stop_tests::codex_stop_terminates_owned_command_before_releasing_writer ... ok
+test direct_chat::tests::codex_stop_tests::codex_stop_waits_for_late_interrupt_ack_without_relisting ... ok
+test direct_chat::tests::concurrent_duplicate_send_launches_one_native_turn ... ok
+test direct_chat::tests::connection_tests::disconnect_prevents_pending_permission_input_without_erasing_original_owner ... ok
+test direct_chat::tests::connection_tests::lost_original_send_receipt_remains_readable_after_disconnect_without_resubmission ... ok
+test direct_chat::tests::connection_tests::queued_provider_binding_is_invalidated_while_original_stop_remains_available ... ok
+test direct_chat::tests::connection_tests::saved_disconnect_blocks_both_native_evaluation_arms_before_claiming_their_grants ... 
+thread 'direct_chat::tests::connection_tests::saved_disconnect_blocks_both_native_evaluation_arms_before_claiming_their_grants' (6826807) panicked at apps/desktop/src-tauri/src/direct_chat_connection_tests.rs:320:10:
+called `Result::unwrap()` on an `Err` value: Persistence("storage integrity check failed")
+FAILED
+test direct_chat::tests::connection_tests::saved_disconnect_blocks_helpers_of_an_original_live_parent ... ok
+test direct_chat::tests::connection_tests::saved_disconnect_blocks_send_and_refresh_does_not_reconnect_signed_in_cli ... ok
+test direct_chat::tests::connection_tests::signed_disable_allows_only_original_negative_approval_reply ... ok
+test direct_chat::tests::connection_tests::signed_disable_blocks_new_turn_while_original_receipt_and_stop_remain_available ... ok
+test direct_chat::tests::cross_provider_checkpoint_retains_review_but_never_promotes_group_cleanup_to_authority ... ok
+test direct_chat::tests::evaluation_admission_tests::paired_native_grants_deliver_frozen_context_capture_model_and_never_replay ... 
+thread 'direct_chat::tests::evaluation_admission_tests::paired_native_grants_deliver_frozen_context_capture_model_and_never_replay' (6831516) panicked at apps/desktop/src-tauri/src/direct_chat_tests.rs:1978:18:
+called `Result::unwrap()` on an `Err` value: Persistence("storage integrity check failed")
+FAILED
+test direct_chat::tests::exact_catalogue_lookup_finds_old_titles_without_providers_or_other_project_leaks ... ok
+test direct_chat::tests::independent_chats_keep_distinct_processes_and_frozen_working_copies ... ok
+test direct_chat::tests::inline_permission_exact_answer_is_sent_once ... ok
+test direct_chat::tests::inline_question_requires_all_original_questions ... ok
+test direct_chat::tests::installed_codex_acknowledges_an_automatic_context_boundary ... ignored, controlled installed Codex steering qualification; set CODESWITCH_VERIFY_LIVE_CODEX=1
+test direct_chat::tests::installed_codex_edits_checks_resumes_after_reopen_and_stops ... ignored, controlled installed Codex account verification; set CODESWITCH_VERIFY_LIVE_CODEX=1
+test direct_chat::tests::installed_independent_conversations_share_context_without_enabling_delegation ... ignored, controlled installed Codex parallel project verification; set CODESWITCH_VERIFY_LIVE_CODEX=1
+test direct_chat::tests::installed_selected_model_edit_check_and_default_reset_after_reopen ... ignored, controlled actual Codex model selection and same-session default-reset qualification
+test direct_chat::tests::legacy_conversation_migration_is_idempotent_codex_history_without_provider_runs ... ok
+test direct_chat::tests::legacy_journal_defaults_to_codex_and_recovery_does_not_replay ... ok
+test direct_chat::tests::login_invalidation_serializes_model_discovery_without_reversing_inspection_locks ... ok
+test direct_chat::tests::malformed_after_submission_retains_uncertain_ownership ... ok
+test direct_chat::tests::native_context_tools_are_scoped_and_streamed_messages_are_not_duplicated ... ok
+test direct_chat::tests::native_followup_resumes_exact_session_and_retains_receipt ... ok
+test direct_chat::tests::native_session_is_fenced_after_account_or_folder_change ... ok
+test direct_chat::tests::operation_observations_preserve_original_request_and_active_turn_outside_transcript ... ok
+test direct_chat::tests::original_controls_joined::actual_send_direct_stop_ignores_terminal_text_and_keeps_native_owner_until_cleanup ... ok
+test direct_chat::tests::original_controls_joined::actual_send_stop_skips_startup_core_body_and_locked_inner_after_revocation ... ok
+test direct_chat::tests::preparation_service_tests::live_signed_out_refusal_is_bound_and_its_consumed_handle_cannot_restart ... ok
+test direct_chat::tests::preparation_service_tests::lost_successful_reply_recovers_original_without_another_inference ... ok
+test direct_chat::tests::preparation_service_tests::persistence_failure_after_writer_reservation_is_never_live_non_admission ... ok
+test direct_chat::tests::preparation_service_tests::preparation_and_unknown_submission_do_not_inspect_runtime_or_create_work ... ok
+test direct_chat::tests::proposals_launch_once_and_parent_stop_cancels_only_its_helpers ... ok
+test direct_chat::tests::provider_acceptance::claude_broker_preserves_evidence_reopens_and_stops_owned_command ... Claude broker: two real edit/check turns, exact shell approvals, scoped context calls, encrypted-journal reopen, same-session follow-up and running-command Stop passed; independent unittest exit0. live=false
+ok
+test direct_chat::tests::provider_acceptance::claude_broker_rejects_unqualified_runtime_before_inference ... ok
+test direct_chat::tests::provider_acceptance::installed_claude_broker_edits_checks_reopens_and_stops ... ignored, controlled Claude2.1.283 subscription broker qualification; set CODESWITCH_VERIFY_LIVE_CLAUDE=1
+test direct_chat::tests::provider_acceptance::installed_metadata_requires_both_qualified_provider_accounts ... ignored, read-only exact runtime/account/model qualification for both providers; set CODESWITCH_VERIFY_MODEL_CATALOGUE=1
+test direct_chat::tests::qualification::installed_helpers_integrate_reviewed_results_preserving_user_edits ... ignored, controlled installed Codex helper/integration verification; set CODESWITCH_VERIFY_LIVE_CODEX=1
+test direct_chat::tests::qualification::installed_paired_learning_has_actual_checks_reviewed_promotion_and_rollback ... ignored, controlled installed Codex paired learning verification; set CODESWITCH_VERIFY_LIVE_CODEX=1
+test direct_chat::tests::queued_skill_invocation_checks_revocation_before_native_launch ... ok
+test direct_chat::tests::quit_is_bounded_and_stops_the_retained_process ... ok
+test direct_chat::tests::same_conversation_cannot_admit_another_turn ... ok
+test direct_chat::tests::selected_models_efforts_are_retained_sent_and_reset_on_resume ... ok
+test direct_chat::tests::shared_updates_are_steered_at_boundaries_and_rejections_are_not_acknowledgments ... ok
+test direct_chat::tests::signed_out_preflight_never_creates_a_turn ... ok
+test direct_chat::tests::skill_instruction_delivery_requires_exact_approval_and_is_per_turn ... ok
+test direct_chat::tests::stop_expires_requests_and_only_targets_the_original_turn ... ok
+test direct_chat::tests::stop_write_tests::codex_stop_after_context_retrieval_sends_no_steering_frame ... 
+thread 'direct_chat::tests::stop_write_tests::codex_stop_after_context_retrieval_sends_no_steering_frame' (6838351) panicked at apps/desktop/src-tauri/src/direct_chat_stop_write_tests.rs:95:6:
+called `Result::unwrap()` on an `Err` value: "Persistence failed: Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover"
+FAILED
+test direct_chat::tests::stop_write_tests::codex_stop_after_reply_retrieval_sends_no_positive_answer ... 
+thread 'direct_chat::tests::stop_write_tests::codex_stop_after_reply_retrieval_sends_no_positive_answer' (6838352) panicked at apps/desktop/src-tauri/src/direct_chat_stop_write_tests.rs:52:10:
+called `Result::unwrap()` on an `Err` value: "Persistence failed: Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover"
+FAILED
+test direct_chat::tests::unavailable_folder_preserves_saved_history ... ok
+
+failures:
+
+failures:
+    direct_chat::tests::codex_drain_tests::codex_final_drain_completes_a_frame_split_across_transport_close
+    direct_chat::tests::codex_drain_tests::codex_final_drain_never_dispatches_a_closing_tool_request
+    direct_chat::tests::codex_drain_tests::codex_final_drain_retains_more_than_one_poll_quota_before_normalization
+    direct_chat::tests::codex_drain_tests::codex_final_drain_retention_failure_cannot_publish_normalized_evidence
+    direct_chat::tests::codex_drain_tests::codex_stop_window_never_dispatches_a_queued_helper_request
+    direct_chat::tests::codex_drain_tests::expected_sigterm_preserves_independently_confirmed_turn_and_command_completion
+    direct_chat::tests::codex_drain_tests::forced_shutdown_retains_completed_facts_without_settling_the_original_turn
+    direct_chat::tests::codex_drain_tests::nonzero_shutdown_retains_completed_facts_without_settling_the_original_turn
+    direct_chat::tests::connection_tests::saved_disconnect_blocks_both_native_evaluation_arms_before_claiming_their_grants
+    direct_chat::tests::evaluation_admission_tests::paired_native_grants_deliver_frozen_context_capture_model_and_never_replay
+    direct_chat::tests::stop_write_tests::codex_stop_after_context_retrieval_sends_no_steering_frame
+    direct_chat::tests::stop_write_tests::codex_stop_after_reply_retrieval_sends_no_positive_answer
+
+test result: FAILED. 51 passed; 12 failed; 8 ignored; 0 measured; 1376 filtered out; finished in 245.84s
+
+error: test failed, to rerun pass `-p codeswitch-desktop --lib`

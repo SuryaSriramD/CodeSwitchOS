@@ -1,0 +1,33 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "canonical_chat_evidence::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 5 tests
+test canonical_chat_evidence::tests::damaged_or_rolled_back_compatibility_never_opens_as_format_one ... ok
+test canonical_chat_evidence::tests::first_native_receipt_activates_atomically_and_cold_duplicate_keeps_original ... ok
+test canonical_chat_evidence::tests::format_two_without_its_protected_original_is_unavailable ... ok
+test canonical_chat_evidence::tests::interruption_at_each_actual_publication_boundary_has_no_half_activation ... ok
+test canonical_chat_evidence::tests::reserved_native_originals_cannot_be_minted_by_generic_commit ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 968 filtered out; finished in 0.60s
+

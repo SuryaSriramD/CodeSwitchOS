@@ -1,0 +1,34 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "connections::ownership_tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 4 tests
+test connections::ownership_tests::actual_provider_connection_write_has_owned_original_and_closes_cold_source_cut ... ok
+test connections::ownership_tests::historical_unowned_connection_retry_keeps_exact_recipe_after_owned_disconnect_original ... ok
+test connections::ownership_tests::present_connection_original_cannot_recover_after_its_private_witness_is_removed ... ok
+test connections::ownership_tests::stale_current_after_another_store_commit_recovers_only_the_same_original ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 2381 filtered out; finished in 3.11s
+

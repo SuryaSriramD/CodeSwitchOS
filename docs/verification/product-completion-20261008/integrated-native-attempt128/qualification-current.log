@@ -1,0 +1,39 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "qualification_current",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 1 test
+test namespace_initialization::tests::native_qualification_current_is_project_scoped_and_has_no_initializer ... 
+thread 'namespace_initialization::tests::native_qualification_current_is_project_scoped_and_has_no_initializer' (6816012) panicked at crates/storage/src/namespace_initialization_tests.rs:1621:69:
+called `Result::unwrap()` on an `Err` value: DispatchBusy
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    namespace_initialization::tests::native_qualification_current_is_project_scoped_and_has_no_initializer
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 972 filtered out; finished in 5.16s
+
+error: test failed, to rerun pass `-p codeswitch-storage --lib`

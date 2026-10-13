@@ -1,0 +1,42 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "plans",
+    "inventory::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+   Compiling codeswitch-orchestrator v0.1.0 (/Volumes/HD-B1/HD-Projects/CodeSwitchOS/crates/orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 59.06s
+     Running tests/plans.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/plans-a4c0280573a19826)
+
+running 10 tests
+test inventory::every_fresh_plan_transition_keeps_exact_project_ownership_and_historical_commands ... ok
+test inventory::ignored_reply_and_actual_store_reopen_recover_one_original_receipt_and_inventory ... ok
+test inventory::legacy_exact_retry_is_unchanged_unmapped_then_only_new_mutation_gets_ownership ... ok
+test inventory::missing_original_plan_receipt_and_mismatched_event_project_are_not_blessed ... ok
+test inventory::multiple_teams_and_projects_remain_disjoint_and_no_plan_text_becomes_a_resource ... ok
+test inventory::new_registration_maps_exact_plan_projection_command_and_original_event_without_resources ... ok
+test inventory::simultaneous_duplicate_registration_has_one_ownership_commit_and_immutable_event ... ok
+test inventory::stale_guard_before_commit_leaves_no_inventory_and_exact_command_can_later_commit ... ok
+test inventory::supervisor_proposal_maps_the_authenticated_team_project_and_foreign_actor_adds_nothing ... ok
+test inventory::valid_shaped_relabel_and_rollback_cannot_become_new_owned_plan_history ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.57s
+

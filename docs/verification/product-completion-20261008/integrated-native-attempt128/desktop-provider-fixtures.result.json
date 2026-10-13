@@ -1,0 +1,28 @@
+{
+  "name": "desktop-provider-fixtures",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:56:37.795Z",
+  "finishedAt": "2026-10-13T11:00:44.291Z",
+  "durationMs": 246495,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "8a3d7254a5b957d28e991e0b9e3fdabcffe19584b0a818cd4e428282ad3adb12",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

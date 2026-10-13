@@ -1,0 +1,28 @@
+{
+  "name": "admission-initialization",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "admission::initialization::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:56:30.745Z",
+  "finishedAt": "2026-10-13T10:56:32.116Z",
+  "durationMs": 1371,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "7d8e84e9d84ad8e78f1901e39eba1850d91d247ab74c28a361335d530e63275e",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

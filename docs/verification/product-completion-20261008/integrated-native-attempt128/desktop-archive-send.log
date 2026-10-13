@@ -1,0 +1,47 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::pending::send_tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.44s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 6 tests
+test direct_chat::archive_codec::pending::send_tests::actual_pending_ledger_keeps_original_fresh_custody_across_repeated_outer_requests ... 
+thread 'direct_chat::archive_codec::pending::send_tests::actual_pending_ledger_keeps_original_fresh_custody_across_repeated_outer_requests' (6844364) panicked at apps/desktop/src-tauri/src/direct_chat_archive_send_tests.rs:81:46:
+called `Result::unwrap()` on an `Err` value: "Persistence failed: Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test direct_chat::archive_codec::pending::send_tests::existing_held_body_and_automatic_copy_never_fall_back_to_a_new_blank_conversation ... ok
+test direct_chat::archive_codec::pending::send_tests::failed_reservation_retains_original_stage_and_does_not_retry_after_competitor_finishes ... ok
+test direct_chat::archive_codec::pending::send_tests::original_closing_or_core_replacement_fences_retained_send_before_next_effect ... ok
+test direct_chat::archive_codec::pending::send_tests::restart_or_dropped_pending_custody_cannot_reconstruct_fresh_or_release_original_writer ... ok
+test direct_chat::archive_codec::pending::send_tests::shared_capacity_refuses_a_send_before_start_receipt_or_native_reservation ... ok
+
+failures:
+
+failures:
+    direct_chat::archive_codec::pending::send_tests::actual_pending_ledger_keeps_original_fresh_custody_across_repeated_outer_requests
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 1441 filtered out; finished in 39.69s
+
+error: test failed, to rerun pass `-p codeswitch-desktop --lib`

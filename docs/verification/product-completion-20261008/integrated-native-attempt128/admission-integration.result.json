@@ -1,0 +1,28 @@
+{
+  "name": "admission-integration",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--test",
+    "admission",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T11:07:43.554Z",
+  "finishedAt": "2026-10-13T11:14:33.873Z",
+  "durationMs": 410318,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "0aec414e7141dc1308c4c76b4ce67bae381ea99150855febdadca5ebc9d89174",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

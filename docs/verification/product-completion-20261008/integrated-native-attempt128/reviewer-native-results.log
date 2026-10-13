@@ -1,0 +1,33 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "learning_review::native_result::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 3 tests
+test learning_review::native_result::tests::exact_written_input_and_native_turn_are_required_before_typed_result ... ok
+test learning_review::native_result::tests::foreign_item_or_session_and_oversized_or_incomplete_output_remain_unknown ... ok
+test learning_review::native_result::tests::requested_external_action_and_fault_after_complete_never_preserve_success ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2382 filtered out; finished in 0.01s
+

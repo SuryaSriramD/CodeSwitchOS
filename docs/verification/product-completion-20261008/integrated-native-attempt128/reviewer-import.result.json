@@ -1,0 +1,28 @@
+{
+  "name": "reviewer-import",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "request_claims::reviewer_namespace::import::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:25:37.360Z",
+  "finishedAt": "2026-10-13T10:26:28.851Z",
+  "durationMs": 51490,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "2d9bbfab133f94f36e299dbeca9f53fcf7861004e52609d33acc7363a4fe9846",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

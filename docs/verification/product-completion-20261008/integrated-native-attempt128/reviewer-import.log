@@ -1,0 +1,43 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "request_claims::reviewer_namespace::import::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 15 tests
+test request_claims::reviewer_namespace::import::tests::absent_current_job_head_imports_protected_original_without_recreating_content ... ok
+test request_claims::reviewer_namespace::import::tests::empty_coverage_cannot_activate_by_header_or_counts_alone ... ok
+test request_claims::reviewer_namespace::import::tests::failure_after_domain_apply_rolls_back_control_root_nodes_and_format_atomically ... ok
+test request_claims::reviewer_namespace::import::tests::first_typed_identity_control_root_and_format_are_atomic_and_partial_blocks_fresh ... ok
+test request_claims::reviewer_namespace::import::tests::missing_control_witness_or_header_downgrade_never_opens_activated_store ... ok
+test request_claims::reviewer_namespace::import::tests::new_format_two_job_and_global_leaf_commit_together_and_generic_bypass_refuses ... ok
+test request_claims::reviewer_namespace::import::tests::ordinary_claims_preserve_existing_leaf_bytes_after_typed_cutover ... ok
+test request_claims::reviewer_namespace::import::tests::protected_reviewer_attempt_cannot_be_reset_by_older_valid_public_job_or_scheduler ... ok
+test request_claims::reviewer_namespace::import::tests::restart_partial_import_requires_new_native_coverage_and_never_replays_a_dispatch ... ok
+test request_claims::reviewer_namespace::import::tests::reviewer_attempt_reserves_one_uuid_quota_global_slot_and_admission_atomically_and_recovers_only_history ... ok
+test request_claims::reviewer_namespace::import::tests::reviewer_queue_native_commits_and_original_duplicates_preserve_completed_current_proofs ... ok
+test request_claims::reviewer_namespace::import::tests::reviewer_reservation_refuses_disabled_stale_core_or_missing_protected_source_without_writes ... ok
+test request_claims::reviewer_namespace::import::tests::reviewer_reservation_requires_full_recollection_after_raw_or_outside_source_changes ... ok
+test request_claims::reviewer_namespace::import::tests::reviewer_reservation_root_failure_rolls_back_job_quota_scheduler_and_capacity ... ok
+test request_claims::reviewer_namespace::import::tests::scheduler_genesis_is_exact_cutover_companion_and_does_not_adopt_missing_heads ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 958 filtered out; finished in 51.23s
+

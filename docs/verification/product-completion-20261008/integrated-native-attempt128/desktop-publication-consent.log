@@ -1,0 +1,42 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "native_activity::github_publication_grant::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 11 tests
+test native_activity::github_publication_grant::tests::actual_worker_handle_precedes_release_and_status_stop_never_wait_for_runtime_or_owner ... ok
+test native_activity::github_publication_grant::tests::delayed_original_inspection_failure_keeps_observed_revocation_visible ... ok
+test native_activity::github_publication_grant::tests::delayed_positive_metadata_cannot_replace_an_independently_observed_revocation ... ok
+test native_activity::github_publication_grant::tests::explicit_read_only_inspection_after_join_gets_distinct_poll_identity_without_retrying_approval ... ok
+test native_activity::github_publication_grant::tests::join_regressions::original_consent_result_survives_ledger_contention_without_another_observer ... ok
+test native_activity::github_publication_grant::tests::join_regressions::status_list_and_stop_return_before_original_consent_tls_teardown ... ok
+test native_activity::github_publication_grant::tests::negative_revocation_retains_one_original_worker_and_cannot_replay_approval ... ok
+test native_activity::github_publication_grant::tests::queued_stop_and_capture_block_worker_before_consent_source_or_store_effect ... ok
+test native_activity::github_publication_grant::tests::repeated_concurrent_approval_cannot_spawn_another_original_stage ... ok
+test native_activity::github_publication_grant::tests::unknown_setup_closed_admission_and_ledger_contention_refuse_without_backend_wait ... ok
+test native_activity::github_publication_grant::tests::unregistered_setup_refuses_consent_but_retains_original_for_status_and_stop ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 1436 filtered out; finished in 0.32s
+

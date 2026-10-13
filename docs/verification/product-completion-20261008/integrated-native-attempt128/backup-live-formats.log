@@ -1,0 +1,48 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "backup::live_source::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_storage-a294dfa29dc6991c)
+
+running 20 tests
+test backup::live_source::tests::actual_native_format_two_is_in_the_authenticated_borrowed_upgrade_package ... ok
+test backup::live_source::tests::even_original_release_success_bookkeeping_invalidates_verified_source ... ok
+test backup::live_source::tests::external_intent_file_preserves_source_snapshot_but_package_digest_never_masks_store_write ... ok
+test backup::live_source::tests::external_journal_root_cannot_overlap_source_or_package_and_does_not_create_package ... ok
+test backup::live_source::tests::external_journal_validation_requires_exact_source_guard_and_retained_directory ... ok
+test backup::live_source::tests::native_quiescence_revocation_and_stop_are_sticky_before_effects ... ok
+test backup::live_source::tests::opaque_application_lock_rejects_competitors_and_detects_explicit_unlock_without_reacquiring ... ok
+test backup::live_source::tests::original_store_source_creates_and_revalidates_one_exact_borrowed_package ... ok
+test backup::live_source::tests::package_or_source_blob_and_managed_namespace_drift_revokes_borrowed_capability ... ok
+test backup::live_source::tests::private_unlock_then_competitor_exposes_probe_limit_not_supported_custody ... ok
+test backup::live_source::tests::replaced_database_or_destination_parent_never_becomes_the_original_source ... ok
+test backup::live_source::tests::same_live_owner_recovers_completed_reply_but_new_owner_cannot_adopt_package ... ok
+test backup::live_source::tests::selected_generation_requires_both_original_locks_and_unchanged_authenticated_selection ... ok
+test backup::live_source::tests::store_write_after_preparation_refuses_before_copy_and_never_rebinds_snapshot ... ok
+test backup::live_source::tests::typed_job_leases_keep_original_custody_until_last_lease_drops ... ok
+test backup::live_source::tests::typed_lease_rejects_foreign_root_and_replaced_lock_path ... ok
+test backup::live_source::tests::typed_startup_adapter_authenticates_legacy_backup_and_observer_cancellation ... ok
+test backup::live_source::tests::typed_startup_adapter_opens_only_retained_root_and_preserves_job_custody ... ok
+test backup::live_source::tests::verified_package_distinguishes_frozen_legacy_sources_from_activated_archive ... ok
+test backup::live_source::tests::wrong_store_or_retained_lock_refuses_before_any_destination_effect ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 953 filtered out; finished in 2.56s
+

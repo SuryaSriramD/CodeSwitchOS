@@ -1,0 +1,45 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "admission::initialization::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 5 tests
+test admission::initialization::tests::actual_complete_native_census_initializes_empty_once_without_permissions ... ok
+test admission::initialization::tests::cold_policy_read_requires_completed_native_proof_and_actual_updates_keep_it_current ... ok
+test admission::initialization::tests::core_drift_and_any_intervening_writer_refuse_original_initialization ... ok
+test admission::initialization::tests::current_inspection_cannot_survive_core_or_external_source_drift ... ok
+test admission::initialization::tests::missing_current_head_does_not_reconstruct_defaults_or_clobber_original ... 
+thread 'admission::initialization::tests::missing_current_head_does_not_reconstruct_defaults_or_clobber_original' (6823157) panicked at crates/orchestrator/src/admission_initialization_tests.rs:111:5:
+assertion failed: service.prepare_admission_initialization(&session, Uuid::new_v4()).is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    admission::initialization::tests::missing_current_head_does_not_reconstruct_defaults_or_clobber_original
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 2380 filtered out; finished in 0.96s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

@@ -1,0 +1,28 @@
+{
+  "name": "memory-admission-combinations",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "namespace_initialization::memory::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:55:34.832Z",
+  "finishedAt": "2026-10-13T10:55:55.520Z",
+  "durationMs": 20687,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "6bce5ceeb8f81f2256b271ab492adc6f18cd7933b963af2ec3003b9091a23cb1",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

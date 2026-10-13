@@ -1,0 +1,31 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-runner",
+    "--lib",
+    "external_dns::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_runner-cec9cda2c782a136)
+
+running 3 tests
+test external_dns::tests::external_dns_refuses_unsupported_labels_and_invalid_challenges_without_lookup ... ok
+test external_dns::tests::fixed_external_dns_launch_refuses_drift_before_any_native_effect ... ok
+test external_dns::tests::fixed_external_dns_scope_keeps_legacy_versions_and_original_binding_separate ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 47 filtered out; finished in 0.00s
+

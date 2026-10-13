@@ -1,0 +1,28 @@
+{
+  "name": "external-dns-original",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "external_connections::dns::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:56:21.416Z",
+  "finishedAt": "2026-10-13T10:56:28.888Z",
+  "durationMs": 7471,
+  "exitCode": 101,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "failed",
+  "logSha256": "51a88731d60f647a16fdb76dcbdcef0d83a0a6f15bd75e1caef139b8dc27e53f",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

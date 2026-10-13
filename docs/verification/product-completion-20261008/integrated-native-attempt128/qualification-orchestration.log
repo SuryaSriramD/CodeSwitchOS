@@ -1,0 +1,85 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "qualification::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 19 tests
+test qualification::tests::actual_current_inspection_is_read_only_and_cannot_qualify_file_measurements ... 
+thread 'qualification::tests::actual_current_inspection_is_read_only_and_cannot_qualify_file_measurements' (6816264) panicked at crates/orchestrator/src/qualification_tests.rs:1015:10:
+called `Result::unwrap()` on an `Err` value: Persistence("ordinary-request archive has not completed its authenticated cutover")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test qualification::tests::actual_measurement_and_revocation_are_project_owned_and_close_cold_source_coverage ... ok
+test qualification::tests::complete_synthetic_coverage_cannot_enroll_or_record_a_production_profile ... 
+thread 'qualification::tests::complete_synthetic_coverage_cannot_enroll_or_record_a_production_profile' (6816358) panicked at crates/orchestrator/src/qualification_tests.rs:274:5:
+assertion `left == right` failed
+  left: [Synthetic, CurrentInspectionUnavailable, ProviderInspectionUnavailable, AdmissionInspectionUnavailable]
+ right: [Synthetic, CurrentInspectionUnavailable]
+FAILED
+test qualification::tests::concurrent_exact_measurement_commits_one_authenticated_record ... ok
+test qualification::tests::exact_launch_rejects_changed_environment_protocol_helper_or_policy ... ok
+test qualification::tests::expired_observation_and_unbounded_lifetime_are_refused_before_writes ... ok
+test qualification::tests::immutable_measurement_identity_rejects_changed_target_under_the_same_id ... 
+thread 'qualification::tests::immutable_measurement_identity_rejects_changed_target_under_the_same_id' (6816537) panicked at crates/orchestrator/src/qualification_tests.rs:174:14:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test qualification::tests::incomplete_qualification_reference_is_rejected_at_the_profile_write_gate ... 
+thread 'qualification::tests::incomplete_qualification_reference_is_rejected_at_the_profile_write_gate' (6816548) panicked at crates/orchestrator/src/qualification_tests.rs:786:72:
+called `Result::unwrap()` on an `Err` value: Persistence("ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test qualification::tests::legacy_rust_fixture_profile_cannot_create_a_sealed_desktop_registration ... 
+thread 'qualification::tests::legacy_rust_fixture_profile_cannot_create_a_sealed_desktop_registration' (6816620) panicked at crates/orchestrator/src/qualification_tests.rs:818:10:
+called `Result::unwrap()` on an `Err` value: Persistence("ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test qualification::tests::original_command_receipts_reject_projection_substitution_even_with_recomputed_digest ... ok
+test qualification::tests::original_qualification_inspection_stop_and_replaced_store_cannot_finish ... ok
+test qualification::tests::real_legacy_measurement_retry_after_owned_revocation_preserves_unproven_scope ... ok
+test qualification::tests::restart_preserves_evidence_but_never_reconstructs_registration_or_measurement_owner ... ok
+test qualification::tests::retained_current_inspection_cannot_publish_an_older_result_after_native_revocation ... ok
+test qualification::tests::revocation_is_authenticated_idempotent_and_measurement_retry_cannot_revive_it ... ok
+test qualification::tests::runtime_helper_scope_account_and_policy_changes_invalidate_readiness ... 
+thread 'qualification::tests::runtime_helper_scope_account_and_policy_changes_invalidate_readiness' (6816920) panicked at crates/orchestrator/src/qualification_tests.rs:461:72:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test qualification::tests::sealed_native_file_measurement_is_durable_bounded_and_never_qualifies_execution ... 
+thread 'qualification::tests::sealed_native_file_measurement_is_durable_bounded_and_never_qualifies_execution' (6817018) panicked at crates/orchestrator/src/qualification_tests.rs:255:68:
+called `Result::unwrap()` on an `Err` value: Persistence("ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test qualification::tests::stale_second_store_recovers_only_original_measurement_and_refuses_fresh_measurement ... ok
+test qualification::tests::synthetic_passes_cannot_be_relabelled_as_native_file_observations ... ok
+
+failures:
+
+failures:
+    qualification::tests::actual_current_inspection_is_read_only_and_cannot_qualify_file_measurements
+    qualification::tests::complete_synthetic_coverage_cannot_enroll_or_record_a_production_profile
+    qualification::tests::immutable_measurement_identity_rejects_changed_target_under_the_same_id
+    qualification::tests::incomplete_qualification_reference_is_rejected_at_the_profile_write_gate
+    qualification::tests::legacy_rust_fixture_profile_cannot_create_a_sealed_desktop_registration
+    qualification::tests::runtime_helper_scope_account_and_policy_changes_invalidate_readiness
+    qualification::tests::sealed_native_file_measurement_is_durable_bounded_and_never_qualifies_execution
+
+test result: FAILED. 12 passed; 7 failed; 0 ignored; 0 measured; 2366 filtered out; finished in 27.52s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

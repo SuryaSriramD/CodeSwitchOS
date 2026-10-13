@@ -1,0 +1,61 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "direct_chat::archive_codec::runtime::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.66s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.47s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 12 tests
+test direct_chat::archive_codec::runtime::tests::actual_chat_update_route_requires_live_attachment_and_leaves_legacy_journal_untouched ... ok
+test direct_chat::archive_codec::runtime::tests::atomic_cache_capacity_failure_retains_committed_child_and_prior_pinned_entry ... ok
+test direct_chat::archive_codec::runtime::tests::changed_authenticated_baseline_rejects_stale_cache_without_preparing_a_child ... ok
+test direct_chat::archive_codec::runtime::tests::committed_child_lost_reply_recovers_receipt_without_repeating_evidence_or_new_change ... 
+thread 'direct_chat::archive_codec::runtime::tests::committed_child_lost_reply_recovers_receipt_without_repeating_evidence_or_new_change' (6841782) panicked at apps/desktop/src-tauri/src/direct_chat_archive_runtime_tests.rs:187:42:
+called `Result::unwrap()` on an `Err` value: "Persistence failed: Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test direct_chat::archive_codec::runtime::tests::disconnect_and_closing_allow_original_bookkeeping_but_never_reenable_send ... 
+thread 'direct_chat::archive_codec::runtime::tests::disconnect_and_closing_allow_original_bookkeeping_but_never_reenable_send' (6842008) panicked at apps/desktop/src-tauri/src/direct_chat_archive_runtime_tests.rs:269:73:
+called `Result::unwrap()` on an `Err` value: Persistence("Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover")
+FAILED
+test direct_chat::archive_codec::runtime::tests::failed_evidence_keeps_exact_child_and_recovers_before_new_update ... ok
+test direct_chat::archive_codec::runtime::tests::missing_committed_body_retains_child_and_never_replaces_original_cache_or_owner ... ok
+test direct_chat::archive_codec::runtime::tests::oversized_child_refuses_before_evidence_or_publication_and_keeps_original_slot ... ok
+test direct_chat::archive_codec::runtime::tests::restarted_pending_ledger_cannot_adopt_attached_original_or_its_child ... ok
+test direct_chat::archive_codec::runtime::tests::retained_send_provenance_precedes_inner_metadata_without_legacy_reconstruction ... ok
+test direct_chat::archive_codec::runtime::tests::revoked_core_or_lifecycle_refuses_original_update_before_closure_or_effect ... ok
+test direct_chat::archive_codec::runtime::tests::terminal_original_update_commits_exact_records_without_releasing_send_or_active ... 
+thread 'direct_chat::archive_codec::runtime::tests::terminal_original_update_commits_exact_records_without_releasing_send_or_active' (6844148) panicked at apps/desktop/src-tauri/src/direct_chat_archive_runtime_tests.rs:147:42:
+called `Result::unwrap()` on an `Err` value: "Persistence failed: Current provider connections are unavailable; preserved history requires native recovery: ordinary-request archive has not completed its authenticated cutover"
+FAILED
+
+failures:
+
+failures:
+    direct_chat::archive_codec::runtime::tests::committed_child_lost_reply_recovers_receipt_without_repeating_evidence_or_new_change
+    direct_chat::archive_codec::runtime::tests::disconnect_and_closing_allow_original_bookkeeping_but_never_reenable_send
+    direct_chat::archive_codec::runtime::tests::terminal_original_update_commits_exact_records_without_releasing_send_or_active
+
+test result: FAILED. 9 passed; 3 failed; 0 ignored; 0 measured; 1435 filtered out; finished in 82.58s
+
+error: test failed, to rerun pass `-p codeswitch-desktop --lib`

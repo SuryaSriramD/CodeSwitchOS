@@ -1,0 +1,28 @@
+{
+  "name": "fresh-bootstrap",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "ordinary_archive::migration::fresh_bootstrap::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:24:15.848Z",
+  "finishedAt": "2026-10-13T10:24:58.476Z",
+  "durationMs": 42628,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "3f280e4fbfec6051043a585d8725e5e7018c8543ecfc20750c01ad08f6844c5d",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

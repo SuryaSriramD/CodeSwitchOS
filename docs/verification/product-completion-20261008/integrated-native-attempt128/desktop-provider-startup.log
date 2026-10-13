@@ -1,0 +1,35 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-desktop",
+    "--lib",
+    "startup::provider_connections::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+Private runner staged: 7dc395cdaa05144aef5881be3b6baa720707e1d3d4a88b19178cd412939f298b
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_desktop-29d5850c95e12c69)
+
+running 4 tests
+test startup::provider_connections::tests::actual_creation_core_and_lost_reply_join_one_original_before_ready ... ok
+test startup::provider_connections::tests::cold_startup_rewarms_existing_activation_without_another_original ... ok
+test startup::provider_connections::tests::extra_current_core_cannot_reuse_fresh_two_original_derivative ... ok
+test startup::provider_connections::tests::stopped_or_unavailable_creation_keeps_app_open_without_default_registry ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1443 filtered out; finished in 3.32s
+

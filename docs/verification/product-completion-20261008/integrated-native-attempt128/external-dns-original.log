@@ -1,0 +1,47 @@
+{
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "external_connections::dns::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+Preparing private runner (aarch64-apple-darwin, debug)…
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/Users/suryasriramduvvuri/Library/Caches/CodeSwitchOS/cargo-targets/bb476ba44205babd5604df5f/debug/deps/codeswitch_orchestrator-469a8458d0e1f89b)
+
+running 7 tests
+test external_connections::dns::tests::cancelled_original_never_pins_early_bytes_and_retains_actual_cleanup ... ok
+test external_connections::dns::tests::cancelled_unstarted_original_never_launches ... ok
+test external_connections::dns::tests::changed_measured_helper_spends_original_before_launch_without_a_replacement_child ... 
+thread 'external_connections::dns::tests::changed_measured_helper_spends_original_before_launch_without_a_replacement_child' (6822657) panicked at crates/orchestrator/src/external_connections_dns_tests.rs:170:10:
+called `Result::unwrap()` on an `Err` value: ExecutableUnavailable
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test external_connections::dns::tests::early_valid_bytes_cannot_extend_original_three_second_deadline_or_replace_cleanup ... ok
+test external_connections::dns::tests::fixed_local_watchdog_requires_original_terminal_and_cannot_start_or_return_twice ... ok
+test external_connections::dns::tests::invalid_reply_shape_private_addresses_and_unbounded_reply_refuse ... ok
+test external_connections::dns::tests::valid_bytes_with_failed_exit_mismatched_challenge_or_truncated_body_never_pin ... ok
+
+failures:
+
+failures:
+    external_connections::dns::tests::changed_measured_helper_spends_original_before_launch_without_a_replacement_child
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 2378 filtered out; finished in 7.06s
+
+error: test failed, to rerun pass `-p codeswitch-orchestrator --lib`

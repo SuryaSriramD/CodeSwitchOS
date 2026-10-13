@@ -1,0 +1,28 @@
+{
+  "name": "provider-fresh-activation",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-storage",
+    "--lib",
+    "namespace_initialization::provider_connections::fresh::tests::",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:55:29.686Z",
+  "finishedAt": "2026-10-13T10:55:34.828Z",
+  "durationMs": 5141,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "7512c0ea63b1c8f913ac8f65a01221ca7a5380fe5807c43f4b522652f9f56583",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}

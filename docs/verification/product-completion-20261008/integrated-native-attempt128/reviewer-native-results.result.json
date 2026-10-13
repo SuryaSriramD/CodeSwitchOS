@@ -1,0 +1,28 @@
+{
+  "name": "reviewer-native-results",
+  "command": [
+    "node",
+    "scripts/native.mjs",
+    "cargo",
+    "test",
+    "-p",
+    "codeswitch-orchestrator",
+    "--lib",
+    "learning_review::native_result::tests",
+    "--offline",
+    "--locked",
+    "--",
+    "--test-threads=1",
+    "--nocapture"
+  ],
+  "startedAt": "2026-10-13T10:56:15.811Z",
+  "finishedAt": "2026-10-13T10:56:16.263Z",
+  "durationMs": 452,
+  "exitCode": 0,
+  "signal": null,
+  "interrupted": false,
+  "sourceStable": true,
+  "status": "passed",
+  "logSha256": "b3254d150bb1def3db96bb7b577b1764030b7cc50745cab2163e610c4f0c51f6",
+  "sourceVerification": "Frozen batch source snapshots before first command and after last; no source edits or Git mutations during execution."
+}
