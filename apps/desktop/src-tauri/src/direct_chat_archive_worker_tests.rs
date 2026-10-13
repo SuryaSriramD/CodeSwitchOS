@@ -37,7 +37,7 @@ fn prepare(chat: &ChatService, project: Uuid, registry: &mut PreparedIntents) ->
     }
 }
 fn count(dir: &std::path::Path) -> (u64, u64) {
-    let c = rusqlite::Connection::open(dir.join("state.db")).unwrap();
+    let c = rusqlite::Connection::open(dir.join("projects.db")).unwrap();
     c.pragma_update(None, "key", format!("x'{}'", "47".repeat(32)))
         .unwrap();
     c.query_row(
@@ -58,7 +58,7 @@ fn retained(chat: &Arc<ChatService>, project: Uuid) -> (PendingKey, SubmitReques
 }
 #[test]
 fn actual_submit_refuses_unqualified_preparation_without_consuming_it_or_writing() {
-    let fixture = Fixture::new();
+    let fixture = Fixture::with_provider_current();
     let project = fixture.identity.project_id;
     let (chat, dir) = fixture.into_cached();
     let mut registry = PreparedIntents::default();
@@ -79,7 +79,7 @@ fn actual_submit_refuses_unqualified_preparation_without_consuming_it_or_writing
 }
 #[test]
 fn actual_submit_lost_ack_returns_exact_retained_original_without_a_second_worker() {
-    let fixture = Fixture::new();
+    let fixture = Fixture::with_provider_current();
     let project = fixture.identity.project_id;
     let (chat, dir) = fixture.into_cached();
     let (key, mut request) = retained(&chat, project);
@@ -107,7 +107,7 @@ fn actual_submit_lost_ack_returns_exact_retained_original_without_a_second_worke
 }
 #[test]
 fn original_stop_before_spawn_keeps_native_join_and_never_advances_send() {
-    let fixture = Fixture::new();
+    let fixture = Fixture::with_provider_current();
     let project = fixture.identity.project_id;
     let (chat, dir) = fixture.into_cached();
     let (key, request) = retained(&chat, project);
@@ -162,7 +162,7 @@ fn original_stop_before_spawn_keeps_native_join_and_never_advances_send() {
 }
 #[test]
 fn retained_spawn_attempt_and_output_cannot_be_replaced_or_settle_writer() {
-    let fixture = Fixture::new();
+    let fixture = Fixture::with_provider_current();
     let project = fixture.identity.project_id;
     let (chat, dir) = fixture.into_cached();
     let (key, _) = retained(&chat, project);
