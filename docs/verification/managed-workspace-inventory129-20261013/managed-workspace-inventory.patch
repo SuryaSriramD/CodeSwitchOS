@@ -1,0 +1,318 @@
+--- a/crates/orchestrator/src/managed_workspace.rs
++++ b/crates/orchestrator/src/managed_workspace.rs
+@@ -2,7 +2,10 @@
+ //! Readiness records are observations, never writer leases or permission to run a provider.
+ 
+ use crate::{service::CoordinatorService, workspace_storage::*, Actor, Error, Result};
+-use codeswitch_storage::{NewEvent, ProjectionGuard, Store};
++use codeswitch_storage::{
++    CommitInventory, InventoryAttribution, InventoryOwnership, InventoryResource,
++    InventoryResourceKind, NewEvent, ProjectionGuard, Store,
++};
+ use codeswitch_workspace::{
+     materialize, reopen_baseline, ManagedRepository, MountedVolume, Snapshot,
+     VolumeOperationOptions, WorkspaceVolume,
+@@ -1299,6 +1302,7 @@
+ trait Revision {
+     fn revision(&self) -> u64;
+     fn set_revision(&mut self, revision: u64);
++    fn attribution(&self) -> Result<InventoryAttribution>;
+ }
+ impl Revision for MountSnapshot {
+     fn revision(&self) -> u64 {
+@@ -1307,6 +1311,9 @@
+     fn set_revision(&mut self, revision: u64) {
+         self.revision = revision;
+     }
++    fn attribution(&self) -> Result<InventoryAttribution> {
++        volume_attribution(self.volume_id)
++    }
+ }
+ impl Revision for ManagedWorkspaceSnapshot {
+     fn revision(&self) -> u64 {
+@@ -1314,8 +1321,55 @@
+     }
+     fn set_revision(&mut self, revision: u64) {
+         self.revision = revision;
++    }
++    fn attribution(&self) -> Result<InventoryAttribution> {
++        let project = Uuid::parse_str(&self.binding.project_id).map_err(persistence)?;
++        if project.is_nil()
++            || project.to_string() != self.binding.project_id
++            || self.binding.workspace_id.is_nil()
++        {
++            return Err(Error::InvalidInput(
++                "Managed workspace ownership is invalid".into(),
++            ));
++        }
++        let mut attribution = volume_attribution(self.volume_id)?;
++        attribution.ownership = InventoryOwnership::project(project.to_string());
++        attribution.resources.push(InventoryResource {
++            kind: InventoryResourceKind::ManagedResource,
++            identity: repository_key(self.binding.workspace_id),
++            bytes: None,
++        });
++        Ok(attribution)
++    }
++}
++// These are logical native-record links, not physical reachability or deletion
++// evidence. Mounts and volumes are shared application custody.
++fn volume_attribution(volume: Uuid) -> Result<InventoryAttribution> {
++    if volume.is_nil() {
++        return Err(Error::InvalidInput(
++            "Managed volume ownership is invalid".into(),
++        ));
+     }
++    Ok(InventoryAttribution {
++        ownership: InventoryOwnership {
++            application: true,
++            projects: vec![],
++        },
++        resources: vec![InventoryResource {
++            kind: InventoryResourceKind::ManagedResource,
++            identity: format!("workspace.storage.volume.v1:{volume}"),
++            bytes: None,
++        }],
++    })
+ }
++fn record_inventory(attribution: InventoryAttribution) -> CommitInventory {
++    CommitInventory {
++        primary: attribution.clone(),
++        command: attribution.clone(),
++        events: vec![attribution],
++        companions: Default::default(),
++    }
++}
+ fn load<T: serde::de::DeserializeOwned + Revision>(
+     store: &Store,
+     key: &str,
+@@ -1359,6 +1413,7 @@
+     state: &mut Record<T>,
+     guards: &[ProjectionGuard],
+ ) -> Result<()> {
++    let inventory = record_inventory(state.snapshot.attribution()?);
+     let expected = state.snapshot.revision();
+     state.snapshot.set_revision(
+         expected
+@@ -1371,7 +1426,16 @@
+         kind,
+         serde_json::json!({"workspaceRecord":key,"revision":state.snapshot.revision(),"executionEligible":false}),
+     );
+-    if let Err(error) = store.commit_guarded(key, expected, command_id, &value, &[event], guards) {
++    if let Err(error) = store.commit_with_inventory(
++        key,
++        expected,
++        command_id,
++        &value,
++        &[event],
++        &[],
++        guards,
++        &inventory,
++    ) {
+         state.snapshot.set_revision(expected);
+         return Err(match error {
+             codeswitch_storage::Error::RevisionConflict { expected, actual } => {
+--- a/crates/orchestrator/src/managed_workspace_detach.rs
++++ b/crates/orchestrator/src/managed_workspace_detach.rs
+@@ -206,7 +206,7 @@
+                 let gate = store.dispatch_guard().map_err(persistence)?;
+                 self.verify_current(options)?;
+                 store
+-                    .commit_with_updates_with_dispatch(
++                    .commit_with_inventory_with_dispatch(
+                         &gate,
+                         &detach_key(&command.command_id),
+                         0,
+@@ -219,6 +219,7 @@
+                             value: detach_value(&mount_state)?,
+                         }],
+                         &guards,
++                        &detach_inventory(command.volume_id)?,
+                     )
+                     .map_err(persistence)?;
+             }
+@@ -257,7 +258,7 @@
+                 observed_mount: Some(observed),
+                 ..record
+             };
+-            let result = store.commit_with_updates(
++            let result = store.commit_with_inventory(
+                 &detach_key(&command.command_id),
+                 1,
+                 &command.command_id,
+@@ -269,6 +270,7 @@
+                     value: detach_value(&state)?,
+                 }],
+                 &final_guards,
++                &detach_inventory(command.volume_id)?,
+             );
+             if let Err(error) = result {
+                 // Lost final acknowledgment can return only the exact immutable result.
+@@ -290,6 +292,12 @@
+         })
+     }
+ }
++fn detach_inventory(volume: Uuid) -> Result<CommitInventory> {
++    let attribution = volume_attribution(volume)?;
++    let mut inventory = record_inventory(attribution.clone());
++    inventory.companions.insert(mount_key(volume), attribution);
++    Ok(inventory)
++}
+ /// Historical status only. Calling this never detaches, settles an outer fence or reopens a mount.
+ pub fn managed_detach_receipt(
+     store: &Store,
+--- a/crates/orchestrator/src/managed_workspace_detach_tests.rs
++++ b/crates/orchestrator/src/managed_workspace_detach_tests.rs
+@@ -246,6 +246,36 @@
+         .unwrap();
+     assert!(receipt.lifecycle_settled);
+     assert_eq!(receipt.record.phase, ManagedDetachPhase::ObservedDetached);
++    let application = InventoryOwnership {
++        application: true,
++        projects: vec![],
++    };
++    for (original, revision) in [
++        (detach_intent_id(&command.command_id), 1),
++        (command.command_id.clone(), 2),
++    ] {
++        let primary = f
++            .store
++            .authenticated_command_projection(&detach_key(&command.command_id), &original)
++            .unwrap()
++            .unwrap();
++        assert_eq!(primary.ownership, application);
++        assert_eq!(primary.result.revision, revision);
++        let gate = f.store.dispatch_guard().unwrap();
++        let companion = f
++            .store
++            .authenticated_projection_from_original_primary(
++                &gate,
++                &detach_key(&command.command_id),
++                &original,
++                &mount_key(command.volume_id),
++            )
++            .unwrap();
++        assert_eq!(companion.ownership(), &application);
++        assert_eq!(companion.original().projection, primary.projection);
++        assert_eq!(companion.original().result, primary.result);
++        assert_eq!(companion.original().ownership, primary.ownership);
++    }
+     assert_eq!(f.calls.load(Ordering::Acquire), 1);
+     assert_eq!(
+         fs::read(path).unwrap(),
+--- a/crates/orchestrator/src/managed_workspace_execution_tests.rs
++++ b/crates/orchestrator/src/managed_workspace_execution_tests.rs
+@@ -300,6 +300,46 @@
+     let volume = f.mounted();
+     let binding = f.binding();
+     let prepared = f.prepare(&volume, &binding);
++    let mount = assert_managed_original(
++        &f.store,
++        &mount_key(f.volume),
++        InventoryOwnership {
++            application: true,
++            projects: vec![],
++        },
++    );
++    let repository = assert_managed_original(
++        &f.store,
++        &repository_key(binding.workspace_id),
++        InventoryOwnership::project(&binding.project_id),
++    );
++    assert_ne!(mount, repository);
++    let inventory = f
++        .store
++        .project_deletion_inventory(&binding.project_id)
++        .unwrap();
++    for (identity, shared) in [
++        (repository_key(binding.workspace_id), false),
++        (format!("workspace.storage.volume.v1:{}", f.volume), true),
++    ] {
++        let resource = inventory
++            .resources
++            .iter()
++            .find(|r| r.resource.identity == identity)
++            .unwrap();
++        assert_eq!(
++            resource.resource.kind,
++            InventoryResourceKind::ManagedResource
++        );
++        assert_eq!(resource.resource.bytes, None);
++        assert!(resource
++            .referenced_by_projects
++            .contains(&binding.project_id));
++        if shared {
++            assert!(resource.referenced_by_application);
++        }
++        assert!(!resource.physical_state_verified);
++    }
+     {
+         let execution = prepared.execution_binding(&binding, &options()).unwrap();
+         execution.verify(&options()).unwrap();
+@@ -989,3 +1029,66 @@
+     assert!(!agent.writable);
+     assert_eq!(Path::new(&agent.git.root_path), prepared.root());
+ }
++
++fn assert_managed_original(store: &Store, key: &str, owner: InventoryOwnership) -> String {
++    let current = store.authenticated_latest_projection(key).unwrap().unwrap();
++    assert_eq!(current.ownership, owner);
++    let original = store
++        .load_command_evidence(key, &current.command_id)
++        .unwrap()
++        .unwrap();
++    assert_eq!(original.projection, current.projection);
++    assert_eq!(original.events.len(), 1);
++    assert_eq!(
++        store.event_ownership(original.events[0].sequence).unwrap(),
++        Some(owner)
++    );
++    current.command_id
++}
++
++#[test]
++fn legacy_mount_original_is_not_rewritten_or_adopted_by_receipt_read() {
++    let f = Fixture::new();
++    let volume = f.mounted();
++    let legacy = Store::open(f._directory.path().join("legacy.db"), &[13; 32]).unwrap();
++    let command = "legacy-mount-receipt";
++    let mut snapshot = volume.snapshot.clone();
++    snapshot.revision = 1;
++    let state = Record {
++        snapshot,
++        digest: "a".repeat(64),
++        active_command: None,
++    };
++    let key = mount_key(f.volume);
++    legacy.commit_guarded(&key, 0, command, &serde_json::to_value(&state).unwrap(),
++        &[NewEvent::new("application:managed-workspaces", "workspace.mount.observed",
++            serde_json::json!({"workspaceRecord":key,"revision":state.snapshot.revision,"executionEligible":false}))], &[]).unwrap();
++    let before = legacy
++        .load_command_evidence(&key, command)
++        .unwrap()
++        .unwrap();
++    let inventory = legacy
++        .project_deletion_inventory(&Uuid::new_v4().to_string())
++        .unwrap();
++    let receipt = load_receipt::<MountSnapshot>(&legacy, &key, command, &state.digest)
++        .unwrap()
++        .unwrap();
++    assert_eq!(receipt.snapshot, state.snapshot);
++    assert_eq!(
++        legacy
++            .load_command_evidence(&key, command)
++            .unwrap()
++            .unwrap(),
++        before
++    );
++    assert_eq!(
++        legacy
++            .project_deletion_inventory(&inventory.project_id)
++            .unwrap(),
++        inventory
++    );
++    assert!(matches!(
++        legacy.authenticated_command_projection(&key, command),
++        Err(codeswitch_storage::Error::IntegrityFailed)
++    ));
++}
