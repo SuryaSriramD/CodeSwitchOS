@@ -1,0 +1,199 @@
+{
+  "baseRevision": "89e842a38286ad4b0fa1f2a66a4427603e65d766",
+  "replacesSeparateLowerPatch": "60595f5b",
+  "patchSha256": "54e7a2172af86778d483e589d95d8222e4756aef64f294ad74e3efcae06132a1",
+  "files": [
+    {
+      "path": "apps/desktop/src/App.tsx",
+      "beforeSha256": "df6d6da01e3aa3ca4c3c27ec6a256d8b2dc61c6bc0a7aa1ed37d3d85421b6eb5",
+      "afterSha256": "35019ee882e54420aeb83424142b00e53d3d473e370dbce53e543164f027da1a",
+      "bytes": 93515
+    },
+    {
+      "path": "apps/desktop/src/SimulationRecovery.test.tsx",
+      "beforeSha256": null,
+      "afterSha256": "18f79966f44c29165c5f970461acff78e74e00622f69dcbdf03d94205696f428",
+      "bytes": 10693
+    },
+    {
+      "path": "apps/desktop/src/SimulationRecovery.tsx",
+      "beforeSha256": null,
+      "afterSha256": "0dc57a465d69a4ba50192691307059eaf8ce3c879ea21f8360be5e90429e0d7a",
+      "bytes": 3135
+    },
+    {
+      "path": "apps/desktop/src/api.ts",
+      "beforeSha256": "101957160aad468012f0aef6872d661e88438a4b5c14df944cc4b5c81e5662a8",
+      "afterSha256": "c255f87177ceb476ba85aa8632b198f9a83b645936512bf3b0176e43c2b58b63",
+      "bytes": 12780
+    },
+    {
+      "path": "apps/desktop/src/simulation-command-api.ts",
+      "beforeSha256": null,
+      "afterSha256": "33e663a3cbab7a04c6fe6a78d96f4d94e5acc490aa1c9a72ed599b99181f7450",
+      "bytes": 642
+    },
+    {
+      "path": "apps/desktop/src/simulation-command-owner.ts",
+      "beforeSha256": null,
+      "afterSha256": "ec8dd842aabecf65a991fa8ecda17944ae532fd6b0bf69450a48c4649ea61b07",
+      "bytes": 15207
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/lib.rs",
+      "beforeSha256": "c00ed8a5a0324be2555af242f2936b6f1fd34cec57725859449f43c5237bf55c",
+      "afterSha256": "ad5b39eef895afd35d5ac2782e1ee75b7f3f3b3ffd4e90b314bd4a5812e011ff",
+      "bytes": 71388
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity.rs",
+      "beforeSha256": "656ab3324165c20de39f1b529f57107b68dd4c83ce925f602b1e631139b8310a",
+      "afterSha256": "e66ad9ed56f880641cbe27eaeb6f5ca36fd4dbf099e13f0c3e228cfabf313299",
+      "bytes": 25843
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_consent_join.rs",
+      "beforeSha256": "3dc02a199be4c3ddad65cd3c00b0f7413f01d109858e4056ec06dcc8bc252048",
+      "afterSha256": "f23417f108567a56fe33452bb44b4a52720c584a2235bb3e599dccbffa137026",
+      "bytes": 4268
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_resources.rs",
+      "beforeSha256": "958d5c8a612ce311b09d850c86d9cca3249ab05bbffa462898dc94d3639eab12",
+      "afterSha256": "075106cb2fcdf2a058660e8d37975b08698dcb63924be1dec0dc2d96178c7379",
+      "bytes": 29516
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_simulation_command.rs",
+      "beforeSha256": null,
+      "afterSha256": "3688893acf42b09e5c900d5083cabb0900035588f1c6c0a6dcefba7d5d5fa00a",
+      "bytes": 13931
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs",
+      "beforeSha256": null,
+      "afterSha256": "c614908e43ce3c521794fd4577736f6f540f66c488d8e574138ffd8827b6ca73",
+      "bytes": 9371
+    },
+    {
+      "path": "apps/desktop/src-tauri/src/simulation_commands.rs",
+      "beforeSha256": null,
+      "afterSha256": "648778b8ac4acac046decc4a44366227917bf40c2be79629a4f255c6184d0648",
+      "bytes": 3128
+    },
+    {
+      "path": "crates/orchestrator/src/lib.rs",
+      "beforeSha256": "54c5a0539d8a9ef25461ab3d60592de9be7c6131346d88e59ce9d8a95e77197c",
+      "afterSha256": "5001b4910660df0da15405865d812878fb1693a746f841f639e1a8f7a9c4d053",
+      "bytes": 3382
+    },
+    {
+      "path": "crates/orchestrator/src/projects_tests.rs",
+      "beforeSha256": "ef40c94e76139a57b0d2939163c4200b42b9c5d26ab615a5c1ab597e780d5240",
+      "afterSha256": "b5dfac5baed579ffeb41e8e5edf6f564b0ab0f6482c40dd2c2950d1207d86eb0",
+      "bytes": 28622
+    },
+    {
+      "path": "crates/orchestrator/src/service.rs",
+      "beforeSha256": "0a3268c2b6c631f82f59a6fa70fb2d19e0b0474709752a7cbf911e5a0cfff6ca",
+      "afterSha256": "ee9f8a59625b36868aa4f69bf2e044190b1c93a0eff72ce3ca583bcb933b4c25",
+      "bytes": 17568
+    },
+    {
+      "path": "crates/orchestrator/src/simulation_commands.rs",
+      "beforeSha256": null,
+      "afterSha256": "9c4abe5315d329f645a7f3f4c078de311d9c481f3d54f649884b3b6f8390daf4",
+      "bytes": 11646
+    },
+    {
+      "path": "crates/orchestrator/src/simulation_commands_tests.rs",
+      "beforeSha256": null,
+      "afterSha256": "b699965f148c43e7b467ac4abb50d962aecf0ebda60b34669c6d5f95fad4706b",
+      "bytes": 6257
+    },
+    {
+      "path": "crates/orchestrator/src/workspace_recovery_desktop_tests.rs",
+      "beforeSha256": "228e2777135334657de6c8580c38ecde67d31dd1460aad59639e1d8b61079155",
+      "afterSha256": "001f6842da2ae35621264bec65dcf877d38e23b5e55b4f677b7e08900fea65d6",
+      "bytes": 22876
+    },
+    {
+      "path": "crates/orchestrator/tests/capture_archive/inventory.rs",
+      "beforeSha256": "318e6e74f9eeb388d655b632b2c71fba28af1bfec3c82f7b70102dfff8e31efb",
+      "afterSha256": "ed09b2fade5034bc450393f4dcc6b7c7845fe81a91e69c6e152c8d66c1f98d86",
+      "bytes": 38183
+    },
+    {
+      "path": "crates/orchestrator/tests/capture_archive.rs",
+      "beforeSha256": "fe47b50679804c4570426d368ded6d2a368778865dd15621f882687e2657f15a",
+      "afterSha256": "676ff7095e3b6eafe64eeee69ea34f7d043b806aeaba114e5a3a7c157202d1f6",
+      "bytes": 36002
+    },
+    {
+      "path": "crates/orchestrator/tests/context.rs",
+      "beforeSha256": "98410842d6a549178173de6f6ad894f25e3a77fff90b2b7f4612533b5a98c10f",
+      "afterSha256": "86b53e3532a80a79c944dd885b9183a7ea99e8b95aaeb99b8a7e68c5b0dcb0aa",
+      "bytes": 17167
+    },
+    {
+      "path": "crates/orchestrator/tests/persistence.rs",
+      "beforeSha256": "f1e49c7ce0a730c84722e0fa188e267ce0496d42f8f6c81608d82710084e034e",
+      "afterSha256": "044eb2bbe36c7112d2efe78c000978e41ef569a50355853ce35dcf605cd51b71",
+      "bytes": 6690
+    },
+    {
+      "path": "crates/orchestrator/tests/support/simulation_command.rs",
+      "beforeSha256": null,
+      "afterSha256": "62746a9f5c64645ec5d033872142d606411c5c1ecf0e509cfa3badfb53aa4ff3",
+      "bytes": 1923
+    },
+    {
+      "path": "crates/storage/src/execution_receipts.rs",
+      "beforeSha256": "5f705ffa3727ab77c72e00407379d73c0af80ef4d9c1abb280b40c1840696fe4",
+      "afterSha256": "b6aa15721ebff4afe5eecd3484ab106516382f04c610e2746615b5643b480791",
+      "bytes": 42715
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_project.rs",
+      "beforeSha256": null,
+      "afterSha256": "2ab737cbfc91b2159862658857d67a95e434647cab9821ddb80e6f919121c804",
+      "bytes": 24644
+    },
+    {
+      "path": "crates/storage/src/execution_receipts_desktop_project_tests.rs",
+      "beforeSha256": null,
+      "afterSha256": "0a1db45457b6654e5bb142499aefc5406f0604a2664c73542c65872eb25347db",
+      "bytes": 21196
+    },
+    {
+      "path": "crates/storage/src/lib.rs",
+      "beforeSha256": "96bb7b727c504c4aa74f7e3aea3dd8519f60f69f977e5d4c8816e003f4300673",
+      "afterSha256": "f5ca209428460f6a492fdc510fd06caf61fe25d8b882c5abeb6e82b8e2bb3294",
+      "bytes": 49010
+    },
+    {
+      "path": "crates/storage/src/namespace_current.rs",
+      "beforeSha256": "4e9896e709ad57ed33d8ee1a01af39c1882292811e221f898f4043b159db5689",
+      "afterSha256": "0171a873a5dbcd0c8618ff3c848ed4ae8561884e63c30c236dbf2a5177c44987",
+      "bytes": 30940
+    },
+    {
+      "path": "crates/storage/src/namespace_initialization.rs",
+      "beforeSha256": "62ca171e4e558f54427cb7db40a7d1e361aa8b7f40233ccbf56dad717ab1f0d0",
+      "afterSha256": "6d4b73a8240b1c67b185153b6dfe1dc7bf438df3b81ee34eff6c2899c49c2bea",
+      "bytes": 34218
+    },
+    {
+      "path": "packages/shared/src/index.ts",
+      "beforeSha256": "727d59a4074eb42f0b9a7c54fc799b9fd4da6ca3e1daae21ec80b86e2a702ce2",
+      "afterSha256": "64dcf7a3d366cf82886bbe21342276dcc4039866a09344ba143f72d242392482",
+      "bytes": 35195
+    },
+    {
+      "path": "packages/shared/src/simulation-commands.ts",
+      "beforeSha256": null,
+      "afterSha256": "b5e3e557aff18e8e9f1f5407adfa60b9a6d5d05197ac91055ff8daaf0c33a697",
+      "bytes": 1018
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+[
+  {
+    "path": "prior-ui/rustfmt.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  {
+    "path": "prior-ui/ui-test-final.log",
+    "sha256": "5c9ccc19f85f9a6e65cabc3bae86b99942086eb47b5b6419fe9e8bf0b10102fe",
+    "bytes": 245
+  },
+  {
+    "path": "prior-ui/ui-test-initial.log",
+    "sha256": "4d2f4e9542e447f3133db7c695a0173f1f13f3b60ebeb9d162a0e3eee3f896f0",
+    "bytes": 2635
+  },
+  {
+    "path": "prior-ui/ui-test-packaged.log",
+    "sha256": "78b9880a08568131f671932191638d9c341f674f5ffcf8e8f0085f1496e55462",
+    "bytes": 247
+  },
+  {
+    "path": "prior-ui/ui-test-reviewed.log",
+    "sha256": "a0fc8986dd57bccadf3be4ae029f584f865b9a865ea6f363927b97e19045077f",
+    "bytes": 247
+  },
+  {
+    "path": "prior-ui/ui-test-second.log",
+    "sha256": "cc07308def206ca1e05ff424f5497a838293671e4599cde6933c2d205c14286a",
+    "bytes": 869
+  },
+  {
+    "path": "prior-ui/ui-test-third.log",
+    "sha256": "3daf5f084363dfd6c30ec57bd5ba52dd3d469c522f75a28c28abe16d56e1560b",
+    "bytes": 244
+  },
+  {
+    "path": "prior-ui/ui-typecheck-final.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  {
+    "path": "prior-ui/ui-typecheck-packaged.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  {
+    "path": "prior-ui/ui-typecheck-reviewed.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  {
+    "path": "prior-ui/ui-typecheck-second.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  {
+    "path": "prior-ui/ui-typecheck.log",
+    "sha256": "907b5c6bfebb882ea4f0a0a8eeae29eecb70e67334653207716bfc579860bc82",
+    "bytes": 13465
+  },
+  {
+    "path": "rustfmt.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  {
+    "path": "ui-tests.log",
+    "sha256": "5b4a3f328d8a397e6d3cc7cf446c919fcc527fe2f2bec7a8aad84b6893ee7ed3",
+    "bytes": 246
+  },
+  {
+    "path": "ui-typecheck.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  }
+]

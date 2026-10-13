@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /private/tmp/codeswitch-simulation-owner132-ui/apps/desktop
+
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  20:30:52
+   Duration  1.27s (transform 27ms, setup 0ms, import 94ms, tests 714ms, environment 361ms)
+

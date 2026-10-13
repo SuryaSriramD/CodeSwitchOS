@@ -1,0 +1,3999 @@
+--- a/apps/desktop/src/App.tsx
++++ b/apps/desktop/src/App.tsx
+@@ -1,3 +1,4 @@
++import { SimulationRecovery } from "./SimulationRecovery";
+ import { ExtensionsPanel } from "./features/extensions/ExtensionsPanel";
+ import { WorkspaceTools } from "./WorkspaceTools";
+ import { OfflineBackup } from "./OfflineBackup";
+@@ -594,6 +595,7 @@
+   return (
+     <div className={`app-shell workspace-ui codex-shell ${api.transport === "native" && /Mac/.test(navigator.platform) ? "native-macos" : ""} ${view === "conversation" ? "chat-active" : ""} ${layout.sidebarOpen ? "sidebar-open" : "sidebar-closed"} ${layout.selected && view === "conversation" ? "tool-open" : ""}`}
+       style={{ "--sidebar-width": `${layout.sidebarWidth}px`, "--review-width": `${layout.reviewWidth}px` } as CSSProperties} data-view={view}>
++      <SimulationRecovery api={api} onSnapshot={acceptSnapshot} />
+       <UnsavedEditorGuard syncRef={editorLifecycle} dirty={ideWorkspace.dirty} onPreserveDrafts={()=>ideWorkspace.flushRecovery()} />
+       {snapshotChoice&&<div className="iw-close-backdrop"><section className="iw-close-dialog" role="alertdialog" aria-modal="true" aria-labelledby="snapshot-files-heading">
+         <h2 id="snapshot-files-heading">{snapshotChoice.handoff?"Save changes before switching providers":"Include your unsaved edits?"}</h2>
+--- /dev/null
++++ b/apps/desktop/src/SimulationRecovery.test.tsx
+@@ -0,0 +1,81 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import { render, screen, fireEvent, cleanup, act, waitFor } from "@testing-library/react";
++import { webcrypto } from "node:crypto";
++import type { AppSnapshot, CoordinatorApi, SimulationCommandView, SimulationCommandsApi, SimulationRequest } from "@codeswitchos/shared";
++import { SimulationRecovery } from "./SimulationRecovery";
++import { simulationOwner, simulationRequestDigest } from "./simulation-command-owner";
++const project="12345678-1234-4123-8123-123456789abc",publication="12345678-1234-4123-8123-123456789abd";
++const snapshot:AppSnapshot={revision:2,mode:"simulation",storage:"encrypted",project:{id:project,name:"Project",rootPath:"/tmp/project",createdAt:"2026-10-13T00:00:00Z"},team:null,events:[],deliveries:[],capabilities:[]};
++function deferred<T>() { let resolve!:(v:T)=>void;let reject!:(e:unknown)=>void;const promise=new Promise<T>((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject}; }
++function fixture(){let request:SimulationRequest|null=null;let joined=false;const pending=deferred<SimulationCommandView>();const api={transport:"native"} as CoordinatorApi;
++ const view=async():Promise<SimulationCommandView>=>{if(!request)throw Error("not admitted");return {requestId:request.commandId,requestDigest:await simulationRequestDigest(request),returned:joined,joined,stopped:false,recoveryRequired:false,snapshot:joined?snapshot:null,error:null,publication:joined?publication:null};};
++ const port:SimulationCommandsApi={submit:vi.fn((r)=>{request=r;return pending.promise;}),status:vi.fn(()=>view()),list:vi.fn(async()=>[]),stop:vi.fn(async()=>{}),acknowledge:vi.fn(async()=>{})};api.simulationCommands=port;
++ return {api,port,pending,view,get request(){return request;},finish(){joined=true;}};}
++beforeEach(()=>{vi.stubGlobal("crypto",webcrypto);});
++afterEach(()=>{cleanup();vi.unstubAllGlobals();});
++describe("retained simulation command",()=>{
++ it("matches the fixed native Command digest codec",async()=>{
++  expect(await simulationRequestDigest({commandId:project,expectedRevision:1,operation:{type:"proposeDemoPlan",objective:"Bounded source",supervisorProvider:"claude",workerProviders:["claude","codex"]}})).toBe("e41f7b909391e10c9eb7964d23df4272b55c7b287f73e24d09c0675a17183bc5");
++ });
++
++ it("retains UUID before await, observes a pending submit independently, and sends Stop to the same original",async()=>{
++  const f=fixture(),owner=simulationOwner(f.api);const result=owner.run({type:"confirmPlan"},1).catch(()=>null);
++  expect(owner.task?.id).toMatch(/^[0-9a-f-]{36}$/);await waitFor(()=>expect(f.port.submit).toHaveBeenCalledTimes(1));
++  await owner.inspect();expect(f.port.status).toHaveBeenCalledWith(owner.task!.id);await owner.stop();expect(f.port.stop).toHaveBeenCalledWith(owner.task!.id);
++  await expect(owner.run({type:"stopTeam"},1)).rejects.toThrow(/original/);f.finish();await owner.inspect();await result;expect(f.port.submit).toHaveBeenCalledTimes(1);f.pending.resolve(await f.view());
++ });
++ it("lost submit ACK recovers exact joined result and cannot start another action until metadata acknowledgment",async()=>{
++  const f=fixture(),owner=simulationOwner(f.api);const result=owner.run({type:"confirmPlan"},1);await waitFor(()=>expect(f.port.submit).toHaveBeenCalledTimes(1));f.pending.reject(Error("reply lost"));await expect(result).rejects.toThrow("reply lost");
++  f.finish();await owner.inspect();expect(owner.task?.view?.snapshot?.revision).toBe(2);await owner.acknowledge();expect(f.port.acknowledge).not.toHaveBeenCalled();owner.incorporate(owner.task!);await owner.acknowledge();expect(f.port.acknowledge).toHaveBeenCalledWith(owner.task!.id,publication);expect(owner.retained).toBe(false);
++ });
++ it("renders old status and Stop after native capability replacement without using new ports",async()=>{
++  const f=fixture();const owner=simulationOwner(f.api);const result=owner.run({type:"confirmPlan"},1).catch(()=>null);await waitFor(()=>expect(f.port.submit).toHaveBeenCalledTimes(1));
++  const ui=render(<SimulationRecovery api={f.api} onSnapshot={vi.fn()}/>);const other={transport:"browser-preview"} as CoordinatorApi;ui.rerender(<SimulationRecovery api={other} onSnapshot={vi.fn()}/>);
++  fireEvent.click(screen.getByRole("button",{name:"Stop original action"}));await waitFor(()=>expect(f.port.stop).toHaveBeenCalledWith(owner.task!.id));expect(simulationOwner(other)).toBe(owner);
++  f.finish();await act(()=>owner.inspect());await result;f.pending.resolve(await f.view());expect(f.port.submit).toHaveBeenCalledTimes(1);
++ });
++ it("rejects crossed result digests and changed snapshot revisions without forgetting the original",async()=>{
++  const f=fixture(),owner=simulationOwner(f.api);const result=owner.run({type:"confirmPlan"},1).catch(()=>null);await waitFor(()=>expect(f.port.submit).toHaveBeenCalledTimes(1));
++  f.finish();f.pending.resolve({...await f.view(),requestDigest:"0".repeat(64)});await result;expect(owner.task?.view?.snapshot ?? null).toBeNull();expect(owner.retained).toBe(true);
++  vi.mocked(f.port.status).mockResolvedValueOnce({...await f.view(),snapshot:{...snapshot,revision:3}});await owner.inspect();expect(owner.task?.view?.snapshot ?? null).toBeNull();await owner.inspect();expect(owner.task?.view?.snapshot?.revision).toBe(2);
++ });
++ it("Stop before asynchronous digest completes never submits",async()=>{
++  const f=fixture(),owner=simulationOwner(f.api);const result=owner.run({type:"confirmPlan"},1);await owner.stop();await expect(result).rejects.toThrow(/stopped/);expect(f.port.submit).not.toHaveBeenCalled();expect(owner.retained).toBe(false);
++ });
++ it("replays early failed negative Stop only after same-original existence is proven",async()=>{
++  const f=fixture(),owner=simulationOwner(f.api);const result=owner.run({type:"confirmPlan"},1).catch(()=>null);vi.mocked(f.port.stop).mockRejectedValueOnce(Error("not admitted"));await waitFor(()=>expect(f.port.submit).toHaveBeenCalledTimes(1));
++  await owner.stop();await owner.inspect();await waitFor(()=>expect(f.port.stop).toHaveBeenCalledTimes(2));expect(vi.mocked(f.port.stop).mock.calls.every(([id])=>id===owner.task!.id)).toBe(true);
++  f.finish();await owner.inspect();await result;f.pending.resolve(await f.view());
++ });
++ it("waits for UI incorporation before the exact metadata ACK",async()=>{
++  const f=fixture(),owner=simulationOwner(f.api),onSnapshot=vi.fn();const result=owner.run({type:"confirmPlan"},1);await waitFor(()=>expect(f.port.submit).toHaveBeenCalledTimes(1));f.finish();f.pending.resolve(await f.view());await result;expect(f.port.acknowledge).not.toHaveBeenCalled();
++  render(<SimulationRecovery api={f.api} onSnapshot={onSnapshot}/>);await waitFor(()=>expect(f.port.acknowledge).toHaveBeenCalledWith(owner.task!.id,publication));expect(onSnapshot).toHaveBeenCalledWith(snapshot);expect(owner.retained).toBe(false);
++ });
++ it("retains an unknown original write and refuses metadata ACK or a downgraded recovery reply",async()=>{
++  const f=fixture(),owner=simulationOwner(f.api);const result=owner.run({type:"confirmPlan"},1).catch(()=>null);await waitFor(()=>expect(f.port.submit).toHaveBeenCalledTimes(1));
++  f.finish();const unknown={...await f.view(),snapshot:null,error:"Original write outcome is unavailable.",recoveryRequired:true};f.pending.resolve(unknown);await result;
++  render(<SimulationRecovery api={f.api} onSnapshot={vi.fn()}/>);await waitFor(()=>expect(screen.getByText(/original write needs recovery/)).toBeTruthy());
++  expect(screen.queryByRole("button",{name:"Dismiss completed action"})).toBeNull();owner.incorporate(owner.task!);await owner.acknowledge();expect(f.port.acknowledge).not.toHaveBeenCalled();
++  vi.mocked(f.port.status).mockResolvedValueOnce({...unknown,recoveryRequired:false});await owner.inspect();expect(owner.task?.view?.recoveryRequired).toBe(true);expect(owner.retained).toBe(true);await expect(owner.run({type:"stopTeam"},2)).rejects.toThrow(/original/);
++ });
++ it("keeps the joined publication when a late submit reply is pending and retries only its lost metadata ACK",async()=>{
++  const f=fixture(),owner=simulationOwner(f.api);const result=owner.run({type:"confirmPlan"},1);await waitFor(()=>expect(f.port.submit).toHaveBeenCalledTimes(1));const pending=await f.view();
++  f.finish();await owner.inspect();await result;f.pending.resolve(pending);await waitFor(()=>expect(owner.task?.submitting).toBe(false));expect(owner.task?.view?.joined).toBe(true);
++  owner.incorporate(owner.task!);vi.mocked(f.port.acknowledge).mockRejectedValueOnce(Error("acknowledgment reply lost"));await owner.acknowledge();expect(owner.retained).toBe(true);await owner.acknowledge();expect(owner.retained).toBe(false);
++  expect(vi.mocked(f.port.acknowledge).mock.calls).toEqual([[owner.task!.id,publication],[owner.task!.id,publication]]);expect(f.port.submit).toHaveBeenCalledTimes(1);
++ });
++
++ it("keeps returned true when a late pending response arrives",async()=>{
++  const f=fixture(),owner=simulationOwner(f.api);const result=owner.run({type:"confirmPlan"},1).catch(()=>null);await waitFor(()=>expect(f.port.submit).toHaveBeenCalledTimes(1));const pending=await f.view();
++  vi.mocked(f.port.status).mockResolvedValueOnce({...pending,returned:true});await owner.inspect();expect(owner.task?.view?.returned).toBe(true);f.pending.resolve(pending);await waitFor(()=>expect(owner.task?.submitting).toBe(false));expect(owner.task?.view?.returned).toBe(true);f.finish();await owner.inspect();await result;
++ });
++ it("bounds unknown reply and request fields before shape traversal or cloning",async()=>{
++  const f=fixture(),owner=simulationOwner(f.api);const huge={type:"confirmPlan",unused:"é".repeat(40000)} as const;await expect(owner.run(huge,1)).rejects.toThrow(/large/);expect(f.port.submit).not.toHaveBeenCalled();
++  const result=owner.run({type:"confirmPlan"},1).catch(()=>null);await waitFor(()=>expect(f.port.submit).toHaveBeenCalledTimes(1));f.finish();const good=await f.view();const cyclic={...good,unused:null as unknown};cyclic.unused=cyclic;
++  vi.mocked(f.port.status).mockResolvedValueOnce(cyclic);await owner.inspect();expect(owner.task?.view?.joined).not.toBe(true);
++  vi.mocked(f.port.status).mockResolvedValueOnce({...good,unused:"é".repeat(1100000)} as SimulationCommandView);await owner.inspect();expect(owner.task?.view?.joined).not.toBe(true);
++  let nested:unknown=null;for(let i=0;i<66;i++)nested={next:nested};vi.mocked(f.port.status).mockResolvedValueOnce({...good,unused:nested} as SimulationCommandView);await owner.inspect();expect(owner.task?.view?.joined).not.toBe(true);
++  await owner.inspect();await result;expect(owner.task?.view?.snapshot?.revision).toBe(2);f.pending.resolve(good);
++ });
++
++});
+--- /dev/null
++++ b/apps/desktop/src/SimulationRecovery.tsx
+@@ -0,0 +1,34 @@
++import { useEffect, useRef, useSyncExternalStore } from "react";
++import type { AppSnapshot, CoordinatorApi } from "@codeswitchos/shared";
++import { simulationOwner, type SimulationOwner } from "./simulation-command-owner";
++export function SimulationRecovery({ api, onSnapshot }: { api: CoordinatorApi; onSnapshot: (snapshot: AppSnapshot) => void }) {
++  const previous=useRef<SimulationOwner|undefined>(undefined);const owner=simulationOwner(api,previous.current);previous.current=owner;
++  useSyncExternalStore(owner.subscribe,owner.snapshot);
++  const task=owner.task, result=task?.view, callback=useRef(onSnapshot);callback.current=onSnapshot;
++  useEffect(()=>{void owner.refresh();},[owner]);
++  useEffect(()=>{
++    if(task && result?.joined && !task.incorporated){
++      if(result.snapshot && owner.current(api))callback.current(structuredClone(result.snapshot));
++      // This effect runs only after the exact joined result has been rendered.
++      // Acknowledgment below belongs solely to this local metadata owner.
++      owner.incorporate(task);
++    }
++  },[owner,api,task,result]);
++  useEffect(()=>{
++    if(task?.incorporated && result?.snapshot && !task.stopRequested && !result.stopped && owner.current(api) && !task.acknowledged && !task.acknowledging && !task.error)void owner.acknowledge();
++  },[owner,api,task,result,task?.incorporated,task?.acknowledged]);
++  if(!owner.retained && owner.rows.length===0 && !owner.error)return null;
++  return <section className="card" aria-label="Simulation command recovery">
++    <h3>Simulation action</h3>
++    {task && !task.acknowledged && <>
++      <p role="status">{result?.joined ? result.snapshot ? `Saved ${result.snapshot.project?.name ?? "project"} at revision ${result.snapshot.revision}.` : result.recoveryRequired ? "The original action ended with an unconfirmed result." : "The original action finished without a saved result." : task.stopRequested ? "Stopping the original action…" : "The original action is running. Its status remains available here."}</p>
++      {!owner.current(api) && <p>The native connection changed. Inspect or stop the original action here.</p>}
++      <button className="button secondary" disabled={task.polling || !task.submitted} onClick={()=>void owner.inspect()}>Inspect original action</button>
++      {!result?.joined && <button className="button secondary" disabled={task.stopping} onClick={()=>void owner.stop()}>Stop original action</button>}
++      {result?.recoveryRequired && <p role="status">The original write needs recovery. Its saved identity is retained, and another action cannot start.</p>}
++      {result?.joined && !result.recoveryRequired && result.publication && <button className="button secondary" disabled={!task.incorporated || task.acknowledging} onClick={()=>void owner.acknowledge()}>Dismiss completed action</button>}
++    </>}
++    {!owner.retained && owner.rows.map(row=><button className="button secondary" key={row.requestId} onClick={()=>owner.recover(row.requestId)}>Inspect retained action {row.requestId}</button>)}
++    {(task?.error || owner.error) && <p role="alert">{task?.error || owner.error}</p>}
++  </section>;
++}
+--- a/apps/desktop/src/api.ts
++++ b/apps/desktop/src/api.ts
+@@ -1,3 +1,5 @@
++import { createSimulationCommandsApi } from "./simulation-command-api";
++import { simulationOwner } from "./simulation-command-owner";
+ import { createProviderCurrentApi } from "./provider-current-api";
+ import { createGithubIssueTaskApi } from "./github-issue-task-api";
+ import { createGithubPublicationWorkflowApi } from "./github-publication-workflow-api";
+@@ -93,7 +95,8 @@
+       expectedRevision,
+       commandId: crypto.randomUUID(),
+     });
+-  return {
++  const api: CoordinatorApi = {
++    simulationCommands: createSimulationCommandsApi(invoke),
+     transport: "native",
+     externalCredentials: createExternalCredentialSetupApi(invoke),
+     githubPublicationCredentials: createGithubPublicationCredentialApi(invoke),
+@@ -186,11 +189,11 @@
+     createProject: (input, revision) =>
+       mutation("create_project", revision, input),
+     proposeDemoPlan: (input, revision) =>
+-      mutation("propose_demo_plan", revision, input),
+-    confirmPlan: (revision) => mutation("confirm_plan", revision),
+-    advanceSimulation: (revision) => mutation("advance_simulation", revision),
+-    stopTeam: (revision) => mutation("stop_team", revision),
+-    restartSupervisor: (revision) => mutation("restart_supervisor", revision),
++      simulationOwner(api).run({ type: "proposeDemoPlan", ...input }, revision),
++    confirmPlan: (revision) => simulationOwner(api).run({ type: "confirmPlan" }, revision),
++    advanceSimulation: (revision) => simulationOwner(api).run({ type: "advanceSimulation" }, revision),
++    stopTeam: (revision) => simulationOwner(api).run({ type: "stopTeam" }, revision),
++    restartSupervisor: (revision) => simulationOwner(api).run({ type: "restartSupervisor" }, revision),
+     searchEvidence: (query) =>
+       invoke<EvidenceEvent[]>("search_evidence", { query }),
+     previewContext: (request) =>
+@@ -211,4 +214,5 @@
+         provider,
+       }),
+   };
++  return api;
+ }
+--- /dev/null
++++ b/apps/desktop/src/simulation-command-api.ts
+@@ -0,0 +1,11 @@
++import type { SimulationCommandsApi } from "@codeswitchos/shared";
++type Invoke = <T>(command: string, args?: Record<string, unknown>) => Promise<T>;
++export function createSimulationCommandsApi(invoke: Invoke): SimulationCommandsApi {
++  return {
++    submit: request => invoke("submit_simulation_command", { request }),
++    status: commandId => invoke("simulation_command_status", { commandId }),
++    list: () => invoke("simulation_command_tasks"),
++    stop: commandId => invoke("stop_simulation_command", { commandId }),
++    acknowledge: (commandId, publication) => invoke("acknowledge_simulation_command", { commandId, publication }),
++  };
++}
+--- /dev/null
++++ b/apps/desktop/src/simulation-command-owner.ts
+@@ -0,0 +1,164 @@
++import type { AppSnapshot, CoordinatorApi, SimulationCommandsApi, SimulationCommandView, SimulationOperation, SimulationRequest } from "@codeswitchos/shared";
++const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
++const hex = /^[0-9a-f]{64}$/;
++const message = (e: unknown) => e instanceof Error ? e.message : typeof e === "string" ? e : "Original simulation status is unavailable.";
++const signature = (api: CoordinatorApi) => { const p = api.simulationCommands; return [api.transport, p, p?.submit, p?.status, p?.list, p?.stop, p?.acknowledge]; };
++function ports(api: CoordinatorApi): SimulationCommandsApi {
++  const p = api.simulationCommands; if (api.transport !== "native" || !p) throw Error("Native simulation commands are unavailable.");
++  return { submit: p.submit.bind(p), status: p.status.bind(p), list: p.list.bind(p), stop: p.stop.bind(p), acknowledge: p.acknowledge.bind(p) };
++}
++// Bound the entire JSON, including unknown fields, before clone/stringify or
++// shape traversal. Count escaped UTF-8 directly without allocating long strings.
++function boundedJson(value: unknown, limit: number) {
++  let bytes=0,nodes=0;const seen=new Set<object>();
++  const charge=(n:number)=>{bytes+=n;if(bytes>limit)throw Error("Simulation JSON is too large or invalid.");};
++  const string=(v:string)=>{charge(2);for(let i=0;i<v.length;i++){
++    const c=v.charCodeAt(i);
++    if(c===34 || c===92){charge(2);continue;}
++    if(c<32){charge([8,9,10,12,13].includes(c)?2:6);continue;}
++    if(c>=0xd800 && c<=0xdbff){const low=v.charCodeAt(i+1);if(low>=0xdc00 && low<=0xdfff){charge(4);i++;}else charge(6);continue;}
++    if(c>=0xdc00 && c<=0xdfff){charge(6);continue;}
++    charge(c<128?1:c<2048?2:3);
++  }};
++  const walk=(v:unknown,depth:number)=>{
++    if(++nodes>Math.min(65536,limit) || depth>64)throw Error("Simulation JSON is too large or invalid.");
++    if(v===null){charge(4);return;}if(typeof v==="string"){string(v);return;}
++    if(typeof v==="boolean"){charge(v?4:5);return;}if(typeof v==="number"){if(!Number.isFinite(v))throw Error("Simulation JSON is invalid.");charge(String(v).length);return;}
++    if(!v || typeof v!=="object" || seen.has(v))throw Error("Simulation JSON is invalid.");
++    seen.add(v);charge(2);
++    const field=(key:string)=>{const d=Object.getOwnPropertyDescriptor(v,key);if(!d || !Object.hasOwn(d,"value"))throw Error("Simulation JSON is invalid.");return d.value;};
++    if(Array.isArray(v)){if(v.length>Math.min(65536,limit))throw Error("Simulation JSON is too large.");for(let i=0;i<v.length;i++){if(i)charge(1);walk(field(String(i)),depth+1);}}
++    else{const proto=Object.getPrototypeOf(v);if(proto!==Object.prototype && proto!==null)throw Error("Simulation JSON is invalid.");let first=true;for(const key in v){if(!first)charge(1);first=false;string(key);charge(1);walk(field(key),depth+1);}}
++    seen.delete(v);
++  };walk(value,0);
++}
++/** The native Command codec uses these fixed keys, before persistence redaction. */
++export async function simulationRequestDigest(request: SimulationRequest) {
++  boundedJson(request,65536);
++  const p = request.operation;
++  const operation = p.type === "proposeDemoPlan" ? { type: p.type, objective: p.objective, supervisor_provider: p.supervisorProvider, worker_providers: p.workerProviders } : { type: p.type };
++  const bytes = new TextEncoder().encode(JSON.stringify({ commandId: request.commandId, expectedRevision: request.expectedRevision, actor: { role: "user" }, operation }));
++  if (!uuid.test(request.commandId) || !Number.isSafeInteger(request.expectedRevision) || request.expectedRevision < 1 || bytes.byteLength > 65536) throw Error("Simulation command identity or size is invalid.");
++  return [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map(n => n.toString(16).padStart(2, "0")).join("");
++}
++function snapshotShape(s: AppSnapshot) {
++  const text = (v: unknown) => typeof v === "string";
++  const integer = (v: unknown) => Number.isSafeInteger(v) && (v as number) >= 0;
++  const strings = (v: unknown) => Array.isArray(v) && v.every(text);
++  const agent = (v: unknown): boolean => {
++    if (!v || typeof v !== "object") return false;
++    const a = v as Record<string, unknown>;
++    return [a.id,a.name,a.currentTask].every(text) && ["supervisor","worker"].includes(String(a.role))
++      && ["claude","codex"].includes(String(a.provider)) && text(a.status) && integer(a.generation) && integer(a.contextWatermark);
++  };
++  if (!s || !integer(s.revision) || s.revision < 1 || s.mode !== "simulation" || !text(s.storage)
++    || !s.project || !uuid.test(s.project.id) || ![s.project.name,s.project.rootPath,s.project.createdAt].every(text)
++    || !Array.isArray(s.events) || !Array.isArray(s.deliveries) || !Array.isArray(s.capabilities)) return false;
++  if (!s.events.every(e => e && [e.id,e.timestamp,e.actorId,e.actorName,e.title,e.detail].every(text) && integer(e.sequence)
++    && ["declared","observed","validated","system"].includes(e.kind) && typeof e.simulation === "boolean")) return false;
++  if (!s.deliveries.every(d => d && [d.id,d.sourceAgentId,d.targetAgentId,d.sourceEventId,d.summary].every(text) && integer(d.watermark)
++    && ["published","queued","included","acknowledged"].includes(d.status))) return false;
++  if (!s.capabilities.every(c => c && [c.id,c.name,c.status,c.detail].every(text))) return false;
++  if (s.team !== null) {
++    const t=s.team;
++    if (!t || !uuid.test(t.id) || !text(t.objective) || !["draft","running","paused","completed","stopped"].includes(t.status) || !integer(t.simulationStep)
++      || !agent(t.supervisor) || !Array.isArray(t.workers) || !t.workers.every(agent) || !t.plan || !integer(t.plan.revision)
++      || !["draft","approved"].includes(t.plan.status) || !Array.isArray(t.plan.assignments)
++      || !t.plan.assignments.every(a => a && [a.id,a.title,a.workerId].every(text) && strings(a.scope) && strings(a.acceptanceChecks) && strings(a.dependsOn))) return false;
++  }
++  return true;
++}
++function valid(v: SimulationCommandView, id: string, digest: string) {
++  boundedJson(v,2*1024*1024+32768);
++  if (!v || v.requestId !== id || v.requestDigest !== digest || !uuid.test(id) || !hex.test(digest)
++    || typeof v.recoveryRequired !== "boolean" || (v.recoveryRequired && (!v.joined || v.error === null))
++    || typeof v.joined !== "boolean" || typeof v.returned !== "boolean" || typeof v.stopped !== "boolean"
++    || (v.publication !== null && (!uuid.test(v.publication) || !v.joined))
++    || (!v.joined && (v.error !== null || v.snapshot !== null))
++    || (v.joined && (v.publication === null || (v.error === null) === (v.snapshot === null)))
++    || (v.error !== null && (typeof v.error !== "string" || v.error.length > 16384))) throw Error("Simulation reply does not match the original command.");
++  if (v.snapshot !== null) {
++    const s = v.snapshot;boundedJson(s,2*1024*1024);
++    if (!snapshotShape(s)) throw Error("Original simulation result is invalid or too large.");
++  }
++  return structuredClone(v);
++}
++export interface SimulationTask {
++  id: string; request: SimulationRequest | null; digest: string | null; port: SimulationCommandsApi; source: unknown[];
++  view: SimulationCommandView | null; error: string | null; submitted: boolean; submitting: boolean; polling: boolean;
++  stopping: boolean; acknowledging: boolean; acknowledged: boolean; incorporated: boolean; stopRequested: boolean;
++  exists: boolean; stopConfirmed: boolean; stopReplay: boolean;
++  resolve?: (value: AppSnapshot) => void; reject?: (error: Error) => void;
++}
++const owners = new WeakMap<CoordinatorApi, SimulationOwner>();
++export function simulationOwner(api: CoordinatorApi, previous?: SimulationOwner) {
++  if (previous && (previous.retained || previous.rows.length > 0)) { owners.set(api, previous); return previous; }
++  let owner = owners.get(api); if (!owner || (!owner.retained && owner.rows.length === 0 && owner.api !== api)) { owner = new SimulationOwner(api); owners.set(api, owner); } return owner;
++}
++export class SimulationOwner {
++  private revision = 0; private listeners = new Set<() => void>(); private observing: SimulationTask | null = null;
++  task: SimulationTask | null = null; rows: SimulationCommandView[] = []; refreshing = false; error: string | null = null;
++  private rowsPort: SimulationCommandsApi | null = null; private rowsSource: unknown[] = [];
++  constructor(readonly api: CoordinatorApi) {}
++  subscribe = (notify: () => void) => { this.listeners.add(notify); return () => { this.listeners.delete(notify); }; };
++  snapshot = () => this.revision;
++  private changed() { this.revision++; this.listeners.forEach(f => f()); }
++  get retained() { return this.task !== null && !this.task.acknowledged; }
++  current(api: CoordinatorApi) { return api === this.api && api.transport === "native" && !!api.simulationCommands && (!this.retained || this.task!.source.every((v,i) => v === signature(api)[i])); }
++  private create(id: string, port = ports(this.api), source: unknown[] = signature(this.api)): SimulationTask {
++    return { id, port, source, request:null, digest:null, view:null, error:null, submitted:false, submitting:false, polling:false, stopping:false, acknowledging:false, acknowledged:false, incorporated:false, stopRequested:false, exists:false, stopConfirmed:false, stopReplay:false };
++  }
++  run(operation: SimulationOperation, expectedRevision: number): Promise<AppSnapshot> {
++    if (!this.current(this.api) || this.retained || this.rows.length) return Promise.reject(Error("Resolve the original simulation command before starting another action."));
++    const request={commandId:crypto.randomUUID(),expectedRevision,operation};
++    try{boundedJson(request,65536);}catch(error){return Promise.reject(error);}
++    const task = this.create(request.commandId); task.request = structuredClone(request); task.submitting = true; this.task = task; this.changed();
++    const response = new Promise<AppSnapshot>((resolve,reject) => { task.resolve = resolve; task.reject = reject; });
++    void simulationRequestDigest(task.request).then(digest => {
++      task.digest = digest;
++      if (!this.current(this.api) || task.stopRequested) { task.acknowledged = true; throw Error("Simulation command stopped before native submission."); }
++      task.submitted = true; this.observe(task);
++      return task.port.submit(structuredClone(task.request!)).then(view => this.accept(task,view));
++    }).catch(e => { if (!task.view?.joined) { task.error = message(e); task.reject?.(Error(task.error)); task.reject = undefined; task.resolve = undefined; if (!task.submitted) task.acknowledged = true; } }).finally(() => { task.submitting=false; this.changed(); });
++    return response;
++  }
++  private accept(task: SimulationTask, value: SimulationCommandView) {
++    if (this.task !== task || task.acknowledged || !task.digest) return;
++    const next = valid(value,task.id,task.digest), old=task.view;
++    if(next.snapshot && task.request && next.snapshot.revision !== task.request.expectedRevision + 1) throw Error("Original simulation result revision changed.");
++    task.exists=true; task.stopConfirmed ||= next.stopped;
++    if (old?.joined && !next.joined) return;
++    if (old?.joined && (old.publication !== next.publication || old.error !== next.error || old.recoveryRequired !== next.recoveryRequired || JSON.stringify(old.snapshot)!==JSON.stringify(next.snapshot))) throw Error("Original simulation outcome changed.");
++    task.view = { ...next, returned:next.returned || old?.returned === true, stopped:next.stopped || old?.stopped === true || task.stopRequested }; task.error=next.error;
++    if (next.joined) {
++      if (next.snapshot && !task.stopRequested && !next.stopped && this.current(this.api)) task.resolve?.(structuredClone(next.snapshot));
++      else task.reject?.(Error(next.error ?? "Original command completed after Stop or a changed native source. Inspect its retained result."));
++      task.resolve=undefined; task.reject=undefined;
++    }
++    this.changed(); this.replayStop(task);
++  }
++  async inspect(task=this.task) {
++    if (!task?.submitted || !task.digest || task.polling || task.acknowledged) return;
++    task.polling=true; this.changed();
++    try { this.accept(task,await task.port.status(task.id)); }
++    catch(e) { if (!task.view?.joined) task.error=message(e); }
++    finally { task.polling=false; this.changed(); }
++  }
++  private observe(task: SimulationTask) {
++    if (this.observing===task) return; this.observing=task;
++    const waiting=setTimeout(()=>{if(this.task===task && !task.view?.joined){task.reject?.(Error("The original simulation command is still pending. Inspect or stop it from recovery controls."));task.reject=undefined;task.resolve=undefined;this.changed();}},10000);
++    void (async()=>{const end=Date.now()+10000;try { for(let n=0;n<40 && Date.now()<end && this.task===task && !task.view?.joined && !task.acknowledged;n++){await this.inspect(task);if(!task.view?.joined) await new Promise(r=>setTimeout(r,250));}} finally {clearTimeout(waiting);if(this.observing===task)this.observing=null;this.changed();}})();
++  }
++  private replayStop(task: SimulationTask) {
++    if (this.task!==task || !task.exists || !task.stopRequested || task.stopConfirmed || task.stopReplay || task.stopping || task.acknowledged) return;
++    task.stopReplay=true; void this.stopOriginal(task);
++  }
++  private async stopOriginal(task: SimulationTask) {
++    task.stopping=true;this.changed();try {await task.port.stop(task.id);task.stopConfirmed=true;}catch(e){task.error=message(e);}finally{task.stopping=false;this.changed();this.replayStop(task);}
++  }
++  async stop(){const task=this.task;if(!task || task.stopping || task.acknowledged)return;task.stopRequested=true;this.changed();if(task.submitted)await this.stopOriginal(task);}
++  incorporate(task: SimulationTask) { if(this.task===task && task.view?.joined){task.incorporated=true;this.changed();} }
++  async acknowledge(){const task=this.task,view=task?.view;if(!task || !task.incorporated || !view?.joined || view.recoveryRequired || !view.publication || task.acknowledging || task.acknowledged)return;task.acknowledging=true;this.changed();try{await task.port.acknowledge(task.id,view.publication);task.acknowledged=true;task.error=null;this.rows=this.rows.filter(r=>r.requestId!==task.id);}catch(e){task.error=message(e);}finally{task.acknowledging=false;this.changed();}}
++  async refresh(){if(this.refreshing || this.retained || !this.current(this.api))return;const source=signature(this.api),port=ports(this.api);this.refreshing=true;this.changed();try{const rows=await port.list();if(this.retained || source.some((v,i)=>v!==signature(this.api)[i]))return;if(rows.length>4 || new Set(rows.map(r=>r.requestId)).size!==rows.length)throw Error("Retained simulation page is invalid.");this.rows=rows.map(r=>valid(r,r.requestId,r.requestDigest));this.rowsPort=port;this.rowsSource=source;this.error=null;}catch(e){this.error=message(e);}finally{this.refreshing=false;this.changed();}}
++  recover(id:string){if(this.retained || !this.rowsPort)return;const row=this.rows.find(r=>r.requestId===id);if(!row)return;const task=this.create(id,this.rowsPort,this.rowsSource);task.digest=row.requestDigest;task.submitted=true;this.task=task;this.accept(task,row);this.observe(task);}
++}
+--- a/apps/desktop/src-tauri/src/lib.rs
++++ b/apps/desktop/src-tauri/src/lib.rs
+@@ -84,6 +84,7 @@
+ #[cfg(test)]
+ mod runtime_policy_fixture;
+ mod signing_setup;
++mod simulation_commands;
+ mod skills_hub;
+ mod source_control;
+ mod startup;
+@@ -579,7 +580,7 @@
+ }
+ 
+ #[tauri::command]
+-fn propose_demo_plan(
++async fn propose_demo_plan(
+     state: State<'_, DesktopState>,
+     objective: String,
+     supervisor_provider: Provider,
+@@ -587,67 +588,73 @@
+     expected_revision: u64,
+     command_id: String,
+ ) -> Result<AppSnapshot, String> {
+-    mutate(
++    simulation_commands::legacy(
+         &state,
++        command_id,
+         expected_revision,
+-        command_id,
+-        Operation::ProposeDemoPlan {
++        codeswitch_orchestrator::simulation_commands::SimulationOperation::ProposeDemoPlan {
+             objective,
+             supervisor_provider,
+             worker_providers,
+         },
+     )
+-}
+-
+-#[tauri::command]
+-fn confirm_plan(
++    .await
++}
++#[tauri::command]
++async fn confirm_plan(
+     state: State<'_, DesktopState>,
+     expected_revision: u64,
+     command_id: String,
+ ) -> Result<AppSnapshot, String> {
+-    mutate(
++    simulation_commands::legacy(
+         &state,
++        command_id,
+         expected_revision,
+-        command_id,
+-        Operation::ConfirmPlan,
++        codeswitch_orchestrator::simulation_commands::SimulationOperation::ConfirmPlan,
+     )
+-}
+-
+-#[tauri::command]
+-fn advance_simulation(
++    .await
++}
++#[tauri::command]
++async fn advance_simulation(
+     state: State<'_, DesktopState>,
+     expected_revision: u64,
+     command_id: String,
+ ) -> Result<AppSnapshot, String> {
+-    mutate(
++    simulation_commands::legacy(
+         &state,
++        command_id,
+         expected_revision,
+-        command_id,
+-        Operation::AdvanceSimulation,
++        codeswitch_orchestrator::simulation_commands::SimulationOperation::AdvanceSimulation,
+     )
+-}
+-
+-#[tauri::command]
+-fn stop_team(
++    .await
++}
++#[tauri::command]
++async fn stop_team(
+     state: State<'_, DesktopState>,
+     expected_revision: u64,
+     command_id: String,
+ ) -> Result<AppSnapshot, String> {
+-    mutate(&state, expected_revision, command_id, Operation::StopTeam)
+-}
+-
+-#[tauri::command]
+-fn restart_supervisor(
++    simulation_commands::legacy(
++        &state,
++        command_id,
++        expected_revision,
++        codeswitch_orchestrator::simulation_commands::SimulationOperation::StopTeam,
++    )
++    .await
++}
++#[tauri::command]
++async fn restart_supervisor(
+     state: State<'_, DesktopState>,
+     expected_revision: u64,
+     command_id: String,
+ ) -> Result<AppSnapshot, String> {
+-    mutate(
++    simulation_commands::legacy(
+         &state,
++        command_id,
+         expected_revision,
+-        command_id,
+-        Operation::RestartSupervisor,
++        codeswitch_orchestrator::simulation_commands::SimulationOperation::RestartSupervisor,
+     )
++    .await
+ }
+ 
+ #[tauri::command]
+@@ -1424,6 +1431,11 @@
+             skills_hub::preview_skill_bundle,
+             skills_hub::directory::choose_skill_directory,
+             skills_hub::directory::preview_skill_directory,
++            simulation_commands::submit_simulation_command,
++            simulation_commands::simulation_command_status,
++            simulation_commands::simulation_command_tasks,
++            simulation_commands::stop_simulation_command,
++            simulation_commands::acknowledge_simulation_command,
+             provider_connections_inspection::submit_provider_connection_inspection,
+             provider_connections_inspection::provider_connection_inspection_status,
+             provider_connections_inspection::provider_connection_inspection_tasks,
+@@ -1625,6 +1637,7 @@
+                 app.state::<Arc<direct_chat::CodexLoginBroker>>().shutdown();
+                 learning_evaluation::stop_all_learning_checks();
+                 native_activity::learning_evaluation_prepare::stop_all(&app.state::<DesktopState>().native_activity);
++                native_activity::simulation_command::stop_all(&app.state::<DesktopState>().native_activity);
+                 native_activity::provider_connections::stop_all(&app.state::<DesktopState>().native_activity);
+                 native_activity::learning_memory::stop_all(&app.state::<DesktopState>().native_activity);
+                 native_activity::learning_review::stop_all(&app.state::<DesktopState>().native_activity);
+--- a/apps/desktop/src-tauri/src/native_activity.rs
++++ b/apps/desktop/src-tauri/src/native_activity.rs
+@@ -92,6 +92,9 @@
+ #[path = "native_activity_github_issue_task.rs"]
+ pub(crate) mod github_issue_task;
+ 
++#[path = "native_activity_simulation_command.rs"]
++pub(crate) mod simulation_command;
++
+ #[path = "native_activity_provider_connections.rs"]
+ pub(crate) mod provider_connections;
+ 
+@@ -101,6 +104,7 @@
+ 
+ #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+ pub(crate) enum Family {
++    SimulationCommand,
+     LearningEvaluationPrepare,
+     ProviderConnections,
+     LearningReview,
+@@ -166,6 +170,7 @@
+ }
+ 
+ struct Inner {
++    simulation_tasks: BTreeMap<Uuid, Arc<simulation_command::Task>>,
+     learning_evaluation_preparations: BTreeMap<Uuid, Arc<learning_evaluation_prepare::Task>>,
+     provider_connection_tasks: BTreeMap<Uuid, Arc<provider_connections::Task>>,
+     learning_review_tasks: BTreeMap<Uuid, Arc<learning_review::Task>>,
+@@ -212,6 +217,7 @@
+ /// Created once by native app setup, before startup and independent auth brokers.
+ /// This is not a global path map and has no serialized or restart constructor.
+ pub(crate) struct NativeActivity {
++    simulation_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+     learning_evaluation_prepare_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+     provider_connection_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+     learning_review_controls: Mutex<BTreeMap<Uuid, Arc<std::sync::atomic::AtomicBool>>>,
+@@ -269,6 +275,7 @@
+ impl NativeActivity {
+     pub(crate) fn new() -> Arc<Self> {
+         Arc::new(Self {
++            simulation_controls: Mutex::new(BTreeMap::new()),
+             provider_connection_controls: Mutex::new(BTreeMap::new()),
+             learning_review_controls: Mutex::new(BTreeMap::new()),
+             learning_reviewer_controls: Mutex::new(BTreeMap::new()),
+@@ -284,6 +291,7 @@
+             external_credential_controls: Mutex::new(BTreeMap::new()),
+             github_publication_credential_controls: Mutex::new(BTreeMap::new()),
+             inner: Mutex::new(Inner {
++                simulation_tasks: BTreeMap::new(),
+                 provider_connection_tasks: BTreeMap::new(),
+                 learning_review_tasks: BTreeMap::new(),
+                 learning_reviewer_tasks: BTreeMap::new(),
+@@ -337,7 +345,10 @@
+         let mut inner = self.lock()?;
+         if matches!(
+             family,
+-            Family::ScmRead | Family::LearningReviewer | Family::LearningEvaluationPrepare
++            Family::ScmRead
++                | Family::LearningReviewer
++                | Family::LearningEvaluationPrepare
++                | Family::SimulationCommand
+         ) || original.is_nil()
+             || inner.capture.is_some()
+             || inner.entries.len() >= LIMIT
+--- a/apps/desktop/src-tauri/src/native_activity_consent_join.rs
++++ b/apps/desktop/src-tauri/src/native_activity_consent_join.rs
+@@ -67,22 +67,31 @@
+         drop(panic);
+     }
+ }
++/// Retain the actual observer before releasing a newly created native worker.
++/// The existing observation path also uses this fixed custody transfer.
++pub(super) fn retain_observer<T: Send + 'static>(slot: &mut Slot<T>) -> Result<()> {
++    let original = slot.original.filter(|id| !id.is_nil()).ok_or(UNAVAILABLE)?;
++    if !slot.attempted
++        || slot.joined
++        || slot.join.is_some()
++        || slot.observer.is_some()
++        || slot.observer_complete
++    {
++        return Err(UNAVAILABLE.into());
++    }
++    let owner = Arc::new(OriginalJoin {
++        original,
++        handle: Mutex::new(Some(slot.handle.take().ok_or(UNAVAILABLE)?)),
++        native_joined: AtomicBool::new(false),
++        result: Mutex::new(None),
++    });
++    slot.join = Some(Arc::clone(&owner));
++    slot.observer = Some(tauri::async_runtime::spawn_blocking(move || owner.join()));
++    Ok(())
++}
+ pub(super) fn observe<T: Send + 'static>(slot: &mut Slot<T>) -> Result<()> {
+     if slot.join.is_none() && slot.handle.as_ref().is_some_and(JoinHandle::is_finished) {
+-        let original = slot.original.filter(|id| !id.is_nil()).ok_or(UNAVAILABLE)?;
+-        if !slot.attempted || slot.joined || slot.observer.is_some() || slot.observer_complete {
+-            return Err(UNAVAILABLE.into());
+-        }
+-        let owner = Arc::new(OriginalJoin {
+-            original,
+-            handle: Mutex::new(Some(slot.handle.take().ok_or(UNAVAILABLE)?)),
+-            native_joined: AtomicBool::new(false),
+-            result: Mutex::new(None),
+-        });
+-        // Custody is retained before the observer may execute; an interrupted
+-        // scheduling/publication path never creates another observer or worker.
+-        slot.join = Some(Arc::clone(&owner));
+-        slot.observer = Some(tauri::async_runtime::spawn_blocking(move || owner.join()));
++        retain_observer(slot)?;
+     }
+     if let Some(observer) = slot.observer.as_mut() {
+         let mut context = Context::from_waker(Waker::noop());
+--- a/apps/desktop/src-tauri/src/native_activity_resources.rs
++++ b/apps/desktop/src-tauri/src/native_activity_resources.rs
+@@ -8,6 +8,10 @@
+ 
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub(crate) enum Scope {
++    SimulationCommand {
++        original: Uuid,
++        request_digest: String,
++    },
+     LearningEvaluationPrepare {
+         project: Uuid,
+         evaluation: Uuid,
+@@ -178,6 +182,13 @@
+     }
+     fn matches(&self, family: Family) -> bool {
+         match (self, family) {
++            (
++                Self::SimulationCommand {
++                    original,
++                    request_digest,
++                },
++                Family::SimulationCommand,
++            ) => !original.is_nil() && request_digest.len() == 64,
+             (
+                 Self::LearningEvaluationPrepare {
+                     project,
+@@ -383,6 +394,35 @@
+         std::sync::OnceLock<Arc<Mutex<crate::direct_chat::ArchivePendingPublications>>>,
+ }
+ impl Resources {
++    pub(super) fn simulation_command(
++        runtime: &crate::DesktopRuntime,
++        original: Uuid,
++        request_digest: String,
++    ) -> Result<Arc<Self>> {
++        let scope = Scope::SimulationCommand {
++            original,
++            request_digest,
++        };
++        if !scope.matches(Family::SimulationCommand) {
++            return Err(UNAVAILABLE.into());
++        }
++        Ok(Arc::new(Self {
++            release_identity: std::sync::OnceLock::new(),
++            release_download: std::sync::OnceLock::new(),
++            service: Arc::clone(&runtime.service),
++            session: Arc::clone(&runtime.execution_session),
++            _blobs: Arc::clone(&runtime.blobs),
++            _application_lock: runtime
++                ._application_lock
++                .try_clone()
++                .map_err(|_| UNAVAILABLE)?,
++            _scope: scope,
++            archive_publications: std::sync::OnceLock::new(),
++            archive_source_census: std::sync::OnceLock::new(),
++            archive_publications_ready: std::sync::atomic::AtomicBool::new(false),
++        }))
++    }
++
+     pub(super) fn provider_connections(
+         runtime: &crate::DesktopRuntime,
+         original: Uuid,
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/native_activity_simulation_command.rs
+@@ -0,0 +1,398 @@
++//! Retained local simulation metadata. No agent, repository, archive output,
++//! provider or process owner is released by this family.
++use super::{consent_join, resources::Resources, *};
++use crate::DesktopRuntime;
++use codeswitch_orchestrator::{
++    simulation_commands::{NativeSimulationCommand, SimulationRequest},
++    AppSnapshot,
++};
++use serde::Serialize;
++use std::sync::{
++    atomic::{AtomicBool, Ordering},
++    mpsc, Weak,
++};
++use std::time::{Duration, Instant};
++const ACTIVE: usize = 4;
++#[derive(Clone, Debug, Serialize)]
++#[serde(rename_all = "camelCase")]
++pub(crate) struct View {
++    pub request_id: Uuid,
++    pub returned: bool,
++    pub joined: bool,
++    pub stopped: bool,
++    pub recovery_required: bool,
++    pub request_digest: String,
++    pub snapshot: Option<AppSnapshot>,
++    pub error: Option<String>,
++    pub publication: Option<Uuid>,
++}
++struct Reply {
++    join: consent_join::Slot<AppSnapshot>,
++    publication: Uuid,
++    offered: bool,
++}
++pub(crate) struct Task {
++    owner: Weak<NativeActivity>,
++    runtime: Weak<Mutex<DesktopRuntime>>,
++    original: Uuid,
++    request: SimulationRequest,
++    request_digest: String,
++    prepared: Mutex<Option<NativeSimulationCommand>>,
++    generation: u64,
++    resources: Arc<Resources>,
++    stopped: Arc<AtomicBool>,
++    returned: AtomicBool,
++    effect_entered: AtomicBool,
++    reply: Mutex<Reply>,
++    #[cfg(test)]
++    cleanup: Mutex<Option<tests::TlsCleanup>>,
++}
++pub(crate) fn submit(
++    activity: &Arc<NativeActivity>,
++    runtime: &Arc<Mutex<DesktopRuntime>>,
++    request: SimulationRequest,
++) -> Result<View> {
++    let task = admit(activity, runtime, request)?;
++    task.spawn()?;
++    task.view()
++}
++fn admit(
++    activity: &Arc<NativeActivity>,
++    runtime: &Arc<Mutex<DesktopRuntime>>,
++    request: SimulationRequest,
++) -> Result<Arc<Task>> {
++    let original = request.command_id;
++    let request_digest = request.digest().map_err(|e| e.to_string())?;
++    if original.is_nil() {
++        return Err(UNAVAILABLE.into());
++    }
++    let current = runtime.try_lock().map_err(|_| UNAVAILABLE)?;
++    let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++    let mut controls = activity
++        .simulation_controls
++        .lock()
++        .map_err(|_| UNAVAILABLE)?;
++    if let Some(task) = inner.simulation_tasks.get(&original) {
++        if task.request_digest != request_digest || !task.runtime.ptr_eq(&Arc::downgrade(runtime)) {
++            return Err(UNAVAILABLE.into());
++        }
++        task.current(&current)?;
++        task.exact(&inner)?;
++        if !controls
++            .get(&original)
++            .is_some_and(|held| Arc::ptr_eq(held, &task.stopped))
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        return Ok(Arc::clone(task));
++    }
++    if inner
++        .entries
++        .contains_key(&(Family::SimulationCommand, original))
++        || inner
++            .resources
++            .contains_key(&(Family::SimulationCommand, original))
++        || controls.contains_key(&original)
++    {
++        return Err(UNAVAILABLE.into());
++    }
++    if inner.capture.is_some()
++        || inner.entries.len() >= LIMIT
++        || inner.simulation_tasks.len() >= ACTIVE
++    {
++        return Err(UNAVAILABLE.into());
++    }
++    let resources = Resources::simulation_command(&current, original, request_digest.clone())?;
++    let generation = next(&mut inner)?;
++    let task = Arc::new(Task {
++        owner: Arc::downgrade(activity),
++        runtime: Arc::downgrade(runtime),
++        original,
++        request,
++        request_digest,
++        prepared: Mutex::new(None),
++        generation,
++        resources: Arc::clone(&resources),
++        stopped: Arc::new(AtomicBool::new(false)),
++        returned: AtomicBool::new(false),
++        effect_entered: AtomicBool::new(false),
++        reply: Mutex::new(Reply {
++            join: consent_join::Slot::default(),
++            publication: Uuid::new_v4(),
++            offered: false,
++        }),
++        #[cfg(test)]
++        cleanup: Mutex::new(None),
++    });
++    // Every map was checked before publication; partial originals cannot be replaced.
++    controls.insert(original, Arc::clone(&task.stopped));
++    inner.entries.insert(
++        (Family::SimulationCommand, original),
++        Entry {
++            family: Family::SimulationCommand,
++            original,
++            generation,
++            state: State::Held,
++            attempted: true,
++        },
++    );
++    inner
++        .resources
++        .insert((Family::SimulationCommand, original), resources);
++    inner.simulation_tasks.insert(original, Arc::clone(&task));
++    Ok(task)
++}
++fn task(activity: &Arc<NativeActivity>, original: Uuid) -> Result<Arc<Task>> {
++    activity
++        .inner
++        .try_lock()
++        .map_err(|_| UNAVAILABLE)?
++        .simulation_tasks
++        .get(&original)
++        .cloned()
++        .ok_or_else(|| UNAVAILABLE.into())
++}
++pub(crate) fn status(activity: &Arc<NativeActivity>, original: Uuid) -> Result<View> {
++    task(activity, original)?.view()
++}
++pub(crate) fn list(activity: &Arc<NativeActivity>) -> Result<Vec<View>> {
++    let tasks: Vec<_> = activity
++        .inner
++        .try_lock()
++        .map_err(|_| UNAVAILABLE)?
++        .simulation_tasks
++        .values()
++        .cloned()
++        .collect();
++    tasks.iter().map(|task| task.view()).collect()
++}
++pub(crate) fn stop(activity: &Arc<NativeActivity>, original: Uuid) -> Result<()> {
++    let stopped = activity
++        .simulation_controls
++        .lock()
++        .unwrap_or_else(|p| p.into_inner())
++        .get(&original)
++        .cloned()
++        .ok_or(UNAVAILABLE)?;
++    stopped.store(true, Ordering::Release);
++    Ok(())
++}
++pub(crate) fn stop_all(activity: &Arc<NativeActivity>) {
++    for stopped in activity
++        .simulation_controls
++        .lock()
++        .unwrap_or_else(|p| p.into_inner())
++        .values()
++    {
++        stopped.store(true, Ordering::Release);
++    }
++}
++pub(crate) fn acknowledge(
++    activity: &Arc<NativeActivity>,
++    original: Uuid,
++    publication: Uuid,
++) -> Result<()> {
++    if original.is_nil() || publication.is_nil() {
++        return Err(UNAVAILABLE.into());
++    }
++    let mut inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++    let mut controls = activity
++        .simulation_controls
++        .try_lock()
++        .map_err(|_| UNAVAILABLE)?;
++    let Some(task) = inner.simulation_tasks.get(&original).cloned() else {
++        if inner
++            .entries
++            .contains_key(&(Family::SimulationCommand, original))
++            || inner
++                .resources
++                .contains_key(&(Family::SimulationCommand, original))
++            || controls.contains_key(&original)
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        return Ok(());
++    };
++    task.exact(&inner)?;
++    if !controls
++        .get(&original)
++        .is_some_and(|control| Arc::ptr_eq(control, &task.stopped))
++    {
++        return Err(UNAVAILABLE.into());
++    }
++    let reply = task.reply.try_lock().map_err(|_| UNAVAILABLE)?;
++    if (task.effect_entered.load(Ordering::Acquire)
++        && reply
++            .join
++            .pending
++            .as_ref()
++            .is_some_and(|value| value.is_err()))
++        || !reply.join.joined
++        || reply.join.pending.is_none()
++        || !reply.offered
++        || reply.publication != publication
++    {
++        return Err(UNAVAILABLE.into());
++    }
++    next(&mut inner)?;
++    inner.entries.remove(&(Family::SimulationCommand, original));
++    inner
++        .resources
++        .remove(&(Family::SimulationCommand, original));
++    inner.simulation_tasks.remove(&original);
++    controls.remove(&original);
++    Ok(())
++}
++impl Task {
++    fn exact(&self, inner: &Inner) -> Result<()> {
++        if !inner
++            .simulation_tasks
++            .get(&self.original)
++            .is_some_and(|owner| std::ptr::eq(owner.as_ref(), self))
++            || !inner
++                .entries
++                .get(&(Family::SimulationCommand, self.original))
++                .is_some_and(|entry| entry.generation == self.generation && entry.attempted)
++            || !inner
++                .resources
++                .get(&(Family::SimulationCommand, self.original))
++                .is_some_and(|held| Arc::ptr_eq(held, &self.resources))
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        Ok(())
++    }
++    fn current(&self, current: &DesktopRuntime) -> Result<()> {
++        if !Arc::ptr_eq(self.resources.service(), &current.service)
++            || !Arc::ptr_eq(self.resources.session(), &current.execution_session)
++            || !Arc::ptr_eq(self.resources.blobs(), &current.blobs)
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        runtime_inspection::same_leases(
++            self.resources.application_lock(),
++            &current._application_lock,
++        )
++    }
++    fn live(&self, deadline: Instant) -> Result<()> {
++        if self.stopped.load(Ordering::Acquire) || Instant::now() >= deadline {
++            return Err(
++                "Original simulation command stopped or reached its bounded deadline.".into(),
++            );
++        }
++        Ok(())
++    }
++    fn spawn(self: &Arc<Self>) -> Result<()> {
++        let activity = self.owner.upgrade().ok_or(UNAVAILABLE)?;
++        let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++        self.exact(&inner)?;
++        let mut reply = self.reply.try_lock().map_err(|_| UNAVAILABLE)?;
++        if reply.join.attempted {
++            return Ok(());
++        }
++        reply.join.attempted = true;
++        reply.join.original = Some(self.original);
++        let (release, wait) = mpsc::sync_channel(1);
++        let owner = Arc::clone(self);
++        reply.join.handle = Some(
++            std::thread::Builder::new()
++                .name(format!("simulation-command-{}", self.original))
++                .spawn(move || {
++                    wait.recv().map_err(|_| UNAVAILABLE)?;
++                    #[cfg(test)]
++                    if let Some(cleanup) = owner.cleanup.lock().map_err(|_| UNAVAILABLE)?.take() {
++                        tests::install_cleanup(cleanup);
++                    }
++                    let result = owner.perform();
++                    owner.returned.store(true, Ordering::Release);
++                    result
++                })
++                .map_err(|_| UNAVAILABLE)?,
++        );
++        // Both actual handles are retained before the original effect can run.
++        consent_join::retain_observer(&mut reply.join)?;
++        release.try_send(()).map_err(|_| UNAVAILABLE)?;
++        Ok(())
++    }
++    fn perform(&self) -> Result<AppSnapshot> {
++        let deadline = Instant::now() + Duration::from_secs(120);
++        let runtime = self.runtime.upgrade().ok_or(UNAVAILABLE)?;
++        let service = self.resources.service();
++        let session = self.resources.session();
++        {
++            let current = runtime.lock().map_err(|_| UNAVAILABLE)?;
++            self.current(&current)?;
++        }
++        let prepared = service
++            .prepare_simulation_command(session, &self.request, &self.stopped)
++            .map_err(|e| e.to_string())?;
++        let mut held = self.prepared.lock().map_err(|_| UNAVAILABLE)?;
++        if held.is_some() {
++            return Err(UNAVAILABLE.into());
++        }
++        *held = Some(prepared);
++        let original = held.as_mut().ok_or(UNAVAILABLE)?;
++        while !original.complete() {
++            self.live(deadline)?;
++            {
++                let current = runtime.lock().map_err(|_| UNAVAILABLE)?;
++                self.current(&current)?;
++            }
++            service
++                .advance_simulation_command(session, original, &self.stopped)
++                .map_err(|e| e.to_string())?;
++        }
++        let current = runtime.lock().map_err(|_| UNAVAILABLE)?;
++        self.current(&current)?;
++        // original → runtime → Store → nonblocking native ledger. No status
++        // or admission path takes the original preparation lock. The real
++        // transaction observes the same Stop control directly before apply.
++        let dispatch = service
++            .simulation_command_dispatch(session, original, &self.stopped)
++            .map_err(|e| e.to_string())?;
++        let activity = self.owner.upgrade().ok_or(UNAVAILABLE)?;
++        let inner = activity.inner.try_lock().map_err(|_| UNAVAILABLE)?;
++        self.exact(&inner)?;
++        let controls = activity
++            .simulation_controls
++            .try_lock()
++            .map_err(|_| UNAVAILABLE)?;
++        if inner.capture.is_some()
++            || !controls
++                .get(&self.original)
++                .is_some_and(|held| Arc::ptr_eq(held, &self.stopped))
++        {
++            return Err(UNAVAILABLE.into());
++        }
++        drop(controls);
++        self.effect_entered.store(true, Ordering::Release);
++        dispatch.commit().map_err(|e| e.to_string())
++    }
++    fn view(&self) -> Result<View> {
++        let mut reply = self.reply.try_lock().map_err(|_| UNAVAILABLE)?;
++        consent_join::observe(&mut reply.join)?;
++        if reply.join.joined && reply.join.pending.is_some() {
++            reply.offered = true;
++        }
++        let result = reply
++            .join
++            .joined
++            .then_some(reply.join.pending.as_ref())
++            .flatten();
++        Ok(View {
++            request_id: self.original,
++            returned: self.returned.load(Ordering::Acquire),
++            joined: reply.join.joined,
++            stopped: self.stopped.load(Ordering::Acquire),
++            recovery_required: self.effect_entered.load(Ordering::Acquire)
++                && result.is_some_and(|value| value.is_err()),
++            request_digest: self.request_digest.clone(),
++            snapshot: result.and_then(|r| r.as_ref().ok()).cloned(),
++            error: result.and_then(|r| r.as_ref().err()).cloned(),
++            publication: reply.offered.then_some(reply.publication),
++        })
++    }
++}
++#[cfg(test)]
++#[path = "native_activity_simulation_command_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/native_activity_simulation_command_tests.rs
+@@ -0,0 +1,249 @@
++use super::*;
++use codeswitch_orchestrator::{
++    simulation_commands::SimulationOperation, Actor, Command, Operation, Provider,
++};
++struct Fixture {
++    runtime: Arc<Mutex<DesktopRuntime>>,
++    activity: Arc<NativeActivity>,
++    _dir: tempfile::TempDir,
++}
++impl Fixture {
++    fn new() -> Self {
++        use std::os::unix::fs::PermissionsExt;
++        let dir = tempfile::Builder::new()
++            .permissions(std::fs::Permissions::from_mode(0o700))
++            .tempdir()
++            .unwrap();
++        let native =
++            crate::runtime_policy_fixture::provider_current_backend(dir.path(), &[218; 32]);
++        let source = dir.path().join("project");
++        std::fs::create_dir(&source).unwrap();
++        native
++            .service
++            .execute(Command {
++                command_id: Uuid::new_v4().to_string(),
++                expected_revision: 0,
++                actor: Actor::User,
++                operation: Operation::CreateProject {
++                    name: "Simulation fixture".into(),
++                    root_path: source.to_string_lossy().into_owned(),
++                },
++            })
++            .unwrap();
++        Self {
++            runtime: Arc::new(Mutex::new(DesktopRuntime {
++                service: native.service,
++                execution_session: native.session,
++                blobs: native.blobs,
++                capture_busy: Arc::new(AtomicBool::new(false)),
++                capture_state: Arc::new(
++                    Mutex::new(crate::project_capture::CaptureState::default()),
++                ),
++                recovery: crate::recovery::RecoveryJob::new(),
++                _inbox_owner: None,
++                application_directory: dir.path().canonicalize().unwrap(),
++                workspace_root: native.workspace_root,
++                _application_ownership: None,
++                _application_lock: native._application_lock,
++            })),
++            activity: NativeActivity::new(),
++            _dir: dir,
++        }
++    }
++    fn request(&self) -> SimulationRequest {
++        SimulationRequest {
++            command_id: Uuid::new_v4(),
++            expected_revision: 1,
++            operation: SimulationOperation::ProposeDemoPlan {
++                objective: "Exercise exact original metadata".into(),
++                supervisor_provider: Provider::Claude,
++                worker_providers: [Provider::Claude, Provider::Codex],
++            },
++        }
++    }
++    fn commands(&self) -> u64 {
++        let c = rusqlite::Connection::open(self._dir.path().join("projects.db")).unwrap();
++        c.pragma_update(None, "key", format!("x'{}'", "da".repeat(32)))
++            .unwrap();
++        c.query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
++            .unwrap()
++    }
++}
++pub(super) struct TlsCleanup {
++    entered: Arc<AtomicBool>,
++    wait: mpsc::Receiver<()>,
++}
++impl Drop for TlsCleanup {
++    fn drop(&mut self) {
++        self.entered.store(true, Ordering::Release);
++        let _ = self.wait.recv();
++    }
++}
++thread_local! {static CLEANUP:std::cell::RefCell<Option<TlsCleanup>>=const {std::cell::RefCell::new(None)};}
++pub(super) fn install_cleanup(value: TlsCleanup) {
++    CLEANUP.with(|slot| *slot.borrow_mut() = Some(value));
++}
++fn joined(task: &Task) -> View {
++    let end = Instant::now() + Duration::from_secs(10);
++    loop {
++        if let Ok(v) = task.view() {
++            if v.joined {
++                return v;
++            }
++        }
++        assert!(
++            Instant::now() < end,
++            "original simulation worker did not join"
++        );
++        std::thread::sleep(Duration::from_millis(1));
++    }
++}
++#[test]
++fn actual_transition_and_lost_reply_recover_one_original_without_second_write() {
++    let f = Fixture::new();
++    let request = f.request();
++    let before = f.commands();
++    let task = admit(&f.activity, &f.runtime, request.clone()).unwrap();
++    task.spawn().unwrap();
++    let view = joined(&task);
++    assert!(view.error.is_none(), "{:?}", view.error);
++    assert_eq!(view.snapshot.as_ref().unwrap().revision, 2);
++    assert_eq!(f.commands(), before + 1);
++    assert!(Arc::ptr_eq(
++        &task,
++        &admit(&f.activity, &f.runtime, request.clone()).unwrap()
++    ));
++    task.spawn().unwrap();
++    assert_eq!(joined(&task).request_digest, request.digest().unwrap());
++    assert_eq!(f.commands(), before + 1);
++    let mut changed = request.clone();
++    changed.operation = SimulationOperation::StopTeam;
++    assert!(admit(&f.activity, &f.runtime, changed).is_err());
++    acknowledge(&f.activity, request.command_id, view.publication.unwrap()).unwrap();
++    let original = admit(&f.activity, &f.runtime, request.clone()).unwrap();
++    stop(&f.activity, request.command_id).unwrap();
++    original.spawn().unwrap();
++    let historical = joined(&original);
++    assert!(historical.error.is_none());
++    assert_eq!(historical.snapshot.unwrap().revision, 2);
++    assert_eq!(f.commands(), before + 1);
++}
++#[test]
++fn stopped_before_release_and_replaced_source_never_apply_a_new_transition() {
++    let f = Fixture::new();
++    let request = f.request();
++    let before = f.commands();
++    let task = admit(&f.activity, &f.runtime, request.clone()).unwrap();
++    stop(&f.activity, request.command_id).unwrap();
++    task.spawn().unwrap();
++    let view = joined(&task);
++    assert!(view.stopped && view.snapshot.is_none() && view.error.is_some());
++    assert_eq!(f.commands(), before);
++    let other = Fixture::new();
++    let source_task = admit(&other.activity, &other.runtime, other.request()).unwrap();
++    let new = f.runtime.lock().unwrap().service.clone();
++    other.runtime.lock().unwrap().service = new;
++    source_task.spawn().unwrap();
++    assert!(joined(&source_task).snapshot.is_none());
++    assert_eq!(f.commands(), before);
++}
++#[test]
++fn actual_tls_join_keeps_status_and_stop_responsive_before_metadata_ack() {
++    let f = Fixture::new();
++    let request = f.request();
++    let task = admit(&f.activity, &f.runtime, request.clone()).unwrap();
++    let entered = Arc::new(AtomicBool::new(false));
++    let (release, wait) = mpsc::channel();
++    *task.cleanup.lock().unwrap() = Some(TlsCleanup {
++        entered: Arc::clone(&entered),
++        wait,
++    });
++    task.spawn().unwrap();
++    let end = Instant::now() + Duration::from_secs(10);
++    while !entered.load(Ordering::Acquire) {
++        assert!(Instant::now() < end);
++        std::thread::sleep(Duration::from_millis(1));
++    }
++    let activity = Arc::clone(&f.activity);
++    let id = request.command_id;
++    let (tx, rx) = mpsc::channel();
++    std::thread::spawn(move || {
++        stop(&activity, id).unwrap();
++        let end = Instant::now() + Duration::from_secs(2);
++        loop {
++            if let Ok(v) = status(&activity, id) {
++                tx.send(v).unwrap();
++                break;
++            }
++            assert!(Instant::now() < end);
++            std::thread::yield_now();
++        }
++    });
++    let observed = rx.recv_timeout(Duration::from_secs(2));
++    let _ = release.send(());
++    let pending = observed.unwrap();
++    assert!(
++        pending.stopped
++            && !pending.joined
++            && pending.snapshot.is_none()
++            && pending.publication.is_none()
++    );
++    let complete = joined(&task);
++    assert!(complete.joined);
++    assert!(complete.snapshot.is_some());
++}
++#[test]
++fn partial_original_and_replaced_control_cannot_be_rebound_or_acknowledged() {
++    let f = Fixture::new();
++    let request = f.request();
++    let task = admit(&f.activity, &f.runtime, request.clone()).unwrap();
++    task.spawn().unwrap();
++    let view = joined(&task);
++    f.activity
++        .simulation_controls
++        .lock()
++        .unwrap()
++        .insert(request.command_id, Arc::new(AtomicBool::new(false)));
++    assert!(acknowledge(&f.activity, request.command_id, view.publication.unwrap()).is_err());
++    assert!(admit(&f.activity, &f.runtime, request.clone()).is_err());
++    f.activity
++        .inner
++        .lock()
++        .unwrap()
++        .simulation_tasks
++        .remove(&request.command_id);
++    assert!(admit(&f.activity, &f.runtime, request).is_err());
++    assert_eq!(f.activity.inner.lock().unwrap().resources.len(), 1);
++}
++#[test]
++fn joined_unknown_effect_cannot_acknowledge_or_release_the_original_scope() {
++    let f = Fixture::new();
++    let request = f.request();
++    let task = admit(&f.activity, &f.runtime, request.clone()).unwrap();
++    // This is a negative custody fixture only; no snapshot or successful
++    // publication is fabricated. The real thread below returns an unknown error.
++    task.effect_entered.store(true, Ordering::Release);
++    {
++        let mut reply = task.reply.lock().unwrap();
++        reply.join.attempted = true;
++        reply.join.original = Some(request.command_id);
++        reply.join.handle = Some(std::thread::spawn(|| {
++            Err("original commit outcome unknown".into())
++        }));
++        consent_join::retain_observer(&mut reply.join).unwrap();
++    }
++    let result = joined(&task);
++    assert!(result.recovery_required && result.snapshot.is_none());
++    assert!(acknowledge(&f.activity, request.command_id, result.publication.unwrap()).is_err());
++    assert!(f
++        .activity
++        .inner
++        .lock()
++        .unwrap()
++        .resources
++        .contains_key(&(Family::SimulationCommand, request.command_id)));
++    assert!(Arc::ptr_eq(
++        &task,
++        &admit(&f.activity, &f.runtime, request).unwrap()
++    ));
++}
+--- /dev/null
++++ b/apps/desktop/src-tauri/src/simulation_commands.rs
+@@ -0,0 +1,81 @@
++//! The five local simulation transitions, with recoverable original metadata.
++use crate::{native_activity::simulation_command as native, DesktopState};
++use codeswitch_orchestrator::{
++    simulation_commands::{SimulationOperation, SimulationRequest},
++    AppSnapshot,
++};
++use tauri::State;
++use uuid::Uuid;
++#[tauri::command]
++pub(crate) fn submit_simulation_command(
++    state: State<'_, DesktopState>,
++    request: SimulationRequest,
++) -> Result<native::View, String> {
++    let runtime = state.startup.runtime()?;
++    native::submit(&state.native_activity, &runtime, request)
++}
++#[tauri::command]
++pub(crate) fn simulation_command_status(
++    state: State<'_, DesktopState>,
++    command_id: Uuid,
++) -> Result<native::View, String> {
++    native::status(&state.native_activity, command_id)
++}
++#[tauri::command]
++pub(crate) fn simulation_command_tasks(
++    state: State<'_, DesktopState>,
++) -> Result<Vec<native::View>, String> {
++    native::list(&state.native_activity)
++}
++#[tauri::command]
++pub(crate) fn stop_simulation_command(
++    state: State<'_, DesktopState>,
++    command_id: Uuid,
++) -> Result<(), String> {
++    native::stop(&state.native_activity, command_id)
++}
++#[tauri::command]
++pub(crate) fn acknowledge_simulation_command(
++    state: State<'_, DesktopState>,
++    command_id: Uuid,
++    publication: Uuid,
++) -> Result<(), String> {
++    native::acknowledge(&state.native_activity, command_id, publication)
++}
++/// Backward compatible method names use the same original. Modern renderer calls
++/// submit/status directly and retains controls if this response is delayed.
++pub(crate) async fn legacy(
++    state: &DesktopState,
++    command_id: String,
++    expected_revision: u64,
++    operation: SimulationOperation,
++) -> Result<AppSnapshot, String> {
++    let command_id =
++        Uuid::parse_str(&command_id).map_err(|_| "Simulation command identity is invalid")?;
++    let runtime = state.startup.runtime()?;
++    // An error may follow original admission. Never submit a second time.
++    let initial = native::submit(
++        &state.native_activity,
++        &runtime,
++        SimulationRequest {
++            command_id,
++            expected_revision,
++            operation,
++        },
++    );
++    let activity = std::sync::Arc::clone(&state.native_activity);
++    tauri::async_runtime::spawn_blocking(move || {
++        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
++        let mut first = Some(initial);
++        loop {
++            let view = match first.take() { Some(value) => value, None => native::status(&activity, command_id) };
++            if let Ok(view) = view {
++                if view.joined {
++                    return view.snapshot.ok_or_else(|| view.error.unwrap_or_else(|| "Original simulation outcome is unavailable".into()));
++                }
++            }
++            if std::time::Instant::now() >= deadline { return Err("Original simulation command remains retained. Inspect its status before starting another action.".into()); }
++            std::thread::sleep(std::time::Duration::from_millis(10));
++        }
++    }).await.map_err(|_| "Original simulation observer is unavailable")?
++}
+--- a/crates/orchestrator/src/lib.rs
++++ b/crates/orchestrator/src/lib.rs
+@@ -66,6 +66,7 @@
+ pub mod runtime_policy;
+ pub mod runtime_probe;
+ pub mod service;
++pub mod simulation_commands;
+ pub mod skills;
+ pub mod startup_recovery;
+ pub mod supervisor_instructions;
+--- a/crates/orchestrator/src/projects_tests.rs
++++ b/crates/orchestrator/src/projects_tests.rs
+@@ -50,8 +50,10 @@
+         request
+     }
+     fn simulate(&self, objective: &str) -> AppSnapshot {
+-        self.service
+-            .execute(Command {
++        crate::simulation_commands::tests::execute_fixture(
++            &self.service,
++            &self.session,
++            Command {
+                 command_id: Uuid::new_v4().to_string(),
+                 expected_revision: self.service.snapshot().unwrap().revision,
+                 actor: Actor::User,
+@@ -60,8 +62,9 @@
+                     supervisor_provider: Provider::Claude,
+                     worker_providers: [Provider::Codex; 2],
+                 },
+-            })
+-            .unwrap()
++            },
++        )
++        .unwrap()
+     }
+ }
+ 
+--- a/crates/orchestrator/src/service.rs
++++ b/crates/orchestrator/src/service.rs
+@@ -143,7 +143,26 @@
+         }
+     }
+ 
+-    pub fn execute(&self, mut command: Command) -> Result<AppSnapshot> {
++    pub fn execute(&self, command: Command) -> Result<AppSnapshot> {
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        self.execute_with_dispatch(
++            &gate,
++            command,
++            &std::sync::atomic::AtomicBool::new(false),
++            None,
++        )
++    }
++
++    pub(crate) fn execute_with_dispatch(
++        &self,
++        gate: &codeswitch_storage::DispatchGuard<'_>,
++        mut command: Command,
++        stopped: &std::sync::atomic::AtomicBool,
++        core: Option<&codeswitch_storage::ProjectionGuard>,
++    ) -> Result<AppSnapshot> {
++        self.store
++            .validate_dispatch_guard(gate)
++            .map_err(persistence)?;
+         // Bind the original request, even when two different secrets redact to the same text.
+         let digest = format!(
+             "{:x}",
+@@ -155,19 +174,42 @@
+             Operation::ProposeDemoPlan { objective, .. } => *objective = redact_text(objective),
+             _ => {}
+         }
+-        if let Some(previous) = self.receipt(&command.command_id, &digest)? {
++        if let Some(previous) = self.receipt(gate, &command.command_id, &digest)? {
+             return Ok(previous);
+         }
+-        let current = self.snapshot()?;
++        let selected = if matches!(command.operation, Operation::CreateProject { .. }) {
++            None
++        } else {
++            Some(
++                self.store
++                    .read_native_desktop_project_current_with_dispatch(gate)
++                    .map_err(persistence)?,
++            )
++        };
++        let current = match &selected {
++            Some(selected) => self.hydrate_bounded(
++                gate,
++                serde_json::from_value(selected.value.clone()).map_err(persistence)?,
++            )?,
++            None => self.snapshot()?,
++        };
+         let next = match coordinator::transition(&current, &command) {
+             Ok(next) => next,
+             Err(error) => {
+-                if let Some(previous) = self.receipt(&command.command_id, &digest)? {
++                if let Some(previous) = self.receipt(gate, &command.command_id, &digest)? {
+                     return Ok(previous);
+                 }
+                 return Err(error);
+             }
+         };
++        if selected.is_some()
++            && serde_json::to_vec(&next).map_err(persistence)?.len()
++                > crate::simulation_commands::MAX_RESULT
++        {
++            return Err(Error::InvalidState(
++                "Simulation result exceeds the retained display limit".into(),
++            ));
++        }
+         let project = next
+             .project
+             .as_ref()
+@@ -222,7 +264,8 @@
+                     .collect(),
+                 events: vec![attribution; events.len()],
+             };
+-            self.store.commit_with_inventory(
++            self.store.commit_with_inventory_with_dispatch(
++                gate,
+                 PROJECTION_KEY,
+                 current.revision,
+                 &command.command_id,
+@@ -233,17 +276,32 @@
+                 &inventory,
+             )
+         } else {
+-            self.store.commit(
+-                PROJECTION_KEY,
+-                current.revision,
+-                &command.command_id,
+-                &projection,
+-                &events,
+-            )
++            let selected = selected
++                .as_ref()
++                .ok_or_else(|| Error::InvalidState("Selected project is unavailable".into()))?;
++            let project = next
++                .project
++                .as_ref()
++                .ok_or_else(|| Error::InvalidState("Selected project is unavailable".into()))?;
++            let id = uuid::Uuid::parse_str(&project.id).map_err(persistence)?;
++            let lifecycle = crate::project_lifecycle::active_project_fence(&self.store, id)?;
++            self.store
++                .commit_native_desktop_project_transition_with_dispatch(
++                    gate,
++                    codeswitch_storage::NativeDesktopProjectTransition {
++                        expected: selected,
++                        command: &command.command_id,
++                        value: &projection,
++                        events: &events,
++                        lifecycle: &lifecycle.projection_guard,
++                        core,
++                        stopped,
++                    },
++                )
+         };
+         if let Err(error) = committed {
+             // Another caller may have committed the identical request between lookup and CAS.
+-            if let Some(previous) = self.receipt(&command.command_id, &digest)? {
++            if let Some(previous) = self.receipt(gate, &command.command_id, &digest)? {
+                 return Ok(previous);
+             }
+             return Err(persistence(error));
+@@ -252,21 +310,88 @@
+         Ok(next)
+     }
+ 
+-    fn receipt(&self, command_id: &str, digest: &str) -> Result<Option<AppSnapshot>> {
++    pub(crate) fn receipt(
++        &self,
++        gate: &codeswitch_storage::DispatchGuard<'_>,
++        command_id: &str,
++        digest: &str,
++    ) -> Result<Option<AppSnapshot>> {
+         let Some(value) = self
+             .store
+-            .load_command_projection(PROJECTION_KEY, command_id)
++            .read_native_desktop_project_original(command_id)
+             .map_err(persistence)?
+         else {
+             return Ok(None);
+         };
+-        let previous: StoredState = serde_json::from_value(value).map_err(persistence)?;
++        let previous: StoredState =
++            serde_json::from_value(value.projection).map_err(persistence)?;
+         if previous.last_command_digest != digest {
+             return Err(Error::InvalidInput(
+                 "Command identity was already used for a different request".into(),
+             ));
+         }
+-        self.hydrate(previous).map(Some)
++        self.hydrate_bounded(gate, previous).map(Some)
++    }
++
++    fn hydrate_bounded(
++        &self,
++        gate: &codeswitch_storage::DispatchGuard<'_>,
++        state: StoredState,
++    ) -> Result<AppSnapshot> {
++        self.store
++            .validate_dispatch_guard(gate)
++            .map_err(persistence)?;
++        let mut snapshot = state.snapshot;
++        let bytes = serde_json::to_vec(&snapshot)
++            .map_err(persistence)?
++            .len()
++            .checked_mul(32)
++            .ok_or_else(|| Error::InvalidState("Simulation result is too large".into()))?;
++        let mut remaining = crate::simulation_commands::MAX_RESULT
++            .checked_sub(bytes)
++            .ok_or_else(|| Error::InvalidState("Simulation result is too large".into()))?;
++        let Some(project) = snapshot.project.as_ref().map(|p| p.id.clone()) else {
++            return Ok(snapshot);
++        };
++        let budget = self.store.evidence_read_budget(gate).map_err(persistence)?;
++        let mut cursor = 0;
++        let mut expected = 1u64;
++        while expected <= state.event_watermark {
++            let batch = self
++                .store
++                .replay_native_desktop_project_evidence_with_dispatch(
++                    gate,
++                    &project,
++                    cursor,
++                    state.event_watermark,
++                    &mut remaining,
++                )
++                .map_err(persistence)?;
++            if batch.is_empty() {
++                return Err(Error::Persistence(
++                    "Original simulation evidence is incomplete".into(),
++                ));
++            }
++            for record in batch {
++                cursor = record.sequence;
++                let event: EvidenceEvent =
++                    serde_json::from_value(record.payload).map_err(persistence)?;
++                if event.sequence > state.event_watermark {
++                    break;
++                }
++                if event.sequence != expected {
++                    return Err(Error::Persistence(
++                        "Original simulation evidence sequence changed".into(),
++                    ));
++                }
++                expected = expected.checked_add(1).ok_or_else(|| {
++                    Error::InvalidState("Simulation evidence sequence overflow".into())
++                })?;
++                snapshot.events.push(event);
++            }
++        }
++        budget.check().map_err(persistence)?;
++        Ok(snapshot)
+     }
+ 
+     fn hydrate(&self, state: StoredState) -> Result<AppSnapshot> {
+--- /dev/null
++++ b/crates/orchestrator/src/simulation_commands.rs
+@@ -0,0 +1,316 @@
++//! Original local simulation metadata. A completed inspection is not an agent,
++//! repository writer, provider grant, or restored execution authority.
++use crate::{
++    execution::CoreSession, service::CoordinatorService, Actor, AppSnapshot, Command, Error,
++    Operation, Provider, Result,
++};
++use codeswitch_storage::{
++    DispatchGuard, NativeNamespaceCurrent, NativeNamespaceSelection, Projection,
++};
++use serde::{Deserialize, Serialize};
++use sha2::{Digest, Sha256};
++use std::{
++    sync::atomic::{AtomicBool, Ordering},
++    time::{Duration, Instant},
++};
++use uuid::Uuid;
++const MAX_REQUEST: usize = 64 * 1024;
++pub const MAX_RESULT: usize = 2 * 1024 * 1024;
++#[derive(Clone, Debug, Serialize, Deserialize)]
++#[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
++pub enum SimulationOperation {
++    ProposeDemoPlan {
++        objective: String,
++        #[serde(rename = "supervisorProvider")]
++        supervisor_provider: Provider,
++        #[serde(rename = "workerProviders")]
++        worker_providers: [Provider; 2],
++    },
++    ConfirmPlan,
++    AdvanceSimulation,
++    StopTeam,
++    RestartSupervisor,
++}
++#[derive(Clone, Debug, Serialize, Deserialize)]
++#[serde(rename_all = "camelCase", deny_unknown_fields)]
++pub struct SimulationRequest {
++    pub command_id: Uuid,
++    pub expected_revision: u64,
++    pub operation: SimulationOperation,
++}
++impl SimulationRequest {
++    fn command(&self) -> Command {
++        Command {
++            command_id: self.command_id.to_string(),
++            expected_revision: self.expected_revision,
++            actor: Actor::User,
++            operation: match self.operation.clone() {
++                SimulationOperation::ProposeDemoPlan {
++                    objective,
++                    supervisor_provider,
++                    worker_providers,
++                } => Operation::ProposeDemoPlan {
++                    objective,
++                    supervisor_provider,
++                    worker_providers,
++                },
++                SimulationOperation::ConfirmPlan => Operation::ConfirmPlan,
++                SimulationOperation::AdvanceSimulation => Operation::AdvanceSimulation,
++                SimulationOperation::StopTeam => Operation::StopTeam,
++                SimulationOperation::RestartSupervisor => Operation::RestartSupervisor,
++            },
++        }
++    }
++    /// Metadata identity only; validation confers no readiness or source proof.
++    pub fn digest(&self) -> Result<String> {
++        if let SimulationOperation::ProposeDemoPlan { objective, .. } = &self.operation {
++            if objective.len() > MAX_REQUEST {
++                return Err(Error::InvalidInput(
++                    "Simulation objective is too large".into(),
++                ));
++            }
++        }
++        let bytes = serde_json::to_vec(&self.command()).map_err(persistence)?;
++        if self.command_id.is_nil() || self.expected_revision == 0 || bytes.len() > MAX_REQUEST {
++            return Err(Error::InvalidInput(
++                "Simulation command identity or size is invalid".into(),
++            ));
++        }
++        Ok(format!("{:x}", Sha256::digest(bytes)))
++    }
++}
++struct CoreBinding {
++    instance: Uuid,
++    generation: u64,
++    revision: u64,
++}
++impl CoreBinding {
++    fn capture(service: &CoordinatorService, session: &CoreSession) -> Result<Self> {
++        Ok(Self {
++            instance: session.instance(),
++            generation: session.generation(),
++            revision: crate::working_copy::check_session(service, session)?,
++        })
++    }
++    fn check(&self, service: &CoordinatorService, session: &CoreSession) -> Result<()> {
++        if self.instance != session.instance()
++            || self.generation != session.generation()
++            || self.revision != crate::working_copy::check_session(service, session)?
++        {
++            return Err(Error::Permission("Original simulation Core changed".into()));
++        }
++        Ok(())
++    }
++}
++enum Source {
++    Historical(AppSnapshot),
++    Current {
++        candidate: Projection,
++        owner: NativeNamespaceCurrent,
++    },
++}
++pub struct NativeSimulationCommand {
++    request: SimulationRequest,
++    digest: String,
++    core: CoreBinding,
++    source: Source,
++    deadline: Instant,
++    attempted: bool,
++}
++impl NativeSimulationCommand {
++    pub fn complete(&self) -> bool {
++        match &self.source {
++            Source::Historical(_) => true,
++            Source::Current { owner, .. } => owner.progress().complete,
++        }
++    }
++    fn live(&self, stopped: &AtomicBool) -> Result<()> {
++        if self.attempted || stopped.load(Ordering::Acquire) || Instant::now() >= self.deadline {
++            return Err(Error::Permission(
++                "Original simulation command is spent, stopped or expired".into(),
++            ));
++        }
++        Ok(())
++    }
++}
++/// The real Store guard is held across the desktop's exact resource/negative
++/// control check and this fixed commit. There is no arbitrary effect callback.
++pub struct NativeSimulationDispatch<'a> {
++    service: &'a CoordinatorService,
++    session: &'a CoreSession,
++    owner: &'a mut NativeSimulationCommand,
++    stopped: &'a AtomicBool,
++    gate: DispatchGuard<'a>,
++}
++impl NativeSimulationDispatch<'_> {
++    pub fn commit(self) -> Result<AppSnapshot> {
++        self.owner.core.check(self.service, self.session)?;
++        // Historical recovery is permitted after Stop; it never applies a write.
++        if let Source::Historical(snapshot) = &self.owner.source {
++            let saved = self
++                .service
++                .receipt(
++                    &self.gate,
++                    &self.owner.request.command_id.to_string(),
++                    &self.owner.digest,
++                )?
++                .ok_or_else(|| {
++                    Error::Permission("Original simulation receipt disappeared".into())
++                })?;
++            if serde_json::to_value(&saved).map_err(persistence)?
++                != serde_json::to_value(snapshot).map_err(persistence)?
++            {
++                return Err(Error::Permission(
++                    "Original simulation result changed".into(),
++                ));
++            }
++            self.owner.attempted = true;
++            return bounded(saved);
++        }
++        self.owner.live(self.stopped)?;
++        let Source::Current { candidate, owner } = &self.owner.source else {
++            unreachable!()
++        };
++        if !owner.progress().complete {
++            return Err(Error::Permission(
++                "Original project inspection is incomplete".into(),
++            ));
++        }
++        let current = self
++            .service
++            .store
++            .read_native_desktop_project_current_owner_with_dispatch(&self.gate, owner)
++            .map_err(persistence)?;
++        if current.revision != candidate.revision || current.value != candidate.value {
++            return Err(Error::Permission(
++                "Selected simulation project changed".into(),
++            ));
++        }
++        self.owner.attempted = true;
++        // A failed outward result does not reset attempted. Only this fixed
++        // original's authenticated receipt can be recovered after uncertainty.
++        let result = self.service.execute_with_dispatch(
++            &self.gate,
++            self.owner.request.command(),
++            self.stopped,
++            Some(&codeswitch_storage::ProjectionGuard {
++                key: crate::execution::KEY.into(),
++                expected_revision: self.owner.core.revision,
++            }),
++        )?;
++        bounded(result)
++    }
++}
++fn bounded(snapshot: AppSnapshot) -> Result<AppSnapshot> {
++    if serde_json::to_vec(&snapshot).map_err(persistence)?.len() > MAX_RESULT {
++        return Err(Error::Permission(
++            "Original simulation result exceeds the retained display limit".into(),
++        ));
++    }
++    Ok(snapshot)
++}
++impl CoordinatorService {
++    pub fn prepare_simulation_command(
++        &self,
++        session: &CoreSession,
++        request: &SimulationRequest,
++        stopped: &AtomicBool,
++    ) -> Result<NativeSimulationCommand> {
++        let deadline = Instant::now() + Duration::from_secs(120);
++        let digest = request.digest()?;
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        let core = CoreBinding::capture(self, session)?;
++        let source = if let Some(original) =
++            self.receipt(&gate, &request.command_id.to_string(), &digest)?
++        {
++            Source::Historical(bounded(original)?)
++        } else {
++            if stopped.load(Ordering::Acquire) {
++                return Err(Error::Permission(
++                    "Original simulation command stopped".into(),
++                ));
++            }
++            // Freeze identity before collection. This raw candidate is not a
++            // positive source; completion authenticates it against protected history.
++            let candidate = self
++                .store
++                .load_projection(crate::service::PROJECTION_KEY)
++                .map_err(persistence)?
++                .ok_or_else(|| Error::InvalidState("No selected project".into()))?;
++            if candidate.revision != request.expected_revision
++                || candidate
++                    .value
++                    .pointer("/snapshot/project/id")
++                    .and_then(serde_json::Value::as_str)
++                    .and_then(|s| Uuid::parse_str(s).ok())
++                    .is_none()
++            {
++                return Err(Error::Permission(
++                    "Selected project revision changed".into(),
++                ));
++            }
++            let owner = self
++                .store
++                .prepare_native_namespace_current_with_dispatch(
++                    &gate,
++                    NativeNamespaceSelection::DesktopActiveProject,
++                )
++                .map_err(persistence)?
++                .ok_or_else(|| Error::Permission("Current project source is unavailable".into()))?;
++            Source::Current { candidate, owner }
++        };
++        Ok(NativeSimulationCommand {
++            request: request.clone(),
++            digest,
++            core,
++            source,
++            deadline,
++            attempted: false,
++        })
++    }
++    pub fn advance_simulation_command(
++        &self,
++        session: &CoreSession,
++        owner: &mut NativeSimulationCommand,
++        stopped: &AtomicBool,
++    ) -> Result<bool> {
++        owner.live(stopped)?;
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        owner.core.check(self, session)?;
++        if let Source::Current { owner: current, .. } = &mut owner.source {
++            self.store
++                .advance_native_namespace_current_with_dispatch(&gate, current)
++                .map_err(persistence)?;
++        }
++        owner.live(stopped)?;
++        Ok(owner.complete())
++    }
++    pub fn simulation_command_dispatch<'a>(
++        &'a self,
++        session: &'a CoreSession,
++        owner: &'a mut NativeSimulationCommand,
++        stopped: &'a AtomicBool,
++    ) -> Result<NativeSimulationDispatch<'a>> {
++        let gate = self.store.dispatch_guard().map_err(persistence)?;
++        owner.core.check(self, session)?;
++        if owner.attempted {
++            return Err(Error::Permission(
++                "Original simulation command already attempted".into(),
++            ));
++        }
++        Ok(NativeSimulationDispatch {
++            service: self,
++            session,
++            owner,
++            stopped,
++            gate,
++        })
++    }
++}
++fn persistence(error: impl std::fmt::Display) -> Error {
++    Error::Persistence(error.to_string())
++}
++
++#[cfg(test)]
++#[path = "simulation_commands_tests.rs"]
++pub(crate) mod tests;
+--- /dev/null
++++ b/crates/orchestrator/src/simulation_commands_tests.rs
+@@ -0,0 +1,182 @@
++use super::*;
++fn fixture() -> (
++    tempfile::TempDir,
++    CoordinatorService,
++    CoreSession,
++    codeswitch_storage::RetainedApplicationLock,
++) {
++    use std::os::unix::fs::PermissionsExt;
++    let dir = tempfile::Builder::new()
++        .permissions(std::fs::Permissions::from_mode(0o700))
++        .tempdir()
++        .unwrap();
++    let (service, session, lock) =
++        crate::connections::current::tests::fixture_service(dir.path(), &[219; 32]);
++    service
++        .execute(Command {
++            command_id: Uuid::new_v4().to_string(),
++            expected_revision: 0,
++            actor: Actor::User,
++            operation: Operation::CreateProject {
++                name: "Simulation".into(),
++                root_path: dir.path().to_string_lossy().into_owned(),
++            },
++        })
++        .unwrap();
++    (dir, service, session, lock)
++}
++fn request() -> SimulationRequest {
++    SimulationRequest {
++        command_id: Uuid::new_v4(),
++        expected_revision: 1,
++        operation: SimulationOperation::ProposeDemoPlan {
++            objective: "A bounded original simulation".into(),
++            supervisor_provider: Provider::Claude,
++            worker_providers: [Provider::Claude, Provider::Codex],
++        },
++    }
++}
++fn complete(
++    service: &CoordinatorService,
++    session: &CoreSession,
++    request: &SimulationRequest,
++    stop: &AtomicBool,
++) -> NativeSimulationCommand {
++    let mut owner = service
++        .prepare_simulation_command(session, request, stop)
++        .unwrap();
++    for _ in 0..1000 {
++        if owner.complete() {
++            return owner;
++        }
++        service
++            .advance_simulation_command(session, &mut owner, stop)
++            .unwrap();
++    }
++    assert!(owner.complete());
++    owner
++}
++fn count(dir: &std::path::Path) -> u64 {
++    let c = rusqlite::Connection::open(dir.join("projects.db")).unwrap();
++    c.pragma_update(None, "key", format!("x'{}'", "db".repeat(32)))
++        .unwrap();
++    c.query_row("SELECT count(*) FROM commands", [], |r| r.get(0))
++        .unwrap()
++}
++#[test]
++fn actual_prepared_transition_recovers_exact_request_and_records_project_inventory() {
++    let (dir, service, session, _lock) = fixture();
++    let request = request();
++    let stop = AtomicBool::new(false);
++    let before = count(dir.path());
++    let mut owner = complete(&service, &session, &request, &stop);
++    let result = service
++        .simulation_command_dispatch(&session, &mut owner, &stop)
++        .unwrap()
++        .commit()
++        .unwrap();
++    assert_eq!(result.revision, 2);
++    assert_eq!(count(dir.path()), before + 1);
++    assert!(service
++        .simulation_command_dispatch(&session, &mut owner, &stop)
++        .is_err());
++    stop.store(true, Ordering::Release);
++    let mut historical = service
++        .prepare_simulation_command(&session, &request, &stop)
++        .unwrap();
++    let saved = service
++        .simulation_command_dispatch(&session, &mut historical, &stop)
++        .unwrap()
++        .commit()
++        .unwrap();
++    assert_eq!(saved.revision, 2);
++    assert_eq!(count(dir.path()), before + 1);
++    let proof = service
++        .store
++        .authenticated_latest_projection(crate::service::PROJECTION_KEY)
++        .unwrap()
++        .unwrap();
++    assert_eq!(
++        proof.ownership,
++        codeswitch_storage::InventoryOwnership::project(result.project.unwrap().id)
++    );
++    let mut changed = request;
++    changed.operation = SimulationOperation::StopTeam;
++    assert!(service
++        .prepare_simulation_command(&session, &changed, &stop)
++        .is_err());
++}
++#[test]
++fn actual_core_rotation_after_scan_refuses_zero_transition() {
++    let (dir, service, session, _lock) = fixture();
++    let request = request();
++    let stop = AtomicBool::new(false);
++    let mut owner = complete(&service, &session, &request, &stop);
++    let _new = service.begin_execution_lifecycle().unwrap();
++    let before = count(dir.path());
++    assert!(service
++        .simulation_command_dispatch(&session, &mut owner, &stop)
++        .is_err());
++    assert_eq!(count(dir.path()), before);
++}
++
++pub(crate) fn execute_fixture(
++    service: &CoordinatorService,
++    session: &CoreSession,
++    command: Command,
++) -> Result<AppSnapshot> {
++    assert!(matches!(command.actor, Actor::User));
++    let operation = match command.operation {
++        Operation::ProposeDemoPlan {
++            objective,
++            supervisor_provider,
++            worker_providers,
++        } => SimulationOperation::ProposeDemoPlan {
++            objective,
++            supervisor_provider,
++            worker_providers,
++        },
++        Operation::ConfirmPlan => SimulationOperation::ConfirmPlan,
++        Operation::AdvanceSimulation => SimulationOperation::AdvanceSimulation,
++        Operation::StopTeam => SimulationOperation::StopTeam,
++        Operation::RestartSupervisor => SimulationOperation::RestartSupervisor,
++        Operation::CreateProject { .. } => panic!("Create keeps its existing direct path"),
++    };
++    let request = SimulationRequest {
++        command_id: uuid::Uuid::parse_str(&command.command_id).unwrap(),
++        expected_revision: command.expected_revision,
++        operation,
++    };
++    let stopped = AtomicBool::new(false);
++    let mut owner = service.prepare_simulation_command(session, &request, &stopped)?;
++    for _ in 0..1000 {
++        if owner.complete() {
++            break;
++        }
++        service.advance_simulation_command(session, &mut owner, &stopped)?;
++    }
++    assert!(
++        owner.complete(),
++        "original simulation inspection did not complete within 1000 pages"
++    );
++    service
++        .simulation_command_dispatch(session, &mut owner, &stopped)?
++        .commit()
++}
++
++#[test]
++fn command_digest_matches_the_native_renderer_codec() {
++    let request = SimulationRequest {
++        command_id: Uuid::parse_str("12345678-1234-4123-8123-123456789abc").unwrap(),
++        expected_revision: 1,
++        operation: SimulationOperation::ProposeDemoPlan {
++            objective: "Bounded source".into(),
++            supervisor_provider: Provider::Claude,
++            worker_providers: [Provider::Claude, Provider::Codex],
++        },
++    };
++    assert_eq!(
++        request.digest().unwrap(),
++        "e41f7b909391e10c9eb7964d23df4272b55c7b287f73e24d09c0675a17183bc5"
++    );
++}
+--- a/crates/orchestrator/src/workspace_recovery_desktop_tests.rs
++++ b/crates/orchestrator/src/workspace_recovery_desktop_tests.rs
+@@ -323,9 +323,11 @@
+         .workspace_recovery_receipt(&f.session, &altered)
+         .is_err());
+     let snapshot = f.service.snapshot().unwrap();
+-    f.service
+-        .execute(Command {
+-            command_id: "scope-after-commit".into(),
++    crate::simulation_commands::tests::execute_fixture(
++        &f.service,
++        &f.session,
++        Command {
++            command_id: Uuid::new_v4().to_string(),
+             expected_revision: snapshot.revision,
+             actor: Actor::User,
+             operation: Operation::ProposeDemoPlan {
+@@ -333,8 +335,9 @@
+                 supervisor_provider: crate::Provider::Codex,
+                 worker_providers: [crate::Provider::Codex, crate::Provider::Claude],
+             },
+-        })
+-        .unwrap();
++        },
++    )
++    .unwrap();
+     assert!(f
+         .service
+         .cancel_unstarted_workspace(&f.session, &request)
+@@ -453,9 +456,11 @@
+     assert!(page.items[0].cancellation.is_some());
+     assert!(!page.items[0].cancel_available);
+     let snapshot = f.service.snapshot().unwrap();
+-    f.service
+-        .execute(Command {
+-            command_id: "new-project-revision".into(),
++    crate::simulation_commands::tests::execute_fixture(
++        &f.service,
++        &f.session,
++        Command {
++            command_id: Uuid::new_v4().to_string(),
+             expected_revision: snapshot.revision,
+             actor: Actor::User,
+             operation: Operation::ProposeDemoPlan {
+@@ -463,8 +468,9 @@
+                 supervisor_provider: crate::Provider::Codex,
+                 worker_providers: [crate::Provider::Claude, crate::Provider::Codex],
+             },
+-        })
+-        .unwrap();
++        },
++    )
++    .unwrap();
+     assert!(f
+         .service
+         .workspace_recovery(
+@@ -544,9 +550,11 @@
+     let jobs = f.service.assignment_workspaces();
+     let (_, _, guards) = jobs.recovery_request(&f.session, &request).unwrap();
+     let snapshot = f.service.snapshot().unwrap();
+-    f.service
+-        .execute(Command {
+-            command_id: "scope-advance".into(),
++    crate::simulation_commands::tests::execute_fixture(
++        &f.service,
++        &f.session,
++        Command {
++            command_id: Uuid::new_v4().to_string(),
+             expected_revision: snapshot.revision,
+             actor: Actor::User,
+             operation: Operation::ProposeDemoPlan {
+@@ -554,8 +562,9 @@
+                 supervisor_provider: crate::Provider::Codex,
+                 worker_providers: [crate::Provider::Claude, crate::Provider::Codex],
+             },
+-        })
+-        .unwrap();
++        },
++    )
++    .unwrap();
+     let result = WorkspaceLifecycleService::new(&f.service.store).cancel_unstarted_with_guards(
+         &f.session,
+         &CancelUnstartedLifecycleCommand {
+--- a/crates/orchestrator/tests/capture_archive/inventory.rs
++++ b/crates/orchestrator/tests/capture_archive/inventory.rs
+@@ -70,9 +70,11 @@
+     .unwrap();
+ }
+ fn advance_project(f: &Fixture) {
+-    f.service
+-        .execute(Command {
+-            command_id: "project-change".into(),
++    simulation_command::execute(
++        &f.service,
++        &f.session,
++        Command {
++            command_id: Uuid::new_v4().to_string(),
+             expected_revision: f.service.snapshot().unwrap().revision,
+             actor: Actor::User,
+             operation: Operation::ProposeDemoPlan {
+@@ -80,8 +82,9 @@
+                 supervisor_provider: codeswitch_orchestrator::Provider::Codex,
+                 worker_providers: [codeswitch_orchestrator::Provider::Codex; 2],
+             },
+-        })
+-        .unwrap();
++        },
++    )
++    .unwrap();
+ }
+ 
+ #[test]
+--- a/crates/orchestrator/tests/capture_archive.rs
++++ b/crates/orchestrator/tests/capture_archive.rs
+@@ -1,4 +1,6 @@
+ //! Actual Git/SQLCipher/encrypted-blob fixtures. No Keychain, mounts, native agents or inference.
++#[path = "support/simulation_command.rs"]
++mod simulation_command;
+ use codeswitch_orchestrator::{
+     capture_archive::*, execution::CoreSession, service::CoordinatorService, Actor, Command,
+     Operation,
+@@ -714,9 +716,11 @@
+         .unwrap();
+     // Simulate an uncertain commit acknowledgment followed by an unrelated project mutation.
+     // The retained publication must still recover its exact receipt, without reading source again.
+-    f.service
+-        .execute(Command {
+-            command_id: "after-uncertain-ack".into(),
++    simulation_command::execute(
++        &f.service,
++        &f.session,
++        Command {
++            command_id: Uuid::new_v4().to_string(),
+             expected_revision: f.service.snapshot().unwrap().revision,
+             actor: Actor::User,
+             operation: Operation::ProposeDemoPlan {
+@@ -724,8 +728,9 @@
+                 supervisor_provider: codeswitch_orchestrator::Provider::Codex,
+                 worker_providers: [codeswitch_orchestrator::Provider::Codex; 2],
+             },
+-        })
+-        .unwrap();
++        },
++    )
++    .unwrap();
+     fs::remove_dir_all(&f.root).unwrap();
+     let duplicate = f
+         .service
+@@ -886,9 +891,11 @@
+         let request = f.request("fenced", 0);
+         let published = f.publish(&request);
+         if change_project {
+-            f.service
+-                .execute(Command {
+-                    command_id: "change-project-revision".into(),
++            simulation_command::execute(
++                &f.service,
++                &f.session,
++                Command {
++                    command_id: Uuid::new_v4().to_string(),
+                     expected_revision: f.service.snapshot().unwrap().revision,
+                     actor: Actor::User,
+                     operation: Operation::ProposeDemoPlan {
+@@ -897,8 +904,9 @@
+                         supervisor_provider: codeswitch_orchestrator::Provider::Codex,
+                         worker_providers: [codeswitch_orchestrator::Provider::Codex; 2],
+                     },
+-                })
+-                .unwrap();
++                },
++            )
++            .unwrap();
+         } else {
+             f.service.begin_execution_lifecycle().unwrap();
+         }
+--- a/crates/orchestrator/tests/context.rs
++++ b/crates/orchestrator/tests/context.rs
+@@ -1,3 +1,5 @@
++#[path = "support/simulation_command.rs"]
++mod simulation_command;
+ use codeswitch_orchestrator::{
+     context::*, context_preview::ContextPreviewRequest, service::CoordinatorService, Actor,
+     Command, EvidenceKind, Operation, Provider,
+@@ -194,15 +196,19 @@
+     let directory = tempfile::tempdir().unwrap();
+     let store = Store::open(directory.path().join("context.db"), &[23; 32]).unwrap();
+     let service = CoordinatorService::new(store);
++    let session = service.begin_execution_lifecycle().unwrap();
+     let execute = |revision, operation| {
+-        service
+-            .execute(Command {
+-                command_id: uuid::Uuid::new_v4().to_string(),
+-                expected_revision: revision,
+-                actor: Actor::User,
+-                operation,
+-            })
+-            .unwrap()
++        let command = Command {
++            command_id: uuid::Uuid::new_v4().to_string(),
++            expected_revision: revision,
++            actor: Actor::User,
++            operation,
++        };
++        if matches!(command.operation, Operation::CreateProject { .. }) {
++            service.execute(command).unwrap()
++        } else {
++            simulation_command::execute(&service, &session, command).unwrap()
++        }
+     };
+     execute(
+         0,
+@@ -271,15 +277,19 @@
+     let directory = tempfile::tempdir().unwrap();
+     let service =
+         CoordinatorService::new(Store::open(directory.path().join("scope.db"), &[24; 32]).unwrap());
++    let session = service.begin_execution_lifecycle().unwrap();
+     let execute = |revision, operation| {
+-        service
+-            .execute(Command {
+-                command_id: uuid::Uuid::new_v4().to_string(),
+-                expected_revision: revision,
+-                actor: Actor::User,
+-                operation,
+-            })
+-            .unwrap()
++        let command = Command {
++            command_id: uuid::Uuid::new_v4().to_string(),
++            expected_revision: revision,
++            actor: Actor::User,
++            operation,
++        };
++        if matches!(command.operation, Operation::CreateProject { .. }) {
++            service.execute(command).unwrap()
++        } else {
++            simulation_command::execute(&service, &session, command).unwrap()
++        }
+     };
+     execute(
+         0,
+--- a/crates/orchestrator/tests/persistence.rs
++++ b/crates/orchestrator/tests/persistence.rs
+@@ -1,3 +1,5 @@
++#[path = "support/simulation_command.rs"]
++mod simulation_command;
+ use codeswitch_orchestrator::{service::CoordinatorService, *};
+ use codeswitch_storage::Store;
+ 
+@@ -31,13 +33,20 @@
+             worker_providers: [Provider::Claude, Provider::Codex],
+         },
+     );
+-    let proposed = service.execute(proposal.clone()).unwrap();
+-    let approved = service
+-        .execute(command(proposed.revision, Operation::ConfirmPlan))
+-        .unwrap();
+-    let advanced = service
+-        .execute(command(approved.revision, Operation::AdvanceSimulation))
+-        .unwrap();
++    let session = service.begin_execution_lifecycle().unwrap();
++    let proposed = simulation_command::execute(&service, &session, proposal.clone()).unwrap();
++    let approved = simulation_command::execute(
++        &service,
++        &session,
++        command(proposed.revision, Operation::ConfirmPlan),
++    )
++    .unwrap();
++    let advanced = simulation_command::execute(
++        &service,
++        &session,
++        command(approved.revision, Operation::AdvanceSimulation),
++    )
++    .unwrap();
+     let old_response = service.execute(proposal.clone()).unwrap();
+     assert_eq!(
+         serde_json::to_value(&proposed).unwrap(),
+@@ -105,16 +114,20 @@
+             },
+         ))
+         .unwrap();
+-    let state = service
+-        .execute(command(
++    let session = service.begin_execution_lifecycle().unwrap();
++    let state = simulation_command::execute(
++        &service,
++        &session,
++        command(
+             1,
+             Operation::ProposeDemoPlan {
+                 objective: "Use sk-proj-abcdefghijklmnopqrstuv0123456789".into(),
+                 supervisor_provider: Provider::Codex,
+                 worker_providers: [Provider::Claude; 2],
+             },
+-        ))
+-        .unwrap();
++        ),
++    )
++    .unwrap();
+     assert_eq!(state.team.unwrap().objective, "Use [REDACTED]");
+     assert!(!serde_json::to_string(&service.snapshot().unwrap())
+         .unwrap()
+--- /dev/null
++++ b/crates/orchestrator/tests/support/simulation_command.rs
+@@ -0,0 +1,52 @@
++//! Fresh simulation fixture calls use the actual retained native source producer.
++use codeswitch_orchestrator::{
++    execution::CoreSession,
++    service::CoordinatorService,
++    simulation_commands::{SimulationOperation, SimulationRequest},
++    Actor, AppSnapshot, Command, Operation, Result,
++};
++use std::sync::atomic::AtomicBool;
++
++pub fn execute(
++    service: &CoordinatorService,
++    session: &CoreSession,
++    command: Command,
++) -> Result<AppSnapshot> {
++    assert!(matches!(command.actor, Actor::User));
++    let operation = match command.operation {
++        Operation::ProposeDemoPlan {
++            objective,
++            supervisor_provider,
++            worker_providers,
++        } => SimulationOperation::ProposeDemoPlan {
++            objective,
++            supervisor_provider,
++            worker_providers,
++        },
++        Operation::ConfirmPlan => SimulationOperation::ConfirmPlan,
++        Operation::AdvanceSimulation => SimulationOperation::AdvanceSimulation,
++        Operation::StopTeam => SimulationOperation::StopTeam,
++        Operation::RestartSupervisor => SimulationOperation::RestartSupervisor,
++        Operation::CreateProject { .. } => panic!("Create keeps its existing direct path"),
++    };
++    let request = SimulationRequest {
++        command_id: uuid::Uuid::parse_str(&command.command_id).unwrap(),
++        expected_revision: command.expected_revision,
++        operation,
++    };
++    let stopped = AtomicBool::new(false);
++    let mut owner = service.prepare_simulation_command(session, &request, &stopped)?;
++    for _ in 0..1000 {
++        if owner.complete() {
++            break;
++        }
++        service.advance_simulation_command(session, &mut owner, &stopped)?;
++    }
++    assert!(
++        owner.complete(),
++        "original simulation inspection did not complete within 1000 pages"
++    );
++    service
++        .simulation_command_dispatch(session, &mut owner, &stopped)?
++        .commit()
++}
+--- a/crates/storage/src/execution_receipts.rs
++++ b/crates/storage/src/execution_receipts.rs
+@@ -8,6 +8,8 @@
+ mod archive_exclusion;
+ #[path = "execution_receipts_baseline.rs"]
+ mod baseline;
++#[path = "execution_receipts_desktop_project.rs"]
++pub(crate) mod desktop_project;
+ #[path = "execution_receipts_footprint.rs"]
+ mod footprint;
+ #[path = "execution_receipts_original_companion.rs"]
+--- /dev/null
++++ b/crates/storage/src/execution_receipts_desktop_project.rs
+@@ -0,0 +1,639 @@
++//! Closed desktop simulation metadata sources. Original evidence is historical;
++//! only a completed native current inspection can support a fresh transition.
++//! Neither path issues Core, provider, repository-write or inference authority.
++use super::*;
++const ACTIVE: &str = "desktop.active-project.v1";
++const CATALOG: &str = "desktop.project-catalog.v1";
++const MAX_PROJECTS: usize = 64;
++/// Borrowed fixed metadata inputs. This value is not serializable and carries no
++/// current proof; the publisher authenticates actual Store state itself.
++pub struct NativeDesktopProjectTransition<'a> {
++    pub expected: &'a Projection,
++    pub command: &'a str,
++    pub value: &'a Value,
++    pub events: &'a [NewEvent],
++    pub lifecycle: &'a ProjectionGuard,
++    pub core: Option<&'a ProjectionGuard>,
++    pub stopped: &'a std::sync::atomic::AtomicBool,
++}
++
++struct Budget {
++    started: std::time::Instant,
++    bytes: usize,
++}
++impl Budget {
++    fn new() -> Self {
++        Self {
++            started: std::time::Instant::now(),
++            bytes: 0,
++        }
++    }
++    fn charge(&mut self, bytes: usize) -> Result<()> {
++        self.bytes = self.bytes.checked_add(bytes).ok_or(Error::InvalidInput)?;
++        if self.bytes > 64 * 1024 * 1024 || self.started.elapsed() > Duration::from_secs(5) {
++            return Err(Error::InvalidInput);
++        }
++        evidence_read_budget::charge(bytes).map_err(Into::into)
++    }
++}
++fn project(value: &Value) -> Result<(&str, &str)> {
++    let id = value
++        .get("id")
++        .and_then(Value::as_str)
++        .ok_or(Error::IntegrityFailed)?;
++    let parsed = Uuid::parse_str(id).map_err(|_| Error::IntegrityFailed)?;
++    let root = value
++        .get("rootPath")
++        .and_then(Value::as_str)
++        .ok_or(Error::IntegrityFailed)?;
++    if parsed.is_nil()
++        || parsed.to_string() != id
++        || root.len() > 4096
++        || !std::path::Path::new(root).is_absolute()
++        || !value
++            .get("name")
++            .and_then(Value::as_str)
++            .is_some_and(|v| !v.is_empty() && v.len() <= 256)
++        || !value
++            .get("createdAt")
++            .and_then(Value::as_str)
++            .is_some_and(|v| v.len() <= 128)
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    Ok((id, root))
++}
++fn attribution(value: &Value) -> Result<InventoryAttribution> {
++    let (id, root) = project(value)?;
++    let mut hash = Sha256::new();
++    hash.update(b"CodeSwitchOS/original-repository-inventory/v1\0");
++    hash.update(root.as_bytes());
++    Ok(InventoryAttribution {
++        ownership: InventoryOwnership::project(id),
++        resources: vec![InventoryResource {
++            kind: InventoryResourceKind::OriginalRepository,
++            identity: hex::encode(hash.finalize()),
++            bytes: None,
++        }],
++    })
++}
++fn selected(projection: &Projection) -> Result<&Value> {
++    let value = &projection.value;
++    let project = value
++        .pointer("/snapshot/project")
++        .ok_or(Error::IntegrityFailed)?;
++    self::project(project)?;
++    if projection.revision == 0
++        || projection.revision > i64::MAX as u64
++        || value.pointer("/snapshot/revision").and_then(Value::as_u64) != Some(projection.revision)
++        || value
++            .pointer("/snapshot/events")
++            .and_then(Value::as_array)
++            .is_none_or(|v| !v.is_empty())
++        || !value
++            .get("lastCommandDigest")
++            .and_then(Value::as_str)
++            .is_some_and(hash)
++        || value
++            .get("eventWatermark")
++            .and_then(Value::as_u64)
++            .is_none()
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    Ok(project)
++}
++fn events(projection: &Projection, events: &[EventRecord]) -> Result<()> {
++    let (id, _) = project(selected(projection)?)?;
++    if events.is_empty() || events.len() > MAX_PAGE_SIZE {
++        return Err(Error::IntegrityFailed);
++    }
++    let mut sequence = None;
++    for event in events {
++        let next = event
++            .payload
++            .get("sequence")
++            .and_then(Value::as_u64)
++            .filter(|v| *v > 0)
++            .ok_or(Error::IntegrityFailed)?;
++        if event.project_id != id
++            || event.kind != "evidence"
++            || event.payload.get("simulation") != Some(&Value::Bool(true))
++            || event.payload.get("sourceRevision").and_then(Value::as_u64)
++                != Some(projection.revision)
++            || sequence.is_some_and(|prior: u64| prior.checked_add(1) != Some(next))
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        sequence = Some(next);
++    }
++    if sequence
++        != projection
++            .value
++            .get("eventWatermark")
++            .and_then(Value::as_u64)
++    {
++        return Err(Error::IntegrityFailed);
++    }
++    Ok(())
++}
++fn original_bounded(
++    c: &Connection,
++    command: &str,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<Option<OriginalRow>> {
++    validate_id(command)?;
++    charge(512)?;
++    let lengths: Option<(usize, usize, usize, usize, usize)> = c.query_row(
++        "SELECT length(CAST(projection_key AS BLOB)),length(CAST(request_hash AS BLOB)),length(CAST(result_json AS BLOB)),length(CAST(projection_json AS BLOB)),length(CAST(recorded_at AS BLOB)) FROM commands WHERE command_id=?1",
++        [command], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?)),
++    ).optional()?;
++    let Some(lengths) = lengths else {
++        if command_evidence_present(c, command, charge)? {
++            return Err(Error::IntegrityFailed);
++        }
++        return Ok(None);
++    };
++    if lengths.0 > 256
++        || lengths.1 > 64
++        || lengths.2 > 1024
++        || lengths.3 > MAX_COMMIT_BYTES
++        || lengths.4 > 128
++    {
++        return Err(Error::InvalidInput);
++    }
++    charge(
++        lengths.0
++            + lengths.1
++            + lengths.2
++            + lengths.3.checked_mul(4).ok_or(Error::InvalidInput)?
++            + lengths.4
++            + command.len(),
++    )?;
++    let result: CommitResult = serde_json::from_str(&c.query_row(
++        "SELECT result_json FROM commands WHERE command_id=?1",
++        [command],
++        |r| bounded(r, 0, 1024),
++    )?)?;
++    match (result.first_sequence, result.last_sequence) {
++        (Some(first), Some(last))
++            if first > 0 && last >= first && last - first < MAX_PAGE_SIZE as u64 =>
++        {
++            let (count, bytes): (u64, usize) = c.query_row("SELECT COUNT(*),COALESCE(SUM(length(CAST(payload_json AS BLOB))+length(CAST(project_id AS BLOB))+length(CAST(kind AS BLOB))+length(CAST(event_id AS BLOB))+length(CAST(recorded_at AS BLOB))),0) FROM events WHERE sequence>=?1 AND sequence<=?2", params![first,last], |r| Ok((r.get(0)?,r.get(1)?)))?;
++            if count != last - first + 1 {
++                return Err(Error::IntegrityFailed);
++            }
++            charge(bytes.checked_mul(4).ok_or(Error::InvalidInput)?)?;
++        }
++        _ => return Err(Error::IntegrityFailed),
++    }
++    original_charged(c, command, charge)
++}
++fn inventory_in(
++    c: &Connection,
++    command: &str,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<Option<CommitInventory>> {
++    charge(512)?;
++    let found: bool = c.query_row("SELECT EXISTS(SELECT 1 FROM data_inventory_commits WHERE command_id=?1) OR EXISTS(SELECT 1 FROM data_inventory_records WHERE origin_command_id=?1)",[command],|r| r.get(0))?;
++    if !found {
++        return Ok(None);
++    }
++    let length: usize = c.query_row("SELECT length(CAST(inventory_json AS BLOB)) FROM data_inventory_commits WHERE command_id=?1",[command],|r|r.get(0))?;
++    if length > RECORD_BYTES {
++        return Err(Error::InvalidInput);
++    }
++    charge(length.checked_mul(4).ok_or(Error::InvalidInput)?)?;
++    let inventory: CommitInventory = serde_json::from_str(&c.query_row(
++        "SELECT inventory_json FROM data_inventory_commits WHERE command_id=?1",
++        [command],
++        |r| bounded(r, 0, RECORD_BYTES),
++    )?)?;
++    inventory::census_relations::authenticate(
++        c,
++        InventoryRecordKind::Command,
++        command,
++        command,
++        charge,
++    )?;
++    Ok(Some(inventory))
++}
++fn primary(
++    c: &Connection,
++    key: &[u8; 32],
++    original: &OriginalRow,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<CommandEvidence> {
++    if original.key != ACTIVE {
++        return Err(Error::IdempotencyConflict);
++    }
++    let result: CommitResult = serde_json::from_str(&original.result_json)?;
++    let projection = Projection {
++        revision: result.revision,
++        value: serde_json::from_str(&original.projection_json)?,
++    };
++    let saved_events: Vec<_> = original.events.iter().map(|(v, _)| v.clone()).collect();
++    events(&projection, &saved_events)?;
++    original_companion::authenticate_primary(
++        c,
++        key,
++        ACTIVE,
++        &original.command,
++        &projection,
++        charge,
++    )?;
++    if let Some(inventory) = inventory_in(c, &original.command, charge)? {
++        let expected = attribution(selected(&projection)?)?;
++        if inventory.primary != expected
++            || inventory.command != expected
++            || inventory.events != vec![expected; saved_events.len()]
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        for event in &saved_events {
++            inventory::census_relations::authenticate(
++                c,
++                InventoryRecordKind::Event,
++                &event.sequence.to_string(),
++                &original.command,
++                charge,
++            )?;
++        }
++    } else {
++        // Genuine legacy Coordinator writes had no companions, guards or inventory.
++        // A new inventoried fingerprint cannot fall back here after all public
++        // inventory rows have been removed.
++        let new_events: Vec<_> = saved_events
++            .iter()
++            .map(|v| NewEvent::new(&v.project_id, &v.kind, v.payload.clone()))
++            .collect();
++        let prepared = PreparedCommit::new(
++            ACTIVE,
++            result.revision - 1,
++            &original.command,
++            &projection.value,
++            &new_events,
++            &[],
++            &[],
++            None,
++            0,
++        )?;
++        if prepared.namespace_fingerprint() != original.fingerprint {
++            return Err(Error::IntegrityFailed);
++        }
++    }
++    charge(0)?;
++    Ok(CommandEvidence {
++        projection: projection.value,
++        result,
++        events: saved_events,
++    })
++}
++/// Extra domain validation for the closed selected current namespace. The
++/// generic native scanner still establishes complete protected latestness.
++pub(crate) fn authenticate_selected(
++    c: &Connection,
++    key: &[u8; 32],
++    projection: &Projection,
++    command: &str,
++    charge: &mut impl FnMut(usize) -> Result<()>,
++) -> Result<()> {
++    let project = selected(projection)?;
++    let expected = attribution(project)?;
++    let original = original_bounded(c, command, charge)?.ok_or(Error::IntegrityFailed)?;
++    let inventory =
++        inventory_in(c, command, charge)?.ok_or(Error::RequestClaimArchiveUnavailable)?;
++    if original.key == ACTIVE {
++        let evidence = primary(c, key, &original, charge)?;
++        if evidence.result.revision != projection.revision
++            || evidence.projection != projection.value
++        {
++            return Err(Error::IntegrityFailed);
++        }
++    } else if original.key == CATALOG {
++        let result: CommitResult = serde_json::from_str(&original.result_json)?;
++        let catalog: Value = serde_json::from_str(&original.projection_json)?;
++        let (id, _) = self::project(project)?;
++        if catalog.get("revision").and_then(Value::as_u64) != Some(result.revision)
++            || catalog.get("commandId").and_then(Value::as_str) != Some(command)
++            || catalog.get("requestDigest") != projection.value.get("lastCommandDigest")
++            || catalog
++                .pointer("/receipt/projectId")
++                .and_then(Value::as_str)
++                != Some(id)
++            || catalog
++                .pointer("/receipt/projectRevision")
++                .and_then(Value::as_u64)
++                != Some(projection.revision)
++            || catalog
++                .pointer("/receipt/catalogRevision")
++                .and_then(Value::as_u64)
++                != Some(result.revision)
++            || catalog
++                .pointer("/receipt/commandId")
++                .and_then(Value::as_str)
++                != Some(command)
++            || catalog.pointer("/receipt/duplicate") != Some(&Value::Bool(false))
++            || catalog.pointer("/receipt/executionAvailable") != Some(&Value::Bool(false))
++            || catalog.get("projects").and_then(|v| v.get(id)) != Some(project)
++            || original.events.len() != 1
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        let event = &original.events[0].0;
++        if event.project_id != "application:projects"
++            || event.kind != "localProjectSelected"
++            || Some(&event.payload) != catalog.get("receipt")
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        let mut projects = BTreeSet::new();
++        let mut resources = BTreeMap::new();
++        for family in ["projects", "removedProjects"] {
++            let Some(values) = catalog.get(family) else {
++                if family == "removedProjects" {
++                    continue;
++                }
++                return Err(Error::IntegrityFailed);
++            };
++            let values = values.as_object().ok_or(Error::IntegrityFailed)?;
++            if values.len() > MAX_PROJECTS {
++                return Err(Error::IntegrityFailed);
++            }
++            for (id, value) in values {
++                let item = attribution(value)?;
++                if item.ownership.projects != [id.clone()]
++                    || !projects.insert(id.clone())
++                    || projects.len() > MAX_PROJECTS
++                {
++                    return Err(Error::IntegrityFailed);
++                }
++                for resource in item.resources {
++                    resources.insert(resource.identity.clone(), resource);
++                }
++            }
++        }
++        let catalog_attribution = InventoryAttribution {
++            ownership: InventoryOwnership {
++                application: true,
++                projects: projects.into_iter().collect(),
++            },
++            resources: resources.into_values().collect(),
++        };
++        if inventory.primary != catalog_attribution
++            || inventory.command != catalog_attribution
++            || inventory.companions.get(ACTIVE) != Some(&expected)
++            || inventory.events != [expected]
++        {
++            return Err(Error::IntegrityFailed);
++        }
++        original_companion::authenticate_primary(
++            c,
++            key,
++            CATALOG,
++            command,
++            &Projection {
++                revision: result.revision,
++                value: catalog,
++            },
++            charge,
++        )?;
++        original_companion::authenticate(c, key, CATALOG, command, ACTIVE, projection, charge)?;
++        inventory::census_relations::authenticate(
++            c,
++            InventoryRecordKind::Event,
++            &event.sequence.to_string(),
++            command,
++            charge,
++        )?;
++    } else {
++        return Err(Error::IntegrityFailed);
++    }
++    charge(0)
++}
++impl Store {
++    /// Exact historical response only. No currentness, ownership retrofit or new
++    /// metadata transition follows from the presence of this original.
++    pub fn read_native_desktop_project_original(
++        &self,
++        command: &str,
++    ) -> Result<Option<CommandEvidence>> {
++        let mut c = self.lock()?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let mut budget = Budget::new();
++        let evidence = original_bounded(&tx, command, &mut |n| budget.charge(n))?
++            .map(|original| primary(&tx, &self.key, &original, &mut |n| budget.charge(n)))
++            .transpose()?;
++        budget.charge(0)?;
++        tx.commit()?;
++        Ok(evidence)
++    }
++    pub fn read_native_desktop_project_current_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++    ) -> Result<Projection> {
++        self.validate_dispatch_guard(gate)?;
++        let mut c = self.lock()?;
++        let before = crate::namespace_initialization::stamp(&c)?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let mut budget = Budget::new();
++        let current = self.require_native_namespace_current_in(
++            &tx,
++            NativeNamespaceSelection::DesktopActiveProject,
++            &mut |n| budget.charge(n),
++        )?;
++        budget.charge(0)?;
++        tx.commit()?;
++        if crate::namespace_initialization::stamp(&c)? != before {
++            return Err(Error::IntegrityFailed);
++        }
++        self.validate_dispatch_guard(gate)?;
++        Ok(current)
++    }
++    /// Fixed small page for native simulation display. Charge borrowed SQL
++    /// text before Value/String allocation; the caller retains one allowance
++    /// and EvidenceReadBudget across the complete hydration, not per page.
++    pub fn replay_native_desktop_project_evidence_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        project: &str,
++        after: u64,
++        through: u64,
++        remaining: &mut usize,
++    ) -> Result<Vec<EventRecord>> {
++        self.validate_dispatch_guard(gate)?;
++        if Uuid::parse_str(project)
++            .ok()
++            .is_none_or(|id| id.is_nil() || id.to_string() != project)
++            || after > i64::MAX as u64
++            || through > i64::MAX as u64
++            || *remaining > 2 * 1024 * 1024
++        {
++            return Err(Error::InvalidInput);
++        }
++        *remaining = remaining.checked_sub(4096).ok_or(Error::InvalidInput)?;
++        let c = self.lock()?;
++        let mut statement = c.prepare("SELECT sequence,event_id,project_id,kind,payload_json,recorded_at FROM events WHERE project_id=?1 AND kind='evidence' AND sequence>?2 AND json_type(payload_json,'$.sequence')='integer' AND json_extract(payload_json,'$.sequence')<=?3 ORDER BY sequence LIMIT 8")?;
++        let mut rows = statement.query(params![project, after, through])?;
++        let mut result = Vec::with_capacity(8);
++        while let Some(row) = rows.next()? {
++            let mut bytes = 512usize;
++            for column in 1..=5 {
++                let value = row
++                    .get_ref(column)?
++                    .as_str()
++                    .map_err(|_| Error::IntegrityFailed)?;
++                let factor = if column == 4 { 32 } else { 2 };
++                bytes = bytes
++                    .checked_add(value.len().checked_mul(factor).ok_or(Error::InvalidInput)?)
++                    .ok_or(Error::InvalidInput)?;
++            }
++            *remaining = remaining.checked_sub(bytes).ok_or(Error::InvalidInput)?;
++            result.push(event_row(row)?);
++        }
++        self.validate_dispatch_guard(gate)?;
++        Ok(result)
++    }
++    /// Closed metadata publisher. Duplicate recovery precedes all positive
++    /// requirements; fresh scope/currentness is rechecked inside this same
++    /// Immediate transaction. This method never scans or creates a current proof.
++    pub fn commit_native_desktop_project_transition_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        input: NativeDesktopProjectTransition<'_>,
++    ) -> Result<CommitResult> {
++        let NativeDesktopProjectTransition {
++            expected,
++            command,
++            value,
++            events,
++            lifecycle,
++            core,
++            stopped,
++        } = input;
++        self.validate_dispatch_guard(gate)?;
++        let project = selected(expected)?;
++        let (id, _) = self::project(project)?;
++        let revision = expected
++            .revision
++            .checked_add(1)
++            .ok_or(Error::InvalidInput)?;
++        let next = Projection {
++            revision,
++            value: value.clone(),
++        };
++        if selected(&next)? != project || lifecycle.key != format!("project.lifecycle.v1.{id}") {
++            return Err(Error::InvalidInput);
++        }
++        let saved_events: Vec<_> = events
++            .iter()
++            .enumerate()
++            .map(|(i, v)| EventRecord {
++                sequence: i as u64 + 1,
++                id: String::new(),
++                project_id: v.project_id.clone(),
++                kind: v.kind.clone(),
++                payload: v.payload.clone(),
++                recorded_at: String::new(),
++            })
++            .collect();
++        self::events(&next, &saved_events)?;
++        let old_watermark = expected
++            .value
++            .get("eventWatermark")
++            .and_then(Value::as_u64)
++            .ok_or(Error::IntegrityFailed)?;
++        if next.value.get("eventWatermark").and_then(Value::as_u64)
++            != old_watermark
++                .checked_add(u64::try_from(events.len()).map_err(|_| Error::InvalidInput)?)
++        {
++            return Err(Error::InvalidInput);
++        }
++        let attribution = attribution(project)?;
++        let inventory = CommitInventory {
++            primary: attribution.clone(),
++            command: attribution.clone(),
++            companions: BTreeMap::new(),
++            events: vec![attribution; events.len()],
++        };
++        let mut guards = vec![lifecycle.clone()];
++        if let Some(core) = core {
++            if core.key != "execution.authority.v1" || core.expected_revision == 0 {
++                return Err(Error::InvalidInput);
++            }
++            guards.push(core.clone());
++        }
++        let prepared = PreparedCommit::new(
++            ACTIVE,
++            expected.revision,
++            command,
++            value,
++            events,
++            &[],
++            &guards,
++            Some(&inventory),
++            0,
++        )?;
++        let mut c = self.lock()?;
++        let before = crate::namespace_initialization::stamp(&c)?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
++        if tx.query_row(
++            "SELECT EXISTS(SELECT 1 FROM commands WHERE command_id=?1)",
++            [command],
++            |r| r.get::<_, bool>(0),
++        )? {
++            let result = prepared.apply(&tx, &self.key, &mut |_| Ok(()))?;
++            if !result.duplicate {
++                return Err(Error::IntegrityFailed);
++            }
++            return Ok(result);
++        }
++        let mut budget = Budget::new();
++        let current = self.require_native_namespace_current_in(
++            &tx,
++            NativeNamespaceSelection::DesktopActiveProject,
++            &mut |n| budget.charge(n),
++        )?;
++        if current != *expected {
++            return Err(Error::IntegrityFailed);
++        }
++        // This is the existing project lifecycle contract, evaluated under the
++        // fixed publication transaction as well as the caller's held gate.
++        match inventory::authenticated_latest_projection_in(&tx, &lifecycle.key)? {
++            None if lifecycle.expected_revision == 0 => {}
++            Some(proof)
++                if proof.result.revision == lifecycle.expected_revision
++                    && proof.ownership == InventoryOwnership::project(id)
++                    && proof
++                        .projection
++                        .get("schema_version")
++                        .and_then(Value::as_u64)
++                        == Some(1)
++                    && proof.projection.get("project_id").and_then(Value::as_str) == Some(id)
++                    && proof
++                        .projection
++                        .get("generation")
++                        .and_then(Value::as_u64)
++                        .is_some_and(|v| v > 0)
++                    && proof.projection.as_object().is_some_and(|v| v.len() == 4)
++                    && proof.projection.get("state").and_then(Value::as_str) == Some("active") => {}
++            _ => return Err(Error::IntegrityFailed),
++        }
++        budget.charge(0)?;
++        // Independent negative control is checked after waiting for Store and
++        // authenticating the actual sources, at the fixed fresh effect boundary.
++        if stopped.load(std::sync::atomic::Ordering::Acquire) {
++            return Err(Error::InvalidInput);
++        }
++        let result = prepared.apply(&tx, &self.key, &mut |_| Ok(()))?;
++        if result.duplicate {
++            return Err(Error::IntegrityFailed);
++        }
++        tx.commit()?;
++        self.advance_namespace_cache_after_native_commit(&c, before, command);
++        Ok(result)
++    }
++}
++#[cfg(test)]
++#[path = "execution_receipts_desktop_project_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/crates/storage/src/execution_receipts_desktop_project_tests.rs
+@@ -0,0 +1,621 @@
++use super::*;
++use serde_json::json;
++struct Fixture {
++    _directory: tempfile::TempDir,
++    store: Store,
++    project: Uuid,
++    stopped: std::sync::atomic::AtomicBool,
++}
++impl Fixture {
++    fn new() -> Self {
++        let directory = tempfile::tempdir().unwrap();
++        let store = Store::open(directory.path().join("project.db"), &[243; 32]).unwrap();
++        Self {
++            _directory: directory,
++            store,
++            project: Uuid::new_v4(),
++            stopped: std::sync::atomic::AtomicBool::new(false),
++        }
++    }
++    fn value(&self, revision: u64) -> Value {
++        json!({"snapshot":{"revision":revision,"project":{"id":self.project,"name":"Exact native metadata","rootPath":"/tmp/native-coordinator-source","createdAt":"2026-10-13T00:00:00Z"},"events":[]},"lastCommandDigest":"a".repeat(64),"eventWatermark":revision})
++    }
++    fn event(&self, revision: u64) -> NewEvent {
++        NewEvent::new(
++            self.project.to_string(),
++            "evidence",
++            json!({"sequence":revision,"simulation":true,"sourceRevision":revision}),
++        )
++    }
++    fn original(&self, legacy: bool) {
++        let value = self.value(1);
++        let event = self.event(1);
++        if legacy {
++            self.store
++                .commit(ACTIVE, 0, "original", &value, &[event])
++                .unwrap();
++        } else {
++            let a = attribution(value.pointer("/snapshot/project").unwrap()).unwrap();
++            self.store
++                .commit_with_inventory(
++                    ACTIVE,
++                    0,
++                    "original",
++                    &value,
++                    &[event],
++                    &[],
++                    &[],
++                    &CommitInventory {
++                        primary: a.clone(),
++                        command: a.clone(),
++                        companions: BTreeMap::new(),
++                        events: vec![a],
++                    },
++                )
++                .unwrap();
++        }
++    }
++    fn warm(&self) {
++        let gate = self.store.dispatch_guard().unwrap();
++        let mut owner = self
++            .store
++            .prepare_native_namespace_current_with_dispatch(
++                &gate,
++                NativeNamespaceSelection::DesktopActiveProject,
++            )
++            .unwrap()
++            .unwrap();
++        for _ in 0..1000 {
++            if owner.progress().complete {
++                break;
++            }
++            self.store
++                .advance_native_namespace_current_with_dispatch(&gate, &mut owner)
++                .unwrap();
++        }
++        assert!(owner.progress().complete, "{:?}", owner.progress());
++    }
++    fn selected(&self) -> Projection {
++        let gate = self.store.dispatch_guard().unwrap();
++        self.store
++            .read_native_desktop_project_current_with_dispatch(&gate)
++            .unwrap()
++    }
++    fn lifecycle(&self) -> ProjectionGuard {
++        ProjectionGuard {
++            key: format!("project.lifecycle.v1.{}", self.project),
++            expected_revision: 0,
++        }
++    }
++    fn counts(&self) -> (u64, u64, u64, u64) {
++        let c = self.store.lock().unwrap();
++        c.query_row("SELECT (SELECT COUNT(*) FROM commands),(SELECT COUNT(*) FROM events),(SELECT COUNT(*) FROM projections),(SELECT COUNT(*) FROM data_inventory_records)",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).unwrap()
++    }
++    fn publish(&self, expected: &Projection, command: &str, revision: u64) -> Result<CommitResult> {
++        let gate = self.store.dispatch_guard().unwrap();
++        self.store
++            .commit_native_desktop_project_transition_with_dispatch(
++                &gate,
++                NativeDesktopProjectTransition {
++                    expected,
++                    command,
++                    value: &self.value(revision),
++                    events: &[self.event(revision)],
++                    lifecycle: &self.lifecycle(),
++                    core: None,
++                    stopped: &self.stopped,
++                },
++            )
++    }
++}
++#[test]
++fn actual_primary_inspection_fixed_transition_and_historical_retry_keep_exact_inventory() {
++    let f = Fixture::new();
++    f.original(false);
++    let historical = f
++        .store
++        .read_native_desktop_project_original("original")
++        .unwrap()
++        .unwrap();
++    {
++        let gate = f.store.dispatch_guard().unwrap();
++        assert!(f
++            .store
++            .read_native_desktop_project_current_with_dispatch(&gate)
++            .is_err());
++    }
++    f.warm();
++    let expected = f.selected();
++    let result = f.publish(&expected, "transition", 2).unwrap();
++    assert!(!result.duplicate);
++    let current = f.selected();
++    assert_eq!(current.value, f.value(2));
++    let proof = f
++        .store
++        .authenticated_command_projection(ACTIVE, "transition")
++        .unwrap()
++        .unwrap();
++    assert_eq!(
++        proof.ownership,
++        InventoryOwnership::project(f.project.to_string())
++    );
++    assert_eq!(proof.projection, current.value);
++    let counts = f.counts();
++    f.stopped.store(true, std::sync::atomic::Ordering::Release);
++    assert!(f.publish(&current, "stopped-new", 3).is_err());
++    assert!(f.publish(&expected, "transition", 2).unwrap().duplicate);
++    assert_eq!(f.counts(), counts);
++    assert_eq!(
++        f.store
++            .read_native_desktop_project_original("original")
++            .unwrap()
++            .unwrap(),
++        historical
++    );
++    assert_eq!(
++        f.store
++            .read_native_desktop_project_original("transition")
++            .unwrap()
++            .unwrap()
++            .projection,
++        current.value
++    );
++}
++#[test]
++fn navigation_companion_is_an_exact_current_source_but_not_a_coordinator_original() {
++    let f = Fixture::new();
++    f.original(false);
++    let mut active = f.value(2);
++    active["eventWatermark"] = json!(1);
++    let project = active.pointer("/snapshot/project").unwrap();
++    let a = attribution(project).unwrap();
++    let receipt = json!({"commandId":"navigation","projectId":f.project,"projectRevision":2,"catalogRevision":1,"duplicate":false,"executionAvailable":false});
++    let catalog = json!({"revision":1,"commandId":"navigation","requestDigest":"a".repeat(64),"projects":{(f.project.to_string()):project},"receipt":receipt,"archivedDigest":null});
++    let catalog_a = InventoryAttribution {
++        ownership: InventoryOwnership {
++            application: true,
++            projects: vec![f.project.to_string()],
++        },
++        resources: a.resources.clone(),
++    };
++    f.store
++        .commit_with_inventory(
++            CATALOG,
++            0,
++            "navigation",
++            &catalog,
++            &[NewEvent::new(
++                "application:projects",
++                "localProjectSelected",
++                receipt,
++            )],
++            &[ProjectionUpdate {
++                key: ACTIVE.into(),
++                expected_revision: 1,
++                value: active.clone(),
++            }],
++            &[],
++            &CommitInventory {
++                primary: catalog_a.clone(),
++                command: catalog_a,
++                companions: BTreeMap::from([(ACTIVE.into(), a.clone())]),
++                events: vec![a],
++            },
++        )
++        .unwrap();
++    f.warm();
++    assert_eq!(f.selected().value, active);
++    assert!(f
++        .store
++        .read_native_desktop_project_original("navigation")
++        .is_err());
++    let expected = f.selected();
++    let mut next = f.value(3);
++    next["eventWatermark"] = json!(2);
++    let mut event = f.event(3);
++    event.payload["sequence"] = json!(2);
++    let gate = f.store.dispatch_guard().unwrap();
++    assert!(
++        !f.store
++            .commit_native_desktop_project_transition_with_dispatch(
++                &gate,
++                NativeDesktopProjectTransition {
++                    expected: &expected,
++                    command: "after-navigation",
++                    value: &next,
++                    events: &[event],
++                    lifecycle: &f.lifecycle(),
++                    core: None,
++                    stopped: &f.stopped
++                }
++            )
++            .unwrap()
++            .duplicate
++    );
++}
++#[test]
++fn legacy_exact_response_is_readable_without_retrofit_but_cannot_supply_fresh_currentness() {
++    let f = Fixture::new();
++    f.original(true);
++    let before = f.counts();
++    let saved = f
++        .store
++        .read_native_desktop_project_original("original")
++        .unwrap()
++        .unwrap();
++    assert_eq!(saved.projection, f.value(1));
++    let gate = f.store.dispatch_guard().unwrap();
++    assert!(f
++        .store
++        .prepare_native_namespace_current_with_dispatch(
++            &gate,
++            NativeNamespaceSelection::DesktopActiveProject
++        )
++        .is_err());
++    assert!(f
++        .store
++        .commit_native_desktop_project_transition_with_dispatch(
++            &gate,
++            NativeDesktopProjectTransition {
++                expected: &Projection {
++                    revision: 1,
++                    value: f.value(1)
++                },
++                command: "new",
++                value: &f.value(2),
++                events: &[f.event(2)],
++                lifecycle: &f.lifecycle(),
++                core: None,
++                stopped: &f.stopped
++            }
++        )
++        .is_err());
++    assert_eq!(f.counts(), before);
++}
++#[test]
++fn erased_inventory_missing_private_and_forged_primary_never_become_legacy_originals() {
++    for damage in 0..4 {
++        let f = Fixture::new();
++        f.original(false);
++        {
++            let c = f.store.lock().unwrap();
++            c.execute_batch("PRAGMA foreign_keys=OFF").unwrap();
++            match damage {
++                0 => {
++                    c.execute(
++                        "DELETE FROM data_inventory_references WHERE (record_kind,record_id) IN (SELECT record_kind,record_id FROM data_inventory_records WHERE origin_command_id='original')",
++                        [],
++                    ).unwrap();
++                    c.execute(
++                        "DELETE FROM data_inventory_records WHERE origin_command_id='original'",
++                        [],
++                    )
++                    .unwrap();
++                    c.execute(
++                        "DELETE FROM data_inventory_commits WHERE command_id='original'",
++                        [],
++                    )
++                    .unwrap();
++                }
++                1 => {
++                    c.execute(
++                        "DELETE FROM commands WHERE command_id=?1",
++                        [footprint::command("original")],
++                    )
++                    .unwrap();
++                }
++                2 => {
++                    c.execute("UPDATE commands SET projection_json=json_set(projection_json,'$.snapshot.project.id',?1) WHERE command_id='original'",[Uuid::new_v4().to_string()]).unwrap();
++                }
++                _ => {
++                    c.execute("DELETE FROM commands WHERE command_id='original'", [])
++                        .unwrap();
++                }
++            }
++        }
++        let before = f.counts();
++        assert!(
++            f.store
++                .read_native_desktop_project_original("original")
++                .is_err(),
++            "damage {damage}"
++        );
++        assert_eq!(f.counts(), before);
++    }
++}
++#[test]
++fn protected_later_original_refuses_old_head_even_after_public_successor_locator_removal() {
++    let f = Fixture::new();
++    f.original(false);
++    f.warm();
++    let old = f.selected();
++    f.publish(&old, "newer", 2).unwrap();
++    {
++        let c = f.store.lock().unwrap();
++        c.execute_batch("PRAGMA foreign_keys=OFF").unwrap();
++        c.execute(
++            "UPDATE projections SET revision=1,value_json=?1 WHERE projection_key=?2",
++            params![serde_json::to_string(&old.value).unwrap(), ACTIVE],
++        )
++        .unwrap();
++        // Restore the old public selected inventory as well; intact protected
++        // successor/private evidence must still prevent accepting the old head.
++        let proof:Value=serde_json::from_str(&c.query_row("SELECT projection_bindings_json FROM data_inventory_commits WHERE command_id='original'",[],|r|r.get::<_,String>(0)).unwrap()).unwrap();
++        c.execute("UPDATE data_inventory_records SET origin_command_id='original',content_hash=?1 WHERE record_kind='projection' AND record_id=?2",params![proof.get(ACTIVE).and_then(Value::as_str).unwrap(),ACTIVE]).unwrap();
++        c.execute("DELETE FROM commands WHERE command_id='newer'", [])
++            .unwrap();
++        c.execute(
++            "DELETE FROM data_inventory_records WHERE record_kind='command' AND record_id='newer'",
++            [],
++        )
++        .unwrap();
++    }
++    let before = f.counts();
++    let gate = f.store.dispatch_guard().unwrap();
++    assert!(f
++        .store
++        .read_native_desktop_project_current_with_dispatch(&gate)
++        .is_err());
++    let prepared = f.store.prepare_native_namespace_current_with_dispatch(
++        &gate,
++        NativeNamespaceSelection::DesktopActiveProject,
++    );
++    if let Ok(Some(mut owner)) = prepared {
++        let mut refused = false;
++        for _ in 0..1000 {
++            match f
++                .store
++                .advance_native_namespace_current_with_dispatch(&gate, &mut owner)
++            {
++                Err(_) => {
++                    refused = true;
++                    break;
++                }
++                Ok(progress) => assert!(!progress.complete),
++            }
++        }
++        assert!(refused);
++    }
++    assert!(f
++        .store
++        .commit_native_desktop_project_transition_with_dispatch(
++            &gate,
++            NativeDesktopProjectTransition {
++                expected: &old,
++                command: "after-rollback",
++                value: &f.value(2),
++                events: &[f.event(2)],
++                lifecycle: &f.lifecycle(),
++                core: None,
++                stopped: &f.stopped
++            }
++        )
++        .is_err());
++    assert_eq!(f.counts(), before);
++}
++#[test]
++fn deleting_deleted_wrong_project_and_foreign_gate_all_refuse_new_metadata() {
++    for state in ["deleting", "deleted"] {
++        let f = Fixture::new();
++        f.original(false);
++        f.warm();
++        let expected = f.selected();
++        let life = f.lifecycle();
++        f.store
++            .commit_with_inventory(
++                &life.key,
++                0,
++                "lifecycle",
++                &json!({"schema_version":1,"project_id":f.project,"generation":1,"state":state}),
++                &[],
++                &[],
++                &[],
++                &CommitInventory::project(&f.project.to_string(), 0),
++            )
++            .unwrap();
++        let before = f.counts();
++        let gate = f.store.dispatch_guard().unwrap();
++        let latest = ProjectionGuard {
++            expected_revision: 1,
++            ..life
++        };
++        assert!(f
++            .store
++            .commit_native_desktop_project_transition_with_dispatch(
++                &gate,
++                NativeDesktopProjectTransition {
++                    expected: &expected,
++                    command: "denied",
++                    value: &f.value(2),
++                    events: &[f.event(2)],
++                    lifecycle: &latest,
++                    core: None,
++                    stopped: &f.stopped
++                }
++            )
++            .is_err());
++        assert_eq!(f.counts(), before);
++    }
++    let f = Fixture::new();
++    f.original(false);
++    f.warm();
++    let expected = f.selected();
++    let before = f.counts();
++    let other = Fixture::new();
++    let foreign = other.store.dispatch_guard().unwrap();
++    assert!(f
++        .store
++        .read_native_desktop_project_current_with_dispatch(&foreign)
++        .is_err());
++    assert!(f
++        .store
++        .commit_native_desktop_project_transition_with_dispatch(
++            &foreign,
++            NativeDesktopProjectTransition {
++                expected: &expected,
++                command: "foreign",
++                value: &f.value(2),
++                events: &[f.event(2)],
++                lifecycle: &f.lifecycle(),
++                core: None,
++                stopped: &f.stopped
++            }
++        )
++        .is_err());
++    drop(foreign);
++    let gate = f.store.dispatch_guard().unwrap();
++    let mut wrong = f.value(2);
++    wrong["snapshot"]["project"]["id"] = json!(Uuid::new_v4());
++    assert!(f
++        .store
++        .commit_native_desktop_project_transition_with_dispatch(
++            &gate,
++            NativeDesktopProjectTransition {
++                expected: &expected,
++                command: "wrong-project",
++                value: &wrong,
++                events: &[f.event(2)],
++                lifecycle: &f.lifecycle(),
++                core: None,
++                stopped: &f.stopped
++            }
++        )
++        .is_err());
++    let mut repeated = f.value(2);
++    repeated["eventWatermark"] = json!(1);
++    let mut repeated_event = f.event(2);
++    repeated_event.payload["sequence"] = json!(1);
++    assert!(f
++        .store
++        .commit_native_desktop_project_transition_with_dispatch(
++            &gate,
++            NativeDesktopProjectTransition {
++                expected: &expected,
++                command: "repeated-evidence",
++                value: &repeated,
++                events: &[repeated_event],
++                lifecycle: &f.lifecycle(),
++                core: None,
++                stopped: &f.stopped
++            }
++        )
++        .is_err());
++    assert_eq!(f.counts(), before);
++}
++#[test]
++fn saved_native_core_guard_refuses_rotation_at_apply_and_history_never_adopts_current_core() {
++    let f = Fixture::new();
++    f.original(false);
++    let app = InventoryAttribution {
++        ownership: InventoryOwnership {
++            application: true,
++            projects: vec![],
++        },
++        resources: vec![],
++    };
++    let inventory = CommitInventory {
++        primary: app.clone(),
++        command: app,
++        companions: BTreeMap::new(),
++        events: vec![],
++    };
++    let rotate = |revision: u64| {
++        f.store
++            .commit_with_inventory(
++                "execution.authority.v1",
++                revision - 1,
++                &format!("native-core-{revision}"),
++                &json!({"revision":revision}),
++                &[],
++                &[],
++                &[],
++                &inventory,
++            )
++            .unwrap();
++    };
++    rotate(1);
++    f.warm();
++    let expected = f.selected();
++    rotate(2);
++    let before = f.counts();
++    let publish = |revision: u64, command: &str| {
++        let gate = f.store.dispatch_guard().unwrap();
++        f.store
++            .commit_native_desktop_project_transition_with_dispatch(
++                &gate,
++                NativeDesktopProjectTransition {
++                    expected: &expected,
++                    command,
++                    value: &f.value(2),
++                    events: &[f.event(2)],
++                    lifecycle: &f.lifecycle(),
++                    core: Some(&ProjectionGuard {
++                        key: "execution.authority.v1".into(),
++                        expected_revision: revision,
++                    }),
++                    stopped: &f.stopped,
++                },
++            )
++    };
++    assert!(publish(1, "stale-core-transition").is_err());
++    assert_eq!(f.counts(), before);
++    assert!(!publish(2, "native-transition").unwrap().duplicate);
++    let original = f
++        .store
++        .read_native_desktop_project_original("native-transition")
++        .unwrap()
++        .unwrap();
++    rotate(3);
++    let after = f.counts();
++    let historical = f
++        .store
++        .read_native_desktop_project_original("native-transition")
++        .unwrap()
++        .unwrap();
++    assert_eq!(historical.projection, original.projection);
++    assert_eq!(historical.result, original.result);
++    assert_eq!(f.counts(), after);
++}
++#[test]
++fn native_hydration_page_charges_borrowed_bytes_before_allocating_and_respects_frozen_watermark() {
++    let f = Fixture::new();
++    f.original(false);
++    let mut huge = f.event(2);
++    huge.payload["detail"] = Value::String("z".repeat(70000));
++    f.store
++        .commit(
++            "display-budget-fixture",
++            0,
++            "later-event",
++            &json!({"revision":1}),
++            &[huge],
++        )
++        .unwrap();
++    let gate = f.store.dispatch_guard().unwrap();
++    let budget = f.store.evidence_read_budget(&gate).unwrap();
++    let mut remaining = 2 * 1024 * 1024;
++    let original = f
++        .store
++        .replay_native_desktop_project_evidence_with_dispatch(
++            &gate,
++            &f.project.to_string(),
++            0,
++            1,
++            &mut remaining,
++        )
++        .unwrap();
++    assert_eq!(original.len(), 1);
++    assert!(remaining < 2 * 1024 * 1024);
++    assert!(f
++        .store
++        .replay_native_desktop_project_evidence_with_dispatch(
++            &gate,
++            &f.project.to_string(),
++            original[0].sequence,
++            2,
++            &mut remaining
++        )
++        .is_err());
++    assert_eq!(original[0].payload["sequence"], 1);
++    budget.check().unwrap();
++}
+--- a/crates/storage/src/lib.rs
++++ b/crates/storage/src/lib.rs
+@@ -62,6 +62,7 @@
+ };
+ pub use blobs::{BlobRef, BlobStore};
+ pub use command_ids::{CommandIdEntry, CommandIdPage};
++pub use commit_engine::execution_receipts::desktop_project::NativeDesktopProjectTransition;
+ pub use commit_engine::execution_receipts::{
+     ExecutionContinuityAnchorKind, ExecutionContinuityClassification,
+     ExecutionContinuityObservation, ExecutionContinuityOriginal,
+--- a/crates/storage/src/namespace_current.rs
++++ b/crates/storage/src/namespace_current.rs
+@@ -78,6 +78,15 @@
+         namespace::authenticate_selected(c, key, selected, &projection, &original, charge)?;
+     authenticate_version_companion(c, key, selected, &projection, &original, charge)?;
+     authenticate_reviewer_selection(c, selection, selected, &projection, charge)?;
++    if matches!(selection, NativeNamespaceSelection::DesktopActiveProject) {
++        execution_receipts::desktop_project::authenticate_selected(
++            c,
++            key,
++            &projection,
++            &original,
++            charge,
++        )?;
++    }
+     if matches!(selection, NativeNamespaceSelection::ProviderConnections) {
+         charge(1024)?;
+         if binding.primary != selected
+@@ -580,6 +589,51 @@
+         if !super::provider_connections::verify(&tx, &self.key)? {
+             return Err(Error::RequestClaimArchiveUnavailable);
+         }
++        let (projection, binding) =
++            candidate(&tx, &self.key, &owner.selection, &mut |n| budget.charge(n))?
++                .ok_or(Error::IntegrityFailed)?;
++        if binding != owner.candidate {
++            return Err(Error::IntegrityFailed);
++        }
++        let cache = self
++            .namespace_current
++            .lock()
++            .map_err(|_| Error::LockPoisoned)?;
++        if cache.stamp != Some(before) || cache.entries.get(&selected) != Some(&binding) {
++            return Err(Error::RequestClaimArchiveUnavailable);
++        }
++        drop(cache);
++        budget.charge(0)?;
++        tx.commit()?;
++        if stamp(&c)? != before {
++            return Err(Error::IntegrityFailed);
++        }
++        self.validate_dispatch_guard(gate)?;
++        Ok(projection)
++    }
++    /// Exact original selected project inspection.
++    /// A newer selected native write cannot silently rebind the completed owner.
++    pub fn read_native_desktop_project_current_owner_with_dispatch(
++        &self,
++        gate: &DispatchGuard<'_>,
++        owner: &NativeNamespaceCurrent,
++    ) -> Result<Projection> {
++        self.validate_dispatch_guard(gate)?;
++        if owner.instance != self.archive_instance
++            || !owner.complete
++            || owner.interrupted
++            || !matches!(
++                owner.selection,
++                NativeNamespaceSelection::DesktopActiveProject
++            )
++        {
++            return Err(Error::InvalidInput);
++        }
++        let selected = owner.selection.selected()?;
++        let mut c = self.lock()?;
++        let before = stamp(&c)?;
++        let tx = c.transaction_with_behavior(TransactionBehavior::Deferred)?;
++        let mut budget = Budget::new();
+         let (projection, binding) =
+             candidate(&tx, &self.key, &owner.selection, &mut |n| budget.charge(n))?
+                 .ok_or(Error::IntegrityFailed)?;
+--- a/crates/storage/src/namespace_initialization.rs
++++ b/crates/storage/src/namespace_initialization.rs
+@@ -13,6 +13,8 @@
+ #[serde(tag = "domain", rename_all = "kebab-case")]
+ pub enum NativeNamespaceSelection {
+     Admission,
++    /// Current simulation metadata only; no initializer or execution grant.
++    DesktopActiveProject,
+     /// Application provider bindings; empty state requires the closed native initializer.
+     ProviderConnections,
+     /// Current protected qualification only; no default or initializer.
+@@ -63,6 +65,7 @@
+     fn domain(&self) -> &'static str {
+         match self {
+             Self::Admission => "admission",
++            Self::DesktopActiveProject => "desktop-active-project-current",
+             Self::ProviderConnections => "provider-connections",
+             Self::NativeQualification { .. } => "native-qualification-current",
+             Self::ExternalReadGrant { .. } => "external-read-grant",
+@@ -80,6 +83,7 @@
+     fn selected(&self) -> Result<String> {
+         match self {
+             Self::Admission => Ok("execution.admission.v1".into()),
++            Self::DesktopActiveProject => Ok("desktop.active-project.v1".into()),
+             Self::ProviderConnections => Ok("providers.connections.v1".into()),
+             Self::NativeQualification {
+                 project,
+@@ -177,7 +181,8 @@
+             Self::GitHubPublicationGrant { .. } => {
+                 format!("github-publication-grant:v1:{original}:record:1")
+             }
+-            Self::CanonicalChatEvidence { .. }
++            Self::DesktopActiveProject
++            | Self::CanonicalChatEvidence { .. }
+             | Self::LearningEvaluation { .. }
+             | Self::LearningProposal { .. }
+             | Self::NativeQualification { .. }
+@@ -189,7 +194,12 @@
+     }
+     fn attribution(&self) -> InventoryAttribution {
+         match self {
+-            Self::Admission | Self::ProviderConnections | Self::LearningReviewScheduler => app(),
++            // Desktop currentness has no initializer; its actual attribution
++            // is authenticated from the selected original in the closed reader.
++            Self::Admission
++            | Self::ProviderConnections
++            | Self::DesktopActiveProject
++            | Self::LearningReviewScheduler => app(),
+             Self::ExternalReadGrant { project, .. }
+             | Self::GitHubPublicationGrant { project, .. }
+             | Self::LearningMemoryControl { project, .. }
+@@ -330,7 +340,8 @@
+         }
+         if matches!(
+             selection,
+-            NativeNamespaceSelection::CanonicalChatEvidence { .. }
++            NativeNamespaceSelection::DesktopActiveProject
++                | NativeNamespaceSelection::CanonicalChatEvidence { .. }
+                 | NativeNamespaceSelection::LearningEvaluation { .. }
+                 | NativeNamespaceSelection::LearningProposal { .. }
+                 | NativeNamespaceSelection::NativeQualification { .. }
+@@ -636,6 +647,7 @@
+             &["draftPullRequest", "newBranch"]
+         }
+         NativeNamespaceSelection::Admission
++        | NativeNamespaceSelection::DesktopActiveProject
+         | NativeNamespaceSelection::ProviderConnections
+         | NativeNamespaceSelection::LearningMemoryControl { .. }
+         | NativeNamespaceSelection::CanonicalChatEvidence { .. }
+@@ -688,7 +700,8 @@
+         self.validate_dispatch_guard(gate)?;
+         if matches!(
+             selection,
+-            NativeNamespaceSelection::LearningMemoryControl { .. }
++            NativeNamespaceSelection::DesktopActiveProject
++                | NativeNamespaceSelection::LearningMemoryControl { .. }
+                 | NativeNamespaceSelection::CanonicalChatEvidence { .. }
+                 | NativeNamespaceSelection::LearningEvaluation { .. }
+                 | NativeNamespaceSelection::LearningProposal { .. }
+--- a/packages/shared/src/index.ts
++++ b/packages/shared/src/index.ts
+@@ -1,3 +1,5 @@
++import type { SimulationCommandsApi } from "./simulation-commands";
++export type { SimulationCommandsApi, SimulationCommandView, SimulationOperation, SimulationRequest } from "./simulation-commands";
+ import type { ProviderCurrentApi } from "./provider-current";
+ export * from "./provider-current";
+ export * from "./learning-memory";
+@@ -846,6 +848,7 @@
+ 
+ /** No execution fallback: a native command failure must remain visible. */
+ export interface CoordinatorApi extends Partial<CheckpointSearchApi>, FileEvidenceApi, NativeCheckEvidenceApi, NativeProcessEvidenceApi, ChatExportApi, ChatArchiveApi, SourceControlApi, Partial<OfflineBackupApi>, WorkerInputApi, ProjectConversationsApi, SupervisorDispatchApi, IntegrationCandidatesApi, DependencyInputsApi, NativeExperimentApi, ProjectHistoryApi, ProjectHistorySaveApi, SkillsHubApi {
++  simulationCommands?: SimulationCommandsApi;
+   getProjectCheckCatalog(request: ProjectCheckCatalogRequest): Promise<ProjectCheckCatalogView>;
+   changeProjectCheckCatalog(request: ProjectCheckMutationRequest): Promise<ProjectCheckReceipt>;
+   getProjectCheckReceipt(request: ProjectCheckReceiptRequest): Promise<ProjectCheckReceipt | null>;
+--- /dev/null
++++ b/packages/shared/src/simulation-commands.ts
+@@ -0,0 +1,16 @@
++import type { AppSnapshot, ProposeDemoPlanInput } from "./index";
++export type SimulationOperation = ({ type: "proposeDemoPlan" } & ProposeDemoPlanInput)
++  | { type: "confirmPlan" | "advanceSimulation" | "stopTeam" | "restartSupervisor" };
++export interface SimulationRequest { commandId: string; expectedRevision: number; operation: SimulationOperation }
++export interface SimulationCommandView {
++  requestId: string; requestDigest: string; returned: boolean; joined: boolean; stopped: boolean; recoveryRequired: boolean;
++  snapshot: AppSnapshot | null; error: string | null; publication: string | null;
++}
++/** Local simulation metadata only; these controls never release a native agent. */
++export interface SimulationCommandsApi {
++  submit(request: SimulationRequest): Promise<SimulationCommandView>;
++  status(commandId: string): Promise<SimulationCommandView>;
++  list(): Promise<SimulationCommandView[]>;
++  stop(commandId: string): Promise<void>;
++  acknowledge(commandId: string, publication: string): Promise<void>;
++}

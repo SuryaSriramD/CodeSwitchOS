@@ -1,0 +1,22 @@
+failed to load config from /private/tmp/codeswitch-simulation-owner132-ui/apps/desktop/vitest.config.mts
+
+⎯⎯⎯⎯⎯⎯⎯ Startup Error ⎯⎯⎯⎯⎯⎯⎯⎯
+Error: EPERM: operation not permitted, open '/private/tmp/codeswitch-simulation-owner132-ui/apps/desktop/node_modules/.vite-temp/vitest.config.mts.timestamp-1791901604666-9a837d06bb3938.mjs'
+    at async open (node:internal/fs/promises:636:25)
+    at async Object.writeFile (node:internal/fs/promises:1239:14)
+    at async loadConfigFromBundledFile (file:///Users/suryasriramduvvuri/.codex/worktrees/completion-learning-oct11/CodeSwitchOS/node_modules/.pnpm/vite@8.3.0_@types+node@25.9.6/node_modules/vite/dist/node/chunks/node.js:37497:3)
+    at async bundleAndLoadConfigFile (file:///Users/suryasriramduvvuri/.codex/worktrees/completion-learning-oct11/CodeSwitchOS/node_modules/.pnpm/vite@8.3.0_@types+node@25.9.6/node_modules/vite/dist/node/chunks/node.js:37345:21)
+    at async loadConfigFromFile (file:///Users/suryasriramduvvuri/.codex/worktrees/completion-learning-oct11/CodeSwitchOS/node_modules/.pnpm/vite@8.3.0_@types+node@25.9.6/node_modules/vite/dist/node/chunks/node.js:37305:42)
+    at async resolveConfig (file:///Users/suryasriramduvvuri/.codex/worktrees/completion-learning-oct11/CodeSwitchOS/node_modules/.pnpm/vite@8.3.0_@types+node@25.9.6/node_modules/vite/dist/node/chunks/node.js:36906:22)
+    at async _createServer (file:///Users/suryasriramduvvuri/.codex/worktrees/completion-learning-oct11/CodeSwitchOS/node_modules/.pnpm/vite@8.3.0_@types+node@25.9.6/node_modules/vite/dist/node/chunks/node.js:24268:65)
+    at async createViteServer (file:///Users/suryasriramduvvuri/.codex/worktrees/completion-learning-oct11/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:8902:17)
+    at async createVitest (file:///Users/suryasriramduvvuri/.codex/worktrees/completion-learning-oct11/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:14288:18)
+    at async prepareVitest (file:///Users/suryasriramduvvuri/.codex/worktrees/completion-learning-oct11/CodeSwitchOS/node_modules/.pnpm/vitest@4.1.11_@types+node@25.9.6_jsdom@28.1.0_vite@8.3.0_@types+node@25.9.6_/node_modules/vitest/dist/chunks/cli-api.CnMVyzaz.js:14655:14) {
+  errno: -1,
+  code: 'EPERM',
+  syscall: 'open',
+  path: '/private/tmp/codeswitch-simulation-owner132-ui/apps/desktop/node_modules/.vite-temp/vitest.config.mts.timestamp-1791901604666-9a837d06bb3938.mjs'
+}
+
+
+

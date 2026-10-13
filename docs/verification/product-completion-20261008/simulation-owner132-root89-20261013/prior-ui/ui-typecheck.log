@@ -1,0 +1,77 @@
+src/application-reviews-wire.test.ts(1,30): error TS2307: Cannot find module 'node:fs' or its corresponding type declarations.
+src/application-reviews-wire.test.ts(2,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/application-reviews-wire.test.ts(3,25): error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+src/application-reviews-wire.test.ts(17,40): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/application-runs-wire.test.ts(1,30): error TS2307: Cannot find module 'node:fs' or its corresponding type declarations.
+src/application-runs-wire.test.ts(2,25): error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+src/application-runs-wire.test.ts(3,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/application-runs-wire.test.ts(11,38): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/chat-archive-validation.test.ts(3,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-evidence-wire-v1.json' or its corresponding type declarations.
+src/chat-export-validation.test.ts(3,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-export-wire-v1.json' or its corresponding type declarations.
+src/ChatArchive.test.tsx(4,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-evidence-wire-v1.json' or its corresponding type declarations.
+src/ChatArchiveExport.test.tsx(4,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-export-wire-v1.json' or its corresponding type declarations.
+src/CheckpointArchiveExport.test.tsx(4,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-export-wire-v1.json' or its corresponding type declarations.
+src/CheckpointSearchExport.test.tsx(4,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-export-wire-v1.json' or its corresponding type declarations.
+src/ConversationRecall.test.tsx(5,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-evidence-wire-v1.json' or its corresponding type declarations.
+src/features/extensions/yaml-schema-adapter.test.ts(1,33): error TS2307: Cannot find module 'node:vm' or its corresponding type declarations.
+src/InboxSyncStatus.test.tsx(1,30): error TS2307: Cannot find module 'node:fs' or its corresponding type declarations.
+src/InboxSyncStatus.test.tsx(176,14): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/InboxSyncStatus.test.tsx(177,42): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/integration-check-selection-wire.test.ts(1,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/integration-check-selection-wire.test.ts(2,30): error TS2307: Cannot find module 'node:fs' or its corresponding type declarations.
+src/integration-check-selection-wire.test.ts(3,25): error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+src/integration-check-selection-wire.test.ts(16,42): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/integration-check-selection-wire.test.ts(43,49): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/learning-test-fixtures.ts(2,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/learning-test-fixtures.ts(36,51): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/learning-test-fixtures.ts(36,218): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/learning-test-fixtures.ts(51,61): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/learning-wire.test.ts(2,30): error TS2307: Cannot find module 'node:fs' or its corresponding type declarations.
+src/learning-wire.test.ts(3,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/learning-wire.test.ts(4,25): error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+src/learning-wire.test.ts(62,40): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/MemoryArchiveExport.test.tsx(4,21): error TS2307: Cannot find module '../../../docs/fixtures/chat-export-wire-v1.json' or its corresponding type declarations.
+src/native-team-workspace-validation.test.ts(1,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/native-team-workspace-validation.test.ts(2,30): error TS2307: Cannot find module 'node:fs' or its corresponding type declarations.
+src/native-team-workspace-validation.test.ts(3,25): error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+src/native-team-workspace-validation.test.ts(56,40): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/project-history-test-fixtures.ts(1,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/project-history-test-fixtures.ts(14,121): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/project-history-test-fixtures.ts(15,191): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/project-history-test-fixtures.ts(17,435): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/project-history-test-fixtures.ts(17,533): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/project-history-test-fixtures.ts(31,202): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/ProjectConversations.wire.test.tsx(1,30): error TS2307: Cannot find module 'node:fs' or its corresponding type declarations.
+src/ProjectConversations.wire.test.tsx(2,25): error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+src/ProjectConversations.wire.test.tsx(3,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/ProjectConversations.wire.test.tsx(14,38): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/simulation-command-owner.ts(134,165): error TS2345: Argument of type 'unknown[]' is not assignable to parameter of type '(SimulationCommandsApi | "native" | "browser-preview" | ((request: SimulationRequest) => Promise<SimulationCommandView>) | ((commandId: string) => Promise<...>) | (() => Promise<...>) | ((commandId: string, publication: string) => Promise<...>) | undefined)[]'.
+  Type 'unknown' is not assignable to type 'SimulationCommandsApi | "native" | "browser-preview" | ((request: SimulationRequest) => Promise<SimulationCommandView>) | ((commandId: string) => Promise<...>) | (() => Promise<...>) | ((commandId: string, publication: string) => Promise<...>) | undefined'.
+src/SimulationRecovery.test.tsx(3,27): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/SimulationRecovery.test.tsx(29,87): error TS2352: Conversion of type '{ transport: "demo"; }' to type 'CoordinatorApi' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type '{ transport: "demo"; }' is missing the following properties from type 'CoordinatorApi': getProjectCheckCatalog, changeProjectCheckCatalog, getProjectCheckReceipt, getProjectCheckHistory, and 192 more.
+src/skill-directory-wire.test.ts(1,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/skill-directory-wire.test.ts(65,67): error TS2591: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/skills-hub-test-fixtures.ts(3,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/supervisor-dispatch-wire.test.ts(1,30): error TS2307: Cannot find module 'node:fs' or its corresponding type declarations.
+src/supervisor-dispatch-wire.test.ts(2,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/supervisor-dispatch-wire.test.ts(3,25): error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+src/supervisor-dispatch-wire.test.ts(15,40): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/supervisor-dispatch-wire.test.ts(41,40): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/supervisor-dispatch-wire.test.ts(67,42): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/supervisor-dispatch-wire.test.ts(81,40): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/supervisor-dispatch-wire.test.ts(126,50): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/TeamContextPreview.test.tsx(1,30): error TS2307: Cannot find module 'node:fs' or its corresponding type declarations.
+src/TeamContextPreview.test.tsx(2,25): error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+src/TeamContextPreview.test.tsx(242,56): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/TeamInbox.test.tsx(1,30): error TS2307: Cannot find module 'node:fs' or its corresponding type declarations.
+src/TeamInbox.test.tsx(2,25): error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+src/TeamInbox.test.tsx(341,50): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/WorkerInputRequests.wire.test.tsx(1,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/WorkerInputRequests.wire.test.tsx(2,30): error TS2307: Cannot find module 'node:fs' or its corresponding type declarations.
+src/WorkerInputRequests.wire.test.tsx(3,25): error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+src/WorkerInputRequests.wire.test.tsx(16,38): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/WorkerToolScope.wire.test.ts(1,30): error TS2307: Cannot find module 'node:fs' or its corresponding type declarations.
+src/WorkerToolScope.wire.test.ts(2,25): error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+src/WorkerToolScope.wire.test.ts(3,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/WorkerToolScope.wire.test.ts(18,38): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.

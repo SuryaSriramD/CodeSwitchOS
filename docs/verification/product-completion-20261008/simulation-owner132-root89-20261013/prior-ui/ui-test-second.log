@@ -1,0 +1,28 @@
+
+ RUN  v4.1.11 /private/tmp/codeswitch-simulation-owner132-ui/apps/desktop
+
+ ❯ src/SimulationRecovery.test.tsx (7 tests | 1 failed) 415ms
+     × rejects crossed result digests and changed snapshot revisions without forgetting the original 55ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/SimulationRecovery.test.tsx > retained simulation command > rejects crossed result digests and changed snapshot revisions without forgetting the original
+AssertionError: expected undefined to be null
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/SimulationRecovery.test.tsx:35:130
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  19:57:57
+   Duration  1.12s (transform 28ms, setup 0ms, import 105ms, tests 415ms, environment 469ms)
+
