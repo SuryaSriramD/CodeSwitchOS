@@ -1,0 +1,97 @@
+[
+  {
+    "path": "apps/desktop/src/DirectConversation.tsx",
+    "beforeSha256": "2d4409bbb842d60c2c9517c41299dc99f3a8a44962e9dc6cd59dd92c13ee195f",
+    "afterSha256": "51bc1bc2479d54f06f2c48a14dd55dc55ff0dd7941ba1cfd4d95e86133a9b46d"
+  },
+  {
+    "path": "apps/desktop/src/direct-chat-api.ts",
+    "beforeSha256": "a3453d7413fb43a8ba004d54be8e51a7bda5646b6c21b4ac04d09e1530e6f0fd",
+    "afterSha256": "798075ce048ec74901b779bb5d9bb0fccc3ff77a40c1bfb8be78c65a2b8fc537"
+  },
+  {
+    "path": "apps/desktop/src/direct-chat-owner.ts",
+    "beforeSha256": "2bb2ed43097f834b8440f14e7be714f480e72644fa684d265e762579dd1dc37a",
+    "afterSha256": "876d938bc8d49bdf5d12c1f9cec08849dfcd339adab5c05f1b32a8355507a202"
+  },
+  {
+    "path": "apps/desktop/src/direct-chat-profile-consent.test.ts",
+    "beforeSha256": null,
+    "afterSha256": "2f380e52bd6ca0dc64d8df1f4ee4f76401f1b2cb1794c1a437f2aecd27430be4"
+  },
+  {
+    "path": "apps/desktop/src/direct-chat-profile-consent.ts",
+    "beforeSha256": null,
+    "afterSha256": "cb1ca1e05e3c2f81950b156db499d9359d283cd43a5898c2acd9b30ddfa4e0ad"
+  },
+  {
+    "path": "apps/desktop/src-tauri/src/direct_chat.rs",
+    "beforeSha256": "41063470f9b8be613fd93e86681a523dc21bd492dd8b4b2be0687ce982e8ae99",
+    "afterSha256": "1d564e070424c160d65546847ea8e596ecc8815f1bbf69fe0ac86976cdd200cc"
+  },
+  {
+    "path": "apps/desktop/src-tauri/src/direct_chat_archive_execution.rs",
+    "beforeSha256": "12087c2d42c64fba2a6dba8fa1907c2ddac7a82744b8ed3d7c64375dd4bba739",
+    "afterSha256": "b61ffa717866a95a5c7ab200352d49329debbab74803636aba4fef27f7e15cc5"
+  },
+  {
+    "path": "apps/desktop/src-tauri/src/direct_chat_archive_profile_consent.rs",
+    "beforeSha256": null,
+    "afterSha256": "ef69c398617153dcc9e0535c51959d858c60065bdc1b765d0e024d1959a80c7c"
+  },
+  {
+    "path": "apps/desktop/src-tauri/src/direct_chat_archive_profile_consent_tests.rs",
+    "beforeSha256": null,
+    "afterSha256": "5a422cc38fc74bfeefeaef84b881753664eada4b579073f7720b116937b0fae6"
+  },
+  {
+    "path": "apps/desktop/src-tauri/src/direct_chat_archive_send.rs",
+    "beforeSha256": "390ef0e53820d9a3172656c5ae11eed194da8e540ee2513c8d2ad305a9c49239",
+    "afterSha256": "ed450bcea8024ae400d77bc59a448f8eaf5c2764571188e9af591f513edf09af"
+  },
+  {
+    "path": "apps/desktop/src-tauri/src/direct_chat_archive_wire.rs",
+    "beforeSha256": "db1cc782d5cc2e3a73c56e93071221e935b3031139582b5f16d526b9ef99ac28",
+    "afterSha256": "63804c4d7dade9b3609e7b5b32e9c07dcbfd81545e80b13c47c3e4391ed08f87"
+  },
+  {
+    "path": "apps/desktop/src-tauri/src/direct_chat_archive_worker.rs",
+    "beforeSha256": "4c4ce2d3992001a9ceb668d11e2126400f79cfbc32947ba3ac4e806155652b4b",
+    "afterSha256": "343117968ecf8cdcc6f8b6ac92f3e67986ecc3c80dcdb3361f48c083cea03368"
+  },
+  {
+    "path": "apps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs",
+    "beforeSha256": "4f58699b643b34b980eba0a3fc0d750b14917665091ca2214ea3dce0480ba667",
+    "afterSha256": "fbadd5f550ce46bb68c302b2d5b5a89638bdbf51542636b4da5f8b86d4b7d218"
+  },
+  {
+    "path": "crates/orchestrator/src/conversation_profile_authorization.rs",
+    "beforeSha256": "a49f42ab10706028d828300a17ef67c6e7cd3f1c71a34715f39afd6e7be3d759",
+    "afterSha256": "4526f55af9f8d0ac8248ef1467e101f097ae8adea7e952aa6265004e366910db"
+  },
+  {
+    "path": "crates/orchestrator/src/conversation_runtime_profile.rs",
+    "beforeSha256": "d08201a46163287752ecc9d1fed93c8888fc46103e7a046a591ad0864be24f54",
+    "afterSha256": "b92246fc839621a6e44dad60f3a9573d39585ff78f996b4c5db8e6c4e82a8411"
+  },
+  {
+    "path": "crates/orchestrator/src/ordinary_history_send_profile_consent.rs",
+    "beforeSha256": null,
+    "afterSha256": "9e0ac729dffae0cb3289100b2459605b887e964f0f3607b9ced81a53babfd97c"
+  },
+  {
+    "path": "crates/orchestrator/src/ordinary_history_send_profile_consent_tests.rs",
+    "beforeSha256": null,
+    "afterSha256": "0f950c40d6518528a0d7dabbdf1f9a1e4d3ff70bbe122d2dfede33e92c54eb7d"
+  },
+  {
+    "path": "crates/orchestrator/src/ordinary_history_send_startup.rs",
+    "beforeSha256": "44a9f5197af0e727cc64a08f42d6f0945067ab8de3a4f5bec9889f720809f919",
+    "afterSha256": "64ce6dac1c9b0efc1e91822e3f7fdc802a7cb2ac5ddf510e5b8cf8f0c7d783f1"
+  },
+  {
+    "path": "crates/orchestrator/src/ordinary_history_send_startup_tests.rs",
+    "beforeSha256": "0e2c810f8f455b04dd01178aab5467c106ed45cdbda51df9fa50e4412a10a83d",
+    "afterSha256": "afeb2428934bc0bc3b8d7c144f24d8e7db6eb12d66d3e5e528401ca4f3811646"
+  }
+]

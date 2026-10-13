@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "patchSha256": "cd63a80d26a883aea302da0c80e536cac9f04663ff8d0df24d0009575c6a8825",
+  "sourceReview": [
+    "Storage lower consent and lost original receipt recovery: clear",
+    "Learning retained desktop worker and frontend: clear"
+  ],
+  "frontend": {
+    "files": 3,
+    "testsPassed": 165,
+    "failed": 0,
+    "typecheckExitCode": 0
+  },
+  "rustfmt": "passed; syntax only",
+  "applyCheck": {
+    "root": "b10e6fdc",
+    "result": "passed"
+  },
+  "native": "not run; root owns serial Cargo",
+  "installedProviderQualification": "not run; genuine issuer remains unavailable",
+  "preservedFailures": [
+    "initial shared workspace package resolution mismatch",
+    "initial Vite config cache write through symlink"
+  ]
+}

@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /private/tmp/codeswitch-profile-consent-ui-20261013/apps/desktop
+
+
+ Test Files  3 passed (3)
+      Tests  165 passed (165)
+   Start at  16:55:01
+   Duration  7.76s (transform 532ms, setup 320ms, import 1.29s, tests 6.58s, environment 963ms)
+
