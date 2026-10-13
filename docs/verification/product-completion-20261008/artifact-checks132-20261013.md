@@ -17,9 +17,11 @@ Validation: all 12 Rust files pass rustfmt and the standard patch passes `git ap
 Seven lower real encrypted-store tests cover complete first/successor publication, cold and foreign current owners, genuine legacy receipt preservation, missing public rows with protected survivors, erased marker/inventory refusal, stopped single-use cuts, and orphan original cache/cold-scan refusal. Their artifact source is deliberately synthetic metadata, with no filesystem or native authority. The upper suite uses the actual existing worker-artifact producer and new native inspection owner; added cases cover missing proof, Stop, Core drift, and original acknowledgment after deletion. Existing guard drift, loss/recovery, exact source, cap, and validation workspace assertions remain.
 
 Focused selectors:
-- storage: `namespace_initialization::artifact_checks::tests`
-- orchestrator: `project_checks::artifact_requests::tests`
-- orchestrator: `managed_workspace::validation::tests`
+- storage: `namespace_initialization::artifact_checks::tests` (7 declared tests)
+- orchestrator: `worker_artifact::tests::artifact_check_requests` (17 declared tests)
+- orchestrator: `worker_artifact::tests::validation_workspace` (21 declared tests)
+
+These counts are source declarations, not execution results. The upper test modules are registered in `worker_artifact/tests.rs`; the production module paths are not test selectors. Central execution must confirm nonzero tests.
 
 Central merge notes:
 - Add the closed enum/match/module arms alongside independently reserved namespace additions; no generic initializer or current authority is added.
