@@ -23,7 +23,7 @@ function binary(kind) {
   bytes.write(kind === 'application' ? '__csapp' : '__csrun', 128); bytes.write('__DATA_CONST', 144); wide(168, 128); put(176, 256);
   bytes.write('CSWBUILD-CAPS-V1', 256); bytes[272] = kind === 'application' ? 1 : 2; bytes[274] = 1;
   if (kind === 'application') { put(276, 1); put(280, 9); put(284, 2); put(329, 2); put(333, 3); wide(337, 12); }
-  wide(288, 1016); bytes[296] = 5; bytes.write('0.1.0', 297);
+  wide(288, 4088); bytes[296] = 5; bytes.write('0.1.0', 297);
   return bytes;
 }
 async function fileList(app, directory = app, prefix = '') {

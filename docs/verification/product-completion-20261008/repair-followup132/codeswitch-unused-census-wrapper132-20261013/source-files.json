@@ -1,0 +1,7 @@
+[
+  {
+    "path": "crates/storage/src/execution_receipts_namespace_census.rs",
+    "before": "07a2c26272875e51088b080de3e6d0811132780234b9087d5e3274688e329a4c",
+    "after": "996f6176a2d74b4b326129218a6b6e603755f60a86d3f0105e8ca596858d47ee"
+  }
+]

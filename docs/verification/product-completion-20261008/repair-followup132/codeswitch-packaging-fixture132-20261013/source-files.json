@@ -1,0 +1,12 @@
+[
+  {
+    "path": "scripts/release-candidate.test.mjs",
+    "before": "2a7ae6f5372894e337de9afa2fb42e6b1d272bb52e8938cee094ed4e51f5563d",
+    "after": "080c27fa4d0d0ee7a18696cb52186ae600d0be9cc314b76dd4ef36e3a63eee10"
+  },
+  {
+    "path": "scripts/release-identity.test.mjs",
+    "before": "d413be27b22e7354e79b15d6010994f0181b758996c53deab4b20293520347de",
+    "after": "638d041f487ea71a9df1f31f43c51b67426022dee22af418f135dc1ae85a4ed9"
+  }
+]

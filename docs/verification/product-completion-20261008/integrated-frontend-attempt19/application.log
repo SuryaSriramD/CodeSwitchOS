@@ -1,0 +1,233 @@
+{
+  "command": [
+    "pnpm",
+    "check"
+  ],
+  "environment": {
+    "CARGO_BUILD_JOBS": "1"
+  }
+}
+
+$ pnpm test:packaging && pnpm typecheck && pnpm test && pnpm test:ide-services && pnpm build
+$ node --test scripts/runner-packaging.test.mjs scripts/release-evidence.test.mjs scripts/qualification-run.test.mjs scripts/editor-host.test.mjs scripts/native-environment.test.mjs scripts/release-archive-preflight.test.mjs scripts/release-compatibility.test.mjs scripts/release-candidate.test.mjs scripts/release-identity.test.mjs scripts/continuation-benchmark.test.mjs scripts/crash-campaign.test.mjs scripts/mixed-performance.test.mjs
+✔ fixed suite is counterbalanced with explicit partial work and four conflict runs (2.978292ms)
+✔ every trusted fixture starts with passing completed work and failing unfinished work; its reference satisfies unchanged checks (3619.814833ms)
+✔ prepared outputs are distinct, private, unfinished and contain no reference implementation (37.333625ms)
+✔ fixed campaign selection retains exact single-test and non-default counts (0.841042ms)
+✔ Explorer crash evidence requires original effects, zero redispatch and exact writer-release boundaries (1.998ms)
+✔ copied native plans must name the exact original child, seed, bounds and capture schedule (3.206833ms)
+✔ test-harness-prefixed evidence discovery never accepts absent or duplicate originals (0.1035ms)
+✔ receipt coverage rejects inflated totals, wrong seeds, duplicate identities and missing boundaries (0.391958ms)
+✔ cold recovery cannot be inferred from a process exit or repeated claimed totals (0.21025ms)
+✔ native struct receipts match summary maps regardless of JSON object key order (7.534208ms)
+✔ receipt equality still rejects changed values, types, missing fields and unreported fields (0.581084ms)
+✔ reviewer crash receipts require atomic original, quota, slot and history-only cold recovery (3.98275ms)
+✔ primary RPC retains the real port and relays unchanged buffers with transfer lists (1.813667ms)
+✔ opaque parent origins normalize outbound addressing without weakening admission (0.278917ms)
+✔ RPC permits a full 8 MiB frame, then fails closed on an oversized frame (0.184291ms)
+✔ RPC byte-rate is shared across directions and never drops or delays excess frames (0.12475ms)
+✔ RPC frame rate uses a rolling second and admits new frames only after expiry (11.431042ms)
+✔ unexpected structured RPC data or extra transferred ports closes the boundary (0.580333ms)
+✔ ordinary controls remain limited to 512 KiB independently of RPC (0.635375ms)
+✔ trusted initialization preserves the Map and its transferred ports (0.183083ms)
+✔ nested worker ports are preserved while duplicate IDs fail closed (0.146125ms)
+✔ shutdown fences ports and handlers before ACK and ignores queued worker creation (0.486666ms)
+✔ shutdown before bootstrap is acknowledged and permanently prevents bootstrap revival (0.103917ms)
+✔ foreign windows cannot bootstrap or stop the host and pagehide stops everything (0.103416ms)
+✔ additional primary ports cannot bypass the proxy or revive a stopped host (0.125333ms)
+✔ generated artifacts match pinned bootstrap and exact inline-script CSP hash (155.9115ms)
+✔ a trusted stop remains available when the control traffic budget is saturated (0.812083ms)
+✔ malformed bootstrap and queued nested ports are closed without worker revival (0.16675ms)
+✔ real MessageChannels transfer and detach binary RPC frames in both directions (21.391209ms)
+✔ auditor recomputes all 735 original rows without making a build qualification claim (2.914291ms)
+✔ missing, duplicate, erroneous, changed and reordered sample identities fail (11.861291ms)
+✔ smaller workloads, relaxed budgets and unsupported gates never qualify (9.271417ms)
+✔ strict threshold equality fails even when the process would exit successfully (0.951791ms)
+✔ artifact must be the exact optimized Cargo example with successful build evidence (0.509125ms)
+✔ runtime debug evidence cannot pass optimized identity and source checks (0.230541ms)
+✔ independent checkouts use separate stable caches, including nested invocation and path aliases (10.432542ms)
+✔ explicit target/toolchain environment is retained without changing the caller (0.163292ms)
+✔ non-macOS builds keep Cargo default target selection (0.0595ms)
+✔ only known, distinct suites are selected; serial native includes desktop and retains all failures (0.899834ms)
+✔ minimum-compiler compilation is an explicit locked suite with no inferred test pass (0.635917ms)
+✔ native selection requires completed passing cases; empty, missing and ignored-only output fail (63.799167ms)
+✔ mixed Rust targets retain all passed and ignored counts without treating empty targets as acceptance (14.974125ms)
+✔ failed native summaries or unsafe counts cannot pass even when the child claims success (37.302792ms)
+✔ a genuine passing native summary never overrides process failure or interruption (15.496583ms)
+✔ records all independent results, hashes logs, and refuses to overwrite a prior attempt (7.639041ms)
+✔ source drift stops subsequent commands and prevents passing qualification (3.488917ms)
+✔ interruption cannot become success even if the child reports exit zero (2.617584ms)
+✔ signal before startup runs no command and records explicit not-run results (1.635708ms)
+✔ preserves in-progress evidence if recorder fails before a completed result (1.385583ms)
+✔ rejects source paths and parent symlink redirection before executing (1.140125ms)
+✔ actual child records stdout/stderr, nonzero exit and startup failure without a shell (65.334583ms)
+✔ plain bundle compatibility is read-only and never publication authority (18.989875ms)
+✔ links are rejected rather than silently copied or omitted (22.304833ms)
+✔ traversal, alternate roots, Unicode and unrepresentable USTAR names are rejected (0.4755ms)
+✖ actual candidate packs deterministic plain USTAR and exact unsigned handoff, never publication authority (22.290667ms)
+✔ USTAR long names use bounded prefix fields and unsupported names never truncate (1.86475ms)
+✖ file links and case aliases are refused without output reservation (5.587625ms)
+✖ changed original file content leaves a partial exclusive archive and cannot retry/adopt it (5.199167ms)
+✖ lost successful reply recovers only read-only unsigned status and never overwrites the original destination (10.021583ms)
+✖ stale passive resource, changed source and changed evidence references refuse before output effects (9.119708ms)
+✔ exact schema2 byte order matches the shared native fixture and metadata cannot smuggle credentials or unsafe numbers (2.467791ms)
+✖ candidate channel and sequence must match the exact pre-sign bundle identity (6.109834ms)
+✖ output inside the bundle is refused and incomplete or forged status never grants execution (10.360375ms)
+✔ passive binary parser binds independent app/helper UUIDs and explicit unsupported activation (6.487709ms)
+✔ v11 exact protocol set refuses older, incomplete and unknown future helpers (0.978917ms)
+✔ architecture, load-command, range and section bounds fail closed before large allocations (0.963417ms)
+✔ missing/duplicate identities and foreign capability sections are rejected (0.508833ms)
+✔ unknown flags, reserved bytes, versions and active ordinary claims are not accepted (0.805666ms)
+✔ exclusive resource generation matches actual artifacts and reset removes stale claims (40.79175ms)
+✔ symlink/hardlink artifacts never become packaging compatibility inputs (5.142917ms)
+✔ missing binary never silently reuses a previously generated resource (14.637208ms)
+✔ request-index support is explicit; legacy schema and helper cannot supply it (0.947333ms)
+✔ resource format distinguishes explicit canonical and request readers from legacy unknown support (28.519583ms)
+✔ canonical evidence readers require V3 and exact native masks on each binary (0.6685ms)
+✔ memory-aware admission readers require V4 with no inference from older capability fields (0.648583ms)
+✔ provider-current combinations require explicit V4 application reader bits (0.88275ms)
+✔ evidence detects modified, deleted and untracked source while excluding generated and documentation changes (1817.495583ms)
+✔ source-scoped discovery retains every source category including untracked wire fixtures and lock files (1064.039ms)
+✔ evidence records symbolic link identity without reading its target (720.999625ms)
+✔ schema 2 captures exact checkout, lockfiles, and declared and observed tools without remote credentials (444.974625ms)
+✔ branch and commit changes invalidate captured identity even when source bytes are unchanged (1416.279333ms)
+✔ staged identity and renamed paths are captured without line-oriented Git parsing (1079.160875ms)
+✔ lockfile and Rust toolchain changes invalidate the source content digest (1084.412ms)
+✔ shared wire fixtures invalidate evidence while prose and metadata sidecars do not (1040.859209ms)
+✔ both source captures and their provenance are validated before comparison (374.825083ms)
+✔ historical schema-1 snapshots retain source-only semantics but cannot issue new attestations (715.80675ms)
+✔ check validation requires real scope and evidence shape, without imposing suite counts (0.783708ms)
+✔ manifest verification rehashes receipts and optionally the exact application (384.919833ms)
+✔ missing, changed and uncaptured receipt files cannot substantiate manifest checks (383.184041ms)
+✔ receipt symlinks cannot escape the repository or substitute for a captured regular file (374.82525ms)
+✔ installed acceptance cannot be carried from a different candidate and signature evidence is mandatory (375.096167ms)
+✔ schema-1 manifests remain verifiable with explicit historical limitations (376.235834ms)
+✔ CLI attests an ad-hoc signed fixture and keeps unperformed installed acceptance explicit (2561.698708ms)
+✔ packaging identity agrees with native fixture but never includes rollout or authority (3.251458ms)
+✔ explicit descriptor rejects inferred channels, unsafe sequence and mismatched binaries (0.24775ms)
+✔ development preparation and explicit reset remove any stale release identity (17.201167ms)
+✔ ordinary native test or development resource discovery never rewrites an existing release identity (8.189292ms)
+✔ failed explicit binary preparation preserves only the unprovisioned placeholder (11.523958ms)
+✖ actual passive parser and explicit producer match the shared resource bytes (6.940167ms)
+✔ descriptor is bounded regular no-follow input, with no alias or directory reads (2.878792ms)
+✔ scoped native owner tests prepare their watchdog independently of desktop staging (1.43075ms)
+✔ only desktop compilation prepares the helper; test-program arguments have no authority (0.133208ms)
+✔ workspace, desktop package identities and globs cannot bypass staging (0.09225ms)
+✔ runner target is explicit and its output never aliases the staged executable (0.739709ms)
+✔ Cargo target-directory precedence remains relative to invocation directory (0.101167ms)
+✔ Tauri debug and release, Cargo shorthand and bench choose the matching profile (0.178375ms)
+✔ explicit target forms and toolchain select the helper without shell interpolation (0.126167ms)
+✔ unsupported target/profile and ambiguous Tauri pass-through fail before staging (0.161166ms)
+✔ atomic staging records the copied bytes and avoids replacing an identical helper (12.8575ms)
+✔ invalid source preserves the last staged helper and rejects a symlink source (3.136208ms)
+✔ destination symlink is replaced without changing its referent (8.607584ms)
+✔ unsafe staging directory and failed replacement leave no temporary files (3.102375ms)
+✔ interrupted preparation cannot continue after a child exits successfully (865.365625ms)
+ℹ tests 113
+ℹ suites 0
+ℹ pass 105
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14497.794125
+
+✖ failing tests:
+
+test at scripts/release-candidate.test.mjs:83:1
+✖ actual candidate packs deterministic plain USTAR and exact unsigned handoff, never publication authority (22.290667ms)
+  Error: Compiled compatibility metadata is missing, invalid or unsupported.
+      at bad (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:9:19)
+      at decodeStamp (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:15:370)
+      at parseCapabilities (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:64:10)
+      at async readCapabilities (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:73:20)
+      at async fixture (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-candidate.test.mjs:46:23)
+      at async TestContext.<anonymous> (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-candidate.test.mjs:84:13)
+      at async Test.run (node:internal/test_runner/test:1116:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at scripts/release-candidate.test.mjs:107:1
+✖ file links and case aliases are refused without output reservation (5.587625ms)
+  Error: Compiled compatibility metadata is missing, invalid or unsupported.
+      at bad (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:9:19)
+      at decodeStamp (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:15:370)
+      at parseCapabilities (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:64:10)
+      at async readCapabilities (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:73:20)
+      at async fixture (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-candidate.test.mjs:46:23)
+      at async TestContext.<anonymous> (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-candidate.test.mjs:109:15)
+      at async Test.run (node:internal/test_runner/test:1116:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:786:7)
+
+test at scripts/release-candidate.test.mjs:122:1
+✖ changed original file content leaves a partial exclusive archive and cannot retry/adopt it (5.199167ms)
+  Error: Compiled compatibility metadata is missing, invalid or unsupported.
+      at bad (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:9:19)
+      at decodeStamp (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:15:370)
+      at parseCapabilities (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:64:10)
+      at async readCapabilities (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:73:20)
+      at async fixture (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-candidate.test.mjs:46:23)
+      at async TestContext.<anonymous> (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-candidate.test.mjs:123:13)
+      at async Test.run (node:internal/test_runner/test:1116:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:786:7)
+
+test at scripts/release-candidate.test.mjs:133:1
+✖ lost successful reply recovers only read-only unsigned status and never overwrites the original destination (10.021583ms)
+  Error: Compiled compatibility metadata is missing, invalid or unsupported.
+      at bad (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:9:19)
+      at decodeStamp (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:15:370)
+      at parseCapabilities (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:64:10)
+      at async readCapabilities (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:73:20)
+      at async fixture (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-candidate.test.mjs:46:23)
+      at async TestContext.<anonymous> (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-candidate.test.mjs:134:13)
+      at async Test.run (node:internal/test_runner/test:1116:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:786:7)
+
+test at scripts/release-candidate.test.mjs:142:1
+✖ stale passive resource, changed source and changed evidence references refuse before output effects (9.119708ms)
+  Error: Compiled compatibility metadata is missing, invalid or unsupported.
+      at bad (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:9:19)
+      at decodeStamp (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:15:370)
+      at parseCapabilities (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:64:10)
+      at async readCapabilities (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:73:20)
+      at async fixture (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-candidate.test.mjs:46:23)
+      at async TestContext.<anonymous> (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-candidate.test.mjs:144:15)
+      at async Test.run (node:internal/test_runner/test:1116:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:786:7)
+
+test at scripts/release-candidate.test.mjs:166:1
+✖ candidate channel and sequence must match the exact pre-sign bundle identity (6.109834ms)
+  Error: Compiled compatibility metadata is missing, invalid or unsupported.
+      at bad (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:9:19)
+      at decodeStamp (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:15:370)
+      at parseCapabilities (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:64:10)
+      at async readCapabilities (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:73:20)
+      at async fixture (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-candidate.test.mjs:46:23)
+      at async TestContext.<anonymous> (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-candidate.test.mjs:168:15)
+      at async Test.run (node:internal/test_runner/test:1116:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:786:7)
+
+test at scripts/release-candidate.test.mjs:177:1
+✖ output inside the bundle is refused and incomplete or forged status never grants execution (10.360375ms)
+  Error: Compiled compatibility metadata is missing, invalid or unsupported.
+      at bad (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:9:19)
+      at decodeStamp (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:15:370)
+      at parseCapabilities (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:64:10)
+      at async readCapabilities (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:73:20)
+      at async fixture (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-candidate.test.mjs:46:23)
+      at async TestContext.<anonymous> (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-candidate.test.mjs:178:13)
+      at async Test.run (node:internal/test_runner/test:1116:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:786:7)
+
+test at scripts/release-identity.test.mjs:54:1
+✖ actual passive parser and explicit producer match the shared resource bytes (6.940167ms)
+  Error: Compiled compatibility metadata is missing, invalid or unsupported.
+      at bad (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:9:19)
+      at decodeStamp (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:15:370)
+      at parseCapabilities (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:64:10)
+      at async readCapabilities (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-compatibility.mjs:73:20)
+      at async produceReleaseIdentityResource (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-identity.mjs:68:15)
+      at async TestContext.<anonymous> (file:///Volumes/HD-B1/HD-Projects/CodeSwitchOS/scripts/release-identity.test.mjs:57:18)
+      at async Test.run (node:internal/test_runner/test:1116:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:786:7)
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.

@@ -1,0 +1,6 @@
+{
+  "scope": "Three-file repair after stable frontend19/native132",
+  "packaging": "Git specialist source-clear;29 isolated tests passed. Only synthetic protocol masks/capabilities updated; strict reader and shared identity bytes unchanged.",
+  "native": "Storage specialist source-clear; delete unused private append wrapper only, leaving append_batch and every predicate unchanged. No native regression yet.",
+  "gates": "No local beta, installed, signing or qualified provider claim."
+}

@@ -1,0 +1,14 @@
+{
+  "scope": "isolated packaging regression with exact two reviewed fixture changes; not full root application qualification",
+  "command": [
+    "node",
+    "--test",
+    "scripts/release-compatibility.test.mjs",
+    "scripts/release-candidate.test.mjs",
+    "scripts/release-identity.test.mjs"
+  ],
+  "startedAt": "2026-10-13T14:41:37.439293+00:00",
+  "finishedAt": "2026-10-13T14:41:37.829636+00:00",
+  "exitCode": 0,
+  "logSha256": "a4da60616a0bb6d177d5021f99f1b5d05ff913212c2618a174776acbd9bd0059"
+}

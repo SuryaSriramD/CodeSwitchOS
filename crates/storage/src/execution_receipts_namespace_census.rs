@@ -370,15 +370,6 @@ pub(crate) struct Append {
     pub(crate) cut: RangeCut,
     pub(crate) writes: Vec<AppliedWrite>,
 }
-pub(crate) fn append(
-    c: &Connection,
-    key: &[u8; 32],
-    previous: &RangeCut,
-    command: &str,
-    charge: &mut impl FnMut(usize) -> Result<()>,
-) -> Result<Append> {
-    append_batch(c, key, previous, &[command], charge)
-}
 /// Ordered originals from one completed Store transaction, bounded independently
 /// of history size. Each protected chain link and private footprint is checked;
 /// omitted, extra, repeated or reordered originals cannot advance a proof.
