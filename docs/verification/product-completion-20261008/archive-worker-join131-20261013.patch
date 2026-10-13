@@ -1,7 +1,7 @@
-diff --git aapps/desktop/src-tauri/src/direct_chat_archive_worker.rs bapps/desktop/src-tauri/src/direct_chat_archive_worker.rs
+diff --git a/apps/desktop/src-tauri/src/direct_chat_archive_worker.rs b/apps/desktop/src-tauri/src/direct_chat_archive_worker.rs
 index 829a413a..d6abfc78 100644
---- aapps/desktop/src-tauri/src/direct_chat_archive_worker.rs
-+++ bapps/desktop/src-tauri/src/direct_chat_archive_worker.rs
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_worker.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_worker.rs
 @@ -12,7 +12,13 @@ use codeswitch_orchestrator::{
          OrdinaryStartupProgress as Startup,
      },
@@ -163,10 +163,10 @@ index 829a413a..d6abfc78 100644
              }
              Err(_) => {
                  pending.set_worker_phase(key, Phase::RecoveryRequired)?;
-diff --git aapps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs bapps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs
+diff --git a/apps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs b/apps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs
 index 9bcfe7dc..7faff72b 100644
---- aapps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs
-+++ bapps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs
+--- a/apps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs
++++ b/apps/desktop/src-tauri/src/direct_chat_archive_worker_tests.rs
 @@ -123,34 +123,18 @@ fn original_stop_before_spawn_keeps_native_join_and_never_advances_send() {
      // same production worker refuses before taking a launch or Store stage.
      chat.start_archive_worker(key, None).unwrap();

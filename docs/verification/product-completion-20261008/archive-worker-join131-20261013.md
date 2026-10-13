@@ -6,4 +6,6 @@ Validation: rustfmt passed; Connections independently reviewed the exact source 
 
 Focused selector: `direct_chat::archive_codec::pending::worker::tests` (confirm the module prefix against the central test list); exact test names: `original_stop_before_spawn_keeps_native_join_and_never_advances_send`, `actual_tls_teardown_keeps_original_status_and_stop_responsive_without_second_worker`, `actual_original_join_does_not_wait_for_pending_publication_ledger`. Existing actual unqualified/lost-reply tests are preserved. Original five-second observation and two-second responsiveness bounds are retained.
 
-Patch SHA256: baa2d515ac01196ea61871b3b15fda715081a74c37fb30a31e792950caa512c1. No provider/runtime qualification or reviewer activation is implied.
+Patch SHA256: ab326c0c360051c49f9553eaa4de3d276472765ff8c088bbe193ccf7800bba36. No provider/runtime qualification or reviewer activation is implied.
+
+Normalized standard a/ and b/ patch prefixes; `git apply --check` passes against unchanged root36d4479d. Source hashes unchanged.
