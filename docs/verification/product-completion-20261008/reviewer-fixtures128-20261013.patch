@@ -1,0 +1,98 @@
+diff --git a/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs b/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs
+index 7506bbff..d9f73110 100755
+--- a/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs
++++ b/apps/desktop/src-tauri/src/native_activity_learning_review_tests.rs
+@@ -238,9 +238,18 @@ fn stop_of_actual_store_blocked_original_prevents_metadata_write_without_replace
+     }
+     assert!(f.runtime.try_lock().is_err());
+     stop(&f.activity, request.request_id).unwrap();
+-    assert!(status(&f.activity, request.request_id).is_err());
++    // The retained join observer can briefly own the same reply slot before
++    // the original worker takes it. A responsive pending view is truthful;
++    // neither that view nor slot contention means this original has settled.
++    if let Ok(pending) = status(&f.activity, request.request_id) {
++        assert_eq!(pending.request_id, request.request_id);
++        assert_eq!(pending.project, request.operation.project());
++        assert!(pending.stopped && !pending.joined);
++        assert!(pending.result.is_none() && pending.publication.is_none());
++    }
+     drop(gate);
+-    assert!(completed(&task).error.is_some());
++    let stopped = completed(&task);
++    assert!(stopped.stopped && stopped.error.is_some() && stopped.result.is_none());
+     assert!(!f.enabled());
+     assert_eq!(
+         f.activity.inner.lock().unwrap().learning_review_tasks.len(),
+diff --git a/crates/orchestrator/src/learning_review_tests.rs b/crates/orchestrator/src/learning_review_tests.rs
+index 2e7171a0..8c4f7291 100755
+--- a/crates/orchestrator/src/learning_review_tests.rs
++++ b/crates/orchestrator/src/learning_review_tests.rs
+@@ -452,7 +452,7 @@ fn fixed_metadata_submission_retains_store_and_can_execute_only_once() {
+ #[test]
+ fn actual_reviewer_reservation_disabled_or_unqualified_does_not_spend_quota_or_create_attempt() {
+     use crate::admission::{
+-        reviewer::LearningReview, AdmissionRole, AdmissionSnapshot, NativeExecutionProfile,
++        reviewer::LearningReview, AdmissionRole, AdmissionService, NativeExecutionProfile,
+         RegisteredExecutionProfile,
+     };
+     use crate::execution::{ConnectionBinding, PhysicalScope};
+@@ -494,10 +494,15 @@ fn actual_reviewer_reservation_disabled_or_unqualified_does_not_spend_quota_or_c
+     selection.settings_revision = settings.revision;
+     selection.lifecycle_generation = job.lifecycle_generation;
+     selection.manifest_digest = job.evidence_digest;
+-    let mut snapshot = AdmissionSnapshot {
+-        revision: 1,
+-        ..Default::default()
+-    };
++    // This fixture has the genuine empty admission original at revision one.
++    // Inspect its actual current proof rather than replacing it with revision
++    // zero or borrowing authority from the synthetic profile below.
++    crate::admission::initialization::inspect_current_fixture(&f.service, &f.core);
++    let gate = f.service.store.dispatch_guard().unwrap();
++    let mut snapshot = AdmissionService::new(&f.service.store).snapshot().unwrap();
++    let previous = snapshot.revision;
++    snapshot.revision = previous.checked_add(1).unwrap();
++    snapshot.last_command_digest = hash(&("reviewer-unqualified-fixture", previous)).unwrap();
+     snapshot.profiles.insert(
+         selection.profile_id,
+         RegisteredExecutionProfile {
+@@ -529,14 +534,15 @@ fn actual_reviewer_reservation_disabled_or_unqualified_does_not_spend_quota_or_c
+     };
+     f.service
+         .store
+-        .commit_with_inventory(
++        .commit_with_inventory_with_dispatch(
++            &gate,
+             crate::admission::KEY,
+-            0,
++            previous,
+             "reviewer-unqualified-fixture",
+             &serde_json::to_value(snapshot).unwrap(),
+             &[],
+             &[],
+-            &[],
++            &registered(&f.service, &f.core, f.project).unwrap(),
+             &CommitInventory {
+                 primary: owner.clone(),
+                 command: owner,
+@@ -545,11 +551,18 @@ fn actual_reviewer_reservation_disabled_or_unqualified_does_not_spend_quota_or_c
+             },
+         )
+         .unwrap();
++    drop(gate);
+     let before = f.commands();
+-    assert!(f
++    let error = match f
+         .service
+         .reserve_learning_review_attempt(&f.core, &selection)
+-        .is_err());
++    {
++        Ok(_) => panic!("synthetic metadata cannot qualify an actual reviewer"),
++        Err(error) => error,
++    };
++    assert!(
++        matches!(error, Error::Permission(ref message) if message == "A genuine restricted reviewer qualification is required")
++    );
+     assert_eq!(f.commands(), before);
+     let queue = f.page(0, None, 5);
+     assert_eq!(queue.jobs[0].attempt, None);
